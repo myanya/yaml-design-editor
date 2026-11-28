@@ -1,7 +1,7 @@
 id: page-definition-parts
 name: 画面設計書（部品の木）
 description: 詳細設計の「画面の部品と入力」のレコードの、部品の木（page.body）を、テンプレートごとに表示する。操作・Mapper のメソッド・エンティティ・画面・メッセージは ID で参照している
-rows: { idPattern: "PAGE-*", schemaIds: [detail-page-list] }
+rows: { idPattern: "PAGE-*", schemaIds: [detail-page-list, detail-page-detail] }
 columns:
   - label: 画面
     path: source

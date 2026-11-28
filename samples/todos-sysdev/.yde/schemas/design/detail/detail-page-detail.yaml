@@ -1,0 +1,47 @@
+id: detail-page-detail
+name: 詳細設計項目一覧（画面の部品と入力。詳細画面）
+kind: document
+description: >-
+  具体システムモデルの「画面の部品と入力」のうち、詳細画面。詳細画面 1 つを 1 ファイルにし、テンプレート 1 枚を 1 レコード（PAGE-）にする。
+  部品の木（page・notice・facts・section・table・actions）は HTML の手前の形で、プログラム設計が Thymeleaf のテンプレートに機械的に写す。
+  部品の木の中で、ほかのレコードを指す値は ID で参照する（操作 ACT-・エンティティ ENT-・画面 SCR-）。読み出しは Mapper のメソッド（MTH-）を ID で参照する。
+  表示に使う値（ラベル・リクエストの URL・ボタンを出す状態・書式・区分値のラベル）と、行モデルのプロパティへのパス（item・表の of・行の番号の param）は、値のまま持つ。
+  画面設計書は、このレコードを読むビュー。生成物（.yde/transforms/design/detail/detail-pages-details.yaml）で、手で直さない
+match: design/detail/final/screen-designs/details/*.yaml
+entity:
+  type: sysdev-page-detail
+  defines: true
+root:
+  type: object
+  fields:
+    - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^PAGE-\S+$', description: PAGE-画面 }
+    - key: source
+      label: 画面
+      type: ref
+      required: true
+      idPatterns: [SCR-*]
+      description: 基本設計の画面のレコード
+    - { key: kind, label: 種類, type: enum, required: true, values: [detail] }
+    - { key: label, label: 名称, type: string, required: true, role: title }
+    - { key: template, label: テンプレート, type: string, required: true, description: Thymeleaf のテンプレートの名前 }
+    - key: read
+      label: 読み出し
+      type: ref
+      required: true
+      idPatterns: [MTH-*]
+      description: 詳細画面に出す 1 件を読む、Mapper のメソッド
+    - key: page
+      label: ページ（部品の木）
+      type: object
+      required: true
+      fields:
+        - { key: title, label: タイトル, type: string, required: true }
+        - { key: width, label: 幅, type: enum, values: [s, m, l] }
+        - key: body
+          label: 部品
+          type: array
+          display: list
+          item:
+            type: any
+      unknownFields: error
+  unknownFields: error

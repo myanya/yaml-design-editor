@@ -106,7 +106,7 @@ class TodosSystemDocumentsTest {
             assertNotNull(views.view(name)), ws.index, ws::treeOf, ws::schemaFor, params)
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) =
             row.cells.single { it.column.label == label }.value?.let(YamlIO::toAny)
-        assertEquals(24, shown("system-document-list").size)
+        assertEquals(21, shown("system-document-list").size)
         assertEquals(setOf("category", "tag", "todo", "todo-task"), shown("entity-trace").map { it.id }.toSet())
         assertEquals(15, shown("action-trace").size)
         val process = raw(Files.readString(sample.resolve("design/detail/final/processes/complete-todo.yaml")))
@@ -221,7 +221,7 @@ class TodosSystemDocumentsTest {
         assertEquals("TODOを完了する", rows(rows(resolvedRecord("lists", "todo-dashboard"), "sections").first(), "rowButtons").single { it["operation"] == "complete-todo" }["label"])
         // 詳細設計の画面設計書まで届く（詳細画面のそのボタンだけが変わり、操作の名称を写すほかの箇所は変わらない）
         val detailDesign = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/details/todo.yaml" }.text
-        assertTrue(Regex("""- operation: complete-todo\n\s+label: 完了\n""").containsMatchIn(detailDesign), "詳細画面のボタン")
+        assertTrue(Regex("""- operation: ACT-complete-todo\n\s+label: 完了\n""").containsMatchIn(detailDesign), "詳細画面のボタン")
         assertTrue("label: TODOを完了する" in detailDesign, "状態の履歴の操作の名称は変わらない")
         val listDesign = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/lists/todo-dashboard.yaml" }.text
         assertTrue(Regex("""- operation: ACT-complete-todo\n\s+label: TODOを完了する\n""").containsMatchIn(listDesign), "一覧画面の行のボタンは変わらない")

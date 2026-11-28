@@ -1,0 +1,16 @@
+id: UX-385
+title: todos-sysdev の詳細画面の設計で、入れ子の要素の表に、行を番号で指す操作のボタンが出ない（作業項目の削除）
+status: todo
+kind: bug
+origin_on: 2026-11-28
+origin: todos-sysdev で、詳細画面の画面設計を ID 付きレコードにしたとき（歩 4-2c）
+memo: |-
+  基本設計の画面のレコード（SCR-todo の表 SEC-todo.tasks）には、行のボタンが 2 つある（作業項目を済にする・作業項目を削除する）。
+  画面遷移のレコードにも NAV-todo.tasks.delete-todo-task がある。
+  ところが、詳細設計の画面の部品（design/detail/final/screen-designs/details/todo.yaml の「作業項目」の表の rowActions）には、
+  「作業項目を済にする」（ACT-todo-task.finish）しか出ない。「作業項目を削除する」（ACT-delete-todo-task）は、
+  受け手が TODO で、行を番号で指す操作なので、入れ子の要素（エンティティ）の表では拾われていなかった。
+  変更前の導出（screen-designs-details-derived）が「入れ子の要素の表には、その要素を受け手にする操作だけ」を出していたためで、
+  歩 2-3 で操作 delete-todo-task を足したときから、画面からこの操作を始めるボタンが無い（Controller と Service はある）。
+  歩 4-2c では、変更前と同じ出力にするため、新しい変換定義（detail-pages-details の entity-button）でも同じ絞り込みを残した。
+  直すとき: 入れ子の要素の表でも、行を番号で指す操作は row-button（番号を運ぶ row つき）で出す。app/ の todo/detail.html が変わる。

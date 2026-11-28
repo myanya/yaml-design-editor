@@ -33,7 +33,7 @@
 | 処理設計書 | `processes` | Mapper の確定名を使い、Service の確定名を Controller とエラー設計へ渡す |
 | セッション情報設計 | `session-design` | 役割とキーを分け、補正後のキーを Controller へ渡す |
 | 画面のクラスの対応表 | `screen-styles` | 規則から生成する対応表にも補正・指定・追加を適用する |
-| 画面設計書 | `screen-designs-details`・`screen-designs-operations`（一覧画面は 2026-11-28 に ID 付きレコードにして、この仕組みから外した） | 論理画面の確定値、入力制約と確定した読み出し先を使う |
+| 画面設計書 | `screen-designs-operations`（一覧画面と詳細画面は 2026-11-28 に ID 付きレコードにして、この仕組みから外した） | 論理画面の確定値、入力制約と確定した読み出し先を使う |
 | エラー設計書 | `error-handling` | メッセージ・処理・セッションを入力に例外と応答を保存 |
 | 画面遷移設計 | `dashboard-flows`・`screen-flows` | 確定した URL・Mapper・Service・セッションキーを使う |
 | ドメインと関連 | `domains`・`domain-relations` | 補正した業務情報を使い、関連の名前は確定したドメイン定義を読む |

@@ -6,18 +6,6 @@ documents:
     kind: dashboard-flows
     source: todo-dashboard
     path: design/detail/final/controllers/dashboards/todo-dashboard.yaml
-  - id: DOC-screen-designs-details.category
-    kind: screen-designs-details
-    source: category
-    path: design/detail/final/screen-designs/details/category.yaml
-  - id: DOC-screen-designs-details.tag
-    kind: screen-designs-details
-    source: tag
-    path: design/detail/final/screen-designs/details/tag.yaml
-  - id: DOC-screen-designs-details.todo
-    kind: screen-designs-details
-    source: todo
-    path: design/detail/final/screen-designs/details/todo.yaml
   - id: DOC-screen-designs-operations.add-category
     kind: screen-designs-operations
     source: add-category

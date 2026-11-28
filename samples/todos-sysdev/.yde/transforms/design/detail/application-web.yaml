@@ -3,7 +3,7 @@ name: 確定した画面・遷移・読出しを業務 Web アプリに結び付
 scope: design
 dependsOn:
   - detail-pages-lists
-  - screen-designs-details
+  - detail-pages-details
   - screen-designs-operations
   - screen-flows
   - dashboard-flows
@@ -41,14 +41,15 @@ input:
                   screen:
                     $apply: page-record-screen
                     $at: values.record
+            # 詳細画面も ID 付きレコード（PAGE-）。同じ入力アダプタを通す
             - $each:
-                $view: screen-designs-details-input
+                $view: detail-model-pages-details
               $build:
-                $each: values.record.screens
-                $build:
-                  $apply: page
-                  $with: {}
-              $flatten: true
+                $apply: page-record-page
+                $with:
+                  screen:
+                    $apply: page-record-screen
+                    $at: values.record
             - $each:
                 $view: screen-designs-operations-input
               $build:
@@ -342,6 +343,16 @@ rules:
             - ^SCR-(.*)$
       template:
         $copy: template
+      # 詳細画面の読み出し（MTH-）→ Mapper 名.メソッド名
+      read:
+        $when:
+          - path: read
+            exists: true
+        $then:
+          $apply: page-record-method
+          $with:
+            ref:
+              $copy: read
       page:
         $apply: page-record-node
         $at: page
@@ -420,6 +431,7 @@ rules:
         oneOf:
           - operation
           - entity
+          - of
           - to
           - from
           - empty
@@ -1085,19 +1097,17 @@ rules:
                 $copy: .
                 $of: screenId
         - $each:
-            $view: screen-designs-details-input
-          $build:
-            $each: values.record.screens
-            $build:
-              $when:
-                - path: id
-                  equals:
-                    $copy: .
-                    $of: screenId
-              $then:
-                screen:
-                  $copy: id
+            $view: detail-model-pages-details
           $flatten: true
+          $build:
+            $apply: page-record-route
+            $with:
+              screen:
+                $apply: page-record-screen
+                $at: values.record
+              screenId:
+                $copy: .
+                $of: screenId
         - $each:
             $view: screen-designs-operations-input
           $build:

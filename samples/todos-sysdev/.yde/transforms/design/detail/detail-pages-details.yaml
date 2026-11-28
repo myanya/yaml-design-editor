@@ -1,0 +1,724 @@
+id: detail-pages-details
+name: 詳細設計項目一覧（画面の部品と入力。詳細画面）
+description: >-
+  具体システムモデルの「画面の部品と入力」のうち、詳細画面を ID 付きレコードで作る（ADR-0042）。詳細画面 1 つを 1 ファイルにし、
+  テンプレート 1 枚（PAGE-）に設計 ID を振る。部品の木（page・notice・facts・section・table・actions）は HTML の手前の形で、
+  プログラム設計が Thymeleaf のテンプレートに機械的に写す。
+  部品の木の中で、ほかのレコードを指す値は ID で参照する: 操作（ACT-）・Mapper のメソッド（MTH-）・エンティティ（ENT-）・画面（SCR-）。
+  表示に使う値（ラベル・リクエストの URL・ボタンを出す状態・書式・区分値のラベル）と、行モデルのプロパティへのパス（item・表の of・行の番号の param）は、値のまま持つ
+  （次の段が要る情報は、この段が運ぶ）。
+  入力は、基本設計のレコード（画面・エンティティと項目・操作・状態と遷移）と、同じ詳細設計のレコード（テーブルへの読み書き）だけで、
+  業務モデル・中間ファイル（操作を解いた形・画面を解いた形）・URL と Mapper の名前のマッピングテーブルは読まない。
+  決め打ちの規則: 値の項目は 2 段の facts（日付は型の書式・区分値はラベル・参照は参照先の名前と詳細画面へのリンク）・
+  繰り返しの項目と入れ子で持つ要素は、見出しつきの表（行を番号で指す操作と、入れ子の要素を受け手にする操作は、行のボタン）・
+  画面のボタンは操作の最初の画面へのリンク（Lifecycle の状態で出す・出さない。起点の画面の ID を from で渡す）・読み出しは Mapper の findDetail。
+  補正前のファイルは作らない
+scope: business
+each: designDetails
+output: design/detail/final/screen-designs/details/{source}.yaml
+dependsOn:
+  - basic-screens
+  - basic-entities
+  - basic-operations
+  - basic-states
+  - detail-table-access
+  - detail-document-input-gate
+input:
+  # 詳細画面のレコード（SCR-。kind が detail）。1 件が 1 ファイルになる
+  designDetails:
+    $each:
+      $view: basic-model-screens
+    $flatten: true
+    $build:
+      $when:
+        - path: values.record.kind
+          equals: detail
+      $then:
+        - $copy: values.record
+  # 画面のレコード（入力画面・確認画面を含む）。参照先の詳細画面の ID と、操作の最初の画面のリクエストを引く
+  designScreens:
+    $each:
+      $view: basic-model-screens
+    $build:
+      $copy: values.record
+  designActions:
+    $each:
+      $view: basic-model-operations
+    $build:
+      id:
+        $copy: values.record.id
+      label:
+        $copy: values.record.label
+      transition:
+        $copy: values.record.transition
+      receiver:
+        $copy: values.record.receiver
+      row:
+        $copy: values.record.row
+  designLifecycles:
+    $each:
+      $view: basic-model-states
+    $build:
+      id:
+        $copy: values.record.id
+      states:
+        $copy: values.record.states
+      transitions:
+        $copy: values.record.transitions
+  # エンティティ（ENT-）と、その項目（FLD-）。参照先の名前の項目・入れ子で持つ要素の列を引く
+  designEntities:
+    $each:
+      $view: basic-model-entities
+    $build:
+      id:
+        $copy: values.record.id
+      title:
+        $copy: values.record.title
+      items:
+        $copy: values.record.items
+  # 同じ詳細設計の、テーブルへの読み書きのメソッド（MTH-）。詳細画面の読み出しのメソッドを引く
+  designMethods:
+    $each:
+      $view: detail-model-table-access
+    $flatten: true
+    $build:
+      $each: values.record.methods
+      $build:
+        id:
+          $copy: id
+        name:
+          $copy: name
+        kind:
+          $copy: kind
+        sources:
+          $copy: sources
+build:
+  id:
+    $format: PAGE-{source}
+  source:
+    $copy: id
+  kind: detail
+  label:
+    $copy: label
+  template:
+    $format: '{source}/detail'
+  # 読み出し: この画面（SCR-）を作る元にした findDetail のメソッド
+  read:
+    $apply: first
+    $with:
+      matches:
+        $each: designMethods
+        $of: model
+        $build:
+          $when:
+            - path: name
+              equals: findDetail
+            - path: sources
+              includes:
+                $copy: id
+                $of: element
+          $then:
+            $copy: id
+  page:
+    title:
+      $copy: label
+    width: l
+    body:
+      $concat:
+        - - notice:
+              kind: done
+        - - facts:
+              of:
+                $copy: entity
+              columns: 2
+              items:
+                $each: items
+                $build:
+                  $apply: fact
+                  $with:
+                    ref:
+                      $copy: item
+        - $each: tables
+          $build:
+            $apply: table-section
+            $with:
+              ref:
+                $copy: item
+        - - actions:
+              $each: buttons
+              $build:
+                $apply: button
+rules:
+  - id: first
+    with:
+      - matches
+    build:
+      $copy: '[0]'
+      $of: matches
+  - id: action-of
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designActions
+          $of: model
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: .
+  - id: request-of
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designScreens
+          $of: model
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: request
+  # ボタン（BTN-）: 操作（ACT-）へのリンク。名称は、この画面でだけ変えた名称があればそれ、無ければ操作の名称。
+  # 行き先は、ボタンが指す画面（操作の入力画面か確認画面）のリクエスト。出す条件は、操作の遷移の遷移元の状態
+  - id: button
+    build:
+      $apply: button-of
+      $with:
+        action:
+          $apply: action-of
+          $with:
+            ref:
+              $copy: operation
+  - id: button-of
+    with:
+      - action
+    build:
+      operation:
+        $copy: operation
+      label:
+        $first:
+          - $copy: label
+          - $copy: label
+            $of: action
+      kind: link
+      to:
+        $apply: request-of
+        $with:
+          ref:
+            $copy: to
+      from:
+        $copy: id
+        $of: element
+      emphasis: secondary
+      shownWhen:
+        $apply: shown-when
+        $with:
+          action:
+            $copy: .
+            $of: action
+  - id: shown-when
+    with:
+      - action
+    when:
+      - of: action
+        path: transition
+        exists: true
+    build:
+      $apply: shown-values
+      $with:
+        values:
+          $each: designLifecycles
+          $of: model
+          $bind: lc
+          $flatten: true
+          $build:
+            $each: transitions
+            $flatten: true
+            $build:
+              $when:
+                - path: id
+                  equals:
+                    $copy: transition
+                    $of: action
+              $then:
+                $each: from
+                $bind: st
+                $flatten: true
+                $build:
+                  $each: states
+                  $of: lc
+                  $build:
+                    $when:
+                      - path: id
+                        equals:
+                          $copy: .
+                          $of: st
+                    $then:
+                      $copy: value
+  - id: shown-when
+    with:
+      - action
+    build: いつも
+  - id: shown-values
+    with:
+      - values
+    when:
+      - of: values
+        path: .
+        empty: false
+    build:
+      $copy: .
+      $of: values
+  - id: shown-values
+    with:
+      - values
+    build: いつも
+  # 詳細画面（SCR-。kind が detail）を、エンティティ（ENT-）から引く
+  - id: detail-screen
+    with:
+      - entity
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designScreens
+          $of: model
+          $build:
+            $when:
+              - path: kind
+                equals: detail
+              - path: entity
+                equals:
+                  $copy: .
+                  $of: entity
+            $then:
+              $copy: id
+  # 項目（FLD-）を ID で引く
+  - id: field-row
+    with:
+      - ref
+    build:
+      $view: basic-model-fields
+      $where:
+        - path: id
+          equals:
+            $copy: .
+            $of: ref
+      $one: true
+  # エンティティ（ENT-）を ID で引く
+  - id: entity-of
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designEntities
+          $of: model
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: .
+  # 見せる項目 1 つ（画面のレコードの items）。参照の項目の行き先は、画面のレコードが指す詳細画面
+  - id: fact
+    with:
+      - ref
+    build:
+      $apply: fact-of
+      $with:
+        row:
+          $apply: field-row
+          $with:
+            ref:
+              $copy: .
+              $of: ref
+  - id: fact-of
+    with:
+      - row
+    build:
+      $apply: shown
+      $with:
+        field:
+          $copy: values.record
+          $of: row
+        link:
+          $copy: link
+        label:
+          $copy: values.record.label
+          $of: row
+  # 項目 1 つの見せ方: 日付は型の書式・区分値はラベル・参照は参照先の名前と詳細画面へのリンク・
+  # 複数行の文は改行を保つ・真偽値は印・数値は右寄せ
+  - id: shown
+    with:
+      - field
+      - link
+      - label
+    build:
+      item:
+        $copy: key
+        $of: field
+      label:
+        $copy: .
+        $of: label
+      format:
+        $first:
+          - $copy: format
+            $of: field
+          - $copy: item.format
+            $of: field
+      labels:
+        $when:
+          - of: field
+            path: base
+            equals: enum
+        $then:
+          $copy: values
+          $of: field
+      link:
+        $first:
+          - $when:
+              - of: field
+                path: base
+                equals: ref
+            $then:
+              to:
+                $apply: link-target
+                $with:
+                  link:
+                    $copy: .
+                    $of: link
+                  entity:
+                    $copy: reference.entities[0]
+                    $of: field
+              name:
+                $apply: title-key
+                $with:
+                  entity:
+                    $copy: reference.entities[0]
+                    $of: field
+          - $when:
+              - of: field
+                path: item.base
+                equals: ref
+            $then:
+              to:
+                $apply: link-target
+                $with:
+                  link:
+                    $copy: .
+                    $of: link
+                  entity:
+                    $copy: item.reference.entities[0]
+                    $of: field
+              name:
+                $apply: title-key
+                $with:
+                  entity:
+                    $copy: item.reference.entities[0]
+                    $of: field
+              many: true
+      keepBreaks:
+        $when:
+          - of: field
+            path: multiline
+            equals: true
+        $then: true
+      mark:
+        $when:
+          - of: field
+            path: base
+            equals: boolean
+        $then:
+          'true': 済
+          'false': 未
+      align:
+        $when:
+          - of: field
+            path: base
+            oneOf:
+              - int
+              - number
+        $then: end
+  # 参照の項目の行き先: 画面のレコードが指す詳細画面。無ければ、参照先のエンティティの詳細画面
+  - id: link-target
+    with:
+      - link
+      - entity
+    build:
+      $first:
+        - $copy: .
+          $of: link
+        - $apply: detail-screen
+          $with:
+            entity:
+              $copy: .
+              $of: entity
+  # 参照先の名前の項目: 参照先のエンティティのタイトルの項目（FLD-）のキー
+  - id: title-key
+    with:
+      - entity
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designEntities
+          $of: model
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: entity
+            $then:
+              $value:
+                extract:
+                  - path: title
+                  - '[^.]+$'
+  # 表 1 つ（画面のレコードの tables）: 見出しと表。見出しは、この画面でだけ変えた名称があればそれ、無ければ項目の名称
+  - id: table-section
+    with:
+      - ref
+    build:
+      $apply: table-part
+      $with:
+        row:
+          $apply: field-row
+          $with:
+            ref:
+              $copy: .
+              $of: ref
+        entity:
+          $copy: entity
+  # 入れ子で持つ要素（エンティティ）の表: 列は、その要素の項目。行のボタンは、その要素を受け手にする操作
+  # （変更前の導出と同じ結果にするため、行を番号で指す操作のボタンは出していない。devtrack UX-385）
+  - id: table-part
+    with:
+      - row
+      - entity
+    when:
+      - path: entity
+        exists: true
+    build:
+      section:
+        title:
+          $first:
+            - $copy: label
+            - $copy: values.record.label
+              $of: row
+        body:
+          - table:
+              of:
+                $copy: values.record.key
+                $of: row
+              columns:
+                $apply: entity-columns
+                $with:
+                  entity:
+                    $apply: entity-of
+                    $with:
+                      ref:
+                        $copy: .
+                        $of: entity
+              rowActions:
+                $each: rowButtons
+                $flatten: true
+                $build:
+                  $apply: entity-button
+                  $with:
+                    action:
+                      $apply: action-of
+                      $with:
+                        ref:
+                          $copy: operation
+                    entity:
+                      $copy: .
+                      $of: entity
+  # 繰り返しの項目（オブジェクトの並び）の表: 列は、項目の要素の項目。行のボタンは、行を番号で指す操作（番号は行が運ぶ）
+  - id: table-part
+    with:
+      - row
+      - entity
+    build:
+      section:
+        title:
+          $first:
+            - $copy: label
+            - $copy: values.record.label
+              $of: row
+        body:
+          - table:
+              of:
+                $copy: values.record.key
+                $of: row
+              columns:
+                $each: values.record.item.fields
+                $of: row
+                $build:
+                  $apply: column
+              rowActions:
+                $apply: non-empty
+                $with:
+                  list:
+                    $each: rowButtons
+                    $build:
+                      $apply: row-button
+  - id: entity-columns
+    with:
+      - entity
+    build:
+      $each: items
+      $of: entity
+      $build:
+        $apply: column
+  # 表の列 1 つ。名称は、画面の値の項目に同じキーの項目があれば、その項目の名称
+  # （変更前の導出と同じ結果にするための決まり。入れ子の要素の列の名称が、画面の項目の名称で置き換わる。devtrack UX-386）
+  - id: column
+    build:
+      $apply: shown
+      $with:
+        field:
+          $copy: .
+        link:
+          $copy: link
+        label:
+          $first:
+            - $apply: first
+              $with:
+                matches:
+                  $apply: screen-item-labels
+                  $with:
+                    wanted:
+                      $copy: key
+            - $copy: label
+  - id: screen-item-labels
+    with:
+      - wanted
+    build:
+      $each: items
+      $of: element
+      $flatten: true
+      $build:
+        $apply: item-label-if
+        $with:
+          wanted:
+            $copy: .
+            $of: wanted
+          row:
+            $apply: field-row
+            $with:
+              ref:
+                $copy: item
+  - id: item-label-if
+    with:
+      - wanted
+      - row
+    when:
+      - of: row
+        path: values.record.key
+        equals:
+          $copy: .
+          $of: wanted
+    build:
+      - $copy: values.record.label
+        $of: row
+  - id: item-label-if
+    with:
+      - wanted
+      - row
+    build: []
+  # 空の並びは出さない
+  - id: non-empty
+    with:
+      - list
+    when:
+      - of: list
+        path: .
+        empty: false
+    build:
+      $copy: .
+      $of: list
+  # 入れ子で持つ要素の表の行のボタン: その要素を受け手にする操作だけ
+  - id: entity-button
+    with:
+      - action
+      - entity
+    when:
+      - of: action
+        path: receiver
+        equals:
+          $copy: .
+          $of: entity
+    build:
+      - $apply: button-of
+        $with:
+          action:
+            $copy: .
+            $of: action
+  - id: entity-button
+    with:
+      - action
+      - entity
+    build: []
+  # 行を番号で指す操作のボタン: ふつうのボタンに、番号を運ぶ決まり（受け取る値の名前と、行の並び順の項目）を足す
+  - id: row-button
+    build:
+      $apply: row-button-of
+      $with:
+        action:
+          $apply: action-of
+          $with:
+            ref:
+              $copy: operation
+  - id: row-button-of
+    with:
+      - action
+    build:
+      operation:
+        $copy: operation
+      label:
+        $first:
+          - $copy: label
+          - $copy: label
+            $of: action
+      kind: link
+      to:
+        $apply: request-of
+        $with:
+          ref:
+            $copy: to
+      row:
+        param:
+          $apply: row-param-key
+          $of: action
+        item: seq
+      from:
+        $copy: id
+        $of: element
+      emphasis: secondary
+      shownWhen:
+        $apply: shown-when
+        $with:
+          action:
+            $copy: .
+            $of: action
+  - id: row-param-key
+    build:
+      $value:
+        extract:
+          - path: row.param
+          - '[^.]+$'

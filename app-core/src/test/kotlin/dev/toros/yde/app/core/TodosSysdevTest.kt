@@ -154,7 +154,7 @@ class TodosSysdevTest {
         assertEquals(listOf("delete-todo-comment/confirm"), list(deleteCommentDesign, "screens").map { it["id"] })
         assertTrue("対象の行（コメント一覧）" in deleteCommentDesign.toString(), "確認画面に、番号の指す行の今の値を見せる")
         val detailDesign = doc("design/detail/final/screen-designs/details/todo.yaml").toString()
-        assertTrue("to=GET /todo/{id}/delete-todo-comment/confirm, row={param=row, item=seq}" in detailDesign, detailDesign.substringAfter("コメント一覧").take(600))
+        assertTrue("operation=ACT-delete-todo-comment, label=コメントを削除する, kind=link, to=GET /todo/{id}/delete-todo-comment/confirm, row={param=row, item=seq}, from=SCR-todo" in detailDesign, detailDesign.substringAfter("コメント一覧").take(600))
         val access = list(doc("design/detail/final/table-access/todo.yaml"), "methods")
         val overdue = access.single { it["name"] == "selectTodoDashboardOverdue" }
         assertTrue((overdue["where"] as List<*>).any { (it as Map<*, *>).let { row -> row["item"] == "status" && row["op"] == "in" && row["values"] == listOf("OPEN", "IN_PROGRESS") } }, "区画の条件の State は値の条件")
@@ -547,7 +547,7 @@ class TodosSysdevTest {
         assertTrue(concepts("detail-processes").all { c -> listOf("designActions", "designRules", "designDecisions").any { c.toString().startsWith(it) } }, "処理の手順は、基本設計と詳細設計のレコードだけを読む: ${concepts("detail-processes")}")
         val processDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-processes" }
         assertEquals(setOf("basic-operations", "basic-entities", "basic-types", "basic-states", "basic-rules", "detail-table-access", "detail-status", "detail-document-input-gate"), processDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（操作を解いた形）・名前のマッピングテーブルに依存しない")
-        listOf("screen-designs-details", "screen-designs-operations", "screen-flows", "session-design").forEach { id ->
+        listOf("screen-designs-operations", "screen-flows", "session-design").forEach { id ->
             assertTrue(concepts("$id-derived").none { it.toString().startsWith("actions") }, "$id の導出は、業務モデルの操作を直接読まない: ${concepts("$id-derived")}")
             assertTrue(concepts("$id-derived").any { it.toString().startsWith("designActions") }, "$id の導出は、操作を基本設計の項目から読む: ${concepts("$id-derived")}")
         }
@@ -557,6 +557,12 @@ class TodosSysdevTest {
         val listPagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-lists" }
         assertEquals(setOf("basic-screens", "basic-queries", "basic-entities", "basic-types", "basic-operations", "basic-states", "basic-messages", "detail-table-access", "detail-document-input-gate"),
             listPagesDefinition.dependsOn.toSet(), "作る元は基本設計のレコードと、同じ詳細設計のレコード")
+        // 詳細画面も同じ。業務モデル（エンティティの項目の並び）も、中間ファイル（操作を解いた形・画面を解いた形）も読まない
+        val detailPages = concepts("detail-pages-details").map { it.toString().substringBefore(".") }.toSet()
+        assertEquals(setOf("designDetails", "designScreens", "designActions", "designLifecycles", "designEntities", "designMethods"), detailPages, "詳細画面: ${concepts("detail-pages-details")}")
+        val detailPagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-details" }
+        assertEquals(setOf("basic-screens", "basic-entities", "basic-operations", "basic-states", "detail-table-access", "detail-document-input-gate"),
+            detailPagesDefinition.dependsOn.toSet(), "作る元は基本設計のレコードと、同じ詳細設計のレコード")
         // 操作を解いた形は、基本設計の項目（操作・エンティティ・型・状態と遷移・データの決まり）だけから作る
         assertTrue(concepts("basic-operations-resolved").all { c -> listOf("operations", "entities", "lifecycles", "rules", "types").any { c.toString() == it || c.toString().startsWith("$it.") } }, "操作を解いた形: ${concepts("basic-operations-resolved")}")
         // テーブルへの読み書きは、基本設計の項目（エンティティ・操作・データの決まり・一覧の検索条件・画面）だけを入口で組んで読む。業務モデルも、解いた形も読まない

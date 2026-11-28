@@ -1,0 +1,15 @@
+id: UX-386
+title: todos-sysdev の詳細画面の設計で、表の列の名称が、画面の同じキーの項目の名称で置き換わる（作業項目の「作業」が「タイトル」になる）
+status: todo
+kind: bug
+origin_on: 2026-11-28
+origin: todos-sysdev で、詳細画面の画面設計を ID 付きレコードにしたとき（歩 4-2c）
+memo: |-
+  基本設計では、作業項目のタイトルの項目（FLD-todo-task.title）の名称は「作業」。
+  ところが、詳細設計の画面の部品（design/detail/final/screen-designs/details/todo.yaml の「作業項目」の表の列）と、
+  生成したアプリの画面では「タイトル」になっている。
+  変更前の導出（screen-designs-details-derived の detail-map）が、部品の木の中の「item と label を持つ節」の名称を、
+  画面の値の項目（TODO の項目）のうちキーが同じものの名称で置き換えていたため（意図は、値の項目の名称を画面のレコードに合わせること）。
+  表の列のキー（title）が、TODO の項目のキー（title）とたまたま同じなので、列の名称まで置き換わる。
+  歩 4-2c では、変更前と同じ出力にするため、新しい変換定義（detail-pages-details の column・screen-item-labels）でも同じ置き換えを残した。
+  直すとき: 列の名称は、列の項目（FLD-）の名称をそのまま使う（screen-item-labels と item-label-if を消す）。app/ の todo/detail.html が変わる。
