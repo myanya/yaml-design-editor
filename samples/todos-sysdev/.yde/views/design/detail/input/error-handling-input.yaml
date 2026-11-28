@@ -1,10 +1,11 @@
 id: error-handling-input
-name: '生成入力（確定項目: error-handling）'
+name: 詳細設計の生成入力（エラーハンドリング）
+description: エラーハンドリングのレコードを、1 ファイルまとめて読む（例外 EXC-・共通の例外ハンドラ・操作ごとの例外・エラー画面・設定）
 rows:
-  idPattern: DOC-error-handling.*
+  idPattern: SYS-detail-error-handling
   schemaIds:
-    - error-handling
+    - detail-error-handling
 columns:
   - label: record
     path: .
-    schemaId: error-handling
+    schemaId: detail-error-handling

@@ -6,6 +6,7 @@ tables:
     kind: main
     source: ENT-category
     primaryKeyName: pk_category
+    entity: category
     originalName: category
     columns:
       - seq: '01'
@@ -34,6 +35,7 @@ tables:
     kind: main
     source: ENT-tag
     primaryKeyName: pk_tag
+    entity: tag
     originalName: tag
     columns:
       - seq: '01'
@@ -62,6 +64,7 @@ tables:
     kind: main
     source: ENT-todo
     primaryKeyName: pk_todo
+    entity: todo
     originalName: todo
     columns:
       - seq: '01'
@@ -222,6 +225,7 @@ tables:
     source: ENT-todo-task
     parent: TBL-todo
     primaryKeyName: pk_todo_task
+    entity: todo-task
     originalName: todo_task
     columns:
       - seq: '01'

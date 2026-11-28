@@ -50,16 +50,16 @@
 # design/detail/inputs/documents/corrections.yaml
 inputId: INPUT-detail-document-corrections
 corrections:
-  - id: SCOR-exception-name
-    kind: error-handling
-    target: DOC-error-handling.error-handling
-    select: {collection: exceptions, key: kind, equals: refused}
-    set: {class: OperationRefused}
-    reason: 例外のクラス名を統一する
+  - id: SCOR-session-token
+    kind: session-design
+    target: DOC-session-design.session-design
+    select: {collection: attributes, key: role, equals: token}
+    set: {key: confirmationToken}
+    reason: セッション属性の名前を統一する
 specifications: []
 ```
 
-項目の形にした種類（状態の型・テーブルへの読み書き）は、文書への補正ではなく、項目の ID を対象にした個別の判断で書く。
+ID 付きレコードにした種類（状態の型・テーブルへの読み書き・処理の手順・エラーハンドリング）は、文書への補正ではなく、レコードの ID を対象にしたオーバーライド（個別の判断）で書く。
 
 ```yaml
 # design/detail/inputs/decisions.yaml

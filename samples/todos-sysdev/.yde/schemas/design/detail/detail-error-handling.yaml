@@ -1,0 +1,77 @@
+id: detail-error-handling
+name: 詳細設計項目一覧（エラーハンドリング）
+kind: document
+description: >-
+  具体システムモデルの「エラーハンドリング」。例外（EXC-）・共通の例外ハンドラ（@ControllerAdvice）・操作ごとに投げる例外・エラー画面・設定を持つ。
+  ハンドラと、操作ごとの例外は、例外を ID で参照する。操作は、処理の手順のレコード（PRC-）を ID で参照する（Service の名前はコピーしない）。
+  オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、例外のクラス名（class）。
+  エラー設計書は、このレコードを読むビュー。生成物（.yde/transforms/design/detail/detail-error-handling.yaml）で、手で直さない
+match: design/detail/final/error-handling.yaml
+entity:
+  type: sysdev-error-handling
+  defines: true
+root:
+  type: object
+  fields:
+    - { key: documentId, type: id, required: true }
+    - key: exceptions
+      label: 例外
+      type: array
+      display: table
+      item:
+        type: object
+        fields:
+          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^EXC-\S+$' }
+          - key: kind
+            label: 種類
+            type: enum
+            required: true
+            values:
+              - { value: refused, label: 業務エラー }
+              - { value: notFound, label: 対象なし }
+              - { value: invalidToken, label: 二重送信・タイムアウト }
+              - { value: unexpected, label: 想定外エラー }
+          - { key: class, label: クラス, type: string, required: true, role: title }
+          - { key: extends, label: 継承元, type: string }
+          - { key: holds, label: 持つ値, type: string }
+          - { key: means, label: 意味, type: string }
+          - { key: thrownBy, label: 投げる所, type: string }
+          - { key: caughtBy, label: 受ける所, type: string }
+          - { key: transaction, label: トランザクション, type: string }
+          - { key: log, label: ログ, type: string }
+        unknownFields: error
+    - key: advice
+      label: 共通の例外ハンドラ
+      type: object
+      fields:
+        - { key: class, label: クラス, type: string, required: true }
+        - { key: annotation, label: アノテーション, type: string }
+        - key: handlers
+          label: ハンドラ
+          type: array
+          display: table
+          item:
+            type: object
+            unknownFields: allow
+            fields:
+              - { key: exception, label: 例外, type: ref, required: true, idPatterns: [EXC-*] }
+              - { key: status, label: HTTP ステータス, type: int }
+              - { key: view, label: 画面, type: string }
+    - key: operations
+      label: 操作ごとの例外
+      type: array
+      display: table
+      item:
+        type: object
+        fields:
+          - { key: process, label: 処理, type: ref, required: true, idPatterns: [PRC-*] }
+          - { key: handler, label: Controller のハンドラ, type: string }
+          - key: throws
+            label: 投げる例外
+            type: array
+            item: { type: ref, idPatterns: [EXC-*] }
+        unknownFields: error
+    - { key: screens, label: エラー画面, type: any }
+    - { key: settings, label: 設定, type: any }
+    - { key: decisions, label: 適用したオーバーライド, type: any }
+  unknownFields: error

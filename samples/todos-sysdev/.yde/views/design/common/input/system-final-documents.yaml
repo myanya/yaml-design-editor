@@ -4,7 +4,6 @@ rows:
   idPattern: DOC-*
   schemaIds:
     - dashboard-flow
-    - error-handling
     - screen-design-detail
     - screen-design-list
     - screen-design-operation

@@ -16,7 +16,7 @@ dependsOn:
   - system-session-bindings
   - screen-designs-operations
   - basic-screens-resolved
-  - error-handling
+  - detail-error-handling
   - detail-document-input-gate
   - system-screen-bindings
 input:

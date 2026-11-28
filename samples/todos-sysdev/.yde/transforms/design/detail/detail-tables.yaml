@@ -685,6 +685,12 @@ rules:
                           set:
                             originalName:
                               $copy: name
+                            # 主のテーブルは、業務のエンティティ型の名前を運ぶ（次の段の Service のプログラム設計が、基本設計を読まずにここを読む）
+                            entity:
+                              $value:
+                                extract:
+                                  - path: source
+                                  - ^ENT-(.*)$
                           priority: individual
                           source:
                             id: contract

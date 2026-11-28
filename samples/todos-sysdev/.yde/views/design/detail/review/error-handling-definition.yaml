@@ -1,0 +1,21 @@
+id: error-handling-definition
+name: エラー設計書（例外）
+description: 詳細設計の「エラーハンドリング」の例外を一覧する。エラー設計書にあたるビューで、値は確定したレコード（design/detail/final/error-handling.yaml）から読む
+rows: { idPattern: "EXC-*", schemaIds: [detail-error-handling] }
+columns:
+  - label: クラス
+    path: class
+  - label: 種類
+    path: kind
+  - label: 意味
+    path: means
+  - label: 投げる所
+    path: thrownBy
+  - label: 受ける所
+    path: caughtBy
+  - label: トランザクション
+    path: transaction
+  - label: ログ
+    path: log
+  - label: 設計項目ID
+    path: id

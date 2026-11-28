@@ -3,7 +3,7 @@ name: 状態型と業務例外の生成値を確定する
 scope: design
 dependsOn:
   - detail-status
-  - error-handling
+  - detail-error-handling
 output: design/detail/final/application-runtime-model.yaml
 input:
   states:

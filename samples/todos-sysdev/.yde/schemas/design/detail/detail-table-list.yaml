@@ -91,6 +91,10 @@ root:
             label: 主キーの制約名
             type: string
             description: pk_テーブル名
+          - key: entity
+            label: エンティティ型
+            type: string
+            description: 主のテーブルの、業務のエンティティ型の名前（導出元のエンティティから運ぶ）。Service のプログラム設計が、基本設計を読まずにここを読む
           - key: columns
             label: カラム一覧
             type: array

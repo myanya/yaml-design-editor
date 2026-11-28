@@ -1,0 +1,20 @@
+id: error-handling-definition-operations
+name: エラー設計書（操作ごとの例外）
+description: 操作（処理の手順）ごとに、Service のメソッド・Controller のハンドラ・投げる例外を一覧する。Service の名前は、参照している処理のレコード（PRC-）から取得する
+rows:
+  match:
+    - node: { id: "PRC-*", bind: p }
+  rowKey: p
+columns:
+  - label: 操作
+    of: p
+    path: label
+  - label: Service のクラス
+    of: p
+    path: service.class
+  - label: Service のメソッド
+    of: p
+    path: service.method
+  - label: 確認時のチェック
+    of: p
+    path: confirm

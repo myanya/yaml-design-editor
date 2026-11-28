@@ -3,7 +3,6 @@ name: 全設計書の確定前検査
 scope: design
 dependsOn:
   - dashboard-flows
-  - error-handling
   - screen-designs-details
   - screen-designs-lists
   - screen-designs-operations
@@ -178,32 +177,6 @@ rules:
         $concat:
           - $each:
               $view: dashboard-flows-derived-input
-            $bind: derived
-            $build:
-              $when:
-                - path: values.record.value
-                  exists: true
-              $then:
-                target:
-                  $copy: values.record.id
-                expected:
-                  $copy: values.record.value.id
-                actual:
-                  $apply: contract-first
-                  $with:
-                    matches:
-                      $each: .
-                      $of: documents
-                      $build:
-                        $when:
-                          - path: designId
-                            equals:
-                              $copy: values.record.id
-                              $of: derived
-                        $then:
-                          $copy: id
-          - $each:
-              $view: error-handling-derived-input
             $bind: derived
             $build:
               $when:
@@ -702,26 +675,6 @@ rules:
                 path: collection
                 oneOf:
                   - screens
-          $then:
-            input:
-              $copy: id
-              $of: input
-            collection:
-              $copy: collection
-              $of: input
-            reason: このコレクションへの追加には対応していません
-        - $when:
-            - path: kind
-              of: input
-              equals: error-handling
-            - not:
-                of: input
-                path: collection
-                oneOf:
-                  - exceptions
-                  - refusals
-                  - screens
-                  - settings
           $then:
             input:
               $copy: id

@@ -19,7 +19,7 @@
 - `app/data/` は実行時の保存データで、生成記録にも Git にも入れません。Java パッケージの `data/` は生成ソースとして登録します。コミット前は `scripts/export-app-index.ps1` で Git の登録内容を取り出し、その内容で再生成と独立ビルドを確認します。
 - 画面の入力は、操作の入力（`PRM-`）が持ちます。画面を解いた形（`basic-screens-resolved`）の入力から、Form とメッセージを生成します（画面だけの入力の決まりは持ちません）。
 - テーブルの項目は、変換定義 `detail-tables` の 1 本で作ります（基本設計の項目からの導出と、台帳・型対応・補正の合成を 1 本で行い、補正前のファイルは作りません。当てた補正は `decisions` に残ります）。ビューへ補正の適用を戻さず、DDL と Mapper は同じ物理名を読みます。
-- 詳細設計項目一覧（`design/detail/final/tables.yaml`）には、詳細設計にだけ出てくるものと、次の段が要るので運ぶもの（カラムの `base`・`maxLength`・`default`）を持たせます。行モデルのプログラム設計（`application-data-model`）はカラムの項目だけを読み、基本設計を読みません。名称・必須・選択肢は、テーブル設計書のビューが導出元をたどって読みます。SQL の型は型対応表（`design/detail/inputs/tables/sql-types.yaml`。人が書く）で決め、DDL はレポート `ddl` で作り直します（`TodosSysdevTest` が `design/detail/reports/ddl/schema.sql` が最新かを確かめます）。
+- 詳細設計項目一覧（`design/detail/final/tables.yaml`）には、詳細設計にだけ出てくるものと、次の段が要るので運ぶもの（カラムの `base`・`maxLength`・`default`、主のテーブルの `entity`＝業務のエンティティ型の名前）を持たせます。Service のプログラム設計（`application-service-programs`）も、基本設計のエンティティを読まず、テーブルのレコードの `entity` を読みます。行モデルのプログラム設計（`application-data-model`）はカラムの項目だけを読み、基本設計を読みません。名称・必須・選択肢は、テーブル設計書のビューが導出元をたどって読みます。SQL の型は型対応表（`design/detail/inputs/tables/sql-types.yaml`。人が書く）で決め、DDL はレポート `ddl` で作り直します（`TodosSysdevTest` が `design/detail/reports/ddl/schema.sql` が最新かを確かめます）。
 - 業務モデルを読む生成には `scope: business` を書きます。確定前の検査は保存スキーマの原文を得るため `scope: design` を使い、業務の値は依存出力から読みます。設計の型は設計のスコープに置き、業務モデルから設計は使いません。
 - 名前の決まり（ケバブからの機械的な変換だけ・URL は業務の ID のまま）と、データ系・画面系・エラーとメッセージ系の決まり（テーブル・カラムの名前・型の対応・採番・前提とデータの決まりの確かめ方・断りの出し方）は README の通りです。
 - 「どの制約（データの決まり）を、操作の実行時にチェックするか」の条件は、エラー定義（`basic-errors`）・メッセージ定義（`basic-messages`）・処理設計書・テーブルへの読み書き・Controller の変換定義に、同じ条件で書いています。1 つを直したら、ほかもそろえます（参照しているメッセージキーが定義にあるかは `TodosSysdevTest` が検証します）。チェックの実装方式（アプリ側の判定か SQL か）は、基本設計のエラー定義には持たせず、処理設計書だけが持ちます。
@@ -39,6 +39,7 @@
   - 処理のレコードは、Service が受け取る入力パラメータの定義（`inputs`。基本設計の操作の入力を、参照先を解決したもの）も持ちます。Service の入力のプログラム設計（`application-service-inputs`）は、基本設計も中間ファイルも読まず、これを読みます。
   - オーバーライドは `decisions.yaml` に書きます（対象 `PRC-`。`serviceClass`・`serviceMethod`）。
   - 処理の手順を入力にする変換定義（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）は、入力アダプタ（`process-document` 以下のルール）で、ID から名前・テキスト・定数名を解決してから読みます。同じアダプタが 4 本にあります（ルールを変換定義の間で共有できないため。devtrack UX-384）。直すときは 4 本をそろえます。
+- `design/detail/final/error-handling.yaml`（エラーハンドリング）も ID 付きレコードです。変換定義は `detail-error-handling` の 1 本で、入力は処理の手順のレコード（`PRC-`）と、基本設計の画面のレコードだけです。例外 `EXC-<種類>` に ID を振り、共通の例外ハンドラと、操作ごとに投げる例外（`operations`）は、例外と処理を ID で参照します。操作ごとの例外は、処理の手順のステップから決めます（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）。オーバーライドは `decisions.yaml`（対象 `EXC-`。`class`）。エラー設計書は、ビュー `error-handling-definition`・`error-handling-definition-operations` です。
 - 詳細設計の方式の指定（全体の判断）は `design/detail/inputs/specifications.yaml` に「方式（`rule`）と対象」で書きます（ID は `DSPC-`。対象は基本設計のエンティティ `ENT-` か区分 `CLS-`）。規則が項目を足す・変えるもので、個別の項目の値を置き換える個別の判断（`decisions.yaml`）とは分けます。いまの方式は論理削除（`soft-delete`）です。
   - `detail-tables` が、対象のエンティティの主のテーブルに、削除の印のカラム（`deleted`。`role: deleted`・`addedBy` に指定の ID）を足します。対象が見つからない指定は、生成が止まります。
   - `detail-table-access` は、方式の指定を読まず、テーブルの項目（削除の印のカラムがあるか）から決めます。消すメソッドは印を立てる update（`softDelete: true`）に、読む・数える・集計のメソッドと、一緒に読む明細・件数の式には「削除されていない」の条件を足します。最大の値（番号と並び順の採番）と足すメソッドは変えません（消した行の番号を使い回さない）。

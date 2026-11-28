@@ -423,10 +423,16 @@
     },
     {
       "id": "errh",
-      "name": "エラー設計書",
+      "name": "エラーハンドリング",
       "column": "detail",
       "lane": "msg",
-      "kind": "error-handling"
+      "transforms": [
+        "detail-error-handling"
+      ],
+      "ids": [
+        "EXC-*",
+        "SYS-detail-error-handling"
+      ]
     },
     {
       "id": "dmodel",
@@ -1188,6 +1194,38 @@
         ]
       },
       {
+        "id": "d-eh",
+        "layer": "detail",
+        "row": 5,
+        "col": 2,
+        "kind": "main",
+        "shape": "items",
+        "label": [
+          "エラーハンドリング",
+          "（項目の形）"
+        ],
+        "members": [
+          "t:detail-error-handling"
+        ],
+        "note": "同じ詳細設計の処理の手順のレコードと、基本設計の画面のレコードだけを読んで作ります。例外（EXC-）に ID を振り、共通の例外ハンドラと、操作ごとに投げる例外は、例外と処理（PRC-）を ID で参照します。オーバーライド（inputs/decisions.yaml）は、例外のクラス名を直接適用します。補正前のファイルと、確定の変換定義はありません。"
+      },
+      {
+        "id": "d-eh-view",
+        "layer": "detail",
+        "row": 5,
+        "col": 3,
+        "kind": "view",
+        "label": [
+          "エラー設計書"
+        ],
+        "views": [
+          "detail/review/error-handling-definition*.yaml"
+        ],
+        "reads": [
+          "d-eh"
+        ]
+      },
+      {
         "id": "d-acc",
         "layer": "detail",
         "row": 3,
@@ -1243,7 +1281,7 @@
         "kind": "work",
         "label": [
           "処理・画面ほか",
-          "の導出（8 種）"
+          "の導出（7 種）"
         ],
         "members": [
           "t:screen-styles-derived",
@@ -1251,7 +1289,6 @@
           "t:screen-designs-lists-derived",
           "t:screen-designs-details-derived",
           "t:screen-designs-operations-derived",
-          "t:error-handling-derived",
           "t:screen-flows-derived",
           "t:dashboard-flows-derived"
         ]
@@ -1280,7 +1317,7 @@
         "shape": "documents",
         "label": [
           "処理・画面ほか",
-          "（文書の形。8 種）"
+          "（文書の形。7 種）"
         ],
         "members": [
           "t:screen-styles",
@@ -1288,7 +1325,6 @@
           "t:screen-designs-lists",
           "t:screen-designs-details",
           "t:screen-designs-operations",
-          "t:error-handling",
           "t:screen-flows",
           "t:dashboard-flows"
         ]
@@ -2166,18 +2202,18 @@
         "label": [
           "エラーの扱い"
         ],
-        "status": "reshape",
+        "status": "same",
         "current": [
-          "t:error-handling"
+          "t:detail-error-handling"
         ],
         "from": [
-          "a-err",
-          "a-msg"
+          "a-scr"
         ],
         "refs": [
           "c-svc"
         ],
-        "unit": "1 ファイル"
+        "unit": "1 ファイル",
+        "note": "2026-11-28 に ID 付きレコードにしました。例外（EXC-）に ID を振り、操作ごとに投げる例外は、処理の手順のレコード（読むステップ・チェックのステップがあるか）から決めます。エラーとメッセージは、処理の手順を通して参照します。"
       },
       {
         "id": "c-base",
@@ -2195,7 +2231,6 @@
           "t:screen-designs-lists-derived",
           "t:screen-designs-details-derived",
           "t:screen-designs-operations-derived",
-          "t:error-handling-derived",
           "t:screen-flows-derived",
           "t:dashboard-flows-derived"
         ]
@@ -2325,7 +2360,7 @@
         "label": [
           "エラー設計書"
         ],
-        "status": "reshape",
+        "status": "same",
         "reads": [
           "c-eh"
         ]
@@ -4676,12 +4711,7 @@
         "from"
       ],
       [
-        "err",
-        "eh",
-        "from"
-      ],
-      [
-        "msg",
+        "scr",
         "eh",
         "from"
       ],

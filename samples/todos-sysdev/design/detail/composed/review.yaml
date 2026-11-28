@@ -6,10 +6,6 @@ documents:
     kind: dashboard-flows
     source: todo-dashboard
     path: design/detail/final/controllers/dashboards/todo-dashboard.yaml
-  - id: DOC-error-handling.error-handling
-    kind: error-handling
-    source: error-handling
-    path: design/detail/final/error-handling.yaml
   - id: DOC-screen-designs-details.category
     kind: screen-designs-details
     source: category

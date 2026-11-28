@@ -1,0 +1,372 @@
+id: detail-error-handling
+name: 詳細設計項目一覧（エラーハンドリング）
+description: >-
+  具体システムモデルの「エラーハンドリング」を、ID 付きレコードで作る（ADR-0042）。例外（EXC-）に ID を振り、
+  共通の例外ハンドラ（@ControllerAdvice）のハンドラと、操作ごとの「どの例外を投げるか」は、例外を ID で参照する。
+  操作ごとの例外は、同じ詳細設計の処理の手順のレコード（PRC-）から決める（読むステップがあれば「対象なし」、チェックのステップがあれば「業務エラー」）。
+  Controller のハンドラの有無は、基本設計の画面のレコード（操作の画面があるか）から決める。
+  入力は、処理の手順と画面のレコードだけで、業務モデル・中間ファイル・名前のマッピングテーブルは読まない。
+  詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、例外の ID を対象にして、ここで直接適用する（例外のクラス名）。
+  補正前のファイルは作らない
+scope: business
+dependsOn:
+  - detail-processes
+  - basic-screens
+  - detail-document-input-gate
+output: design/detail/final/error-handling.yaml
+input:
+  $apply: document
+  $with:
+    composed:
+      $apply: composed-items
+      $with:
+        decisions:
+          $each:
+            $view: detail-decisions-input
+          $build:
+            $copy: values.decision
+        items:
+          - id: EXC-refused
+            kind: refused
+            class: RefusedException
+            extends: RuntimeException
+            holds: メッセージのキー・穴の値（id・state・left・right）・欄の名前（受け取る値が原因のとき）
+            means: 業務の断り（状態・前提・データの決まり）
+            thrownBy: Service（処理設計書の check の手順で断るとき）
+            caughtBy: 各 Controller の確定のハンドラ（確認画面に断りの文を出す。HTTP 200）
+            transaction: 取り消す（RuntimeException なので、@Transactional が書いたものを取り消す）
+            log: 出さない（業務の断りは正常な応答）
+          - id: EXC-notFound
+            kind: notFound
+            class: NotFoundException
+            extends: RuntimeException
+            holds: エンティティ型・ID
+            means: ID を指定して読んで、無い（URL の ID・hidden 項目の ID）
+            thrownBy: Service（findById・findDetail の結果が無いとき）
+            caughtBy: GlobalExceptionHandler（見つからない画面。HTTP 404）
+            transaction: 取り消す
+            log: INFO（エンティティ型と ID）
+          - id: EXC-invalidToken
+            kind: invalidToken
+            class: InvalidTokenException
+            extends: RuntimeException
+            holds: 起点の画面の ID
+            means: 確定のトークンが無い・違う（確定済み・時間切れ・確認画面を経ない確定）
+            thrownBy: Controller（確定のハンドラがトークンを照合するとき）
+            caughtBy: GlobalExceptionHandler（起点の画面へリダイレクトし、知らせ error.token を置く）
+            transaction: 始めない（照合は Service を呼ぶ前）
+            log: INFO（起点の画面の ID）
+          - id: EXC-unexpected
+            kind: unexpected
+            class: そのほかの例外（Exception）
+            means: 想定外（DB の誤り・外部キーで書けない参照の値・プログラムの誤り）
+            caughtBy: GlobalExceptionHandler（エラー画面。HTTP 500）
+            transaction: 取り消す
+            log: ERROR（受付番号・例外・スタックトレース）
+    operations:
+      $each:
+        $view: detail-model-processes
+      $bind: process
+      $build:
+        process:
+          $copy: id
+        # Controller のハンドラ: 操作の画面があるときだけ（既定の名前は、エンティティ型の名前 + Controller . 操作の名前）
+        handler:
+          $apply: handler-name
+          $with:
+            process:
+              $copy: values.record
+            screens:
+              $each:
+                $view: basic-model-screens
+              $flatten: true
+              $build:
+                $when:
+                  - path: values.record.operation
+                    equals:
+                      $copy: values.record.source
+                      $of: process
+                $then:
+                  - $copy: id
+        # 投げる例外: 受け手を読むステップがあれば「対象なし」、チェックのステップがあれば「業務エラー」
+        throws:
+          $concat:
+            - $apply: when-any
+              $with:
+                found:
+                  $each: values.record.steps
+                  $flatten: true
+                  $build:
+                    $when:
+                      - path: step
+                        equals: read
+                    $then:
+                      - true
+                value: EXC-notFound
+            - $apply: when-any
+              $with:
+                found:
+                  $each: values.record.steps
+                  $flatten: true
+                  $build:
+                    $when:
+                      - path: step
+                        equals: check
+                    $then:
+                      - true
+                value: EXC-refused
+build:
+  $copy: .
+rules:
+  - id: handler-name
+    with:
+      - process
+      - screens
+    when:
+      - of: screens
+        path: .
+        empty: false
+    build:
+      $format: '{s}Controller.{m}'
+      $with:
+        s:
+          $case:
+            $copy: subject
+            $of: process
+          $as: pascal
+        m:
+          $case:
+            $copy: operation
+            $of: process
+          $as: camel
+  - id: handler-name
+    with:
+      - process
+      - screens
+    build: 無い（ダッシュボードからたどれない）
+  - id: when-any
+    with:
+      - found
+      - value
+    when:
+      - of: found
+        path: .
+        empty: false
+    build:
+      - $copy: .
+        $of: value
+  - id: when-any
+    with:
+      - found
+      - value
+    build: []
+  - id: document
+    with:
+      - composed
+      - operations
+    build:
+      $apply: decided
+      $with:
+        value:
+          documentId: SYS-detail-error-handling
+          exceptions:
+            $each: records
+            $of: composed
+            $build:
+              $copy: value
+          advice:
+            class: GlobalExceptionHandler
+            annotation: '@ControllerAdvice'
+            handlers:
+              - exception: EXC-notFound
+                status: 404
+                view: error/not-found
+                message: error.notFound.型
+                model:
+                - message
+              - exception: EXC-invalidToken
+                status: 302
+                redirect: 起点の画面（画面の ID から URL を引く。無い・知らない ID なら最初の画面）
+                notice: error.token
+              - exception: EXC-unexpected
+                status: 500
+                view: error/unexpected
+                message: error.unexpected
+                model:
+                - message
+                number: 受付番号（UUID の先頭 8 文字）を作り、画面とログに出す
+          operations:
+            $copy: .
+            $of: operations
+          screens:
+            - id: error/not-found
+              template: error/not-found
+              page:
+                title: 見つかりません
+                width: s
+                body:
+                - notice:
+                    kind: errors
+                    text: message
+                - actions:
+                  - label: 最初の画面へ
+                    kind: link
+                    to: 最初の画面
+                    emphasis: primary
+            - id: error/unexpected
+              template: error/unexpected
+              page:
+                title: 処理できませんでした
+                width: s
+                body:
+                - notice:
+                    kind: errors
+                    text: message
+                - actions:
+                  - label: 最初の画面へ
+                    kind: link
+                    to: 最初の画面
+                    emphasis: primary
+          settings:
+            - key: server.error.include-stacktrace
+              value: never
+              why: スタックトレースを画面に出さない
+            - key: server.error.include-message
+              value: never
+              why: 例外の文を画面に出さない
+            - key: server.error.include-exception
+              value: 'false'
+              why: 例外のクラス名を画面に出さない
+            - key: server.error.include-binding-errors
+              value: never
+              why: 入力の誤りの中身をエラー画面に出さない（入力画面で出す）
+            - key: server.error.whitelabel.enabled
+              value: 'false'
+              why: 既定の誤りの画面を出さない（GlobalExceptionHandler の画面を出す）
+            - key: spring.messages.basename
+              value: messages
+              why: メッセージ定義書の文（messages.properties）を読む
+        decisions:
+          $each: decisions
+          $of: composed
+          $build:
+            target:
+              $copy: target
+            path:
+              $copy: path
+            value:
+              $copy: selected[0].value
+            by:
+              $each: selected
+              $build:
+                $copy: source.id
+  - id: decided
+    with:
+      - value
+      - decisions
+    when:
+      - of: decisions
+        path: .
+        empty: false
+    build:
+      $apply: decided-result
+      $with:
+        combined:
+          $compose:
+            derived:
+              - id: record
+                value:
+                  $copy: .
+                  $of: value
+                source:
+                  id: composed
+            additions: []
+            changes:
+              - target: record
+                set:
+                  decisions:
+                    $copy: .
+                    $of: decisions
+                priority: individual
+                source:
+                  id: decisions
+  - id: decided
+    with:
+      - value
+      - decisions
+    build:
+      $copy: .
+      $of: value
+  - id: decided-result
+    with:
+      - combined
+    build:
+      $copy: records[0].value
+      $of: combined
+  # オーバーライドを適用する。対象は例外（EXC-）で、変更できるのはクラス名（class）。
+  # 存在しない対象と、変更できない属性は、合成がエラーで止める
+  - id: composed-items
+    with:
+      - items
+      - decisions
+    build:
+      $compose:
+        derived:
+          $each: .
+          $of: items
+          $build:
+            id:
+              $copy: id
+            value:
+              $copy: .
+            source:
+              id: rule-detail-error-handling
+              document: .yde/transforms/design/detail/detail-error-handling.yaml
+        additions: []
+        changes:
+          $each: .
+          $of: decisions
+          $bind: decision
+          $flatten: true
+          $build:
+            $when:
+              - path: target
+                startsWith: EXC-
+            $then:
+              $eachEntry: set
+              $flatten: true
+              $build:
+                $first:
+                  - $when:
+                      - path: $key
+                        equals: class
+                    $then:
+                      - target:
+                          $copy: target
+                          $of: decision
+                        path:
+                          - $key
+                        value:
+                          $copy: .
+                        priority: individual
+                        source:
+                          id:
+                            $copy: id
+                            $of: decision
+                          document: design/detail/inputs/decisions.yaml
+                  - - target:
+                        $format: '{t}（{k} は、この対象では変更できません）'
+                        $with:
+                          t:
+                            $copy: target
+                            $of: decision
+                          k: $key
+                      set:
+                        $copy: set
+                        $of: decision
+                      priority: individual
+                      source:
+                        id:
+                          $copy: id
+                          $of: decision
+                        document: design/detail/inputs/decisions.yaml

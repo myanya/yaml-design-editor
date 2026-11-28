@@ -222,7 +222,12 @@ class TodosSysdevTest {
         assertTrue(used.size > 50, "キーを集められている: ${used.size}")
         assertEquals(emptyList(), used.distinct().filter { it !in keys }, "メッセージ定義書に無いキー")
         val handling = doc("design/detail/final/error-handling.yaml")
-        assertEquals(listOf("RefusedException", "NotFoundException", "InvalidTokenException"), list(handling, "exceptions").take(3).map { it["class"] })
+        assertEquals(listOf("EXC-refused" to "RefusedException", "EXC-notFound" to "NotFoundException", "EXC-invalidToken" to "InvalidTokenException"), list(handling, "exceptions").take(3).map { it["id"] to it["class"] })
+        // 操作ごとの例外は、処理の手順のレコードと例外を ID で参照する（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）
+        val thrown = list(handling, "operations").associate { it["process"] to it["throws"] }
+        assertEquals(listOf("EXC-notFound", "EXC-refused"), thrown["PRC-complete-todo"])
+        assertEquals(listOf("EXC-refused"), thrown["PRC-register-todo"], "受け手の無い操作は、対象なしを投げない")
+        assertEquals(emptyList<Any?>(), thrown["PRC-add-tag"] ?: emptyList<Any?>())
     }
 
     /**
@@ -526,7 +531,7 @@ class TodosSysdevTest {
         assertTrue(concepts("detail-processes").all { c -> listOf("designActions", "designRules", "designDecisions").any { c.toString().startsWith(it) } }, "処理の手順は、基本設計と詳細設計のレコードだけを読む: ${concepts("detail-processes")}")
         val processDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-processes" }
         assertEquals(setOf("basic-operations", "basic-entities", "basic-types", "basic-states", "basic-rules", "detail-table-access", "detail-status", "detail-document-input-gate"), processDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（操作を解いた形）・名前のマッピングテーブルに依存しない")
-        listOf("error-handling", "screen-designs-details", "screen-designs-lists", "screen-designs-operations", "screen-flows", "session-design").forEach { id ->
+        listOf("screen-designs-details", "screen-designs-lists", "screen-designs-operations", "screen-flows", "session-design").forEach { id ->
             assertTrue(concepts("$id-derived").none { it.toString().startsWith("actions") }, "$id の導出は、業務モデルの操作を直接読まない: ${concepts("$id-derived")}")
             assertTrue(concepts("$id-derived").any { it.toString().startsWith("designActions") }, "$id の導出は、操作を基本設計の項目から読む: ${concepts("$id-derived")}")
         }
