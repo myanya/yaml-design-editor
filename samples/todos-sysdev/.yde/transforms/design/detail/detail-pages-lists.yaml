@@ -1,0 +1,748 @@
+id: detail-pages-lists
+name: 詳細設計項目一覧（画面の部品と入力。一覧画面）
+description: >-
+  具体システムモデルの「画面の部品と入力」のうち、一覧画面を ID 付きレコードで作る（ADR-0042）。一覧画面 1 つを 1 ファイルにし、
+  テンプレート 1 枚（PAGE-）に設計 ID を振る。部品の木（page・notice・filters・actions・section・table・matrix）は HTML の手前の形で、
+  プログラム設計が Thymeleaf のテンプレートに機械的に写す。
+  部品の木の中で、ほかのレコードを指す値は ID で参照する: 操作（ACT-）・Mapper のメソッド（MTH-）・エンティティ（ENT-）・画面（SCR-）・メッセージ（MSG-）。
+  表示に使う値（ラベル・リクエストの URL・ボタンを出す状態・書式・区分値のラベル）と、行モデルのプロパティへのパス（item）は、値のまま持つ
+  （次の段が要る情報は、この段が運ぶ）。
+  入力は、基本設計のレコード（画面・一覧の検索条件・エンティティと項目・型・操作・状態と遷移・メッセージ）と、
+  同じ詳細設計のレコード（テーブルへの読み書き）だけで、業務モデル・中間ファイル（操作を解いた形・画面を解いた形）・名前のマッピングテーブルは読まない。
+  決め打ちの規則: 絞り込みは GET のフォーム（画面の絞り込みの入力と、区画の読み出しが基準日を使えば基準日）・画面のボタンは操作の最初の画面へのリンク・
+  区画は検索条件のグループごとの見出しの下に、件数つきの見出しと表（行の ID は詳細画面へ・行の右に操作のボタン）か集計（セルは、その行と列で絞った一覧へ）・
+  行が 0 件なら表の代わりにメッセージ（list.empty.型）・読み出しは区画ごとの Mapper の select と count。
+  補正前のファイルは作らない
+scope: business
+each: designLists
+output: design/detail/final/screen-designs/lists/{source}.yaml
+dependsOn:
+  - basic-screens
+  - basic-queries
+  - basic-entities
+  - basic-types
+  - basic-operations
+  - basic-states
+  - basic-messages
+  - detail-table-access
+  - detail-document-input-gate
+input:
+  # 一覧画面のレコード（SCR-。kind が list）。1 件が 1 ファイルになる
+  designLists:
+    $each:
+      $view: basic-model-screens
+    $flatten: true
+    $build:
+      $when:
+        - path: values.record.kind
+          equals: list
+      $then:
+        - $copy: values.record
+  # 画面のレコード（入力画面・確認画面を含む）。詳細画面の ID と、操作の最初の画面のリクエストを引く
+  designScreens:
+    $each:
+      $view: basic-model-screens
+    $build:
+      $copy: values.record
+  designQueries:
+    $each:
+      $view: basic-model-queries
+    $build:
+      $copy: values.record
+  designActions:
+    $each:
+      $view: basic-model-operations
+    $build:
+      id:
+        $copy: values.record.id
+      label:
+        $copy: values.record.label
+      transition:
+        $copy: values.record.transition
+  designLifecycles:
+    $each:
+      $view: basic-model-states
+    $build:
+      id:
+        $copy: values.record.id
+      states:
+        $copy: values.record.states
+      transitions:
+        $copy: values.record.transitions
+  designEntities:
+    $each:
+      $view: basic-model-entities
+    $build:
+      id:
+        $copy: values.record.id
+      title:
+        $copy: values.record.title
+  designTypes:
+    $each:
+      $view: basic-model-types
+    $build:
+      id:
+        $copy: values.record.id
+      base:
+        $copy: values.record.base
+      values:
+        $copy: values.record.values
+      reference:
+        $copy: values.record.reference
+  # 同じ詳細設計の、テーブルへの読み書きのメソッド（MTH-）。区画の検索条件・エンティティから、読み出しのメソッドを引く
+  designMethods:
+    $each:
+      $view: detail-model-table-access
+    $flatten: true
+    $build:
+      $each: values.record.methods
+      $build:
+        id:
+          $copy: id
+        name:
+          $copy: name
+        kind:
+          $copy: kind
+        sources:
+          $copy: sources
+        params:
+          $copy: params
+build:
+  id:
+    $format: PAGE-{source}
+  source:
+    $copy: id
+  kind: list
+  label:
+    $copy: label
+  template:
+    $format: '{source}/list'
+  page:
+    title:
+      $copy: label
+    width: l
+    body:
+      $concat:
+        - - notice:
+              kind: done
+        - - filters:
+              action:
+                $format: GET {url}
+              body:
+                $concat:
+                  - $each: filters
+                    $build:
+                      $apply: input-field
+                      $with:
+                        type:
+                          $apply: type-of
+                          $with:
+                            ref:
+                              $copy: type
+                  - $apply: today-field
+                    $with:
+                      uses:
+                        $apply: uses-today
+                  - - actions:
+                        - label: 絞る
+                          kind: submit
+                          emphasis: primary
+                        - label: 戻す
+                          kind: link
+                          to:
+                            $format: GET {url}
+                          emphasis: secondary
+        - - actions:
+              $each: buttons
+              $build:
+                $apply: button
+        - $group:
+            $apply: joined-sections
+          $by:
+            $first:
+              - $copy: query.group
+              - その他
+          $build:
+            section:
+              title:
+                $copy: key
+              gap: l
+              body:
+                $each: items
+                $build:
+                  $apply: section-part
+rules:
+  - id: first
+    with:
+      - matches
+    build:
+      $copy: '[0]'
+      $of: matches
+  # ID で 1 件引く: 型（TYP-）・操作（ACT-）・画面のリクエスト（SCR-。入力画面・確認画面を含む）
+  - id: type-of
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designTypes
+          $of: model
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: .
+  - id: action-of
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designActions
+          $of: model
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: .
+  - id: request-of
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designScreens
+          $of: model
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: request
+  # メッセージ（MSG-）を ID で引く（メッセージ定義に無いキーは、参照にしない）
+  - id: message-id
+    with:
+      - ref
+    build:
+      $apply: message-of
+      $with:
+        row:
+          $view: basic-model-messages
+          $where:
+            - path: id
+              equals:
+                $copy: .
+                $of: ref
+          $one: true
+  - id: message-of
+    with:
+      - row
+    build:
+      $copy: id
+      $of: row
+  # 絞り込みの入力（FLT-）を、型（TYP-）から部品にする
+  - id: input-field
+    with:
+      - type
+    when:
+      - of: type
+        path: base
+        equals: ref
+      - path: multiple
+        equals: true
+    build:
+      choices:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        control: checkboxes
+        candidates:
+          $apply: candidates
+          $with:
+            entity:
+              $copy: reference.entities[0]
+              $of: type
+  - id: input-field
+    with:
+      - type
+    when:
+      - of: type
+        path: base
+        equals: ref
+    build:
+      field:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        control: select
+        candidates:
+          $apply: candidates
+          $with:
+            entity:
+              $copy: reference.entities[0]
+              $of: type
+  - id: input-field
+    with:
+      - type
+    when:
+      - of: type
+        path: base
+        equals: date
+    build:
+      field:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        control: date
+        width: 10ch
+  - id: input-field
+    with:
+      - type
+    when:
+      - of: type
+        path: base
+        equals: enum
+    build:
+      field:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        control: select
+        values:
+          $copy: values
+          $of: type
+  - id: input-field
+    with:
+      - type
+    build:
+      field:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        control: text
+        width: 20ch
+  # 参照の入力の選択肢: 参照先のエンティティ（ENT-）・表示する項目（エンティティのタイトルの項目）・全件を読むメソッド（MTH-）
+  - id: candidates
+    with:
+      - entity
+    build:
+      entity:
+        $copy: .
+        $of: entity
+      name:
+        $apply: first
+        $with:
+          matches:
+            $each: designEntities
+            $of: model
+            $build:
+              $when:
+                - path: id
+                  equals:
+                    $copy: .
+                    $of: entity
+              $then:
+                $value:
+                  extract:
+                    - path: title
+                    - '[^.]+$'
+      read:
+        $apply: first
+        $with:
+          matches:
+            $each: designMethods
+            $of: model
+            $build:
+              $when:
+                - path: name
+                  equals: selectAll
+                - path: sources
+                  includes:
+                    $copy: .
+                    $of: entity
+              $then:
+                $copy: id
+      empty: 未選択（絞らない）
+  # 基準日の入力: この画面の区画の読み出しのどれかが、基準日（today）を引数に取るときだけ出す
+  - id: uses-today
+    build:
+      $each: sections
+      $bind: sec
+      $flatten: true
+      $build:
+        $each: designMethods
+        $of: model
+        $build:
+          $when:
+            - path: sources
+              includes:
+                $copy: query
+                $of: sec
+            - path: params
+              includes: today
+          $then: uses
+  - id: today-field
+    with:
+      - uses
+    when:
+      - of: uses
+        path: .
+        empty: false
+    build:
+      - field:
+          item: date
+          label: 基準日
+          control: date
+          width: 10ch
+          default: 今日
+  - id: today-field
+    with:
+      - uses
+    build: []
+  # ボタン（BTN-）: 操作（ACT-）へのリンク。名称は、この画面でだけ変えた名称があればそれ、無ければ操作の名称。
+  # 行き先は、ボタンが指す画面（操作の入力画面か確認画面）のリクエスト。出す条件は、操作の遷移の遷移元の状態
+  - id: button
+    build:
+      $apply: button-of
+      $with:
+        action:
+          $apply: action-of
+          $with:
+            ref:
+              $copy: operation
+  - id: button-of
+    with:
+      - action
+    build:
+      operation:
+        $copy: operation
+      label:
+        $first:
+          - $copy: label
+          - $copy: label
+            $of: action
+      kind: link
+      to:
+        $apply: request-of
+        $with:
+          ref:
+            $copy: to
+      from:
+        $copy: id
+        $of: element
+      emphasis: secondary
+      shownWhen:
+        $apply: shown-when
+        $with:
+          action:
+            $copy: .
+            $of: action
+  - id: shown-when
+    with:
+      - action
+    when:
+      - of: action
+        path: transition
+        exists: true
+    build:
+      $apply: shown-values
+      $with:
+        values:
+          $each: designLifecycles
+          $of: model
+          $bind: lc
+          $flatten: true
+          $build:
+            $each: transitions
+            $flatten: true
+            $build:
+              $when:
+                - path: id
+                  equals:
+                    $copy: transition
+                    $of: action
+              $then:
+                $each: from
+                $bind: st
+                $flatten: true
+                $build:
+                  $each: states
+                  $of: lc
+                  $build:
+                    $when:
+                      - path: id
+                        equals:
+                          $copy: .
+                          $of: st
+                    $then:
+                      $copy: value
+  - id: shown-when
+    with:
+      - action
+    build: いつも
+  - id: shown-values
+    with:
+      - values
+    when:
+      - of: values
+        path: .
+        empty: false
+    build:
+      $copy: .
+      $of: values
+  - id: shown-values
+    with:
+      - values
+    build: いつも
+  # 区画（SEC-）と、その検索条件（QRY-）を組にする
+  - id: joined-sections
+    build:
+      $each: sections
+      $bind: sec
+      $flatten: true
+      $build:
+        $each: designQueries
+        $of: model
+        $build:
+          $when:
+            - path: id
+              equals:
+                $copy: query
+                $of: sec
+          $then:
+            sec:
+              $copy: .
+              $of: sec
+            query:
+              $copy: .
+  # 詳細画面（SCR-。kind が detail）を、エンティティ（ENT-）から引く
+  - id: detail-screen
+    with:
+      - entity
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designScreens
+          $of: model
+          $build:
+            $when:
+              - path: kind
+                equals: detail
+              - path: entity
+                equals:
+                  $copy: .
+                  $of: entity
+            $then:
+              $copy: id
+  # 検索条件（QRY-）を作る元にした、読み出しのメソッド（MTH-）
+  - id: select-method
+    with:
+      - query
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designMethods
+          $of: model
+          $build:
+            $when:
+              - path: kind
+                notEquals: count
+              - path: sources
+                includes:
+                  $copy: .
+                  $of: query
+            $then:
+              $copy: id
+  - id: count-method
+    with:
+      - query
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designMethods
+          $of: model
+          $build:
+            $when:
+              - path: kind
+                equals: count
+              - path: sources
+                includes:
+                  $copy: .
+                  $of: query
+            $then:
+              $copy: id
+  # 区画 1 つ: 件数つきの見出しと、表か集計
+  - id: section-part
+    build:
+      section:
+        id:
+          $copy: query.section
+        title:
+          $first:
+            - $copy: sec.label
+            - $copy: query.label
+        count:
+          $apply: count-method
+          $with:
+            query:
+              $copy: query.id
+        body:
+          - $apply: section-body
+  - id: section-body
+    when:
+      - path: query.kind
+        equals: matrix
+    build:
+      matrix:
+        read:
+          $apply: select-method
+          $with:
+            query:
+              $copy: query.id
+        rows:
+          entity:
+            $copy: query.entity
+          link:
+            to:
+              $apply: detail-screen
+              $with:
+                entity:
+                  $copy: query.entity
+        columns:
+          $each: query.axis.values
+          $build:
+            $copy: label
+        cell:
+          link:
+            to:
+              $copy: sec.cell.to
+            by: その行と列で絞る（URL のパラメータ）
+          align: end
+        totals:
+          $first:
+            - $when:
+                - path: query.unclassified
+                  equals: false
+              $then: 行と列の合計
+            - 行と列の合計と未分類
+        empty:
+          $apply: message-id
+          $with:
+            ref:
+              $format: MSG-list.empty.{query.subject}
+  - id: section-body
+    build:
+      table:
+        read:
+          $apply: select-method
+          $with:
+            query:
+              $copy: query.id
+        empty:
+          $apply: message-id
+          $with:
+            ref:
+              $format: MSG-list.empty.{query.subject}
+        columns:
+          $concat:
+            - - label: ID
+                item: id
+                link:
+                  to:
+                    $copy: sec.link.to
+            - $each: query.columns
+              $build:
+                $apply: column
+        rowActions:
+          $each: sec.rowButtons
+          $build:
+            $apply: button
+  # 表の列: 検索条件の列が指す項目（FLD-）から、書式・区分値のラベルを運ぶ。参照の列は、参照先の詳細画面へのリンクにする
+  - id: column
+    when:
+      - path: item
+        exists: true
+    build:
+      $apply: column-field
+      $with:
+        ref:
+          $copy: item
+  - id: column
+    build:
+      label:
+        $copy: label
+      item:
+        $copy: path
+      computed:
+        $copy: computed
+  - id: column-field
+    with:
+      - ref
+    build:
+      $apply: column-of
+      $with:
+        field:
+          $view: basic-model-fields
+          $where:
+            - path: id
+              equals:
+                $copy: .
+                $of: ref
+          $one: true
+  - id: column-of
+    with:
+      - field
+    build:
+      label:
+        $copy: label
+      item:
+        $copy: path
+      computed:
+        $copy: computed
+      format:
+        $first:
+          - $copy: values.record.format
+            $of: field
+          - $copy: values.record.item.format
+            $of: field
+      labels:
+        $when:
+          - of: field
+            path: values.record.base
+            equals: enum
+        $then:
+          $copy: values.record.values
+          $of: field
+      link:
+        $when:
+          - path: reference
+            exists: true
+        $then:
+          to:
+            $apply: detail-screen
+            $with:
+              entity:
+                $copy: reference.entity
+          name:
+            $copy: reference.title
+          many:
+            $copy: reference.many

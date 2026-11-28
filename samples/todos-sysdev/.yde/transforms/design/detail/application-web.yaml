@@ -2,7 +2,7 @@ id: application-web
 name: 確定した画面・遷移・読出しを業務 Web アプリに結び付ける
 scope: design
 dependsOn:
-  - screen-designs-lists
+  - detail-pages-lists
   - screen-designs-details
   - screen-designs-operations
   - screen-flows
@@ -32,14 +32,15 @@ input:
         id: APP-web
         pages:
           $concat:
+            # 一覧画面は ID 付きレコード（PAGE-）。入力アダプタで、ID を名前に解決した画面の形にしてから、下のルールへ渡す
             - $each:
-                $view: screen-designs-lists-input
+                $view: detail-model-pages-lists
               $build:
-                $each: values.record.screens
-                $build:
-                  $apply: page
-                  $with: {}
-              $flatten: true
+                $apply: page-record-page
+                $with:
+                  screen:
+                    $apply: page-record-screen
+                    $at: values.record
             - $each:
                 $view: screen-designs-details-input
               $build:
@@ -328,6 +329,141 @@ rules:
     build:
       $copy: '[0]'
       $of: items
+  # ---- 入力アダプタ（画面の部品と入力のレコード → このファイルのルールが読む画面の形）----
+  # 画面の部品と入力は ID 付きレコード（PAGE-）で、部品の木の中の操作・Mapper のメソッド・エンティティ・画面・メッセージを ID で参照している。
+  # ここで、ID を名前（操作の名前・Mapper 名.メソッド名・エンティティ型の名前・画面の ID・メッセージキー）に解決して、
+  # 下のルールが読む画面の形（id・template・page）にする。本体のルールは、この形だけを読む。
+  - id: page-record-screen
+    build:
+      id:
+        $value:
+          extract:
+            - path: source
+            - ^SCR-(.*)$
+      template:
+        $copy: template
+      page:
+        $apply: page-record-node
+        $at: page
+  - id: page-record-page
+    with:
+      - screen
+    build:
+      $apply: page
+      $of: screen
+      $with: {}
+  - id: page-record-route
+    with:
+      - screen
+      - screenId
+    when:
+      - of: screen
+        path: id
+        equals:
+          $copy: .
+          $of: screenId
+    build:
+      - screen:
+          $copy: id
+          $of: screen
+  - id: page-record-route
+    with:
+      - screen
+      - screenId
+    build: []
+  # 部品の木をたどる（マップ・配列・値）
+  - id: page-record-node
+    build:
+      $first:
+        - $apply: page-record-map
+          $with:
+            entries:
+              $eachEntry: .
+              $flatten: true
+              $build:
+                $apply: page-record-entry
+        - $each: .
+          $build:
+            $apply: page-record-node
+        - $copy: .
+  - id: page-record-map
+    with:
+      - entries
+    when:
+      - path: .
+        of: entries
+        exists: true
+    build:
+      $entries:
+        $copy: .
+        $of: entries
+  # Mapper のメソッド（MTH-）→ Mapper 名.メソッド名
+  - id: page-record-entry
+    when:
+      - path: $key
+        oneOf:
+          - read
+          - count
+      - path: .
+        startsWith: MTH-
+    build:
+      - key: $key
+        value:
+          $apply: page-record-method
+          $with:
+            ref:
+              $copy: .
+  # 操作（ACT-）・エンティティ（ENT-）・画面（SCR-）・メッセージ（MSG-）→ ID の接頭辞を除いた名前
+  - id: page-record-entry
+    when:
+      - path: $key
+        oneOf:
+          - operation
+          - entity
+          - to
+          - from
+          - empty
+      - path: .
+        matches: ^(ACT|ENT|SCR|MSG)-.*$
+    build:
+      - key: $key
+        value:
+          $value:
+            extract:
+              - path: .
+              - ^[A-Z]+-(.*)$
+  - id: page-record-entry
+    build:
+      - key: $key
+        value:
+          $apply: page-record-node
+  - id: page-record-method
+    with:
+      - ref
+    build:
+      $apply: page-record-call
+      $with:
+        row:
+          $view: detail-model-methods
+          $where:
+            - path: id
+              equals:
+                $copy: .
+                $of: ref
+          $one: true
+  - id: page-record-call
+    with:
+      - row
+    build:
+      $format: '{m}.{n}'
+      $with:
+        m:
+          $copy: values.mapper
+          $of: row
+        'n':
+          $copy: values.name
+          $of: row
+  # ---- 入力アダプタ ここまで ----
   - id: page
     build:
       id:
@@ -937,19 +1073,17 @@ rules:
     build:
       $concat:
         - $each:
-            $view: screen-designs-lists-input
-          $build:
-            $each: values.record.screens
-            $build:
-              $when:
-                - path: id
-                  equals:
-                    $copy: .
-                    $of: screenId
-              $then:
-                screen:
-                  $copy: id
+            $view: detail-model-pages-lists
           $flatten: true
+          $build:
+            $apply: page-record-route
+            $with:
+              screen:
+                $apply: page-record-screen
+                $at: values.record
+              screenId:
+                $copy: .
+                $of: screenId
         - $each:
             $view: screen-designs-details-input
           $build:

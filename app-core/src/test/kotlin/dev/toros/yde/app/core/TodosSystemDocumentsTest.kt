@@ -106,7 +106,7 @@ class TodosSystemDocumentsTest {
             assertNotNull(views.view(name)), ws.index, ws::treeOf, ws::schemaFor, params)
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) =
             row.cells.single { it.column.label == label }.value?.let(YamlIO::toAny)
-        assertEquals(25, shown("system-document-list").size)
+        assertEquals(24, shown("system-document-list").size)
         assertEquals(setOf("category", "tag", "todo", "todo-task"), shown("entity-trace").map { it.id }.toSet())
         assertEquals(15, shown("action-trace").size)
         val process = raw(Files.readString(sample.resolve("design/detail/final/processes/complete-todo.yaml")))
@@ -224,7 +224,9 @@ class TodosSystemDocumentsTest {
         assertTrue(Regex("""- operation: complete-todo\n\s+label: 完了\n""").containsMatchIn(detailDesign), "詳細画面のボタン")
         assertTrue("label: TODOを完了する" in detailDesign, "状態の履歴の操作の名称は変わらない")
         val listDesign = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/lists/todo-dashboard.yaml" }.text
-        assertTrue(Regex("""- operation: complete-todo\n\s+label: TODOを完了する\n""").containsMatchIn(listDesign), "一覧画面の行のボタンは変わらない")
+        assertTrue(Regex("""- operation: ACT-complete-todo\n\s+label: TODOを完了する\n""").containsMatchIn(listDesign), "一覧画面の行のボタンは変わらない")
+        // 一覧画面はテンプレートのレコード（PAGE-）。画面（SCR-）を参照し、画面の名称と URL の補正が届く
+        assertTrue("id: PAGE-todo-dashboard\nsource: SCR-todo-dashboard\n" in listDesign && "title: TODO 全体の確認\n" in listDesign && "action: GET /overview\n" in listDesign, listDesign.take(400))
         // 画面遷移のレコードは、画面を ID で参照するだけで、名称も URL もコピーしない
         val navigation = rows(doc("design/basic/final/transitions.yaml"), "transitions")
         assertTrue(navigation.any { it["from"] == "SCR-todo-dashboard" } && "TODO 全体の確認" !in navigation.toString() && "/overview" !in navigation.toString())

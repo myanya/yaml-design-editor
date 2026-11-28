@@ -283,7 +283,7 @@ constraints:
     level: error
     message: エンティティ型「{id}」にテーブルアクセス設計書がありません（generate で作り直します）
   - id: dashboard-has-screens
-    description: どのダッシュボードにも、その一覧画面からの画面遷移のレコード・一覧画面の画面定義のレコード・一覧画面の Controller がある
+    description: どのダッシュボードにも、その一覧画面からの画面遷移のレコード・一覧画面の画面定義のレコード・一覧画面の Controller・一覧画面のテンプレートのレコード（PAGE-）がある
     match:
       - node:
           entity: yde-view
@@ -371,10 +371,16 @@ constraints:
                   - node:
                       bind: v
                   - edge:
-                      via: id
+                      via: source
                       dir: in
                   - node:
-                      entity: sysdev-screen-design-list
+                      entity: sysdev-screen
+                      bind: screen
+                  - edge:
+                      via: source
+                      dir: in
+                  - node:
+                      entity: sysdev-page-list
                       bind: design
                 of: design
           - 1

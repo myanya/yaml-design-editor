@@ -4,7 +4,6 @@ scope: design
 dependsOn:
   - dashboard-flows
   - screen-designs-details
-  - screen-designs-lists
   - screen-designs-operations
   - screen-flows
   - session-design
@@ -187,32 +186,6 @@ rules:
                           $copy: id
           - $each:
               $view: screen-designs-details-derived-input
-            $bind: derived
-            $build:
-              $when:
-                - path: values.record.value
-                  exists: true
-              $then:
-                target:
-                  $copy: values.record.id
-                expected:
-                  $copy: values.record.value.id
-                actual:
-                  $apply: contract-first
-                  $with:
-                    matches:
-                      $each: .
-                      $of: documents
-                      $build:
-                        $when:
-                          - path: designId
-                            equals:
-                              $copy: values.record.id
-                              $of: derived
-                        $then:
-                          $copy: id
-          - $each:
-              $view: screen-designs-lists-derived-input
             $bind: derived
             $build:
               $when:
@@ -619,23 +592,6 @@ rules:
             - path: kind
               of: input
               equals: screen-designs-details
-            - not:
-                of: input
-                path: collection
-                oneOf:
-                  - screens
-          $then:
-            input:
-              $copy: id
-              $of: input
-            collection:
-              $copy: collection
-              $of: input
-            reason: このコレクションへの追加には対応していません
-        - $when:
-            - path: kind
-              of: input
-              equals: screen-designs-lists
             - not:
                 of: input
                 path: collection

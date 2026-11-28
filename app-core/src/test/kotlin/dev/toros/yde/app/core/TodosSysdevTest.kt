@@ -215,7 +215,11 @@ class TodosSysdevTest {
         java.nio.file.Files.list(root.resolve("design/detail/final/processes")).use { s -> s.toList() }.forEach { collect(doc("design/detail/final/processes/${it.fileName}"), referenced, setOf("message")) }
         assertTrue(referenced.size > 40 && referenced.all { it.startsWith("MSG-") }, "処理の手順のメッセージの参照: ${referenced.take(3)}")
         assertEquals(emptyList(), referenced.distinct().filter { id -> items.none { it["id"] == id } }, "処理の手順が参照するメッセージは、どれもメッセージ定義にある")
-        collect(doc("design/detail/final/screen-designs/lists/todo-dashboard.yaml"), used, setOf("empty"))
+        // 一覧画面のテンプレートのレコードも、0 件のときのメッセージを ID（MSG-）で参照する
+        val listMessages = mutableListOf<String>()
+        collect(doc("design/detail/final/screen-designs/lists/todo-dashboard.yaml"), listMessages, setOf("empty"))
+        assertEquals(setOf("MSG-list.empty.todo", "MSG-list.empty.category", "MSG-list.empty.tag"), listMessages.toSet())
+        assertEquals(emptyList(), listMessages.distinct().filter { id -> items.none { it["id"] == id } }, "一覧画面が参照するメッセージは、どれもメッセージ定義にある")
         java.nio.file.Files.list(root.resolve("design/detail/final/screen-designs/operations")).use { s -> s.toList() }.forEach { f ->
             val form = doc("design/detail/final/screen-designs/operations/${f.fileName}")["form"] as? Map<*, *> ?: return@forEach
             val name = form["class"].toString().replaceFirstChar { it.lowercase() }
@@ -543,10 +547,16 @@ class TodosSysdevTest {
         assertTrue(concepts("detail-processes").all { c -> listOf("designActions", "designRules", "designDecisions").any { c.toString().startsWith(it) } }, "処理の手順は、基本設計と詳細設計のレコードだけを読む: ${concepts("detail-processes")}")
         val processDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-processes" }
         assertEquals(setOf("basic-operations", "basic-entities", "basic-types", "basic-states", "basic-rules", "detail-table-access", "detail-status", "detail-document-input-gate"), processDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（操作を解いた形）・名前のマッピングテーブルに依存しない")
-        listOf("screen-designs-details", "screen-designs-lists", "screen-designs-operations", "screen-flows", "session-design").forEach { id ->
+        listOf("screen-designs-details", "screen-designs-operations", "screen-flows", "session-design").forEach { id ->
             assertTrue(concepts("$id-derived").none { it.toString().startsWith("actions") }, "$id の導出は、業務モデルの操作を直接読まない: ${concepts("$id-derived")}")
             assertTrue(concepts("$id-derived").any { it.toString().startsWith("designActions") }, "$id の導出は、操作を基本設計の項目から読む: ${concepts("$id-derived")}")
         }
+        // 一覧画面の「画面の部品と入力」は、基本設計のレコードと、同じ詳細設計のテーブルへの読み書きのレコードだけを入口で組んで読む。業務モデルも、中間ファイルも読まない
+        val listPages = concepts("detail-pages-lists").map { it.toString().substringBefore(".") }.toSet()
+        assertEquals(setOf("designLists", "designScreens", "designQueries", "designActions", "designLifecycles", "designEntities", "designTypes", "designMethods"), listPages, "一覧画面: ${concepts("detail-pages-lists")}")
+        val listPagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-lists" }
+        assertEquals(setOf("basic-screens", "basic-queries", "basic-entities", "basic-types", "basic-operations", "basic-states", "basic-messages", "detail-table-access", "detail-document-input-gate"),
+            listPagesDefinition.dependsOn.toSet(), "作る元は基本設計のレコードと、同じ詳細設計のレコード")
         // 操作を解いた形は、基本設計の項目（操作・エンティティ・型・状態と遷移・データの決まり）だけから作る
         assertTrue(concepts("basic-operations-resolved").all { c -> listOf("operations", "entities", "lifecycles", "rules", "types").any { c.toString() == it || c.toString().startsWith("$it.") } }, "操作を解いた形: ${concepts("basic-operations-resolved")}")
         // テーブルへの読み書きは、基本設計の項目（エンティティ・操作・データの決まり・一覧の検索条件・画面）だけを入口で組んで読む。業務モデルも、解いた形も読まない

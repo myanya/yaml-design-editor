@@ -18,10 +18,6 @@ documents:
     kind: screen-designs-details
     source: todo
     path: design/detail/final/screen-designs/details/todo.yaml
-  - id: DOC-screen-designs-lists.todo-dashboard
-    kind: screen-designs-lists
-    source: todo-dashboard
-    path: design/detail/final/screen-designs/lists/todo-dashboard.yaml
   - id: DOC-screen-designs-operations.add-category
     kind: screen-designs-operations
     source: add-category

@@ -1,0 +1,6 @@
+id: detail-model-pages-lists
+name: 詳細設計の生成入力（画面の部品と入力。一覧画面）
+description: 一覧画面のテンプレートのレコード（PAGE-）を 1 件ずつ読む
+rows: { idPattern: "PAGE-*", schemaIds: [detail-page-list] }
+columns:
+  - { label: record, path: . }

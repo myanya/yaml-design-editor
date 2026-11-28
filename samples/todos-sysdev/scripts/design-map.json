@@ -380,10 +380,15 @@
     },
     {
       "id": "sdL",
-      "name": "画面設計書（一覧）",
+      "name": "画面の部品と入力（一覧）",
       "column": "detail",
       "lane": "screen",
-      "kind": "screen-designs-lists"
+      "transforms": [
+        "detail-pages-lists"
+      ],
+      "ids": [
+        "PAGE-*"
+      ]
     },
     {
       "id": "sdD",
@@ -1259,6 +1264,39 @@
         ]
       },
       {
+        "id": "d-pg",
+        "layer": "detail",
+        "row": 7,
+        "col": 2,
+        "kind": "main",
+        "shape": "items",
+        "label": [
+          "画面の部品と入力",
+          "（項目の形。一覧画面）"
+        ],
+        "members": [
+          "t:detail-pages-lists"
+        ],
+        "note": "一覧画面のテンプレート 1 枚を 1 レコード（PAGE-）にします。基本設計のレコード（画面・一覧の検索条件・エンティティと項目・型・操作・状態と遷移・メッセージ）と、同じ詳細設計のテーブルへの読み書きのレコードだけを読んで作ります。部品の木の中の操作・Mapper のメソッド・エンティティ・画面・メッセージは ID で参照し、表示に使う値（ラベル・URL・書式）は値のまま持ちます。補正前のファイルと、確定の変換定義はありません。詳細画面と操作の画面は、まだ文書の形です。"
+      },
+      {
+        "id": "d-pg-view",
+        "layer": "detail",
+        "row": 7,
+        "col": 3,
+        "kind": "view",
+        "label": [
+          "画面設計書",
+          "（テンプレート）"
+        ],
+        "views": [
+          "detail/review/page-definition*.yaml"
+        ],
+        "reads": [
+          "d-pg"
+        ]
+      },
+      {
         "id": "d-acc",
         "layer": "detail",
         "row": 3,
@@ -1314,11 +1352,10 @@
         "kind": "work",
         "label": [
           "画面ほかの導出",
-          "（6 種）"
+          "（5 種）"
         ],
         "members": [
           "t:session-design-derived",
-          "t:screen-designs-lists-derived",
           "t:screen-designs-details-derived",
           "t:screen-designs-operations-derived",
           "t:screen-flows-derived",
@@ -1349,11 +1386,10 @@
         "shape": "documents",
         "label": [
           "画面ほか",
-          "（文書の形。6 種）"
+          "（文書の形。5 種）"
         ],
         "members": [
           "t:session-design",
-          "t:screen-designs-lists",
           "t:screen-designs-details",
           "t:screen-designs-operations",
           "t:screen-flows",
@@ -2150,7 +2186,7 @@
         ],
         "status": "reshape",
         "current": [
-          "t:screen-designs-lists",
+          "t:detail-pages-lists",
           "t:screen-designs-details",
           "t:screen-designs-operations"
         ],
@@ -2242,7 +2278,6 @@
         "status": "role",
         "current": [
           "t:session-design-derived",
-          "t:screen-designs-lists-derived",
           "t:screen-designs-details-derived",
           "t:screen-designs-operations-derived",
           "t:screen-flows-derived",

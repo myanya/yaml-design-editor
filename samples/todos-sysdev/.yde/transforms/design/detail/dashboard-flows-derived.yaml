@@ -9,7 +9,7 @@ dependsOn:
   - system-access-bindings
   - system-session-bindings
   - basic-screens-resolved
-  - screen-designs-lists
+  - detail-pages-lists
   - detail-error-handling
   - detail-document-input-gate
   - system-screen-bindings
@@ -357,38 +357,48 @@ rules:
     with:
       - dashboard
     build:
-      $each:
-        $view: screen-designs-lists-input
-        $where:
-          - path: values.record.id
-            equals:
+      $apply: final-filter-params-of
+      $with:
+        screen:
+          $format: SCR-{d}
+          $with:
+            d:
               $copy: .
               $of: dashboard
+  # 一覧画面のテンプレートのレコード（PAGE-）を、画面のレコードの ID（SCR-ダッシュボード）で引く
+  - id: final-filter-params-of
+    with:
+      - screen
+    build:
+      $each:
+        $view: detail-model-pages-lists
+        $where:
+          - path: values.record.source
+            equals:
+              $copy: .
+              $of: screen
       $build:
-        $each: values.record.screens
+        $each: values.record.page.body
         $build:
-          $each: page.body
+          $each: filters.body
           $build:
-            $each: filters.body
-            $build:
-              $first:
-                - $when:
-                    - path: field
-                      exists: true
-                  $then:
-                    key:
-                      $copy: field.item
-                    label:
-                      $copy: field.label
-                - $when:
-                    - path: choices
-                      exists: true
-                  $then:
-                    key:
-                      $copy: choices.item
-                    label:
-                      $copy: choices.label
-                    multiple: true
-          $flatten: true
+            $first:
+              - $when:
+                  - path: field
+                    exists: true
+                $then:
+                  key:
+                    $copy: field.item
+                  label:
+                    $copy: field.label
+              - $when:
+                  - path: choices
+                    exists: true
+                $then:
+                  key:
+                    $copy: choices.item
+                  label:
+                    $copy: choices.label
+                  multiple: true
         $flatten: true
       $flatten: true
