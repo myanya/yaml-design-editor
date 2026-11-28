@@ -1,0 +1,11 @@
+id: detail-appearance-classes-input
+name: 詳細設計の生成入力（画面のクラスの追加）
+description: 画面のクラスの追加の指定（DCSS-）を 1 件ずつ読む
+rows:
+  idPattern: DCSS-*
+  schemaIds:
+    - detail-appearance-classes
+columns:
+  - label: addition
+    path: .
+    fileGlob: design/detail/inputs/appearance/classes.yaml

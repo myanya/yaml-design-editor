@@ -1,0 +1,11 @@
+id: detail-model-screen-styles
+name: 詳細設計の生成入力（画面のクラスと CSS の対応表）
+description: 画面のクラスと CSS の対応表（SYS-detail-screen-styles）を 1 件で読む。CSS のレポートが、クラスの一覧を出すのに使う
+rows:
+  idPattern: SYS-detail-screen-styles
+  schemaIds:
+    - detail-screen-styles
+columns:
+  - label: record
+    path: .
+    schemaId: detail-screen-styles

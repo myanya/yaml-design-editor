@@ -81,7 +81,7 @@
 | 画面（基本設計） | 一覧画面（ダッシュボードごと）・詳細画面（エンティティ型ごと）・操作の画面（操作ごと。入力・確認・確定をまとめる） | 基本設計の設計項目（`SCR-todo-dashboard`・`SCR-complete-todo.input`・`BTN-todo.complete-todo`） | 生成（項目の形。画面定義書はビュー） | ― |
 | 画面遷移設計（詳細設計） | エンティティ型ごと・一覧画面はダッシュボードごと | 業務の ID | 生成 | Controller |
 | 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 業務の ID | 生成 | View（Thymeleaf の手前の部品の木）・Form |
-| 画面のクラスの対応表（詳細設計） | 1 本 | ― | 生成 | 通常の CSS。配色などは画面デザイン台帳の確定値 |
+| 画面のクラスの対応表（詳細設計） | 1 本（クラスごとのレコード） | 詳細設計の設計項目（`CSS-table`・`CSS-shell-header`） | 生成（ID 付きレコード。クラスの追加は `design/detail/inputs/appearance/classes.yaml`、宣言のオーバーライドは `design/detail/inputs/decisions.yaml`）。ビューは `screen-style-definition` | 通常の CSS。配色などは画面デザイン台帳の確定値 |
 | セッション情報設計（詳細設計） | 1 本 | ― | 生成 | Controller が使うセッションのキー |
 | 処理の手順（詳細設計。処理設計書はビュー） | 操作ごと | 処理 `PRC-complete-todo`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルへの読み書き・状態の型のレコードだけ） | Service |
 | 状態の型（詳細設計） | Lifecycle ごと | 詳細設計の設計項目（`ENM-todo-lifecycle`・`ENC-todo-OPEN`・`ENG-todo-ACTIVE`） | 生成（項目の形。基本設計の「状態と遷移」の項目だけを読む。状態の判定はビュー） | 状態の enum と遷移の判定 |

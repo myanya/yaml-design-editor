@@ -14,6 +14,7 @@ input:
             oneOf:
               - application-theme-values
               - application-theme-ledger
+              - detail-appearance-classes
         $then:
           $copy: declared
     documents:
@@ -22,6 +23,13 @@ input:
         $with:
           row:
             $view: application-theme-ledger-input
+            $one: true
+      # 画面のクラスの追加（全体の指定）
+      design/detail/inputs/appearance/classes.yaml:
+        $apply: record
+        $with:
+          row:
+            $view: detail-appearance-classes
             $one: true
 build:
   id: SYS-application-theme-input-check

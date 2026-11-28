@@ -12,7 +12,7 @@ dependsOn:
   - basic-operations-resolved
   - basic-messages
   - basic-screens-resolved
-  - screen-styles
+  - detail-screen-styles
   - detail-document-input-gate
   - system-screen-bindings
   - system-access-bindings

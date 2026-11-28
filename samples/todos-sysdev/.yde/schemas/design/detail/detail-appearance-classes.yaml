@@ -1,0 +1,41 @@
+id: detail-appearance-classes
+name: 画面のクラスの追加
+kind: document
+description: >-
+  詳細設計の全体の指定。画面の部品に無い CSS クラス（共通ヘッダー・状態表示・デザイン確認用の部品など）を足す。
+  足したクラスは、画面のクラスのレコード（CSS-クラス名）になり、addedBy にこの指定の ID が残る。人が書く。
+match: design/detail/inputs/appearance/classes.yaml
+root:
+  type: object
+  fields:
+    - key: inputId
+      type: id
+      required: true
+    - key: additions
+      label: クラスの追加
+      type: array
+      item:
+        type: object
+        fields:
+          - key: id
+            label: 指定の ID
+            type: id
+            required: true
+            pattern: ^DCSS-\S+$
+          - key: reason
+            label: 理由
+            type: text
+            required: true
+          - key: classes
+            label: 足すクラス
+            type: array
+            required: true
+            display: table
+            item:
+              type: object
+              fields:
+                - { key: class, label: クラス, type: string, required: true, pattern: '^[a-z][a-z0-9-]*$' }
+                - { key: applies, label: CSS の宣言, type: string, required: true }
+              unknownFields: error
+        unknownFields: error
+  unknownFields: error

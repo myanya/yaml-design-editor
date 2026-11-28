@@ -17,7 +17,7 @@ build:
     $apply: record
     $with:
       row:
-        $view: screen-styles-input
+        $view: detail-model-screen-styles
         $one: true
 rules:
   - id: record

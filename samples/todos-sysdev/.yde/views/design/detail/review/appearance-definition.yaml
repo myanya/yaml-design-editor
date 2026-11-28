@@ -7,10 +7,4 @@ sections:
     view: application-theme-values
   - id: classes
     label: 部品のクラス
-    view: system-document-content
-    filter:
-      match:
-        - node:
-            id: DOC-screen-styles.*
-            bind: design
-      expect: exists
+    view: screen-style-definition

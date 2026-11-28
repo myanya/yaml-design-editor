@@ -42,8 +42,48 @@ class TodosWebDesignTest {
         assertEquals(emptyList(), views.errors)
         val dashboard = views.dashboards.single { it.id == "appearance-definition" }
         val result = Dashboards.resolve(dashboard, LocalDate.of(2026, 11, 21), views, workspace.index, workspace::schemaFor, workspace::treeOf)
-        assertEquals(setOf("APP-theme", "DOC-screen-styles.screen-styles"), result.sections.flatMap { it.rows }.map { it.id }.toSet())
+        assertEquals(listOf("APP-theme"), result.sections.single { it.definition.id == "theme" }.rows.map { it.id })
+        val classes = result.sections.single { it.definition.id == "classes" }.rows.map { it.id }
+        assertTrue(classes.size == 48 && classes.all { it.startsWith("CSS-") } && "CSS-table" in classes && "CSS-shell-header" in classes, classes.toString())
         assertTrue(result.sections.all { it.error == null && it.pending.isEmpty() })
+    }
+
+    /**
+     * 画面のクラスは ID 付きレコード（CSS-）。画面の部品に無いクラスは、全体の指定（inputs/appearance/classes.yaml）で足し、足した指定の ID が addedBy に残る。
+     * 宣言のオーバーライド（inputs/decisions.yaml）は CSS まで届く。同じクラスの二重の追加・存在しない対象・変更できない属性では、生成が止まる。
+     */
+    @Test
+    fun `画面のクラスの追加とオーバーライドはレコードに適用し 誤りは確定前に止める`() {
+        val stylesOutput = "design/detail/final/screen-designs/styles.yaml"
+        val saved = rows(raw(Files.readString(sample.resolve(stylesOutput))), "classes")
+        assertEquals(listOf("CSS-shell-header", "DCSS-001"), saved.single { it["class"] == "shell-header" }.let { listOf(it["id"], it["addedBy"]) })
+        assertTrue(saved.single { it["class"] == "table" }["addedBy"] == null && saved.count { it["addedBy"] == "DCSS-001" } == 18)
+        val decisions = "design/detail/inputs/decisions.yaml"
+        val additions = "design/detail/inputs/appearance/classes.yaml"
+        fun decided(line: String) = Files.readString(sample.resolve(decisions)).replace("decisions: []", "decisions:\n  - $line\n")
+        val copy = Files.createTempDirectory("sysdev-web-styles")
+        try {
+            TodosSysdevFiles.copy(sample, copy)
+            Files.writeString(copy.resolve(decisions), decided("{id: DDEC-901, target: CSS-table, set: {applies: 'width: 90%'}, reason: 検証}"))
+            val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(copy)), setOf("detail-screen-styles"))
+            assertEquals(emptyList(), plan.errors)
+            plan.outputs.forEach { Files.createDirectories(copy.resolve(it.document.value).parent); Files.writeString(copy.resolve(it.document.value), it.text) }
+            val changed = raw(Files.readString(copy.resolve(stylesOutput)))
+            assertEquals("width: 90%", rows(changed, "classes").single { it["id"] == "CSS-table" }["applies"])
+            assertEquals(listOf(listOf("DDEC-901")), rows(changed, "decisions").map { it["by"] })
+            assertTrue(".table { width: 90%; }" in render(copy, "app-theme-css").replace(Regex("\\s+"), " "), "オーバーライドした宣言が CSS に出る")
+        } finally { copy.toFile().deleteRecursively() }
+        val sources = originals()
+        for ((file, text) in listOf(
+            additions to sources.getValue(additions) + "      - class: table\n        applies: 'width: 1px'\n",
+            decisions to decided("{id: DDEC-902, target: CSS-nothing, set: {applies: 'a: b'}, reason: 検証}"),
+            decisions to decided("{id: DDEC-903, target: CSS-table, set: {name: other}, reason: 検証}"))) {
+            val store = InMemoryDocumentStore(sources)
+            store.write(DocumentId(file), text)
+            val stopped = Generators.plan(WorkspaceSession(store), setOf("detail-screen-styles"))
+            assertTrue(stopped.errors.any { "CSS-" in it }, "$file: ${stopped.errors}")
+            assertTrue(stopped.transaction.operations.isEmpty())
+        }
     }
 
     @Test

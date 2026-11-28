@@ -1,0 +1,48 @@
+id: detail-screen-styles
+name: 詳細設計項目一覧（画面のクラスと CSS の対応表）
+kind: document
+description: >-
+  具体システムモデルの「画面のクラスと CSS の対応表」。CSS クラス 1 つを 1 レコード（CSS-）にする。配色・文字・余白は画面デザイン台帳の CSS 変数を使う。
+  追加したクラスは、足した指定（design/detail/inputs/appearance/classes.yaml の DCSS-）を addedBy に持つ。
+  オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、CSS の宣言（applies）。適用したオーバーライドは decisions に残る。
+  生成物（.yde/transforms/design/detail/detail-screen-styles.yaml）で、手で直さない
+match: design/detail/final/screen-designs/styles.yaml
+entity:
+  type: sysdev-screen-styles
+  defines: true
+root:
+  type: object
+  fields:
+    - key: documentId
+      type: id
+      required: true
+    - key: naming
+      label: クラスの名前の決まり
+      type: array
+      display: table
+      item:
+        type: object
+        fields:
+          - { key: part, label: 部品・パラメータ, type: string }
+          - { key: rule, label: クラスの名前, type: string }
+        unknownFields: error
+    - key: classes
+      label: クラス
+      type: array
+      display: table
+      item:
+        type: object
+        fields:
+          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^CSS-\S+$', description: CSS-クラス名 }
+          - { key: class, label: クラス, type: string, required: true, role: title }
+          - { key: applies, label: CSS の宣言, type: string, required: true }
+          - { key: addedBy, label: 追加した指定, type: string, pattern: '^DCSS-\S+$', description: 画面の部品に無いクラスを足した指定の ID }
+        unknownFields: error
+    - key: decisions
+      label: 適用したオーバーライド
+      type: array
+      item:
+        type: object
+        unknownFields: allow
+        fields: []
+  unknownFields: error

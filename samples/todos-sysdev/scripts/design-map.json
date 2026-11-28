@@ -116,7 +116,8 @@
     "DCOR-*",
     "DDEC-*",
     "BDEC-*",
-    "DSPC-*"
+    "DSPC-*",
+    "DCSS-*"
   ],
   "ignore": [
     "basic-document-input-gate",
@@ -424,8 +425,14 @@
       "name": "画面のクラスの対応表",
       "column": "detail",
       "lane": "screen",
-      "kind": "screen-styles",
-      "input": "design/detail/inputs/documents/additions.yaml"
+      "transforms": [
+        "detail-screen-styles"
+      ],
+      "ids": [
+        "CSS-*",
+        "SYS-detail-screen-styles"
+      ],
+      "input": "design/detail/inputs/appearance/classes.yaml"
     },
     {
       "id": "errh",
@@ -1218,6 +1225,40 @@
         ]
       },
       {
+        "id": "d-sty",
+        "layer": "detail",
+        "row": 6,
+        "col": 2,
+        "kind": "main",
+        "shape": "items",
+        "label": [
+          "画面のクラスの対応表",
+          "（項目の形）"
+        ],
+        "members": [
+          "t:detail-screen-styles"
+        ],
+        "note": "CSS クラス 1 つを 1 レコード（CSS-）にします。画面の部品に対応するクラスは変換定義が持ち、画面の部品に無いクラスは全体の指定（inputs/appearance/classes.yaml）で足します（足した指定の ID が addedBy に残ります）。オーバーライド（inputs/decisions.yaml）は、CSS の宣言を直接適用します。補正前のファイルと、確定の変換定義はありません。"
+      },
+      {
+        "id": "d-sty-view",
+        "layer": "detail",
+        "row": 6,
+        "col": 3,
+        "kind": "view",
+        "label": [
+          "画面設計書",
+          "（クラスの対応表）"
+        ],
+        "views": [
+          "detail/review/screen-style-definition*.yaml",
+          "detail/review/appearance-definition.yaml"
+        ],
+        "reads": [
+          "d-sty"
+        ]
+      },
+      {
         "id": "d-acc",
         "layer": "detail",
         "row": 3,
@@ -1272,11 +1313,10 @@
         "col": 0,
         "kind": "work",
         "label": [
-          "処理・画面ほか",
-          "の導出（7 種）"
+          "画面ほかの導出",
+          "（6 種）"
         ],
         "members": [
-          "t:screen-styles-derived",
           "t:session-design-derived",
           "t:screen-designs-lists-derived",
           "t:screen-designs-details-derived",
@@ -1308,11 +1348,10 @@
         "kind": "main",
         "shape": "documents",
         "label": [
-          "処理・画面ほか",
-          "（文書の形。7 種）"
+          "画面ほか",
+          "（文書の形。6 種）"
         ],
         "members": [
-          "t:screen-styles",
           "t:session-design",
           "t:screen-designs-lists",
           "t:screen-designs-details",
@@ -1345,7 +1384,6 @@
         "kind": "view",
         "asIs": true,
         "label": [
-          "処理設計書・",
           "画面設計書 ほか"
         ],
         "views": [
@@ -1967,6 +2005,7 @@
           "in:design/detail/inputs/tables/sql-types.yaml",
           "in:design/detail/inputs/application/java-types.yaml",
           "in:design/detail/inputs/appearance/theme.yaml",
+          "in:design/detail/inputs/appearance/classes.yaml",
           "t:application-java-types",
           "t:application-theme",
           "t:application-theme-input-gate"
@@ -2094,9 +2133,9 @@
         "label": [
           "画面のクラスの対応表"
         ],
-        "status": "reshape",
+        "status": "same",
         "current": [
-          "t:screen-styles"
+          "t:detail-screen-styles"
         ],
         "unit": "1 ファイル"
       },
@@ -2202,7 +2241,6 @@
         ],
         "status": "role",
         "current": [
-          "t:screen-styles-derived",
           "t:session-design-derived",
           "t:screen-designs-lists-derived",
           "t:screen-designs-details-derived",

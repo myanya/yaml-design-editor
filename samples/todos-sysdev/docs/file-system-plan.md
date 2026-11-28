@@ -217,6 +217,14 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     実行時に使う値（起点の画面と、遷移先にできる画面の ID と URL）だけにした。値は変更前と同じで、アプリの検証テストは通る。
     Web のプログラム設計（`application-web`）は、この値を基本設計の画面のレコードから取得する（4-3 で Controller のレコードから読む形に替える）。
 
+- 4-2a 画面のクラスの対応表を ID 付きレコードにした（`detail-screen-styles`。出力は `design/detail/final/screen-designs/styles.yaml`）。
+  - CSS クラス 1 つを 1 レコード（`CSS-クラス名`）にした。画面の部品のクラス（30 個）は変換定義が持ち、業務モデルは読まない（以前は読み込むだけで使っていなかった）。
+  - 文書への追加で足していたクラス（`SADD-cyberpunk-components` の 18 個）は、`design/detail/inputs/appearance/classes.yaml`（指定の ID は `DCSS-`。説明に無かった ID）へ移した。
+    足したクラスのレコードは、指定の ID を `addedBy` に持つ。同じクラスの二重の追加は、生成が止まる。
+  - オーバーライド（`design/detail/inputs/decisions.yaml`）に、クラス（`CSS-`）の CSS の宣言（`applies`）を足した。
+  - ビューは `screen-style-definition`。ダッシュボード「画面デザイン」（`appearance-definition`）の「部品のクラス」は、このビューを表示する。
+  - クラスと宣言と並びは変更前と同じで、`app/`（`theme.css`）は変わらない。
+
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
 ### 人の入力（16 種）

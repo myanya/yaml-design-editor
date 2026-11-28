@@ -10,7 +10,7 @@ dependsOn:
   - application-service-bindings
   - application-service-programs
   - application-theme
-  - screen-styles
+  - detail-screen-styles
   - application-web-forms
   - application-web-bindings
   - application-web

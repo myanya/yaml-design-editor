@@ -13,7 +13,6 @@ definitions:
       - value: screen-designs-lists
       - value: screen-designs-operations
       - value: screen-flows
-      - value: screen-styles
       - value: session-design
   補正:
     type: object
@@ -162,7 +161,7 @@ definitions:
         message: コレクションへの追加には collection が必要です
   詳細設計の種類:
     type: 種類
-    values: [dashboard-flows, screen-designs-details, screen-designs-lists, screen-designs-operations, screen-flows, screen-styles, session-design]
+    values: [dashboard-flows, screen-designs-details, screen-designs-lists, screen-designs-operations, screen-flows, session-design]
   詳細設計の補正:
     type: 補正
     fields:

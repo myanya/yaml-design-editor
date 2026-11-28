@@ -1,0 +1,302 @@
+id: detail-screen-styles
+name: 詳細設計項目一覧（画面のクラスと CSS の対応表）
+description: >-
+  具体システムモデルの「画面のクラスと CSS の対応表」を、ID 付きレコードで作る（ADR-0042）。CSS クラス 1 つを 1 レコード（CSS-）にする。
+  画面部品に対応するクラスの宣言は、この変換定義が持つ。見た目の値（配色・文字・余白）は、画面デザイン台帳の CSS 変数を参照する。
+  画面の部品に無いクラスの追加（design/detail/inputs/appearance/classes.yaml。全体の指定）は、ここで直接足し、足した指定の ID を addedBy に残す。
+  詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、クラスの ID を対象にして、ここで直接適用する（変更できるのは CSS の宣言 applies）。
+  同じクラスの二重の追加・存在しない対象・変更できない属性は、合成がエラーで止める。補正前のファイルは作らない
+scope: business
+dependsOn:
+  - application-theme-input-gate
+  - detail-document-input-gate
+output: design/detail/final/screen-designs/styles.yaml
+input:
+  $apply: document
+  $with:
+    composed:
+      $apply: composed-items
+      $with:
+        decisions:
+          $each:
+            $view: detail-decisions-input
+          $build:
+            $copy: values.decision
+        additions:
+          $each:
+            $view: detail-appearance-classes-input
+          $bind: addition
+          $flatten: true
+          $build:
+            $each: values.addition.classes
+            $build:
+              id:
+                $format: CSS-{class}
+              value:
+                id:
+                  $format: CSS-{class}
+                class:
+                  $copy: class
+                applies:
+                  $copy: applies
+                addedBy:
+                  $copy: id
+                  $of: addition
+              source:
+                id:
+                  $copy: id
+                  $of: addition
+                document: design/detail/inputs/appearance/classes.yaml
+        items:
+          - id: CSS-page
+            class: page
+            applies: 'margin: 0 auto; padding: var(--space-large) var(--space-medium); display: grid; gap: var(--space-large)'
+          - id: CSS-w-s
+            class: w-s
+            applies: 'max-width: var(--width-small)'
+          - id: CSS-w-m
+            class: w-m
+            applies: 'max-width: var(--width-medium)'
+          - id: CSS-w-l
+            class: w-l
+            applies: 'max-width: var(--width-large)'
+          - id: CSS-notice-done
+            class: notice-done
+            applies: 'border-left: 3px solid var(--success); color: var(--success); padding: var(--space-medium); background: var(--surface)'
+          - id: CSS-notice-errors
+            class: notice-errors
+            applies: 'border-left: 3px solid var(--danger); color: var(--danger); padding: var(--space-medium); background: var(--surface)'
+          - id: CSS-notice-refusal
+            class: notice-refusal
+            applies: 'border-left: 3px solid var(--warning); color: var(--warning); padding: var(--space-medium); background: var(--surface)'
+          - id: CSS-section
+            class: section
+            applies: 'display: grid; gap: var(--space-medium); padding: var(--space-medium); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius)'
+          - id: CSS-filters
+            class: filters
+            applies: 'display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-medium); padding: var(--space-medium); border: 1px solid var(--line); background: var(--surface)'
+          - id: CSS-facts
+            class: facts
+            applies: 'display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-small) var(--space-medium)'
+          - id: CSS-cols-2
+            class: cols-2
+            applies: 'grid-template-columns: repeat(2, max-content minmax(0, 1fr))'
+          - id: CSS-table
+            class: table
+            applies: 'width: 100%; border-collapse: collapse; text-align: left'
+          - id: CSS-matrix
+            class: matrix
+            applies: 'width: 100%; border-collapse: collapse; text-align: left'
+          - id: CSS-form
+            class: form
+            applies: 'display: grid; gap: var(--space-medium)'
+          - id: CSS-field
+            class: field
+            applies: 'display: flex; flex-direction: column; gap: var(--space-small)'
+          - id: CSS-choices
+            class: choices
+            applies: 'display: flex; flex-wrap: wrap; gap: var(--space-medium)'
+          - id: CSS-rows
+            class: rows
+            applies: 'width: 100%; border-collapse: collapse; text-align: left'
+          - id: CSS-control-text
+            class: control-text
+            applies: 'color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius)'
+          - id: CSS-control-textarea
+            class: control-textarea
+            applies: 'color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius)'
+          - id: CSS-control-date
+            class: control-date
+            applies: 'color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius)'
+          - id: CSS-control-select
+            class: control-select
+            applies: 'color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius)'
+          - id: CSS-control-number
+            class: control-number
+            applies: 'color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); text-align: right'
+          - id: CSS-control-checkbox
+            class: control-checkbox
+            applies: 'accent-color: var(--primary); width: 1.25rem; height: 1.25rem'
+          - id: CSS-actions
+            class: actions
+            applies: 'display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-small)'
+          - id: CSS-button-primary
+            class: button-primary
+            applies: 'background: var(--primary); color: var(--ink); border: 1px solid var(--primary); font-weight: 700'
+          - id: CSS-button-secondary
+            class: button-secondary
+            applies: 'background: var(--surface); color: var(--text); border: 1px solid var(--line)'
+          - id: CSS-align-end
+            class: align-end
+            applies: 'text-align: right'
+          - id: CSS-gap-s
+            class: gap-s
+            applies: 'gap: var(--space-small)'
+          - id: CSS-gap-m
+            class: gap-m
+            applies: 'gap: var(--space-medium)'
+          - id: CSS-gap-l
+            class: gap-l
+            applies: 'gap: var(--space-large)'
+build:
+  $copy: .
+rules:
+  - id: document
+    with:
+      - composed
+    build:
+      $apply: decided
+      $with:
+        value:
+          documentId: SYS-detail-screen-styles
+          naming:
+            - part: 部品
+              rule: 部品の名前をそのままクラスにする（page・notice・filters・section・facts・table・form・field・choices・rows・actions・matrix）
+            - part: width（画面）
+              rule: w-{s|m|l}
+            - part: width（欄）
+              rule: w-{n}ch（欄の最大幅。狭い画面では画面幅に収める）
+            - part: columns
+              rule: cols-{n}
+            - part: emphasis
+              rule: button-{primary|secondary}
+            - part: align
+              rule: align-end
+            - part: gap
+              rule: gap-{s|m|l}
+            - part: notice の種類
+              rule: notice-{done|errors|refusal}
+            - part: field の部品
+              rule: control-{text|textarea|date|select|checkbox|number}
+          classes:
+            $each: records
+            $of: composed
+            $build:
+              $copy: value
+        decisions:
+          $each: decisions
+          $of: composed
+          $build:
+            target:
+              $copy: target
+            path:
+              $copy: path
+            value:
+              $copy: selected[0].value
+            by:
+              $each: selected
+              $build:
+                $copy: source.id
+  - id: decided
+    with:
+      - value
+      - decisions
+    when:
+      - of: decisions
+        path: .
+        empty: false
+    build:
+      $apply: decided-result
+      $with:
+        combined:
+          $compose:
+            derived:
+              - id: record
+                value:
+                  $copy: .
+                  $of: value
+                source:
+                  id: composed
+            additions: []
+            changes:
+              - target: record
+                set:
+                  decisions:
+                    $copy: .
+                    $of: decisions
+                priority: individual
+                source:
+                  id: decisions
+  - id: decided
+    with:
+      - value
+      - decisions
+    build:
+      $copy: .
+      $of: value
+  - id: decided-result
+    with:
+      - combined
+    build:
+      $copy: records[0].value
+      $of: combined
+  # 追加とオーバーライドを適用する。追加は、同じクラスがすでにあれば合成がエラーで止める。
+  # オーバーライドの対象はクラス（CSS-）で、変更できるのは CSS の宣言（applies）。存在しない対象と、変更できない属性も、合成がエラーで止める
+  - id: composed-items
+    with:
+      - items
+      - additions
+      - decisions
+    build:
+      $compose:
+        derived:
+          $each: .
+          $of: items
+          $build:
+            id:
+              $copy: id
+            value:
+              $copy: .
+            source:
+              id: rule-detail-screen-styles
+              document: .yde/transforms/design/detail/detail-screen-styles.yaml
+        additions:
+          $copy: .
+          $of: additions
+        changes:
+          $each: .
+          $of: decisions
+          $bind: decision
+          $flatten: true
+          $build:
+            $when:
+              - path: target
+                startsWith: CSS-
+            $then:
+              $eachEntry: set
+              $flatten: true
+              $build:
+                $first:
+                  - $when:
+                      - path: $key
+                        equals: applies
+                    $then:
+                      - target:
+                          $copy: target
+                          $of: decision
+                        path:
+                          - $key
+                        value:
+                          $copy: .
+                        priority: individual
+                        source:
+                          id:
+                            $copy: id
+                            $of: decision
+                          document: design/detail/inputs/decisions.yaml
+                  - - target:
+                        $format: '{t}（{k} は、この対象では変更できません）'
+                        $with:
+                          t:
+                            $copy: target
+                            $of: decision
+                          k: $key
+                      set:
+                        $copy: set
+                        $of: decision
+                      priority: individual
+                      source:
+                        id:
+                          $copy: id
+                          $of: decision
+                        document: design/detail/inputs/decisions.yaml
