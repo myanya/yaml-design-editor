@@ -9,6 +9,7 @@ hidden:
   - PRM-edit-todo.version
 input:
   id: SCR-edit-todo.input
+  label: TODOを編集する（入力）
   request: GET /todo/{id}/edit-todo
   items:
     - PRM-edit-todo.title
@@ -22,6 +23,7 @@ input:
     - PRM-edit-todo.clear
 confirm:
   id: SCR-edit-todo.confirm
+  label: TODOを編集する（確認）
   request: POST /todo/{id}/edit-todo/confirm
   shows:
     - PRM-edit-todo.title

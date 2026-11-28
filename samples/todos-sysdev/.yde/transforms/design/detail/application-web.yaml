@@ -7,7 +7,7 @@ dependsOn:
   - screen-designs-operations
   - screen-flows
   - dashboard-flows
-  - screen-transitions
+  - basic-screens
   - application-web-forms
   - application-web-bindings
   - application-access
@@ -188,11 +188,32 @@ input:
                         equals:
                           $copy: values.record.tableId
                     $one: true
+        # 遷移先にできる画面（ID と URL）と、起点の画面。実行時に引くのはこの 2 つだけなので、それだけを運ぶ
+        # （画面遷移のレコードは読まない。Controller のレコードから読むようにするまでは、基本設計の画面のレコードから取得する）
         transitions:
           $each:
-            $view: screen-transitions-input
+            $view: basic-model-screens
+          $flatten: true
           $build:
-            $copy: values.record
+            $when:
+              - path: values.record.start
+                equals: true
+            $then:
+              - start:
+                  $copy: values.record.source
+                screens:
+                  $each:
+                    $view: basic-model-screens
+                  $flatten: true
+                  $build:
+                    $when:
+                      - path: values.record.url
+                        exists: true
+                    $then:
+                      - id:
+                          $copy: values.record.source
+                        url:
+                          $copy: values.record.url
         inputs:
           $each:
             $view: basic-screens-resolved-operations

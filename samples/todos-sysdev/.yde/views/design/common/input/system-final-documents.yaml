@@ -9,7 +9,6 @@ rows:
     - screen-design-operation
     - screen-flow
     - screen-styles
-    - screen-transitions
     - session-design
 columns:
   - label: record

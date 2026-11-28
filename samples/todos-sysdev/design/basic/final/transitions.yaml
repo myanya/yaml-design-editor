@@ -1,0 +1,385 @@
+# 生成物（basic-transitions）: 手で直さず、業務モデルか生成の定義（design/basic/basic-transitions.yaml）を直して作り直します（CLI generate）。
+documentId: SYS-basic-transitions
+triggers:
+  - id: row-link
+    label: 区画の行の ID
+  - id: cell
+    label: 集計のセル
+    note: その行と列で絞る（URL のパラメータ）
+  - id: button
+    label: ボタン
+  - id: row-button
+    label: 行のボタン
+  - id: item-link
+    label: 参照の項目
+  - id: submit
+    label: ボタン「確認へ」
+  - id: back
+    label: ボタン「入力へ戻る」
+  - id: execute
+    label: ボタン「確定」
+    note: 起点の画面へ戻り、完了通知を出す
+transitions:
+  - id: NAV-todo-dashboard.overdue.link
+    from: SCR-todo-dashboard
+    trigger: row-link
+    by: SEC-todo-dashboard.overdue
+    to: SCR-todo
+  - id: NAV-todo-dashboard.all.link
+    from: SCR-todo-dashboard
+    trigger: row-link
+    by: SEC-todo-dashboard.all
+    to: SCR-todo
+  - id: NAV-todo-dashboard.categories.cell
+    from: SCR-todo-dashboard
+    trigger: cell
+    by: SEC-todo-dashboard.categories
+    to: SCR-todo-dashboard
+  - id: NAV-todo-dashboard.tags.cell
+    from: SCR-todo-dashboard
+    trigger: cell
+    by: SEC-todo-dashboard.tags
+    to: SCR-todo-dashboard
+  - id: NAV-todo-dashboard.categories-master.link
+    from: SCR-todo-dashboard
+    trigger: row-link
+    by: SEC-todo-dashboard.categories-master
+    to: SCR-category
+  - id: NAV-todo-dashboard.tags-master.link
+    from: SCR-todo-dashboard
+    trigger: row-link
+    by: SEC-todo-dashboard.tags-master
+    to: SCR-tag
+  - id: NAV-todo-dashboard.register-todo
+    from: SCR-todo-dashboard
+    trigger: button
+    by: BTN-todo-dashboard.register-todo
+    to: SCR-register-todo.input
+  - id: NAV-todo-dashboard.add-category
+    from: SCR-todo-dashboard
+    trigger: button
+    by: BTN-todo-dashboard.add-category
+    to: SCR-add-category.input
+  - id: NAV-todo-dashboard.add-tag
+    from: SCR-todo-dashboard
+    trigger: button
+    by: BTN-todo-dashboard.add-tag
+    to: SCR-add-tag.input
+  - id: NAV-todo-dashboard.overdue.add-todo-comment
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.add-todo-comment
+    to: SCR-add-todo-comment.input
+  - id: NAV-todo-dashboard.overdue.add-todo-task
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.add-todo-task
+    to: SCR-add-todo-task.input
+  - id: NAV-todo-dashboard.overdue.edit-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.edit-todo
+    to: SCR-edit-todo.input
+  - id: NAV-todo-dashboard.overdue.start-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.start-todo
+    to: SCR-start-todo.confirm
+  - id: NAV-todo-dashboard.overdue.suspend-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.suspend-todo
+    to: SCR-suspend-todo.input
+  - id: NAV-todo-dashboard.overdue.resume-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.resume-todo
+    to: SCR-resume-todo.input
+  - id: NAV-todo-dashboard.overdue.complete-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.complete-todo
+    to: SCR-complete-todo.input
+  - id: NAV-todo-dashboard.overdue.cancel-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.overdue.cancel-todo
+    to: SCR-cancel-todo.input
+  - id: NAV-todo-dashboard.all.add-todo-comment
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.add-todo-comment
+    to: SCR-add-todo-comment.input
+  - id: NAV-todo-dashboard.all.add-todo-task
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.add-todo-task
+    to: SCR-add-todo-task.input
+  - id: NAV-todo-dashboard.all.edit-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.edit-todo
+    to: SCR-edit-todo.input
+  - id: NAV-todo-dashboard.all.start-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.start-todo
+    to: SCR-start-todo.confirm
+  - id: NAV-todo-dashboard.all.suspend-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.suspend-todo
+    to: SCR-suspend-todo.input
+  - id: NAV-todo-dashboard.all.resume-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.resume-todo
+    to: SCR-resume-todo.input
+  - id: NAV-todo-dashboard.all.complete-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.complete-todo
+    to: SCR-complete-todo.input
+  - id: NAV-todo-dashboard.all.cancel-todo
+    from: SCR-todo-dashboard
+    trigger: row-button
+    by: BTN-todo-dashboard.all.cancel-todo
+    to: SCR-cancel-todo.input
+  - id: NAV-todo.category.link
+    from: SCR-todo
+    trigger: item-link
+    by: FLD-todo.category
+    to: SCR-category
+  - id: NAV-todo.tags.link
+    from: SCR-todo
+    trigger: item-link
+    by: FLD-todo.tags
+    to: SCR-tag
+  - id: NAV-todo.follows.link
+    from: SCR-todo
+    trigger: item-link
+    by: FLD-todo.follows
+    to: SCR-todo
+  - id: NAV-todo.add-todo-comment
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.add-todo-comment
+    to: SCR-add-todo-comment.input
+  - id: NAV-todo.add-todo-task
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.add-todo-task
+    to: SCR-add-todo-task.input
+  - id: NAV-todo.edit-todo
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.edit-todo
+    to: SCR-edit-todo.input
+  - id: NAV-todo.start-todo
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.start-todo
+    to: SCR-start-todo.confirm
+  - id: NAV-todo.suspend-todo
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.suspend-todo
+    to: SCR-suspend-todo.input
+  - id: NAV-todo.resume-todo
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.resume-todo
+    to: SCR-resume-todo.input
+  - id: NAV-todo.complete-todo
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.complete-todo
+    to: SCR-complete-todo.input
+  - id: NAV-todo.cancel-todo
+    from: SCR-todo
+    trigger: button
+    by: BTN-todo.cancel-todo
+    to: SCR-cancel-todo.input
+  - id: NAV-todo.comments.edit-todo-comment
+    from: SCR-todo
+    trigger: row-button
+    by: BTN-todo.comments.edit-todo-comment
+    to: SCR-edit-todo-comment.input
+  - id: NAV-todo.comments.delete-todo-comment
+    from: SCR-todo
+    trigger: row-button
+    by: BTN-todo.comments.delete-todo-comment
+    to: SCR-delete-todo-comment.confirm
+  - id: NAV-todo.tasks.todo-task.finish
+    from: SCR-todo
+    trigger: row-button
+    by: BTN-todo.tasks.todo-task.finish
+    to: SCR-todo-task.finish.confirm
+  - id: NAV-todo.tasks.delete-todo-task
+    from: SCR-todo
+    trigger: row-button
+    by: BTN-todo.tasks.delete-todo-task
+    to: SCR-delete-todo-task.confirm
+  - id: NAV-add-category.input.submit
+    from: SCR-add-category.input
+    trigger: submit
+    to: SCR-add-category.confirm
+  - id: NAV-add-category.confirm.back
+    from: SCR-add-category.confirm
+    trigger: back
+    to: SCR-add-category.input
+  - id: NAV-add-category.confirm.execute
+    from: SCR-add-category.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-add-category.done
+  - id: NAV-register-todo.input.submit
+    from: SCR-register-todo.input
+    trigger: submit
+    to: SCR-register-todo.confirm
+  - id: NAV-register-todo.confirm.back
+    from: SCR-register-todo.confirm
+    trigger: back
+    to: SCR-register-todo.input
+  - id: NAV-register-todo.confirm.execute
+    from: SCR-register-todo.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-register-todo.done
+  - id: NAV-add-todo-comment.input.submit
+    from: SCR-add-todo-comment.input
+    trigger: submit
+    to: SCR-add-todo-comment.confirm
+  - id: NAV-add-todo-comment.confirm.back
+    from: SCR-add-todo-comment.confirm
+    trigger: back
+    to: SCR-add-todo-comment.input
+  - id: NAV-add-todo-comment.confirm.execute
+    from: SCR-add-todo-comment.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-add-todo-comment.done
+  - id: NAV-edit-todo-comment.input.submit
+    from: SCR-edit-todo-comment.input
+    trigger: submit
+    to: SCR-edit-todo-comment.confirm
+  - id: NAV-edit-todo-comment.confirm.back
+    from: SCR-edit-todo-comment.confirm
+    trigger: back
+    to: SCR-edit-todo-comment.input
+  - id: NAV-edit-todo-comment.confirm.execute
+    from: SCR-edit-todo-comment.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-edit-todo-comment.done
+  - id: NAV-delete-todo-comment.confirm.execute
+    from: SCR-delete-todo-comment.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-delete-todo-comment.done
+  - id: NAV-add-todo-task.input.submit
+    from: SCR-add-todo-task.input
+    trigger: submit
+    to: SCR-add-todo-task.confirm
+  - id: NAV-add-todo-task.confirm.back
+    from: SCR-add-todo-task.confirm
+    trigger: back
+    to: SCR-add-todo-task.input
+  - id: NAV-add-todo-task.confirm.execute
+    from: SCR-add-todo-task.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-add-todo-task.done
+  - id: NAV-delete-todo-task.confirm.execute
+    from: SCR-delete-todo-task.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-delete-todo-task.done
+  - id: NAV-edit-todo.input.submit
+    from: SCR-edit-todo.input
+    trigger: submit
+    to: SCR-edit-todo.confirm
+  - id: NAV-edit-todo.confirm.back
+    from: SCR-edit-todo.confirm
+    trigger: back
+    to: SCR-edit-todo.input
+  - id: NAV-edit-todo.confirm.execute
+    from: SCR-edit-todo.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-edit-todo.done
+  - id: NAV-start-todo.confirm.execute
+    from: SCR-start-todo.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-start-todo.done
+  - id: NAV-suspend-todo.input.submit
+    from: SCR-suspend-todo.input
+    trigger: submit
+    to: SCR-suspend-todo.confirm
+  - id: NAV-suspend-todo.confirm.back
+    from: SCR-suspend-todo.confirm
+    trigger: back
+    to: SCR-suspend-todo.input
+  - id: NAV-suspend-todo.confirm.execute
+    from: SCR-suspend-todo.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-suspend-todo.done
+  - id: NAV-resume-todo.input.submit
+    from: SCR-resume-todo.input
+    trigger: submit
+    to: SCR-resume-todo.confirm
+  - id: NAV-resume-todo.confirm.back
+    from: SCR-resume-todo.confirm
+    trigger: back
+    to: SCR-resume-todo.input
+  - id: NAV-resume-todo.confirm.execute
+    from: SCR-resume-todo.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-resume-todo.done
+  - id: NAV-complete-todo.input.submit
+    from: SCR-complete-todo.input
+    trigger: submit
+    to: SCR-complete-todo.confirm
+  - id: NAV-complete-todo.confirm.back
+    from: SCR-complete-todo.confirm
+    trigger: back
+    to: SCR-complete-todo.input
+  - id: NAV-complete-todo.confirm.execute
+    from: SCR-complete-todo.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-complete-todo.done
+  - id: NAV-cancel-todo.input.submit
+    from: SCR-cancel-todo.input
+    trigger: submit
+    to: SCR-cancel-todo.confirm
+  - id: NAV-cancel-todo.confirm.back
+    from: SCR-cancel-todo.confirm
+    trigger: back
+    to: SCR-cancel-todo.input
+  - id: NAV-cancel-todo.confirm.execute
+    from: SCR-cancel-todo.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-cancel-todo.done
+  - id: NAV-add-tag.input.submit
+    from: SCR-add-tag.input
+    trigger: submit
+    to: SCR-add-tag.confirm
+  - id: NAV-add-tag.confirm.back
+    from: SCR-add-tag.confirm
+    trigger: back
+    to: SCR-add-tag.input
+  - id: NAV-add-tag.confirm.execute
+    from: SCR-add-tag.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-add-tag.done
+  - id: NAV-todo-task.finish.confirm.execute
+    from: SCR-todo-task.finish.confirm
+    trigger: execute
+    toOrigin: true
+    notice: MSG-todo-task.finish.done

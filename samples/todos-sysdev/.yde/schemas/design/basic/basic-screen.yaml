@@ -242,6 +242,10 @@ root:
           type: id
           required: true
           description: SCR-操作.input
+        - key: label
+          label: 名称
+          type: string
+          role: title
         - key: request
           label: リクエスト
           type: string
@@ -261,6 +265,10 @@ root:
           type: id
           required: true
           description: SCR-操作.confirm
+        - key: label
+          label: 名称
+          type: string
+          role: title
         - key: request
           label: リクエスト
           type: string

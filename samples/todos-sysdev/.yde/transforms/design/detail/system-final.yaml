@@ -8,7 +8,6 @@ dependsOn:
   - screen-designs-operations
   - screen-flows
   - screen-styles
-  - screen-transitions
   - session-design
   - detail-tables
   - basic-types
@@ -121,20 +120,6 @@ rules:
                     $with:
                       row:
                         $view: physical-final-input
-                        $one: true
-                - key: design/basic/inputs/documents/corrections.yaml
-                  value:
-                    $apply: record-row
-                    $with:
-                      row:
-                        $view: basic-document-corrections
-                        $one: true
-                - key: design/basic/inputs/documents/additions.yaml
-                  value:
-                    $apply: record-row
-                    $with:
-                      row:
-                        $view: basic-document-additions
                         $one: true
                 - key: design/detail/inputs/documents/corrections.yaml
                   value:
@@ -307,32 +292,6 @@ rules:
                           $copy: id
           - $each:
               $view: screen-styles-derived-input
-            $bind: derived
-            $build:
-              $when:
-                - path: values.record.value
-                  exists: true
-              $then:
-                target:
-                  $copy: values.record.id
-                expected:
-                  $copy: values.record.value.id
-                actual:
-                  $apply: contract-first
-                  $with:
-                    matches:
-                      $each: .
-                      $of: documents
-                      $build:
-                        $when:
-                          - path: designId
-                            equals:
-                              $copy: values.record.id
-                              $of: derived
-                        $then:
-                          $copy: id
-          - $each:
-              $view: screen-transitions-derived-input
             $bind: derived
             $build:
               $when:
@@ -762,24 +721,6 @@ rules:
                 oneOf:
                   - naming
                   - classes
-          $then:
-            input:
-              $copy: id
-              $of: input
-            collection:
-              $copy: collection
-              $of: input
-            reason: このコレクションへの追加には対応していません
-        - $when:
-            - path: kind
-              of: input
-              equals: screen-transitions
-            - not:
-                of: input
-                path: collection
-                oneOf:
-                  - screens
-                  - transitions
           $then:
             input:
               $copy: id

@@ -67,9 +67,21 @@ class TodosSysdevTest {
     fun `画面系の設計書はダッシュボードを起点に計算で作る`() {
         fun doc(path: String) = dev.toros.yde.yaml.YamlIO.toAny(dev.toros.yde.yaml.YamlIO.parseFirst(java.nio.file.Files.readString(root.resolve(path)))!!) as Map<*, *>
         fun list(m: Map<*, *>, key: String) = (m[key] as List<*>).map { it as Map<*, *> }
-        val transitions = doc("design/basic/final/screens/transitions/todo-dashboard.yaml")
-        val kinds = list(transitions, "screens").groupingBy { it["kind"].toString() }.eachCount()
-        assertEquals(mapOf("list" to 1, "detail" to 3, "input" to 11, "confirm" to 15), kinds)
+        val screenRecords = java.nio.file.Files.list(root.resolve("design/basic/final/screens")).use { s ->
+            s.filter { it.toString().endsWith(".yaml") }.map { doc("design/basic/final/screens/${it.fileName}") }.toList() }
+        val kinds = screenRecords.groupingBy { it["kind"].toString() }.eachCount() +
+            mapOf("input" to screenRecords.count { it["input"] != null }, "confirm" to screenRecords.count { it["confirm"] != null })
+        assertEquals(mapOf("list" to 1, "detail" to 3, "operation" to 15, "input" to 11, "confirm" to 15), kinds)
+        // 画面遷移は ID 付きレコード（NAV-）。遷移元・遷移先の画面と、きっかけの部品（区画・ボタン・項目）を ID で参照し、名称と URL はコピーしない
+        val transitions = list(doc("design/basic/final/transitions.yaml"), "transitions")
+        assertEquals(mapOf("row-link" to 4, "cell" to 2, "button" to 11, "row-button" to 20, "item-link" to 3, "submit" to 11, "back" to 11, "execute" to 15),
+            transitions.groupingBy { it["trigger"].toString() }.eachCount())
+        assertEquals(mapOf("id" to "NAV-todo.comments.edit-todo-comment", "from" to "SCR-todo", "trigger" to "row-button", "by" to "BTN-todo.comments.edit-todo-comment", "to" to "SCR-edit-todo-comment.input"),
+            transitions.single { it["by"] == "BTN-todo.comments.edit-todo-comment" })
+        assertEquals(mapOf("id" to "NAV-start-todo.confirm.execute", "from" to "SCR-start-todo.confirm", "trigger" to "execute", "toOrigin" to true, "notice" to "MSG-start-todo.done"),
+            transitions.single { it["id"] == "NAV-start-todo.confirm.execute" })
+        assertTrue(transitions.none { it["id"].toString().startsWith("NAV-start-todo.input") }, "入力画面の無い操作には、入力 → 確認の遷移が無い")
+        assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/transitions")), "文書の形の画面遷移定義書は作らない")
         // 画面は項目の形（1 画面 1 ファイル）。操作・入力・行き先の画面は ID で指し、指した先にある値（名称・出す条件）は写さない
         assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/todo-task.yaml")), "入れ子の型は詳細画面にしない")
         // 読む側が使う形（画面を解いた形）では、指した先の値に置き換わっている

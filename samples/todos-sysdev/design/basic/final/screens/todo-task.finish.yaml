@@ -9,6 +9,7 @@ hidden:
   - PRM-todo-task.finish.version
 confirm:
   id: SCR-todo-task.finish.confirm
+  label: 作業項目を済にする（確認）
   request: GET /todo-task/{id}/todo-task.finish/confirm
   shows: []
 execute:

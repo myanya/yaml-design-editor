@@ -10,6 +10,7 @@ hidden:
   - PRM-delete-todo-comment.version
 confirm:
   id: SCR-delete-todo-comment.confirm
+  label: コメントを削除する（確認）
   request: GET /todo/{id}/delete-todo-comment/confirm
   shows: []
 execute:

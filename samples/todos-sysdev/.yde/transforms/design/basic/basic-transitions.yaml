@@ -1,0 +1,210 @@
+id: basic-transitions
+name: 基本設計項目一覧（画面遷移）
+description: >-
+  抽象システムモデルの「画面遷移」をレコードの形で作る（ADR-0042）。画面から画面への遷移 1 件を 1 レコード（NAV-）にし、
+  遷移元と遷移先の画面（SCR-）・きっかけの部品（区画 SEC-・ボタン BTN-・項目 FLD-）・完了通知のメッセージ（MSG-）を ID で参照する。
+  画面の名前・URL・ボタンの名称はコピーしない（画面遷移定義書のビューが、参照先のレコードから取得する）。
+  入力は基本設計の画面のレコード（SCR-）だけで、業務モデルも中間ファイルも読まない。補正前のファイルは作らない
+scope: business
+dependsOn:
+  - basic-screens
+output: design/basic/final/transitions.yaml
+input:
+  # 入力画面と確認画面も SCR- の ID を持つので、kind のあるレコード（1 ファイルに 1 つの画面）だけを使う
+  screens:
+    $each:
+      $view: basic-model-screens
+    $flatten: true
+    $build:
+      $when:
+        - path: values.record.kind
+          exists: true
+      $then:
+        - $copy: values.record
+build:
+  documentId: SYS-basic-transitions
+  triggers:
+    - id: row-link
+      label: 区画の行の ID
+    - id: cell
+      label: 集計のセル
+      note: その行と列で絞る（URL のパラメータ）
+    - id: button
+      label: ボタン
+    - id: row-button
+      label: 行のボタン
+    - id: item-link
+      label: 参照の項目
+    - id: submit
+      label: ボタン「確認へ」
+    - id: back
+      label: ボタン「入力へ戻る」
+    - id: execute
+      label: ボタン「確定」
+      note: 起点の画面へ戻り、完了通知を出す
+  transitions:
+    $each: screens
+    $bind: s
+    $flatten: true
+    $build:
+      $concat:
+        # 一覧画面: 区画の行の ID → 詳細画面、集計のセル → 同じ一覧画面（行と列で絞る）
+        - $each: sections
+          $flatten: true
+          $build:
+            $concat:
+              - $when:
+                  - path: link.to
+                    exists: true
+                $then:
+                  - id:
+                      $format: NAV-{n}.link
+                      $with:
+                        n:
+                          $apply: suffix
+                    from:
+                      $copy: id
+                      $of: s
+                    trigger: row-link
+                    by:
+                      $copy: id
+                    to:
+                      $copy: link.to
+              - $when:
+                  - path: cell.to
+                    exists: true
+                $then:
+                  - id:
+                      $format: NAV-{n}.cell
+                      $with:
+                        n:
+                          $apply: suffix
+                    from:
+                      $copy: id
+                      $of: s
+                    trigger: cell
+                    by:
+                      $copy: id
+                    to:
+                      $copy: cell.to
+        # 詳細画面: 参照の項目 → 参照先の詳細画面
+        - $each: items
+          $flatten: true
+          $build:
+            $when:
+              - path: link
+                exists: true
+            $then:
+              - id:
+                  $format: NAV-{n}.link
+                  $with:
+                    n:
+                      $value:
+                        extract:
+                          - path: item
+                          - ^FLD-(.*)$
+                from:
+                  $copy: id
+                  $of: s
+                trigger: item-link
+                by:
+                  $copy: item
+                to:
+                  $copy: link
+        # 画面のボタン → 操作の最初の画面
+        - $each: buttons
+          $build:
+            $apply: button
+            $with:
+              screen:
+                $copy: id
+                $of: s
+              trigger: button
+        # 区画・表の行のボタン → 操作の最初の画面
+        - $each: sections
+          $flatten: true
+          $build:
+            $each: rowButtons
+            $build:
+              $apply: button
+              $with:
+                screen:
+                  $copy: id
+                  $of: s
+                trigger: row-button
+        - $each: tables
+          $flatten: true
+          $build:
+            $each: rowButtons
+            $build:
+              $apply: button
+              $with:
+                screen:
+                  $copy: id
+                  $of: s
+                trigger: row-button
+        # 操作の画面: 入力 → 確認 → 確定 → 起点の画面（確認から入力へ戻れる）
+        - $when:
+            - path: input
+              exists: true
+            - path: confirm
+              exists: true
+          $then:
+            - id:
+                $format: NAV-{source}.input.submit
+              from:
+                $copy: input.id
+              trigger: submit
+              to:
+                $copy: confirm.id
+        - $when:
+            - path: confirm.back
+              exists: true
+          $then:
+            - id:
+                $format: NAV-{source}.confirm.back
+              from:
+                $copy: confirm.id
+              trigger: back
+              to:
+                $copy: confirm.back.to
+        - $when:
+            - path: execute
+              exists: true
+          $then:
+            - id:
+                $format: NAV-{source}.confirm.execute
+              from:
+                $copy: confirm.id
+              trigger: execute
+              toOrigin: true
+              notice:
+                $format: MSG-{execute.notice}
+rules:
+  # 部品の ID（SEC-・BTN-）から、接頭辞を除いた部分
+  - id: suffix
+    build:
+      $value:
+        extract:
+          - path: id
+          - ^[A-Z]+-(.*)$
+  - id: button
+    with:
+      - screen
+      - trigger
+    build:
+      id:
+        $format: NAV-{n}
+        $with:
+          n:
+            $apply: suffix
+      from:
+        $copy: .
+        $of: screen
+      trigger:
+        $copy: .
+        $of: trigger
+      by:
+        $copy: id
+      to:
+        $copy: to

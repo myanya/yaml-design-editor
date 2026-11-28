@@ -9,12 +9,14 @@ hidden:
   - PRM-complete-todo.version
 input:
   id: SCR-complete-todo.input
+  label: TODOを完了する（入力）
   request: GET /todo/{id}/complete-todo
   items:
     - PRM-complete-todo.date
     - PRM-complete-todo.result
 confirm:
   id: SCR-complete-todo.confirm
+  label: TODOを完了する（確認）
   request: POST /todo/{id}/complete-todo/confirm
   shows:
     - PRM-complete-todo.date

@@ -7,11 +7,13 @@ label: カテゴリを追加する
 operation: ACT-add-category
 input:
   id: SCR-add-category.input
+  label: カテゴリを追加する（入力）
   request: GET /category/add-category
   items:
     - PRM-add-category.name
 confirm:
   id: SCR-add-category.confirm
+  label: カテゴリを追加する（確認）
   request: POST /category/add-category/confirm
   shows:
     - PRM-add-category.name

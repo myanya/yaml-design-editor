@@ -26,7 +26,7 @@
 
 エンティティと型について人が書くのは `design/basic/inputs/entities/corrections.yaml` の補正と指定、`design/basic/inputs/entities/additions.yaml` の追加です。
 操作について人が書くのは `design/basic/inputs/operations/corrections.yaml` の個別の判断です（対象は操作 `ACT-` か入力 `PRM-`。例 `target: PRM-complete-todo.result`・`set: { maxLength: 500 }`。置き換えられるのは名称・説明・入力の決まりで、状態・前提・効果は業務モデルを直します）。
-ほかの設計書の入力は、基本・詳細それぞれの `inputs/documents/corrections.yaml`・`additions.yaml` です。物理設計は `design/detail/inputs/tables/` の入力を使います。
+まだ文書の形の設計書（詳細設計の画面まわり）の入力は、`design/detail/inputs/documents/corrections.yaml`・`additions.yaml` です（基本設計には、文書の形の設計書が無いので、このファイルも無い）。物理設計は `design/detail/inputs/tables/` の入力を使います。
 旧台帳の区分定義は追加へ、各エンティティの区分は `entity-class` の指定へ移しました。
 エンティティと型の確定項目は `design/basic/final/` の `entities.yaml`・`types.yaml`・`classes.yaml` です。導出記録と合成の記録は各段階の `derived/`・`composed/` に残ります。
 説明の食い違い、補正の競合、型・参照の誤り、未処理の指定があれば生成を止めます。業務モデルの説明の食い違いは、業務モデルを直します（TODO の ID の説明は 2026-11-25 にそろえ、補正 `COR-001` を無くしました）。
@@ -77,7 +77,7 @@
 | データの決まり（基本設計） | 1 本（決まりごとの項目） | 基本設計の設計項目（`RUL-closed-has-result`） | 生成（項目の形。業務モデルを直接読む） | ― |
 | 状態と遷移（基本設計） | 1 本（Lifecycle ごとの項目） | 基本設計の設計項目（`LCY-todo-lifecycle`・`STA-todo-OPEN`・`TRN-todo-lifecycle.complete-todo`） | 生成（項目の形。業務モデルを直接読む） | ― |
 | エンティティ定義書（基本設計） | エンティティごと（ダッシュボードの入力で選ぶ） | 基本設計の設計項目（`ENT-todo`・`FLD-todo.title`・`OPS-todo.complete-todo`） | ビュー（補正・指定・追加を反映して検査した確定項目を読む） | ― |
-| 画面遷移定義書（基本設計） | ダッシュボードごと | 業務のダッシュボード（`todo-dashboard`） | 生成 | ― |
+| 画面遷移（基本設計） | 1 本（遷移ごとのレコード） | 基本設計の設計項目（`NAV-todo-dashboard.overdue.link`・`NAV-register-todo.confirm.execute`） | 生成（ID 付きレコード。基本設計の画面のレコードだけを読む）。画面遷移定義書はビュー（`transition-definition`・`transition-definition-returns`） | ― |
 | 画面（基本設計） | 一覧画面（ダッシュボードごと）・詳細画面（エンティティ型ごと）・操作の画面（操作ごと。入力・確認・確定をまとめる） | 基本設計の設計項目（`SCR-todo-dashboard`・`SCR-complete-todo.input`・`BTN-todo.complete-todo`） | 生成（項目の形。画面定義書はビュー） | ― |
 | 画面遷移設計（詳細設計） | エンティティ型ごと・一覧画面はダッシュボードごと | 業務の ID | 生成 | Controller |
 | 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 業務の ID | 生成 | View（Thymeleaf の手前の部品の木）・Form |

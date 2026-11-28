@@ -13,26 +13,12 @@ input:
           - path: id
             oneOf:
               - system-inputs
-              - basic-document-corrections
-              - basic-document-additions
               - basic-operation-corrections
               - basic-screen-corrections
               - basic-decisions
         $then:
           $copy: declared
     documents:
-      design/basic/inputs/documents/corrections.yaml:
-        $apply: input-document
-        $with:
-          row:
-            $view: basic-document-corrections
-            $one: true
-      design/basic/inputs/documents/additions.yaml:
-        $apply: input-document
-        $with:
-          row:
-            $view: basic-document-additions
-            $one: true
       design/basic/inputs/operations/corrections.yaml:
         $apply: input-document
         $with:

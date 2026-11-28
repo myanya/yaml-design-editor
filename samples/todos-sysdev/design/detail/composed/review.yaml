@@ -102,10 +102,6 @@ documents:
     kind: screen-styles
     source: screen-styles
     path: design/detail/final/screen-designs/styles.yaml
-  - id: DOC-screen-transitions.todo-dashboard
-    kind: screen-transitions
-    source: todo-dashboard
-    path: design/basic/final/screens/transitions/todo-dashboard.yaml
   - id: DOC-session-design.session-design
     kind: session-design
     source: session

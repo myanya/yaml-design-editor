@@ -9,6 +9,7 @@ hidden:
   - PRM-suspend-todo.version
 input:
   id: SCR-suspend-todo.input
+  label: TODOを中断する（入力）
   request: GET /todo/{id}/suspend-todo
   items:
     - PRM-suspend-todo.date
@@ -16,6 +17,7 @@ input:
     - PRM-suspend-todo.resume_on
 confirm:
   id: SCR-suspend-todo.confirm
+  label: TODOを中断する（確認）
   request: POST /todo/{id}/suspend-todo/confirm
   shows:
     - PRM-suspend-todo.date

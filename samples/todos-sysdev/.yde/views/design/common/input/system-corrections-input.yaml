@@ -3,9 +3,8 @@ name: "生成入力（確定項目: system-corrections）"
 rows:
   idPattern: SCOR-*
   schemaIds:
-    - basic-document-corrections
     - detail-document-corrections
 columns:
   - label: correction
     path: .
-    fileGlob: design/*/inputs/documents/corrections.yaml
+    fileGlob: design/detail/inputs/documents/corrections.yaml

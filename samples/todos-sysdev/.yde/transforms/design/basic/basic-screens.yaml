@@ -1043,6 +1043,8 @@ rules:
         $then:
           id:
             $format: SCR-{source}.input
+          label:
+            $format: '{label}（入力）'
           request:
             $format: GET {u}
             $with:
@@ -1054,6 +1056,8 @@ rules:
       confirm:
         id:
           $format: SCR-{source}.confirm
+        label:
+          $format: '{label}（確認）'
         request:
           $first:
             - $when:

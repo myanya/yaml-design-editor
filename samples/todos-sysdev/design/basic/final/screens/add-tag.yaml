@@ -7,11 +7,13 @@ label: タグを追加する
 operation: ACT-add-tag
 input:
   id: SCR-add-tag.input
+  label: タグを追加する（入力）
   request: GET /tag/add-tag
   items:
     - PRM-add-tag.name
 confirm:
   id: SCR-add-tag.confirm
+  label: タグを追加する（確認）
   request: POST /tag/add-tag/confirm
   shows:
     - PRM-add-tag.name

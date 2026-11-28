@@ -42,8 +42,10 @@ class TodosSystemDocumentsTest {
     }
 
     @Test
-    fun `別の設計段階への補正と指定と追加は確定前に止める`() {
-        for ((phase, kind, target) in listOf(Triple("basic", "session-design", "session-design"), Triple("detail", "screen-transitions", "todo-dashboard"))) {
+    fun `文書の形で無くなった種類への補正と指定と追加は確定前に止める`() {
+        // 画面遷移は ID 付きレコードになったので、文書への補正・指定・追加の種類（kind）に無い。基本設計には文書への入力のファイルが無い
+        assertTrue(Files.notExists(sample.resolve("design/basic/inputs/documents")))
+        for ((phase, kind, target) in listOf(Triple("detail", "screen-transitions", "todo-dashboard"))) {
             val input = store()
             val corrections = "design/$phase/inputs/documents/corrections.yaml"
             val additions = "design/$phase/inputs/documents/additions.yaml"
@@ -104,7 +106,7 @@ class TodosSystemDocumentsTest {
             assertNotNull(views.view(name)), ws.index, ws::treeOf, ws::schemaFor, params)
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) =
             row.cells.single { it.column.label == label }.value?.let(YamlIO::toAny)
-        assertEquals(27, shown("system-document-list").size)
+        assertEquals(26, shown("system-document-list").size)
         assertEquals(setOf("category", "tag", "todo", "todo-task"), shown("entity-trace").map { it.id }.toSet())
         assertEquals(15, shown("action-trace").size)
         val process = raw(Files.readString(sample.resolve("design/detail/final/processes/complete-todo.yaml")))
@@ -119,16 +121,11 @@ class TodosSystemDocumentsTest {
     private fun store(corrections: String = "[]", additions: String = "[]", specifications: String = "[]"): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
             .associate { sample.relativize(it).toString().replace('\\', '/') to Files.readString(it) }.toMutableMap()
-        val basicKinds = setOf("screen-transitions")
-        fun selected(text: String, phase: String) = (YamlIO.parseToRaw(text) as List<*>).filter {
-            ((it as Map<*, *>)["kind"] in basicKinds) == (phase == "basic")
-        }
-        for (phase in listOf("basic", "detail")) {
-            files["design/$phase/inputs/documents/corrections.yaml"] = YamlIO.dumpPlain(YamlIO.fromAny(mapOf(
-                "inputId" to "INPUT-$phase-document-corrections", "corrections" to selected(corrections, phase), "specifications" to selected(specifications, phase))))
-            files["design/$phase/inputs/documents/additions.yaml"] = YamlIO.dumpPlain(YamlIO.fromAny(mapOf(
-                "inputId" to "INPUT-$phase-document-additions", "additions" to selected(additions, phase))))
-        }
+        fun parsed(text: String) = YamlIO.parseToRaw(text) as List<*>
+        files["design/detail/inputs/documents/corrections.yaml"] = YamlIO.dumpPlain(YamlIO.fromAny(mapOf(
+            "inputId" to "INPUT-detail-document-corrections", "corrections" to parsed(corrections), "specifications" to parsed(specifications))))
+        files["design/detail/inputs/documents/additions.yaml"] = YamlIO.dumpPlain(YamlIO.fromAny(mapOf(
+            "inputId" to "INPUT-detail-document-additions", "additions" to parsed(additions))))
         return InMemoryDocumentStore(files)
     }
 
@@ -228,7 +225,9 @@ class TodosSystemDocumentsTest {
         assertTrue("label: TODOを完了する" in detailDesign, "状態の履歴の操作の名称は変わらない")
         val listDesign = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/lists/todo-dashboard.yaml" }.text
         assertTrue(Regex("""- operation: complete-todo\n\s+label: TODOを完了する\n""").containsMatchIn(listDesign), "一覧画面の行のボタンは変わらない")
-        assertEquals("TODO 全体の確認", rows(doc("design/basic/final/screens/transitions/todo-dashboard.yaml"), "screens").single { it["id"] == "todo-dashboard" }["label"])
+        // 画面遷移のレコードは、画面を ID で参照するだけで、名称も URL もコピーしない
+        val navigation = rows(doc("design/basic/final/transitions.yaml"), "transitions")
+        assertTrue(navigation.any { it["from"] == "SCR-todo-dashboard" } && "TODO 全体の確認" !in navigation.toString() && "/overview" !in navigation.toString())
         // 操作への個別の判断は、項目に当たって、当てた判断が項目に残り、詳細設計まで届く（詳細設計は操作を項目から読む）
         val operation = doc("design/basic/final/operations/cancel-todo.yaml")
         assertEquals("TODOを取りやめる", operation["label"])
@@ -372,7 +371,7 @@ class TodosSystemDocumentsTest {
     }
 
     @Test
-    fun `別のダッシュボードの画面を遷移定義へ混ぜない`() {
+    fun `別のダッシュボードからの画面遷移は その一覧画面のボタンと区画の分だけ`() {
         val input = store()
         input.write(DocumentId(".yde/views/business/category-only.yaml"), """
             id: category-only
@@ -381,10 +380,12 @@ class TodosSystemDocumentsTest {
             actions: [add-category]
             sections: [{id: categories, view: category-management}]
         """.trimIndent())
-        val plan = Generators.plan(WorkspaceSession(input), setOf("screen-transitions"))
+        val plan = Generators.plan(WorkspaceSession(input), setOf("basic-transitions"))
         assertEquals(emptyList(), plan.errors)
-        val definition = raw(plan.outputs.single { it.document.value == "design/basic/final/screens/transitions/category-only.yaml" }.text)
-        assertEquals(setOf("category-only", "category", "add-category/input", "add-category/confirm"), rows(definition, "screens").map { it["id"] }.toSet())
+        val definition = raw(plan.outputs.single { it.document.value == "design/basic/final/transitions.yaml" }.text)
+        val added = rows(definition, "transitions").filter { it["from"] == "SCR-category-only" }
+        assertEquals(setOf("row-link" to "SCR-category", "button" to "SCR-add-category.input"), added.map { it["trigger"] to it["to"] }.toSet())
+        assertEquals(setOf("NAV-category-only.categories.link", "NAV-category-only.add-category"), added.map { it["id"] }.toSet())
     }
 
     @Test

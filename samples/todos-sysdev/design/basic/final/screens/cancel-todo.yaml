@@ -9,11 +9,13 @@ hidden:
   - PRM-cancel-todo.version
 input:
   id: SCR-cancel-todo.input
+  label: TODOを中止する（入力）
   request: GET /todo/{id}/cancel-todo
   items:
     - PRM-cancel-todo.reason
 confirm:
   id: SCR-cancel-todo.confirm
+  label: TODOを中止する（確認）
   request: POST /todo/{id}/cancel-todo/confirm
   shows:
     - PRM-cancel-todo.reason

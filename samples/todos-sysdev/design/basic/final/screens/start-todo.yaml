@@ -9,6 +9,7 @@ hidden:
   - PRM-start-todo.version
 confirm:
   id: SCR-start-todo.confirm
+  label: TODOに着手する（確認）
   request: GET /todo/{id}/start-todo/confirm
   shows: []
 execute:

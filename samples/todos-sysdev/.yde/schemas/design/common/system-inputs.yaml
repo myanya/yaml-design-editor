@@ -14,7 +14,6 @@ definitions:
       - value: screen-designs-operations
       - value: screen-flows
       - value: screen-styles
-      - value: screen-transitions
       - value: session-design
   補正:
     type: object
@@ -161,21 +160,6 @@ definitions:
         expect: absent
         level: error
         message: コレクションへの追加には collection が必要です
-  基本設計の種類:
-    type: 種類
-    values: [screen-transitions]
-  基本設計の補正:
-    type: 補正
-    fields:
-      - {key: kind, type: 基本設計の種類}
-  基本設計の指定:
-    type: 指定
-    fields:
-      - {key: kind, type: 基本設計の種類}
-  基本設計の追加:
-    type: 追加
-    fields:
-      - {key: kind, type: 基本設計の種類}
   詳細設計の種類:
     type: 種類
     values: [dashboard-flows, screen-designs-details, screen-designs-lists, screen-designs-operations, screen-flows, screen-styles, session-design]

@@ -280,10 +280,16 @@
     },
     {
       "id": "trans",
-      "name": "画面遷移定義書",
+      "name": "画面遷移",
       "column": "basic",
       "lane": "screen",
-      "kind": "screen-transitions"
+      "transforms": [
+        "basic-transitions"
+      ],
+      "ids": [
+        "NAV-*",
+        "SYS-basic-transitions"
+      ]
     },
     {
       "id": "msg",
@@ -766,7 +772,6 @@
         ],
         "members": [
           "in:design/basic/inputs/entities/*.yaml",
-          "in:design/basic/inputs/documents/*.yaml",
           "in:design/basic/inputs/operations/*.yaml",
           "in:design/basic/inputs/screens/*.yaml",
           "in:design/basic/inputs/decisions.yaml"
@@ -861,19 +866,6 @@
         ]
       },
       {
-        "id": "b-doc-derived",
-        "layer": "basic",
-        "row": 3,
-        "col": 0,
-        "kind": "work",
-        "label": [
-          "画面遷移の導出"
-        ],
-        "members": [
-          "t:screen-transitions-derived"
-        ]
-      },
-      {
         "id": "b-check",
         "layer": "basic",
         "row": 3,
@@ -892,14 +884,15 @@
         "row": 3,
         "col": 2,
         "kind": "main",
-        "shape": "documents",
+        "shape": "items",
         "label": [
           "画面遷移",
-          "（文書の形）"
+          "（項目の形）"
         ],
         "members": [
-          "t:screen-transitions"
-        ]
+          "t:basic-transitions"
+        ],
+        "note": "基本設計の画面のレコード（SCR-）だけを読んで作ります。遷移 1 件を 1 レコード（NAV-）にし、遷移元と遷移先の画面・きっかけの部品（区画・ボタン・項目）・完了通知のメッセージを ID で参照します。画面の名称と URL はコピーしません。補正前のファイルと、確定の変換定義はありません。"
       },
       {
         "id": "b-err",
@@ -955,12 +948,11 @@
         "row": 3,
         "col": 4,
         "kind": "view",
-        "asIs": true,
         "label": [
-          "画面遷移定義書 ほか"
+          "画面遷移定義書"
         ],
         "views": [
-          "basic/review/design-review-*.yaml"
+          "basic/review/transition-definition*.yaml"
         ],
         "reads": [
           "b-doc"
@@ -1599,7 +1591,6 @@
         "status": "merge",
         "current": [
           "in:design/basic/inputs/entities/corrections.yaml",
-          "in:design/basic/inputs/documents/*.yaml",
           "in:design/basic/inputs/operations/corrections.yaml"
         ],
         "note": "特定の要素だけの決定。いまは区分の割当だけです（TODO の ID の説明の補正 COR-001 は、業務モデルを直して無くしました）。操作への個別の判断は、項目の ID を対象にして書きます（inputs/operations/corrections.yaml。いま 0 件）。"
@@ -1822,9 +1813,9 @@
         "label": [
           "画面遷移"
         ],
-        "status": "reshape",
+        "status": "same",
         "current": [
-          "t:screen-transitions"
+          "t:basic-transitions"
         ],
         "from": [
           "bV"
@@ -1833,21 +1824,6 @@
           "a-scr"
         ],
         "unit": "1 ファイル"
-      },
-      {
-        "id": "a-base",
-        "layer": "a",
-        "kind": "aux",
-        "row": 2,
-        "col": 3,
-        "label": [
-          "補正前（比較用）"
-        ],
-        "status": "role",
-        "current": [
-          "t:screen-transitions-derived"
-        ],
-        "note": "個別の判断が 0 件ならこうなる、という比較の相手。確定したモデルとの差は、すべて個別の判断で説明できます。"
       },
       {
         "id": "a-chk",

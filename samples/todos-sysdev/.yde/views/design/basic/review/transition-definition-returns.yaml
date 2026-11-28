@@ -1,0 +1,26 @@
+id: transition-definition-returns
+name: 画面遷移定義書（確定して起点の画面へ戻る遷移）
+description: 基本設計の画面遷移のレコードのうち、確認画面で確定して起点の画面（操作を始めた画面）へ戻る遷移を一覧する。遷移先は実行時に決まるので、レコードは遷移先を持たない。完了通知のテキストは、ID で参照した先のメッセージのレコードから取得する
+rows:
+  match:
+    - node:
+        id: NAV-*
+        bind: n
+  rowKey: n
+  where:
+    - of: n
+      path: toOrigin
+      equals: true
+order:
+  schemaId: basic-transition-list
+columns:
+  - label: 遷移元
+    path: from
+  - label: 遷移元の名称
+    value: { via: from, path: label }
+  - label: きっかけの種類
+    path: trigger
+  - label: 完了通知
+    value: { via: notice, path: text }
+  - label: 設計項目ID
+    path: id

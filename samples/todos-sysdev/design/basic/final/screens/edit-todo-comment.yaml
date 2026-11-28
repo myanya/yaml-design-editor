@@ -10,12 +10,14 @@ hidden:
   - PRM-edit-todo-comment.version
 input:
   id: SCR-edit-todo-comment.input
+  label: コメントを編集する（入力）
   request: GET /todo/{id}/edit-todo-comment
   items:
     - PRM-edit-todo-comment.date
     - PRM-edit-todo-comment.body
 confirm:
   id: SCR-edit-todo-comment.confirm
+  label: コメントを編集する（確認）
   request: POST /todo/{id}/edit-todo-comment/confirm
   shows:
     - PRM-edit-todo-comment.date

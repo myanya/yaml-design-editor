@@ -7,6 +7,7 @@ label: TODOを登録する
 operation: ACT-register-todo
 input:
   id: SCR-register-todo.input
+  label: TODOを登録する（入力）
   request: GET /todo/register-todo
   items:
     - PRM-register-todo.title
@@ -18,6 +19,7 @@ input:
     - PRM-register-todo.details
 confirm:
   id: SCR-register-todo.confirm
+  label: TODOを登録する（確認）
   request: POST /todo/register-todo/confirm
   shows:
     - PRM-register-todo.title
