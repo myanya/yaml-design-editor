@@ -380,23 +380,18 @@
     },
     {
       "id": "sdL",
-      "name": "画面の部品と入力（一覧・詳細）",
+      "name": "画面の部品と入力（一覧・詳細・操作）",
       "column": "detail",
       "lane": "screen",
       "transforms": [
         "detail-pages-lists",
-        "detail-pages-details"
+        "detail-pages-details",
+        "detail-pages-operations"
       ],
       "ids": [
-        "PAGE-*"
+        "PAGE-*",
+        "FRM-*"
       ]
-    },
-    {
-      "id": "sdO",
-      "name": "画面設計書（操作）",
-      "column": "detail",
-      "lane": "screen",
-      "kind": "screen-designs-operations"
     },
     {
       "id": "flow",
@@ -1266,13 +1261,14 @@
         "shape": "items",
         "label": [
           "画面の部品と入力",
-          "（項目の形。一覧・詳細）"
+          "（項目の形）"
         ],
         "members": [
           "t:detail-pages-lists",
-          "t:detail-pages-details"
+          "t:detail-pages-details",
+          "t:detail-pages-operations"
         ],
-        "note": "一覧画面と詳細画面のテンプレート 1 枚を 1 レコード（PAGE-）にします。基本設計のレコード（画面・一覧の検索条件・エンティティと項目・型・操作・状態と遷移・メッセージ）と、同じ詳細設計のテーブルへの読み書きのレコードだけを読んで作ります。部品の木の中の操作・Mapper のメソッド・エンティティ・画面・メッセージは ID で参照し、表示に使う値（ラベル・URL・書式）は値のまま持ちます。補正前のファイルと、確定の変換定義はありません。操作の画面は、まだ文書の形です。"
+        "note": "一覧画面・詳細画面・操作の画面のテンプレート 1 枚を 1 レコード（PAGE-）、操作の画面の Form を 1 レコード（FRM-）にします。基本設計のレコード（画面・一覧の検索条件・エンティティと項目・型・操作・状態と遷移・メッセージ）と、同じ詳細設計のレコード（テーブルへの読み書き・処理の手順・Java の型対応の確定値）だけを読んで作ります。Form の入力パラメータの定義は、処理の手順のレコード（PRC- の inputs）から読みます。部品の木の中の操作・Mapper のメソッド・エンティティ・画面・メッセージ・Form は ID で参照し、表示に使う値（ラベル・URL・書式）は値のまま持ちます。オーバーライド（inputs/decisions.yaml）は、Form のクラス名を直接適用します。補正前のファイルと、確定の変換定義はありません。"
       },
       {
         "id": "d-pg-view",
@@ -1346,12 +1342,11 @@
         "col": 0,
         "kind": "work",
         "label": [
-          "画面ほかの導出",
-          "（4 種）"
+          "Controller・セッションの導出",
+          "（3 種）"
         ],
         "members": [
           "t:session-design-derived",
-          "t:screen-designs-operations-derived",
           "t:screen-flows-derived",
           "t:dashboard-flows-derived"
         ]
@@ -1379,12 +1374,11 @@
         "kind": "main",
         "shape": "documents",
         "label": [
-          "画面ほか",
-          "（文書の形。4 種）"
+          "Controller・セッション",
+          "（文書の形。3 種）"
         ],
         "members": [
           "t:session-design",
-          "t:screen-designs-operations",
           "t:screen-flows",
           "t:dashboard-flows"
         ]
@@ -1413,7 +1407,8 @@
         "kind": "view",
         "asIs": true,
         "label": [
-          "画面設計書 ほか"
+          "画面遷移設計・",
+          "セッション情報設計"
         ],
         "views": [
           "detail/review/design-review-*.yaml"
@@ -2177,11 +2172,11 @@
         "label": [
           "画面の部品と入力"
         ],
-        "status": "reshape",
+        "status": "same",
         "current": [
           "t:detail-pages-lists",
           "t:detail-pages-details",
-          "t:screen-designs-operations"
+          "t:detail-pages-operations"
         ],
         "from": [
           "a-scr",
@@ -2271,7 +2266,6 @@
         "status": "role",
         "current": [
           "t:session-design-derived",
-          "t:screen-designs-operations-derived",
           "t:screen-flows-derived",
           "t:dashboard-flows-derived"
         ]

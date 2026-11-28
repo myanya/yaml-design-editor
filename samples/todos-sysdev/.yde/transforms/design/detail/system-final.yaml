@@ -3,7 +3,7 @@ name: 全設計書の確定前検査
 scope: design
 dependsOn:
   - dashboard-flows
-  - screen-designs-operations
+  - detail-pages-operations
   - screen-flows
   - session-design
   - detail-tables
@@ -159,32 +159,6 @@ rules:
         $concat:
           - $each:
               $view: dashboard-flows-derived-input
-            $bind: derived
-            $build:
-              $when:
-                - path: values.record.value
-                  exists: true
-              $then:
-                target:
-                  $copy: values.record.id
-                expected:
-                  $copy: values.record.value.id
-                actual:
-                  $apply: contract-first
-                  $with:
-                    matches:
-                      $each: .
-                      $of: documents
-                      $build:
-                        $when:
-                          - path: designId
-                            equals:
-                              $copy: values.record.id
-                              $of: derived
-                        $then:
-                          $copy: id
-          - $each:
-              $view: screen-designs-operations-derived-input
             $bind: derived
             $build:
               $when:
@@ -405,22 +379,12 @@ rules:
                   $with:
                     handler:
                       $copy: .
+                    # 画面の部品と入力は ID 付きレコード。Form（FRM-操作）のクラス名を、ID で引く
                     design:
-                      $apply: contract-first
+                      $apply: form-design
                       $with:
-                        matches:
-                          $each: .
-                          $of: documents
-                          $build:
-                            $when:
-                              - path: designKind
-                                equals: screen-designs-operations
-                              - path: id
-                                equals:
-                                  $copy: action
-                                  $of: handler
-                            $then:
-                              $copy: .
+                        ref:
+                          $format: FRM-{action}
                 $bind: handler
           - $each:
               $view: screen-flows-derived-input
@@ -480,35 +444,6 @@ rules:
                               $copy: controller
                     - unset: true
             $bind: derived
-          - $each:
-              $view: screen-designs-operations-derived-input
-            $build:
-              $apply: check-attribute
-              $with:
-                subject:
-                  $copy: values.record.id
-                attribute: form.class
-                expected:
-                  $first:
-                    - $copy: values.record.value.form.class
-                    - unset: true
-                actual:
-                  $first:
-                    - $apply: contract-first
-                      $with:
-                        matches:
-                          $each: .
-                          $of: documents
-                          $build:
-                            $when:
-                              - path: designId
-                                equals:
-                                  $copy: values.record.id
-                                  $of: derived
-                            $then:
-                              $copy: form.class
-                    - unset: true
-            $bind: derived
   - id: pending-keys
     with:
       - input
@@ -548,23 +483,6 @@ rules:
             - path: kind
               of: input
               equals: dashboard-flows
-            - not:
-                of: input
-                path: collection
-                oneOf:
-                  - screens
-          $then:
-            input:
-              $copy: id
-              $of: input
-            collection:
-              $copy: collection
-              $of: input
-            reason: このコレクションへの追加には対応していません
-        - $when:
-            - path: kind
-              of: input
-              equals: screen-designs-operations
             - not:
                 of: input
                 path: collection
@@ -677,6 +595,25 @@ rules:
                       attribute:
                         $copy: .
                         $of: attribute
+  - id: form-design
+    with:
+      - ref
+    build:
+      $apply: contract-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-forms
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              form:
+                class:
+                  $copy: values.record.class
   - id: check-form
     with:
       - handler

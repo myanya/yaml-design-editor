@@ -10,7 +10,7 @@ operations:
     method: addCategory
     inputClass: AddCategoryInput
     formClass: AddCategoryForm
-    formSource: DOC-screen-designs-operations.add-category
+    formSource: FRM-add-category
     arguments:
       - accessor: Name
     confirm: []
@@ -60,7 +60,7 @@ operations:
     method: addTag
     inputClass: AddTagInput
     formClass: AddTagForm
-    formSource: DOC-screen-designs-operations.add-tag
+    formSource: FRM-add-tag
     arguments:
       - accessor: Name
     confirm: []
@@ -110,7 +110,7 @@ operations:
     method: addTodoComment
     inputClass: AddTodoCommentInput
     formClass: AddTodoCommentForm
-    formSource: DOC-screen-designs-operations.add-todo-comment
+    formSource: FRM-add-todo-comment
     receiver: true
     arguments:
       - accessor: Id
@@ -208,7 +208,7 @@ operations:
     method: addTodoTask
     inputClass: AddTodoTaskInput
     formClass: AddTodoTaskForm
-    formSource: DOC-screen-designs-operations.add-todo-task
+    formSource: FRM-add-todo-task
     receiver: true
     arguments:
       - accessor: Id
@@ -287,7 +287,7 @@ operations:
     method: cancelTodo
     inputClass: CancelTodoInput
     formClass: CancelTodoForm
-    formSource: DOC-screen-designs-operations.cancel-todo
+    formSource: FRM-cancel-todo
     receiver: true
     arguments:
       - accessor: Id
@@ -366,7 +366,7 @@ operations:
     method: completeTodo
     inputClass: CompleteTodoInput
     formClass: CompleteTodoForm
-    formSource: DOC-screen-designs-operations.complete-todo
+    formSource: FRM-complete-todo
     receiver: true
     arguments:
       - accessor: Id
@@ -465,7 +465,7 @@ operations:
     method: deleteTodoComment
     inputClass: DeleteTodoCommentInput
     formClass: DeleteTodoCommentForm
-    formSource: DOC-screen-designs-operations.delete-todo-comment
+    formSource: FRM-delete-todo-comment
     receiver: true
     arguments:
       - accessor: Id
@@ -544,7 +544,7 @@ operations:
     method: deleteTodoTask
     inputClass: DeleteTodoTaskInput
     formClass: DeleteTodoTaskForm
-    formSource: DOC-screen-designs-operations.delete-todo-task
+    formSource: FRM-delete-todo-task
     receiver: true
     arguments:
       - accessor: Id
@@ -623,7 +623,7 @@ operations:
     method: editTodo
     inputClass: EditTodoInput
     formClass: EditTodoForm
-    formSource: DOC-screen-designs-operations.edit-todo
+    formSource: FRM-edit-todo
     receiver: true
     arguments:
       - accessor: Id
@@ -975,7 +975,7 @@ operations:
     method: editTodoComment
     inputClass: EditTodoCommentInput
     formClass: EditTodoCommentForm
-    formSource: DOC-screen-designs-operations.edit-todo-comment
+    formSource: FRM-edit-todo-comment
     receiver: true
     arguments:
       - accessor: Id
@@ -1092,7 +1092,7 @@ operations:
     method: registerTodo
     inputClass: RegisterTodoInput
     formClass: RegisterTodoForm
-    formSource: DOC-screen-designs-operations.register-todo
+    formSource: FRM-register-todo
     arguments:
       - accessor: Title
       - accessor: Summary
@@ -1257,7 +1257,7 @@ operations:
     method: resumeTodo
     inputClass: ResumeTodoInput
     formClass: ResumeTodoForm
-    formSource: DOC-screen-designs-operations.resume-todo
+    formSource: FRM-resume-todo
     receiver: true
     arguments:
       - accessor: Id
@@ -1355,7 +1355,7 @@ operations:
     method: startTodo
     inputClass: StartTodoInput
     formClass: StartTodoForm
-    formSource: DOC-screen-designs-operations.start-todo
+    formSource: FRM-start-todo
     receiver: true
     arguments:
       - accessor: Id
@@ -1415,7 +1415,7 @@ operations:
     method: suspendTodo
     inputClass: SuspendTodoInput
     formClass: SuspendTodoForm
-    formSource: DOC-screen-designs-operations.suspend-todo
+    formSource: FRM-suspend-todo
     receiver: true
     arguments:
       - accessor: Id
@@ -1533,7 +1533,7 @@ operations:
     method: todoTaskFinish
     inputClass: TodoTaskFinishInput
     formClass: TodoTaskFinishForm
-    formSource: DOC-screen-designs-operations.todo-task.finish
+    formSource: FRM-todo-task.finish
     receiver: true
     arguments:
       - accessor: Id

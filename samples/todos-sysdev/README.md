@@ -80,7 +80,7 @@
 | 画面遷移（基本設計） | 1 本（遷移ごとのレコード） | 基本設計の設計項目（`NAV-todo-dashboard.overdue.link`・`NAV-register-todo.confirm.execute`） | 生成（ID 付きレコード。基本設計の画面のレコードだけを読む）。画面遷移定義書はビュー（`transition-definition`・`transition-definition-returns`） | ― |
 | 画面（基本設計） | 一覧画面（ダッシュボードごと）・詳細画面（エンティティ型ごと）・操作の画面（操作ごと。入力・確認・確定をまとめる） | 基本設計の設計項目（`SCR-todo-dashboard`・`SCR-complete-todo.input`・`BTN-todo.complete-todo`） | 生成（項目の形。画面定義書はビュー） | ― |
 | 画面遷移設計（詳細設計） | エンティティ型ごと・一覧画面はダッシュボードごと | 業務の ID | 生成 | Controller |
-| 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 一覧画面と詳細画面は詳細設計の設計項目（`PAGE-todo-dashboard`・`PAGE-todo`。テンプレート 1 枚）。操作の画面は業務の ID | 生成。一覧画面と詳細画面は ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルへの読み書きのレコードだけを読む。ビューは `page-definition`・`page-definition-parts`）。操作の画面は、まだ文書の形 | View（Thymeleaf の手前の部品の木）・Form |
+| 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 詳細設計の設計項目（テンプレート 1 枚 `PAGE-todo-dashboard`・`PAGE-todo`・`PAGE-complete-todo.input`、Form `FRM-complete-todo`） | 生成。ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルへの読み書き・処理の手順のレコードだけを読む。Form のクラス名のオーバーライドは `design/detail/inputs/decisions.yaml`。ビューは `page-definition`・`page-definition-parts`・`page-definition-forms`） | View（Thymeleaf の手前の部品の木）・Form |
 | 画面のクラスの対応表（詳細設計） | 1 本（クラスごとのレコード） | 詳細設計の設計項目（`CSS-table`・`CSS-shell-header`） | 生成（ID 付きレコード。クラスの追加は `design/detail/inputs/appearance/classes.yaml`、宣言のオーバーライドは `design/detail/inputs/decisions.yaml`）。ビューは `screen-style-definition` | 通常の CSS。配色などは画面デザイン台帳の確定値 |
 | セッション情報設計（詳細設計） | 1 本 | ― | 生成 | Controller が使うセッションのキー |
 | 処理の手順（詳細設計。処理設計書はビュー） | 操作ごと | 処理 `PRC-complete-todo`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルへの読み書き・状態の型のレコードだけ） | Service |

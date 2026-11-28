@@ -40,6 +40,11 @@
   - オーバーライドは `decisions.yaml` に書きます（対象 `PRC-`。`serviceClass`・`serviceMethod`）。
   - 処理の手順を入力にする変換定義（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）は、入力アダプタ（`process-document` 以下のルール）で、ID から名前・テキスト・定数名を解決してから読みます。同じアダプタが 4 本にあります（ルールを変換定義の間で共有できないため。devtrack UX-384）。直すときは 4 本をそろえます。
 - `design/detail/final/error-handling.yaml`（エラーハンドリング）も ID 付きレコードです。変換定義は `detail-error-handling` の 1 本で、入力は処理の手順のレコード（`PRC-`）と、基本設計の画面のレコードだけです。例外 `EXC-<種類>` に ID を振り、共通の例外ハンドラと、操作ごとに投げる例外（`operations`）は、例外と処理を ID で参照します。操作ごとの例外は、処理の手順のステップから決めます（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）。オーバーライドは `decisions.yaml`（対象 `EXC-`。`class`）。エラー設計書は、ビュー `error-handling-definition`・`error-handling-definition-operations` です。
+- `design/detail/final/screen-designs/{lists,details,operations}/<画面>.yaml`（画面の部品と入力）も ID 付きレコードです。変換定義は `detail-pages-lists`・`detail-pages-details`・`detail-pages-operations` の 3 本で、入力は基本設計のレコードと、同じ詳細設計のレコード（テーブルへの読み書き・処理の手順・Java の型対応の確定値）だけです。
+  - テンプレート 1 枚が `PAGE-`（操作の画面は `PAGE-<操作>` の下に `PAGE-<操作>.input`・`.confirm`）、Form が `FRM-<操作>` です。部品の木の中で、ほかのレコードを指す値は ID で参照します（`ACT-`・`MTH-`・`ENT-`・`SCR-`・`MSG-`・`FRM-`。Form の項目は `param: PRM-`）。表示に使う値（ラベル・URL・書式）と、プロパティへのパス（`item`・`hidden`・`row`）は値のまま持ちます。
+  - Form の入力パラメータの定義は、処理の手順のレコード（`PRC-` の `inputs`）から読みます。画面の構成とリクエストの URL は画面のレコード（`SCR-`）、受け手・番号で指す行・状態の遷移は操作のレコード（`ACT-`）から読みます。
+  - オーバーライドは `decisions.yaml` に書きます（対象 `FRM-`。`class`）。Controller の設計と、Form のプログラム設計のバリデーションメッセージのキーは、Form のレコードのクラス名を ID で引きます（規則で「操作の名前 + Form」を組み立てません）。
+  - 読む側（`application-web`・`application-web-forms`）は、入力アダプタ（`page-record-*`・`form-record`）で、ID を名前に解決してから読みます。部品の木のスキーマは `type: any` なので、木の中の ID 参照は `validate` では検査されません。
 - 詳細設計の方式の指定（全体の判断）は `design/detail/inputs/specifications.yaml` に「方式（`rule`）と対象」で書きます（ID は `DSPC-`。対象は基本設計のエンティティ `ENT-` か区分 `CLS-`）。規則が項目を足す・変えるもので、個別の項目の値を置き換える個別の判断（`decisions.yaml`）とは分けます。いまの方式は論理削除（`soft-delete`）です。
   - `detail-tables` が、対象のエンティティの主のテーブルに、削除の印のカラム（`deleted`。`role: deleted`・`addedBy` に指定の ID）を足します。対象が見つからない指定は、生成が止まります。
   - `detail-table-access` は、方式の指定を読まず、テーブルの項目（削除の印のカラムがあるか）から決めます。消すメソッドは印を立てる update（`softDelete: true`）に、読む・数える・集計のメソッドと、一緒に読む明細・件数の式には「削除されていない」の条件を足します。最大の値（番号と並び順の採番）と足すメソッドは変えません（消した行の番号を使い回さない）。

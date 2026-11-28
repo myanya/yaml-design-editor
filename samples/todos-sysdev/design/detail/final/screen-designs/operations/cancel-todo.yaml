@@ -1,12 +1,17 @@
-# 生成物（screen-designs-operations）: 手で直さず、業務モデルか生成の定義（design/detail/screen-designs-operations.yaml）を直して作り直します（CLI generate）。
-id: cancel-todo
-name: TODOを中止する（画面設計書）
+# 生成物（detail-pages-operations）: 手で直さず、業務モデルか生成の定義（design/detail/detail-pages-operations.yaml）を直して作り直します（CLI generate）。
+id: PAGE-cancel-todo
+source: SCR-cancel-todo
+kind: operation
+label: TODOを中止する
+process: PRC-cancel-todo
 form:
+  id: FRM-cancel-todo
   class: CancelTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
     - name: reason
       item: reason
+      param: PRM-cancel-todo.reason
       type: String
       validations:
         - name: NotNull
@@ -14,102 +19,96 @@ form:
           min: 1
     - name: version
       item: version
+      param: PRM-cancel-todo.version
       type: Long
       validations:
         - name: NotNull
   classes: []
-screens:
-  - id: cancel-todo/input
-    template: todo/cancel-todo/input
-    page:
-      title: TODOを中止する
-      width: m
-      body:
-        - notice:
-            kind: errors
-            for: form
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - form:
-            action: POST /todo/{id}/cancel-todo/confirm
-            object: CancelTodoForm
-            hidden:
-              - version
-              - from
-            body:
-              - field:
-                  item: reason
-                  label: 中止理由
-                  control: textarea
-                  required: true
-                  rows: 5
-              - actions:
-                  - label: 確認へ
-                    kind: submit
-                    emphasis: primary
-                  - label: やめる
-                    kind: link
-                    to: 起点の画面
-                    emphasis: secondary
-  - id: cancel-todo/confirm
-    template: todo/cancel-todo/confirm
-    page:
-      title: TODOを中止する（確認）
-      width: m
-      body:
-        - notice:
-            kind: refusal
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - facts:
-            title: 入力した値
-            of: form
-            items:
-              - item: reason
+input:
+  id: PAGE-cancel-todo.input
+  screen: SCR-cancel-todo.input
+  template: todo/cancel-todo/input
+  page:
+    title: TODOを中止する
+    width: m
+    body:
+      - notice:
+          kind: errors
+          for: form
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - form:
+          action: POST /todo/{id}/cancel-todo/confirm
+          object: FRM-cancel-todo
+          hidden:
+            - version
+            - from
+          body:
+            - field:
+                item: reason
                 label: 中止理由
-                keepBreaks: true
-        - facts:
-            title: 状態の移り方
-            items:
-              - label: 状態
-                from:
-                  - 未着手
-                  - 対応中
-                  - 中断
-                to: 中止
-        - form:
-            action: POST /todo/{id}/cancel-todo
-            hidden:
-              - reason
-              - version
-              - flow
-              - from
-            body:
-              - actions:
-                  - label: 確定
-                    kind: submit
-                    emphasis: primary
-                  - label: 入力へ戻る
-                    kind: submit
-                    action: POST /todo/{id}/cancel-todo/back
-                    emphasis: secondary
-designId: DOC-screen-designs-operations.cancel-todo
-designKind: screen-designs-operations
-designPath: design/detail/final/screen-designs/operations/cancel-todo.yaml
-origins:
-  source:
-    id: rule-screen-designs-operations
-    document: .yde/transforms/design/detail/screen-designs-operations-derived.yaml
-    path: []
-  decisions: []
-  inputs: []
+                control: textarea
+                required: true
+                rows: 5
+            - actions:
+                - label: 確認へ
+                  kind: submit
+                  emphasis: primary
+                - label: やめる
+                  kind: link
+                  to: 起点の画面
+                  emphasis: secondary
+confirm:
+  id: PAGE-cancel-todo.confirm
+  screen: SCR-cancel-todo.confirm
+  template: todo/cancel-todo/confirm
+  page:
+    title: TODOを中止する（確認）
+    width: m
+    body:
+      - notice:
+          kind: refusal
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - facts:
+          title: 入力した値
+          of: form
+          items:
+            - item: reason
+              label: 中止理由
+              keepBreaks: true
+      - facts:
+          title: 状態の移り方
+          items:
+            - label: 状態
+              from:
+                - 未着手
+                - 対応中
+                - 中断
+              to: 中止
+      - form:
+          action: POST /todo/{id}/cancel-todo
+          hidden:
+            - reason
+            - version
+            - flow
+            - from
+          body:
+            - actions:
+                - label: 確定
+                  kind: submit
+                  emphasis: primary
+                - label: 入力へ戻る
+                  kind: submit
+                  action: POST /todo/{id}/cancel-todo/back
+                  emphasis: secondary

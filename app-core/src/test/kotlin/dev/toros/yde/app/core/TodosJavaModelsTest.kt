@@ -39,7 +39,7 @@ class TodosJavaModelsTest {
     @Test
     fun `Form は共通型を読み 数と日付と真偽値の配列にも要素型を使う`() {
         val input = store()
-        val source = TodosSysdevFiles.definition(sample, "transforms", "screen-designs-operations-derived")
+        val source = TodosSysdevFiles.definition(sample, "transforms", "detail-pages-operations")
         val probe = raw(Files.readString(sample.resolve(source))).toMutableMap()
         probe["id"] = "java-fields-probe"
         probe["dependsOn"] = listOf("application-java-types")

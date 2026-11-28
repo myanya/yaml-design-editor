@@ -1,0 +1,1173 @@
+id: detail-pages-operations
+name: 詳細設計項目一覧（画面の部品と入力。操作の画面）
+description: >-
+  具体システムモデルの「画面の部品と入力」のうち、操作の画面を ID 付きレコードで作る（ADR-0042）。操作の画面 1 つを 1 ファイルにし、
+  テンプレート 1 枚（入力画面・確認画面。PAGE-）と Form（FRM-）に設計 ID を振る。部品の木（page・notice・facts・form・field・rows・actions）は
+  HTML の手前の形で、プログラム設計が Thymeleaf のテンプレートに機械的に写す。Form は、項目の Java の型と Bean Validation を持つ。
+  部品の木の中で、ほかのレコードを指す値は ID で参照する: Mapper のメソッド（MTH-）・エンティティ（ENT-）・Form（FRM-）。Form の項目は、操作の入力パラメータ（PRM-）を参照する。
+  表示に使う値（ラベル・リクエストの URL・書式・区分値のラベル）と、Form と行モデルのプロパティへのパス（item・hidden・行の番号の param）は、値のまま持つ
+  （次の段が要る情報は、この段が運ぶ）。
+  入力は、基本設計のレコード（画面・操作・エンティティと項目・状態と遷移）と、同じ詳細設計のレコード（処理の手順・テーブルへの読み書き・Java の型対応の確定値）だけ。
+  Form の入力パラメータの定義（型・必須・長さ・書式など、参照先を解決した値）は、処理の手順のレコード（PRC- の inputs）から読む。
+  画面の構成（入力する項目・画面が持ち回す項目・リクエスト）は画面のレコード（SCR-）、受け手・番号で指す行・変わった項目だけを送るか・状態の遷移は操作のレコード（ACT-）から読む。
+  業務モデル・中間ファイル（操作を解いた形・画面を解いた形）・URL と Mapper の名前のマッピングテーブルは読まない。
+  決め打ちの規則: 入力欄は型から（一行＝text・複数行＝textarea・日付＝date・参照＝select・参照の配列＝choices・object の配列＝rows・真偽値＝checkbox）・
+  検査は 必須＝NotNull・文字数＝Size・形式＝Pattern・重なり不可＝UniqueElements・空の欄は未入力（null。前後の空白は落とさない）・
+  変わった項目だけを送る操作は、確認画面に変わる項目だけを出す（今の値は DB から）。
+  詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、Form の ID を対象にして、ここで直接適用する（変更できるのは Form のクラス名 class）。
+  存在しない対象と、変更できない属性は、合成がエラーで止める。補正前のファイルは作らない
+scope: business
+each: designOperations
+output: design/detail/final/screen-designs/operations/{source}.yaml
+dependsOn:
+  - basic-screens
+  - basic-operations
+  - basic-entities
+  - basic-states
+  - detail-processes
+  - detail-table-access
+  - application-java-types
+  - detail-document-input-gate
+input:
+  # 操作の画面のレコード（SCR-。kind が operation）に、操作（ACT-）と処理の手順（PRC-）を ID で引いて添えたもの。1 件が 1 ファイルになる
+  designOperations:
+    $each:
+      $view: basic-model-screens
+    $flatten: true
+    $build:
+      $when:
+        - path: values.record.kind
+          equals: operation
+      $then:
+        - $apply: operation-element
+          $with:
+            screen:
+              $copy: values.record
+  # 同じ詳細設計の、テーブルへの読み書きのメソッド（MTH-）。参照の選択肢を読むメソッドを引く
+  designMethods:
+    $each:
+      $view: detail-model-table-access
+    $flatten: true
+    $build:
+      $each: values.record.methods
+      $build:
+        id:
+          $copy: id
+        name:
+          $copy: name
+        sources:
+          $copy: sources
+  # オーバーライドのうち、Form（FRM-）を対象にするもの
+  designDecisions:
+    $each:
+      $view: detail-decisions-input
+    $flatten: true
+    $build:
+      $when:
+        - path: values.decision.target
+          startsWith: FRM-
+      $then:
+        - $copy: values.decision
+build:
+  $apply: decided-item
+  $with:
+    item:
+      id:
+        $format: PAGE-{source}
+      source:
+        $copy: id
+      kind: operation
+      label:
+        $copy: label
+      process:
+        $copy: process.id
+      form:
+        $when:
+          - path: process.inputs
+            empty: false
+        $then:
+          id:
+            $format: FRM-{source}
+          class:
+            $format: '{n}Form'
+            $with:
+              'n':
+                $case:
+                  $copy: source
+                $as: pascal
+          emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
+          fields:
+            $each: process.inputs
+            $apply: form-field
+          classes:
+            $each: process.inputs
+            $build:
+              $when:
+                - or:
+                    - path: base
+                      equals: object
+                    - path: item.base
+                      equals: object
+              name:
+                $apply: nested-class
+              fields:
+                $first:
+                  - $each: fields
+                    $apply: java-field
+                  - $each: item.fields
+                    $apply: java-field
+      input:
+        $when:
+          - path: inputKeys
+            empty: false
+        $then:
+          id:
+            $format: PAGE-{source}.input
+          screen:
+            $copy: inputScreen
+          template:
+            $format: '{action.subject}/{source}/input'
+          page:
+            title:
+              $copy: label
+            width: m
+            body:
+              $concat:
+                - - notice:
+                      kind: errors
+                      for: form
+                - $when:
+                    - path: action.receiver
+                      exists: true
+                  $then:
+                    - facts:
+                        of:
+                          $copy: action.receiver
+                        title: 対象
+                        items:
+                          $apply: receiver-items
+                - - form:
+                      action:
+                        $copy: requests.confirm
+                      object:
+                        $format: FRM-{source}
+                      # 並びの 1 件を番号で指す操作: 初期値は、番号の指す行（並び順 seq が一致する 1 件）から読む
+                      row:
+                        $apply: row-key
+                      # 画面が持ち回す入力（行の番号・読んだときの版など）と、起点の画面
+                      hidden:
+                        $concat:
+                          - $copy: hiddenKeys
+                          - - from
+                      body:
+                        $concat:
+                          - $each: process.inputs
+                            $build:
+                              $when:
+                                - of: element
+                                  path: inputKeys
+                                  includes:
+                                    $copy: key
+                                - not:
+                                    path: base
+                                    equals: object
+                              $then:
+                                $apply: field
+                          - - actions:
+                                - label: 確認へ
+                                  kind: submit
+                                  emphasis: primary
+                                - label: やめる
+                                  kind: link
+                                  to: 起点の画面
+                                  emphasis: secondary
+      confirm:
+        id:
+          $format: PAGE-{source}.confirm
+        screen:
+          $copy: confirmScreen
+        template:
+          $format: '{action.subject}/{source}/confirm'
+        page:
+          title:
+            $format: '{label}（確認）'
+          width: m
+          body:
+            $concat:
+              - - notice:
+                    kind: refusal
+              - $when:
+                  - path: action.receiver
+                    exists: true
+                $then:
+                  - facts:
+                      of:
+                        $copy: action.receiver
+                      title: 対象
+                      items:
+                        $apply: receiver-items
+              # 並びの 1 件を番号で指す操作: 対象の行（番号の指す 1 件）の今の値を見せる
+              - $when:
+                  - path: rowOf
+                    exists: true
+                $then:
+                  - facts:
+                      title:
+                        $format: 対象の行（{rowOf.label}）
+                      of: row
+                      row:
+                        $apply: row-key
+                      items:
+                        $each: rowOf.fields
+                        $apply: show
+              - $when:
+                  - path: inputKeys
+                    empty: false
+                $then:
+                  - $first:
+                      - $when:
+                          - path: action.submit
+                            equals: changed
+                        $then:
+                          facts:
+                            title: 変わる項目
+                            kind: changes
+                            compareWith: 今の値（DB から読む）
+                            row:
+                              $apply: row-key
+                            items:
+                              $each: process.inputs
+                              $build:
+                                $when:
+                                  - of: element
+                                    path: inputKeys
+                                    includes:
+                                      $copy: key
+                                  - not:
+                                      path: base
+                                      equals: object
+                                $then:
+                                  $apply: show
+                      - facts:
+                          title: 入力した値
+                          of: form
+                          items:
+                            $each: process.inputs
+                            $build:
+                              $when:
+                                - of: element
+                                  path: inputKeys
+                                  includes:
+                                    $copy: key
+                                - not:
+                                    path: base
+                                    equals: object
+                              $then:
+                                $apply: show
+              - $when:
+                  - path: transitions
+                    empty: false
+                $then:
+                  - facts:
+                      title: 状態の移り方
+                      items:
+                        $each: transitions
+                        $build:
+                          label: 状態
+                          from:
+                            $copy: from
+                          to:
+                            $copy: to
+              - - form:
+                    action:
+                      $copy: requests.execute
+                    hidden:
+                      $concat:
+                        - $each: process.inputs
+                          $build:
+                            $copy: key
+                        - - flow
+                          - from
+                    body:
+                      - actions:
+                          $concat:
+                            - - label: 確定
+                                kind: submit
+                                emphasis: primary
+                            - $when:
+                                - path: inputKeys
+                                  empty: false
+                              $then:
+                                - label: 入力へ戻る
+                                  kind: submit
+                                  action:
+                                    $copy: requests.back
+                                  emphasis: secondary
+                            - $when:
+                                - path: inputKeys
+                                  empty: true
+                              $then:
+                                - label: やめる
+                                  kind: link
+                                  to: 起点の画面
+                                  emphasis: secondary
+rules:
+  - id: first
+    with:
+      - matches
+    build:
+      $copy: '[0]'
+      $of: matches
+  # 操作の画面のレコード（SCR-）に、操作（ACT-）と処理の手順（PRC-）を ID で引いて添える
+  - id: operation-element
+    with:
+      - screen
+    build:
+      $apply: operation-joined
+      $with:
+        screen:
+          $copy: .
+          $of: screen
+        action:
+          $apply: first
+          $with:
+            matches:
+              $each:
+                $view: basic-model-operations
+              $build:
+                $when:
+                  - path: values.record.id
+                    equals:
+                      $copy: operation
+                      $of: screen
+                $then:
+                  subject:
+                    $copy: values.record.subject
+                  receiver:
+                    $copy: values.record.receiver
+                  row:
+                    $copy: values.record.row
+                  submit:
+                    $copy: values.record.submit
+                  transition:
+                    $copy: values.record.transition
+        process:
+          $apply: first
+          $with:
+            matches:
+              $each:
+                $view: detail-model-processes
+              $build:
+                $when:
+                  - path: values.record.source
+                    equals:
+                      $copy: operation
+                      $of: screen
+                $then:
+                  id:
+                    $copy: values.record.id
+                  inputs:
+                    $copy: values.record.inputs
+  - id: operation-joined
+    with:
+      - screen
+      - action
+      - process
+    build:
+      id:
+        $copy: id
+        $of: screen
+      source:
+        $copy: source
+        $of: screen
+      label:
+        $copy: label
+        $of: screen
+      action:
+        $copy: .
+        $of: action
+      process:
+        $copy: .
+        $of: process
+      inputScreen:
+        $copy: input.id
+        $of: screen
+      confirmScreen:
+        $copy: confirm.id
+        $of: screen
+      requests:
+        confirm:
+          $copy: confirm.request
+          $of: screen
+        back:
+          $copy: confirm.back.request
+          $of: screen
+        execute:
+          $copy: execute.request
+          $of: screen
+      # 人が入力する項目と、画面が持ち回す項目（入力パラメータの ID の末尾＝Form の項目のキー）
+      inputKeys:
+        $each: input.items
+        $of: screen
+        $build:
+          $apply: last-segment
+      hiddenKeys:
+        $each: hidden
+        $of: screen
+        $build:
+          $apply: last-segment
+      # 受け手のエンティティの、タイトルの項目のキー
+      receiverTitle:
+        $apply: first
+        $with:
+          matches:
+            $each:
+              $view: basic-model-entities
+            $build:
+              $when:
+                - path: values.record.id
+                  equals:
+                    $copy: receiver
+                    $of: action
+                - path: values.record.title
+                  exists: true
+              $then:
+                $value:
+                  extract:
+                    - path: values.record.title
+                    - '[^.]+$'
+      # 番号で指す行: どの並びの項目（FLD-）の、どの入力パラメータ（PRM-）で指すか。並びの要素の項目は、項目のレコードが持つ
+      rowOf:
+        $apply: first
+        $with:
+          matches:
+            $each:
+              $view: basic-model-fields
+            $build:
+              $when:
+                - path: values.record.id
+                  equals:
+                    $copy: row.item
+                    $of: action
+              $then:
+                field:
+                  $copy: values.record.key
+                label:
+                  $copy: values.record.label
+                param:
+                  $apply: row-param
+                  $of: action
+                fields:
+                  $each: values.record.item.fields
+                  $build:
+                    key:
+                      $copy: key
+                    label:
+                      $copy: label
+                    base:
+                      $copy: base
+                    format:
+                      $copy: format
+                    values:
+                      $copy: values
+                    multiline:
+                      $copy: multiline
+                    target:
+                      $copy: reference.subject
+                    targetTitle:
+                      $copy: reference.title
+                    item:
+                      $copy: item
+      # 状態の遷移: 遷移元の状態の名称（複数）と、遷移先の状態の名称
+      transitions:
+        $each:
+          $view: basic-model-states
+        $bind: lc
+        $flatten: true
+        $build:
+          $each: values.record.transitions
+          $bind: tr
+          $flatten: true
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: transition
+                  $of: action
+            $then:
+              - from:
+                  $each: from
+                  $bind: st
+                  $flatten: true
+                  $build:
+                    $each: values.record.states
+                    $of: lc
+                    $flatten: true
+                    $build:
+                      $when:
+                        - path: id
+                          equals:
+                            $copy: .
+                            $of: st
+                      $then:
+                        - $copy: label
+                to:
+                  $apply: first
+                  $with:
+                    matches:
+                      $each: values.record.states
+                      $of: lc
+                      $build:
+                        $when:
+                          - path: id
+                            equals:
+                              $copy: to
+                              $of: tr
+                        $then:
+                          $copy: label
+  # ID の末尾（最後の . より後ろ）
+  - id: last-segment
+    build:
+      $value:
+        extract:
+          - path: .
+          - '[^.]+$'
+  - id: row-param
+    build:
+      $value:
+        extract:
+          - path: row.param
+          - '[^.]+$'
+  # 番号で指す行: どの並びの、どの受け取る値で、行のどの項目（並び順 seq）と突き合わせるか
+  - id: row-key
+    when:
+      - path: rowOf
+        exists: true
+    build:
+      table:
+        $copy: rowOf.field
+      param:
+        $copy: rowOf.param
+      item: seq
+  - id: receiver-items
+    build:
+      $concat:
+        - - item: id
+            label: ID
+        - $when:
+            - path: receiverTitle
+              exists: true
+          $then:
+            - item:
+                $copy: receiverTitle
+  - id: field
+    when:
+      - path: base
+        equals: array
+      - path: item.base
+        equals: object
+    build:
+      rows:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        columns:
+          $each: item.fields
+          $apply: field
+        actions:
+          - label: 行を足す
+            kind: submit
+            emphasis: secondary
+          - label: この行を消す
+            kind: submit
+            emphasis: secondary
+            per: row
+        redraw: 入力画面へ POST して描き直す
+        clearable:
+          $when:
+            - path: clearedBy
+              exists: true
+          $then:
+            flag:
+              $copy: clearedBy
+            label: 値を消す
+  - id: field
+    when:
+      - path: base
+        equals: array
+      - path: item.base
+        equals: ref
+    build:
+      choices:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        control: checkboxes
+        candidates:
+          $apply: candidates
+          $at: item
+        clearable:
+          $when:
+            - path: clearedBy
+              exists: true
+          $then:
+            flag:
+              $copy: clearedBy
+            label: 値を消す
+  - id: field
+    build:
+      field:
+        item:
+          $copy: key
+        label:
+          $copy: label
+        control:
+          $apply: control
+        required:
+          $copy: required
+        width:
+          $apply: width
+        rows:
+          $when:
+            - path: multiline
+              equals: true
+          $then: 5
+        align:
+          $when:
+            - path: base
+              oneOf:
+                - int
+                - number
+          $then: end
+        values:
+          $when:
+            - path: base
+              equals: enum
+          $then:
+            $copy: values
+        candidates:
+          $when:
+            - path: base
+              equals: ref
+          $then:
+            $apply: candidates
+        clearable:
+          $when:
+            - path: clearedBy
+              exists: true
+          $then:
+            flag:
+              $copy: clearedBy
+            label: 値を消す
+  - id: control
+    when:
+      - path: base
+        equals: string
+      - path: multiline
+        equals: true
+    build: textarea
+  - id: control
+    when:
+      - path: base
+        equals: date
+    build: date
+  - id: control
+    when:
+      - path: base
+        oneOf:
+          - ref
+          - enum
+    build: select
+  - id: control
+    when:
+      - path: base
+        equals: boolean
+    build: checkbox
+  - id: control
+    when:
+      - path: base
+        oneOf:
+          - int
+          - number
+    build: number
+  - id: control
+    build: text
+  - id: width
+    when:
+      - path: base
+        equals: date
+    build: 10ch
+  - id: width
+    when:
+      - path: base
+        equals: string
+      - path: multiline
+        exists: false
+      - path: maxLength
+        lte: 40
+    build:
+      $format: '{maxLength}ch'
+  - id: width
+    when:
+      - path: base
+        equals: string
+      - path: multiline
+        exists: false
+    build: 40ch
+  # 参照の選択肢: 参照先のエンティティ（ENT-）と、その全件を読む Mapper のメソッド（MTH-）
+  - id: candidates
+    build:
+      entity:
+        $format: ENT-{target}
+      name:
+        $copy: targetTitle
+      read:
+        $apply: select-all
+        $with:
+          entity:
+            $format: ENT-{target}
+      empty:
+        $first:
+          - $when:
+              - path: required
+                equals: true
+            $then: 選ばせる
+          - 未選択を選べる
+  - id: select-all
+    with:
+      - entity
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: designMethods
+          $of: model
+          $build:
+            $when:
+              - path: name
+                equals: selectAll
+              - path: sources
+                includes:
+                  $copy: .
+                  $of: entity
+            $then:
+              $copy: id
+  - id: show
+    build:
+      item:
+        $copy: key
+      label:
+        $copy: label
+      format:
+        $first:
+          - $copy: format
+          - $copy: item.format
+      labels:
+        $when:
+          - path: base
+            equals: enum
+        $then:
+          $copy: values
+      name:
+        $first:
+          - $when:
+              - path: base
+                equals: ref
+            $then:
+              entity:
+                $format: ENT-{target}
+              item:
+                $copy: targetTitle
+          - $when:
+              - path: item.base
+                equals: ref
+            $then:
+              entity:
+                $format: ENT-{item.target}
+              item:
+                $copy: item.targetTitle
+      keepBreaks:
+        $when:
+          - path: multiline
+            equals: true
+        $then: true
+  # Form の項目（操作の入力パラメータ 1 つ）。入力パラメータ（PRM-）を ID で参照する
+  - id: form-field
+    build:
+      name:
+        $case:
+          $copy: key
+        $as: camel
+      item:
+        $copy: key
+      param:
+        $format: PRM-{s}.{k}
+        $with:
+          s:
+            $copy: source
+            $of: element
+          k:
+            $copy: key
+      type:
+        $apply: java-type
+      validations:
+        $apply: validations
+  # 入れ子のクラスの項目（入力パラメータの中の項目）
+  - id: java-field
+    build:
+      name:
+        $case:
+          $copy: key
+        $as: camel
+      item:
+        $copy: key
+      type:
+        $apply: java-type
+      validations:
+        $apply: validations
+  - id: validations
+    build:
+      $concat:
+        - $when:
+            - path: required
+              equals: true
+          $then:
+            - name: NotNull
+        - $when:
+            - or:
+                - path: minLength
+                  exists: true
+                - path: maxLength
+                  exists: true
+          $then:
+            - name: Size
+              min:
+                $copy: minLength
+              max:
+                $copy: maxLength
+        - $when:
+            - path: pattern
+              exists: true
+          $then:
+            - name: Pattern
+              regexp:
+                $copy: pattern
+        - $when:
+            - path: base
+              equals: date
+          $then:
+            - name: DateTimeFormat
+              iso: DATE
+        - $when:
+            - path: unique
+              exists: true
+          $then:
+            - name: UniqueElements
+        - $when:
+            - path: item.base
+              equals: object
+          $then:
+            - name: Valid
+  - id: nested-class
+    when:
+      - path: base
+        equals: array
+    build:
+      $format: '{o}{k}Row'
+      $with:
+        o:
+          $case:
+            $copy: source
+            $of: element
+          $as: pascal
+        k:
+          $case:
+            $copy: key
+          $as: pascal
+  - id: nested-class
+    build:
+      $format: '{o}{k}'
+      $with:
+        o:
+          $case:
+            $copy: source
+            $of: element
+          $as: pascal
+        k:
+          $case:
+            $copy: key
+          $as: pascal
+  - id: java-type
+    when:
+      - path: base
+        equals: array
+      - path: item.base
+        equals: object
+    build:
+      $format: List<{n}>
+      $with:
+        'n':
+          $apply: nested-class
+  - id: java-type
+    when:
+      - path: base
+        equals: array
+    build:
+      $format: List<{n}>
+      $with:
+        'n':
+          $apply: java-type
+          $at: item
+  - id: java-type
+    when:
+      - path: base
+        equals: object
+    build:
+      $apply: nested-class
+  - id: java-type
+    build:
+      $apply: scalar-java-type
+      $with:
+        base:
+          $copy: base
+        row:
+          $view: application-java-types-input
+          $one: true
+  - id: scalar-java-type
+    with:
+      - base
+      - row
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: values.record.mappings
+          $of: row
+          $build:
+            $when:
+              - path: base
+                equals:
+                  $copy: .
+                  $of: base
+            $then:
+              $copy: name
+  # オーバーライドを適用する。対象は Form（FRM-）で、変更できるのはクラス名（class）。
+  # 存在しない対象と、変更できない属性は、合成がエラーで止める
+  - id: decided-item
+    with:
+      - item
+    build:
+      $apply: decided
+      $with:
+        composed:
+          $compose:
+            derived:
+              - id:
+                  $copy: id
+                  $of: item
+                value:
+                  $copy: .
+                  $of: item
+                source:
+                  id: rule-detail-pages-operations
+                  document: .yde/transforms/design/detail/detail-pages-operations.yaml
+            additions: []
+            changes:
+              $each: designDecisions
+              $of: model
+              $bind: dec
+              $flatten: true
+              $build:
+                $apply: form-decision
+                $with:
+                  decision:
+                    $copy: .
+                  item:
+                    $copy: .
+                    $of: item
+                  known:
+                    $each: designOperations
+                    $of: model
+                    $flatten: true
+                    $build:
+                      $apply: known-form
+                      $with:
+                        decision:
+                          $copy: .
+                          $of: dec
+  - id: known-form
+    with:
+      - decision
+    build:
+      $apply: same-id
+      $with:
+        id:
+          $format: FRM-{source}
+        target:
+          $copy: target
+          $of: decision
+  - id: same-id
+    with:
+      - id
+      - target
+    when:
+      - of: id
+        path: .
+        equals:
+          $copy: .
+          $of: target
+    build:
+      - true
+  - id: same-id
+    with:
+      - id
+      - target
+    build: []
+  - id: form-decision
+    with:
+      - decision
+      - item
+      - known
+    when:
+      - of: decision
+        path: target
+        equals:
+          $copy: form.id
+          $of: item
+    build:
+      $eachEntry: set
+      $of: decision
+      $flatten: true
+      $build:
+        $apply: form-change
+        $with:
+          decision:
+            $copy: .
+            $of: decision
+          item:
+            $copy: .
+            $of: item
+  - id: form-decision
+    with:
+      - decision
+      - item
+      - known
+    when:
+      - of: known
+        path: .
+        empty: true
+    build:
+      - target:
+          $copy: target
+          $of: decision
+        set:
+          $copy: set
+          $of: decision
+        priority: individual
+        source:
+          id:
+            $copy: id
+            $of: decision
+          document: design/detail/inputs/decisions.yaml
+  - id: form-decision
+    with:
+      - decision
+      - item
+      - known
+    build: []
+  - id: form-change
+    with:
+      - decision
+      - item
+    when:
+      - path: $key
+        equals: class
+    build:
+      - target:
+          $copy: id
+          $of: item
+        path:
+          - form
+          - class
+        value:
+          $copy: .
+        priority: individual
+        source:
+          id:
+            $copy: id
+            $of: decision
+          document: design/detail/inputs/decisions.yaml
+  - id: form-change
+    with:
+      - decision
+      - item
+    build:
+      - target:
+          $format: '{t}（{k} は、この対象では変更できません）'
+          $with:
+            t:
+              $copy: target
+              $of: decision
+            k: $key
+        set:
+          $copy: set
+          $of: decision
+        priority: individual
+        source:
+          id:
+            $copy: id
+            $of: decision
+          document: design/detail/inputs/decisions.yaml
+  # 適用したオーバーライドを、レコードの decisions に残す
+  - id: decided
+    with:
+      - composed
+    when:
+      - of: composed
+        path: decisions
+        empty: false
+    build:
+      $apply: decided-result
+      $with:
+        combined:
+          $compose:
+            derived:
+              - id: record
+                value:
+                  $copy: records[0].value
+                  $of: composed
+                source:
+                  id: composed
+            additions: []
+            changes:
+              - target: record
+                set:
+                  decisions:
+                    $each: decisions
+                    $of: composed
+                    $build:
+                      path:
+                        $copy: path
+                      value:
+                        $copy: selected[0].value
+                      by:
+                        $each: selected
+                        $build:
+                          $copy: source.id
+                priority: individual
+                source:
+                  id: decisions
+  - id: decided
+    with:
+      - composed
+    build:
+      $copy: records[0].value
+      $of: composed
+  - id: decided-result
+    with:
+      - combined
+    build:
+      $copy: records[0].value
+      $of: combined

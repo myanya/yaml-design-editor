@@ -14,7 +14,7 @@ dependsOn:
   - system-access-bindings
   - system-process-bindings
   - system-session-bindings
-  - screen-designs-operations
+  - detail-pages-operations
   - basic-screens-resolved
   - detail-error-handling
   - detail-document-input-gate
@@ -119,12 +119,11 @@ build:
                   - path: params
                     empty: false
                 $then:
-                  $format: '{name}Form'
+                  # Form のクラス名は、画面の部品と入力のレコードの Form（FRM-操作）から読む
+                  $apply: form-class
                   $with:
-                    name:
-                      $case:
-                        $copy: id
-                      $as: pascal
+                    ref:
+                      $format: FRM-{id}
               service:
                 $format: '{s}Service.{m}'
                 $with:
@@ -350,6 +349,30 @@ build:
       id: rule-screen-flows
       document: .yde/transforms/design/detail/screen-flows-derived.yaml
 rules:
+  # Form（FRM-）のクラス名を、ID で引く
+  - id: form-class
+    with:
+      - ref
+    build:
+      $apply: form-class-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-forms
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.class
+  - id: form-class-first
+    with:
+      - matches
+    build:
+      $copy: '[0]'
+      $of: matches
   - id: input-reads
     build:
       $concat:

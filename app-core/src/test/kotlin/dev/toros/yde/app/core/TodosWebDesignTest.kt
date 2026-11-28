@@ -129,6 +129,44 @@ class TodosWebDesignTest {
         }
     }
 
+    /**
+     * Form は ID 付きレコード（FRM-）。クラス名のオーバーライド（inputs/decisions.yaml）は、画面の部品と入力のレコードに適用され、
+     * Form のプログラム設計（クラス名とバリデーションメッセージのキー）・Controller の設計・Web のプログラム設計まで届く。
+     * 存在しない対象と、変更できない属性では、生成が止まる。
+     */
+    @Test
+    fun `Form のクラス名のオーバーライドは Form と Controller のプログラム設計まで届き 誤りは確定前に止める`() {
+        val decisions = "design/detail/inputs/decisions.yaml"
+        fun decided(line: String) = Files.readString(sample.resolve(decisions)).replace("decisions: []", "decisions:\n  - $line\n")
+        val sources = originals()
+        val store = InMemoryDocumentStore(sources)
+        store.write(DocumentId(decisions), decided("{id: DDEC-901, target: FRM-complete-todo, set: {class: FinishTodoForm}, reason: 検証}"))
+        val plan = Generators.plan(WorkspaceSession(store), setOf("application-web"))
+        assertEquals(emptyList(), plan.errors)
+        fun output(file: String) = raw(plan.outputs.single { it.document.value == file }.text)
+        val page = output("design/detail/final/screen-designs/operations/complete-todo.yaml")
+        assertEquals(listOf("FRM-complete-todo", "FinishTodoForm"), (page["form"] as Map<*, *>).let { listOf(it["id"], it["class"]) })
+        assertEquals(listOf(listOf("DDEC-901")), rows(page, "decisions").map { it["by"] })
+        val forms = output(formsOutput)
+        val form = rows(forms, "forms").single { it["source"] == "FRM-complete-todo" }
+        assertEquals(listOf("FinishTodoForm", "finishTodoForm"), listOf(form["className"], form["beanName"]))
+        val keys = rows(forms, "validationMessages").map { it["key"].toString() }
+        assertTrue(keys.any { it.startsWith("validation.NotNull.finishTodoForm.") } && keys.none { ".completeTodoForm." in it }, "バリデーションメッセージのキーは、Form のクラス名から組み立てる")
+        val handler = rows(output("design/detail/final/controllers/todo.yaml"), "handlers").single { it["action"] == "complete-todo" }
+        assertEquals("FinishTodoForm", handler["form"])
+        val web = plan.outputs.single { it.document.value == "design/detail/final/application-web.yaml" }.text
+        assertTrue("FinishTodoForm" in web && "CompleteTodoForm" !in web)
+        for (line in listOf(
+            "{id: DDEC-902, target: FRM-nothing, set: {class: OtherForm}, reason: 検証}",
+            "{id: DDEC-903, target: FRM-complete-todo, set: {name: other}, reason: 検証}")) {
+            val wrong = InMemoryDocumentStore(sources)
+            wrong.write(DocumentId(decisions), decided(line))
+            val stopped = Generators.plan(WorkspaceSession(wrong), setOf("detail-pages-operations"))
+            assertTrue(stopped.errors.any { "detail-pages-operations" in it && "FRM-" in it }, "$line: ${stopped.errors}")
+            assertTrue(stopped.transaction.operations.isEmpty())
+        }
+    }
+
     @Test
     fun `入力を持つ全操作と入れ子を生成し未知の検査やメッセージ不足を拒否する`() {
         val saved = raw(Files.readString(sample.resolve(formsOutput)))
@@ -147,8 +185,9 @@ class TodosWebDesignTest {
             val file = "design/detail/final/screen-designs/operations/register-todo.yaml"
             val document = raw(sources.getValue(file)).toMutableMap()
             val form = (document["form"] as Map<*, *>).toMutableMap()
-            if (change == "message") form["class"] = "MissingMessagesForm"
             form["fields"] = rows(form, "fields").map { field -> field.toMutableMap().also {
+                // メッセージ定義に無い検査（詳細の形式の検査）を足すと、バリデーションメッセージが不足する
+                if (change == "message" && it["name"] == "details") it["validations"] = listOf(mapOf("name" to "Pattern", "regexp" to "^a$"))
                 if (it["name"] == "title") {
                     if (change == "unknown") it["validations"] = listOf(mapOf("name" to "UnknownCheck"))
                     if (change == "type") it["type"] = "Long"

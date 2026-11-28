@@ -387,7 +387,7 @@ constraints:
     level: error
     message: ダッシュボード「{id}」の画面の設計書がそろっていません（generate で作り直します）
   - id: action-has-screen
-    description: どの操作にも画面定義書（入力画面と確認画面）がある＝ダッシュボードからたどれる
+    description: どの操作にも、画面定義のレコード（入力画面と確認画面）と、画面の部品と入力のレコードがある＝ダッシュボードからたどれる
     match:
       - node:
           entity: yde-action
@@ -416,10 +416,16 @@ constraints:
                   - node:
                       bind: a
                   - edge:
-                      via: id
+                      via: source
                       dir: in
                   - node:
-                      entity: sysdev-screen-design-operation
+                      entity: sysdev-screen
+                      bind: screen
+                  - edge:
+                      via: source
+                      dir: in
+                  - node:
+                      entity: sysdev-page-operation
                       bind: design
                 of: design
           - 1

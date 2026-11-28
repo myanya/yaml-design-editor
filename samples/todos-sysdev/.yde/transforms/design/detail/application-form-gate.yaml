@@ -1,8 +1,8 @@
 id: application-form-gate
-name: Form の未対応の型を確定前に検出する
+name: Form の未対応の型を、プログラム設計の前に検出する
 scope: design
 dependsOn:
-  - screen-designs-operations-derived
+  - detail-pages-operations
 output: design/detail/composed/application/form-check.yaml
 input:
   $validate:
@@ -18,15 +18,29 @@ input:
     documents:
       $entries:
         $each:
-          $view: screen-designs-operations-derived-input
+          $view: detail-model-forms
         $build:
-          $when:
-            - path: values.record.value
-              exists: true
           key:
             $format: forms/{id}.yaml
           value:
-            $copy: values.record.value
+            form:
+              fields:
+                $each: values.record.fields
+                $build:
+                  name:
+                    $copy: name
+                  type:
+                    $copy: type
+              classes:
+                $each: values.record.classes
+                $build:
+                  fields:
+                    $each: fields
+                    $build:
+                      name:
+                        $copy: name
+                      type:
+                        $copy: type
 build:
   id: SYS-application-form-check
   status: validated

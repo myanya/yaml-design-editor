@@ -4,7 +4,6 @@ rows:
   idPattern: DOC-*
   schemaIds:
     - dashboard-flow
-    - screen-design-operation
     - screen-flow
     - session-design
 columns:

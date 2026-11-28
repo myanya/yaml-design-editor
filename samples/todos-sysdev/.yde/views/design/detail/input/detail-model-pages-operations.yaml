@@ -1,0 +1,6 @@
+id: detail-model-pages-operations
+name: 詳細設計の生成入力（画面の部品と入力。操作の画面）
+description: 操作の画面のレコード（PAGE-。Form と、入力画面・確認画面のテンプレートを持つ）を、操作ごとに 1 件ずつ読む。入力画面・確認画面のテンプレートも PAGE- の ID を持つので、読む側は kind のある行（1 ファイルに 1 つの操作の画面）だけを使う
+rows: { idPattern: "PAGE-*", schemaIds: [detail-page-operation] }
+columns:
+  - { label: record, path: . }

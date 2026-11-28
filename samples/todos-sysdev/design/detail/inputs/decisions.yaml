@@ -7,6 +7,7 @@
 #   処理 PRC-…: serviceClass（Service のクラス名）・serviceMethod（Service のメソッド名）
 #   例外 EXC-…: class（例外のクラス名）
 #   画面のクラス CSS-…: applies（CSS の宣言）
+#   Form FRM-…: class（Form のクラス名）
 # 状態の遷移（どの状態のときに操作できるか）は業務の事実なので、ここでは変えない（業務モデルを直す）。
 # 定数の名前（ENC-…）は、テーブルに保存する値と同じでなければならないので、変えない。
 inputId: INPUT-detail-decisions

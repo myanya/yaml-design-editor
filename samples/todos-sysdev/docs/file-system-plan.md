@@ -249,6 +249,28 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 変更前の導出にあった食い違いを 2 つ見つけた。変更前と同じ出力にするため、新しい変換定義にも同じ決まりを残し、devtrack に登録した。
     入れ子の要素の表に、行を番号で指す操作のボタンが出ない（作業項目の削除。UX-385）。表の列の名称が、画面の同じキーの項目の名称で置き換わる（作業項目の「作業」が「タイトル」になる。UX-386）。
 
+- 4-2d 画面の部品と入力のうち、操作の画面（Form を含む）を ID 付きレコードにした（`detail-pages-operations`。出力は `design/detail/final/screen-designs/operations/<操作>.yaml`）。
+  - 形は画面のレコード（`SCR-`）と同じ構造: `id: PAGE-操作`・`source: SCR-`・`kind: operation`・`label`・`process: PRC-`・`form`（`id: FRM-操作`）・`input`（`id: PAGE-操作.input`・`screen: SCR-操作.input`）・`confirm`。
+    入力画面は、人が入力する項目がある操作だけが持つ。Form の項目は、操作の入力パラメータを参照する（`param: PRM-`）。
+  - 入力は、基本設計のレコード（画面・操作・エンティティと項目・状態と遷移）と、同じ詳細設計のレコード（処理の手順・テーブルへの読み書き・Java の型対応の確定値）だけ。
+    業務モデル・中間ファイル（操作を解いた形・画面を解いた形）・URL と Mapper の名前のマッピングテーブル・メッセージ定義を読まない。
+  - 読み分け: Form の入力パラメータの定義（型・必須・長さ・書式・参照先など、解決済みの値）は、処理の手順のレコード（`PRC-` の `inputs`）から読む。
+    画面の構成（入力する項目・画面が持ち回す項目・リクエストの URL）は画面のレコード（`SCR-`）、受け手・番号で指す行・変わった項目だけを送るか・状態の遷移は操作のレコード（`ACT-`）から読む。
+    操作のレコードの `inputs` は読まない。リクエストの URL は、規則で組み立ててからマッピングテーブルで置き換えるのをやめ、画面のレコードの値をそのまま使う。
+  - 部品の木の中で、ほかのレコードを指す値は ID にした: エンティティ（facts の `of`・選択肢と名前の `entity`。`ENT-`）・Mapper のメソッド（選択肢の `read`。`MTH-`）・Form（フォームの `object`。`FRM-`）。
+    Form と行モデルのプロパティへのパス（`item`・`hidden`・`row`）と、表示に使う値は、値のまま。
+  - オーバーライド（`design/detail/inputs/decisions.yaml`）に、Form（`FRM-`）のクラス名（`class`）を足した。Form のプログラム設計・Controller の設計・Web のプログラム設計まで届く。
+    - Controller の設計（`screen-flows-derived`）は、Form のクラス名を規則で組み立てるのをやめ、Form のレコードを ID で引く。
+    - Form のプログラム設計（`application-web-forms`）は、バリデーションメッセージのキーの Form 名を「操作の名前 + Form」で組み立てるのをやめ、Form のレコードのクラス名から組み立てる
+      （説明に無かった変更。クラス名を変えるとキーが合わず、生成が止まったため）。
+  - 読む側は入力アダプタで切り替えた: `application-web`（4-2b の `page-record-*` に、操作のレコードの入力画面・確認画面を 1 枚ずつ取り出す `page-record-template` と、`FRM-` をクラス名に戻す処理を足した）、
+    `application-web-forms`（`form-record`）。`application-form-gate`（Java の型が決まらない Form を止める検査）は、導出した文書ではなく Form のレコードを読み、Form のプログラム設計の前に置いた。
+  - `system-final`（文書の確定前検査）: 操作の画面の文書に対する検査（導出と確定で ID と Form のクラス名が変わっていないこと）は、文書が無くなったので外した。
+    Controller の文書の `form` が Form のクラス名と一致する検査（`check-form`）は、Form のレコードを ID で引いて残した。
+  - 下流のプログラム設計の差は、生成元の ID だけ（`application-web-forms` の `source` と `application-web-bindings` の `formSource` が `DOC-screen-designs-operations.<操作>` から `FRM-<操作>` に）。
+    新しいレコードの ID を名前に解決し直すと、変更前の画面設計書（操作の画面）15 本とキーの順序まで一致する。`application-web.yaml`・Controller・`app/` は変わらない。
+  - 画面設計書のビューに、Form の一覧（`page-definition-forms`）を足した。横断ビュー `screen-design-related` は、画面のレコード経由で操作の画面のレコードを引き、`form`・`input`・`confirm` を表示する。
+
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
 ### 人の入力（16 種）

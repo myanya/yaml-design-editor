@@ -1,0 +1,15 @@
+id: page-definition-forms
+name: 画面設計書（Form）
+description: 詳細設計の「画面の部品と入力」の Form（操作の画面 1 つに 1 つ）を一覧する。項目は、名前・Java の型・検査（Bean Validation）と、参照している操作の入力パラメータ（PRM-）を持つ
+rows: { idPattern: "FRM-*", schemaIds: [detail-page-operation] }
+columns:
+  - label: クラス名
+    path: class
+  - label: 項目
+    path: fields
+  - label: 入れ子のクラス
+    path: classes
+  - label: 空の欄の扱い
+    path: emptyAsNull
+  - label: 設計項目ID
+    path: id

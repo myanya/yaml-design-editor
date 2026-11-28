@@ -106,7 +106,7 @@ class TodosSystemDocumentsTest {
             assertNotNull(views.view(name)), ws.index, ws::treeOf, ws::schemaFor, params)
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) =
             row.cells.single { it.column.label == label }.value?.let(YamlIO::toAny)
-        assertEquals(21, shown("system-document-list").size)
+        assertEquals(6, shown("system-document-list").size)
         assertEquals(setOf("category", "tag", "todo", "todo-task"), shown("entity-trace").map { it.id }.toSet())
         assertEquals(15, shown("action-trace").size)
         val process = raw(Files.readString(sample.resolve("design/detail/final/processes/complete-todo.yaml")))
@@ -116,7 +116,9 @@ class TodosSystemDocumentsTest {
         val detailed = raw(Files.readString(sample.resolve("design/detail/final/screen-designs/operations/complete-todo.yaml")))
         val screen = shown("screen-design-related", mapOf("source" to "complete-todo")).single()
         assertEquals(detailed["form"], cell(screen, "form"))
-        assertEquals(detailed["screens"], cell(screen, "screens"))
+        assertEquals(detailed["input"], cell(screen, "input"))
+        assertEquals(detailed["confirm"], cell(screen, "confirm"))
+        assertEquals(listOf("PAGE-complete-todo", "SCR-complete-todo"), listOf(detailed["id"], detailed["source"]), "操作の画面の部品と入力は ID 付きレコードで、基本設計の画面を参照する")
     }
     private fun store(corrections: String = "[]", additions: String = "[]", specifications: String = "[]"): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

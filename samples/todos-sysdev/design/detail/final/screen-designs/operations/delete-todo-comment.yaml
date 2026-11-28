@@ -1,74 +1,71 @@
-# 生成物（screen-designs-operations）: 手で直さず、業務モデルか生成の定義（design/detail/screen-designs-operations.yaml）を直して作り直します（CLI generate）。
-id: delete-todo-comment
-name: コメントを削除する（画面設計書）
+# 生成物（detail-pages-operations）: 手で直さず、業務モデルか生成の定義（design/detail/detail-pages-operations.yaml）を直して作り直します（CLI generate）。
+id: PAGE-delete-todo-comment
+source: SCR-delete-todo-comment
+kind: operation
+label: コメントを削除する
+process: PRC-delete-todo-comment
 form:
+  id: FRM-delete-todo-comment
   class: DeleteTodoCommentForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
     - name: row
       item: row
+      param: PRM-delete-todo-comment.row
       type: Long
       validations:
         - name: NotNull
     - name: version
       item: version
+      param: PRM-delete-todo-comment.version
       type: Long
       validations:
         - name: NotNull
   classes: []
-screens:
-  - id: delete-todo-comment/confirm
-    template: todo/delete-todo-comment/confirm
-    page:
-      title: コメントを削除する（確認）
-      width: m
-      body:
-        - notice:
-            kind: refusal
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - facts:
-            title: 対象の行（コメント一覧）
-            of: row
-            row:
-              table: comments
-              param: row
-              item: seq
-            items:
-              - item: date
-                label: 日付
-                format: yyyy年M月d日
-              - item: body
-                label: コメント本文
-                keepBreaks: true
-        - form:
-            action: POST /todo/{id}/delete-todo-comment
-            hidden:
-              - row
-              - version
-              - flow
-              - from
-            body:
-              - actions:
-                  - label: 確定
-                    kind: submit
-                    emphasis: primary
-                  - label: やめる
-                    kind: link
-                    to: 起点の画面
-                    emphasis: secondary
-designId: DOC-screen-designs-operations.delete-todo-comment
-designKind: screen-designs-operations
-designPath: design/detail/final/screen-designs/operations/delete-todo-comment.yaml
-origins:
-  source:
-    id: rule-screen-designs-operations
-    document: .yde/transforms/design/detail/screen-designs-operations-derived.yaml
-    path: []
-  decisions: []
-  inputs: []
+confirm:
+  id: PAGE-delete-todo-comment.confirm
+  screen: SCR-delete-todo-comment.confirm
+  template: todo/delete-todo-comment/confirm
+  page:
+    title: コメントを削除する（確認）
+    width: m
+    body:
+      - notice:
+          kind: refusal
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - facts:
+          title: 対象の行（コメント一覧）
+          of: row
+          row:
+            table: comments
+            param: row
+            item: seq
+          items:
+            - item: date
+              label: 日付
+              format: yyyy年M月d日
+            - item: body
+              label: コメント本文
+              keepBreaks: true
+      - form:
+          action: POST /todo/{id}/delete-todo-comment
+          hidden:
+            - row
+            - version
+            - flow
+            - from
+          body:
+            - actions:
+                - label: 確定
+                  kind: submit
+                  emphasis: primary
+                - label: やめる
+                  kind: link
+                  to: 起点の画面
+                  emphasis: secondary

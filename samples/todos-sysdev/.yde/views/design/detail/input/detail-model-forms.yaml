@@ -1,0 +1,6 @@
+id: detail-model-forms
+name: 詳細設計の生成入力（Form）
+description: 操作の画面の Form のレコード（FRM-）を 1 件ずつ読む。Form を ID で参照している側が、クラス名を解決するのに使う
+rows: { idPattern: "FRM-*", schemaIds: [detail-page-operation] }
+columns:
+  - { label: record, path: . }

@@ -1,7 +1,7 @@
 id: page-definition
 name: 画面設計書（テンプレート）
 description: 詳細設計の「画面の部品と入力」のレコード（テンプレート 1 枚を 1 行）を一覧する。画面設計書にあたるビューで、値は確定したレコード（design/detail/final/screen-designs/）から読む。部品の木は page-definition-parts で見る
-rows: { idPattern: "PAGE-*", schemaIds: [detail-page-list, detail-page-detail] }
+rows: { idPattern: "PAGE-*", schemaIds: [detail-page-list, detail-page-detail, detail-page-operation] }
 columns:
   - label: 名称
     path: label
@@ -9,6 +9,12 @@ columns:
     path: kind
   - label: 画面
     path: source
+  - label: 画面（入力・確認）
+    path: screen
+  - label: 処理
+    path: process
+  - label: Form
+    path: form.id
   - label: テンプレート
     path: template
   - label: 読み出し

@@ -1,12 +1,17 @@
-# 生成物（screen-designs-operations）: 手で直さず、業務モデルか生成の定義（design/detail/screen-designs-operations.yaml）を直して作り直します（CLI generate）。
-id: edit-todo
-name: TODOを編集する（画面設計書）
+# 生成物（detail-pages-operations）: 手で直さず、業務モデルか生成の定義（design/detail/detail-pages-operations.yaml）を直して作り直します（CLI generate）。
+id: PAGE-edit-todo
+source: SCR-edit-todo
+kind: operation
+label: TODOを編集する
+process: PRC-edit-todo
 form:
+  id: FRM-edit-todo
   class: EditTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
     - name: title
       item: title
+      param: PRM-edit-todo.title
       type: String
       validations:
         - name: Size
@@ -16,6 +21,7 @@ form:
           regexp: ^[^\r\n]*$
     - name: summary
       item: summary
+      param: PRM-edit-todo.summary
       type: String
       validations:
         - name: Size
@@ -25,39 +31,47 @@ form:
           regexp: ^[^\r\n]*$
     - name: category
       item: category
+      param: PRM-edit-todo.category
       type: String
       validations: []
     - name: tags
       item: tags
+      param: PRM-edit-todo.tags
       type: List<String>
       validations:
         - name: UniqueElements
     - name: createdOn
       item: created_on
+      param: PRM-edit-todo.created_on
       type: LocalDate
       validations:
         - name: DateTimeFormat
           iso: DATE
     - name: dueOn
       item: due_on
+      param: PRM-edit-todo.due_on
       type: LocalDate
       validations:
         - name: DateTimeFormat
           iso: DATE
     - name: details
       item: details
+      param: PRM-edit-todo.details
       type: String
       validations: []
     - name: result
       item: result
+      param: PRM-edit-todo.result
       type: String
       validations: []
     - name: clear
       item: clear
+      param: PRM-edit-todo.clear
       type: EditTodoClear
       validations: []
     - name: version
       item: version
+      param: PRM-edit-todo.version
       type: Long
       validations:
         - name: NotNull
@@ -84,178 +98,171 @@ form:
           item: result
           type: Boolean
           validations: []
-screens:
-  - id: edit-todo/input
-    template: todo/edit-todo/input
-    page:
-      title: TODOを編集する
-      width: m
-      body:
-        - notice:
-            kind: errors
-            for: form
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - form:
-            action: POST /todo/{id}/edit-todo/confirm
-            object: EditTodoForm
-            hidden:
-              - version
-              - from
-            body:
-              - field:
-                  item: title
-                  label: タイトル
-                  control: text
-                  width: 40ch
-              - field:
-                  item: summary
-                  label: 概要
-                  control: text
-                  width: 40ch
-              - field:
-                  item: category
-                  label: カテゴリ
-                  control: select
-                  candidates:
-                    entity: category
-                    name: name
-                    read: CategoryMapper.selectAll
-                    empty: 未選択を選べる
-                  clearable:
-                    flag: clear.category
-                    label: 値を消す
-              - choices:
-                  item: tags
-                  label: タグ
-                  control: checkboxes
-                  candidates:
-                    entity: tag
-                    name: name
-                    read: TagMapper.selectAll
-                    empty: 未選択を選べる
-                  clearable:
-                    flag: clear.tags
-                    label: 値を消す
-              - field:
-                  item: created_on
-                  label: 作成日
-                  control: date
-                  width: 10ch
-              - field:
-                  item: due_on
-                  label: 期限
-                  control: date
-                  width: 10ch
-                  clearable:
-                    flag: clear.due_on
-                    label: 値を消す
-              - field:
-                  item: details
-                  label: 詳細
-                  control: textarea
-                  rows: 5
-                  clearable:
-                    flag: clear.details
-                    label: 値を消す
-              - field:
-                  item: result
-                  label: 結果・中止理由
-                  control: textarea
-                  rows: 5
-                  clearable:
-                    flag: clear.result
-                    label: 値を消す
-              - actions:
-                  - label: 確認へ
-                    kind: submit
-                    emphasis: primary
-                  - label: やめる
-                    kind: link
-                    to: 起点の画面
-                    emphasis: secondary
-  - id: edit-todo/confirm
-    template: todo/edit-todo/confirm
-    page:
-      title: TODOを編集する（確認）
-      width: m
-      body:
-        - notice:
-            kind: refusal
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - facts:
-            title: 変わる項目
-            kind: changes
-            compareWith: 今の値（DB から読む）
-            items:
-              - item: title
+input:
+  id: PAGE-edit-todo.input
+  screen: SCR-edit-todo.input
+  template: todo/edit-todo/input
+  page:
+    title: TODOを編集する
+    width: m
+    body:
+      - notice:
+          kind: errors
+          for: form
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - form:
+          action: POST /todo/{id}/edit-todo/confirm
+          object: FRM-edit-todo
+          hidden:
+            - version
+            - from
+          body:
+            - field:
+                item: title
                 label: タイトル
-              - item: summary
+                control: text
+                width: 40ch
+            - field:
+                item: summary
                 label: 概要
-              - item: category
+                control: text
+                width: 40ch
+            - field:
+                item: category
                 label: カテゴリ
-                name:
-                  entity: category
-                  item: name
-              - item: tags
+                control: select
+                candidates:
+                  entity: ENT-category
+                  name: name
+                  read: MTH-category.selectAll
+                  empty: 未選択を選べる
+                clearable:
+                  flag: clear.category
+                  label: 値を消す
+            - choices:
+                item: tags
                 label: タグ
-                name:
-                  entity: tag
-                  item: name
-              - item: created_on
+                control: checkboxes
+                candidates:
+                  entity: ENT-tag
+                  name: name
+                  read: MTH-tag.selectAll
+                  empty: 未選択を選べる
+                clearable:
+                  flag: clear.tags
+                  label: 値を消す
+            - field:
+                item: created_on
                 label: 作成日
-                format: yyyy年M月d日
-              - item: due_on
+                control: date
+                width: 10ch
+            - field:
+                item: due_on
                 label: 期限
-                format: yyyy年M月d日
-              - item: details
+                control: date
+                width: 10ch
+                clearable:
+                  flag: clear.due_on
+                  label: 値を消す
+            - field:
+                item: details
                 label: 詳細
-                keepBreaks: true
-              - item: result
+                control: textarea
+                rows: 5
+                clearable:
+                  flag: clear.details
+                  label: 値を消す
+            - field:
+                item: result
                 label: 結果・中止理由
-                keepBreaks: true
-        - form:
-            action: POST /todo/{id}/edit-todo
-            hidden:
-              - title
-              - summary
-              - category
-              - tags
-              - created_on
-              - due_on
-              - details
-              - result
-              - clear
-              - version
-              - flow
-              - from
-            body:
-              - actions:
-                  - label: 確定
-                    kind: submit
-                    emphasis: primary
-                  - label: 入力へ戻る
-                    kind: submit
-                    action: POST /todo/{id}/edit-todo/back
-                    emphasis: secondary
-designId: DOC-screen-designs-operations.edit-todo
-designKind: screen-designs-operations
-designPath: design/detail/final/screen-designs/operations/edit-todo.yaml
-origins:
-  source:
-    id: rule-screen-designs-operations
-    document: .yde/transforms/design/detail/screen-designs-operations-derived.yaml
-    path: []
-  decisions: []
-  inputs: []
+                control: textarea
+                rows: 5
+                clearable:
+                  flag: clear.result
+                  label: 値を消す
+            - actions:
+                - label: 確認へ
+                  kind: submit
+                  emphasis: primary
+                - label: やめる
+                  kind: link
+                  to: 起点の画面
+                  emphasis: secondary
+confirm:
+  id: PAGE-edit-todo.confirm
+  screen: SCR-edit-todo.confirm
+  template: todo/edit-todo/confirm
+  page:
+    title: TODOを編集する（確認）
+    width: m
+    body:
+      - notice:
+          kind: refusal
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - facts:
+          title: 変わる項目
+          kind: changes
+          compareWith: 今の値（DB から読む）
+          items:
+            - item: title
+              label: タイトル
+            - item: summary
+              label: 概要
+            - item: category
+              label: カテゴリ
+              name:
+                entity: ENT-category
+                item: name
+            - item: tags
+              label: タグ
+              name:
+                entity: ENT-tag
+                item: name
+            - item: created_on
+              label: 作成日
+              format: yyyy年M月d日
+            - item: due_on
+              label: 期限
+              format: yyyy年M月d日
+            - item: details
+              label: 詳細
+              keepBreaks: true
+            - item: result
+              label: 結果・中止理由
+              keepBreaks: true
+      - form:
+          action: POST /todo/{id}/edit-todo
+          hidden:
+            - title
+            - summary
+            - category
+            - tags
+            - created_on
+            - due_on
+            - details
+            - result
+            - clear
+            - version
+            - flow
+            - from
+          body:
+            - actions:
+                - label: 確定
+                  kind: submit
+                  emphasis: primary
+                - label: 入力へ戻る
+                  kind: submit
+                  action: POST /todo/{id}/edit-todo/back
+                  emphasis: secondary

@@ -2,7 +2,8 @@ id: application-web-forms
 name: 確定画面設計の Form を出力用に検査する
 scope: design
 dependsOn:
-  - screen-designs-operations
+  - detail-pages-operations
+  - application-form-gate
   - basic-messages
 output: design/detail/final/application-web-forms.yaml
 input:
@@ -21,16 +22,19 @@ input:
         id: APP-web-forms
         forms:
           $each:
-            $view: screen-designs-operations-input
+            $view: detail-model-pages-operations
           $build:
             $when:
+              - path: values.record.kind
+                exists: true
               - path: values.record.form
                 exists: true
             $then:
               $apply: form
               $with:
                 raw:
-                  $copy: values.record
+                  $apply: form-record
+                  $at: values.record
                 messages:
                   $apply: validation-catalogue
                   $with:
@@ -62,8 +66,57 @@ build:
       $build:
         - $copy: .
 rules:
+  # ---- 入力アダプタ（画面の部品と入力のレコード → このファイルのルールが読む Form の形）----
+  # 操作の画面は ID 付きレコード（PAGE-）で、Form（FRM-）を持つ。Form の項目は、操作の入力パラメータ（PRM-）を参照している。
+  # ここで、下のルールが読む形（id＝操作の名前・designId＝Form の ID・form）にする。本体のルールは、この形だけを読む。
+  - id: form-record
+    build:
+      id:
+        $value:
+          extract:
+            - path: source
+            - ^SCR-(.*)$
+      designId:
+        $copy: form.id
+      form:
+        class:
+          $copy: form.class
+        emptyAsNull:
+          $copy: form.emptyAsNull
+        fields:
+          $each: form.fields
+          $build:
+            name:
+              $copy: name
+            item:
+              $copy: item
+            type:
+              $copy: type
+            validations:
+              $copy: validations
+        classes:
+          $copy: form.classes
+  # Form（FRM-）のクラス名を、ID で引く
+  - id: form-class-of
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        items:
+          $each:
+            $view: detail-model-forms
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.class
+  # ---- 入力アダプタ ここまで ----
   # 基本設計のメッセージの項目（入力の検査。どの操作のどの入力の、どの検査か）を、Form の項目ごとのキーと文に組む。
-  # Form の名前は「操作の名前 + Form」、項目の名前は入力のキー、検査の名前は Bean Validation の誤りのコード
+  # Form の名前は、画面の部品と入力のレコードの Form（FRM-操作）のクラス名、項目の名前は入力のキー、検査の名前は Bean Validation の誤りのコード
   - id: validation-catalogue
     with:
       - record
@@ -81,15 +134,18 @@ rules:
               - $apply: validation-entry
                 $with:
                   form:
-                    $format: '{f}Form'
-                    $with:
-                      f:
-                        $case:
-                          $value:
-                            extract:
-                              - path: operation
-                              - ^ACT-(.*)$
-                        $as: camel
+                    $case:
+                      $apply: form-class-of
+                      $with:
+                        ref:
+                          $format: FRM-{o}
+                          $with:
+                            o:
+                              $value:
+                                extract:
+                                  - path: operation
+                                  - ^ACT-(.*)$
+                    $as: camel
                   field:
                     $case:
                       $value:

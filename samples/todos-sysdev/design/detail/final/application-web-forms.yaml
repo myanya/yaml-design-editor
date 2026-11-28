@@ -2,7 +2,7 @@
 id: APP-web-forms
 forms:
   - id: JFORM-add-category
-    source: DOC-screen-designs-operations.add-category
+    source: FRM-add-category
     className: AddCategoryForm
     beanName: addCategoryForm
     fields:
@@ -63,7 +63,7 @@ forms:
             regexp: ^[^\r\n]*$
     classes: []
   - id: JFORM-add-tag
-    source: DOC-screen-designs-operations.add-tag
+    source: FRM-add-tag
     className: AddTagForm
     beanName: addTagForm
     fields:
@@ -124,7 +124,7 @@ forms:
             regexp: ^[^\r\n]*$
     classes: []
   - id: JFORM-add-todo-comment
-    source: DOC-screen-designs-operations.add-todo-comment
+    source: FRM-add-todo-comment
     className: AddTodoCommentForm
     beanName: addTodoCommentForm
     fields:
@@ -203,7 +203,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-add-todo-task
-    source: DOC-screen-designs-operations.add-todo-task
+    source: FRM-add-todo-task
     className: AddTodoTaskForm
     beanName: addTodoTaskForm
     fields:
@@ -281,7 +281,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-cancel-todo
-    source: DOC-screen-designs-operations.cancel-todo
+    source: FRM-cancel-todo
     className: CancelTodoForm
     beanName: cancelTodoForm
     fields:
@@ -337,7 +337,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-complete-todo
-    source: DOC-screen-designs-operations.complete-todo
+    source: FRM-complete-todo
     className: CompleteTodoForm
     beanName: completeTodoForm
     fields:
@@ -416,7 +416,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-delete-todo-comment
-    source: DOC-screen-designs-operations.delete-todo-comment
+    source: FRM-delete-todo-comment
     className: DeleteTodoCommentForm
     beanName: deleteTodoCommentForm
     fields:
@@ -456,7 +456,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-delete-todo-task
-    source: DOC-screen-designs-operations.delete-todo-task
+    source: FRM-delete-todo-task
     className: DeleteTodoTaskForm
     beanName: deleteTodoTaskForm
     fields:
@@ -496,7 +496,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-edit-todo
-    source: DOC-screen-designs-operations.edit-todo
+    source: FRM-edit-todo
     className: EditTodoForm
     beanName: editTodoForm
     fields:
@@ -707,7 +707,7 @@ forms:
             annotations: []
             validations: []
   - id: JFORM-edit-todo-comment
-    source: DOC-screen-designs-operations.edit-todo-comment
+    source: FRM-edit-todo-comment
     className: EditTodoCommentForm
     beanName: editTodoCommentForm
     fields:
@@ -781,7 +781,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-register-todo
-    source: DOC-screen-designs-operations.register-todo
+    source: FRM-register-todo
     className: RegisterTodoForm
     beanName: registerTodoForm
     fields:
@@ -939,7 +939,7 @@ forms:
         validations: []
     classes: []
   - id: JFORM-resume-todo
-    source: DOC-screen-designs-operations.resume-todo
+    source: FRM-resume-todo
     className: ResumeTodoForm
     beanName: resumeTodoForm
     fields:
@@ -992,7 +992,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-start-todo
-    source: DOC-screen-designs-operations.start-todo
+    source: FRM-start-todo
     className: StartTodoForm
     beanName: startTodoForm
     fields:
@@ -1015,7 +1015,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-suspend-todo
-    source: DOC-screen-designs-operations.suspend-todo
+    source: FRM-suspend-todo
     className: SuspendTodoForm
     beanName: suspendTodoForm
     fields:
@@ -1106,7 +1106,7 @@ forms:
           - name: NotNull
     classes: []
   - id: JFORM-todo-task.finish
-    source: DOC-screen-designs-operations.todo-task.finish
+    source: FRM-todo-task.finish
     className: TodoTaskFinishForm
     beanName: todoTaskFinishForm
     fields:

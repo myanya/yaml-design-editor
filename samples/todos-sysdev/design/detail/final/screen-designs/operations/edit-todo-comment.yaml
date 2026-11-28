@@ -1,149 +1,150 @@
-# 生成物（screen-designs-operations）: 手で直さず、業務モデルか生成の定義（design/detail/screen-designs-operations.yaml）を直して作り直します（CLI generate）。
-id: edit-todo-comment
-name: コメントを編集する（画面設計書）
+# 生成物（detail-pages-operations）: 手で直さず、業務モデルか生成の定義（design/detail/detail-pages-operations.yaml）を直して作り直します（CLI generate）。
+id: PAGE-edit-todo-comment
+source: SCR-edit-todo-comment
+kind: operation
+label: コメントを編集する
+process: PRC-edit-todo-comment
 form:
+  id: FRM-edit-todo-comment
   class: EditTodoCommentForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
     - name: row
       item: row
+      param: PRM-edit-todo-comment.row
       type: Long
       validations:
         - name: NotNull
     - name: date
       item: date
+      param: PRM-edit-todo-comment.date
       type: LocalDate
       validations:
         - name: DateTimeFormat
           iso: DATE
     - name: body
       item: body
+      param: PRM-edit-todo-comment.body
       type: String
       validations:
         - name: Size
           min: 1
     - name: version
       item: version
+      param: PRM-edit-todo-comment.version
       type: Long
       validations:
         - name: NotNull
   classes: []
-screens:
-  - id: edit-todo-comment/input
-    template: todo/edit-todo-comment/input
-    page:
-      title: コメントを編集する
-      width: m
-      body:
-        - notice:
-            kind: errors
-            for: form
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - form:
-            action: POST /todo/{id}/edit-todo-comment/confirm
-            object: EditTodoCommentForm
-            row:
-              table: comments
-              param: row
-              item: seq
-            hidden:
-              - row
-              - version
-              - from
-            body:
-              - field:
-                  item: date
-                  label: 記録日
-                  control: date
-                  width: 10ch
-              - field:
-                  item: body
-                  label: コメント本文
-                  control: textarea
-                  rows: 5
-              - actions:
-                  - label: 確認へ
-                    kind: submit
-                    emphasis: primary
-                  - label: やめる
-                    kind: link
-                    to: 起点の画面
-                    emphasis: secondary
-  - id: edit-todo-comment/confirm
-    template: todo/edit-todo-comment/confirm
-    page:
-      title: コメントを編集する（確認）
-      width: m
-      body:
-        - notice:
-            kind: refusal
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - facts:
-            title: 対象の行（コメント一覧）
-            of: row
-            row:
-              table: comments
-              param: row
-              item: seq
-            items:
-              - item: date
-                label: 日付
-                format: yyyy年M月d日
-              - item: body
-                label: コメント本文
-                keepBreaks: true
-        - facts:
-            title: 変わる項目
-            kind: changes
-            compareWith: 今の値（DB から読む）
-            row:
-              table: comments
-              param: row
-              item: seq
-            items:
-              - item: date
+input:
+  id: PAGE-edit-todo-comment.input
+  screen: SCR-edit-todo-comment.input
+  template: todo/edit-todo-comment/input
+  page:
+    title: コメントを編集する
+    width: m
+    body:
+      - notice:
+          kind: errors
+          for: form
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - form:
+          action: POST /todo/{id}/edit-todo-comment/confirm
+          object: FRM-edit-todo-comment
+          row:
+            table: comments
+            param: row
+            item: seq
+          hidden:
+            - row
+            - version
+            - from
+          body:
+            - field:
+                item: date
                 label: 記録日
-                format: yyyy年M月d日
-              - item: body
+                control: date
+                width: 10ch
+            - field:
+                item: body
                 label: コメント本文
-                keepBreaks: true
-        - form:
-            action: POST /todo/{id}/edit-todo-comment
-            hidden:
-              - row
-              - date
-              - body
-              - version
-              - flow
-              - from
-            body:
-              - actions:
-                  - label: 確定
-                    kind: submit
-                    emphasis: primary
-                  - label: 入力へ戻る
-                    kind: submit
-                    action: POST /todo/{id}/edit-todo-comment/back
-                    emphasis: secondary
-designId: DOC-screen-designs-operations.edit-todo-comment
-designKind: screen-designs-operations
-designPath: design/detail/final/screen-designs/operations/edit-todo-comment.yaml
-origins:
-  source:
-    id: rule-screen-designs-operations
-    document: .yde/transforms/design/detail/screen-designs-operations-derived.yaml
-    path: []
-  decisions: []
-  inputs: []
+                control: textarea
+                rows: 5
+            - actions:
+                - label: 確認へ
+                  kind: submit
+                  emphasis: primary
+                - label: やめる
+                  kind: link
+                  to: 起点の画面
+                  emphasis: secondary
+confirm:
+  id: PAGE-edit-todo-comment.confirm
+  screen: SCR-edit-todo-comment.confirm
+  template: todo/edit-todo-comment/confirm
+  page:
+    title: コメントを編集する（確認）
+    width: m
+    body:
+      - notice:
+          kind: refusal
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - facts:
+          title: 対象の行（コメント一覧）
+          of: row
+          row:
+            table: comments
+            param: row
+            item: seq
+          items:
+            - item: date
+              label: 日付
+              format: yyyy年M月d日
+            - item: body
+              label: コメント本文
+              keepBreaks: true
+      - facts:
+          title: 変わる項目
+          kind: changes
+          compareWith: 今の値（DB から読む）
+          row:
+            table: comments
+            param: row
+            item: seq
+          items:
+            - item: date
+              label: 記録日
+              format: yyyy年M月d日
+            - item: body
+              label: コメント本文
+              keepBreaks: true
+      - form:
+          action: POST /todo/{id}/edit-todo-comment
+          hidden:
+            - row
+            - date
+            - body
+            - version
+            - flow
+            - from
+          body:
+            - actions:
+                - label: 確定
+                  kind: submit
+                  emphasis: primary
+                - label: 入力へ戻る
+                  kind: submit
+                  action: POST /todo/{id}/edit-todo-comment/back
+                  emphasis: secondary

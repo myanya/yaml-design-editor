@@ -5,15 +5,26 @@ params:
 rows:
   match:
     - node:
-        entity: sysdev-screen-design-operation
+        entity: sysdev-screen
+        bind: screen
+    - edge:
+        via: source
+        dir: in
+    - node:
+        entity: sysdev-page-operation
         bind: design
   where:
-    - of: design
-      path: id
+    - of: screen
+      path: source
       equals: $source
   rowKey: design
 columns:
   - label: form
+    of: design
     path: form
-  - label: screens
-    path: screens
+  - label: input
+    of: design
+    path: input
+  - label: confirm
+    of: design
+    path: confirm

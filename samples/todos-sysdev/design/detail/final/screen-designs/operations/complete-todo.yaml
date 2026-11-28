@@ -1,12 +1,17 @@
-# 生成物（screen-designs-operations）: 手で直さず、業務モデルか生成の定義（design/detail/screen-designs-operations.yaml）を直して作り直します（CLI generate）。
-id: complete-todo
-name: TODOを完了する（画面設計書）
+# 生成物（detail-pages-operations）: 手で直さず、業務モデルか生成の定義（design/detail/detail-pages-operations.yaml）を直して作り直します（CLI generate）。
+id: PAGE-complete-todo
+source: SCR-complete-todo
+kind: operation
+label: TODOを完了する
+process: PRC-complete-todo
 form:
+  id: FRM-complete-todo
   class: CompleteTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
     - name: date
       item: date
+      param: PRM-complete-todo.date
       type: LocalDate
       validations:
         - name: NotNull
@@ -14,6 +19,7 @@ form:
           iso: DATE
     - name: result
       item: result
+      param: PRM-complete-todo.result
       type: String
       validations:
         - name: NotNull
@@ -21,110 +27,104 @@ form:
           min: 1
     - name: version
       item: version
+      param: PRM-complete-todo.version
       type: Long
       validations:
         - name: NotNull
   classes: []
-screens:
-  - id: complete-todo/input
-    template: todo/complete-todo/input
-    page:
-      title: TODOを完了する
-      width: m
-      body:
-        - notice:
-            kind: errors
-            for: form
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - form:
-            action: POST /todo/{id}/complete-todo/confirm
-            object: CompleteTodoForm
-            hidden:
-              - version
-              - from
-            body:
-              - field:
-                  item: date
-                  label: 完了日
-                  control: date
-                  required: true
-                  width: 10ch
-              - field:
-                  item: result
-                  label: 完了結果
-                  control: textarea
-                  required: true
-                  rows: 5
-              - actions:
-                  - label: 確認へ
-                    kind: submit
-                    emphasis: primary
-                  - label: やめる
-                    kind: link
-                    to: 起点の画面
-                    emphasis: secondary
-  - id: complete-todo/confirm
-    template: todo/complete-todo/confirm
-    page:
-      title: TODOを完了する（確認）
-      width: m
-      body:
-        - notice:
-            kind: refusal
-        - facts:
-            of: todo
-            title: 対象
-            items:
-              - item: id
-                label: ID
-              - item: title
-        - facts:
-            title: 入力した値
-            of: form
-            items:
-              - item: date
+input:
+  id: PAGE-complete-todo.input
+  screen: SCR-complete-todo.input
+  template: todo/complete-todo/input
+  page:
+    title: TODOを完了する
+    width: m
+    body:
+      - notice:
+          kind: errors
+          for: form
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - form:
+          action: POST /todo/{id}/complete-todo/confirm
+          object: FRM-complete-todo
+          hidden:
+            - version
+            - from
+          body:
+            - field:
+                item: date
                 label: 完了日
-                format: yyyy年M月d日
-              - item: result
+                control: date
+                required: true
+                width: 10ch
+            - field:
+                item: result
                 label: 完了結果
-                keepBreaks: true
-        - facts:
-            title: 状態の移り方
-            items:
-              - label: 状態
-                from:
-                  - 対応中
-                to: 完了
-        - form:
-            action: POST /todo/{id}/complete-todo
-            hidden:
-              - date
-              - result
-              - version
-              - flow
-              - from
-            body:
-              - actions:
-                  - label: 確定
-                    kind: submit
-                    emphasis: primary
-                  - label: 入力へ戻る
-                    kind: submit
-                    action: POST /todo/{id}/complete-todo/back
-                    emphasis: secondary
-designId: DOC-screen-designs-operations.complete-todo
-designKind: screen-designs-operations
-designPath: design/detail/final/screen-designs/operations/complete-todo.yaml
-origins:
-  source:
-    id: rule-screen-designs-operations
-    document: .yde/transforms/design/detail/screen-designs-operations-derived.yaml
-    path: []
-  decisions: []
-  inputs: []
+                control: textarea
+                required: true
+                rows: 5
+            - actions:
+                - label: 確認へ
+                  kind: submit
+                  emphasis: primary
+                - label: やめる
+                  kind: link
+                  to: 起点の画面
+                  emphasis: secondary
+confirm:
+  id: PAGE-complete-todo.confirm
+  screen: SCR-complete-todo.confirm
+  template: todo/complete-todo/confirm
+  page:
+    title: TODOを完了する（確認）
+    width: m
+    body:
+      - notice:
+          kind: refusal
+      - facts:
+          of: ENT-todo
+          title: 対象
+          items:
+            - item: id
+              label: ID
+            - item: title
+      - facts:
+          title: 入力した値
+          of: form
+          items:
+            - item: date
+              label: 完了日
+              format: yyyy年M月d日
+            - item: result
+              label: 完了結果
+              keepBreaks: true
+      - facts:
+          title: 状態の移り方
+          items:
+            - label: 状態
+              from:
+                - 対応中
+              to: 完了
+      - form:
+          action: POST /todo/{id}/complete-todo
+          hidden:
+            - date
+            - result
+            - version
+            - flow
+            - from
+          body:
+            - actions:
+                - label: 確定
+                  kind: submit
+                  emphasis: primary
+                - label: 入力へ戻る
+                  kind: submit
+                  action: POST /todo/{id}/complete-todo/back
+                  emphasis: secondary

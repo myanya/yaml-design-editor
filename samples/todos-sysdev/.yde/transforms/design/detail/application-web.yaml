@@ -4,7 +4,7 @@ scope: design
 dependsOn:
   - detail-pages-lists
   - detail-pages-details
-  - screen-designs-operations
+  - detail-pages-operations
   - screen-flows
   - dashboard-flows
   - basic-screens
@@ -50,13 +50,31 @@ input:
                   screen:
                     $apply: page-record-screen
                     $at: values.record
+            # 操作の画面も ID 付きレコード（PAGE-）。1 件が入力画面と確認画面のテンプレートを持つ（入力画面は、人が入力する項目がある操作だけ）
             - $each:
-                $view: screen-designs-operations-input
+                $view: detail-model-pages-operations
               $build:
-                $each: values.record.screens
-                $build:
-                  $apply: page
-                  $with: {}
+                $concat:
+                  - $when:
+                      - path: values.record.kind
+                        exists: true
+                      - path: values.record.input
+                        exists: true
+                    $then:
+                      - $apply: page-record-page
+                        $with:
+                          screen:
+                            $apply: page-record-template
+                            $at: values.record.input
+                  - $when:
+                      - path: values.record.kind
+                        exists: true
+                    $then:
+                      - $apply: page-record-page
+                        $with:
+                          screen:
+                            $apply: page-record-template
+                            $at: values.record.confirm
               $flatten: true
         controllers:
           $concat:
@@ -356,6 +374,27 @@ rules:
       page:
         $apply: page-record-node
         $at: page
+  # 操作の画面のテンプレート 1 枚（入力画面・確認画面）。画面の ID（SCR-操作.input）を、下のルールが読む ID（操作/input）にする
+  - id: page-record-template
+    build:
+      id:
+        $format: '{a}/{b}'
+        $with:
+          a:
+            $value:
+              extract:
+                - path: screen
+                - ^SCR-(.*)\.[^.]+$
+          b:
+            $value:
+              extract:
+                - path: screen
+                - '[^.]+$'
+      template:
+        $copy: template
+      page:
+        $apply: page-record-node
+        $at: page
   - id: page-record-page
     with:
       - screen
@@ -424,6 +463,20 @@ rules:
           $with:
             ref:
               $copy: .
+  # Form（FRM-）→ Form のクラス名
+  - id: page-record-entry
+    when:
+      - path: $key
+        equals: object
+      - path: .
+        startsWith: FRM-
+    build:
+      - key: $key
+        value:
+          $apply: page-record-form
+          $with:
+            ref:
+              $copy: .
   # 操作（ACT-）・エンティティ（ENT-）・画面（SCR-）・メッセージ（MSG-）→ ID の接頭辞を除いた名前
   - id: page-record-entry
     when:
@@ -463,6 +516,26 @@ rules:
                 $copy: .
                 $of: ref
           $one: true
+  - id: page-record-form
+    with:
+      - ref
+    build:
+      $apply: page-record-form-class
+      $with:
+        row:
+          $view: detail-model-forms
+          $where:
+            - path: id
+              equals:
+                $copy: .
+                $of: ref
+          $one: true
+  - id: page-record-form-class
+    with:
+      - row
+    build:
+      $copy: values.record.class
+      $of: row
   - id: page-record-call
     with:
       - row
@@ -1109,19 +1182,36 @@ rules:
                 $copy: .
                 $of: screenId
         - $each:
-            $view: screen-designs-operations-input
-          $build:
-            $each: values.record.screens
-            $build:
-              $when:
-                - path: id
-                  equals:
-                    $copy: .
-                    $of: screenId
-              $then:
-                screen:
-                  $copy: id
+            $view: detail-model-pages-operations
           $flatten: true
+          $build:
+            $concat:
+              - $when:
+                  - path: values.record.kind
+                    exists: true
+                  - path: values.record.input
+                    exists: true
+                $then:
+                  $apply: page-record-route
+                  $with:
+                    screen:
+                      $apply: page-record-template
+                      $at: values.record.input
+                    screenId:
+                      $copy: .
+                      $of: screenId
+              - $when:
+                  - path: values.record.kind
+                    exists: true
+                $then:
+                  $apply: page-record-route
+                  $with:
+                    screen:
+                      $apply: page-record-template
+                      $at: values.record.confirm
+                    screenId:
+                      $copy: .
+                      $of: screenId
   - id: web-row-bound
     with:
       - row
