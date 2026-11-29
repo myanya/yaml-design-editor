@@ -1,0 +1,12 @@
+id: SPEC-R01
+title: 患者番号の自動採番
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-1-2-13
+statement: 登録時に一意の患者番号を自動採番する。
+acceptance: 既存PA-000001の後の登録がPA-000002となり、既存事案を上書きしない。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-1-2-13

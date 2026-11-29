@@ -1,0 +1,12 @@
+id: SCEN-02
+title: 医療機関別の回答・変更・再入力
+specifications:
+- SPEC-R04
+- SPEC-R05
+- SPEC-R06
+- SPEC-R13
+initial: 新規事案は搬送先調整中。
+steps: 病院1が受入可と回答。同一病院の二重作成、同じ値の更新、反対の値への更新を試す。病院2も回答する。
+expected: 回答は病院別。同じ値では変更・通知なし。変更した値・日時と模擬通知が記録される。
+runner: scripts/verify.py
+limitation: YDE CLIの模擬実行。認証・認可、実SMS、実通話、GUIの見た目、全仕様の適合を保証しない。

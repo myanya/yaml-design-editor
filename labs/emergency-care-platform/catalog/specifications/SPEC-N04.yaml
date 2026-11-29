@@ -1,0 +1,10 @@
+id: SPEC-N04
+title: 停止時の業務継続
+kind: nonfunctional
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-SRC-02-18
+statement: 停止期間と運用方法を計画・周知し、利用できない間は架電のみに切り替える。
+notes: 未分解の候補。準拠や性能の達成を主張するものではない。

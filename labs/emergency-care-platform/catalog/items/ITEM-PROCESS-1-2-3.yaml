@@ -1,0 +1,7 @@
+id: ITEM-PROCESS-1-2-3
+title: 患者登録確認
+kind: process
+originalId: SRC-03:process:1-2-3
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-1-2-3-1

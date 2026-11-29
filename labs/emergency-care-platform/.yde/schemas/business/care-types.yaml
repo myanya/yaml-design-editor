@@ -1,0 +1,66 @@
+id: care-types
+name: 搬送調整の型
+kind: library
+definitions:
+  搬送状態:
+    type: enum
+    values:
+    - value: coordinating
+      label: 搬送先調整中
+    - value: confirmed
+      label: 搬送先確定
+  回答:
+    type: enum
+    values:
+    - value: available
+      label: 受入可
+    - value: unavailable
+      label: 受入不可
+  通知記録:
+    type: object
+    fields:
+    - key: kind
+      label: 通知の種類
+      type: line
+      required: true
+    - key: at
+      label: 発生日時
+      type: datetime
+      required: true
+    - key: recipient
+      label: 模擬通知先
+      type: line
+      required: true
+    - key: hospital
+      label: 関係医療機関
+      type: ref
+      idPatterns:
+      - HOSP-*
+    - key: answer
+      label: 回答
+      type: line
+    - key: mode
+      label: 実行方法
+      type: line
+      default: simulation
+      pattern: simulation
+      required: true
+  状態履歴:
+    type: object
+    fields:
+    - key: date
+      label: 操作日
+      type: date
+      auto: created
+      required: true
+    - key: action
+      label: 操作ID
+      type: line
+      required: true
+    - key: from
+      label: 変更前
+      type: line
+    - key: to
+      label: 変更後
+      type: line
+      required: true

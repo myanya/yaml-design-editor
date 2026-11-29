@@ -1,0 +1,12 @@
+id: SPEC-F-1-2-5-5
+title: 1-2-5-5 患者情報確認
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-2-5-5
+statement: 医療機関向けサイトで、自院が受入確定した患者情報レコードの詳細を参照する患者情報詳細画面上で、患者情報レコードの項目として以下を表示する・患者番号・ステータス・登録日時・氏名・生年月日・年代・性別・出動場所（※GPSで自動取得するため目安。GoogleMapのハイパーリンクを持つ。）・主訴・その他既往歴等・意識レベル（※JCSまたはGCS）・脈拍・呼吸・体温・SpO2・血圧
+  - 収縮期・血圧 - 拡張期・消防本部/消防署・救急車車両番号
+originalId: SRC-03:function:1-2-5-5
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

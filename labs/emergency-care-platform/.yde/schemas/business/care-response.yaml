@@ -1,0 +1,41 @@
+id: care-response
+name: 受入可否回答
+kind: document
+match: data/responses/*.yaml
+filePattern: data/responses/{id}.yaml
+root:
+  type: object
+  entity:
+    type: care-response
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: ANS-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: caseId
+    label: 対象患者番号
+    type: ref
+    idPatterns:
+    - PA-*
+    required: true
+  - key: hospital
+    label: 回答医療機関
+    type: ref
+    idPatterns:
+    - HOSP-*
+    required: true
+  - key: answer
+    label: 回答
+    type: care-types#回答
+    required: true
+  - key: answeredAt
+    label: 回答日時
+    type: datetime
+    required: true

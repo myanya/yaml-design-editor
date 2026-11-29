@@ -1,0 +1,11 @@
+id: AS-R24
+title: 保管期限と削除
+specification: SPEC-R24
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-07
+rationale: 資料から具体的な条件を確定できず、判断と確認が必要。

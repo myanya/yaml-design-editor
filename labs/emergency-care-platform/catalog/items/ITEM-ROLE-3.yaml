@@ -1,0 +1,7 @@
+id: ITEM-ROLE-3
+title: システム管理者
+kind: role
+description: 利用者・QR・通知先・ポリシー等を管理する。患者情報への常時アクセスは認めない。
+sources:
+- FR-SRC-02-03
+- FR-SRC-03-06

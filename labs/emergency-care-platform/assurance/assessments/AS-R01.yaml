@@ -1,0 +1,12 @@
+id: AS-R01
+title: 患者番号の自動採番
+specification: SPEC-R01
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- register-case
+evidence:
+- RUN-PILOT-02
+gaps: []
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。

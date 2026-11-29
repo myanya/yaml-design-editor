@@ -1,0 +1,16 @@
+id: business-inventory
+name: 業務・画面・役割の目録
+rows:
+  idPattern: ITEM-*
+  schemaIds:
+  - catalog-item
+columns:
+- label: 種別
+  schemaId: catalog-item
+  path: kind
+- label: 原ID
+  schemaId: catalog-item
+  path: originalId
+- label: 内容
+  schemaId: catalog-item
+  path: description

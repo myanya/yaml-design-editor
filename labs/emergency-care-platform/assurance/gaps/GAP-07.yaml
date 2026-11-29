@@ -1,0 +1,10 @@
+id: GAP-07
+title: 保管期限が未確定
+kind: unknown
+impact: 必要最小限の保管期限を決め、期間経過後に削除する。
+alternative: 48時間の非表示とは別の要求として管理する。
+remaining: 保存期間の具体値、バックアップ等の対象範囲、承認者が未確定。
+owner: 依頼者・後続設計担当
+revisit: 運用責任者が保持・削除の要件を決定するとき
+specifications:
+- SPEC-R24

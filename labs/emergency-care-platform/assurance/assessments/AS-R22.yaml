@@ -1,0 +1,12 @@
+id: AS-R22
+title: 通知先電話番号のマスタ照合
+specification: SPEC-R22
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model:
+- care-case.smsPhone
+evidence: []
+gaps:
+- GAP-06
+rationale: 代表モデルに未実装。YDEでの表現不能とは断定せず、差異の確認先・再評価条件に従って追加する。

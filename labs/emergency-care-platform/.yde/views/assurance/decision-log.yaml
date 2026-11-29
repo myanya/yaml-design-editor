@@ -1,0 +1,19 @@
+id: decision-log
+name: 判断待ちと基準版
+rows:
+  idPattern: DEC-*
+  schemaIds:
+  - decision
+columns:
+- label: 状態
+  schemaId: decision
+  path: status
+- label: 論点
+  schemaId: decision
+  path: question
+- label: 提案
+  schemaId: decision
+  path: proposal
+- label: 判断者
+  schemaId: decision
+  path: owner

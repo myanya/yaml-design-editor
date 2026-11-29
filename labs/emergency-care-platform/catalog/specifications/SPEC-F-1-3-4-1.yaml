@@ -1,0 +1,11 @@
+id: SPEC-F-1-3-4-1
+title: 1-3-4-1 受入確定取り下げ確認
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-3-4-1
+statement: 患者情報入力画面において救急隊が入力したSMS受信用の実証端末電話番号に対して、受入確定の取り下げをトリガーに、受入確定取り下げ通知をSMSで送信する通知本文は、以下の情報を含む・受入確定が取り下げられた患者番号・受入確定を取り下げた医療機関・受入確定の取り下げ日時ただし、救急隊がSMS受信用の実証端末電話番号にエラー回避用の特定文字列"+"を入力した場合には通知を送信しない
+originalId: SRC-03:function:1-3-4-1
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

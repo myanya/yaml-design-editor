@@ -1,0 +1,13 @@
+id: AS-R11
+title: 自院だけの取り下げ
+specification: SPEC-R11
+baseline: DEC-01
+result: partial
+executed: true
+model:
+- withdraw-case.destination-hospital
+evidence:
+- RUN-PILOT-02
+gaps:
+- GAP-01
+rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。

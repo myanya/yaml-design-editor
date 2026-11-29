@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-16
+title: 1-1-2-16 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-16
+statement: 登録完了画面に、患者登録通知を送信した医療機関の一覧ページ（通知先医療機関一覧画面）へ遷移するリンクを表示する
+originalId: SRC-03:function:1-1-2-16
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

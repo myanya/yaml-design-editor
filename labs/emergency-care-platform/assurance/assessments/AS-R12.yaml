@@ -1,0 +1,16 @@
+id: AS-R12
+title: プラス入力時の通知省略
+specification: SPEC-R12
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- register-case
+- register-response
+- change-response
+- confirm-case
+- withdraw-case
+evidence:
+- RUN-PILOT-02
+gaps: []
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。

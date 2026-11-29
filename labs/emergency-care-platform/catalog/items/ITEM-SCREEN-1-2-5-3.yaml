@@ -1,0 +1,7 @@
+id: ITEM-SCREEN-1-2-5-3
+title: 検索結果一覧画面
+kind: screen
+originalId: SRC-03:screen:1-2-5-3
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-1-2-5-3

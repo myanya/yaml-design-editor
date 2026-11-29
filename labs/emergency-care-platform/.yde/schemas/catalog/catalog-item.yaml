@@ -1,0 +1,49 @@
+id: catalog-item
+name: 業務・画面・役割・データの目録
+kind: document
+match: catalog/items/*.yaml
+filePattern: catalog/items/{id}.yaml
+root:
+  type: object
+  entity:
+    type: catalog-item
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: ITEM-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: kind
+    label: 目録の種別
+    type: enum
+    values:
+    - value: process
+      label: 業務
+    - value: screen
+      label: 画面
+    - value: role
+      label: 役割
+    - value: data
+      label: データ
+    required: true
+  - key: originalId
+    label: 資料内ID
+    type: line
+  - key: description
+    label: 内容
+    type: text
+    required: true
+  - key: sources
+    label: 資料箇所
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - FR-*
+    required: true

@@ -1,0 +1,25 @@
+id: conformance
+name: 仕様とモデルの対応
+rows:
+  idPattern: AS-*
+  schemaIds:
+  - assessment
+columns:
+- label: 仕様
+  schemaId: assessment
+  path: specification
+- label: 判定
+  schemaId: assessment
+  path: result
+- label: 実行済み
+  schemaId: assessment
+  path: executed
+- label: モデル
+  schemaId: assessment
+  path: model
+- label: 証跡
+  schemaId: assessment
+  path: evidence
+- label: 差異
+  schemaId: assessment
+  path: gaps

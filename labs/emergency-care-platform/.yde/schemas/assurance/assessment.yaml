@@ -1,0 +1,166 @@
+id: assessment
+name: 仕様とモデルの対応
+kind: document
+match: assurance/assessments/*.yaml
+filePattern: assurance/assessments/{id}.yaml
+root:
+  type: object
+  entity:
+    type: assessment
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: AS-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: specification
+    label: 評価する末端仕様
+    type: ref
+    idPatterns:
+    - SPEC-*
+    required: true
+  - key: baseline
+    label: 資料基準
+    type: ref
+    idPatterns:
+    - DEC-*
+    required: true
+  - key: result
+    label: 適合判定
+    type: enum
+    values:
+    - value: unassessed
+      label: 未評価
+    - value: fulfilled
+      label: 充足
+    - value: partial
+      label: 部分充足
+    - value: unfulfilled
+      label: 未充足
+    - value: withheld
+      label: 保留
+    - value: out-of-scope
+      label: 対象外
+    required: true
+  - key: executed
+    label: 検証実行済み
+    type: boolean
+    required: true
+  - key: model
+    label: 対応する定義
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - '*'
+    required: true
+  - key: evidence
+    label: 実行記録
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - RUN-*
+    required: true
+  - key: gaps
+    label: 残る差異
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - GAP-*
+    required: true
+  - key: rationale
+    label: 判定理由
+    type: text
+    required: true
+constraints:
+- id: fulfilled-needs-evidence
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  where:
+  - of: a
+    path: result
+    equals: fulfilled
+  check:
+  - gt:
+    - count:
+        each: {of: a, path: evidence}
+        value: 1
+    - 0
+  - gt:
+    - count:
+        each: {of: a, path: model}
+        value: 1
+    - 0
+  - eq:
+    - of: a
+      path: executed
+    - true
+  level: error
+  message: 充足にはモデル参照・検証実行・証跡が必要です。
+- id: one-assessment-per-leaf
+  match:
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  where:
+  - of: s
+    path: evaluationUnit
+    equals: true
+  count:
+    min: 1
+    max: 1
+  level: error
+  message: 評価単位の仕様には評価記録をちょうど1件置きます。
+- id: only-leaf-assessment
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: specification
+  - node:
+      entity: specification
+      bind: s
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+  level: error
+  message: 原機能行を末端仕様と二重集計しないでください。
+- id: evidence-passed
+  match:
+  - node: {entity: assessment, bind: a}
+  - edge: {via: evidence}
+  - node: {entity: verification-run, bind: r}
+  where:
+  - {of: a, path: result, equals: fulfilled}
+  check:
+  - eq: [{of: r, path: result}, passed]
+  level: error
+  message: 充足の根拠にする実行記録は成功している必要があります。
+- id: gaps-required
+  match:
+  - node: {entity: assessment, bind: a}
+  where:
+  - {of: a, path: result, oneOf: [partial, unfulfilled, withheld]}
+  check:
+  - gt: [{count: {each: {of: a, path: gaps}, value: 1}}, 0]
+  level: error
+  message: 部分充足・未充足・保留の理由を差異台帳へつないでください。

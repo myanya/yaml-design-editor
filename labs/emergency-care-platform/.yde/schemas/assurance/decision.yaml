@@ -1,0 +1,56 @@
+id: decision
+name: 判断記録
+kind: document
+match: assurance/decisions/*.yaml
+filePattern: assurance/decisions/{id}.yaml
+root:
+  type: object
+  entity:
+    type: decision
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: DEC-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: status
+    label: 状態
+    type: enum
+    values:
+    - value: proposed
+      label: 提案・レビュー待ち
+    - value: recorded
+      label: 資料に基づく整理
+    - value: decided
+      label: 依頼者と合意
+    required: true
+  - key: question
+    label: 論点
+    type: text
+    required: true
+  - key: proposal
+    label: 整理・提案
+    type: text
+    required: true
+  - key: reason
+    label: 理由
+    type: text
+    required: true
+  - key: owner
+    label: 判断者
+    type: line
+    required: true
+  - key: sources
+    label: 根拠
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - FR-*
+    required: true

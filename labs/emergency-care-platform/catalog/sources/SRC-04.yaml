@@ -8,6 +8,6 @@ sha256: bf04d0caab54ce3615da0c103907588709ad3731420469f7abdf107eb4344f0c
 pages: 3
 kind: appendix
 publishedOn: '2025-04-14'
-reviewStatus: pending
+reviewStatus: reviewing
 use: 基本経路と例外経路を状態・操作・シナリオへ対応づける。
 notes: 電話調整を伴う基本経路、可否回答の更新、受入確定の取り下げを区別する。

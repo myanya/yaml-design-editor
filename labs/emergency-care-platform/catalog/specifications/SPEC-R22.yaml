@@ -1,0 +1,12 @@
+id: SPEC-R22
+title: 通知先電話番号のマスタ照合
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-1-2-5
+statement: +以外の受信電話番号は登録済みの救急隊通知先に限定する。
+acceptance: 未登録番号では登録できず、+は例外として扱う。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-1-2-5

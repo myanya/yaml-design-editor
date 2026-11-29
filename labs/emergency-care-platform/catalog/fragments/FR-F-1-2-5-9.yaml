@@ -1,0 +1,12 @@
+id: FR-F-1-2-5-9
+title: 機能 1-2-5-9
+source: SRC-03
+pdfPage: 4
+printedPage: 4 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-2-5-9
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報詳細画面上で、「現在の対応状況」を表示する現在の対応状況は、自院の受入可否の回答・受入確定の登録の対応状況に連動する受入可否を未回答であり、受入確定を未登録である場合、現在の対応状況には「受入可否未回答」を表示する
+notes: ー

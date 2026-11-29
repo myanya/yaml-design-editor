@@ -1,0 +1,16 @@
+id: all-responses
+name: 受入可否回答
+rows:
+  match:
+  - node:
+      entity: care-response
+      bind: r
+columns:
+- label: 対象患者
+  path: caseId
+- label: 医療機関
+  path: hospital
+- label: 回答
+  path: answer
+- label: 回答日時
+  path: answeredAt

@@ -1,0 +1,27 @@
+id: conformance-summary
+name: 代表仕様の適合判定内訳（全仕様の一致度ではない）
+kind: matrix
+rows:
+  value:
+    path: baseline
+cells:
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  of: a
+  columns:
+    path: result
+    values:
+    - value: unassessed
+      label: 未評価
+    - value: fulfilled
+      label: 充足
+    - value: partial
+      label: 部分充足
+    - value: unfulfilled
+      label: 未充足
+    - value: withheld
+      label: 保留
+    - value: out-of-scope
+      label: 対象外

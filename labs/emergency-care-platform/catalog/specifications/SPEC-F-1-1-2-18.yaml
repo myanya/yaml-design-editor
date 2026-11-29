@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-18
+title: 1-1-2-18 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-18
+statement: 患者情報入力画面で1枚目の画像をアップロードしてから10分経過し、患者情報入力画面で「次へ」ボタンを押下した際、または入力内容確認画面で「登録」ボタンを押下した際に、時間経過再起動要求画面を表示する時間経過再起動要求画面には画面遷移するためのボタンを設けず、患者情報登録Webフォームの再起動を要求するメッセージを表示する
+originalId: SRC-03:function:1-1-2-18
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

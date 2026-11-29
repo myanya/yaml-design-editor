@@ -1,0 +1,10 @@
+id: SCEN-04
+title: 取り下げと再調整
+specifications:
+- SPEC-R10
+- SPEC-R11
+initial: 病院2で受入確定済み。
+steps: 病院1による取り下げを試し、病院2で取り下げる。回答を変更し病院1で再確定する。
+expected: 他院IDの申告は拒否。取り下げで状態と搬送先が戻り、再調整できる。
+runner: scripts/verify.py
+limitation: YDE CLIの模擬実行。認証・認可、実SMS、実通話、GUIの見た目、全仕様の適合を保証しない。

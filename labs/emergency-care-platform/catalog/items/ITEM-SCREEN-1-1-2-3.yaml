@@ -1,0 +1,9 @@
+id: ITEM-SCREEN-1-1-2-3
+title: 登録完了画面
+kind: screen
+originalId: SRC-03:screen:1-1-2-3
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-1-1-2-14
+- FR-F-1-1-2-15
+- FR-F-1-1-2-16

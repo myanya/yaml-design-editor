@@ -1,0 +1,11 @@
+id: SPEC-F-2-2-1-1
+title: 2-2-1-1 救急隊QRコード登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-2-2-1-1
+statement: 救急医療情報連携プラットフォーム上に救急隊QRコードレコードを保持する救急隊QRコードレコードは、以下の情報を保持し、システム管理者が登録する・消防本部/消防署・救急車車両番号・QRコード画像
+originalId: SRC-03:function:2-2-1-1
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

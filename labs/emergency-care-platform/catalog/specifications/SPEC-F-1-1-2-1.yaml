@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-1
+title: 1-1-2-1 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-1
+statement: QRコードに「消防本部/消防署」・「救急車車両番号」の値を埋め込み、QRコードから起動した患者情報入力画面で「消防本部/消防署」・「救急車車両番号」の値をプリセットするプリセットされた「消防本部/消防署」・「救急車車両番号」の値は編集できない
+originalId: SRC-03:function:1-1-2-1
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

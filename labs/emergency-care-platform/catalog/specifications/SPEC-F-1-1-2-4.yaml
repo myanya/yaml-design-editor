@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-4
+title: 1-1-2-4 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-4
+statement: 患者情報入力画面において、以下の項目を入力する・SMS受信用の実証端末電話番号（ハイフン無しの電話番号型。入力必須）
+originalId: SRC-03:function:1-1-2-4
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

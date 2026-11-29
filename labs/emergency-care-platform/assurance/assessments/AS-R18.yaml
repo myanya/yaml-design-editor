@@ -1,0 +1,11 @@
+id: AS-R18
+title: 年齢への仕様変更
+specification: SPEC-R18
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-06
+rationale: 代表モデルに未実装。YDEでの表現不能とは断定せず、差異の確認先・再評価条件に従って追加する。

@@ -1,0 +1,1820 @@
+{
+  "recordedAt": "2026-11-29T15:05:04+09:00",
+  "modelHash": "b3855f0c7094e624df3320b8372fccd51b5eb8fcf444e6fa6cc96f0e347d23b1",
+  "sourcesHash": "4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83",
+  "verificationHash": "243fb68a58d2f0146a26516e4a955fd320749acdfa6237df795d01618edc20d0",
+  "steps": [
+    {
+      "name": "初期ワークスペースの検証",
+      "command": [
+        "validate",
+        "<作業コピー>"
+      ],
+      "exitCode": 0,
+      "result": {
+        "schemaErrors": [],
+        "files": [],
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "name": "将来の生成入力をbusinessに限定",
+      "command": [
+        "generate",
+        "<作業コピー>",
+        "--model",
+        "--scope",
+        "business"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "72e1138858cf268ff5ea84301ce531b138a3b47581bd7d81c2648aa53c27200a",
+        "rowCount": 0,
+        "entityIds": [
+          "care-case",
+          "care-response",
+          "emergency-team",
+          "hospital"
+        ]
+      }
+    },
+    {
+      "name": "患者登録と自動採番",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-case",
+        "--param",
+        "team=\"TEAM-01\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--param",
+        "patientName=\"架空患者二\"",
+        "--param",
+        "birthDate=\"1980-02-03\"",
+        "--param",
+        "complaint=\"動作確認\"",
+        "--param",
+        "smsPhone=\"00000000000\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "患者情報を登録する（模擬）",
+        "summary": [
+          "作成: data/cases/PA-000002.yaml",
+          "追加: data/cases/PA-000002.yaml notifications[0] ← {kind: registered, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation}",
+          "状態: PA-000002 → 搬送先調整中（Lifecycle care-lifecycle の入口）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "create": true,
+            "content": {
+              "id": "PA-000002",
+              "title": "架空患者の搬送調整",
+              "team": "TEAM-01",
+              "registeredAt": "2026-11-29T10:00:00",
+              "smsPhone": "00000000000",
+              "status": "coordinating",
+              "patientName": "架空患者二",
+              "birthDate": "1980-02-03",
+              "complaint": "動作確認",
+              "notifications": [
+                {
+                  "kind": "registered",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation"
+                }
+              ],
+              "history": [
+                {
+                  "date": "2026-11-29",
+                  "action": "register-case",
+                  "to": "coordinating"
+                }
+              ]
+            }
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "保存した値を読む: PA-000002",
+      "command": [
+        "entity",
+        "<作業コピー>",
+        "show",
+        "PA-000002"
+      ],
+      "exitCode": 0,
+      "result": {
+        "id": "PA-000002",
+        "type": "care-case",
+        "title": "架空患者の搬送調整",
+        "aspects": [
+          {
+            "aspect": "care-case",
+            "defining": true,
+            "file": "data/cases/PA-000002.yaml",
+            "path": "(root)",
+            "fields": [
+              {
+                "key": "title",
+                "value": "架空患者の搬送調整",
+                "path": "title"
+              },
+              {
+                "key": "team",
+                "value": "TEAM-01",
+                "path": "team"
+              },
+              {
+                "key": "registeredAt",
+                "value": "2026-11-29T10:00:00",
+                "path": "registeredAt"
+              },
+              {
+                "key": "patientName",
+                "value": "架空患者二",
+                "path": "patientName"
+              },
+              {
+                "key": "birthDate",
+                "value": "1980-02-03",
+                "path": "birthDate"
+              },
+              {
+                "key": "complaint",
+                "value": "動作確認",
+                "path": "complaint"
+              },
+              {
+                "key": "smsPhone",
+                "value": "00000000000",
+                "path": "smsPhone"
+              },
+              {
+                "key": "status",
+                "value": "coordinating",
+                "path": "status"
+              },
+              {
+                "key": "destination",
+                "path": "destination"
+              },
+              {
+                "key": "phoneAgreed",
+                "path": "phoneAgreed"
+              },
+              {
+                "key": "notifications",
+                "path": "notifications"
+              },
+              {
+                "key": "history",
+                "path": "history"
+              }
+            ]
+          }
+        ],
+        "refs": [
+          {
+            "to": "TEAM-01",
+            "via": "team"
+          }
+        ]
+      }
+    },
+    {
+      "name": "電話合意なしを拒否",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "confirm-case",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "phoneAgreed=false",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 1,
+      "rejection": "エラー: 電話による受入合意の申告が必要です。\n{}"
+    },
+    {
+      "name": "存在しない病院を拒否",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-response",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-99\"",
+        "--param",
+        "answer=\"available\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "rejection": "出力を書きました: C:\\Users\\myany\\IdeaProjects\\yaml-design-editor-local-codex\\scratchpad\\emergency-care-checks\\run-mfk8vtwu\\005.json\n{\"action\": \"受入可否を初めて回答する（PA-000002）\", \"summary\": [\"作成: data/responses/ANS-PA-000002-HOSP-99.yaml\", \"追加: data/cases/PA-000002.yaml notifications[1] ← {kind: answered, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-99, answer: available}\"], \"changes\": [{\"file\": \"data/cases/PA-000002.yaml\", \"base\": \"7d9f7f14cbf146bf24a92e4397572466a956b24c3f6f711c8e2ac25efaa3f234\", \"ops\": [{\"op\": \"insert\", \"path\": \"notifications[1]\", \"value\": {\"kind\": \"answered\", \"at\": \"2026-11-29T10:00:00\", \"recipient\": \"00000000000\", \"mode\": \"simulation\", \"hospital\": \"HOSP-99\", \"answer\": \"available\"}}]}, {\"file\": \"data/responses/ANS-PA-000002-HOSP-99.yaml\", \"create\": true, \"content\": {\"id\": \"ANS-PA-000002-HOSP-99\", \"title\": \"医療機関からの回答\", \"caseId\": \"PA-000002\", \"hospital\": \"HOSP-99\", \"answer\": \"available\", \"answeredAt\": \"2026-11-29T10:00:00\"}}], \"ok\": false, \"applied\": false, \"results\": [{\"file\": \"data/cases/PA-000002.yaml\", \"applied\": false, \"issues\": [{\"severity\": \"ERROR\", \"path\": \"notifications[1].hospital\", \"message\": \"参照「HOSP-99」（notifications[1].hospital）を解決できません\"}]}, {\"file\": \"data/responses/ANS-PA-000002-HOSP-99.yaml\", \"applied\": false, \"issues\": [{\"severity\": \"ERROR\", \"path\": \"hospital\", \"message\": \"参照「HOSP-99」（hospital）を解決できません\"}]}]}"
+    },
+    {
+      "name": "第一病院が受入可",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-response",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "answer=\"available\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入可否を初めて回答する（PA-000002）",
+        "summary": [
+          "作成: data/responses/ANS-PA-000002-HOSP-01.yaml",
+          "追加: data/cases/PA-000002.yaml notifications[1] ← {kind: answered, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-01, answer: available}"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "base": "7d9f7f14cbf146bf24a92e4397572466a956b24c3f6f711c8e2ac25efaa3f234",
+            "ops": [
+              {
+                "op": "insert",
+                "path": "notifications[1]",
+                "value": {
+                  "kind": "answered",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-01",
+                  "answer": "available"
+                }
+              }
+            ]
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "create": true,
+            "content": {
+              "id": "ANS-PA-000002-HOSP-01",
+              "title": "医療機関からの回答",
+              "caseId": "PA-000002",
+              "hospital": "HOSP-01",
+              "answer": "available",
+              "answeredAt": "2026-11-29T10:00:00"
+            }
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "同一病院の二重回答を拒否",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-response",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "answer=\"unavailable\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 1,
+      "rejection": "エラー: この医療機関は回答済みです。既存の回答を更新してください。\n{}"
+    },
+    {
+      "name": "同じ回答は通知も日時も変更しない",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "change-response",
+        "--on",
+        "ANS-PA-000002-HOSP-01",
+        "--param",
+        "answer=\"available\"",
+        "--param",
+        "at=\"2026-11-29T10:01:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入可否を更新する（同じ回答なら変更なし）（ANS-PA-000002-HOSP-01）",
+        "summary": [
+          "飛ばした: actions[2].do[0]（when の条件に合わない）",
+          "飛ばした: actions[2].do[1]（when の条件に合わない）",
+          "飛ばした: actions[2].do[2]（when の条件に合わない）"
+        ],
+        "changes": [],
+        "ok": true,
+        "applied": false,
+        "results": []
+      }
+    },
+    {
+      "name": "回答を受入不可へ変更",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "change-response",
+        "--on",
+        "ANS-PA-000002-HOSP-01",
+        "--param",
+        "answer=\"unavailable\"",
+        "--param",
+        "at=\"2026-11-29T10:02:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入可否を更新する（同じ回答なら変更なし）（ANS-PA-000002-HOSP-01）",
+        "summary": [
+          "照合: actions[2].do[0] は 1 件",
+          "追加: data/cases/PA-000002.yaml notifications[2] ← {kind: answer-changed, at: 2026-11-29T10:02:00, recipient: 00000000000, mode: simulation, hospital: HOSP-01, answer: unavailable}",
+          "設定: data/responses/ANS-PA-000002-HOSP-01.yaml answeredAt ← 2026-11-29T10:02:00",
+          "設定: data/responses/ANS-PA-000002-HOSP-01.yaml answer ← unavailable"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "base": "ad450a637af5e10f772ef5942d6d3dfc7b62a175f9981b0254232fa948190f3b",
+            "ops": [
+              {
+                "op": "insert",
+                "path": "notifications[2]",
+                "value": {
+                  "kind": "answer-changed",
+                  "at": "2026-11-29T10:02:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-01",
+                  "answer": "unavailable"
+                }
+              }
+            ]
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "base": "a07ad0488b1533987d59adc41f2f482855f2001d5fd82cc34c4d831a3770f265",
+            "ops": [
+              {
+                "op": "set",
+                "path": "answeredAt",
+                "value": "2026-11-29T10:02:00"
+              },
+              {
+                "op": "set",
+                "path": "answer",
+                "value": "unavailable"
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "保存した値を読む: ANS-PA-000002-HOSP-01",
+      "command": [
+        "entity",
+        "<作業コピー>",
+        "show",
+        "ANS-PA-000002-HOSP-01"
+      ],
+      "exitCode": 0,
+      "result": {
+        "id": "ANS-PA-000002-HOSP-01",
+        "type": "care-response",
+        "title": "医療機関からの回答",
+        "aspects": [
+          {
+            "aspect": "care-response",
+            "defining": true,
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "path": "(root)",
+            "fields": [
+              {
+                "key": "title",
+                "value": "医療機関からの回答",
+                "path": "title"
+              },
+              {
+                "key": "caseId",
+                "value": "PA-000002",
+                "path": "caseId"
+              },
+              {
+                "key": "hospital",
+                "value": "HOSP-01",
+                "path": "hospital"
+              },
+              {
+                "key": "answer",
+                "value": "unavailable",
+                "path": "answer"
+              },
+              {
+                "key": "answeredAt",
+                "value": "2026-11-29T10:02:00",
+                "path": "answeredAt"
+              }
+            ]
+          }
+        ],
+        "refs": [
+          {
+            "to": "PA-000002",
+            "via": "caseId"
+          },
+          {
+            "to": "HOSP-01",
+            "via": "hospital"
+          }
+        ]
+      }
+    },
+    {
+      "name": "第二病院が受入可",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-response",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-02\"",
+        "--param",
+        "answer=\"available\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入可否を初めて回答する（PA-000002）",
+        "summary": [
+          "作成: data/responses/ANS-PA-000002-HOSP-02.yaml",
+          "追加: data/cases/PA-000002.yaml notifications[3] ← {kind: answered, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-02, answer: available}"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "base": "6255b82e16f03423eddbfa0a7d75bf2745ae086c67cca0fa768470fd61f4182b",
+            "ops": [
+              {
+                "op": "insert",
+                "path": "notifications[3]",
+                "value": {
+                  "kind": "answered",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-02",
+                  "answer": "available"
+                }
+              }
+            ]
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-02.yaml",
+            "create": true,
+            "content": {
+              "id": "ANS-PA-000002-HOSP-02",
+              "title": "医療機関からの回答",
+              "caseId": "PA-000002",
+              "hospital": "HOSP-02",
+              "answer": "available",
+              "answeredAt": "2026-11-29T10:00:00"
+            }
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-02.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "電話後に第二病院で確定",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "confirm-case",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-02\"",
+        "--param",
+        "phoneAgreed=true",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "電話で合意した受入を確定する（PA-000002）",
+        "summary": [
+          "設定: data/cases/PA-000002.yaml destination ← HOSP-02",
+          "設定: data/cases/PA-000002.yaml phoneAgreed ← true",
+          "追加: data/cases/PA-000002.yaml notifications[4] ← {kind: confirmed, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-02}",
+          "状態: PA-000002 搬送先調整中 → 搬送先確定（Lifecycle care-lifecycle）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "base": "7a25ef88617517038ca9a33d9a97c60218f11a38115e2d9bee11f1b553826735",
+            "ops": [
+              {
+                "op": "set",
+                "path": "destination",
+                "value": "HOSP-02"
+              },
+              {
+                "op": "set",
+                "path": "phoneAgreed",
+                "value": true
+              },
+              {
+                "op": "insert",
+                "path": "notifications[4]",
+                "value": {
+                  "kind": "confirmed",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-02"
+                }
+              },
+              {
+                "op": "set",
+                "path": "status",
+                "value": "confirmed"
+              },
+              {
+                "op": "insert",
+                "path": "history[1]",
+                "value": {
+                  "date": "2026-11-29",
+                  "action": "confirm-case",
+                  "from": "coordinating",
+                  "to": "confirmed"
+                }
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "保存した値を読む: PA-000002",
+      "command": [
+        "entity",
+        "<作業コピー>",
+        "show",
+        "PA-000002"
+      ],
+      "exitCode": 0,
+      "result": {
+        "id": "PA-000002",
+        "type": "care-case",
+        "title": "架空患者の搬送調整",
+        "aspects": [
+          {
+            "aspect": "care-case",
+            "defining": true,
+            "file": "data/cases/PA-000002.yaml",
+            "path": "(root)",
+            "fields": [
+              {
+                "key": "title",
+                "value": "架空患者の搬送調整",
+                "path": "title"
+              },
+              {
+                "key": "team",
+                "value": "TEAM-01",
+                "path": "team"
+              },
+              {
+                "key": "registeredAt",
+                "value": "2026-11-29T10:00:00",
+                "path": "registeredAt"
+              },
+              {
+                "key": "patientName",
+                "value": "架空患者二",
+                "path": "patientName"
+              },
+              {
+                "key": "birthDate",
+                "value": "1980-02-03",
+                "path": "birthDate"
+              },
+              {
+                "key": "complaint",
+                "value": "動作確認",
+                "path": "complaint"
+              },
+              {
+                "key": "smsPhone",
+                "value": "00000000000",
+                "path": "smsPhone"
+              },
+              {
+                "key": "status",
+                "value": "confirmed",
+                "path": "status"
+              },
+              {
+                "key": "destination",
+                "value": "HOSP-02",
+                "path": "destination"
+              },
+              {
+                "key": "phoneAgreed",
+                "value": true,
+                "path": "phoneAgreed"
+              },
+              {
+                "key": "notifications",
+                "path": "notifications"
+              },
+              {
+                "key": "history",
+                "path": "history"
+              }
+            ]
+          }
+        ],
+        "refs": [
+          {
+            "to": "TEAM-01",
+            "via": "team"
+          },
+          {
+            "to": "HOSP-01",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-01",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-02",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-02",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-02",
+            "via": "destination"
+          }
+        ],
+        "backlinks": [
+          {
+            "from": "ANS-PA-000002-HOSP-01",
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "path": "caseId"
+          },
+          {
+            "from": "ANS-PA-000002-HOSP-02",
+            "file": "data/responses/ANS-PA-000002-HOSP-02.yaml",
+            "path": "caseId"
+          }
+        ]
+      }
+    },
+    {
+      "name": "確定後の二重確定を拒否",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "confirm-case",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "phoneAgreed=true",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 1,
+      "rejection": "エラー: 「PA-000002」は「搬送先確定」なので、「電話で合意した受入を確定する」はできません（できるのは「搬送先調整中」のとき）\n{}"
+    },
+    {
+      "name": "確定後の回答更新を拒否",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "change-response",
+        "--on",
+        "ANS-PA-000002-HOSP-01",
+        "--param",
+        "answer=\"available\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 1,
+      "rejection": "エラー: 搬送先が確定した後は受入可否を変更できません。\n{}"
+    },
+    {
+      "name": "他院からの取り下げを拒否",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "withdraw-case",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 1,
+      "rejection": "エラー: 確定した医療機関だけが取り下げできます（医療機関IDの申告を比較）。\n{}"
+    },
+    {
+      "name": "確定後の指定病院の射影: HOSP-01",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "accepted-cases",
+        "--param",
+        "hospital=HOSP-01"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "1f0b261958183d6aaa61dddf4b8eccd4d0ae1832043d33658f6fadaf94a66c25",
+        "rowCount": 0,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "確定後の指定病院の射影: HOSP-02",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "accepted-cases",
+        "--param",
+        "hospital=HOSP-02"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "37e152a878e606cdc199519aa6ac123f620ece4ebccfe2acd7ce67ac8ca59dff",
+        "rowCount": 1,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "確定を取り下げる",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "withdraw-case",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-02\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入確定を取り下げる（PA-000002）",
+        "summary": [
+          "追加: data/cases/PA-000002.yaml notifications[5] ← {kind: withdrawn, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-02}",
+          "削除: data/cases/PA-000002.yaml destination",
+          "削除: data/cases/PA-000002.yaml phoneAgreed",
+          "状態: PA-000002 搬送先確定 → 搬送先調整中（Lifecycle care-lifecycle）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "base": "964516a49c3a540b65f1fb1a36032b26abb74ab1694efbff5ca5a18c05f654b8",
+            "ops": [
+              {
+                "op": "insert",
+                "path": "notifications[5]",
+                "value": {
+                  "kind": "withdrawn",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-02"
+                }
+              },
+              {
+                "op": "delete",
+                "path": "destination"
+              },
+              {
+                "op": "delete",
+                "path": "phoneAgreed"
+              },
+              {
+                "op": "set",
+                "path": "status",
+                "value": "coordinating"
+              },
+              {
+                "op": "insert",
+                "path": "history[2]",
+                "value": {
+                  "date": "2026-11-29",
+                  "action": "withdraw-case",
+                  "from": "confirmed",
+                  "to": "coordinating"
+                }
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "保存した値を読む: PA-000002",
+      "command": [
+        "entity",
+        "<作業コピー>",
+        "show",
+        "PA-000002"
+      ],
+      "exitCode": 0,
+      "result": {
+        "id": "PA-000002",
+        "type": "care-case",
+        "title": "架空患者の搬送調整",
+        "aspects": [
+          {
+            "aspect": "care-case",
+            "defining": true,
+            "file": "data/cases/PA-000002.yaml",
+            "path": "(root)",
+            "fields": [
+              {
+                "key": "title",
+                "value": "架空患者の搬送調整",
+                "path": "title"
+              },
+              {
+                "key": "team",
+                "value": "TEAM-01",
+                "path": "team"
+              },
+              {
+                "key": "registeredAt",
+                "value": "2026-11-29T10:00:00",
+                "path": "registeredAt"
+              },
+              {
+                "key": "patientName",
+                "value": "架空患者二",
+                "path": "patientName"
+              },
+              {
+                "key": "birthDate",
+                "value": "1980-02-03",
+                "path": "birthDate"
+              },
+              {
+                "key": "complaint",
+                "value": "動作確認",
+                "path": "complaint"
+              },
+              {
+                "key": "smsPhone",
+                "value": "00000000000",
+                "path": "smsPhone"
+              },
+              {
+                "key": "status",
+                "value": "coordinating",
+                "path": "status"
+              },
+              {
+                "key": "destination",
+                "path": "destination"
+              },
+              {
+                "key": "phoneAgreed",
+                "path": "phoneAgreed"
+              },
+              {
+                "key": "notifications",
+                "path": "notifications"
+              },
+              {
+                "key": "history",
+                "path": "history"
+              }
+            ]
+          }
+        ],
+        "refs": [
+          {
+            "to": "TEAM-01",
+            "via": "team"
+          },
+          {
+            "to": "HOSP-01",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-01",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-02",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-02",
+            "via": "hospital"
+          },
+          {
+            "to": "HOSP-02",
+            "via": "hospital"
+          }
+        ],
+        "backlinks": [
+          {
+            "from": "ANS-PA-000002-HOSP-01",
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "path": "caseId"
+          },
+          {
+            "from": "ANS-PA-000002-HOSP-02",
+            "file": "data/responses/ANS-PA-000002-HOSP-02.yaml",
+            "path": "caseId"
+          }
+        ]
+      }
+    },
+    {
+      "name": "取り下げ後の再調整",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "change-response",
+        "--on",
+        "ANS-PA-000002-HOSP-01",
+        "--param",
+        "answer=\"available\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入可否を更新する（同じ回答なら変更なし）（ANS-PA-000002-HOSP-01）",
+        "summary": [
+          "照合: actions[2].do[0] は 1 件",
+          "追加: data/cases/PA-000002.yaml notifications[6] ← {kind: answer-changed, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-01, answer: available}",
+          "設定: data/responses/ANS-PA-000002-HOSP-01.yaml answeredAt ← 2026-11-29T10:00:00",
+          "設定: data/responses/ANS-PA-000002-HOSP-01.yaml answer ← available"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "base": "1b1a1bd9536a506be27f43fbf90acd4404ff23db8fb984add15d53dc14651888",
+            "ops": [
+              {
+                "op": "insert",
+                "path": "notifications[6]",
+                "value": {
+                  "kind": "answer-changed",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-01",
+                  "answer": "available"
+                }
+              }
+            ]
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "base": "4fe478af7b5b459e95f4e2a9516c11fcd9985f68b157812a34d75f4fd86a473e",
+            "ops": [
+              {
+                "op": "set",
+                "path": "answeredAt",
+                "value": "2026-11-29T10:00:00"
+              },
+              {
+                "op": "set",
+                "path": "answer",
+                "value": "available"
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          },
+          {
+            "file": "data/responses/ANS-PA-000002-HOSP-01.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "第一病院で再確定",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "confirm-case",
+        "--on",
+        "PA-000002",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "phoneAgreed=true",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "電話で合意した受入を確定する（PA-000002）",
+        "summary": [
+          "設定: data/cases/PA-000002.yaml destination ← HOSP-01",
+          "設定: data/cases/PA-000002.yaml phoneAgreed ← true",
+          "追加: data/cases/PA-000002.yaml notifications[7] ← {kind: confirmed, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-01}",
+          "状態: PA-000002 搬送先調整中 → 搬送先確定（Lifecycle care-lifecycle）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "base": "3b2d12c8fffea9a5edf9a4aa5641e6454fc16ead520287f95b4378c6e0e90d1d",
+            "ops": [
+              {
+                "op": "set",
+                "path": "destination",
+                "value": "HOSP-01"
+              },
+              {
+                "op": "set",
+                "path": "phoneAgreed",
+                "value": true
+              },
+              {
+                "op": "insert",
+                "path": "notifications[7]",
+                "value": {
+                  "kind": "confirmed",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-01"
+                }
+              },
+              {
+                "op": "set",
+                "path": "status",
+                "value": "confirmed"
+              },
+              {
+                "op": "insert",
+                "path": "history[3]",
+                "value": {
+                  "date": "2026-11-29",
+                  "action": "confirm-case",
+                  "from": "coordinating",
+                  "to": "confirmed"
+                }
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000002.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "回答なしで電話合意後に確定",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "confirm-case",
+        "--on",
+        "PA-000001",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "phoneAgreed=true",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "電話で合意した受入を確定する（PA-000001）",
+        "summary": [
+          "設定: data/cases/PA-000001.yaml destination ← HOSP-01",
+          "設定: data/cases/PA-000001.yaml phoneAgreed ← true",
+          "追加: data/cases/PA-000001.yaml notifications[0] ← {kind: confirmed, at: 2026-11-29T10:00:00, recipient: 00000000000, mode: simulation, hospital: HOSP-01}",
+          "状態: PA-000001 搬送先調整中 → 搬送先確定（Lifecycle care-lifecycle）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000001.yaml",
+            "base": "b3bd3a0b25ff52290c39c026a224d7c616eecb68189c12975561849868476402",
+            "ops": [
+              {
+                "op": "set",
+                "path": "destination",
+                "value": "HOSP-01"
+              },
+              {
+                "op": "set",
+                "path": "phoneAgreed",
+                "value": true
+              },
+              {
+                "op": "insert",
+                "path": "notifications[0]",
+                "value": {
+                  "kind": "confirmed",
+                  "at": "2026-11-29T10:00:00",
+                  "recipient": "00000000000",
+                  "mode": "simulation",
+                  "hospital": "HOSP-01"
+                }
+              },
+              {
+                "op": "set",
+                "path": "status",
+                "value": "confirmed"
+              },
+              {
+                "op": "insert",
+                "path": "history[0]",
+                "value": {
+                  "date": "2026-11-29",
+                  "action": "confirm-case",
+                  "from": "coordinating",
+                  "to": "confirmed"
+                }
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000001.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "プラス入力でSMSを省略",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-case",
+        "--param",
+        "team=\"TEAM-01\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--param",
+        "smsPhone=\"+\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "患者情報を登録する（模擬）",
+        "summary": [
+          "作成: data/cases/PA-000003.yaml",
+          "飛ばした: actions[0].do[1]（when の条件に合わない）",
+          "状態: PA-000003 → 搬送先調整中（Lifecycle care-lifecycle の入口）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000003.yaml",
+            "create": true,
+            "content": {
+              "id": "PA-000003",
+              "title": "架空患者の搬送調整",
+              "team": "TEAM-01",
+              "registeredAt": "2026-11-29T10:00:00",
+              "smsPhone": "+",
+              "status": "coordinating",
+              "notifications": [],
+              "history": [
+                {
+                  "date": "2026-11-29",
+                  "action": "register-case",
+                  "to": "coordinating"
+                }
+              ]
+            }
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000003.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "プラス入力の回答通知も省略",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-response",
+        "--on",
+        "PA-000003",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "answer=\"available\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入可否を初めて回答する（PA-000003）",
+        "summary": [
+          "作成: data/responses/ANS-PA-000003-HOSP-01.yaml",
+          "飛ばした: actions[1].do[1]（when の条件に合わない）"
+        ],
+        "changes": [
+          {
+            "file": "data/responses/ANS-PA-000003-HOSP-01.yaml",
+            "create": true,
+            "content": {
+              "id": "ANS-PA-000003-HOSP-01",
+              "title": "医療機関からの回答",
+              "caseId": "PA-000003",
+              "hospital": "HOSP-01",
+              "answer": "available",
+              "answeredAt": "2026-11-29T10:00:00"
+            }
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/responses/ANS-PA-000003-HOSP-01.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "プラス入力の回答変更通知も省略",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "change-response",
+        "--on",
+        "ANS-PA-000003-HOSP-01",
+        "--param",
+        "answer=\"unavailable\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入可否を更新する（同じ回答なら変更なし）（ANS-PA-000003-HOSP-01）",
+        "summary": [
+          "照合: actions[2].do[0] は 1 件",
+          "飛ばした: actions[2].do[0].each.do[0]（when の条件に合わない）",
+          "設定: data/responses/ANS-PA-000003-HOSP-01.yaml answeredAt ← 2026-11-29T10:00:00",
+          "設定: data/responses/ANS-PA-000003-HOSP-01.yaml answer ← unavailable"
+        ],
+        "changes": [
+          {
+            "file": "data/responses/ANS-PA-000003-HOSP-01.yaml",
+            "base": "d5cd97006ece994b210b1baae45d8f4ee58ef28e0873275157003ab6a580c616",
+            "ops": [
+              {
+                "op": "set",
+                "path": "answeredAt",
+                "value": "2026-11-29T10:00:00"
+              },
+              {
+                "op": "set",
+                "path": "answer",
+                "value": "unavailable"
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/responses/ANS-PA-000003-HOSP-01.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "プラス入力の確定通知も省略",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "confirm-case",
+        "--on",
+        "PA-000003",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "phoneAgreed=true",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "電話で合意した受入を確定する（PA-000003）",
+        "summary": [
+          "設定: data/cases/PA-000003.yaml destination ← HOSP-01",
+          "設定: data/cases/PA-000003.yaml phoneAgreed ← true",
+          "飛ばした: actions[3].do[2]（when の条件に合わない）",
+          "状態: PA-000003 搬送先調整中 → 搬送先確定（Lifecycle care-lifecycle）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000003.yaml",
+            "base": "0ea373990208562d1bca4c44d4458324cb44967f3c3e6a0573a3452d050800a5",
+            "ops": [
+              {
+                "op": "set",
+                "path": "destination",
+                "value": "HOSP-01"
+              },
+              {
+                "op": "set",
+                "path": "phoneAgreed",
+                "value": true
+              },
+              {
+                "op": "set",
+                "path": "status",
+                "value": "confirmed"
+              },
+              {
+                "op": "insert",
+                "path": "history[1]",
+                "value": {
+                  "date": "2026-11-29",
+                  "action": "confirm-case",
+                  "from": "coordinating",
+                  "to": "confirmed"
+                }
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000003.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "プラス入力の取り下げ通知も省略",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "withdraw-case",
+        "--on",
+        "PA-000003",
+        "--param",
+        "hospital=\"HOSP-01\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "result": {
+        "action": "受入確定を取り下げる（PA-000003）",
+        "summary": [
+          "飛ばした: actions[4].do[0]（when の条件に合わない）",
+          "削除: data/cases/PA-000003.yaml destination",
+          "削除: data/cases/PA-000003.yaml phoneAgreed",
+          "状態: PA-000003 搬送先確定 → 搬送先調整中（Lifecycle care-lifecycle）"
+        ],
+        "changes": [
+          {
+            "file": "data/cases/PA-000003.yaml",
+            "base": "276e41b4e4eb0a07e8c38168ce7a56c3c6dd8a123863e62e85a5d7f271e8c5cf",
+            "ops": [
+              {
+                "op": "delete",
+                "path": "destination"
+              },
+              {
+                "op": "delete",
+                "path": "phoneAgreed"
+              },
+              {
+                "op": "set",
+                "path": "status",
+                "value": "coordinating"
+              },
+              {
+                "op": "insert",
+                "path": "history[2]",
+                "value": {
+                  "date": "2026-11-29",
+                  "action": "withdraw-case",
+                  "from": "confirmed",
+                  "to": "coordinating"
+                }
+              }
+            ]
+          }
+        ],
+        "ok": true,
+        "applied": true,
+        "results": [
+          {
+            "file": "data/cases/PA-000003.yaml",
+            "applied": true,
+            "issues": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "不正な日付を拒否",
+      "command": [
+        "action",
+        "<作業コピー>",
+        "register-case",
+        "--param",
+        "team=\"TEAM-01\"",
+        "--param",
+        "at=\"2026-11-29T10:00:00\"",
+        "--param",
+        "birthDate=\"1980-02-31\"",
+        "--param",
+        "smsPhone=\"+\"",
+        "--apply"
+      ],
+      "exitCode": 0,
+      "rejection": "出力を書きました: C:\\Users\\myany\\IdeaProjects\\yaml-design-editor-local-codex\\scratchpad\\emergency-care-checks\\run-mfk8vtwu\\029.json\n{\"action\": \"患者情報を登録する（模擬）\", \"summary\": [\"作成: data/cases/PA-000004.yaml\", \"飛ばした: actions[0].do[1]（when の条件に合わない）\", \"状態: PA-000004 → 搬送先調整中（Lifecycle care-lifecycle の入口）\"], \"changes\": [{\"file\": \"data/cases/PA-000004.yaml\", \"create\": true, \"content\": {\"id\": \"PA-000004\", \"title\": \"架空患者の搬送調整\", \"team\": \"TEAM-01\", \"registeredAt\": \"2026-11-29T10:00:00\", \"smsPhone\": \"+\", \"status\": \"coordinating\", \"birthDate\": \"1980-02-31\", \"notifications\": [], \"history\": [{\"date\": \"2026-11-29\", \"action\": \"register-case\", \"to\": \"coordinating\"}]}}], \"ok\": false, \"applied\": false, \"results\": [{\"file\": \"data/cases/PA-000004.yaml\", \"applied\": false, \"issues\": [{\"severity\": \"ERROR\", \"path\": \"birthDate\", \"message\": \"「生年月日」は日付として読めません（現在値: 1980-02-31）\"}]}]}"
+    },
+    {
+      "name": "ビューの解決: source-catalog",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "source-catalog"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "f3b17a9489b44d9ef9623ffef9895c905f60a779b26794c5227e0fcfe166c0d8",
+        "rowCount": 9,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: fragment-catalog",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "fragment-catalog"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "c5034eb737c2f1d4acddb05560e50f94a2ca21558733d94ff7117ca7e4e565b3",
+        "rowCount": 142,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: specification-catalog",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "specification-catalog"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "03c19673a1e78c86df0d69b0efe9d3a497fd6eded89fea29b825af5c7477792f",
+        "rowCount": 87,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: business-inventory",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "business-inventory"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "f5553e8eef6ae0e61933a97f76809415bc9fb76a78e963b37616e7f17b0d13e6",
+        "rowCount": 43,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: conformance",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "conformance"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "aee683f8480914d2a24c037674f44e723760eaea1f3ae4078364354ea938901d",
+        "rowCount": 26,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: model-gaps",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "model-gaps"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "20613237cc35a5c2dc98846b70d367d710ff38ae7f3c2324f3c06f979d2c828c",
+        "rowCount": 7,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: decision-log",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "decision-log"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "362d6fb0930ab34cf9c159b5a9de5f48315791e02efa0f536b88a98233a09ecb",
+        "rowCount": 4,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: coordinating-cases",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "coordinating-cases"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "cde9e69b7d5f12fd1545ac040a44fb1aae09af9a6c1b91a5ea0c54f41e2ae560",
+        "rowCount": 1,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: all-responses",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "all-responses"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "2fb6d966561454e0f5ecd390b7bf1e53a21ebcdd29d8f858b491a21b05e5c47a",
+        "rowCount": 3,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: catalog-maturity",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "catalog-maturity"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "ec659fa0d08641ca9c3e813f0af3ae7855754b1bc3d5ac39b6c6eeaba2bc0e26",
+        "rowCount": 4,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: conformance-summary",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "conformance-summary"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "ef5eb05e576ccce2d592467f8d3c5f0b1f88b941d390e2799b40bb50fd71a31e",
+        "rowCount": 2,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: assurance-dashboard",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "assurance-dashboard"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "aeb158fbd4125157088f50fe05506a21bd99c9402d6558e0f3033176183f9930",
+        "rowCount": 0,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "ビューの解決: pilot-metrics",
+      "command": [
+        "view",
+        "<作業コピー>",
+        "pilot-metrics"
+      ],
+      "exitCode": 0,
+      "result": {
+        "sha256": "266c530cea4e4fe3d63da07e599b1713752985b0c8fbb1b4d91c00071374df35",
+        "rowCount": 1,
+        "entityIds": []
+      }
+    },
+    {
+      "name": "連続操作後の検証",
+      "command": [
+        "validate",
+        "<作業コピー>"
+      ],
+      "exitCode": 0,
+      "result": {
+        "schemaErrors": [],
+        "files": [],
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "name": "証跡なし充足・重複評価を検出",
+      "command": [
+        "validate",
+        "<作業コピー>"
+      ],
+      "exitCode": 0,
+      "result": {
+        "schemaErrors": [],
+        "files": [
+          {
+            "file": "assurance/assessments/AS-NEG.yaml",
+            "issues": [
+              {
+                "severity": "ERROR",
+                "path": "(root)",
+                "message": "充足にはモデル参照・検証実行・証跡が必要です。（ほか2組） — fulfilled-needs-evidence"
+              }
+            ]
+          },
+          {
+            "file": "catalog/specifications/SPEC-R01.yaml",
+            "issues": [
+              {
+                "severity": "ERROR",
+                "path": "(root)",
+                "message": "評価単位の仕様には評価記録をちょうど1件置きます。 — one-assessment-per-leaf"
+              }
+            ]
+          }
+        ],
+        "errors": 2,
+        "warnings": 0
+      }
+    }
+  ],
+  "ydeVersion": "appVersion: 0.2.3\nbuildVersion: 20261124.10-dirty\ncommit: c096d54c",
+  "result": "passed"
+}

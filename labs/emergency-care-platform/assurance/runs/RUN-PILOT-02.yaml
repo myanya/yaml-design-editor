@@ -1,0 +1,11 @@
+id: RUN-PILOT-02
+title: 判定台帳とカタログ版照合を含む最終検証
+recordedAt: '2026-11-29T15:11:03'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: b3855f0c7094e624df3320b8372fccd51b5eb8fcf444e6fa6cc96f0e347d23b1
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/pilot-02.json
+command: py -3 labs/emergency-care-platform/scripts/verify.py --output scratchpad/emergency-care-checks/replay.json
+scope: SCEN-01〜06の45ステップ。カタログ・判断・受入シナリオ・台帳定義の版もJSON内のcatalogHashで固定。実通話・実配信・認証・認可・GUI表示・全仕様への適合は未検証。

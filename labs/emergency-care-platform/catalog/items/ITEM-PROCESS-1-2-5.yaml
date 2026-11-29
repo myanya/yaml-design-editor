@@ -1,0 +1,16 @@
+id: ITEM-PROCESS-1-2-5
+title: 患者情報確認
+kind: process
+originalId: SRC-03:process:1-2-5
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-1-2-5-1
+- FR-F-1-2-5-2
+- FR-F-1-2-5-3
+- FR-F-1-2-5-4
+- FR-F-1-2-5-5
+- FR-F-1-2-5-6
+- FR-F-1-2-5-7
+- FR-F-1-2-5-8
+- FR-F-1-2-5-9
+- FR-F-1-2-5-10

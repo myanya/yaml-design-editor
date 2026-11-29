@@ -1,0 +1,14 @@
+id: AS-R19
+title: 患者入力項目
+specification: SPEC-R19
+baseline: DEC-01
+result: partial
+executed: true
+model:
+- care-case
+evidence:
+- RUN-PILOT-02
+gaps:
+- GAP-06
+- GAP-03
+rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。

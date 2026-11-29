@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-4
+title: 機能 1-1-2-4
+source: SRC-03
+pdfPage: 1
+printedPage: 1 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-4
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報入力画面において、以下の項目を入力する・SMS受信用の実証端末電話番号（ハイフン無しの電話番号型。入力必須）
+notes: ー

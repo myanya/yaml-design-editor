@@ -1,0 +1,11 @@
+id: SPEC-F-1-2-4-1
+title: 1-2-4-1 医療機関向けサイト起動
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-2-4-1
+statement: 医療機関向けサイトに、知識認証（ユーザー名・パスワードの入力）と所有物認証（端末にインストールするアプリケーション）による二要素認証のログインを行うことでアクセスする
+originalId: SRC-03:function:1-2-4-1
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

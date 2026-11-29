@@ -1,0 +1,11 @@
+id: SPEC-R24
+title: 保管期限と削除
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-SRC-08-02
+statement: 必要最低限の保管期間を定め、その経過後に遅滞なく削除する。
+acceptance: 具体的な保管期間と削除対象・復元範囲を決定して削除検証する。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。

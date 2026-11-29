@@ -1,0 +1,19 @@
+id: acceptance-scenarios
+name: 代表受入シナリオ
+rows:
+  idPattern: SCEN-*
+  schemaIds:
+  - acceptance-scenario
+columns:
+- label: 対象仕様
+  path: specifications
+  schemaId: acceptance-scenario
+- label: 操作
+  path: steps
+  schemaId: acceptance-scenario
+- label: 期待値
+  path: expected
+  schemaId: acceptance-scenario
+- label: 再実行
+  path: runner
+  schemaId: acceptance-scenario

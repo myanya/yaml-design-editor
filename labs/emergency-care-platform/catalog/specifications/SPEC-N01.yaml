@@ -1,0 +1,11 @@
+id: SPEC-N01
+title: ユーザビリティと導入支援
+kind: nonfunctional
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-SRC-02-13
+- FR-SRC-02-14
+statement: 簡潔な画面、文字の視認性・拡大、少ない操作、入力エラー・重要操作の案内、簡易ガイド・練習環境・デモ・訓練を提供する。
+notes: 未分解の候補。準拠や性能の達成を主張するものではない。

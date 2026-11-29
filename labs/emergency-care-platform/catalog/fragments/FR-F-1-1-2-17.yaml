@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-17
+title: 機能 1-1-2-17
+source: SRC-03
+pdfPage: 2
+printedPage: 2 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-17
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報入力画面で選択した通知先の二次医療圏に属し、患者登録通知の通知先に該当する医療機関名の一覧を表示する
+notes: ー

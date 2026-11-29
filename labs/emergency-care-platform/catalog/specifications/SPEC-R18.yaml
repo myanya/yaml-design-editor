@@ -1,0 +1,12 @@
+id: SPEC-R18
+title: 年齢への仕様変更
+kind: function
+baselineClass: changed
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-1-2-13
+statement: 2025-02-16の変更後は、生年月日から年齢を算出する。
+acceptance: 登録基準日と誕生日の前後で年齢が正しく求まり、一覧・詳細・通知へ反映される。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-1-2-13

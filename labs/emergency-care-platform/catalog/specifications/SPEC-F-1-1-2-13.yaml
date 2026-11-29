@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-13
+title: 1-1-2-13 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-13
+statement: 救急隊の入力内容を基に、救急医療情報連携プラットフォームに患者情報レコードを登録する登録時に、以下の処理を加える・生年月日から年代を変換し、年代も患者情報レコードに記録する・ステータスを「搬送先調整中」に設定する・患者番号を自動採番で設定する
+originalId: SRC-03:function:1-1-2-13
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

@@ -1,0 +1,24 @@
+id: accepted-cases
+name: 指定医療機関の受入確定（認可ではない）
+params:
+- hospital
+rows:
+  match:
+  - node:
+      entity: care-case
+      bind: c
+  where:
+  - of: c
+    state: case-confirmed
+  - of: c
+    path: destination
+    equals: $hospital
+columns:
+- label: 搬送先
+  path: destination
+- label: 架空の氏名
+  path: patientName
+- label: 生年月日
+  path: birthDate
+- label: 主訴
+  path: complaint

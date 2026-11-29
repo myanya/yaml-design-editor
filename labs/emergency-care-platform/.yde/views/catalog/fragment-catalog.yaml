@@ -1,0 +1,22 @@
+id: fragment-catalog
+name: 資料箇所と取り込み方針
+rows:
+  idPattern: FR-*
+  schemaIds:
+  - source-fragment
+columns:
+- label: 資料
+  schemaId: source-fragment
+  path: source
+- label: PDFページ
+  schemaId: source-fragment
+  path: pdfPage
+- label: 箇所
+  schemaId: source-fragment
+  path: location
+- label: 方針
+  schemaId: source-fragment
+  path: disposition
+- label: 確認状態
+  schemaId: source-fragment
+  path: review

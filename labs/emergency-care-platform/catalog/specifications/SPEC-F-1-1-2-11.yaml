@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-11
+title: 1-1-2-11 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-11
+statement: 入力内容確認画面において、「前へ」ボタンを設け、「前へ」ボタンを押下すると患者情報入力画面に遷移する「前へ」ボタンから遷移した患者情報入力画面は、入力されていた情報が保存されている状態とする
+originalId: SRC-03:function:1-1-2-11
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

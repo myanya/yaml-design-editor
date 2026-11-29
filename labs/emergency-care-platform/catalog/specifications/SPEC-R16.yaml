@@ -1,0 +1,12 @@
+id: SPEC-R16
+title: 画像10分の期限
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-1-2-18
+statement: 最初の画像のアップロード後10分を過ぎた次へ・登録操作ではフォーム再起動を求める。
+acceptance: 期限切れで登録されず、時間経過再起動要求が表示される。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-1-2-18

@@ -1,0 +1,19 @@
+id: catalog-maturity
+name: 仕様の整理段階（未分解の原行を含む）
+kind: matrix
+rows:
+  value:
+    path: baselineClass
+cells:
+  match:
+  - node:
+      entity: specification
+      bind: s
+  of: s
+  columns:
+    path: maturity
+    values:
+    - value: inventory
+      label: 原行・分解待ち
+    - value: reviewable
+      label: 受入条件あり

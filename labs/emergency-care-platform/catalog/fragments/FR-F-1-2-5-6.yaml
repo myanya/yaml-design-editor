@@ -1,0 +1,12 @@
+id: FR-F-1-2-5-6
+title: 機能 1-2-5-6
+source: SRC-03
+pdfPage: 4
+printedPage: 4 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-2-5-6
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報詳細画面上で、患者情報レコードに紐づく画像をサムネイル表示する画像を押下すると、画像拡大表示画面が開く
+notes: ー

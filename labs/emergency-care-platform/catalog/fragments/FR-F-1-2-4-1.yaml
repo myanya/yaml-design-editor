@@ -1,0 +1,12 @@
+id: FR-F-1-2-4-1
+title: 機能 1-2-4-1
+source: SRC-03
+pdfPage: 3
+printedPage: 3 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-2-4-1
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 医療機関向けサイトに、知識認証（ユーザー名・パスワードの入力）と所有物認証（端末にインストールするアプリケーション）による二要素認証のログインを行うことでアクセスする
+notes: ー

@@ -1,0 +1,12 @@
+id: FR-F-2-1-1-1
+title: 機能 2-1-1-1
+source: SRC-03
+pdfPage: 6
+printedPage: 6 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:2-1-1-1
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 救急医療情報連携プラットフォーム上に医療機関レコードを保持する医療機関レコードは、以下の情報を保持し、システム管理者が登録する・医療機関名・メールアドレス・二次医療圏医療機関レコードに紐づけて、医療機関ユーザーをシステム管理者が登録する
+notes: ー

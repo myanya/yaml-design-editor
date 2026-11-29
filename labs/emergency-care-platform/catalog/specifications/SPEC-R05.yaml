@@ -1,0 +1,12 @@
+id: SPEC-R05
+title: 受入可否の変更
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-2-9-1
+statement: 自院の回答を受入可から不可、または不可から可へ更新する。
+acceptance: 回答値と回答日時が更新される。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-2-9-1

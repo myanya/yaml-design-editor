@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-16
+title: 機能 1-1-2-16
+source: SRC-03
+pdfPage: 2
+printedPage: 2 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-16
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 登録完了画面に、患者登録通知を送信した医療機関の一覧ページ（通知先医療機関一覧画面）へ遷移するリンクを表示する
+notes: ー

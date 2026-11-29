@@ -1,0 +1,7 @@
+id: ITEM-ROLE-2
+title: 医療機関
+kind: role
+description: 患者情報を参照し、受入可否を回答する。電話調整後に受入確定を登録する。
+sources:
+- FR-SRC-02-03
+- FR-SRC-03-06

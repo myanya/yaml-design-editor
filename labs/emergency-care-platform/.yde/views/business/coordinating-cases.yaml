@@ -1,0 +1,19 @@
+id: coordinating-cases
+name: 搬送先調整中（氏名・生年月日を省いた射影）
+rows:
+  match:
+  - node:
+      entity: care-case
+      bind: r
+  where:
+  - of: r
+    state: case-coordinating
+columns:
+- label: 登録日時
+  path: registeredAt
+- label: 救急隊
+  path: team
+- label: 主訴・既往歴
+  path: complaint
+- label: 状態
+  path: status

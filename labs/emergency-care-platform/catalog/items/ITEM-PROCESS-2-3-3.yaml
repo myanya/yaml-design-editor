@@ -1,0 +1,7 @@
+id: ITEM-PROCESS-2-3-3
+title: 医療機関通知受信用電話番号登録
+kind: process
+originalId: SRC-03:process:2-3-3
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-2-3-3-1

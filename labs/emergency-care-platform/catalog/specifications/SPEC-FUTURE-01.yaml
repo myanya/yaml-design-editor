@@ -1,0 +1,14 @@
+id: SPEC-FUTURE-01
+title: 将来の改善・他システム連携
+kind: business
+baselineClass: future
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-SRC-01-42
+- FR-SRC-01-46
+- FR-SRC-01-47
+- FR-SRC-01-48
+- FR-SRC-01-49
+statement: 登録後の患者情報修正、入力負荷軽減、他システム連携、運用・ルール・全国展開への改善意見を読み分ける。
+notes: 実証時の必須機能として採用しない。意見・方針ごとの分解と採否は後続。

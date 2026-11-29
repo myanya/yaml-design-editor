@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-12
+title: 1-1-2-12 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-12
+statement: 入力内容確認画面において、「登録」ボタンを設け、「登録」ボタンを押下すると登録完了画面に遷移する
+originalId: SRC-03:function:1-1-2-12
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

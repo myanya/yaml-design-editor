@@ -1,0 +1,69 @@
+id: care-case
+name: 搬送事案
+kind: document
+match: data/cases/*.yaml
+filePattern: data/cases/{id}.yaml
+root:
+  type: object
+  entity:
+    type: care-case
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: PA-[0-9]{6}
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: team
+    label: 救急隊
+    type: ref
+    idPatterns:
+    - TEAM-*
+    required: true
+  - key: registeredAt
+    label: 登録日時
+    type: datetime
+    required: true
+  - key: patientName
+    label: 架空の氏名
+    type: line
+  - key: birthDate
+    label: 生年月日
+    type: date
+  - key: complaint
+    label: 主訴・既往歴
+    type: text
+  - key: smsPhone
+    label: 模擬SMS受信先
+    type: line
+    pattern: (\+|[0-9]+)
+    required: true
+  - key: status
+    label: 搬送状態
+    type: care-types#搬送状態
+    required: true
+  - key: destination
+    label: 搬送先
+    type: ref
+    idPatterns:
+    - HOSP-*
+  - key: phoneAgreed
+    label: 電話合意の申告
+    type: boolean
+  - key: notifications
+    label: 通知の模擬記録
+    type: array
+    default: []
+    item:
+      type: care-types#通知記録
+  - key: history
+    label: 状態の履歴
+    type: array
+    default: []
+    item:
+      type: care-types#状態履歴

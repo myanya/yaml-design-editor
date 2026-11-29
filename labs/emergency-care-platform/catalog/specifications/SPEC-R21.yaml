@@ -1,0 +1,12 @@
+id: SPEC-R21
+title: 医療機関の二要素認証
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-2-4-1
+statement: 医療機関向けサイトは知識認証と所有物認証でログインする。
+acceptance: 両要素の検証が必要であり、未認証者は患者情報へアクセスできない。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-2-4-1

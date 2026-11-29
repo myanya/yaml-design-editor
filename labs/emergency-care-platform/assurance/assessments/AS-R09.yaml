@@ -1,0 +1,14 @@
+id: AS-R09
+title: 搬送先の確定状態
+specification: SPEC-R09
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- confirm-case
+- care-case.destination
+- case-confirmed
+evidence:
+- RUN-PILOT-02
+gaps: []
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。

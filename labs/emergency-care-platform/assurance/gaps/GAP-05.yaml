@@ -1,0 +1,10 @@
+id: GAP-05
+title: 位置情報と外部地図
+kind: external
+impact: 端末GPSと位置変換サービスから出動場所を記録する。
+alternative: 外部接点として台帳で管理する。
+remaining: 端末GPS・Geocoding API・地図リンクは未接続。
+owner: 依頼者・後続設計担当
+revisit: 外部連携モデルを拡張するとき
+specifications:
+- SPEC-R17

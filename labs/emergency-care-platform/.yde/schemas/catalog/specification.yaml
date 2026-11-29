@@ -1,0 +1,92 @@
+id: specification
+name: 仕様カタログ
+kind: document
+match: catalog/specifications/*.yaml
+filePattern: catalog/specifications/{id}.yaml
+root:
+  type: object
+  entity:
+    type: specification
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: SPEC-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: kind
+    label: 種別
+    type: enum
+    values:
+    - value: function
+      label: 機能
+    - value: business
+      label: 業務
+    - value: data
+      label: データ
+    - value: screen
+      label: 画面
+    - value: external
+      label: 外部連携
+    - value: privacy
+      label: 情報保護
+    - value: nonfunctional
+      label: 非機能
+    required: true
+  - key: baselineClass
+    label: 基準区分
+    type: enum
+    values:
+    - value: current
+      label: 実証時仕様
+    - value: changed
+      label: 実証中の変更
+    - value: future
+      label: 将来案
+    - value: experimental
+      label: 実験用の追加
+    required: true
+  - key: maturity
+    label: 整理段階
+    type: enum
+    values:
+    - value: inventory
+      label: 行の棚卸し・分解待ち
+    - value: reviewable
+      label: 受入条件を記載
+    required: true
+  - key: evaluationUnit
+    label: 一致度の評価単位
+    type: boolean
+    required: true
+  - key: parent
+    label: 親仕様
+    type: ref
+    idPatterns:
+    - SPEC-*
+  - key: sources
+    label: 出典箇所
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - FR-*
+    required: true
+  - key: statement
+    label: 要求の内容
+    type: text
+    required: true
+  - key: acceptance
+    label: 受入条件
+    type: text
+  - key: originalId
+    label: 原機能ID
+    type: line
+  - key: notes
+    label: 解釈と残る確認
+    type: text

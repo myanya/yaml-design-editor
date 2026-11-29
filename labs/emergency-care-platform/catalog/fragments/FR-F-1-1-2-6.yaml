@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-6
+title: 機能 1-1-2-6
+source: SRC-03
+pdfPage: 1
+printedPage: 1 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-6
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報入力画面において、以下の項目を入力する・通知先の二次医療圏（複数選択型）実証参加の医療機関が属するすべての二次医療圏を選択肢として表示し、すべての選択肢がデフォルトで選択された状態とする
+notes: ー

@@ -1,0 +1,10 @@
+id: SPEC-N02
+title: 実証の規模と処理の目安
+kind: nonfunctional
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-SRC-02-15
+statement: 実証の前提は35救急隊・8医療機関、最大43同時アクセス、最大430操作、約3000事案・9GB。全国規模の性能要件とは区別する。
+notes: 未分解の候補。準拠や性能の達成を主張するものではない。

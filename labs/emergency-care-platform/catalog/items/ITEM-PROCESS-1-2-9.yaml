@@ -1,0 +1,7 @@
+id: ITEM-PROCESS-1-2-9
+title: 受入可否更新
+kind: process
+originalId: SRC-03:process:1-2-9
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-1-2-9-1

@@ -1,0 +1,12 @@
+id: FR-F-1-2-4-2
+title: 機能 1-2-4-2
+source: SRC-03
+pdfPage: 3
+printedPage: 3 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-2-4-2
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 医療機関ユーザーが医療機関向けサイトにログインするパスワードを忘れた場合に、ログイン画面からパスワードリセットを行うパスワードリセットは、パスワードリセット用メールの受信と変更後パスワードの入力を含む
+notes: ー

@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-14
+title: 1-1-2-14 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-14
+statement: 救急医療情報連携プラットフォームに登録した情報を、登録完了画面に表示する
+originalId: SRC-03:function:1-1-2-14
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

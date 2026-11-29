@@ -1,0 +1,7 @@
+id: ITEM-ROLE-1
+title: 救急隊
+kind: role
+description: 現場で患者情報を登録し、医療機関と電話で搬送先を調整する。
+sources:
+- FR-SRC-02-03
+- FR-SRC-03-06

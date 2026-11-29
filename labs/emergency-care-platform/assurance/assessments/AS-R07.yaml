@@ -1,0 +1,13 @@
+id: AS-R07
+title: 電話後に受入を確定
+specification: SPEC-R07
+baseline: DEC-01
+result: partial
+executed: true
+model:
+- confirm-case.phone-agreement
+evidence:
+- RUN-PILOT-02
+gaps:
+- GAP-01
+rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。

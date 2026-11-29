@@ -1,0 +1,12 @@
+id: SPEC-R20
+title: 医療圏別の病院通知
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-2-3-1
+statement: 選択した二次医療圏の医療機関へ登録通知を送る。
+acceptance: 対象圏の病院宛に通知し、対象外へは通知しない。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-2-3-1

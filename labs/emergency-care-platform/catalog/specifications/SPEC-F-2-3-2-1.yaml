@@ -1,0 +1,11 @@
+id: SPEC-F-2-3-2-1
+title: 2-3-2-1 救急隊通知受信用電話番号確認
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-2-3-2-1
+statement: 救急隊通知受信用電話番号レコードを、システム管理者が参照・更新・削除する
+originalId: SRC-03:function:2-3-2-1
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

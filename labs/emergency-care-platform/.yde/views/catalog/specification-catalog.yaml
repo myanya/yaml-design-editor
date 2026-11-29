@@ -1,0 +1,25 @@
+id: specification-catalog
+name: 仕様カタログ
+rows:
+  idPattern: SPEC-*
+  schemaIds:
+  - specification
+columns:
+- label: 種別
+  schemaId: specification
+  path: kind
+- label: 基準区分
+  schemaId: specification
+  path: baselineClass
+- label: 整理段階
+  schemaId: specification
+  path: maturity
+- label: 評価単位
+  schemaId: specification
+  path: evaluationUnit
+- label: 出典
+  schemaId: specification
+  path: sources
+- label: 要求
+  schemaId: specification
+  path: statement

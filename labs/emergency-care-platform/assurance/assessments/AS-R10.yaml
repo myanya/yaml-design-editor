@@ -1,0 +1,13 @@
+id: AS-R10
+title: 確定の取り下げ
+specification: SPEC-R10
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- withdraw-case
+- care-lifecycle
+evidence:
+- RUN-PILOT-02
+gaps: []
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。

@@ -1,0 +1,11 @@
+id: AS-R26
+title: 取り下げ確認の画面文言
+specification: SPEC-R26
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 資料から具体的な条件を確定できず、判断と確認が必要。

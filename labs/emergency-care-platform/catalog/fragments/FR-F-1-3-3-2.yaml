@@ -1,0 +1,12 @@
+id: FR-F-1-3-3-2
+title: 機能 1-3-3-2
+source: SRC-03
+pdfPage: 6
+printedPage: 6 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-3-3-2
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 受入確定が取り下げられた患者情報レコードを、すべての医療機関ユーザーに表示する
+notes: ー

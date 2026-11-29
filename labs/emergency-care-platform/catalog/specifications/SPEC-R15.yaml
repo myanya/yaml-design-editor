@@ -1,0 +1,12 @@
+id: SPEC-R15
+title: 48時間後の非表示
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-2-5-10
+statement: 登録から48時間経過した事案を医療機関へ非表示にする。
+acceptance: 48時間の境界を越えた参照が拒否され、一覧に現れない。保存期限とは分ける。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-2-5-10

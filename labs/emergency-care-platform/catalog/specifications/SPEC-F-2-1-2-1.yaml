@@ -1,0 +1,11 @@
+id: SPEC-F-2-1-2-1
+title: 2-1-2-1 医療機関ユーザー確認
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-2-1-2-1
+statement: 医療機関レコードと医療機関ユーザーを、システム管理者が参照・更新・削除する
+originalId: SRC-03:function:2-1-2-1
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

@@ -1,0 +1,12 @@
+id: FR-F-2-4-1-1
+title: 機能 2-4-1-1
+source: SRC-03
+pdfPage: 6
+printedPage: 6 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:2-4-1-1
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 救急隊・医療機関向けに公開するページで、プライバシーポリシーの文言を表示する
+notes: ー

@@ -8,6 +8,6 @@ sha256: 0036d339e84e400907019b21b0440fcd656617f3d27d09fa880f04a824a9d2f6
 pages: 18
 kind: specification
 publishedOn: '2025-04-14'
-reviewStatus: pending
+reviewStatus: reviewing
 use: 業務・機能・非機能の範囲と前提を整理する。
 notes: 仕様書案であることを維持する。表紙は令和7年3月。PDFページと印刷ページは別に記録する。

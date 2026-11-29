@@ -1,0 +1,12 @@
+id: FR-F-2-2-1-1
+title: 機能 2-2-1-1
+source: SRC-03
+pdfPage: 6
+printedPage: 6 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:2-2-1-1
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 救急医療情報連携プラットフォーム上に救急隊QRコードレコードを保持する救急隊QRコードレコードは、以下の情報を保持し、システム管理者が登録する・消防本部/消防署・救急車車両番号・QRコード画像
+notes: ・実証参加者から挙がった意見要望に対応し、実証期間中に「消防本部/消防署」を「救急隊」に仕様変更した（2025/2/16 実施）

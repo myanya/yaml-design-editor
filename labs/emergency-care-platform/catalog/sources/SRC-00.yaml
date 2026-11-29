@@ -7,6 +7,6 @@ bytes: 49698
 sha256: 3580459732986af0c0f18110d1cfc248d2ced8de62b71ba34403f718fae3de46
 kind: index
 publishedOn: '2025-04-14'
-reviewStatus: pending
+reviewStatus: reviewing
 use: 資料集合と掲載案内の根拠を保持する。
 notes: 掲載案内は2025-04-14。取得時点の掲載内容を保存。

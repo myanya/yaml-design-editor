@@ -1,0 +1,14 @@
+id: AS-R13
+title: 救急隊へのSMS通知
+specification: SPEC-R13
+baseline: DEC-01
+result: partial
+executed: true
+model:
+- care-case.notifications
+- care-types#通知記録
+evidence:
+- RUN-PILOT-02
+gaps:
+- GAP-02
+rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。

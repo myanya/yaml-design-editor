@@ -1,0 +1,11 @@
+id: SPEC-F-2-1-1-1
+title: 2-1-1-1 医療機関ユーザー登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-2-1-1-1
+statement: 救急医療情報連携プラットフォーム上に医療機関レコードを保持する医療機関レコードは、以下の情報を保持し、システム管理者が登録する・医療機関名・メールアドレス・二次医療圏医療機関レコードに紐づけて、医療機関ユーザーをシステム管理者が登録する
+originalId: SRC-03:function:2-1-1-1
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

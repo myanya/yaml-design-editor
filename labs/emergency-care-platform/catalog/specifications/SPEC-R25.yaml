@@ -1,0 +1,11 @@
+id: SPEC-R25
+title: 管理者の患者情報閲覧制限
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-SRC-08-02
+statement: 障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。
+acceptance: 通常管理者と例外承認の権限・証跡を分けて検証する。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。

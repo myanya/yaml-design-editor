@@ -1,0 +1,14 @@
+id: GAP-01
+title: 本人確認とアクセス制御
+kind: security
+impact: 利用者の本人性・所属、電話合意の事実、医療機関・管理者のアクセス権を担保する。
+alternative: 医療機関ID・電話合意の申告とビューの絞り込みで業務上の分岐を確認する。
+remaining: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。
+owner: 依頼者・後続設計担当
+revisit: 生成アプリの認証・認可方式と電話確認の運用を決定するとき
+specifications:
+- SPEC-R07
+- SPEC-R11
+- SPEC-R14
+- SPEC-R21
+- SPEC-R25

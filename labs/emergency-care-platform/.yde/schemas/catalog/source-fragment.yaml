@@ -1,0 +1,73 @@
+id: source-fragment
+name: 資料箇所
+kind: document
+match: catalog/fragments/*.yaml
+filePattern: catalog/fragments/{id}.yaml
+root:
+  type: object
+  entity:
+    type: source-fragment
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: FR-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: source
+    label: 資料
+    type: ref
+    idPatterns:
+    - SRC-*
+    required: true
+  - key: pdfPage
+    label: PDFページ
+    type: int
+    required: true
+  - key: printedPage
+    label: 紙面ページ
+    type: line
+  - key: location
+    label: 章・表・図・行
+    type: line
+    required: true
+  - key: originalId
+    label: 原資料の識別子
+    type: line
+  - key: disposition
+    label: 取り込み方針
+    type: enum
+    values:
+    - value: adopt
+      label: 仕様候補
+    - value: reference
+      label: 参考
+    - value: future
+      label: 将来案
+    - value: index
+      label: 索引
+    required: true
+  - key: review
+    label: 内容確認
+    type: enum
+    values:
+    - value: inventory
+      label: 位置を棚卸し
+    - value: reviewed
+      label: 内容確認済み
+    required: true
+  - key: reason
+    label: 方針の理由
+    type: text
+    required: true
+  - key: excerpt
+    label: 抽出した原文
+    type: text
+  - key: notes
+    label: 備考
+    type: text

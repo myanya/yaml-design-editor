@@ -1,0 +1,11 @@
+id: GAP-04
+title: 時刻による公開停止
+kind: runtime
+impact: 画像の10分制限と事案の48時間制限を各経路へ適用する。
+alternative: 期間条件を原仕様として保持する。現在のモデルへタイマーは組み込まない。
+remaining: 自動失効・参照経路の遮断・再起動画面は未実装。
+owner: 依頼者・後続設計担当
+revisit: 期限判定と認可を行う実行環境を決めるとき
+specifications:
+- SPEC-R15
+- SPEC-R16

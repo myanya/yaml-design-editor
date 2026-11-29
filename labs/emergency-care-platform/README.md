@@ -8,8 +8,10 @@
 ## 現在の範囲
 
 - 公開 PDF と掲載ページを保存し、出典とハッシュを記録しています。
-- YDE 用の資料台帳と作業項目、およびそれらの一覧を用意しています。
-- 要件の全件転記・業務モデル・一致度の集計は、これから実施する計画です。
+- PDF全87ページの所在と別紙1の全55機能行を台帳へ取り込み、業務・画面・役割の目録を用意しています。
+- 26件の代表仕様に受入条件を付け、原機能行と区別して対応・判定・差異を管理します。
+- 登録、受入可否の回答・変更、電話合意後の確定、取り下げ・再調整をYAMLの操作とLifecycleで実行できます。
+- 資料の細目・図注の読み合わせ、全仕様の分解、入力項目・運用支援への展開は継続中です。当面の3目標の全件完了ではありません。
 - 実験データは架空データに限定します。実運用システムの構築・本番接続はこの段階に含めません。
 
 ## 配置
@@ -21,18 +23,26 @@
 | `sources/originals/` | ダウンロードした原資料 |
 | `sources/download-manifest.json` | 取得時の URL・時刻・バイト数・SHA-256 の記録 |
 | `catalog/sources/` | YDE で編集・参照する資料台帳 |
+| `catalog/fragments/`・`catalog/specifications/`・`catalog/items/` | 資料箇所、仕様、業務・画面・役割の目録 |
 | `planning/work-packages/` | 作業項目と依存関係・完了条件 |
 | `.yde/schemas/`・`.yde/views/` | 台帳の定義と表示 |
-| `data/`・`assurance/` | 業務の架空データと対応・検証の台帳の配置先 |
+| `data/` | 救急隊1・医療機関2・搬送事案1の架空データ |
+| `assurance/` | 対応、差異、判断、シナリオ、実行証跡 |
+| `scripts/verify.py`・`scripts/check_evidence.py` | 作業コピーでの受入検証と証跡の版照合 |
 
-業務モデルの定義は今後 `.yde/schemas/business/` と `.yde/views/business/` に置きます。
-このモデルが将来の生成入力となり、仕様カタログや作業管理の定義を業務モデルと混ぜない構成にします。
+業務モデルの定義は `.yde/schemas/business/` と `.yde/views/business/` に置いています。
+`generate --model --scope business` で、カタログ・作業管理を含まない4エンティティの生成入力を取り出せます。アプリ生成は後続です。
 
 ## 開き方と確認
 
 YDE の「ワークスペースを開く」で、この `labs/emergency-care-platform` フォルダを選びます。
-一覧ビューの「資料一覧」「作業計画」から原本と作業項目を確認できます。
-作業項目のフォームで、先行作業への参照と完了条件を確認してください。
+最初のダッシュボード「仕様・業務モデル・差異」から、整理状況、代表仕様の判定、残る差異を開けます。
+
+1. 「仕様カタログ」で `SPEC-R07` を開き、電話後の確定という要求から出典箇所をたどります。
+2. 「仕様とモデルの対応」で `AS-R07` を開き、モデルの前提・証跡・`GAP-01` を確認します。電話合意の申告と、実際の通話・本人確認の違いが残っています。
+3. 「搬送先調整中」で `PA-000001` の操作メニューから確定操作を開きます。電話確認をしていない入力では拒否され、確認済みの申告では状態と搬送先が変わることを確認します。
+
+操作を適用するとこのワークスペースの架空データが変わります。原本を保持して試す場合は、下の受入検証を使うかフォルダをコピーして開いてください。
 
 リポジトリのルートから CLI でも確認できます。
 
@@ -41,8 +51,26 @@ $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
 .\yde.cmd validate labs/emergency-care-platform
 .\yde.cmd view labs/emergency-care-platform source-catalog
 .\yde.cmd view labs/emergency-care-platform work-plan
+.\yde.cmd view labs/emergency-care-platform assurance-dashboard
 ```
 
-初期状態の構造・参照の検証が成功しても、業務仕様への適合を意味しません。
-業務の適合判定は、計画に沿って仕様と受入シナリオを整備した後に行います。
-[初期構成の確認記録](planning/PREPARATION.md)に今回の検証範囲を残しています。
+## 受入検証と証跡の更新
+
+リポジトリのルートで実行します。Pythonの外部パッケージは不要です。
+
+```powershell
+$env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
+.\gradlew.bat :cli:cliDist --console=plain
+py -3 labs/emergency-care-platform/scripts/verify.py --output scratchpad/emergency-care-checks/replay.json
+py -3 labs/emergency-care-platform/scripts/check_evidence.py
+```
+
+検証は作業コピーに対して45ステップを実行します。正常系、重複・不正入力、電話合意なし・他院の取り下げの拒否、同じ回答の再入力、通知省略、ビュー・生成入力・判定台帳の負例を確認します。
+元の架空データは変更しません。GUIの表示・操作は未確認で、CLIで同じ定義の計画・適用・ビュー解決を検証しています。
+
+`check_evidence.py` は、モデル・初期データ・カタログ・検証スクリプト・資料取得記録のハッシュと、各原資料のSHA-256を確認します。
+テキストのハッシュは改行をLFに正規化し、原資料は取得したバイト列のまま照合します。
+変更後に不一致となった証跡を現在の適合根拠として使わず、該当評価を未評価に戻して再実行してください。YDEのビューだけでは証跡の鮮度を自動更新しません。
+
+新しい実行証跡は旧記録を残して別名で保存し、`assurance/runs/` の実行記録と評価側の参照を更新します。
+現在の記録と残作業は[代表モデルの確認記録](assurance/PILOT.md)、初期構成の記録は[準備記録](planning/PREPARATION.md)を参照してください。

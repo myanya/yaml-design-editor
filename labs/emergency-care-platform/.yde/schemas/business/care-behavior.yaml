@@ -1,0 +1,32 @@
+id: care-behavior
+name: 搬送先調整の流れ
+kind: behavior
+states:
+- source:
+    entity: care-case
+    path: status
+    enum: care-types#搬送状態
+  idPrefix: case-
+lifecycles:
+- id: care-lifecycle
+  entity: care-case
+  states:
+  - case-coordinating
+  - case-confirmed
+  entry:
+  - to: case-coordinating
+    by:
+      action: register-case
+  transitions:
+  - from: case-coordinating
+    to: case-confirmed
+    by:
+      action: confirm-case
+  - from: case-confirmed
+    to: case-coordinating
+    by:
+      action: withdraw-case
+  history:
+    path: history
+  termination:
+    openEnded: true

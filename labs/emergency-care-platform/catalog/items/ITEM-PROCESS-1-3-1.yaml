@@ -1,0 +1,8 @@
+id: ITEM-PROCESS-1-3-1
+title: 受入確定登録
+kind: process
+originalId: SRC-03:process:1-3-1
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-1-3-1-1
+- FR-F-1-3-1-2

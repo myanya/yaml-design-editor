@@ -1,0 +1,12 @@
+id: SPEC-R02
+title: 登録時の搬送状態
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-1-2-13
+statement: 登録時の状態を搬送先調整中にする。
+acceptance: 登録した事案の状態がcoordinatingとなる。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-1-2-13

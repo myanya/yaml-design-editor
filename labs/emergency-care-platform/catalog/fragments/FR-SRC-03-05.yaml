@@ -1,0 +1,9 @@
+id: FR-SRC-03-05
+title: SRC-03 PDF 5ページ
+source: SRC-03
+pdfPage: 5
+printedPage: '5'
+location: SRC-03 PDF 5ページ
+disposition: adopt
+review: reviewed
+reason: 機能ID別の箇所と備考を別行で収録。

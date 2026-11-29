@@ -1,0 +1,12 @@
+id: SPEC-R06
+title: 同じ回答の再入力
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-2-9-1
+statement: 登録済みと同じ回答を選んでも回答レコードを更新しない。
+acceptance: 同じ回答で変更セット・新しい通知を作らず、ファイルの内容・回答日時が変わらない。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-2-9-1

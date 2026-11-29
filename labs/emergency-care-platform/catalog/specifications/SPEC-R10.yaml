@@ -1,0 +1,12 @@
+id: SPEC-R10
+title: 確定の取り下げ
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-3-3-1
+statement: 取り下げで搬送先調整中へ戻し、搬送先を空にする。
+acceptance: coordinatingに戻りdestinationが無くなり、回答更新と他院での再確定が可能になる。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-3-3-1

@@ -1,0 +1,12 @@
+id: all-hospitals
+name: 医療機関マスタ（架空）
+rows:
+  match:
+  - node:
+      entity: hospital
+      bind: r
+columns:
+- label: 医療圏
+  path: medicalArea
+- label: 模擬通知先
+  path: smsPhone

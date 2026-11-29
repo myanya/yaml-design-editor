@@ -1,0 +1,11 @@
+id: SPEC-F-1-1-2-9
+title: 1-1-2-9 患者情報登録
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-1-2-9
+statement: 患者情報入力画面から入力内容確認画面に遷移する時に、端末のGPSから位置情報を取得し、目安の出動場所として患者情報に記録する
+originalId: SRC-03:function:1-1-2-9
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

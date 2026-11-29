@@ -1,0 +1,11 @@
+id: SPEC-N03
+title: セキュリティ・運用・監査
+kind: nonfunctional
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-SRC-02-16
+- FR-SRC-02-17
+statement: 監視体制、脆弱性対応、監査、ログイン履歴、登録者・操作ログ、認証・認可、暗号化、国内保管、端末対策、バックアップ・冗長構成を原文から個別要件へ分解する。
+notes: 未分解の候補。準拠や性能の達成を主張するものではない。

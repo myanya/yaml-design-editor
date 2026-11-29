@@ -1,0 +1,12 @@
+id: AS-R05
+title: 受入可否の変更
+specification: SPEC-R05
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- change-response
+evidence:
+- RUN-PILOT-02
+gaps: []
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。

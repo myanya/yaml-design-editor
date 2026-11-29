@@ -1,0 +1,11 @@
+id: SPEC-F-2-4-2-2
+title: 2-4-2-2 プライバシーポリシー確認
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-2-4-2-2
+statement: 医療機関向けサイトのログイン画面に、プライバシーポリシー画面にアクセスるためのハイパーリンクを配置する
+originalId: SRC-03:function:2-4-2-2
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

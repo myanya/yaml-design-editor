@@ -1,0 +1,12 @@
+id: GAP-03
+title: 専用画面と表示条件
+kind: presentation
+impact: 原画面の手順・項目・通知・エラー・確認文言を実現する。
+alternative: YDEのフォーム・操作・一覧で代表手順を再現する。
+remaining: QR・カメラ・画像・端末別配置・リロード・全項目の表示・取り下げボタン文言は未検証。
+owner: 依頼者・後続設計担当
+revisit: 画面仕様の全件分解と生成UIの設計時
+specifications:
+- SPEC-R14
+- SPEC-R19
+- SPEC-R26

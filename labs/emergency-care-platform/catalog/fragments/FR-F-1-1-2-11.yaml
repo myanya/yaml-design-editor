@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-11
+title: 機能 1-1-2-11
+source: SRC-03
+pdfPage: 2
+printedPage: 2 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-11
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 入力内容確認画面において、「前へ」ボタンを設け、「前へ」ボタンを押下すると患者情報入力画面に遷移する「前へ」ボタンから遷移した患者情報入力画面は、入力されていた情報が保存されている状態とする
+notes: ー

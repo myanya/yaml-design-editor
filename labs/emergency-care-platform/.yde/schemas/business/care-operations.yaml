@@ -1,0 +1,331 @@
+id: care-operations
+name: 搬送調整の操作
+kind: library
+description: 電話の合意は申告、通知は記録で模擬する。認証・実際の電話・SMS配信を実装したものではない。
+actions:
+- id: register-case
+  label: 患者情報を登録する（模擬）
+  lifecycle: care-lifecycle
+  params:
+  - key: team
+    label: 救急隊
+    type: ref
+    idPatterns:
+    - TEAM-*
+    required: true
+  - key: at
+    label: 登録日時
+    type: datetime
+    required: true
+  - key: patientName
+    label: 架空の氏名
+    type: line
+  - key: birthDate
+    label: 生年月日
+    type: date
+  - key: complaint
+    label: 主訴・既往歴
+    type: text
+  - key: smsPhone
+    label: 模擬SMS受信先
+    type: line
+    pattern: (\+|[0-9]+)
+    required: true
+  do:
+  - create:
+      schema: care-case
+      id:
+        prefix: PA-
+        digits: 6
+      bind: c
+      params:
+        title: 架空患者の搬送調整
+        team: $team
+        registeredAt: $at
+        patientName:
+          $copy: patientName
+        birthDate:
+          $copy: birthDate
+        complaint:
+          $copy: complaint
+        smsPhone: $smsPhone
+        notifications: []
+        history: []
+  - when:
+      of: c
+      path: smsPhone
+      notEquals: +
+    insert:
+      of: c
+      path: notifications
+      value:
+        kind: registered
+        at: $at
+        recipient:
+          $copy: smsPhone
+          $of: c
+        mode: simulation
+- id: register-response
+  label: 受入可否を初めて回答する
+  target:
+    entity: care-case
+    bind: c
+  params:
+  - key: hospital
+    label: 医療機関
+    type: ref
+    idPatterns:
+    - HOSP-*
+    required: true
+  - key: answer
+    label: 回答
+    type: care-types#回答
+    required: true
+  - key: at
+    label: 回答日時
+    type: datetime
+    required: true
+  require:
+  - id: coordinating-only
+    match:
+    - node:
+        entity: care-case
+        bind: c
+    where:
+    - of: c
+      state: case-coordinating
+    expect: exists
+    message: 搬送先調整中の事案だけ操作できます。
+  - id: one-response-per-hospital
+    match:
+    - node:
+        entity: care-case
+        bind: c
+    - edge:
+        via: caseId
+        dir: in
+    - node:
+        entity: care-response
+        bind: r
+    where:
+    - of: r
+      path: hospital
+      equals: $hospital
+    expect: absent
+    message: この医療機関は回答済みです。既存の回答を更新してください。
+  do:
+  - create:
+      schema: care-response
+      params:
+        id:
+          $format: ANS-{c}-{h}
+          $with:
+            c:
+              $copy: id
+              $of: c
+            h: $hospital
+        title: 医療機関からの回答
+        caseId:
+          $copy: id
+          $of: c
+        hospital: $hospital
+        answer: $answer
+        answeredAt: $at
+  - when:
+      of: c
+      path: smsPhone
+      notEquals: +
+    insert:
+      of: c
+      path: notifications
+      value:
+        kind: answered
+        at: $at
+        recipient:
+          $copy: smsPhone
+          $of: c
+        mode: simulation
+        hospital: $hospital
+        answer: $answer
+- id: change-response
+  label: 受入可否を更新する（同じ回答なら変更なし）
+  target:
+    entity: care-response
+    bind: r
+  params:
+  - key: answer
+    label: 回答
+    type: care-types#回答
+    required: true
+  - key: at
+    label: 回答日時
+    type: datetime
+    required: true
+  require:
+  - id: case-coordinating
+    match:
+    - node:
+        entity: care-response
+        bind: r
+    - edge:
+        via: caseId
+    - node:
+        entity: care-case
+        bind: c
+    where:
+    - of: c
+      state: case-coordinating
+    expect: exists
+    message: 搬送先が確定した後は受入可否を変更できません。
+  do:
+  - when: &id001
+      of: r
+      path: answer
+      notEquals: $answer
+    each:
+      from: r
+      match:
+      - node:
+          entity: care-response
+          bind: r
+      - edge:
+          via: caseId
+      - node:
+          entity: care-case
+          bind: c
+      do:
+      - when:
+          of: c
+          path: smsPhone
+          notEquals: +
+        insert:
+          of: c
+          path: notifications
+          value:
+            kind: answer-changed
+            at: $at
+            recipient:
+              $copy: smsPhone
+              $of: c
+            mode: simulation
+            hospital:
+              $copy: hospital
+              $of: r
+            answer: $answer
+  - when: *id001
+    set:
+      of: r
+      path: answeredAt
+      value: $at
+  - when: *id001
+    set:
+      of: r
+      path: answer
+      value: $answer
+- id: confirm-case
+  label: 電話で合意した受入を確定する
+  target:
+    entity: care-case
+    bind: c
+  lifecycle: care-lifecycle
+  params:
+  - key: hospital
+    label: 確定する医療機関
+    type: ref
+    idPatterns:
+    - HOSP-*
+    required: true
+  - key: phoneAgreed
+    label: 救急隊と電話で合意済み
+    type: boolean
+    required: true
+  - key: at
+    label: 確定日時
+    type: datetime
+    required: true
+  require:
+  - id: phone-agreement
+    match:
+    - node:
+        entity: care-case
+        bind: c
+    check:
+    - eq:
+      - $phoneAgreed
+      - true
+    message: 電話による受入合意の申告が必要です。
+  do:
+  - set:
+      of: c
+      path: destination
+      value: $hospital
+  - set:
+      of: c
+      path: phoneAgreed
+      value: $phoneAgreed
+  - when:
+      of: c
+      path: smsPhone
+      notEquals: +
+    insert:
+      of: c
+      path: notifications
+      value:
+        kind: confirmed
+        at: $at
+        recipient:
+          $copy: smsPhone
+          $of: c
+        mode: simulation
+        hospital: $hospital
+- id: withdraw-case
+  label: 受入確定を取り下げる
+  target:
+    entity: care-case
+    bind: c
+  lifecycle: care-lifecycle
+  params:
+  - key: hospital
+    label: 取り下げる医療機関
+    type: ref
+    idPatterns:
+    - HOSP-*
+    required: true
+  - key: at
+    label: 取り下げ日時
+    type: datetime
+    required: true
+  require:
+  - id: destination-hospital
+    match:
+    - node:
+        entity: care-case
+        bind: c
+    check:
+    - eq:
+      - of: c
+        path: destination
+      - $hospital
+    message: 確定した医療機関だけが取り下げできます（医療機関IDの申告を比較）。
+  do:
+  - when:
+      of: c
+      path: smsPhone
+      notEquals: +
+    insert:
+      of: c
+      path: notifications
+      value:
+        kind: withdrawn
+        at: $at
+        recipient:
+          $copy: smsPhone
+          $of: c
+        mode: simulation
+        hospital: $hospital
+  - delete:
+      of: c
+      path: destination
+  - delete:
+      of: c
+      path: phoneAgreed

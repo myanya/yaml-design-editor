@@ -1,0 +1,11 @@
+id: PA-000001
+title: 架空患者の搬送調整
+team: TEAM-01
+registeredAt: '2026-11-29T09:00:00'
+patientName: 架空患者一
+birthDate: '1970-01-01'
+complaint: 動作確認用の架空事案
+smsPhone: '00000000000'
+status: coordinating
+notifications: []
+history: []

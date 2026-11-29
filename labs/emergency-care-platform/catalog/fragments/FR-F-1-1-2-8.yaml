@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-8
+title: 機能 1-1-2-8
+source: SRC-03
+pdfPage: 2
+printedPage: 2 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-8
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報入力画面において、入力内容に関する以下の不備がある場合にエラーメッセージを表示して、入力内容確認画面に遷移しない・生年月日：無効な日付・意識レベル（GCS）：無効なEVMの数字3桁・SMS受信用の実証端末電話番号：未入力
+notes: ー

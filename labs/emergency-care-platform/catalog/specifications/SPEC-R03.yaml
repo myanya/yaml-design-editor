@@ -1,0 +1,12 @@
+id: SPEC-R03
+title: 無効な生年月日の拒否
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-1-2-8
+statement: 存在しない日付の入力を拒否する。
+acceptance: 1980-02-31で登録が拒否され、事案が作られない。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-1-2-8

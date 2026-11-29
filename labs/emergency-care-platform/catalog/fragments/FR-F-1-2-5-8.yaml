@@ -1,0 +1,12 @@
+id: FR-F-1-2-5-8
+title: 機能 1-2-5-8
+source: SRC-03
+pdfPage: 4
+printedPage: 4 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-2-5-8
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報レコードに紐づく受入可否レコードを一覧表示するなお、医療機関ユーザーは自院が登録した受入可否レコードも、他院が登録した受入可否レコードも参照する
+notes: ー

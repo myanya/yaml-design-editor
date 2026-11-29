@@ -1,0 +1,15 @@
+id: SPEC-R12
+title: プラス入力時の通知省略
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-1-3-1
+- FR-F-1-2-8-1
+- FR-F-1-3-2-1
+- FR-F-1-3-4-1
+statement: SMS受信先が+の場合、救急隊への通知を送らない。
+acceptance: 登録・回答・確定・取り下げの操作で模擬通知記録を作らない。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+parent: SPEC-F-1-1-3-1

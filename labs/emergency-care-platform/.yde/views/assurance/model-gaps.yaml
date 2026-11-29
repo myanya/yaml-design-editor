@@ -1,0 +1,22 @@
+id: model-gaps
+name: 差異と未実現事項
+rows:
+  idPattern: GAP-*
+  schemaIds:
+  - model-gap
+columns:
+- label: 区分
+  schemaId: model-gap
+  path: kind
+- label: 要求
+  schemaId: model-gap
+  path: impact
+- label: 代替
+  schemaId: model-gap
+  path: alternative
+- label: 残る差異
+  schemaId: model-gap
+  path: remaining
+- label: 確認先
+  schemaId: model-gap
+  path: owner

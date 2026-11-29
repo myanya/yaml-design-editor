@@ -8,6 +8,6 @@ sha256: de32cf17e2b2e476f2ac26f13b906b2df3da7c6604c32e5134e2459b72d7ba9a
 pages: 2
 kind: appendix
 publishedOn: '2025-04-14'
-reviewStatus: pending
+reviewStatus: reviewing
 use: データの関係と外部システムとの境界を整理する。
 notes: Salesforce固有の構造と業務概念を分け、原図への対応を残す。

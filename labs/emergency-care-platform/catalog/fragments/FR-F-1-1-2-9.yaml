@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-9
+title: 機能 1-1-2-9
+source: SRC-03
+pdfPage: 2
+printedPage: 2 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-9
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報入力画面から入力内容確認画面に遷移する時に、端末のGPSから位置情報を取得し、目安の出動場所として患者情報に記録する
+notes: ー

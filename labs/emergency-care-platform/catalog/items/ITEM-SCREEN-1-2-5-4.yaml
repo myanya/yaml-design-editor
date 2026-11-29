@@ -1,0 +1,13 @@
+id: ITEM-SCREEN-1-2-5-4
+title: 患者情報詳細画面
+kind: screen
+originalId: SRC-03:screen:1-2-5-4
+description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+sources:
+- FR-F-1-2-5-4
+- FR-F-1-2-5-5
+- FR-F-1-2-5-6
+- FR-F-1-2-5-9
+- FR-F-1-2-6-1
+- FR-F-1-2-7-1
+- FR-F-1-2-9-1

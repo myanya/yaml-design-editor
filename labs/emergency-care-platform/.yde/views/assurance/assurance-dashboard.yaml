@@ -1,0 +1,29 @@
+id: assurance-dashboard
+name: 仕様・業務モデル・差異
+kind: dashboard
+default: true
+description: 原行の棚卸しと代表仕様の評価は別の母数です。原行の未分解分が残る間は全体の一致率を算出しません。
+actions:
+- register-case
+sections:
+- id: maturity
+  label: 仕様の整理状況
+  view: catalog-maturity
+- id: summary
+  label: 代表仕様の判定内訳
+  view: conformance-summary
+- id: metrics
+  label: 代表仕様内の指標
+  view: pilot-metrics
+- id: trace
+  label: 仕様とモデルの対応
+  view: conformance
+- id: gaps
+  label: 差異・未実現事項
+  view: model-gaps
+- id: decision
+  label: 判断待ち
+  view: decision-log
+- id: cases
+  label: 搬送先調整中
+  view: coordinating-cases

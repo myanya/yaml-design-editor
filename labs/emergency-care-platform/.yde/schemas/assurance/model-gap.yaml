@@ -1,0 +1,66 @@
+id: model-gap
+name: 差異と未実現事項
+kind: document
+match: assurance/gaps/*.yaml
+filePattern: assurance/gaps/{id}.yaml
+root:
+  type: object
+  entity:
+    type: model-gap
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: GAP-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: kind
+    label: 区分
+    type: enum
+    values:
+    - value: external
+      label: 外部連携
+    - value: security
+      label: 認証・認可
+    - value: presentation
+      label: 画面差異
+    - value: unimplemented
+      label: 未実装
+    - value: unknown
+      label: 仕様未確定
+    - value: runtime
+      label: 実行環境
+    required: true
+  - key: impact
+    label: 満たせない要求
+    type: text
+    required: true
+  - key: alternative
+    label: 今回の代替
+    type: text
+    required: true
+  - key: remaining
+    label: 残る差異
+    type: text
+    required: true
+  - key: owner
+    label: 確認・対応先
+    type: line
+    required: true
+  - key: revisit
+    label: 再評価条件
+    type: text
+    required: true
+  - key: specifications
+    label: 対象仕様
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+    required: true

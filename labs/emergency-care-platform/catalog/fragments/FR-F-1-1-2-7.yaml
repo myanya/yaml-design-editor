@@ -1,0 +1,12 @@
+id: FR-F-1-1-2-7
+title: 機能 1-1-2-7
+source: SRC-03
+pdfPage: 1
+printedPage: 1 / 6
+location: 業務仕様・機能仕様一覧／機能概要・備考
+originalId: SRC-03:function:1-1-2-7
+disposition: adopt
+review: reviewed
+reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
+excerpt: 患者情報入力画面において、「次へ」ボタンを設け、「次へ」ボタンを押下すると入力内容確認画面に遷移する
+notes: ー

@@ -1,0 +1,11 @@
+id: SPEC-F-1-2-5-6
+title: 1-2-5-6 患者情報確認
+kind: function
+baselineClass: current
+maturity: inventory
+evaluationUnit: false
+sources:
+- FR-F-1-2-5-6
+statement: 患者情報詳細画面上で、患者情報レコードに紐づく画像をサムネイル表示する画像を押下すると、画像拡大表示画面が開く
+originalId: SRC-03:function:1-2-5-6
+notes: 原行の棚卸し。備考を含む原文は出典箇所を参照。評価する末端仕様への分解が必要。

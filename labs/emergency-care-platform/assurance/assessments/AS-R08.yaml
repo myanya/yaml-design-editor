@@ -1,0 +1,13 @@
+id: AS-R08
+title: 自主回答は必須でない
+specification: SPEC-R08
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- confirm-case
+- care-lifecycle
+evidence:
+- RUN-PILOT-02
+gaps: []
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。

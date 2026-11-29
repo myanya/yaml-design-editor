@@ -1,0 +1,146 @@
+id: pilot-metrics
+name: 代表26仕様内の指標（暫定基準版）
+description: 母数はDEC-01を基準とする代表仕様のみ。未評価・部分充足・保留を分母から除外しない。原行の未分解が残るため全資料の一致率ではない。
+rows:
+  idPattern: DEC-01
+  schemaIds:
+  - decision
+columns:
+- label: 評価対象の代表仕様数
+  value: &id002
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: b
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+- label: 対応記載件数
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: b
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - &id001
+          of: a
+          path: model[0]
+          exists: true
+- label: 対応記載率（%）
+  value:
+    multiply:
+    - 100
+    - divide:
+      - count:
+          all:
+            match:
+            - node:
+                entity: decision
+                bind: b
+            - edge:
+                via: baseline
+                dir: in
+            - node:
+                entity: assessment
+                bind: a
+            of: a
+            where:
+            - *id001
+      - *id002
+- label: 検証実行件数
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: b
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - &id003
+          of: a
+          path: executed
+          equals: true
+- label: 検証実行率（%）
+  value:
+    multiply:
+    - 100
+    - divide:
+      - count:
+          all:
+            match:
+            - node:
+                entity: decision
+                bind: b
+            - edge:
+                via: baseline
+                dir: in
+            - node:
+                entity: assessment
+                bind: a
+            of: a
+            where:
+            - *id003
+      - *id002
+- label: 充足件数
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: b
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - &id004
+          of: a
+          path: result
+          equals: fulfilled
+- label: 充足率（%）
+  value:
+    multiply:
+    - 100
+    - divide:
+      - count:
+          all:
+            match:
+            - node:
+                entity: decision
+                bind: b
+            - edge:
+                via: baseline
+                dir: in
+            - node:
+                entity: assessment
+                bind: a
+            of: a
+            where:
+            - *id004
+      - *id002
