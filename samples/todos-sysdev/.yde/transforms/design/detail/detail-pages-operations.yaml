@@ -457,27 +457,17 @@ rules:
                 param:
                   $apply: row-param
                   $of: action
+                # 並びの要素の項目。オブジェクトの並びは、項目のレコードが要素の項目（item.fields）を持つ。
+                # 入れ子のエンティティの並びは、要素のエンティティ（item.entity）の項目を引く
                 fields:
-                  $each: values.record.item.fields
-                  $build:
-                    key:
-                      $copy: key
-                    label:
-                      $copy: label
-                    base:
-                      $copy: base
-                    format:
-                      $copy: format
-                    values:
-                      $copy: values
-                    multiline:
-                      $copy: multiline
-                    target:
-                      $copy: reference.subject
-                    targetTitle:
-                      $copy: reference.title
-                    item:
-                      $copy: item
+                  $concat:
+                    - $each: values.record.item.fields
+                      $build:
+                        $apply: row-field
+                    - $apply: entity-row-fields
+                      $with:
+                        ref:
+                          $copy: values.record.item.entity
       # 状態の遷移: 遷移元の状態の名称（複数）と、遷移先の状態の名称
       transitions:
         $each:
@@ -754,6 +744,45 @@ rules:
                   $of: entity
             $then:
               $copy: id
+  # 番号で指す行の項目 1 つ（確認画面の「対象の行」に出す）
+  - id: row-field
+    build:
+      key:
+        $copy: key
+      label:
+        $copy: label
+      base:
+        $copy: base
+      format:
+        $copy: format
+      values:
+        $copy: values
+      multiline:
+        $copy: multiline
+      target:
+        $copy: reference.subject
+      targetTitle:
+        $copy: reference.title
+      item:
+        $copy: item
+  # 入れ子のエンティティの項目（エンティティのレコードを ID で引く。エンティティで無ければ空）
+  - id: entity-row-fields
+    with:
+      - ref
+    build:
+      $each:
+        $view: basic-model-entities
+      $flatten: true
+      $build:
+        $when:
+          - path: values.record.id
+            equals:
+              $copy: .
+              $of: ref
+        $then:
+          $each: values.record.items
+          $build:
+            $apply: row-field
   - id: show
     build:
       item:
@@ -793,6 +822,14 @@ rules:
           - path: multiline
             equals: true
         $then: true
+      # 真偽値は、詳細画面の表と同じ表示にする
+      mark:
+        $when:
+          - path: base
+            equals: boolean
+        $then:
+          'true': 済
+          'false': 未
   # Form の項目（操作の入力パラメータ 1 つ）。入力パラメータ（PRM-）を ID で参照する
   - id: form-field
     build:

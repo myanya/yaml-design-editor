@@ -46,6 +46,16 @@ confirm:
             table: tasks
             param: row
             item: seq
+          items:
+            - item: id
+              label: ID
+            - item: title
+              label: 作業
+            - item: done
+              label: 済
+              mark:
+                'true': 済
+                'false': 未
       - form:
           action: POST /todo/{id}/delete-todo-task
           hidden:

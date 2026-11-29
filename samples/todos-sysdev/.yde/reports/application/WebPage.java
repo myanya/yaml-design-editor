@@ -100,10 +100,12 @@ public class WebPage {{
         if(s(button,"to").contains("起点"))return returnUrl();
         String value=s(button,"url");if(value.isEmpty())value=s(button,"action");if(value.isEmpty())value=s(button,"to");
         if(!value.contains("/"))value=catalog.destinations.getOrDefault(value,"/");
-        String id=Objects.toString(row.getOrDefault("id",receiverId),"");
-        String result=url(value.replace("{{id}}",enc(id)));
-        // 並びの行のボタンは、行の並び順の値を、操作の Form の項目名で運ぶ（人は番号を入力しない）。
+        // 行を番号で指定する操作（row を持つ行ボタン）は、画面の対象（親）の ID と、行の並び順の値で指定する。
+        // 行が自分の ID を持つ表（入れ子のエンティティ）でも、URL の ID は行の ID ではなく、画面の対象の ID にする。
         var carry=map(button.get("row"));
+        String id=Objects.toString(carry.isEmpty()?row.getOrDefault("id",receiverId):receiverId,"");
+        String result=url(value.replace("{{id}}",enc(id)));
+        // 行の並び順の値は、操作の Form の項目名で渡す（人は番号を入力しない）。
         if(!carry.isEmpty())result+=(result.contains("?")?"&":"?")+enc(formField(s(button,"operation"),s(carry,"param")))+"="+enc(row.get(s(carry,"item")));
         if(!s(button,"kind").equals("submit")&&!s(button,"action").startsWith("POST ")) {{
             String origin=screenKey.contains("/")?from:screenKey;

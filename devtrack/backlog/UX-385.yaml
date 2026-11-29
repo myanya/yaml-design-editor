@@ -1,6 +1,6 @@
 id: UX-385
 title: todos-sysdev の詳細画面の設計で、入れ子の要素の表に、行を番号で指す操作のボタンが出ない（作業項目の削除）
-status: todo
+status: resolved
 kind: bug
 origin_on: 2026-11-28
 origin: todos-sysdev で、詳細画面の画面設計を ID 付きレコードにしたとき（歩 4-2c）
@@ -14,3 +14,8 @@ memo: |-
   歩 2-3 で操作 delete-todo-task を足したときから、画面からこの操作を始めるボタンが無い（Controller と Service はある）。
   歩 4-2c では、変更前と同じ出力にするため、新しい変換定義（detail-pages-details の entity-button）でも同じ絞り込みを残した。
   直すとき: 入れ子の要素の表でも、行を番号で指す操作は row-button（番号を運ぶ row つき）で出す。app/ の todo/detail.html が変わる。
+closed_on: 2026-11-29
+resolutions:
+  - date: 2026-11-29
+    kind: 解決
+    note: "詳細画面の画面設計（detail-pages-details）で、入れ子のエンティティの表に、親のエンティティが対象で行を番号で指定する操作の行ボタンを出すようにした。あわせて 2 か所を直した: 行ボタンの URL の ID が、行（作業項目）の ID になっていたのを、画面の対象（TODO）の ID にした（レポートのテンプレート WebPage.java）。確認画面の「対象の行」に項目が出ていなかったのを、入れ子のエンティティの項目を出すようにした（detail-pages-operations）。アプリの検証テスト（BusinessWebIntegrationTest の taskRowsAreDeletedFromTheDetailPage）で、詳細画面のボタンから確認・確定して論理削除されることを確かめた"

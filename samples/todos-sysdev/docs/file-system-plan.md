@@ -248,6 +248,8 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 新しいレコードの ID を名前に解決し直すと、変更前の画面設計書（詳細画面）3 本とキーの順序まで一致する。`application-web.yaml`・Controller・`app/` は変わらない。
   - 変更前の導出にあった食い違いを 2 つ見つけた。変更前と同じ出力にするため、新しい変換定義にも同じ決まりを残し、devtrack に登録した。
     入れ子の要素の表に、行を番号で指す操作のボタンが出ない（作業項目の削除。UX-385）。表の列の名称が、画面の同じキーの項目の名称で置き換わる（作業項目の「作業」が「タイトル」になる。UX-386）。
+  - 2026-11-29 に、オーナーの確認を得て 2 件とも直した（UX-385・UX-386）。入れ子のエンティティの表に、行を番号で指定する操作の行ボタンを出し、表の列の名称は列の項目（`FLD-`）の名称にした。
+    あわせて、行ボタンの URL の ID（画面の対象の ID にする）と、確認画面の「対象の行」の項目（入れ子のエンティティの項目を出す）も直した。`app/` は `WebPage.java` と `web-model.json` が変わった。
 
 - 4-2d 画面の部品と入力のうち、操作の画面（Form を含む）を ID 付きレコードにした（`detail-pages-operations`。出力は `design/detail/final/screen-designs/operations/<操作>.yaml`）。
   - 形は画面のレコード（`SCR-`）と同じ構造: `id: PAGE-操作`・`source: SCR-`・`kind: operation`・`label`・`process: PRC-`・`form`（`id: FRM-操作`）・`input`（`id: PAGE-操作.input`・`screen: SCR-操作.input`）・`confirm`。

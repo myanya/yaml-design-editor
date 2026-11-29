@@ -1,0 +1,13 @@
+id: UX-387
+title: todos-sysdev の操作の画面で、「対象」のタイトルの項目に名称が無く、画面に項目のキー（title）がそのまま出る
+status: todo
+kind: bug
+origin_on: 2026-11-29
+origin: todos-sysdev で、作業項目の削除の行ボタン（UX-385）を直して、確認画面の HTML を見たとき
+memo: |-
+  操作の入力画面・確認画面の先頭にある「対象」（操作の対象のエンティティの ID とタイトル）の部品は、
+  ID の項目には label（ID）を持つが、タイトルの項目には label が無い
+  （design/detail/final/screen-designs/operations/<操作>.yaml の facts の items が「- item: title」だけ）。
+  生成したアプリの画面では、名称の欄に項目のキー（title）がそのまま出る（<dt>title</dt>）。
+  変更前の導出（screen-designs-operations-derived）からこの形で、歩 4-2d でも同じ出力を保った（detail-pages-operations の receiver-items）。
+  直すとき: タイトルの項目（エンティティのレコードの title が指す FLD-）の名称を label に出す。app/ の web-model.json が変わる。

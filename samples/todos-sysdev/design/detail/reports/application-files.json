@@ -359,7 +359,7 @@
     },
     {
       "path": "app/src/main/java/example/todos/web/WebPage.java",
-      "sha256": "081ae6d8f13c805abcc4b1097413f162bb5185f6da3d5b411fcb3f41097298a9"
+      "sha256": "8b3b3b746664f4773f7c184b8f043fe1411912537291f59d970bfbe21018ec1b"
     },
     {
       "path": "app/src/main/java/example/todos/web/WebReads.java",
@@ -543,7 +543,7 @@
     },
     {
       "path": "app/src/main/resources/web-model.json",
-      "sha256": "978b6a87eab6a60cc99e5be13093a75387fd0dea4e3b6aa0a56ac8c48def7893"
+      "sha256": "d960fd655145bc44cb67703aa18ce0b53e08a209e6da6503f662bc438a24d1e2"
     },
     {
       "path": "app/src/test/java/example/todos/TodoApplicationTest.java",

@@ -166,7 +166,7 @@ page:
                 - item: id
                   label: ID
                 - item: title
-                  label: タイトル
+                  label: 作業
                 - item: done
                   label: 済
                   mark:
@@ -177,6 +177,16 @@ page:
                   label: 作業項目を済にする
                   kind: link
                   to: GET /todo-task/{id}/todo-task.finish/confirm
+                  from: SCR-todo
+                  emphasis: secondary
+                  shownWhen: いつも
+                - operation: ACT-delete-todo-task
+                  label: 作業項目を削除する
+                  kind: link
+                  to: GET /todo/{id}/delete-todo-task/confirm
+                  row:
+                    param: row
+                    item: seq
                   from: SCR-todo
                   emphasis: secondary
                   shownWhen: いつも

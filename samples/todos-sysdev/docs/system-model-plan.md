@@ -104,6 +104,7 @@ LSI の論理合成・テクノロジマッピング・配置配線にならっ�
 | 2026-11-28 | 歩 4-2b: 画面の部品と入力のうち、一覧画面（`design/detail/final/screen-designs/lists/`）を ID 付きレコード（`PAGE-`）にした。変換定義は `detail-pages-lists` の 1 本で、入力は基本設計のレコードと、同じ詳細設計のテーブルへの読み書きのレコードだけ（業務モデル・中間ファイル・マッピングテーブルを読まない）。導出と確定の 2 本（`screen-designs-lists-derived`・`screen-designs-lists`）を消した | 変換定義 67 → 66、文書の形の一覧 25 → 24。`app/` は変わらない |
 | 2026-11-28 | 歩 4-2c: 画面の部品と入力のうち、詳細画面（`design/detail/final/screen-designs/details/`）を ID 付きレコード（`PAGE-`）にした。変換定義は `detail-pages-details` の 1 本で、入力は基本設計のレコードと、同じ詳細設計のテーブルへの読み書きのレコードだけ。導出と確定の 2 本（`screen-designs-details-derived`・`screen-designs-details`）を消した。変更前の導出の食い違い 2 件を devtrack に登録した（UX-385・UX-386） | 変換定義 66 → 65、文書の形の一覧 24 → 21。`app/` は変わらない |
 | 2026-11-28 | 歩 4-2d: 画面の部品と入力のうち、操作の画面と Form（`design/detail/final/screen-designs/operations/`）を ID 付きレコード（`PAGE-`・`FRM-`）にした。変換定義は `detail-pages-operations` の 1 本で、入力は基本設計のレコードと、同じ詳細設計の処理の手順・テーブルへの読み書きのレコード。導出と確定の 2 本（`screen-designs-operations-derived`・`screen-designs-operations`）を消した。Form のクラス名のオーバーライドは `decisions.yaml`（対象 `FRM-`） | 変換定義 65 → 64、文書の形の一覧 21 → 6。`app/` は変わらない |
+| 2026-11-29 | 歩 4-2 で見つけた、変更前からの誤り 2 件を直した（UX-385: TODO 詳細画面の「作業項目」の表に「作業項目を削除する」の行ボタンが出ない、UX-386: 同じ表の列の名称が「タイトル」になる）。行ボタンの URL の ID と、確認画面の「対象の行」の項目も直した | `app/` は `WebPage.java`・`web-model.json`。アプリの検証テストに、詳細画面から作業項目を削除する流れを足した |
 
 ## 進め方
 

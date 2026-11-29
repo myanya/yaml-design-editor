@@ -176,6 +176,29 @@ class BusinessWebIntegrationTest {
         assertEquals(List.of("直した <&>"),commentBodies(id));
     }
 
+    @Test void taskRowsAreDeletedFromTheDetailPage() throws Exception {
+        execute("/todo/register-todo",fields("title","作業項目の対象","summary","行の操作"));
+        String id=jdbc.queryForObject("select id from todo where title='作業項目の対象'",String.class);
+        execute("/todo/"+id+"/add-todo-task",fields("title","一つ目の作業"));
+        execute("/todo/"+id+"/add-todo-task",fields("title","二つ目の作業"));
+        // 詳細画面の「作業項目」の表: 列の名称は作業項目の項目の名称で、行ごとに、番号（並び順）を渡す削除のボタンが出る。
+        // URL の ID は、作業項目の ID ではなく TODO の ID
+        String detail=decode(get("/todo/"+id));
+        assertTrue(detail.contains("<th scope=\"col\">作業</th>"),detail);
+        for(String row:List.of("1","2"))
+            assertTrue(Pattern.compile("/todo/"+id+"/delete-todo-task/confirm\\?[^\"]*\\brow="+row+"\\b").matcher(detail).find(),detail);
+        String origin="&from=todo&origin="+id;
+        String remove="/todo/"+id+"/delete-todo-task";
+        String removing=get(remove+"/confirm?row=1"+origin);
+        assertTrue(removing.contains("一つ目の作業")&&removing.contains("name=\"token\""),removing);
+        assertEquals(302,request(remove,hidden(removing)).statusCode());
+        // 論理削除: 行は残り、画面には出ない
+        assertEquals(List.of(true,false),jdbc.queryForList("select deleted from todo_task where todo_id=? order by seq",Boolean.class,id));
+        String after=get("/todo/"+id);
+        assertTrue(after.contains("二つ目の作業")&&!after.contains("一つ目の作業"),after);
+        assertEquals(404,request(remove+"/confirm?row=9"+origin,null).statusCode());
+    }
+
     @Test void tokensAreIndependentAndStaleStateIsRechecked() throws Exception {
         String first=post("/todo/register-todo/confirm",fields("title","タブ一","summary","並行確認"));
         String second=post("/todo/register-todo/confirm",fields("title","タブ二","summary","並行確認"));

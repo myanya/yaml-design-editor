@@ -751,7 +751,7 @@ pages:
                       - item: id
                         label: ID
                       - item: title
-                        label: タイトル
+                        label: 作業
                       - item: done
                         label: 済
                         mark:
@@ -762,6 +762,16 @@ pages:
                         label: 作業項目を済にする
                         kind: link
                         to: GET /todo-task/{id}/todo-task.finish/confirm
+                        from: todo
+                        emphasis: secondary
+                        shownWhen: いつも
+                      - operation: delete-todo-task
+                        label: 作業項目を削除する
+                        kind: link
+                        to: GET /todo/{id}/delete-todo-task/confirm
+                        row:
+                          param: row
+                          item: seq
                         from: todo
                         emphasis: secondary
                         shownWhen: いつも
@@ -1811,6 +1821,16 @@ pages:
                 table: tasks
                 param: row
                 item: seq
+              items:
+                - item: id
+                  label: ID
+                - item: title
+                  label: 作業
+                - item: done
+                  label: 済
+                  mark:
+                    'true': 済
+                    'false': 未
           - form:
               action: POST /todo/{id}/delete-todo-task
               hidden:

@@ -504,8 +504,8 @@ rules:
               $of: ref
         entity:
           $copy: entity
-  # 入れ子で持つ要素（エンティティ）の表: 列は、その要素の項目。行のボタンは、その要素を受け手にする操作
-  # （変更前の導出と同じ結果にするため、行を番号で指す操作のボタンは出していない。devtrack UX-385）
+  # 入れ子のエンティティの表: 列は、そのエンティティの項目。行ボタンは、画面のレコードの rowButtons のうち、
+  # そのエンティティを対象にする操作と、親のエンティティが対象で行を番号で指定する操作
   - id: table-part
     with:
       - row
@@ -585,8 +585,7 @@ rules:
       $of: entity
       $build:
         $apply: column
-  # 表の列 1 つ。名称は、画面の値の項目に同じキーの項目があれば、その項目の名称
-  # （変更前の導出と同じ結果にするための決まり。入れ子の要素の列の名称が、画面の項目の名称で置き換わる。devtrack UX-386）
+  # 表の列 1 つ。名称は、列の項目（FLD-）の名称
   - id: column
     build:
       $apply: shown
@@ -596,51 +595,7 @@ rules:
         link:
           $copy: link
         label:
-          $first:
-            - $apply: first
-              $with:
-                matches:
-                  $apply: screen-item-labels
-                  $with:
-                    wanted:
-                      $copy: key
-            - $copy: label
-  - id: screen-item-labels
-    with:
-      - wanted
-    build:
-      $each: items
-      $of: element
-      $flatten: true
-      $build:
-        $apply: item-label-if
-        $with:
-          wanted:
-            $copy: .
-            $of: wanted
-          row:
-            $apply: field-row
-            $with:
-              ref:
-                $copy: item
-  - id: item-label-if
-    with:
-      - wanted
-      - row
-    when:
-      - of: row
-        path: values.record.key
-        equals:
-          $copy: .
-          $of: wanted
-    build:
-      - $copy: values.record.label
-        $of: row
-  - id: item-label-if
-    with:
-      - wanted
-      - row
-    build: []
+          $copy: label
   # 空の並びは出さない
   - id: non-empty
     with:
@@ -652,7 +607,7 @@ rules:
     build:
       $copy: .
       $of: list
-  # 入れ子で持つ要素の表の行のボタン: その要素を受け手にする操作だけ
+  # 入れ子のエンティティの表の行ボタン: そのエンティティを対象にする操作
   - id: entity-button
     with:
       - action
@@ -665,6 +620,21 @@ rules:
           $of: entity
     build:
       - $apply: button-of
+        $with:
+          action:
+            $copy: .
+            $of: action
+  # 親のエンティティが対象で、行を番号で指定する操作（row を持つ操作）: 番号を渡す行ボタンにする
+  - id: entity-button
+    with:
+      - action
+      - entity
+    when:
+      - of: action
+        path: row
+        exists: true
+    build:
+      - $apply: row-button-of
         $with:
           action:
             $copy: .
