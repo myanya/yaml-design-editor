@@ -10,7 +10,7 @@ implementation:
 tests:
 - name: DefinitionScopesTest
 - name: ValidateScopesTest
-  note: 生成の $validate の scopes（読むスコープの外の定義を検証にだけ追加）
+  note: 生成の $validate の scopes（読むスコープの外の定義と、どのスコープにも入らない定義を検証にだけ追加）
 design:
 - label: workspace
   link: architecture/workspace.md

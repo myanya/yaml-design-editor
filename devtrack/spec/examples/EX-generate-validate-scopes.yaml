@@ -1,7 +1,7 @@
 id: EX-generate-validate-scopes
 title: "検証にだけ、別のスコープのスキーマとビュー定義を追加する"
 area: generation
-compare_with: [EX-generate-validate, EX-generate-validate-scopes-unknown]
+compare_with: [EX-generate-validate, EX-generate-validate-scopes-unknown, EX-generate-validate-scopes-unscoped]
 illustrates: [KW-template.$validate, KW-generator.scope]
 files:
   - path: ".yde/workspace.yaml"

@@ -13,7 +13,7 @@ implementation:
     module: workspace-core
   - path: workspace-core/workspace/SchemaModels.kt
     module: workspace-core
-    detail: 組み立てたスキーマの定義検査と型解決を既存の読み取りへ接続。$validate の scopes でスコープの定義を検証にだけ追加
+    detail: 組み立てたスキーマの定義検査と型解決を既存の読み取りへ接続。$validate の scopes でスコープの定義と、どのスコープにも入らない定義を検証にだけ追加
   - path: workspace-core/workspace/SchemaUses.kt
     module: workspace-core
     detail: 型への参照と明記を保った利用箇所の指定場所
@@ -61,7 +61,7 @@ tests:
   - name: GeneratedValidationTest
     note: 組み立てた文書の構造・参照・成立条件、予約領域と未割当文書の拒否
   - name: ValidateScopesTest
-    note: $validate の scopes で検証にだけ追加するスコープの定義、業務モデルの項に現れないこと、存在しないスコープと内容の違う重なりの拒否
+    note: $validate の scopes で検証にだけ追加するスコープの定義とどのスコープにも入らない定義、業務モデルの項に現れないこと、存在しないスコープと内容の違う重なりの拒否、エラーの文面の場所
   - name: TodosSystemDocumentsTest
     note: 全設計書の確定、設計間の補正の伝達、段階を間違えた入力の拒否、アプリを混ぜない設計用コピーと再生成
   - name: TodosApplicationTest

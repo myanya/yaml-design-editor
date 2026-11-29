@@ -175,8 +175,9 @@ object Generators {
         // 業務モデルは、生成の定義が読むスコープごとに 1 回だけ作る。段の項は、スコープと段の組ごとに 1 回（誤りも 1 回だけ出す）
         val business = HashMap<String?, YNode?>()
         val models = HashMap<Pair<String?, String?>, YNode?>()
-        // $validate の scopes が検証に追加する、スコープのスキーマ文書とビュー定義の原文（スコープごとに 1 回だけ読む。業務モデルの項には入れない）
-        val scopeDefinitions = HashMap<String, ScopeDefinitions>()
+        // $validate の scopes が検証に追加する、スコープのスキーマ文書とビュー定義の原文（スコープごとに 1 回だけ読む。業務モデルの項には入れない）。
+        // キーが null のものは、どのスコープにも入らない定義
+        val scopeDefinitions = HashMap<String?, ScopeDefinitions>()
         val validate = { input: YNode -> SchemaModels.validate(input) { scope -> scopeDefinitions.getOrPut(scope) { BusinessModel.scopeDefinitions(session, scope) } } }
         val outputs = mutableListOf<GeneratedDocument>()
         val completed = mutableSetOf<String>()

@@ -502,6 +502,79 @@ build:
       design/final/task.yaml: {id: REC-task}
 ```
 
+## scopes を書くと、どのスコープにも入らない定義も検証に追加する
+
+- ID: EX-generate-validate-scopes-unscoped
+- 示す仕様: KW-template.$validate
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/review.yaml`
+
+```yaml
+checked:
+  design/final/task.yaml: {id: REC-task, source: task}
+schemas: [record]
+```
+
+`.yde/workspace.yaml`
+
+```yaml
+scopes:
+  - {id: business, include: ['schemas/business/**']}
+  - {id: design, include: ['schemas/design/**', 'transforms/**'], uses: [business]}
+```
+
+`.yde/schemas/shared.yaml`
+
+```yaml
+id: shared
+kind: library
+definitions:
+  code: {type: string, maxLength: 4}
+```
+
+`.yde/schemas/business/task.yaml`
+
+```yaml
+id: task
+match: 'tasks/*.yaml'
+entity: {type: task, defines: true}
+root:
+  type: object
+  fields:
+    - {key: id, type: id, required: true}
+    - {key: code, type: 'shared#code'}
+```
+
+`.yde/schemas/design/record.yaml`
+
+```yaml
+id: record
+match: 'design/final/*.yaml'
+root:
+  type: object
+  fields:
+    - {key: id, type: id, required: true}
+    - {key: source, type: ref}
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+scope: design
+output: design/review.yaml
+input:
+  checked:
+    $validate:
+      schemas: {$each: schemas, $of: model, $build: {$copy: declared}}
+      scopes: [business]
+      documents:
+        design/final/task.yaml: {id: REC-task, source: task}
+  schemas: {$each: schemas, $of: model, $build: {$copy: id}}
+build: {$copy: .}
+```
+
 ## each を省くと、業務モデル全体から 1 文書を作る
 
 - ID: EX-generate-whole-model
