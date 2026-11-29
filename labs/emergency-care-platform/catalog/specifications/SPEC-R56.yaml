@@ -1,0 +1,12 @@
+id: SPEC-R56
+title: SOCレポートによる統制確認
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-56
+statement: 構築基盤のデータ取扱いと統制について、年2回公表されるSOCレポートを利用できる。
+acceptance: 対象サービス・期間・統制範囲を特定したレポートと責任分界を確認し、採用基盤での対応方法を判断する。
+notes: 原資料で説明された製品の監査資料。代替基盤で同等と扱うかは別途判断する。
+parent: SPEC-N03

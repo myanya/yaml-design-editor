@@ -1,0 +1,12 @@
+id: SPEC-R68
+title: 盗難・紛失端末の遠隔削除
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N03
+sources:
+- FR-NF-68
+statement: 実証用端末の盗難・紛失時に遠隔でデータを削除できるようにする。
+acceptance: 対象データ・端末・実施権限を定め、架空データを使った端末管理基盤の試験で遠隔削除と結果を確認する。
+notes: 実端末やユーザーのデータは今回操作しない。削除範囲とオフライン端末の扱いは別途決定する。

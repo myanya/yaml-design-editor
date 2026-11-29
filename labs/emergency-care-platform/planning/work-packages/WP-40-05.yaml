@@ -4,17 +4,37 @@ kind: task
 parent: WP-40
 order: 4005
 breakdown: defined
-status: in-progress
+status: done
 owner: Codex
-summary: 実認証・実配信・GPS等の差異を記録した。対象全体への展開は途中。
-nextAction: 未着手・YDEの制約・外部基盤依存を区別して方針を付ける。
-evidence: []
+summary: 67末端仕様と未分解の親候補を踏まえ、19差異の理由・代替・根拠・確認先・再評価条件を整理した。要求との72組を逆引きし、台帳検証と外部要求の充足を分離した。
+nextAction: WP-20で残条件を分解し、WP-40-06で追加分の実行範囲と差異を再点検する。
+evidence:
+- .yde/schemas/assurance/model-gap.yaml
+- .yde/views/assurance/gap-specifications.yaml
+- assurance/tests/suites/gap-management.yaml
+- assurance/decisions/DEC-12.yaml
+- output/gap-response-plan.md
 references:
+- DEC-12
 - GAP-01
 - GAP-02
+- GAP-03
+- GAP-04
 - GAP-05
+- GAP-06
 - GAP-07
 - GAP-08
+- GAP-09
+- GAP-10
+- GAP-11
+- GAP-12
+- GAP-13
+- GAP-14
+- GAP-15
+- GAP-16
+- GAP-17
+- GAP-18
+- GAP-19
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 外部連携・権限・非機能の代替を整理する
@@ -22,4 +42,4 @@ deliverables:
 - 外部連携・権限・非機能の差異と代替・確認先
 acceptance:
 - 対象要求ごとに未着手・YDE制約・外部基盤依存を区別し、代替・残る不足・確認先を記録している。
-notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。
+notes: 今回の対象は67末端仕様と既存の未分解親候補。代替・確認計画の整理完了であり、外部基盤・認証・非機能の充足や全資料の分解完了ではない。

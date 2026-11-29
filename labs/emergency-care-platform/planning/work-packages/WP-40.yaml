@@ -21,7 +21,7 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 入力・通知・マスタ・ユーザー・QRに加え、画像10分と事案48時間を観測時刻で実行可能にした。実時計・全経路の認可・外部接続との差異は残る。
-nextAction: WP-40-05で外部連携・権限・非機能の代替と評価範囲を整理する。
+summary: 代表業務・運用支援・時間条件を実行でき、19差異に代替と確認先を記録した。実接続と未分解条件は残る。
+nextAction: WP-20の残条件を分解し、WP-40-06で追加分の実行範囲を再点検する。
 evidence: []
 references: []

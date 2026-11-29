@@ -21,3 +21,17 @@ specifications:
 - SPEC-R48
 - SPEC-R49
 - SPEC-R50
+- SPEC-R65
+causes:
+- external-platform
+handling: alternative-model
+rationale: 医療機関IDと電話合意は申告値で、実認証・認可には接続していない。YDE一般の表現不能とは断定しない。
+models:
+- confirm-case
+- withdraw-case
+- register-response
+basis:
+- assurance/tests/suites/business.yaml
+- sources/originals/05-architecture-er.pdf
+confirmation: 医療機関/管理者の二要素認証と役割別の許可・拒否を、UI・API・画像の直接参照を含めて検証する。管理者の例外閲覧は承認と監査を確認する。
+nextAction: 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。

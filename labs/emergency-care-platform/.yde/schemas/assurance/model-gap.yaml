@@ -35,6 +35,8 @@ root:
       label: 仕様未確定
     - value: runtime
       label: 実行環境
+    - value: nonfunctional
+      label: 非機能・運用
     required: true
   - key: impact
     label: 満たせない要求
@@ -64,3 +66,106 @@ root:
       idPatterns:
       - SPEC-*
     required: true
+  - key: causes
+    label: 残る理由（複数選択）
+    type: array
+    unique: true
+    required: true
+    item:
+      type: enum
+      values:
+      - value: not-started
+        label: 詳細化・実装が未着手
+      - value: yde-constraint
+        label: 再現済みのYDE制約
+      - value: external-platform
+        label: 外部基盤・運用が必要
+      - value: undecided
+        label: 仕様・判断が未確定
+  - key: handling
+    label: 今回の対応方針
+    type: enum
+    values:
+    - value: alternative-model
+      label: 代替モデルあり
+    - value: confirmation-plan
+      label: 確認計画を記録
+    - value: specification-review
+      label: 仕様・判断の確認待ち
+    - value: not-started
+      label: 詳細化未着手
+    required: true
+  - key: rationale
+    label: 分類の根拠
+    type: text
+    required: true
+  - key: models
+    label: 実行できる代替の定義
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - '*'
+  - key: basis
+    label: 根拠・再現手順
+    type: array
+    unique: true
+    required: true
+    item:
+      type: file
+  - key: confirmation
+    label: 再評価で確認する内容と証跡
+    type: text
+    required: true
+  - key: nextAction
+    label: 次にすること
+    type: text
+    required: true
+constraints:
+- id: gap-required-classification
+  match: &id001
+  - node:
+      entity: model-gap
+      bind: g
+  check:
+  - gt:
+    - count:
+        each:
+          of: g
+          path: causes
+        value: 1
+    - 0
+  - gt:
+    - count:
+        each:
+          of: g
+          path: basis
+        value: 1
+    - 0
+  - gt:
+    - count:
+        each:
+          of: g
+          path: specifications
+        value: 1
+    - 0
+  level: error
+  message: 差異には残る理由・根拠・対象仕様を1件以上記録してください。
+- id: gap-alternative-needs-model
+  match: *id001
+  where:
+  - of: g
+    path: handling
+    equals: alternative-model
+  check:
+  - gt:
+    - count:
+        each:
+          of: g
+          path: models
+        value: 1
+    - 0
+  level: error
+  message: 代替モデルありの方針には実行定義の参照が必要です。

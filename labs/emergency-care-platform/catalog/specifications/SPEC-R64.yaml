@@ -1,0 +1,12 @@
+id: SPEC-R64
+title: 準拠対象文書と適用版の確定
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-64
+statement: 政府統一基準群、厚生労働省情報セキュリティポリシー、医療情報システムの安全管理に関するガイドライン、提供事業者における安全管理ガイドラインを準拠対象として扱う。
+acceptance: 対象文書の実証時の版と後続環境への適用版・範囲を特定し、条項別の要求・担当・証跡を確認する。
+notes: 公開仕様書の列挙だけでは版・全条項が確定しない。外部文書の取得と照合は別作業であり、本ラボの準拠実績ではない。
+parent: SPEC-N03

@@ -6,6 +6,7 @@ maturity: reviewable
 evaluationUnit: true
 sources:
 - FR-F-1-1-2-9
+- FR-SRC-02-12
 statement: 位置情報を自動取得し目安の出動場所を記録する。
 acceptance: 端末GPSと位置変換を通じて住所が記録される。
 notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。

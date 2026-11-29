@@ -10,6 +10,7 @@
 |---|---:|---|
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
+| TEST-GAPS 差異の理由・代替・再評価計画 | 16 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 |
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
@@ -139,6 +140,22 @@
 | [CHECK-D-019 マスタ削除後も登録入口と他のマスタが残る](../assurance/tests/suites/dashboard.yaml) | view | 4 | — | — |
 | [CHECK-D-020 仕様・差異のダッシュボードも引き続き開ける](../assurance/tests/suites/dashboard.yaml) | view | 1 | — | — |
 | [CHECK-D-021 ダッシュボード経由の対象で操作した結果を検証する](../assurance/tests/suites/dashboard.yaml) | validate | 2 | — | — |
+| [CHECK-G-001 差異の分類・根拠・仕様参照を検証](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
+| [CHECK-G-002 全19差異の対応方針を一覧で確認](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
+| [CHECK-G-003 未分解の親仕様も含めて要求から差異を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
+| [CHECK-G-004 対応方針ごとの件数を日本語の見出しで集計](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
+| [CHECK-G-005 差異の確認計画をYAMLから生成](../assurance/tests/suites/gap-management.yaml) | report | 1 | — | — |
+| [CHECK-G-006 台帳の整備で要求の実行済みや充足を増やさない](../assurance/tests/suites/gap-management.yaml) | view | 3 | — | — |
+| [CHECK-G-007 残る理由が空の差異を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
+| [CHECK-G-008 未知の理由区分を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 1 | — | — |
+| [CHECK-G-009 根拠が空の制約判定を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
+| [CHECK-G-010 実行定義がない代替モデルありを拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
+| [CHECK-G-011 再評価の確認内容が欠落した差異を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 1 | — | — |
+| [CHECK-G-012 対象仕様が空の差異を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
+| [CHECK-G-013 評価と差異の対象仕様が一致しない参照を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
+| [CHECK-G-014 受け手付き登録へのLifecycle入口の結合制約を再現](../assurance/tests/suites/gap-management.yaml) | validate | 1 | 受け手を持たない操作 | — |
+| [CHECK-G-015 負例を復元して全体の整合を確認](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
+| [CHECK-G-016 差異ダッシュボードの追加一覧と集計を解決](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-I-001 GCSは3文字でも数字以外が含まれる入力を拒否する](../assurance/tests/suites/input-rules.yaml) | action | 0 | GCS | — |
 | [CHECK-I-002 閏年の2月29日は受け付け、取得困難な任意項目の省略を認める](../assurance/tests/suites/input-rules.yaml) | action | 1 | — | — |
 | [CHECK-I-003 平年の2月29日を無効な日付として拒否する](../assurance/tests/suites/input-rules.yaml) | action | 0 | 生年月日 | — |

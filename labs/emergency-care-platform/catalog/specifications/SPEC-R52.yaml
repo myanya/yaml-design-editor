@@ -1,0 +1,12 @@
+id: SPEC-R52
+title: 利用規模と同時アクセスの目安
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-52
+statement: 救急隊35隊・医療機関8機関の終日利用を想定し、同時アクセス最大43件、1アクセス10操作で操作件数最大430件を目安とする。
+acceptance: 43同時利用・430操作を試験条件へ落とし込み、操作の時間幅・混在比・応答時間・許容失敗率を合意して負荷試験する。
+notes: 数値は実証規模の目安。430件/秒や応答時間のSLAとは読み替えない。
+parent: SPEC-N02

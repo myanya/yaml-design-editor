@@ -1,0 +1,12 @@
+id: SPEC-R63
+title: 緊急停止時の架電への切替
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-63
+statement: 障害等でPFによる搬送調整が継続困難な場合、緊急停止して架電のみの業務へ切り替える。
+acceptance: 停止判断者・連絡先・切替条件を定め、模擬障害で架電への切替を確認する。復旧・再開の承認条件は別途決定する。
+notes: 実証中に緊急停止は発生していない。実障害対応済みとは扱わない。
+parent: SPEC-N04

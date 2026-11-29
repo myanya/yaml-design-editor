@@ -10,3 +10,16 @@ specifications:
 - SPEC-R13
 - SPEC-R29
 - SPEC-R32
+causes:
+- external-platform
+handling: alternative-model
+rationale: 通知レコードの宛先・項目・チャネルは検証済みだが、実配送サービスは接続していない。
+models:
+- register-case
+- register-response
+- confirm-case
+basis:
+- assurance/tests/suites/business.yaml
+- sources/originals/02-platform-specification.pdf
+confirmation: 架空宛先への送受信、対象外への非配信、配送結果を確認する。再送・重複・失敗時の扱いは資料未確定の試験条件として合意する。
+nextAction: SMSとサイト通知の接点・結果・失敗時の運用を設計する。

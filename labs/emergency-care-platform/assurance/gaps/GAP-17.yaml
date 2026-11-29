@@ -1,0 +1,19 @@
+id: GAP-17
+title: 外部基準の適用版と条項照合
+kind: unknown
+impact: 列挙された準拠文書について、対象版と適用条項を確認する。
+alternative: 保存した仕様書の列挙を要件とし、外部基準そのものと分けて管理する。
+remaining: 実証時の参照版・適用範囲が未確定。外部基準の本文は未取得で、条項別評価・準拠判断は未実施。
+owner: 依頼者・情報管理責任者・基準照合担当
+revisit: 参照版と後続環境に適用する基準を指定したとき
+specifications:
+- SPEC-R64
+causes:
+- undecided
+handling: specification-review
+rationale: 資料は4文書を列挙するが版と全適用条項を示さない。現在版を実証時の根拠に自動置換しない。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 実証時の参照版と次段階の適用版を別資料として固定し、条項別の責任者と証跡を照合する。
+nextAction: 参照版・適用範囲を確認したうえで、追加取得と条項分解を計画する。

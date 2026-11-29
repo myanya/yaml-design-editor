@@ -1,0 +1,12 @@
+id: SPEC-R66
+title: 国内データセンターでの保管
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N03
+sources:
+- FR-NF-66
+statement: 登録データを国内大手IT企業2社の国内データセンターで厳重に保管する。
+acceptance: 保存先・運用主体・複製先の所在と責任分界を基盤資料で確認し、代替基盤との相違を判断する。
+notes: 原資料の製品構成を保持する。ローカルPCの所在だけで国内保管の充足としない。

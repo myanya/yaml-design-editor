@@ -10,3 +10,15 @@ specifications:
 - SPEC-R21
 - SPEC-R47
 - SPEC-R48
+causes:
+- external-platform
+handling: alternative-model
+rationale: 台帳の保守・参照整合は検証済みだが認証ユーザーと結び付いていない。
+models:
+- register-hospital-user
+- update-hospital-user
+- delete-hospital-user
+basis:
+- assurance/tests/suites/support.yaml
+confirmation: 台帳の登録・更新・削除を認証基盤の発行・変更・失効へ対応づけ、失効後のログインと既存セッションの扱いを確認する。
+nextAction: 認証基盤の属性・同期・失効の連携方法を決める。

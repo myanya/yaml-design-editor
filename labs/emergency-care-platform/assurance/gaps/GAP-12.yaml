@@ -1,0 +1,21 @@
+id: GAP-12
+title: 規模・容量の試験条件と基盤
+kind: nonfunctional
+impact: 実証規模を支える容量と負荷を、採用環境で検証する。
+alternative: 43同時・430操作・約9GBの前提をカタログへ残し、試験条件の確認計画を作る。
+remaining: 応答時間・操作の時間幅・許容失敗率・余裕率が未確定。大容量データの投入・負荷試験は未実施。
+owner: 依頼者・性能試験担当・基盤担当
+revisit: 対象環境と負荷・容量の受入条件を合意したとき
+specifications:
+- SPEC-R52
+- SPEC-R53
+causes:
+- undecided
+- external-platform
+handling: specification-review
+rationale: 目安の数値はあるが、合否の基準と試験対象の基盤が未確定。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 43同時・430操作の時間幅と操作構成、約9GBのデータ条件を合意し、負荷・容量試験の入力と計測結果を保存する。
+nextAction: 性能・容量の合格条件を決めて試験計画へ落とし込む。

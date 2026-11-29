@@ -1,0 +1,21 @@
+id: GAP-16
+title: 停止・架電切替・再開の運用
+kind: nonfunctional
+impact: 計画停止と緊急停止を区別し、架電による搬送調整へ切り替える。
+alternative: 図4-1と本文に沿った停止前・停止中・再開時の確認項目を台帳に残す。
+remaining: 停止画面・利用無効化・復旧判定・周知・架電の訓練は未実装・未実施。CLIの終了を業務の切替検証とは扱わない。
+owner: 運用責任者・救急隊/医療機関の連絡担当・基盤担当
+revisit: 停止判断者・周知経路・復旧基準を決めたとき
+specifications:
+- SPEC-R62
+- SPEC-R63
+causes:
+- not-started
+- external-platform
+handling: confirmation-plan
+rationale: 停止フローを資料から抽出した段階で、停止制御・実際の周知・架電訓練は未実施。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 計画停止の周知から再開までを図4-1に照合し、緊急停止は別の判断・連絡経路で模擬訓練する。画面・架電切替・再開承認の記録を残す。
+nextAction: 停止判断者・周知先・停止画面・架電切替・再開の責任分担を具体化する。

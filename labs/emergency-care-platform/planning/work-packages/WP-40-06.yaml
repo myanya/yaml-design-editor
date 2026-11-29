@@ -1,0 +1,26 @@
+id: WP-40-06
+title: 追加仕様の実行範囲と差異を再点検する
+kind: task
+parent: WP-40
+order: 4006
+breakdown: defined
+status: planned
+owner: Codex
+summary: 残る資料条件の分解後に、追加仕様を業務モデルと差異へ対応づける作業を分離した。
+nextAction: WP-20-03/04/05の追加分ごとに、実行する範囲と未着手・外部依存・不明点を確認する。
+evidence: []
+references:
+- GAP-03
+- GAP-06
+- GAP-17
+dependsOn:
+- WP-20-03
+- WP-20-04
+- WP-20-05
+startCondition: 追加で分解した仕様と出典・受入条件が利用できる。
+objective: 全対象への展開で生じる実行モデル・差異の対応漏れを防ぐ。
+deliverables:
+- 追加仕様のモデル・検証・差異への対応と上位工程の再評価
+acceptance:
+- 残る対象箇所を処置したうえで、追加仕様が実行定義または理由・確認先付きの差異へ結び付いている。
+notes: 全体の洗い出しが終わる前に、列挙済み作業の完了件数だけで目標2を完了としない。

@@ -10,3 +10,15 @@ specifications:
 - SPEC-R40
 - SPEC-R49
 - SPEC-R50
+causes:
+- not-started
+- external-platform
+handling: alternative-model
+rationale: 画像・URL・隊の台帳保守は検証済みだが、QR生成・読取・フォーム起動は未実装。
+models:
+- register-emergency-qr
+- update-emergency-qr
+basis:
+- assurance/tests/suites/support.yaml
+confirmation: 実QRの生成・読取結果、URL/画像/紙媒体の一致、フォームの隊・車両の初期値と編集禁止を確認する。
+nextAction: QR生成読取とフォームの接続方式を決める。

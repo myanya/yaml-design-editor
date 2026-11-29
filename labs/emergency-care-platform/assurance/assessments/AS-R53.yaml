@@ -1,0 +1,11 @@
+id: AS-R53
+title: 実証データ量の見積り
+specification: SPEC-R53
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-12
+rationale: 原資料を照合し、確認計画と残る不足を差異へ記録した。要求自体の実行・外部基盤の試験は未実施。台帳検証の成功を業務仕様の充足根拠にしない。

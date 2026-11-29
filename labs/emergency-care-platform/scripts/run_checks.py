@@ -197,7 +197,8 @@ class Runner:
                 result = {}
             rejection = step.get('rejection')
             if rejection:
-                if not (code != 0 or result.get('ok') is False):
+                # validate は終了コード0でもスキーマの拒否を schemaErrors に返す。
+                if not (code != 0 or result.get('ok') is False or result.get('schemaErrors')):
                     raise ValueError('拒否すべき操作が成功しました。')
                 if rejection not in message + canonical(result):
                     raise ValueError(f'期待した拒否理由がありません: {rejection}')

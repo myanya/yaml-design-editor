@@ -1,0 +1,12 @@
+id: SPEC-R65
+title: 管理者サイトの二要素認証
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-65
+statement: 管理者向けサイトはシステム管理者が二要素認証でログインする。
+acceptance: 管理者アカウントでも二要素の検証を必須とし、未認証・片方だけの認証による管理機能の利用を拒否する。
+notes: 別紙3では救急隊はアカウント・ログインなし、医療機関と管理者は二要素認証。登録と参照の経路を分けて確認する。
+parent: SPEC-N03

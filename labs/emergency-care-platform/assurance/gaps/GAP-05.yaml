@@ -8,3 +8,13 @@ owner: 依頼者・後続設計担当
 revisit: 外部連携モデルを拡張するとき
 specifications:
 - SPEC-R17
+causes:
+- not-started
+- external-platform
+handling: confirmation-plan
+rationale: GPS・住所変換は台帳のみで、模擬入力のモデルも実接続も未作成。未着手と端末/APIへの依存を併記する。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 端末GPSから取得した緯度経度を住所へ変換して登録することを接続記録で確認する。位置許可拒否・API失敗時の扱いは別途合意する。
+nextAction: GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。

@@ -5,8 +5,8 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守に加え、画像10分・事案48時間の条件を実行した。観測時刻による代替と実時計・認可の残差を区別している。
-nextAction: WP-40-05で外部基盤・権限・非機能の代替と評価範囲へ進む。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、外部依存・未着手・再現済み制約を19差異へ整理した。未分解仕様の追加分を再点検する作業が残る。
+nextAction: WP-20の分解後にWP-40-06で追加仕様とモデル・差異を再点検する。
 evidence: []
 references: []
 dependsOn: []

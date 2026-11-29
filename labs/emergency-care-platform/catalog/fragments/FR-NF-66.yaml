@@ -1,0 +1,10 @@
+id: FR-NF-66
+title: 国内データセンターでの保管
+source: SRC-02
+pdfPage: 17
+printedPage: '15'
+location: 表4-3 No.5 物理対策・第1項
+disposition: adopt
+review: reviewed
+reason: 表4-3の続きと描画を照合し、物理対策・障害対策を確認単位へ分解した。
+notes: DEC-12。実証時の製品機能をラボの実績には数えない。

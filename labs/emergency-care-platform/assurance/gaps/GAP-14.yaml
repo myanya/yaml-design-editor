@@ -1,0 +1,23 @@
+id: GAP-14
+title: 認証・データ・端末の監査記録
+kind: security
+impact: ログイン履歴、データ登録者・日時、端末操作ログを区別して取得・管理する。
+alternative: 3種類の記録について対象・保持条件・確認証跡を台帳へ整理する。
+remaining: 業務履歴は申告の隊ID・日時であり認証の監査証跡ではない。ログイン基盤と端末管理基盤は未接続。
+owner: 認証基盤担当・端末管理担当・運用責任者
+revisit: 認証主体・信頼する時刻・端末管理と保全の方式を決めたとき
+specifications:
+- SPEC-R57
+- SPEC-R58
+- SPEC-R59
+causes:
+- external-platform
+- not-started
+handling: confirmation-plan
+rationale: 本人性・時刻・端末からの収集を保証する実装は未着手。業務履歴だけで保証したとは扱わない。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+- .yde/schemas/business/care-behavior.yaml
+confirmation: ログイン履歴6か月、データ登録者/日時、端末操作者/操作/日時をそれぞれ検索できる記録と保全手順を確認する。
+nextAction: 認証・データ・端末のログ取得点と保管・閲覧権限を設計する。

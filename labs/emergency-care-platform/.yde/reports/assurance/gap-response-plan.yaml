@@ -1,0 +1,91 @@
+id: gap-response-plan
+name: 差異の代替と再評価計画
+description: 差異と仕様のYAML原本から生成。未実施の外部試験を充足とは扱わない。
+build:
+  gaps:
+    $each:
+      $view: model-gaps
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      kind:
+        $map:
+          $copy: values.区分
+        $using:
+          external: 外部連携
+          security: 認証・認可
+          presentation: 画面差異
+          unimplemented: 未実装
+          unknown: 仕様未確定
+          runtime: 実行環境
+          nonfunctional: 非機能・運用
+      causes:
+        $each: values.残る理由
+        $build:
+          label:
+            $map:
+              $copy: .
+            $using:
+              not-started: 詳細化・実装が未着手
+              yde-constraint: 再現済みのYDE制約
+              external-platform: 外部基盤・運用が必要
+              undecided: 仕様・判断が未確定
+      handling:
+        $map:
+          $copy: values.対応方針
+        $using:
+          alternative-model: 代替モデルあり
+          confirmation-plan: 確認計画を記録
+          specification-review: 仕様・判断の確認待ち
+          not-started: 詳細化未着手
+      impact:
+        $copy: values.要求
+      specifications:
+        $each: values.対象仕様
+        $build:
+          value:
+            $copy: .
+      alternative:
+        $copy: values.代替
+      models:
+        $each: values.実行定義
+        $build:
+          value:
+            $copy: .
+      remaining:
+        $copy: values.残る差異
+      rationale:
+        $copy: values.分類の根拠
+      basis:
+        $each: values.根拠
+        $build:
+          value:
+            $copy: .
+      confirmation:
+        $copy: values.再評価で確認する内容
+      owner:
+        $copy: values.確認先
+      revisit:
+        $copy: values.再評価条件
+      nextAction:
+        $copy: values.次の作業
+  links:
+    $each:
+      $view: gap-specifications
+    $build:
+      gap:
+        $copy: values.差異
+      spec:
+        $copy: values.仕様
+      leaf:
+        $copy: values.末端仕様
+      statement:
+        $copy: values.要求
+      owner:
+        $copy: values.確認先
+      next:
+        $copy: values.次の作業
+template: gap-response-plan.md
+output: output/gap-response-plan.md

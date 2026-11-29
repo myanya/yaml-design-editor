@@ -11,3 +11,14 @@ specifications:
 - SPEC-R34
 - SPEC-R36
 - SPEC-R45
+causes:
+- undecided
+handling: alternative-model
+rationale: 資料に明記された形式は検証できるが、全選択肢と境界・削除方針は未確定。未確定をYDEの制約としない。
+models:
+- care-case
+basis:
+- assurance/decisions/DEC-08.yaml
+- assurance/tests/suites/input-rules.yaml
+confirmation: 年齢の基準、性別・JCS・GCSの選択肢、参照中のマスタ削除を合意し、境界と拒否例をYAML検証へ追加する。
+nextAction: 実証時の設定または依頼者の判断で入力細則と削除方針を確定する。

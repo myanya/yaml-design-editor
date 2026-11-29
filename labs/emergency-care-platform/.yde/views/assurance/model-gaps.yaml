@@ -1,5 +1,6 @@
 id: model-gaps
-name: 差異と未実現事項
+name: 差異・代替・確認先
+description: 領域と残る理由を分けて管理する。対応方針の整理は要求の充足や差異の解消を意味しない。
 rows:
   idPattern: GAP-*
   schemaIds:
@@ -8,15 +9,42 @@ columns:
 - label: 区分
   schemaId: model-gap
   path: kind
+- label: 残る理由
+  schemaId: model-gap
+  path: causes
+- label: 対応方針
+  schemaId: model-gap
+  path: handling
 - label: 要求
   schemaId: model-gap
   path: impact
+- label: 対象仕様
+  schemaId: model-gap
+  path: specifications
 - label: 代替
   schemaId: model-gap
   path: alternative
+- label: 実行定義
+  schemaId: model-gap
+  path: models
 - label: 残る差異
   schemaId: model-gap
   path: remaining
+- label: 分類の根拠
+  schemaId: model-gap
+  path: rationale
+- label: 根拠
+  schemaId: model-gap
+  path: basis
+- label: 再評価で確認する内容
+  schemaId: model-gap
+  path: confirmation
 - label: 確認先
   schemaId: model-gap
   path: owner
+- label: 再評価条件
+  schemaId: model-gap
+  path: revisit
+- label: 次の作業
+  schemaId: model-gap
+  path: nextAction

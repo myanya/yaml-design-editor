@@ -10,3 +10,16 @@ specifications:
 - SPEC-R15
 - SPEC-R16
 - SPEC-R51
+causes:
+- external-platform
+- not-started
+handling: alternative-model
+rationale: 申告時刻による期限判定は実行できるが、実アップロード時刻・時計・認可は接続していない。
+models:
+- review-image-input
+- register-case-with-images
+- set-simulation-time
+basis:
+- assurance/tests/suites/time-control.yaml
+confirmation: 信頼する時刻を使用し、600秒・172800秒の境界を全参照経路で拒否する。再起動画面と画像追加時の開始時刻保持も画面・接続試験で確認する。
+nextAction: 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。

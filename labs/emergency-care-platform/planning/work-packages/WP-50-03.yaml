@@ -6,8 +6,8 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 48仕様へ評価を拡張し、時間条件3件を代替モデルと残る差異へ対応づけた。全資料の未分解条件を含む評価は継続中。
-nextAction: WP-20の分解に合わせて対象を追加し、台帳操作の検証と実接続の未実現を区別して判定する。
+summary: 67仕様へ評価を拡張し、新しい外部基盤・非機能19仕様は未充足16・保留3で記録した。台帳検証を要求の実行に数えず既存48判定を維持した。
+nextAction: WP-20の残条件の分解に合わせ、モデル・外部確認・未着手を区別して評価する。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml

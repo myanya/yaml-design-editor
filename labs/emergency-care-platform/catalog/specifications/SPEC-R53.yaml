@@ -1,0 +1,12 @@
+id: SPEC-R53
+title: 実証データ量の見積り
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-53
+statement: 患者1件約3MB（画像平均1枚を含む）、約3000件で約9GBを見込む。
+acceptance: 画像を含む想定データを用意し、対象範囲・余裕・保持期間を決めて容量と登録・参照を検証する。
+notes: 見積りの条件であり、画像1件の最大サイズや製品上限の規定ではない。
+parent: SPEC-N02

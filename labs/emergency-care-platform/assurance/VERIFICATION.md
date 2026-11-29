@@ -18,6 +18,7 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 19差異・要求72組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う16手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
@@ -25,6 +26,7 @@
 具体的な入力と期待値はスイートの`steps`に置き、旧Pythonの何番目から移したかを`legacy`に残しています。
 
 `scripts/run_checks.py`は共通の実行処理です。作業コピー、CLI呼出し、値の比較、ファイルの照合、証跡記録を担当します。
+期待する拒否を指定した手順では、終了コード・`ok: false`に加え、YDEの`schemaErrors`も拒否結果として照合します。拒否の指定がない手順のスキーマ不備は失敗です。正常な検証を拒否と誤認しないことは検証器の負例で確認します。
 患者や病院のID、通知ルール、具体的な入力値・期待値をPythonへ書きません。値の抽出と進捗の計算はYDE変換に置きます。
 旧3ファイルはこのランナーを呼ぶ互換入口だけになりました。旧版の証跡を厳密に再現する場合は、その記録時点のGit版を使います。
 
@@ -70,7 +72,7 @@ CLI呼出し前に前回の出力ファイルを取り除き、出力ファイ�
 ## 変更と実行記録
 
 1. YDEでYAML原本を更新し、ワークスペース検証を行います。
-2. `work-progress`・`verification-catalog`・`operation-traceability`のレポートを再生成します。生成Markdownは直接編集しません。
+2. `work-progress`・`verification-catalog`・`operation-traceability`・`gap-response-plan`のレポートを再生成します。生成Markdownは直接編集しません。
 3. [READMEのコマンド](../README.md#受入検証と証跡の更新)で全スイートを実行します。`--suite`を付けた部分実行は全件の証跡として扱いません。
 4. 成功した証跡の版を`--check-evidence`で照合し、別名で保存します。実行記録と適合評価の参照を更新します。
 
@@ -85,8 +87,8 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ## 現在の実行記録
 
-[RUN-YAML-05](runs/RUN-YAML-05.yaml)と[実行証跡](evidence/yaml-tests-05.json)に、227手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+[RUN-YAML-06](runs/RUN-YAML-06.yaml)と[実行証跡](evidence/yaml-tests-06.json)に、243手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理16手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
-既存47件のうち時間条件2件を不充足から部分充足へ更新し、画像非公開の1件を部分充足として追加しました。他の45件の判定値は維持しています。再実行した39件を今回の証跡へ対応づけました。時刻指定による代替の検証であり、実時計・認可・専用フォームの充足とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)と旧証跡も当時の記録として保持しています。
+既存48件の判定値を維持し、再実行した39件を今回の証跡へ対応づけました。外部基盤・非機能等の新規19件は未充足16・保留3で、実行済みにはしていません。19差異の分類と再評価計画の検証を、外部要求の試験や準拠実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)と旧証跡も当時の記録として保持しています。

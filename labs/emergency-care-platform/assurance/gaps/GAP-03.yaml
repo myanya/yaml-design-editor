@@ -18,3 +18,13 @@ specifications:
 - SPEC-R38
 - SPEC-R40
 - SPEC-R46
+causes:
+- not-started
+handling: alternative-model
+rationale: 専用画面の全条件は未分解で、汎用フォームとの差がある。試していない条件をYDEの制約に分類しない。
+models:
+- care-dashboard
+basis:
+- assurance/DASHBOARD.md
+confirmation: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
+nextAction: WP-20-04で図・項目を照合し、必要なUIと実現方法を再判定する。

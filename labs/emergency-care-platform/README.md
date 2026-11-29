@@ -26,12 +26,13 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 
 - 公開 PDF と掲載ページを保存し、出典とハッシュを記録しています。
 - PDF全87ページの所在と別紙1の全55機能行を台帳へ取り込み、業務・画面・役割の目録を用意しています。
-- 48件の末端仕様に受入条件を付け、原機能行・分解済みの親仕様と区別して対応・判定・差異を管理します。
+- 67件の末端仕様に受入条件を付け、原機能行・分解済みの親仕様と区別して対応・判定・差異を管理します。
 - 登録、受入可否の回答・変更、電話合意後の確定、取り下げ・再調整をYAMLの操作とLifecycleで実行できます。
 - 患者の入力項目、登録時年齢の暫定計算、医療圏別の通知先選定、他院への確定・取り下げ通知の模擬記録、医療機関・通知先のマスタ保守を追加しています。
 - ダッシュボードの26操作・13の閲覧／入口をYAML台帳にし、要求仕様・出典・評価・差異・検証へ辿れます。参照があることと、仕様を満たしたことを区別しています。
 - 画像確認・画像付き登録の10分条件と、画像10分・事案48時間の公開範囲を、申告時刻によるモデルとして実行できます。実時計・全参照経路のアクセス制御は未接続です。
 - 医療機関ユーザーの模擬台帳と救急隊QRレコードを登録・更新・削除できます。実認証への接続とQRの生成・読取は差異に残しています。
+- 外部基盤・非機能の19仕様を追加し、19件の差異に理由・代替・根拠・確認先・再評価条件を記録しました。未着手と再現済みのYDE制約を分け、[差異の確認計画](output/gap-response-plan.md)をYAMLから生成します。
 - 資料の細目・図注の読み合わせ、全仕様の分解、入力項目・運用支援への展開は継続中です。当面の3目標の全件完了ではありません。
 - 実験データは架空データに限定します。実運用システムの構築・本番接続はこの段階に含めません。
 
@@ -51,6 +52,7 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 | `data/` | 運用マスタ1（医療圏2・救急隊1・医療機関2・救急隊番号1・病院番号3・ユーザー台帳1・QRレコード1）、搬送事案1、読取不能な模擬画像 |
 | `assurance/` | 対応、差異、判断、シナリオ、実行証跡 |
 | `assurance/capabilities/`・`output/operation-traceability.md` | ダッシュボードの操作・閲覧と要求仕様の対応原本、YDE生成の一覧 |
+| `assurance/gaps/`・`output/gap-response-plan.md` | 差異の理由・代替・再評価条件と確認先、YDE生成の一覧 |
 | `assurance/tests/`・`assurance/behavior/` | 検証の順序・入力・期待値・状態遷移と版照合のYAML原本 |
 | `assurance/projections/` | CLI結果から比較値を取り出すYDEの変換定義 |
 | `scripts/run_checks.py` | 作業コピーでのCLI実行・比較・証跡記録を行う共通ランナー |
@@ -75,6 +77,7 @@ YDE の「ワークスペースを開く」で、この `labs/emergency-care-pla
 具体的な操作手順と画面確認の範囲は[業務ダッシュボード](assurance/DASHBOARD.md)を参照してください。
 ユーザー・QRの追加保守は同文書の[ユーザー台帳とQRレコードを保守する](assurance/DASHBOARD.md#ユーザー台帳とqrレコードを保守する)から試せます。付属SVGは画像参照の動作確認用で、QRコードではありません。
 時間条件は同文書の[時間条件を指定して確認する](assurance/DASHBOARD.md#時間条件を指定して確認する)から試せます。
+差異の分類と確認先は、同文書の[差異の確認計画を管理する](assurance/DASHBOARD.md#差異の確認計画を管理する)から確認・編集できます。
 [操作・閲覧と要求仕様の対応表](output/operation-traceability.md)もYAML原本から生成しています。要求への対応、実験用の追加、残る制限を記載し、判定は既存の適合評価を参照します。
 
 年齢・性別・JCS/GCSの資料照合は `DEC-08` に記録しました。年齢の基準日・閏日の扱い、全選択肢、GCSの各桁の規則は未確定です。実験上の条件は `DEC-05/06`、残る差異は `GAP-09` に記録しています。
@@ -116,6 +119,7 @@ py -3 -m venv scratchpad/emergency-care-checks/venv
 .\yde.cmd report labs/emergency-care-platform work-progress --out output/progress.md
 .\yde.cmd report labs/emergency-care-platform verification-catalog --out output/verification.md
 .\yde.cmd report labs/emergency-care-platform operation-traceability --out output/operation-traceability.md
+.\yde.cmd report labs/emergency-care-platform gap-response-plan --out output/gap-response-plan.md
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-checks/replay.json
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --check-evidence scratchpad/emergency-care-checks/replay.json
 ```

@@ -1,0 +1,12 @@
+id: SPEC-R60
+title: 保存データの暗号化
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-60
+statement: 登録したデータをストレージ上で暗号化して保存する。
+acceptance: 採用基盤の保存対象と鍵管理の責任を確認し、保存時暗号化の設定・適用範囲・運用証跡を取得する。
+notes: ローカルYAML・画像ファイルに暗号化機能を追加したものではない。
+parent: SPEC-N03

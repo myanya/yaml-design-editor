@@ -1,0 +1,20 @@
+id: GAP-15
+title: 保存と通信の暗号化
+kind: security
+impact: 保存時と通信時の暗号化を採用環境の全対象へ適用する。
+alternative: 保存場所・通信経路・鍵管理を確認する計画として管理する。
+remaining: YAML・画像を暗号化していない。実サービスの接続経路・終端・鍵管理と設定検証は未実施。
+owner: 基盤担当・セキュリティ担当
+revisit: 実行環境・保存先・通信経路と適用基準を決めたとき
+specifications:
+- SPEC-R60
+- SPEC-R61
+causes:
+- external-platform
+handling: confirmation-plan
+rationale: 実行環境の保存・通信・鍵管理の保証が必要で、現在のファイル保存とCLI実行は証明にならない。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 保存対象・鍵・通信終端を棚卸しし、設定と実接続の証跡で暗号化の適用範囲を確認する。
+nextAction: 原資料の方式と採用環境の差を記録し、適用基準を確認する。

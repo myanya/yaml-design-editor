@@ -4,13 +4,23 @@ kind: task
 parent: WP-20
 order: 2005
 breakdown: defined
-status: planned
+status: in-progress
 owner: Codex
-summary: 候補は台帳にあるが、確認条件の全件整理は未完了。
-nextAction: 保管・削除・監査・可用性・停止時業務を確認単位にする。
-evidence: []
+summary: 規模・監視・監査・暗号化・停止運用・物理/障害対策等の19仕様を分解し、確認条件と差異を記録した。情報保護の全条項・導入支援などは途中。
+nextAction: SPEC-N01/N05の残条件と、外部基準の参照版・適用範囲を確認して分解する。
+evidence:
+- assurance/decisions/DEC-12.yaml
+- catalog/specifications/SPEC-R52.yaml
+- catalog/specifications/SPEC-R70.yaml
+- output/gap-response-plan.md
 references:
+- SPEC-N01
+- SPEC-N02
+- SPEC-N03
+- SPEC-N04
+- SPEC-N05
 - GAP-07
+- GAP-17
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 情報保護・非機能・運用要求を分解する

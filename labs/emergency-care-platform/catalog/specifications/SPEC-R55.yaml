@@ -1,0 +1,12 @@
+id: SPEC-R55
+title: 脆弱性診断とパッチ適用
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-55
+statement: 第三者による定期的な脆弱性診断を行い、必要に応じて迅速にセキュリティパッチを適用する。
+acceptance: 診断対象・周期と適用判断の期限を決め、診断結果、対応判断、適用後の確認記録を照合する。
+notes: 具体的な周期・迅速の時間は資料にないため独自の数値を原仕様に足さない。
+parent: SPEC-N03

@@ -1,0 +1,51 @@
+id: gap-specifications
+name: 要求ごとの差異と再評価
+description: 1行は差異と対象仕様の組。未分解の親仕様も残し、行数を仕様の母数や適合率にしない。
+rows:
+  match:
+  - node:
+      entity: model-gap
+      bind: g
+  - edge:
+      via: specifications
+  - node:
+      entity: specification
+      bind: s
+  rowKey: s
+columns:
+- label: 差異
+  of: g
+  path: id
+- label: 仕様
+  of: s
+  path: id
+- label: 末端仕様
+  of: s
+  path: evaluationUnit
+- label: 要求
+  of: s
+  path: statement
+- label: 出典
+  of: s
+  path: sources
+- label: 残る理由
+  of: g
+  path: causes
+- label: 対応方針
+  of: g
+  path: handling
+- label: 代替
+  of: g
+  path: alternative
+- label: 残る差異
+  of: g
+  path: remaining
+- label: 確認先
+  of: g
+  path: owner
+- label: 再評価条件
+  of: g
+  path: revisit
+- label: 次の作業
+  of: g
+  path: nextAction

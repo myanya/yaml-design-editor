@@ -93,12 +93,16 @@ constraints:
   check:
   - gt:
     - count:
-        each: {of: a, path: evidence}
+        each:
+          of: a
+          path: evidence
         value: 1
     - 0
   - gt:
     - count:
-        each: {of: a, path: model}
+        each:
+          of: a
+          path: model
         value: 1
     - 0
   - eq:
@@ -146,21 +150,62 @@ constraints:
   message: 原機能行を末端仕様と二重集計しないでください。
 - id: evidence-passed
   match:
-  - node: {entity: assessment, bind: a}
-  - edge: {via: evidence}
-  - node: {entity: verification-run, bind: r}
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: evidence
+  - node:
+      entity: verification-run
+      bind: r
   where:
-  - {of: a, path: result, equals: fulfilled}
+  - of: a
+    path: result
+    equals: fulfilled
   check:
-  - eq: [{of: r, path: result}, passed]
+  - eq:
+    - of: r
+      path: result
+    - passed
   level: error
   message: 充足の根拠にする実行記録は成功している必要があります。
 - id: gaps-required
   match:
-  - node: {entity: assessment, bind: a}
+  - node:
+      entity: assessment
+      bind: a
   where:
-  - {of: a, path: result, oneOf: [partial, unfulfilled, withheld]}
+  - of: a
+    path: result
+    oneOf:
+    - partial
+    - unfulfilled
+    - withheld
   check:
-  - gt: [{count: {each: {of: a, path: gaps}, value: 1}}, 0]
+  - gt:
+    - count:
+        each:
+          of: a
+          path: gaps
+        value: 1
+    - 0
   level: error
   message: 部分充足・未充足・保留の理由を差異台帳へつないでください。
+- id: assessment-gap-target
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: gaps
+  - node:
+      entity: model-gap
+      bind: g
+  check:
+  - includes:
+    - of: g
+      path: specifications
+    - of: a
+      path: specification
+  level: error
+  message: 評価から参照した差異の対象仕様に、評価対象の仕様を含めてください。

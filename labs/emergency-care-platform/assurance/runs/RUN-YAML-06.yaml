@@ -1,0 +1,11 @@
+id: RUN-YAML-06
+title: 差異の再評価計画を含む業務モデル全件検証
+recordedAt: '2026-11-30T02:46:47'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-06.json
+command: scratchpad/emergency-care-gaps/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-gaps/final.json
+scope: 差異管理16、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計243手順と検証器の負例5ケース。19差異・仕様72組の逆引き、分類/根拠/確認内容の欠落、代替定義なし、評価との対象不一致を検出。Lifecycle入口の結合制約を作業コピーのschemaErrorsとして再現。差異の確認計画をYDEで再生成。67評価の判定と未実行の内訳、既存10エンティティ・26操作・13閲覧と仕様117組を確認。新規19仕様は資料照合と確認計画の段階で未充足16・保留3、実行済みへ変更しない。既存48判定を維持し39評価だけ証跡を更新。実SMS/GPS/認証、監査・暗号化・停止訓練・基盤/端末試験・追加画面のクリックは検証していない。

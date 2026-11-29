@@ -1,0 +1,702 @@
+id: TEST-GAPS
+title: 差異の理由・代替・再評価計画
+description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-G-001
+  title: 差異の分類・根拠・仕様参照を検証
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-G-002
+  title: 全19差異の対応方針を一覧で確認
+  source: assurance/tests/suites/gap-management.yaml
+  command: view
+  args:
+  - model-gaps
+  checks:
+  - title: 差異の欠落なし
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - GAP-01
+    - GAP-02
+    - GAP-03
+    - GAP-04
+    - GAP-05
+    - GAP-06
+    - GAP-07
+    - GAP-08
+    - GAP-09
+    - GAP-10
+    - GAP-11
+    - GAP-12
+    - GAP-13
+    - GAP-14
+    - GAP-15
+    - GAP-16
+    - GAP-17
+    - GAP-18
+    - GAP-19
+- id: CHECK-G-003
+  title: 未分解の親仕様も含めて要求から差異を逆引き
+  source: assurance/tests/suites/gap-management.yaml
+  command: view
+  args:
+  - gap-specifications
+  checks:
+  - title: 対応する全組を表示
+    path:
+    - projected
+    - pairs
+    operator: unordered-equals
+    expected:
+    - gap: GAP-01
+      spec: SPEC-R07
+    - gap: GAP-01
+      spec: SPEC-R11
+    - gap: GAP-01
+      spec: SPEC-R14
+    - gap: GAP-01
+      spec: SPEC-R21
+    - gap: GAP-01
+      spec: SPEC-R25
+    - gap: GAP-01
+      spec: SPEC-R41
+    - gap: GAP-01
+      spec: SPEC-R42
+    - gap: GAP-01
+      spec: SPEC-R43
+    - gap: GAP-01
+      spec: SPEC-R44
+    - gap: GAP-01
+      spec: SPEC-R45
+    - gap: GAP-01
+      spec: SPEC-R47
+    - gap: GAP-01
+      spec: SPEC-R48
+    - gap: GAP-01
+      spec: SPEC-R49
+    - gap: GAP-01
+      spec: SPEC-R50
+    - gap: GAP-01
+      spec: SPEC-R65
+    - gap: GAP-02
+      spec: SPEC-R13
+    - gap: GAP-02
+      spec: SPEC-R29
+    - gap: GAP-02
+      spec: SPEC-R32
+    - gap: GAP-03
+      spec: SPEC-R14
+    - gap: GAP-03
+      spec: SPEC-R19
+    - gap: GAP-03
+      spec: SPEC-R26
+    - gap: GAP-03
+      spec: SPEC-R18
+    - gap: GAP-03
+      spec: SPEC-R32
+    - gap: GAP-03
+      spec: SPEC-R34
+    - gap: GAP-03
+      spec: SPEC-R36
+    - gap: GAP-03
+      spec: SPEC-R37
+    - gap: GAP-03
+      spec: SPEC-R38
+    - gap: GAP-03
+      spec: SPEC-R40
+    - gap: GAP-03
+      spec: SPEC-R46
+    - gap: GAP-04
+      spec: SPEC-R15
+    - gap: GAP-04
+      spec: SPEC-R16
+    - gap: GAP-04
+      spec: SPEC-R51
+    - gap: GAP-05
+      spec: SPEC-R17
+    - gap: GAP-06
+      spec: SPEC-R40
+    - gap: GAP-06
+      spec: SPEC-F-2-2-1-1
+    - gap: GAP-06
+      spec: SPEC-F-2-2-2-1
+    - gap: GAP-06
+      spec: SPEC-F-2-1-1-1
+    - gap: GAP-06
+      spec: SPEC-F-2-1-2-1
+    - gap: GAP-06
+      spec: SPEC-N01
+    - gap: GAP-06
+      spec: SPEC-N05
+    - gap: GAP-07
+      spec: SPEC-R24
+    - gap: GAP-08
+      spec: SPEC-R02
+    - gap: GAP-08
+      spec: SPEC-R22
+    - gap: GAP-08
+      spec: SPEC-R27
+    - gap: GAP-09
+      spec: SPEC-R18
+    - gap: GAP-09
+      spec: SPEC-R34
+    - gap: GAP-09
+      spec: SPEC-R36
+    - gap: GAP-09
+      spec: SPEC-R45
+    - gap: GAP-10
+      spec: SPEC-R40
+    - gap: GAP-10
+      spec: SPEC-R49
+    - gap: GAP-10
+      spec: SPEC-R50
+    - gap: GAP-11
+      spec: SPEC-R21
+    - gap: GAP-11
+      spec: SPEC-R47
+    - gap: GAP-11
+      spec: SPEC-R48
+    - gap: GAP-12
+      spec: SPEC-R52
+    - gap: GAP-12
+      spec: SPEC-R53
+    - gap: GAP-13
+      spec: SPEC-R54
+    - gap: GAP-13
+      spec: SPEC-R55
+    - gap: GAP-13
+      spec: SPEC-R56
+    - gap: GAP-14
+      spec: SPEC-R57
+    - gap: GAP-14
+      spec: SPEC-R58
+    - gap: GAP-14
+      spec: SPEC-R59
+    - gap: GAP-15
+      spec: SPEC-R60
+    - gap: GAP-15
+      spec: SPEC-R61
+    - gap: GAP-16
+      spec: SPEC-R62
+    - gap: GAP-16
+      spec: SPEC-R63
+    - gap: GAP-17
+      spec: SPEC-R64
+    - gap: GAP-18
+      spec: SPEC-R66
+    - gap: GAP-18
+      spec: SPEC-R69
+    - gap: GAP-18
+      spec: SPEC-R70
+    - gap: GAP-19
+      spec: SPEC-R67
+    - gap: GAP-19
+      spec: SPEC-R68
+  project:
+    pairs:
+      $each: current.rows
+      $build:
+        gap:
+          $copy: values.差異
+        spec:
+          $copy: values.仕様
+- id: CHECK-G-004
+  title: 対応方針ごとの件数を日本語の見出しで集計
+  source: assurance/tests/suites/gap-management.yaml
+  command: view
+  args:
+  - gap-handling-summary
+  checks:
+  - title: 方針ごとの件数
+    path:
+    - projected
+    - counts
+    operator: equals
+    expected:
+    - 代替モデルあり: '8'
+      確認計画を記録: '7'
+      仕様・判断の確認待ち: '3'
+      詳細化未着手: '1'
+  project:
+    counts:
+      $each: current.rows
+      $build:
+        $copy: values
+- id: CHECK-G-005
+  title: 差異の確認計画をYAMLから生成
+  source: assurance/tests/suites/gap-management.yaml
+  command: report
+  args:
+  - gap-response-plan
+  - --out
+  - output/gap-response-plan.md
+  checks:
+  - title: 未解決項目なし
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  sameFiles:
+  - output/gap-response-plan.md
+- id: CHECK-G-006
+  title: 台帳の整備で要求の実行済みや充足を増やさない
+  source: assurance/tests/suites/gap-management.yaml
+  command: view
+  args:
+  - conformance
+  checks:
+  - title: 全67評価
+    path:
+    - current
+    - ids
+    operator: count
+    expected: 67
+  - title: 未実行の対象を維持
+    path:
+    - projected
+    - unexecuted
+    operator: unordered-equals
+    expected:
+    - AS-R17
+    - AS-R21
+    - AS-R24
+    - AS-R25
+    - AS-R26
+    - AS-R29
+    - AS-R32
+    - AS-R37
+    - AS-R38
+    - AS-R52
+    - AS-R53
+    - AS-R54
+    - AS-R55
+    - AS-R56
+    - AS-R57
+    - AS-R58
+    - AS-R59
+    - AS-R60
+    - AS-R61
+    - AS-R62
+    - AS-R63
+    - AS-R64
+    - AS-R65
+    - AS-R66
+    - AS-R67
+    - AS-R68
+    - AS-R69
+    - AS-R70
+  - title: 既存判定を維持し新規は未充足か保留
+    path:
+    - projected
+    - results
+    operator: unordered-equals
+    expected:
+    - id: AS-R01
+      result: fulfilled
+    - id: AS-R02
+      result: fulfilled
+    - id: AS-R03
+      result: fulfilled
+    - id: AS-R04
+      result: fulfilled
+    - id: AS-R05
+      result: fulfilled
+    - id: AS-R06
+      result: fulfilled
+    - id: AS-R07
+      result: partial
+    - id: AS-R08
+      result: fulfilled
+    - id: AS-R09
+      result: fulfilled
+    - id: AS-R10
+      result: fulfilled
+    - id: AS-R11
+      result: partial
+    - id: AS-R12
+      result: fulfilled
+    - id: AS-R13
+      result: partial
+    - id: AS-R14
+      result: partial
+    - id: AS-R15
+      result: partial
+    - id: AS-R16
+      result: partial
+    - id: AS-R17
+      result: unfulfilled
+    - id: AS-R18
+      result: partial
+    - id: AS-R21
+      result: unfulfilled
+    - id: AS-R22
+      result: fulfilled
+    - id: AS-R24
+      result: withheld
+    - id: AS-R25
+      result: unfulfilled
+    - id: AS-R26
+      result: withheld
+    - id: AS-R27
+      result: fulfilled
+    - id: AS-R28
+      result: fulfilled
+    - id: AS-R29
+      result: unfulfilled
+    - id: AS-R30
+      result: fulfilled
+    - id: AS-R31
+      result: fulfilled
+    - id: AS-R32
+      result: unfulfilled
+    - id: AS-R33
+      result: fulfilled
+    - id: AS-R34
+      result: partial
+    - id: AS-R35
+      result: fulfilled
+    - id: AS-R36
+      result: partial
+    - id: AS-R37
+      result: unfulfilled
+    - id: AS-R38
+      result: unfulfilled
+    - id: AS-R39
+      result: fulfilled
+    - id: AS-R40
+      result: partial
+    - id: AS-R41
+      result: partial
+    - id: AS-R42
+      result: partial
+    - id: AS-R43
+      result: partial
+    - id: AS-R44
+      result: partial
+    - id: AS-R45
+      result: partial
+    - id: AS-R46
+      result: partial
+    - id: AS-R47
+      result: partial
+    - id: AS-R48
+      result: partial
+    - id: AS-R49
+      result: partial
+    - id: AS-R50
+      result: partial
+    - id: AS-R51
+      result: partial
+    - id: AS-R52
+      result: withheld
+    - id: AS-R53
+      result: withheld
+    - id: AS-R54
+      result: unfulfilled
+    - id: AS-R55
+      result: unfulfilled
+    - id: AS-R56
+      result: unfulfilled
+    - id: AS-R57
+      result: unfulfilled
+    - id: AS-R58
+      result: unfulfilled
+    - id: AS-R59
+      result: unfulfilled
+    - id: AS-R60
+      result: unfulfilled
+    - id: AS-R61
+      result: unfulfilled
+    - id: AS-R62
+      result: unfulfilled
+    - id: AS-R63
+      result: unfulfilled
+    - id: AS-R64
+      result: withheld
+    - id: AS-R65
+      result: unfulfilled
+    - id: AS-R66
+      result: unfulfilled
+    - id: AS-R67
+      result: unfulfilled
+    - id: AS-R68
+      result: unfulfilled
+    - id: AS-R69
+      result: unfulfilled
+    - id: AS-R70
+      result: unfulfilled
+  project:
+    unexecuted:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.実行済み
+          equals: 'false'
+        $then:
+          $copy: id
+    results:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        result:
+          $copy: values.判定
+- id: CHECK-G-007
+  title: 残る理由が空の差異を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 差異には残る理由・根拠・対象仕様を1件以上記録してください。
+  prepare:
+  - file: assurance/gaps/GAP-05.yaml
+    ops:
+    - op: set
+      path: causes
+      value: []
+- id: CHECK-G-008
+  title: 未知の理由区分を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  prepare:
+  - file: assurance/gaps/GAP-05.yaml
+    ops:
+    - op: set
+      path: causes
+      value:
+      - unsupported
+  restore:
+  - assurance/gaps/GAP-05.yaml
+- id: CHECK-G-009
+  title: 根拠が空の制約判定を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 差異には残る理由・根拠・対象仕様を1件以上記録してください。
+  prepare:
+  - file: assurance/gaps/GAP-08.yaml
+    ops:
+    - op: set
+      path: basis
+      value: []
+  restore:
+  - assurance/gaps/GAP-05.yaml
+- id: CHECK-G-010
+  title: 実行定義がない代替モデルありを拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 代替モデルありの方針には実行定義の参照が必要です。
+  prepare:
+  - file: assurance/gaps/GAP-02.yaml
+    ops:
+    - op: set
+      path: models
+      value: []
+  restore:
+  - assurance/gaps/GAP-08.yaml
+- id: CHECK-G-011
+  title: 再評価の確認内容が欠落した差異を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  prepare:
+  - file: assurance/gaps/GAP-12.yaml
+    ops:
+    - op: set
+      path: confirmation
+      value: null
+  restore:
+  - assurance/gaps/GAP-02.yaml
+- id: CHECK-G-012
+  title: 対象仕様が空の差異を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 差異には残る理由・根拠・対象仕様を1件以上記録してください。
+  prepare:
+  - file: assurance/gaps/GAP-17.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+  restore:
+  - assurance/gaps/GAP-12.yaml
+- id: CHECK-G-013
+  title: 評価と差異の対象仕様が一致しない参照を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 評価から参照した差異の対象仕様に、評価対象の仕様を含めてください。
+  prepare:
+  - file: assurance/assessments/AS-R21.yaml
+    ops:
+    - op: set
+      path: gaps
+      value:
+      - GAP-02
+  restore:
+  - assurance/gaps/GAP-17.yaml
+- id: CHECK-G-014
+  title: 受け手付き登録へのLifecycle入口の結合制約を再現
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 結合制約の詳細を記録
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: text-contains
+    expected: actions:register-case.lifecycle
+  rejection: 受け手を持たない操作
+  prepare:
+  - file: .yde/schemas/business/care-operations.yaml
+    ops:
+    - op: set
+      path: actions[0].lifecycle
+      value: care-lifecycle
+  restore:
+  - assurance/assessments/AS-R21.yaml
+  unchanged:
+  - data/**/*
+- id: CHECK-G-015
+  title: 負例を復元して全体の整合を確認
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - .yde/schemas/business/care-operations.yaml
+- id: CHECK-G-016
+  title: 差異ダッシュボードの追加一覧と集計を解決
+  source: assurance/tests/suites/gap-management.yaml
+  command: view
+  args:
+  - assurance-dashboard
+  checks:
+  - title: 解決エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []

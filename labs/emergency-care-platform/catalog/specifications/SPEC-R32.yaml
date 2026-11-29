@@ -7,6 +7,7 @@ evaluationUnit: true
 parent: SPEC-R23
 sources:
 - FR-F-1-2-6-2
+- FR-SRC-02-12
 statement: 他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。
 acceptance: 実SMSの受信とサイト上の参照を確認する。
 notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

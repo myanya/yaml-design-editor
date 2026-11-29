@@ -1,0 +1,12 @@
+id: SPEC-R59
+title: 実証用端末の操作ログ
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-59
+statement: 設定済みの配布端末で、操作者ID・操作内容・日時等の操作ログを取得・管理する。
+acceptance: 管理対象端末とログ項目・収集経路を決め、架空の操作を端末側から記録・検索できることを確認する。
+notes: YDEのUndoや操作結果のJSONを端末側のログ取得実績とは数えない。
+parent: SPEC-N03

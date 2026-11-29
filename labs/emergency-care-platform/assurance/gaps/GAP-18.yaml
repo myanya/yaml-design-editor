@@ -1,0 +1,21 @@
+id: GAP-18
+title: 国内保管・複製・冗長化
+kind: nonfunctional
+impact: 国内保管、全データの保全、地域を分けた冗長構成を確認する。
+alternative: 原資料の要求を個別仕様にし、接続後の確認計画と担当を台帳で管理する。
+remaining: 保存・複製先、保全方式、切替・復旧目標が未確定。原資料の製品構成やGit保存をラボの保全実績にはしない。
+owner: 基盤担当・運用責任者・情報管理責任者
+revisit: 採用基盤・対象範囲と責任分担を決定したとき
+specifications:
+- SPEC-R66
+- SPEC-R69
+- SPEC-R70
+causes:
+- external-platform
+handling: confirmation-plan
+rationale: 実環境と運用に依存する要求であり、YDE定義や台帳の検証だけでは保証できない。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 国内の保存・複製先と運用主体、ミラー/スナップショット/レプリケーション、地域間の切替を構成資料と架空データの復元試験で確認する。
+nextAction: 対象基盤と復旧目標を決め、保全範囲・保持削除との整合を確認する。

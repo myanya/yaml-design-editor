@@ -1,0 +1,12 @@
+id: SPEC-R54
+title: 監視とインシデント対応体制
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-54
+statement: 構築基盤のNOCとCSIRTによる24時間365日の監視・運用体制を持つ。
+acceptance: 採用基盤と運用側の責任分担、監視対象、連絡経路を確認し、体制・訓練記録で継続対応を確認する。
+notes: 原資料のSalesforceの体制を、このラボの運用実績として継承しない。
+parent: SPEC-N03

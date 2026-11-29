@@ -20,7 +20,7 @@ kind: phase
 parent: WP-G3
 order: 50
 breakdown: provisional
-summary: 48仕様の評価・差異と階層別進捗を管理。26操作・13閲覧と要求の117組の関係を用意し、YAML検証を拡張した。全対象の評価と再評価運用は途中。
-nextAction: WP-50-03で全対象の評価を広げ、WP-50-04でYAML検証と証跡の鮮度確認を再評価の運用へつなぐ。
+summary: 67仕様の評価と19差異の再評価計画を管理する。26操作・13閲覧の対応は維持し、外部要求の未実行を区別した。
+nextAction: WP-50-03の全対象への展開と、WP-50-04の証跡鮮度・再評価運用を進める。
 evidence: []
 references: []

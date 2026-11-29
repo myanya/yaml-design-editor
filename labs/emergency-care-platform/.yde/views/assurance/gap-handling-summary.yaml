@@ -1,0 +1,25 @@
+id: gap-handling-summary
+name: 差異の対応方針別件数
+description: 差異を単一の対応方針で数える。残る理由は複数選択のため重複集計しない。
+kind: matrix
+rows:
+  value: 差異件数
+cells:
+  match:
+  - node:
+      entity: model-gap
+      bind: g
+  of: g
+  columns:
+    path: handling
+    values:
+    - value: alternative-model
+      label: 代替モデルあり
+    - value: confirmation-plan
+      label: 確認計画を記録
+    - value: specification-review
+      label: 仕様・判断の確認待ち
+    - value: not-started
+      label: 詳細化未着手
+totals: false
+unclassified: false

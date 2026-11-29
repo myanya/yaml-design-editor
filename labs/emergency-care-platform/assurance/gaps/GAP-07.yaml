@@ -8,3 +8,13 @@ owner: 依頼者・後続設計担当
 revisit: 運用責任者が保持・削除の要件を決定するとき
 specifications:
 - SPEC-R24
+causes:
+- undecided
+- external-platform
+handling: specification-review
+rationale: 保存期間の具体値は資料にない。48時間の非表示を保存期限と扱えない。
+models: []
+basis:
+- sources/originals/08-privacy-policy.pdf
+confirmation: 期間・削除対象・バックアップ等の復元範囲・承認者を決め、期限経過後の削除と復元の挙動を確認する。
+nextAction: 情報管理責任者に、保持期間と削除・復元の対象範囲を確認する。

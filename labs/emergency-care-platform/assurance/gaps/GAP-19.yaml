@@ -1,0 +1,20 @@
+id: GAP-19
+title: 端末の離席・盗難・紛失対策
+kind: nonfunctional
+impact: パスコード・自動ロック・遠隔削除を実機と端末管理基盤で確認する。
+alternative: 原資料の要求を個別仕様にし、接続後の確認計画と担当を台帳で管理する。
+remaining: 端末配布と管理基盤に接続していない。設定値・削除範囲・オフライン時の対応が未確定。
+owner: 端末管理担当・運用責任者
+revisit: 採用基盤・対象範囲と責任分担を決定したとき
+specifications:
+- SPEC-R67
+- SPEC-R68
+causes:
+- external-platform
+handling: confirmation-plan
+rationale: 実環境と運用に依存する要求であり、YDE定義や台帳の検証だけでは保証できない。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 架空データの検証用端末で、パスコード必須・自動ロック・遠隔削除を実行し、設定と結果・承認を記録する。
+nextAction: 対象端末、管理方式、盗難・紛失時の連絡と削除承認を決める。

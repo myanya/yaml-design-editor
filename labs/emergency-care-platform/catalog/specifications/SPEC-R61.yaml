@@ -1,0 +1,12 @@
+id: SPEC-R61
+title: 通信データの暗号化
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-61
+statement: 実証時の構築基盤ではTLS1.2・AES256による暗号化通信を使用する。
+acceptance: 接続経路と終端を特定し、実証時の記載と採用する環境の方式の差を記録して、接続試験と設定証跡で確認する。
+notes: 実証時の方式を保存したもの。現在の推奨設定や準拠の判断には外部基準の版確認が別途必要。
+parent: SPEC-N03

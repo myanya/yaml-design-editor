@@ -1,0 +1,567 @@
+# 差異の代替と再評価計画
+
+YAML原本とYDEのビューから生成しています。直接編集しません。
+領域と残る理由は別の軸です。未着手をYDEの制約と断定せず、再現済みの制約には根拠を残します。
+確認計画の整備・台帳検証の成功は、要求の実行済み・充足・差異の解消を意味しません。
+
+## 対応方針の一覧
+
+| 差異 | 領域 | 残る理由 | 方針 | 確認先 | 次にすること |
+|---|---|---|---|---|---|
+| [GAP-01 本人確認とアクセス制御](../assurance/gaps/GAP-01.yaml) | 認証・認可 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。 |
+| [GAP-02 SMS・サイト内通知](../assurance/gaps/GAP-02.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | SMSとサイト通知の接点・結果・失敗時の運用を設計する。 |
+| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | WP-20-04で図・項目を照合し、必要なUIと実現方法を再判定する。 |
+| [GAP-04 時刻による公開停止](../assurance/gaps/GAP-04.yaml) | 実行環境 | 外部基盤・運用が必要 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。 |
+| [GAP-05 位置情報と外部地図](../assurance/gaps/GAP-05.yaml) | 外部連携 | 詳細化・実装が未着手 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・後続設計担当 | GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。 |
+| [GAP-06 業務モデルの未実装範囲](../assurance/gaps/GAP-06.yaml) | 未実装 | 詳細化・実装が未着手  | 詳細化未着手 | 依頼者・後続設計担当 | WP-20-03の追加分をWP-40-06で再点検する。 |
+| [GAP-07 保管期限が未確定](../assurance/gaps/GAP-07.yaml) | 仕様未確定 | 仕様・判断が未確定 外部基盤・運用が必要  | 仕様・判断の確認待ち | 依頼者・後続設計担当 | 情報管理責任者に、保持期間と削除・復元の対象範囲を確認する。 |
+| [GAP-08 マスタ参照を伴うLifecycle入口の結合](../assurance/gaps/GAP-08.yaml) | 実行環境 | 再現済みのYDE制約  | 代替モデルあり | 依頼者・YDE拡張の判断担当 | YDE拡張の要否は別途判断し、現在は初期化と履歴の一致を回帰検証する。 |
+| [GAP-09 資料照合後も未確定の入力細則と削除方針](../assurance/gaps/GAP-09.yaml) | 仕様未確定 | 仕様・判断が未確定  | 代替モデルあり | 依頼者・資料照合担当 | 実証時の設定または依頼者の判断で入力細則と削除方針を確定する。 |
+| [GAP-10 QR画像・URL・読取結果の整合](../assurance/gaps/GAP-10.yaml) | 未実装 | 詳細化・実装が未着手 外部基盤・運用が必要  | 代替モデルあり | 後続設計担当 | QR生成読取とフォームの接続方式を決める。 |
+| [GAP-11 ユーザー台帳と認証ユーザーの接続](../assurance/gaps/GAP-11.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 後続設計担当 | 認証基盤の属性・同期・失効の連携方法を決める。 |
+| [GAP-12 規模・容量の試験条件と基盤](../assurance/gaps/GAP-12.yaml) | 非機能・運用 | 仕様・判断が未確定 外部基盤・運用が必要  | 仕様・判断の確認待ち | 依頼者・性能試験担当・基盤担当 | 性能・容量の合格条件を決めて試験計画へ落とし込む。 |
+| [GAP-13 監視・診断・監査の運用体制](../assurance/gaps/GAP-13.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 基盤担当・運用責任者・セキュリティ担当 | 候補基盤と運用側の分担を作り、体制・診断・監査資料を収集する。 |
+| [GAP-14 認証・データ・端末の監査記録](../assurance/gaps/GAP-14.yaml) | 認証・認可 | 外部基盤・運用が必要 詳細化・実装が未着手  | 確認計画を記録 | 認証基盤担当・端末管理担当・運用責任者 | 認証・データ・端末のログ取得点と保管・閲覧権限を設計する。 |
+| [GAP-15 保存と通信の暗号化](../assurance/gaps/GAP-15.yaml) | 認証・認可 | 外部基盤・運用が必要  | 確認計画を記録 | 基盤担当・セキュリティ担当 | 原資料の方式と採用環境の差を記録し、適用基準を確認する。 |
+| [GAP-16 停止・架電切替・再開の運用](../assurance/gaps/GAP-16.yaml) | 非機能・運用 | 詳細化・実装が未着手 外部基盤・運用が必要  | 確認計画を記録 | 運用責任者・救急隊/医療機関の連絡担当・基盤担当 | 停止判断者・周知先・停止画面・架電切替・再開の責任分担を具体化する。 |
+| [GAP-17 外部基準の適用版と条項照合](../assurance/gaps/GAP-17.yaml) | 仕様未確定 | 仕様・判断が未確定  | 仕様・判断の確認待ち | 依頼者・情報管理責任者・基準照合担当 | 参照版・適用範囲を確認したうえで、追加取得と条項分解を計画する。 |
+| [GAP-18 国内保管・複製・冗長化](../assurance/gaps/GAP-18.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 基盤担当・運用責任者・情報管理責任者 | 対象基盤と復旧目標を決め、保全範囲・保持削除との整合を確認する。 |
+| [GAP-19 端末の離席・盗難・紛失対策](../assurance/gaps/GAP-19.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 端末管理担当・運用責任者 | 対象端末、管理方式、盗難・紛失時の連絡と削除承認を決める。 |
+
+## 個別の根拠と再評価
+
+### GAP-01 本人確認とアクセス制御
+
+要求: 利用者の本人性・所属、電話合意の事実、医療機関・管理者のアクセス権を担保する。
+
+対象仕様: [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R65](../catalog/specifications/SPEC-R65.yaml) 
+
+分類の根拠: 医療機関IDと電話合意は申告値で、実認証・認可には接続していない。YDE一般の表現不能とは断定しない。
+
+今回の代替: 医療機関ID・電話合意の申告とビューの絞り込みで業務上の分岐を確認する。
+
+実行定義: confirm-case withdraw-case register-response 
+
+残る差異: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。
+
+根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/05-architecture-er.pdf](../sources/originals/05-architecture-er.pdf) 
+
+確認先: 依頼者・後続設計担当
+
+再評価を始める条件: 生成アプリの認証・認可方式と電話確認の運用を決定するとき
+
+確認する内容と証跡: 医療機関/管理者の二要素認証と役割別の許可・拒否を、UI・API・画像の直接参照を含めて検証する。管理者の例外閲覧は承認と監査を確認する。
+
+次の作業: 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。
+
+### GAP-02 SMS・サイト内通知
+
+要求: 正しい宛先・本文で送信し、実端末・サイトで受信する。
+
+対象仕様: [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) 
+
+分類の根拠: 通知レコードの宛先・項目・チャネルは検証済みだが、実配送サービスは接続していない。
+
+今回の代替: 救急隊と医療機関の通知先・主要項目・SMS/サイトの区別をnotificationsへ記録する。
+
+実行定義: register-case register-response confirm-case 
+
+残る差異: 実配信・再送・配送結果・サイトの受信UIは未実装。救急隊の通知先一覧リンクはモデル識別文字列で、実URLではない。
+
+根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 依頼者・後続設計担当
+
+再評価を始める条件: 外部サービス接続と通知仕様を設計するとき
+
+確認する内容と証跡: 架空宛先への送受信、対象外への非配信、配送結果を確認する。再送・重複・失敗時の扱いは資料未確定の試験条件として合意する。
+
+次の作業: SMSとサイト通知の接点・結果・失敗時の運用を設計する。
+
+### GAP-03 専用画面と表示条件
+
+要求: 原画面の手順・項目・通知・エラー・確認文言を実現する。
+
+対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) 
+
+分類の根拠: 専用画面の全条件は未分解で、汎用フォームとの差がある。試していない条件をYDEの制約に分類しない。
+
+今回の代替: YDEのフォーム・操作・一覧で代表手順を再現する。
+
+実行定義: care-dashboard 
+
+残る差異: QR・カメラ・画像・端末別配置・リロード・全項目の表示・取り下げボタン文言は未検証。
+
+根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) 
+
+確認先: 依頼者・後続設計担当
+
+再評価を始める条件: 画面仕様の全件分解と生成UIの設計時
+
+確認する内容と証跡: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
+
+次の作業: WP-20-04で図・項目を照合し、必要なUIと実現方法を再判定する。
+
+### GAP-04 時刻による公開停止
+
+要求: 画像の10分制限と事案の48時間制限を各経路へ適用する。
+
+対象仕様: [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) 
+
+分類の根拠: 申告時刻による期限判定は実行できるが、実アップロード時刻・時計・認可は接続していない。
+
+今回の代替: 最初の画像時刻・登録日時・観測日時をYDEの式で秒差へ変換し、画像確認と画像付き登録を600秒未満に制限する。ダッシュボードの2区画で600秒・172800秒の境界を模擬する。
+
+実行定義: review-image-input register-case-with-images set-simulation-time 
+
+残る差異: 自動時計、実アップロードの開始時刻の保証、専用の再起動画面、全参照経路の遮断は未実装。呼出し時刻と最初の画像時刻は申告値で、改ざん防止や確認から登録への画面状態管理はない。管理用の既存区画・候補ビュー・ID詳細・YAML・画像ファイルは直接参照できる。非表示とデータ削除を同一視しない。タイムゾーンの変換・夏時間・うるう秒は対象外。
+
+根拠・再現手順: [assurance/tests/suites/time-control.yaml](../assurance/tests/suites/time-control.yaml) 
+
+確認先: 依頼者・後続設計担当
+
+再評価を始める条件: 期限判定と認可を行う実行環境を決めるとき
+
+確認する内容と証跡: 信頼する時刻を使用し、600秒・172800秒の境界を全参照経路で拒否する。再起動画面と画像追加時の開始時刻保持も画面・接続試験で確認する。
+
+次の作業: 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。
+
+### GAP-05 位置情報と外部地図
+
+要求: 端末GPSと位置変換サービスから出動場所を記録する。
+
+対象仕様: [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) 
+
+分類の根拠: GPS・住所変換は台帳のみで、模擬入力のモデルも実接続も未作成。未着手と端末/APIへの依存を併記する。
+
+今回の代替: 外部接点として台帳で管理する。
+
+実行定義: 
+
+残る差異: 端末GPS・Geocoding API・地図リンクは未接続。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 依頼者・後続設計担当
+
+再評価を始める条件: 外部連携モデルを拡張するとき
+
+確認する内容と証跡: 端末GPSから取得した緯度経度を住所へ変換して登録することを接続記録で確認する。位置許可拒否・API失敗時の扱いは別途合意する。
+
+次の作業: GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。
+
+### GAP-06 業務モデルの未実装範囲
+
+要求: 運用支援・ユーザビリティ/導入支援・情報保護に未分解の条件が残る。
+
+対象仕様: [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-F-2-2-1-1](../catalog/specifications/SPEC-F-2-2-1-1.yaml) [SPEC-F-2-2-2-1](../catalog/specifications/SPEC-F-2-2-2-1.yaml) [SPEC-F-2-1-1-1](../catalog/specifications/SPEC-F-2-1-1-1.yaml) [SPEC-F-2-1-2-1](../catalog/specifications/SPEC-F-2-1-2-1.yaml) [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) [SPEC-N05](../catalog/specifications/SPEC-N05.yaml) 
+
+分類の根拠: 親機能行に未分解条件が残るため、実現可否そのものが未判定。
+
+今回の代替: ユーザー台帳とQRレコードを追加し、YDEの登録・更新・削除で保守する。QRの生成読取はGAP-10、認証ユーザーの発行失効はGAP-11へ分離した。
+
+実行定義: 
+
+残る差異: 運用支援の未分解条件はWP-20へ残す。QR・ユーザーの残差はGAP-10/11、管理者権限はGAP-01で追跡する。 ユーザビリティ・導入訓練はWP-20-04/05、第三者提供・開示訂正・改定の細目はWP-20-05へ残す。
+
+根拠・再現手順: [planning/work-packages/WP-20-03.yaml](../planning/work-packages/WP-20-03.yaml) 
+
+確認先: 依頼者・後続設計担当
+
+再評価を始める条件: 代表モデルのレビュー後に詳細仕様を追加するとき
+
+確認する内容と証跡: 原機能行の残条件を末端仕様へ分解し、既存モデル・差異・未着手のいずれかへ対応づける。
+
+次の作業: WP-20-03の追加分をWP-40-06で再点検する。
+
+### GAP-07 保管期限が未確定
+
+要求: 必要最小限の保管期限を決め、期間経過後に削除する。
+
+対象仕様: [SPEC-R24](../catalog/specifications/SPEC-R24.yaml) 
+
+分類の根拠: 保存期間の具体値は資料にない。48時間の非表示を保存期限と扱えない。
+
+今回の代替: 48時間の非表示とは別の要求として管理する。
+
+実行定義: 
+
+残る差異: 保存期間の具体値、バックアップ等の対象範囲、承認者が未確定。
+
+根拠・再現手順: [sources/originals/08-privacy-policy.pdf](../sources/originals/08-privacy-policy.pdf) 
+
+確認先: 依頼者・後続設計担当
+
+再評価を始める条件: 運用責任者が保持・削除の要件を決定するとき
+
+確認する内容と証跡: 期間・削除対象・バックアップ等の復元範囲・承認者を決め、期限経過後の削除と復元の挙動を確認する。
+
+次の作業: 情報管理責任者に、保持期間と削除・復元の対象範囲を確認する。
+
+### GAP-08 マスタ参照を伴うLifecycle入口の結合
+
+要求: 受け手PF-01を持つ登録操作にはLifecycleの入口を直接付けられない。
+
+対象仕様: [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) 
+
+分類の根拠: 受け手を持つ登録操作にLifecycle入口を直接付ける定義は検証で拒否される。再現できた結合制約に限定して分類する。
+
+今回の代替: DEC-07に従い初期状態と履歴を明示する。業務結果の初期状態は受入検証で確認する。
+
+実行定義: register-case care-lifecycle 
+
+残る差異: 入口の自動初期化とYAMLに書いた初期化を一元化できていない。定義変更時の一致を検査する必要がある。再現はregister-caseにlifecycle: care-lifecycleを追加してvalidateする。拒否結果をassurance/evidence/lifecycle-entry-limitation.jsonへ保存。
+
+根拠・再現手順: [assurance/evidence/lifecycle-entry-limitation.json](../assurance/evidence/lifecycle-entry-limitation.json) [assurance/tests/suites/gap-management.yaml](../assurance/tests/suites/gap-management.yaml) 
+
+確認先: 依頼者・YDE拡張の判断担当
+
+再評価を始める条件: Lifecycle入口とマスタ参照の結合を見直すとき。拡張の実施は別途判断する。
+
+確認する内容と証跡: CHECK-G-014で受け手付き登録へのLifecycle追加を拒否する現状を再現する。見直す際は初期状態・履歴・マスタ参照を含めて再実行する。
+
+次の作業: YDE拡張の要否は別途判断し、現在は初期化と履歴の一致を回帰検証する。
+
+### GAP-09 資料照合後も未確定の入力細則と削除方針
+
+要求: 年齢の境界、性別・JCSの選択肢、GCSの各桁、参照中マスタの削除条件を原仕様と一致と断定できない。
+
+対象仕様: [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) 
+
+分類の根拠: 資料に明記された形式は検証できるが、全選択肢と境界・削除方針は未確定。未確定をYDEの制約としない。
+
+今回の代替: DEC-08で資料に明記された部分を照合し、DEC-05/06の実験条件を維持する。日付・GCSの文字形式と、自由文字列・EVM各桁を制限できない現状を別の期待値として確認する。
+
+実行定義: care-case 
+
+残る差異: 年齢の基準時点と閏日、性別・JCSの全選択肢、EVM各桁の許容範囲は依頼者または実証時の設定等による追加確認が必要。GCSの3桁形式のみをEVM検証の代替にしている。参照中の削除方針はDEC-06の実験条件のまま。
+
+根拠・再現手順: [assurance/decisions/DEC-08.yaml](../assurance/decisions/DEC-08.yaml) [assurance/tests/suites/input-rules.yaml](../assurance/tests/suites/input-rules.yaml) 
+
+確認先: 依頼者・資料照合担当
+
+再評価を始める条件: 実証時の設定・入力規則資料を追加取得するか、依頼者が実験条件を決定したとき
+
+確認する内容と証跡: 年齢の基準、性別・JCS・GCSの選択肢、参照中のマスタ削除を合意し、境界と拒否例をYAML検証へ追加する。
+
+次の作業: 実証時の設定または依頼者の判断で入力細則と削除方針を確定する。
+
+### GAP-10 QR画像・URL・読取結果の整合
+
+要求: QR画像から救急隊・車両を読み、患者入力画面に編集不能な初期値を設定する。
+
+対象仕様: [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) 
+
+分類の根拠: 画像・URL・隊の台帳保守は検証済みだが、QR生成・読取・フォーム起動は未実装。
+
+今回の代替: YDEでQRレコードの画像ファイル・URL・隊・車両を管理する。画像の存在・許可拡張子と隊参照を検証する。
+
+実行定義: register-emergency-qr update-emergency-qr 
+
+残る差異: QR生成・デコード・URLと画像の一致・紙媒体との一致・フォーム起動と編集禁止は未実装。付属SVGは代用品であり、QRを読み取れることの証跡ではない。YDE本体の拡張は行わず後続の生成・外部連携で判断する。
+
+根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) 
+
+確認先: 後続設計担当
+
+再評価を始める条件: QR生成・読取と患者フォームの連携方式を決めたとき
+
+確認する内容と証跡: 実QRの生成・読取結果、URL/画像/紙媒体の一致、フォームの隊・車両の初期値と編集禁止を確認する。
+
+次の作業: QR生成読取とフォームの接続方式を決める。
+
+### GAP-11 ユーザー台帳と認証ユーザーの接続
+
+要求: 管理した利用者で医療機関サイトへログインでき、更新・削除を認証基盤へ反映する。
+
+対象仕様: [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) 
+
+分類の根拠: 台帳の保守・参照整合は検証済みだが認証ユーザーと結び付いていない。
+
+今回の代替: 氏名・所属医療機関を持つ模擬ユーザー台帳をYDEで保守し、所属の参照整合を検証する。
+
+実行定義: register-hospital-user update-hospital-user delete-hospital-user 
+
+残る差異: 認証ユーザーの発行・失効、パスワード、二要素認証、管理者の認可は未接続。台帳削除を実ユーザーの失効と同一視しない。
+
+根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) 
+
+確認先: 後続設計担当
+
+再評価を始める条件: 認証基盤と必要属性・作成失効の連携方式を決めたとき
+
+確認する内容と証跡: 台帳の登録・更新・削除を認証基盤の発行・変更・失効へ対応づけ、失効後のログインと既存セッションの扱いを確認する。
+
+次の作業: 認証基盤の属性・同期・失効の連携方法を決める。
+
+### GAP-12 規模・容量の試験条件と基盤
+
+要求: 実証規模を支える容量と負荷を、採用環境で検証する。
+
+対象仕様: [SPEC-R52](../catalog/specifications/SPEC-R52.yaml) [SPEC-R53](../catalog/specifications/SPEC-R53.yaml) 
+
+分類の根拠: 目安の数値はあるが、合否の基準と試験対象の基盤が未確定。
+
+今回の代替: 43同時・430操作・約9GBの前提をカタログへ残し、試験条件の確認計画を作る。
+
+実行定義: 
+
+残る差異: 応答時間・操作の時間幅・許容失敗率・余裕率が未確定。大容量データの投入・負荷試験は未実施。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 依頼者・性能試験担当・基盤担当
+
+再評価を始める条件: 対象環境と負荷・容量の受入条件を合意したとき
+
+確認する内容と証跡: 43同時・430操作の時間幅と操作構成、約9GBのデータ条件を合意し、負荷・容量試験の入力と計測結果を保存する。
+
+次の作業: 性能・容量の合格条件を決めて試験計画へ落とし込む。
+
+### GAP-13 監視・診断・監査の運用体制
+
+要求: 24時間365日の監視、第三者診断とパッチ、SOC資料による統制確認を実現する。
+
+対象仕様: [SPEC-R54](../catalog/specifications/SPEC-R54.yaml) [SPEC-R55](../catalog/specifications/SPEC-R55.yaml) [SPEC-R56](../catalog/specifications/SPEC-R56.yaml) 
+
+分類の根拠: 構築基盤・運用組織の継続的な体制と実績を必要とする。YAML定義だけでは実績にならない。
+
+今回の代替: 要求を3仕様に分け、体制と実施記録の確認先を管理する。
+
+実行定義: 
+
+残る差異: 実基盤と運用組織が未選定。監視体制・診断・パッチ・監査報告の実績はない。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 基盤担当・運用責任者・セキュリティ担当
+
+再評価を始める条件: 候補基盤の責任分界と監査資料を取得したとき
+
+確認する内容と証跡: 監視体制と連絡訓練、第三者診断とパッチ適用記録、対象範囲を明示したSOCレポートを確認する。
+
+次の作業: 候補基盤と運用側の分担を作り、体制・診断・監査資料を収集する。
+
+### GAP-14 認証・データ・端末の監査記録
+
+要求: ログイン履歴、データ登録者・日時、端末操作ログを区別して取得・管理する。
+
+対象仕様: [SPEC-R57](../catalog/specifications/SPEC-R57.yaml) [SPEC-R58](../catalog/specifications/SPEC-R58.yaml) [SPEC-R59](../catalog/specifications/SPEC-R59.yaml) 
+
+分類の根拠: 本人性・時刻・端末からの収集を保証する実装は未着手。業務履歴だけで保証したとは扱わない。
+
+今回の代替: 3種類の記録について対象・保持条件・確認証跡を台帳へ整理する。
+
+実行定義: 
+
+残る差異: 業務履歴は申告の隊ID・日時であり認証の監査証跡ではない。ログイン基盤と端末管理基盤は未接続。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [.yde/schemas/business/care-behavior.yaml](../.yde/schemas/business/care-behavior.yaml) 
+
+確認先: 認証基盤担当・端末管理担当・運用責任者
+
+再評価を始める条件: 認証主体・信頼する時刻・端末管理と保全の方式を決めたとき
+
+確認する内容と証跡: ログイン履歴6か月、データ登録者/日時、端末操作者/操作/日時をそれぞれ検索できる記録と保全手順を確認する。
+
+次の作業: 認証・データ・端末のログ取得点と保管・閲覧権限を設計する。
+
+### GAP-15 保存と通信の暗号化
+
+要求: 保存時と通信時の暗号化を採用環境の全対象へ適用する。
+
+対象仕様: [SPEC-R60](../catalog/specifications/SPEC-R60.yaml) [SPEC-R61](../catalog/specifications/SPEC-R61.yaml) 
+
+分類の根拠: 実行環境の保存・通信・鍵管理の保証が必要で、現在のファイル保存とCLI実行は証明にならない。
+
+今回の代替: 保存場所・通信経路・鍵管理を確認する計画として管理する。
+
+実行定義: 
+
+残る差異: YAML・画像を暗号化していない。実サービスの接続経路・終端・鍵管理と設定検証は未実施。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 基盤担当・セキュリティ担当
+
+再評価を始める条件: 実行環境・保存先・通信経路と適用基準を決めたとき
+
+確認する内容と証跡: 保存対象・鍵・通信終端を棚卸しし、設定と実接続の証跡で暗号化の適用範囲を確認する。
+
+次の作業: 原資料の方式と採用環境の差を記録し、適用基準を確認する。
+
+### GAP-16 停止・架電切替・再開の運用
+
+要求: 計画停止と緊急停止を区別し、架電による搬送調整へ切り替える。
+
+対象仕様: [SPEC-R62](../catalog/specifications/SPEC-R62.yaml) [SPEC-R63](../catalog/specifications/SPEC-R63.yaml) 
+
+分類の根拠: 停止フローを資料から抽出した段階で、停止制御・実際の周知・架電訓練は未実施。
+
+今回の代替: 図4-1と本文に沿った停止前・停止中・再開時の確認項目を台帳に残す。
+
+実行定義: 
+
+残る差異: 停止画面・利用無効化・復旧判定・周知・架電の訓練は未実装・未実施。CLIの終了を業務の切替検証とは扱わない。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 運用責任者・救急隊/医療機関の連絡担当・基盤担当
+
+再評価を始める条件: 停止判断者・周知経路・復旧基準を決めたとき
+
+確認する内容と証跡: 計画停止の周知から再開までを図4-1に照合し、緊急停止は別の判断・連絡経路で模擬訓練する。画面・架電切替・再開承認の記録を残す。
+
+次の作業: 停止判断者・周知先・停止画面・架電切替・再開の責任分担を具体化する。
+
+### GAP-17 外部基準の適用版と条項照合
+
+要求: 列挙された準拠文書について、対象版と適用条項を確認する。
+
+対象仕様: [SPEC-R64](../catalog/specifications/SPEC-R64.yaml) 
+
+分類の根拠: 資料は4文書を列挙するが版と全適用条項を示さない。現在版を実証時の根拠に自動置換しない。
+
+今回の代替: 保存した仕様書の列挙を要件とし、外部基準そのものと分けて管理する。
+
+実行定義: 
+
+残る差異: 実証時の参照版・適用範囲が未確定。外部基準の本文は未取得で、条項別評価・準拠判断は未実施。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 依頼者・情報管理責任者・基準照合担当
+
+再評価を始める条件: 参照版と後続環境に適用する基準を指定したとき
+
+確認する内容と証跡: 実証時の参照版と次段階の適用版を別資料として固定し、条項別の責任者と証跡を照合する。
+
+次の作業: 参照版・適用範囲を確認したうえで、追加取得と条項分解を計画する。
+
+### GAP-18 国内保管・複製・冗長化
+
+要求: 国内保管、全データの保全、地域を分けた冗長構成を確認する。
+
+対象仕様: [SPEC-R66](../catalog/specifications/SPEC-R66.yaml) [SPEC-R69](../catalog/specifications/SPEC-R69.yaml) [SPEC-R70](../catalog/specifications/SPEC-R70.yaml) 
+
+分類の根拠: 実環境と運用に依存する要求であり、YDE定義や台帳の検証だけでは保証できない。
+
+今回の代替: 原資料の要求を個別仕様にし、接続後の確認計画と担当を台帳で管理する。
+
+実行定義: 
+
+残る差異: 保存・複製先、保全方式、切替・復旧目標が未確定。原資料の製品構成やGit保存をラボの保全実績にはしない。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 基盤担当・運用責任者・情報管理責任者
+
+再評価を始める条件: 採用基盤・対象範囲と責任分担を決定したとき
+
+確認する内容と証跡: 国内の保存・複製先と運用主体、ミラー/スナップショット/レプリケーション、地域間の切替を構成資料と架空データの復元試験で確認する。
+
+次の作業: 対象基盤と復旧目標を決め、保全範囲・保持削除との整合を確認する。
+
+### GAP-19 端末の離席・盗難・紛失対策
+
+要求: パスコード・自動ロック・遠隔削除を実機と端末管理基盤で確認する。
+
+対象仕様: [SPEC-R67](../catalog/specifications/SPEC-R67.yaml) [SPEC-R68](../catalog/specifications/SPEC-R68.yaml) 
+
+分類の根拠: 実環境と運用に依存する要求であり、YDE定義や台帳の検証だけでは保証できない。
+
+今回の代替: 原資料の要求を個別仕様にし、接続後の確認計画と担当を台帳で管理する。
+
+実行定義: 
+
+残る差異: 端末配布と管理基盤に接続していない。設定値・削除範囲・オフライン時の対応が未確定。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) 
+
+確認先: 端末管理担当・運用責任者
+
+再評価を始める条件: 採用基盤・対象範囲と責任分担を決定したとき
+
+確認する内容と証跡: 架空データの検証用端末で、パスコード必須・自動ロック・遠隔削除を実行し、設定と結果・承認を記録する。
+
+次の作業: 対象端末、管理方式、盗難・紛失時の連絡と削除承認を決める。
+
+
+## 要求からの逆引き
+
+1行は差異と仕様の組です。末端仕様がfalseの行は未分解の親仕様であり、適合判定の母数へ加えません。
+
+| 仕様 | 末端仕様 | 要求 | 差異 | 確認先 |
+|---|---|---|---|---|
+| [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) | true | 救急隊と電話で合意した後に受入確定を登録する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) | true | 確定した医療機関だけが受入確定を取り下げる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | true | 確定後は確定した医療機関だけが患者情報を参照できる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | true | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) | true | 障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) | true | 管理者が救急隊通知受信用電話番号を登録する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) | true | 管理者が通知先を参照・更新・削除する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) | true | 管理者が医療機関と電話番号を関連付けて登録する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) | true | 管理者が医療機関通知先を参照・更新・削除する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | true | 管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | true | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | true | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | true | システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | true | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R65](../catalog/specifications/SPEC-R65.yaml) | true | 管理者向けサイトはシステム管理者が二要素認証でログインする。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | true | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [GAP-02](../assurance/gaps/GAP-02.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) | true | 患者登録を契機に医療機関の端末へSMSを送信する。 | [GAP-02](../assurance/gaps/GAP-02.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) | true | 他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。 | [GAP-02](../assurance/gaps/GAP-02.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | true | 確定後は確定した医療機関だけが患者情報を参照できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | true | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) | false | 基本属性・主訴・既往歴・バイタルを入力する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) | true | 取り下げの確認画面から操作の意味を識別できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) | true | 他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) | true | 性別を単一選択として入力する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) | true | JCSの単一選択とGCSのEVM入力規則を備える。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) | true | バイタル入力を初期状態で非表示とし、表示とJCS/GCS方式を切り替える。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) | true | 生年月日は和暦・西暦を選択して入力する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | true | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) | true | 参加医療機関の属する二次医療圏から複数を選ぶ。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | true | 登録から48時間経過した事案を医療機関へ非表示にする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | true | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | true | 画像は最初の画像がアップロードされてから10分間を有効期間とし、10分経過時点で非公開にする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | true | 位置情報を自動取得し目安の出動場所を記録する。 | [GAP-05](../assurance/gaps/GAP-05.yaml) | 依頼者・後続設計担当 |
+| [SPEC-F-2-1-1-1](../catalog/specifications/SPEC-F-2-1-1-1.yaml) | false | 救急医療情報連携プラットフォーム上に医療機関レコードを保持する医療機関レコードは、以下の情報を保持し、システム管理者が登録する・医療機関名・メールアドレス・二次医療圏医療機関レコードに紐づけて、医療機関ユーザーをシステム管理者が登録する | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
+| [SPEC-F-2-1-2-1](../catalog/specifications/SPEC-F-2-1-2-1.yaml) | false | 医療機関レコードと医療機関ユーザーを、システム管理者が参照・更新・削除する | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
+| [SPEC-F-2-2-1-1](../catalog/specifications/SPEC-F-2-2-1-1.yaml) | false | 救急医療情報連携プラットフォーム上に救急隊QRコードレコードを保持する救急隊QRコードレコードは、以下の情報を保持し、システム管理者が登録する・消防本部/消防署・救急車車両番号・QRコード画像 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
+| [SPEC-F-2-2-2-1](../catalog/specifications/SPEC-F-2-2-2-1.yaml) | false | 救急隊QRコードレコードを、システム管理者が参照・更新・削除する | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | false | 簡潔な画面、文字の視認性・拡大、少ない操作、入力エラー・重要操作の案内、簡易ガイド・練習環境・デモ・訓練を提供する。 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
+| [SPEC-N05](../catalog/specifications/SPEC-N05.yaml) | false | 利用目的、第三者提供、開示・訂正の窓口、ポリシーの改定・予告を個別要件へ分解する。 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | true | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R24](../catalog/specifications/SPEC-R24.yaml) | true | 必要最低限の保管期間を定め、その経過後に遅滞なく削除する。 | [GAP-07](../assurance/gaps/GAP-07.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) | true | 登録時の状態を搬送先調整中にする。 | [GAP-08](../assurance/gaps/GAP-08.yaml) | 依頼者・YDE拡張の判断担当 |
+| [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) | true | +以外の受信電話番号は登録済みの救急隊通知先に限定する。 | [GAP-08](../assurance/gaps/GAP-08.yaml) | 依頼者・YDE拡張の判断担当 |
+| [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) | true | 選択した医療圏に属する医療機関の通知受信用番号を通知先とする。 | [GAP-08](../assurance/gaps/GAP-08.yaml) | 依頼者・YDE拡張の判断担当 |
+| [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | true | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [GAP-09](../assurance/gaps/GAP-09.yaml) | 依頼者・資料照合担当 |
+| [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) | true | 性別を単一選択として入力する。 | [GAP-09](../assurance/gaps/GAP-09.yaml) | 依頼者・資料照合担当 |
+| [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) | true | JCSの単一選択とGCSのEVM入力規則を備える。 | [GAP-09](../assurance/gaps/GAP-09.yaml) | 依頼者・資料照合担当 |
+| [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | true | 管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。 | [GAP-09](../assurance/gaps/GAP-09.yaml) | 依頼者・資料照合担当 |
+| [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | true | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
+| [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | true | システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
+| [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | true | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
+| [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | true | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
+| [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | true | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
+| [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | true | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
+| [SPEC-R52](../catalog/specifications/SPEC-R52.yaml) | true | 救急隊35隊・医療機関8機関の終日利用を想定し、同時アクセス最大43件、1アクセス10操作で操作件数最大430件を目安とする。 | [GAP-12](../assurance/gaps/GAP-12.yaml) | 依頼者・性能試験担当・基盤担当 |
+| [SPEC-R53](../catalog/specifications/SPEC-R53.yaml) | true | 患者1件約3MB（画像平均1枚を含む）、約3000件で約9GBを見込む。 | [GAP-12](../assurance/gaps/GAP-12.yaml) | 依頼者・性能試験担当・基盤担当 |
+| [SPEC-R54](../catalog/specifications/SPEC-R54.yaml) | true | 構築基盤のNOCとCSIRTによる24時間365日の監視・運用体制を持つ。 | [GAP-13](../assurance/gaps/GAP-13.yaml) | 基盤担当・運用責任者・セキュリティ担当 |
+| [SPEC-R55](../catalog/specifications/SPEC-R55.yaml) | true | 第三者による定期的な脆弱性診断を行い、必要に応じて迅速にセキュリティパッチを適用する。 | [GAP-13](../assurance/gaps/GAP-13.yaml) | 基盤担当・運用責任者・セキュリティ担当 |
+| [SPEC-R56](../catalog/specifications/SPEC-R56.yaml) | true | 構築基盤のデータ取扱いと統制について、年2回公表されるSOCレポートを利用できる。 | [GAP-13](../assurance/gaps/GAP-13.yaml) | 基盤担当・運用責任者・セキュリティ担当 |
+| [SPEC-R57](../catalog/specifications/SPEC-R57.yaml) | true | 利用者の過去6か月間のログイン履歴を保存する。 | [GAP-14](../assurance/gaps/GAP-14.yaml) | 認証基盤担当・端末管理担当・運用責任者 |
+| [SPEC-R58](../catalog/specifications/SPEC-R58.yaml) | true | 蓄積したデータについて、登録した利用者と日時を記録する。 | [GAP-14](../assurance/gaps/GAP-14.yaml) | 認証基盤担当・端末管理担当・運用責任者 |
+| [SPEC-R59](../catalog/specifications/SPEC-R59.yaml) | true | 設定済みの配布端末で、操作者ID・操作内容・日時等の操作ログを取得・管理する。 | [GAP-14](../assurance/gaps/GAP-14.yaml) | 認証基盤担当・端末管理担当・運用責任者 |
+| [SPEC-R60](../catalog/specifications/SPEC-R60.yaml) | true | 登録したデータをストレージ上で暗号化して保存する。 | [GAP-15](../assurance/gaps/GAP-15.yaml) | 基盤担当・セキュリティ担当 |
+| [SPEC-R61](../catalog/specifications/SPEC-R61.yaml) | true | 実証時の構築基盤ではTLS1.2・AES256による暗号化通信を使用する。 | [GAP-15](../assurance/gaps/GAP-15.yaml) | 基盤担当・セキュリティ担当 |
+| [SPEC-R62](../catalog/specifications/SPEC-R62.yaml) | true | 停止期間と停止中の運用を周知し、利用を無効化して保守・動作確認後に再開する。停止中は画面で告知し、救急隊・医療機関は架電のみの搬送調整へ切り替える。 | [GAP-16](../assurance/gaps/GAP-16.yaml) | 運用責任者・救急隊/医療機関の連絡担当・基盤担当 |
+| [SPEC-R63](../catalog/specifications/SPEC-R63.yaml) | true | 障害等でPFによる搬送調整が継続困難な場合、緊急停止して架電のみの業務へ切り替える。 | [GAP-16](../assurance/gaps/GAP-16.yaml) | 運用責任者・救急隊/医療機関の連絡担当・基盤担当 |
+| [SPEC-R64](../catalog/specifications/SPEC-R64.yaml) | true | 政府統一基準群、厚生労働省情報セキュリティポリシー、医療情報システムの安全管理に関するガイドライン、提供事業者における安全管理ガイドラインを準拠対象として扱う。 | [GAP-17](../assurance/gaps/GAP-17.yaml) | 依頼者・情報管理責任者・基準照合担当 |
+| [SPEC-R66](../catalog/specifications/SPEC-R66.yaml) | true | 登録データを国内大手IT企業2社の国内データセンターで厳重に保管する。 | [GAP-18](../assurance/gaps/GAP-18.yaml) | 基盤担当・運用責任者・情報管理責任者 |
+| [SPEC-R69](../catalog/specifications/SPEC-R69.yaml) | true | 全データを対象にデータセンター内のミラーリングと時間差スナップショット、複数データセンター間のレプリケーションを行う。 | [GAP-18](../assurance/gaps/GAP-18.yaml) | 基盤担当・運用責任者・情報管理責任者 |
+| [SPEC-R70](../catalog/specifications/SPEC-R70.yaml) | true | 関東・関西間で完全に複製した冗長構成を持ち、大規模災害時にも可用性を確保する。 | [GAP-18](../assurance/gaps/GAP-18.yaml) | 基盤担当・運用責任者・情報管理責任者 |
+| [SPEC-R67](../catalog/specifications/SPEC-R67.yaml) | true | 配布する実証用端末にパスコード必須設定と自動スクリーンロック等の離席対策を施す。 | [GAP-19](../assurance/gaps/GAP-19.yaml) | 端末管理担当・運用責任者 |
+| [SPEC-R68](../catalog/specifications/SPEC-R68.yaml) | true | 実証用端末の盗難・紛失時に遠隔でデータを削除できるようにする。 | [GAP-19](../assurance/gaps/GAP-19.yaml) | 端末管理担当・運用責任者 |

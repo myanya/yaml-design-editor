@@ -1,0 +1,11 @@
+id: AS-R66
+title: 国内データセンターでの保管
+specification: SPEC-R66
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-18
+rationale: 原資料を照合し、確認計画と残る不足を差異へ記録した。基盤・端末の試験は未実施で、台帳検証を要求の充足根拠にしない。

@@ -1,0 +1,12 @@
+id: SPEC-R70
+title: 関東・関西間の冗長構成
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N03
+sources:
+- FR-NF-70
+statement: 関東・関西間で完全に複製した冗長構成を持ち、大規模災害時にも可用性を確保する。
+acceptance: 構成と複製範囲を確認し、障害・切替・復旧を試験して結果を残す。復旧時間とデータ損失の受入条件は別途合意する。
+notes: 地域と構成は実証時の基盤の仕様。代替基盤の同等性や現在の構成は未確認。

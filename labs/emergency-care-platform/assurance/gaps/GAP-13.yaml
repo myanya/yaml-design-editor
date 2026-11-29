@@ -1,0 +1,21 @@
+id: GAP-13
+title: 監視・診断・監査の運用体制
+kind: nonfunctional
+impact: 24時間365日の監視、第三者診断とパッチ、SOC資料による統制確認を実現する。
+alternative: 要求を3仕様に分け、体制と実施記録の確認先を管理する。
+remaining: 実基盤と運用組織が未選定。監視体制・診断・パッチ・監査報告の実績はない。
+owner: 基盤担当・運用責任者・セキュリティ担当
+revisit: 候補基盤の責任分界と監査資料を取得したとき
+specifications:
+- SPEC-R54
+- SPEC-R55
+- SPEC-R56
+causes:
+- external-platform
+handling: confirmation-plan
+rationale: 構築基盤・運用組織の継続的な体制と実績を必要とする。YAML定義だけでは実績にならない。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+confirmation: 監視体制と連絡訓練、第三者診断とパッチ適用記録、対象範囲を明示したSOCレポートを確認する。
+nextAction: 候補基盤と運用側の分担を作り、体制・診断・監査資料を収集する。

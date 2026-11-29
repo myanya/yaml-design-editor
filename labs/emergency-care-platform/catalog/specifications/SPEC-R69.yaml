@@ -1,0 +1,12 @@
+id: SPEC-R69
+title: ミラーリング・スナップショット・複製
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N03
+sources:
+- FR-NF-69
+statement: 全データを対象にデータセンター内のミラーリングと時間差スナップショット、複数データセンター間のレプリケーションを行う。
+acceptance: 対象範囲と保存・複製・復元の設定を確認し、架空データの障害・復元試験で各方式の結果を記録する。
+notes: 時間差・保存世代・復旧目標は原文の記載だけでは確定しない。Gitへの保存はこれらの機能の実績ではない。

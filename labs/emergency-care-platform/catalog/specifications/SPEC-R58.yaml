@@ -1,0 +1,12 @@
+id: SPEC-R58
+title: データ登録者と登録日時の記録
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-58
+statement: 蓄積したデータについて、登録した利用者と日時を記録する。
+acceptance: 対象データごとに認証した登録者・信頼できる時刻との対応を確認し、参照・訂正時の扱いを運用側と決める。
+notes: 現在の業務履歴の救急隊IDと申告日時だけでは、認証利用者による監査記録を満たさない。
+parent: SPEC-N03

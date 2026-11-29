@@ -1,0 +1,12 @@
+id: SPEC-R62
+title: 計画停止と架電への切替
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-62
+statement: 停止期間と停止中の運用を周知し、利用を無効化して保守・動作確認後に再開する。停止中は画面で告知し、救急隊・医療機関は架電のみの搬送調整へ切り替える。
+acceptance: 周知、利用無効化、停止中画面、架電への切替、保守後の動作確認、利用有効化と業務再開を手順と訓練記録で照合する。
+notes: 図の5日前までの周知予定と2025年2月16日の実施時間は実証の計画値。最大5分の製品中断をPF停止全体のSLAとはしない。
+parent: SPEC-N04

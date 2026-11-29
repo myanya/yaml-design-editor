@@ -1,0 +1,12 @@
+id: SPEC-R57
+title: 6か月のログイン履歴
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-NF-57
+statement: 利用者の過去6か月間のログイン履歴を保存する。
+acceptance: 認証基盤で実利用者のログインを記録し、対象期間の履歴を検索・保全できることを確認する。
+notes: YAMLの更新履歴や模擬利用者台帳はログイン履歴の代替証跡にしない。
+parent: SPEC-N03

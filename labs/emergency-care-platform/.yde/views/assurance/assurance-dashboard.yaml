@@ -16,6 +16,12 @@ sections:
 - id: trace
   label: 仕様とモデルの対応
   view: conformance
+- id: gap-summary
+  label: 差異の対応方針
+  view: gap-handling-summary
+- id: gap-specifications
+  label: 要求ごとの代替と確認先
+  view: gap-specifications
 - id: gaps
   label: 差異・未実現事項
   view: model-gaps

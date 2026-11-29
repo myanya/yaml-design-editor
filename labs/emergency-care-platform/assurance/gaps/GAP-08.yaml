@@ -10,3 +10,15 @@ specifications:
 - SPEC-R02
 - SPEC-R22
 - SPEC-R27
+causes:
+- yde-constraint
+handling: alternative-model
+rationale: 受け手を持つ登録操作にLifecycle入口を直接付ける定義は検証で拒否される。再現できた結合制約に限定して分類する。
+models:
+- register-case
+- care-lifecycle
+basis:
+- assurance/evidence/lifecycle-entry-limitation.json
+- assurance/tests/suites/gap-management.yaml
+confirmation: CHECK-G-014で受け手付き登録へのLifecycle追加を拒否する現状を再現する。見直す際は初期状態・履歴・マスタ参照を含めて再実行する。
+nextAction: YDE拡張の要否は別途判断し、現在は初期化と履歴の一致を回帰検証する。
