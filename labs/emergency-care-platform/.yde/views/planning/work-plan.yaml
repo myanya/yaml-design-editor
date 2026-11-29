@@ -1,12 +1,148 @@
 id: work-plan
-name: 作業計画
-description: 工程ごとの状態。作業項目を開くと依存関係と開始・完了条件を確認できます。
+name: 工程別の進捗
+description: 既存WP-00〜60の到達点と残作業。状態は受入判断、件数は具体作業の状態から計算。
 rows:
-  idPattern: WP-*
-  schemaIds: [work-package]
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: kind
+    oneOf:
+    - phase
+order:
+  path: order
 columns:
-  - { label: 作業ID, schemaId: work-package, path: id }
-  - { label: 作業名, schemaId: work-package, path: title }
-  - { label: 状態, schemaId: work-package, path: status, editable: true }
-  - { label: 担当, schemaId: work-package, path: owner, editable: true }
-  - { label: 開始条件, schemaId: work-package, path: startCondition }
+- label: 目標
+  schemaId: work-package
+  path: parent
+- label: 状態
+  schemaId: work-package
+  path: status
+- label: 現在の到達点
+  schemaId: work-package
+  path: summary
+- label: 作業の洗い出し
+  schemaId: work-package
+  path: breakdown
+- label: 計画済み作業
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: work-package
+            bind: w
+        - edge:
+            relation: work-parent
+            dir: in
+            repeat: true
+        - node:
+            entity: work-package
+            bind: t
+        where:
+        - of: t
+          path: kind
+          equals: task
+        of: t
+- label: 完了
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: work-package
+            bind: w
+        - edge:
+            relation: work-parent
+            dir: in
+            repeat: true
+        - node:
+            entity: work-package
+            bind: t
+        where:
+        - of: t
+          path: kind
+          equals: task
+        - of: t
+          path: status
+          equals: done
+        of: t
+- label: 作業中
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: work-package
+            bind: w
+        - edge:
+            relation: work-parent
+            dir: in
+            repeat: true
+        - node:
+            entity: work-package
+            bind: t
+        where:
+        - of: t
+          path: kind
+          equals: task
+        - of: t
+          path: status
+          equals: in-progress
+        of: t
+- label: 確認待ち
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: work-package
+            bind: w
+        - edge:
+            relation: work-parent
+            dir: in
+            repeat: true
+        - node:
+            entity: work-package
+            bind: t
+        where:
+        - of: t
+          path: kind
+          equals: task
+        - of: t
+          path: status
+          equals: review
+        of: t
+- label: 未着手
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: work-package
+            bind: w
+        - edge:
+            relation: work-parent
+            dir: in
+            repeat: true
+        - node:
+            entity: work-package
+            bind: t
+        where:
+        - of: t
+          path: kind
+          equals: task
+        - of: t
+          path: status
+          equals: planned
+        of: t
+- label: 次にすること
+  schemaId: work-package
+  path: nextAction
+- label: 配下の項目
+  backlinks:
+    relation: work-parent
+    schemaIds:
+    - work-package

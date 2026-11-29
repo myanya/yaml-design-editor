@@ -1,0 +1,24 @@
+id: WP-10-03
+title: 基準版と資料の不一致を確認する
+kind: task
+parent: WP-10
+order: 1003
+breakdown: defined
+status: review
+owner: 依頼者・Codex
+summary: 基準版案と判断待ちを記録した。
+nextAction: DEC-01を含む採用基準と曖昧な条件をレビューする。
+evidence: []
+references:
+- DEC-01
+- DEC-02
+- DEC-04
+- DEC-05
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 基準版と資料の不一致を確認する
+deliverables:
+- 採用基準、資料間の不一致・曖昧さに関する判断記録
+acceptance:
+- 採用基準と資料の不一致・曖昧さについて、決定または理由・担当・次の確認がある保留を記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

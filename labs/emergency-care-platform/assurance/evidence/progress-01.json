@@ -1,0 +1,87 @@
+{
+  "recordedAt": "2026-11-29T18:27:30+09:00",
+  "planningHash": "7bdf5b2192d3a53fe2c61f741f309e48890b093f4764d934945be28bc9baea9d",
+  "modelHash": "049764f643189af4a3065dd1db530a8ccab3ec5ba2c28230b7c5c43ac9fcca01",
+  "catalogHash": "44b748effb2fe80c10ac9bca84354645483dd88a1a7366fe7fdb880bcf4a648e",
+  "guiVerified": false,
+  "checks": [
+    {
+      "name": "原本のスキーマ・参照・完了条件を検証",
+      "result": "passed"
+    },
+    {
+      "name": "目標→工程→具体作業が欠落・重複なく対応",
+      "result": "passed",
+      "goals": 4,
+      "phases": 7,
+      "tasks": 30
+    },
+    {
+      "name": "上位の状態別集計が具体作業の内訳と一致し、親を二重計上しない",
+      "result": "passed"
+    },
+    {
+      "name": "工程・状態の絞り込みが該当する具体作業だけを返す",
+      "result": "passed"
+    },
+    {
+      "name": "個票で直下の子と根拠を参照でき、ダッシュボードが解決する",
+      "result": "passed"
+    },
+    {
+      "name": "保存済みレポートがYDEの再生成結果と一致し、全階層・全作業を表示",
+      "result": "passed"
+    },
+    {
+      "name": "具体作業の状態変更が該当工程・目標だけに反映",
+      "result": "passed"
+    },
+    {
+      "name": "未完了の子が残る親の完了を拒否",
+      "result": "passed"
+    },
+    {
+      "name": "作業を洗い出し途中のまま完了にすることを拒否",
+      "result": "passed"
+    },
+    {
+      "name": "成果・確認の根拠が空の完了を拒否",
+      "result": "passed"
+    },
+    {
+      "name": "具体作業を別の具体作業の子にする階層違反を拒否",
+      "result": "passed"
+    },
+    {
+      "name": "親がない具体作業を拒否",
+      "result": "passed"
+    },
+    {
+      "name": "親子の循環を拒否",
+      "result": "passed"
+    },
+    {
+      "name": "具体作業がなく集計から消える工程を拒否",
+      "result": "passed"
+    },
+    {
+      "name": "将来の業務モデル生成入力に進捗台帳が混入しない",
+      "result": "passed",
+      "entityIds": [
+        "care-case",
+        "care-platform",
+        "medical-area",
+        "emergency-team",
+        "hospital",
+        "emergency-phone",
+        "hospital-phone",
+        "care-response"
+      ]
+    },
+    {
+      "name": "負例を復元した作業コピーが正常",
+      "result": "passed"
+    }
+  ],
+  "result": "passed"
+}

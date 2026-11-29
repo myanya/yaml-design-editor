@@ -1,0 +1,40 @@
+id: work-detail
+name: 進捗と配下の作業
+kind: document
+schemaId: work-package
+sections:
+- label: 現在地
+  fields:
+    include:
+    - id
+    - title
+    - kind
+    - parent
+    - status
+    - summary
+    - nextAction
+    - breakdown
+    - owner
+- label: 配下の工程・作業
+  backlinks:
+    relation: work-parent
+    schemaIds:
+    - work-package
+    columns:
+    - label: 状態
+      path: status
+    - label: 到達点
+      path: summary
+    - label: 次にすること
+      path: nextAction
+- label: 成果と完了条件
+  fields:
+    include:
+    - evidence
+    - references
+    - deliverables
+    - acceptance
+    - objective
+    - startCondition
+    - dependsOn
+    - notes

@@ -1,0 +1,21 @@
+id: WP-40-04
+title: 画像10分・48時間後の表示制御を扱う
+kind: task
+parent: WP-40
+order: 4004
+breakdown: defined
+status: planned
+owner: Codex
+summary: 時間経過を伴う要求を差異として保持している。
+nextAction: 時間を与えるシナリオでモデル化を試し、実行上の制約を記録する。
+evidence: []
+references:
+- GAP-04
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 画像10分・48時間後の表示制御を扱う
+deliverables:
+- 時間経過による表示制御のモデル・シナリオまたは制約の記録
+acceptance:
+- 画像10分・48時間後の表示要求について時間を与えるシナリオで確認し、実行できない部分は理由と代替を記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

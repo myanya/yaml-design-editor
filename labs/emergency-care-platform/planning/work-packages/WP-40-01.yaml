@@ -1,0 +1,23 @@
+id: WP-40-01
+title: 入力・通知・マスタの代表範囲を実行する
+kind: task
+parent: WP-40
+order: 4001
+breakdown: defined
+status: done
+owner: Codex
+summary: 入力値、通知先選定、模擬通知、マスタ保守を96ステップの検証へ追加した。
+nextAction: 完了。実配信・認証の充足は含まない。
+evidence:
+- assurance/evidence/expansion-01.json
+references:
+- RUN-EXPANSION-01
+- GAP-02
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 入力・通知・マスタの代表範囲を実行する
+deliverables:
+- 入力・通知・マスタの定義と96ステップの確認記録
+acceptance:
+- 入力値、通知先選定、模擬通知、マスタ保守を96ステップの検証へ追加した。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

@@ -1,0 +1,22 @@
+id: WP-30-03
+title: 仕様・モデル・検証・差異を一巡させる
+kind: task
+parent: WP-30
+order: 3003
+breakdown: defined
+status: done
+owner: Codex
+summary: 試作で対応・検証・差異のつながりを確認した。
+nextAction: 完了。
+evidence:
+- assurance/PILOT.md
+references:
+- RUN-PILOT-02
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 仕様・モデル・検証・差異を一巡させる
+deliverables:
+- 試作範囲の仕様・対応・検証・差異の参照関係
+acceptance:
+- 試作で対応・検証・差異のつながりを確認した。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

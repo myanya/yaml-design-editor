@@ -1,0 +1,17 @@
+id: progress-dashboard
+name: プロジェクトの進捗
+kind: dashboard
+description: 目標→工程→具体作業の順で確認。親の状態と具体作業の完了件数は別。洗い出し途中の件数を完成率としない。
+sections:
+- id: goals
+  label: 1. 目標別の現在地
+  view: work-goals
+- id: phases
+  label: 2. 工程別の到達点と残作業
+  view: work-plan
+- id: tasks
+  label: 3. 具体作業と根拠
+  view: work-tasks
+- id: tree
+  label: 階層をまとめて確認
+  view: work-breakdown

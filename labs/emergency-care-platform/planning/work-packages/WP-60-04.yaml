@@ -1,0 +1,22 @@
+id: WP-60-04
+title: 業務モデルだけを生成入力へ取り出す
+kind: task
+parent: WP-60
+order: 6004
+breakdown: defined
+status: done
+owner: Codex
+summary: businessスコープの8エンティティだけを取り出せることを確認した。
+nextAction: 完了。アプリのコード生成は後続段階。
+evidence:
+- assurance/evidence/expansion-01.json
+references:
+- RUN-EXPANSION-01
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 業務モデルだけを生成入力へ取り出す
+deliverables:
+- businessスコープだけの生成入力と検証記録
+acceptance:
+- businessスコープの8エンティティだけを取り出せることを確認した。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

@@ -1,0 +1,20 @@
+id: WP-60-03
+title: 機械生成への受け渡し方針を整理する
+kind: task
+parent: WP-60
+order: 6003
+breakdown: defined
+status: planned
+owner: Codex
+summary: 生成基盤の移植方式と不足一覧は未整理。
+nextAction: todos-sysdevの対応範囲と、認証・外部連携等の不足を整理する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 機械生成への受け渡し方針を整理する
+deliverables:
+- 生成基盤の移植範囲・方式選択・未対応要件の一覧
+acceptance:
+- todos-sysdevの適用範囲と、認証・外部連携等の不足を分け、生成基盤の移植方針を記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

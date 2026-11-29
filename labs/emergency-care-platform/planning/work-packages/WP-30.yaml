@@ -16,3 +16,11 @@ acceptance:
 - 受入可否の回答と受入確定を区別している。
 - 原仕様との差、外部連携の模擬範囲、確認結果を台帳で追跡できる。
 notes: 最小業務モデルと代表例外を実行し、SCEN-01〜06の45ステップを検証。RUN-PILOT-02で記録。依頼者の試作レビュー待ち。
+kind: phase
+parent: WP-G2
+order: 30
+breakdown: defined
+summary: 主要フロー・代表例外・追跡の仕組みを検証済み。画面と依頼者の確認待ち。
+nextAction: WP-30-04でYDEの画面から代表業務を確認する。
+evidence: []
+references: []

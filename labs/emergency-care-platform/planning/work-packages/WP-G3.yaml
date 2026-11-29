@@ -1,0 +1,22 @@
+id: WP-G3
+title: 目標3：一致度と未実現事項を管理する
+kind: goal
+order: 3
+breakdown: provisional
+status: in-progress
+owner: Codex・依頼者
+summary: 先行43仕様のモデル・検証・差異を追跡できる。対象全体への評価は途中。
+nextAction: WP-50-03で全仕様へ評価を広げ、WP-50-04で再評価の運用を整える。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 配下の工程ごとに開始条件を確認する。
+objective: 目標3：一致度と未実現事項を管理する
+deliverables:
+- 対象全仕様の対応・判定・根拠
+- 差異と再評価の運用
+- 目標・工程・具体作業の進捗
+acceptance:
+- 対象全仕様の対応・確認証跡・差異を追跡でき、理由付きの保留を含めた内訳を集計できる。
+- 変更時の再評価を行え、進捗と仕様の充足を区別して確認できる。
+notes: 工程・具体作業の件数は工数や仕様充足率を表さない。機械生成の実装は今回の対象外。

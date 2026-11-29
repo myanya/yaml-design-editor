@@ -1,0 +1,20 @@
+id: WP-10-02
+title: 報告書・図注・ガイドを読み合わせる
+kind: task
+parent: WP-10
+order: 1002
+breakdown: defined
+status: in-progress
+owner: Codex
+summary: 機能行の転記はあるが、図注・報告書の細目は照合途中。
+nextAction: 対象箇所ごとの採用・参考・将来・対象外を整理する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 報告書・図注・ガイドを読み合わせる
+deliverables:
+- 章・表・図注・備考の処置一覧と対応する仕様・判断への参照
+acceptance:
+- 全資料の章・表・図注・備考について、採用・参考・将来・対象外と理由を資料箇所に記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

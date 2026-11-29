@@ -1,0 +1,107 @@
+id: work-progress
+name: 階層別の進捗レポート
+description: work-packagesと進捗ビューから生成する。直接編集せず原本を更新して再生成する。
+build:
+  goals:
+    $each:
+      $view: work-goals
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      state:
+        $apply: task-state
+      scope:
+        $apply: breakdown-label
+      values:
+        $copy: values
+  tree:
+    $group:
+      $view: work-breakdown
+    $by:
+      $copy: values.目標ID
+    $build:
+      id:
+        $copy: key
+      title:
+        $copy: items[0].values.目標
+      phases:
+        $group:
+          $copy: items
+        $by:
+          $copy: values.工程ID
+        $build:
+          id:
+            $copy: key
+          title:
+            $copy: items[0].values.工程
+          state:
+            $apply: phase-state
+            $at: items[0]
+          tasks:
+            $each: items
+            $build:
+              id:
+                $copy: id
+              title:
+                $copy: title
+              state:
+                $apply: task-state
+              summary:
+                $copy: values.到達点
+              next:
+                $copy: values.次にすること
+rules:
+- id: breakdown-label
+  when:
+    path: values.作業の洗い出し
+    equals: provisional
+  build: 洗い出し途中
+- id: breakdown-label
+  when:
+    path: values.作業の洗い出し
+    equals: defined
+  build: 列挙済み
+- id: task-state
+  when:
+    path: values.状態
+    equals: done
+  build: 完了
+- id: task-state
+  when:
+    path: values.状態
+    equals: in-progress
+  build: 作業中
+- id: task-state
+  when:
+    path: values.状態
+    equals: review
+  build: 確認待ち
+- id: task-state
+  when:
+    path: values.状態
+    equals: planned
+  build: 未着手
+- id: phase-state
+  when:
+    path: values.工程状態
+    equals: done
+  build: 完了
+- id: phase-state
+  when:
+    path: values.工程状態
+    equals: in-progress
+  build: 作業中
+- id: phase-state
+  when:
+    path: values.工程状態
+    equals: review
+  build: 確認待ち
+- id: phase-state
+  when:
+    path: values.工程状態
+    equals: planned
+  build: 未着手
+template: work-progress.md
+output: output/progress.md

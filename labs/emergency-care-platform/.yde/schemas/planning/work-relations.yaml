@@ -1,0 +1,13 @@
+id: work-relations
+kind: relations
+relations:
+- name: work-parent
+  label: 上位の目標・工程
+  inverseLabel: 配下の工程・作業
+  source:
+  - work-package
+  target:
+  - work-package
+  cardinality:
+    outMax: 1
+  acyclic: true

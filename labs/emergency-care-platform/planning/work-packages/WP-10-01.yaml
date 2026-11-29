@@ -1,0 +1,21 @@
+id: WP-10-01
+title: ページと機能行の所在を台帳化する
+kind: task
+parent: WP-10
+order: 1001
+breakdown: defined
+status: done
+owner: Codex
+summary: 87ページと55機能行の所在を登録した。
+nextAction: 完了。細目の読み合わせは次の作業で行う。
+evidence:
+- assurance/PILOT.md
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: ページと機能行の所在を台帳化する
+deliverables:
+- 87ページと55機能行の所在台帳
+acceptance:
+- 87ページと55機能行の所在を登録した。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

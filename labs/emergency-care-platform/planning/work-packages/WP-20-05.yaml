@@ -1,0 +1,21 @@
+id: WP-20-05
+title: 情報保護・非機能・運用要求を分解する
+kind: task
+parent: WP-20
+order: 2005
+breakdown: defined
+status: planned
+owner: Codex
+summary: 候補は台帳にあるが、確認条件の全件整理は未完了。
+nextAction: 保管・削除・監査・可用性・停止時業務を確認単位にする。
+evidence: []
+references:
+- GAP-07
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 情報保護・非機能・運用要求を分解する
+deliverables:
+- 情報保護・非機能・運用仕様と確認条件・確認先
+acceptance:
+- 情報保護・非機能・運用の対象要求に確認条件があり、YDE単独では確認できないものは確認先と理由を記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

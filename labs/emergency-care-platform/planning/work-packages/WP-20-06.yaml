@@ -1,0 +1,20 @@
+id: WP-20-06
+title: 出典から仕様への取り込み漏れを点検する
+kind: task
+parent: WP-20
+order: 2006
+breakdown: defined
+status: planned
+owner: Codex
+summary: 参照検証はあるが、全資料箇所の処置完了は未確認。
+nextAction: 未転記・未分解・重複・受入条件の欠落を一覧にする。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 出典から仕様への取り込み漏れを点検する
+deliverables:
+- 出典から仕様までの網羅点検結果と未解決事項の担当・次の確認
+acceptance:
+- 未転記・未分解・重複・受入条件欠落を点検し、残る項目には理由・担当・次の確認がある。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

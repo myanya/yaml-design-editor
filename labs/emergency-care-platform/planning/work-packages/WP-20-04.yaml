@@ -1,0 +1,21 @@
+id: WP-20-04
+title: 画面・入力項目・ER図を照合する
+kind: task
+parent: WP-20
+order: 2004
+breakdown: defined
+status: in-progress
+owner: Codex
+summary: データ6件を含む目録49件を作成。入力候補とER図の詳細は途中。
+nextAction: 画面図・項目一覧・ER図の対応と選択肢を確定する。
+evidence: []
+references:
+- GAP-09
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 画面・入力項目・ER図を照合する
+deliverables:
+- 画面・入力項目・ER図の対応と候補値の出典
+acceptance:
+- 対象の画面・入力項目・ER図の対応、候補値と条件を出典へ辿れ、決まらない事項は判断待ちとして記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

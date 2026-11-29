@@ -16,3 +16,11 @@ acceptance:
 - 実証時仕様・実証中の変更・将来案を区別できる。
 - 争点を依頼者に提示し、未決のものは判断待ちとして残す。
 notes: 全87ページと55機能行を棚卸し。報告書の細目・図注の読み合わせとDEC-01の基準版レビューが残る。
+kind: phase
+parent: WP-G1
+order: 10
+breakdown: provisional
+summary: 87ページと55機能行を台帳化。細目・図注・採用基準のレビューが残る。
+nextAction: WP-10-02で報告書・図注・ガイドを照合する。
+evidence: []
+references: []

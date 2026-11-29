@@ -1,0 +1,20 @@
+id: WP-60-02
+title: 対象全体を依頼者と受け入れる
+kind: task
+parent: WP-60
+order: 6002
+breakdown: defined
+status: planned
+owner: Codex
+summary: 当面の3目標全体の受入はまだ行っていない。
+nextAction: 全対象の仕様・モデル・差異をYDEで確認する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 対象全体を依頼者と受け入れる
+deliverables:
+- 依頼者による対象全体の受入記録と残る差異の確認
+acceptance:
+- 対象全体の仕様・業務モデル・判定・差異を依頼者が確認し、受入結果を記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

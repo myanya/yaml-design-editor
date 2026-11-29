@@ -1,0 +1,21 @@
+id: WP-50-01
+title: 対応・判定・差異の管理を用意する
+kind: task
+parent: WP-50
+order: 5001
+breakdown: defined
+status: done
+owner: Codex
+summary: 対応と判定のスキーマ、差異・判断の台帳を用意した。
+nextAction: 完了。
+evidence:
+- .yde/schemas/assurance/assessment.yaml
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 対応・判定・差異の管理を用意する
+deliverables:
+- 仕様とモデルの対応・判定・差異の定義とビュー
+acceptance:
+- 対応と判定のスキーマ、差異・判断の台帳を用意した。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

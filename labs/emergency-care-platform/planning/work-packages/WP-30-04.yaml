@@ -1,0 +1,21 @@
+id: WP-30-04
+title: YDEの画面と代表業務をレビューする
+kind: task
+parent: WP-30
+order: 3004
+breakdown: defined
+status: review
+owner: 依頼者・Codex
+summary: CLIの動作は確認済み。GUIでの操作確認・依頼者レビューは未完了。
+nextAction: 作業コピーをYDEで開いて代表フローと差異を確認する。
+evidence: []
+references:
+- GAP-03
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: YDEの画面と代表業務をレビューする
+deliverables:
+- YDE画面での操作確認と依頼者のレビュー記録
+acceptance:
+- 作業コピーで代表フローをYDE画面から操作した記録と、依頼者による結果・差異のレビュー記録がある。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

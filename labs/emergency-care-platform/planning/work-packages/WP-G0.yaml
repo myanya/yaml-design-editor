@@ -1,0 +1,21 @@
+id: WP-G0
+title: 共通：準備と全体受入
+kind: common
+order: 4
+breakdown: provisional
+status: in-progress
+owner: Codex・依頼者
+summary: 準備は完了。全体受入と機械生成への受け渡しはこれから。
+nextAction: 3目標の対象全体が整理できた段階でWP-60の全体受入へ進む。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 配下の工程ごとに開始条件を確認する。
+objective: 共通：準備と全体受入
+deliverables:
+- 固定した原資料と再現可能な作業環境
+- 全体受入記録と生成基盤移植の前提
+acceptance:
+- 準備・再現手順・生成入力抽出を確認している。
+- 依頼者による3目標の受入と、後続の生成基盤移植方針を記録している。
+notes: 工程・具体作業の件数は工数や仕様充足率を表さない。機械生成の実装は今回の対象外。

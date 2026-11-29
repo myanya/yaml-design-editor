@@ -2,40 +2,284 @@ id: work-package
 name: 作業項目
 kind: document
 match: planning/work-packages/*.yaml
-description: 工程の依存、成果物、完了条件を管理します。工程の完了と仕様の充足は別の判定です。
+description: 目標・工程・具体作業を親子で管理する。状態は受入判断、集計は末端の具体作業だけ。仕様の充足率とは別。
 root:
   type: object
-  entity: { type: work-package, defines: true }
+  entity:
+    type: work-package
+    defines: true
   fields:
-    - { key: id, label: 作業ID, type: id, pattern: 'WP-[0-9]{2}', required: true }
-    - { key: title, label: 作業名, type: line, role: title, required: true }
-    - key: status
-      label: 状態
-      type: enum
-      required: true
-      values:
-        - { value: planned, label: 未着手 }
-        - { value: in-progress, label: 作業中 }
-        - { value: review, label: 確認待ち }
-        - { value: done, label: 完了 }
-    - { key: owner, label: 担当, type: line, required: true }
-    - key: dependsOn
-      label: 先行作業
-      type: array
-      item:
-        type: ref
-        idPatterns: ['WP-*']
-        scope: { schemaIds: [work-package] }
-    - { key: startCondition, label: 開始条件, type: text, required: true }
-    - { key: objective, label: 目的, type: text, required: true }
-    - key: deliverables
-      label: 成果物
-      type: array
-      required: true
-      item: { type: line }
-    - key: acceptance
-      label: 完了条件
-      type: array
-      required: true
-      item: { type: text }
-    - { key: notes, label: 補足, type: text }
+  - key: id
+    label: 作業ID
+    type: id
+    pattern: WP-(G[0-3]|[0-9]{2}(-[0-9]{2})?)
+    required: true
+  - key: title
+    label: 作業名
+    type: line
+    role: title
+    required: true
+  - key: kind
+    label: 階層
+    type: enum
+    required: true
+    values:
+    - value: goal
+      label: 目標
+    - value: common
+      label: 共通準備・受入
+    - value: phase
+      label: 工程
+    - value: task
+      label: 具体作業
+  - key: parent
+    label: 上位の目標・工程
+    type: ref
+    relation: work-parent
+    idPatterns:
+    - WP-*
+    scope:
+      schemaIds:
+      - work-package
+  - key: order
+    label: 表示順
+    type: int
+    required: true
+  - key: breakdown
+    label: 作業の洗い出し
+    type: enum
+    required: true
+    values:
+    - value: provisional
+      label: 洗い出し途中
+    - value: defined
+      label: この範囲の作業を列挙済み
+  - key: summary
+    label: 現在の到達点
+    type: text
+    required: true
+  - key: nextAction
+    label: 次にすること
+    type: text
+    required: true
+  - key: evidence
+    label: 成果・確認の根拠
+    type: array
+    item:
+      type: file
+    required: true
+  - key: references
+    label: 関連する仕様・検証・差異・判断
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      - RUN-*
+      - GAP-*
+      - DEC-*
+    required: true
+  - key: status
+    label: 状態
+    type: enum
+    required: true
+    values:
+    - value: planned
+      label: 未着手
+    - value: in-progress
+      label: 作業中
+    - value: review
+      label: 確認待ち
+    - value: done
+      label: 完了
+  - key: owner
+    label: 担当
+    type: line
+    required: true
+  - key: dependsOn
+    label: 先行作業
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - WP-*
+      scope:
+        schemaIds:
+        - work-package
+  - key: startCondition
+    label: 開始条件
+    type: text
+    required: true
+  - key: objective
+    label: 目的
+    type: text
+    required: true
+  - key: deliverables
+    label: 成果物
+    type: array
+    required: true
+    item:
+      type: line
+  - key: acceptance
+    label: 完了条件
+    type: array
+    required: true
+    item:
+      type: text
+  - key: notes
+    label: 補足
+    type: text
+constraints:
+- id: work-root-no-parent
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: kind
+    oneOf:
+    - goal
+    - common
+  - of: w
+    path: parent
+    exists: true
+  expect: absent
+  level: error
+  message: 目標・共通作業には親を設定しません。
+- id: work-child-needs-parent
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: kind
+    oneOf:
+    - phase
+    - task
+  - of: w
+    path: parent
+    exists: false
+  expect: absent
+  level: error
+  message: 工程と具体作業には親が必要です。
+- id: phase-under-goal
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  - edge:
+      relation: work-parent
+  - node:
+      entity: work-package
+      bind: p
+  where:
+  - of: w
+    path: kind
+    equals: phase
+  - of: p
+    path: kind
+    oneOf:
+    - phase
+    - task
+  expect: absent
+  level: error
+  message: 工程の親は目標または共通作業にしてください。
+- id: task-under-phase
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  - edge:
+      relation: work-parent
+  - node:
+      entity: work-package
+      bind: p
+  where:
+  - of: w
+    path: kind
+    equals: task
+  - of: p
+    path: kind
+    notEquals: phase
+  expect: absent
+  level: error
+  message: 具体作業の親は工程にしてください。
+- id: done-needs-defined-scope
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: status
+    equals: done
+  - of: w
+    path: breakdown
+    notEquals: defined
+  expect: absent
+  level: error
+  message: 洗い出し途中の範囲を完了にしないでください。
+- id: done-needs-evidence
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: status
+    equals: done
+  check:
+  - gt:
+    - count:
+        each:
+          of: w
+          path: evidence
+        value: 1
+    - 0
+  level: error
+  message: 作業の完了には成果・確認の根拠ファイルが必要です。
+- id: done-parent-no-open-child
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  - edge:
+      relation: work-parent
+      dir: in
+  - node:
+      entity: work-package
+      bind: c
+  where:
+  - of: w
+    path: status
+    equals: done
+  - of: c
+    path: status
+    notEquals: done
+  expect: absent
+  level: error
+  message: 未完了の子作業がある工程・目標は完了にできません。
+- id: work-container-has-children
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  - edge:
+      relation: work-parent
+      dir: in
+  - node:
+      entity: work-package
+      bind: c
+  where:
+  - of: w
+    path: kind
+    oneOf:
+    - goal
+    - common
+    - phase
+  count:
+    min: 1
+  level: error
+  message: 目標・共通作業・工程には具体化した子項目を置いてください。

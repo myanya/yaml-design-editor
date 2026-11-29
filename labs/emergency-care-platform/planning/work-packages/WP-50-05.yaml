@@ -1,0 +1,26 @@
+id: WP-50-05
+title: 目標・工程・作業の進捗を階層表示する
+kind: task
+parent: WP-50
+order: 5005
+breakdown: defined
+status: done
+owner: Codex
+summary: 目標・工程・具体作業の親子、状態内訳、根拠、次の作業をYDEと生成レポートで確認できる。
+nextAction: 完了。以後は各作業の区切りで台帳と上位の要約を更新し、レポートを再生成する。
+evidence:
+- assurance/evidence/progress-01.json
+- .yde/views/planning/progress-dashboard.yaml
+- README.md
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 目標・工程・作業の進捗を階層表示する
+deliverables:
+- 進捗の親子台帳・ビュー・ダッシュボード
+- YDE生成の進捗レポートと階層・集計・完了条件の検証記録
+acceptance:
+- 目標・工程・具体作業を辿れて、到達点・次の作業・根拠を確認できる。
+- 具体作業の状態が上位の集計へ重複なく反映され、不正な階層・完了を検出できる。
+- 台帳からYDEのレポートを再生成でき、更新手順とGUI未確認の範囲を明示している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

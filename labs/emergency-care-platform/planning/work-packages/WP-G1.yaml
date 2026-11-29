@@ -1,0 +1,21 @@
+id: WP-G1
+title: 目標1：要件・仕様をカタログ化する
+kind: goal
+order: 1
+breakdown: provisional
+status: in-progress
+owner: Codex・依頼者
+summary: 原資料の所在とカタログの仕組みは整備済み。全仕様の分解・図注の照合は途中。
+nextAction: WP-10-02とWP-20-03で対象全体を洗い出し、分解漏れを把握する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 配下の工程ごとに開始条件を確認する。
+objective: 目標1：要件・仕様をカタログ化する
+deliverables:
+- 原資料と対象箇所の台帳
+- 仕様カタログと業務・画面・データの目録
+acceptance:
+- 全対象箇所から仕様IDを引け、YDEで検索・編集・相互参照できる。
+- 未分解・不明事項を理由と次の担当を伴う判断待ちとして管理している。
+notes: 工程・具体作業の件数は工数や仕様充足率を表さない。機械生成の実装は今回の対象外。

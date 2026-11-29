@@ -1,0 +1,21 @@
+id: WP-00-03
+title: 資料台帳と初期検証を用意する
+kind: task
+parent: WP-00
+order: 3
+breakdown: defined
+status: done
+owner: Codex
+summary: 資料台帳・初期スキーマ・参照検証を用意した。
+nextAction: 完了。
+evidence:
+- planning/PREPARATION.md
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 資料台帳と初期検証を用意する
+deliverables:
+- 資料台帳と初期定義、準備時の検証記録
+acceptance:
+- 資料台帳・初期スキーマ・参照検証を用意した。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

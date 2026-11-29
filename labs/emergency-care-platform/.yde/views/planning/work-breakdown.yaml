@@ -1,0 +1,65 @@
+id: work-breakdown
+name: 目標→工程→具体作業
+rows:
+  match:
+  - node:
+      entity: work-package
+      bind: g
+  - edge:
+      relation: work-parent
+      dir: in
+  - node:
+      entity: work-package
+      bind: p
+  - edge:
+      relation: work-parent
+      dir: in
+  - node:
+      entity: work-package
+      bind: t
+  rowKey: t
+  where:
+  - of: g
+    path: kind
+    oneOf:
+    - goal
+    - common
+  - of: p
+    path: kind
+    equals: phase
+  - of: t
+    path: kind
+    equals: task
+columns:
+- label: 目標ID
+  value:
+    of: g
+    path: id
+- label: 目標
+  value:
+    of: g
+    path: title
+- label: 工程ID
+  value:
+    of: p
+    path: id
+- label: 工程
+  value:
+    of: p
+    path: title
+- label: 工程状態
+  value:
+    of: p
+    path: status
+- label: 状態
+  value:
+    of: t
+    path: status
+- label: 到達点
+  value:
+    of: t
+    path: summary
+- label: 次にすること
+  value:
+    of: t
+    path: nextAction

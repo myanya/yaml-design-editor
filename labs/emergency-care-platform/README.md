@@ -5,6 +5,23 @@
 
 [作業計画](PLAN.md)に、実施順序、成果物、完了条件、将来の機械生成への受け渡しをまとめています。
 
+## 進捗を見る
+
+現在地は[階層別の進捗](output/progress.md)から確認できます。`work-packages` を原本とし、YDEで生成した一覧です。
+**目標 → 工程 → 具体作業**の順に、完了した範囲・残作業・次にすることを辿れます。作業名のリンク先に完了条件と根拠ファイルがあります。
+
+YDEではダッシュボード「プロジェクトの進捗」を選びます。
+「目標別の現在地」で目標2を開き、配下の `WP-40`、さらに `WP-40-01` を開くと、工程・具体作業・確認根拠へ進めます。
+「具体作業の一覧」は工程と状態で絞れます。「階層をまとめて確認」では、各作業がどの目標・工程に属するかを一表で見られます。
+件数は具体作業だけを集計します。作業量の比率や業務仕様の充足率ではありません。「洗い出し途中」の目標・工程には今後作業が増えます。
+
+更新時は具体作業の状態・到達点・次の作業・根拠と、上位工程・目標の要約を更新し、次で一覧を再生成します。
+子が未完了、根拠が空、範囲が洗い出し途中のままの完了は検証エラーになります。子が全件完了しても、親は受入条件を確認してから完了にします。
+
+```powershell
+.\yde.cmd report labs/emergency-care-platform work-progress --out output/progress.md
+```
+
 ## 現在の範囲
 
 - 公開 PDF と掲載ページを保存し、出典とハッシュを記録しています。
@@ -25,11 +42,13 @@
 | `sources/download-manifest.json` | 取得時の URL・時刻・バイト数・SHA-256 の記録 |
 | `catalog/sources/` | YDE で編集・参照する資料台帳 |
 | `catalog/fragments/`・`catalog/specifications/`・`catalog/items/` | 資料箇所、仕様、業務・画面・役割の目録 |
-| `planning/work-packages/` | 作業項目と依存関係・完了条件 |
+| `planning/work-packages/` | 目標・工程・具体作業の親子関係、状態、到達点、次の作業、根拠、完了条件 |
+| `.yde/reports/planning/`・`output/progress.md` | 進捗レポートの定義と生成結果 |
 | `.yde/schemas/`・`.yde/views/` | 台帳の定義と表示 |
 | `data/` | 運用マスタ1（医療圏2・救急隊1・医療機関2・救急隊番号1・病院番号3）と搬送事案1の架空データ |
 | `assurance/` | 対応、差異、判断、シナリオ、実行証跡 |
 | `scripts/verify.py`・`scripts/check_evidence.py` | 作業コピーでの受入検証と証跡の版照合 |
+| `scripts/verify_progress.py` | 進捗の集計・階層・完了条件と生成レポートの検証 |
 
 業務モデルの定義は `.yde/schemas/business/` と `.yde/views/business/` に置いています。
 `generate --model --scope business` で、カタログ・作業管理を含まない8エンティティの生成入力を取り出せます。アプリ生成は後続です。
@@ -57,6 +76,7 @@ $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
 .\yde.cmd validate labs/emergency-care-platform
 .\yde.cmd view labs/emergency-care-platform source-catalog
 .\yde.cmd view labs/emergency-care-platform work-plan
+.\yde.cmd view labs/emergency-care-platform progress-dashboard
 .\yde.cmd view labs/emergency-care-platform assurance-dashboard
 ```
 
@@ -69,6 +89,7 @@ $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
 .\gradlew.bat :cli:cliDist --console=plain
 py -3 labs/emergency-care-platform/scripts/verify.py --output scratchpad/emergency-care-checks/replay.json
 py -3 labs/emergency-care-platform/scripts/check_evidence.py
+py -3 labs/emergency-care-platform/scripts/verify_progress.py --output scratchpad/emergency-care-checks/progress-replay.json
 ```
 
 検証は作業コピーに対して搬送調整、入力境界、通知先選定、マスタ保守、状態と搬送先の整合性、ビュー・生成入力・判定台帳の負例を確認します。ステップ数と結果は最新の確認記録に記載しています。
@@ -82,3 +103,7 @@ py -3 labs/emergency-care-platform/scripts/check_evidence.py
 新しい実行証跡は旧記録を残して別名で保存し、`assurance/runs/` の実行記録と評価側の参照を更新します。
 現在の記録と残作業は[入力・通知・マスタの確認記録](assurance/EXPANSION.md)を参照してください。
 過去の[代表モデルの確認記録](assurance/PILOT.md)と[準備記録](planning/PREPARATION.md)は当時の記録として保持しています。
+
+進捗管理の検証は作業コピーで状態を変更し、工程・目標の内訳への反映、親子の辿り方、不正な完了や階層の拒否、レポートの一致を確認します。
+計画のハッシュは業務モデル・カタログと別に保存します。[進捗管理の確認記録](assurance/evidence/progress-01.json)はその版の結果で、変更後は再実行します。
+GUIの表示・クリック操作は未確認です。ここでの確認はCLIでのビュー解決までです。

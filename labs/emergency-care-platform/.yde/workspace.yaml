@@ -17,4 +17,5 @@ scopes:
     uses: [catalog, business]
   - id: planning
     name: 作業管理
-    include: [schemas/planning/**, views/planning/**]
+    include: [schemas/planning/**, views/planning/**, reports/planning/**]
+    uses: [assurance]

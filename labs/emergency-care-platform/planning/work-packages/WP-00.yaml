@@ -14,3 +14,12 @@ acceptance:
 - PDF8点と掲載ページの実体・ハッシュが確認できる。
 - 資料と作業項目のスキーマ・参照・一覧をCLIで検証できる。
 notes: 今回の準備範囲。全件の仕様抽出と業務モデル実装は含まない。
+kind: phase
+parent: WP-G0
+order: 0
+breakdown: defined
+summary: 準備の成果物を保存し、資料と作業計画をYDEで管理できる。
+nextAction: 準備完了。以後は原本を固定して仕様の整理へ進む。
+evidence:
+- planning/PREPARATION.md
+references: []

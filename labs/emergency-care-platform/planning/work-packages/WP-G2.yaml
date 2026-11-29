@@ -1,0 +1,21 @@
+id: WP-G2
+title: 目標2：業務モデルを定義して実行する
+kind: goal
+order: 2
+breakdown: provisional
+status: in-progress
+owner: Codex・依頼者
+summary: 主要な搬送調整と入力・通知・マスタの代表範囲をCLIで実行済み。
+nextAction: WP-30-04で画面を確認し、WP-40の残る業務へ展開する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 配下の工程ごとに開始条件を確認する。
+objective: 目標2：業務モデルを定義して実行する
+deliverables:
+- 実行するデータ・制約・状態・操作・ビュー
+- 基本業務・主要例外のシナリオと実行証跡
+acceptance:
+- 基本業務と主要例外を架空データで再現でき、YDE上の代表操作を確認している。
+- 原仕様と実行モデルの差異・代替を追跡でき、原仕様を無断で緩和していない。
+notes: 工程・具体作業の件数は工数や仕様充足率を表さない。機械生成の実装は今回の対象外。

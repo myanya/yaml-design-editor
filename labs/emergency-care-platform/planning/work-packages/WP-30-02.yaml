@@ -1,0 +1,22 @@
+id: WP-30-02
+title: 回答変更・取り下げ・不正操作を確認する
+kind: task
+parent: WP-30
+order: 3002
+breakdown: defined
+status: done
+owner: Codex
+summary: 回答変更・再調整・重複や不正操作の拒否を確認した。
+nextAction: 完了。
+evidence:
+- assurance/evidence/pilot-02.json
+references:
+- RUN-PILOT-02
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 回答変更・取り下げ・不正操作を確認する
+deliverables:
+- 回答変更・取り下げ・不正操作のシナリオと実行証跡
+acceptance:
+- 回答変更・再調整・重複や不正操作の拒否を確認した。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

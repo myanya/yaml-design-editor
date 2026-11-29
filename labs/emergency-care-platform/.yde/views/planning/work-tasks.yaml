@@ -1,0 +1,44 @@
+id: work-tasks
+name: 具体作業の一覧
+params:
+- parent
+- status
+rows:
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: kind
+    oneOf:
+    - task
+  - of: w
+    path: parent
+    equals: $parent
+  - of: w
+    path: status
+    equals: $status
+order:
+  path: order
+columns:
+- label: 工程
+  schemaId: work-package
+  path: parent
+- label: 状態
+  schemaId: work-package
+  path: status
+  editable: true
+- label: 担当
+  schemaId: work-package
+  path: owner
+  editable: true
+- label: 現在の到達点
+  schemaId: work-package
+  path: summary
+- label: 次にすること
+  schemaId: work-package
+  path: nextAction
+- label: 根拠
+  schemaId: work-package
+  path: evidence

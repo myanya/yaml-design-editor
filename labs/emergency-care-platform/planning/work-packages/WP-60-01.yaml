@@ -1,0 +1,23 @@
+id: WP-60-01
+title: 作業コピーでの再実行手順を用意する
+kind: task
+parent: WP-60
+order: 6001
+breakdown: defined
+status: done
+owner: Codex
+summary: 検証スクリプトと再現手順を保存している。
+nextAction: 完了。全体受入では対象を拡張して再確認する。
+evidence:
+- README.md
+- scripts/verify.py
+references:
+- RUN-EXPANSION-01
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 作業コピーでの再実行手順を用意する
+deliverables:
+- 作業コピーでの再現手順と検証スクリプト
+acceptance:
+- 検証スクリプトと再現手順を保存している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

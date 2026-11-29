@@ -1,0 +1,20 @@
+id: WP-20-03
+title: 機能一覧の残る条件を仕様へ分解する
+kind: task
+parent: WP-20
+order: 2003
+breakdown: defined
+status: planned
+owner: Codex
+summary: 原機能55行の全条件を評価単位へ分解した状態には達していない。
+nextAction: 原機能行ごとに子仕様と未分解条件を確認する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 機能一覧の残る条件を仕様へ分解する
+deliverables:
+- 原機能行ごとの子仕様・条件の対応表
+acceptance:
+- 55原機能行の条件ごとに、確認可能な子仕様への参照または採用しない理由がある。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

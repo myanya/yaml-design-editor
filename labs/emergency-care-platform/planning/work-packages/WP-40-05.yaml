@@ -1,0 +1,25 @@
+id: WP-40-05
+title: 外部連携・権限・非機能の代替を整理する
+kind: task
+parent: WP-40
+order: 4005
+breakdown: defined
+status: in-progress
+owner: Codex
+summary: 実認証・実配信・GPS等の差異を記録した。対象全体への展開は途中。
+nextAction: 未着手・YDEの制約・外部基盤依存を区別して方針を付ける。
+evidence: []
+references:
+- GAP-01
+- GAP-02
+- GAP-05
+- GAP-07
+- GAP-08
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 外部連携・権限・非機能の代替を整理する
+deliverables:
+- 外部連携・権限・非機能の差異と代替・確認先
+acceptance:
+- 対象要求ごとに未着手・YDE制約・外部基盤依存を区別し、代替・残る不足・確認先を記録している。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

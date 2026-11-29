@@ -1,0 +1,21 @@
+id: WP-20-02
+title: 代表範囲を確認できる仕様へ分解する
+kind: task
+parent: WP-20
+order: 2002
+breakdown: defined
+status: done
+owner: Codex
+summary: 先行43仕様に受入条件を付け、親の3仕様と二重集計しない形にした。
+nextAction: 完了。全対象の分解は次の作業で行う。
+evidence:
+- assurance/EXPANSION.md
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 代表範囲を確認できる仕様へ分解する
+deliverables:
+- 先行43末端仕様の受入条件と出典・親仕様への参照
+acceptance:
+- 先行43仕様に受入条件を付け、親の3仕様と二重集計しない形にした。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

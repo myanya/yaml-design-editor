@@ -1,0 +1,22 @@
+id: WP-20-01
+title: カタログの定義と一覧を用意する
+kind: task
+parent: WP-20
+order: 2001
+breakdown: defined
+status: done
+owner: Codex
+summary: 仕様・資料箇所・目録をYDEで管理できる。
+nextAction: 完了。
+evidence:
+- .yde/schemas/catalog/specification.yaml
+- .yde/views/catalog/specification-catalog.yaml
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: カタログの定義と一覧を用意する
+deliverables:
+- 仕様・資料箇所・目録のスキーマと一覧・個票
+acceptance:
+- 仕様・資料箇所・目録をYDEで管理できる。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。
