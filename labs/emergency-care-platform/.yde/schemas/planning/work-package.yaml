@@ -1,0 +1,41 @@
+id: work-package
+name: 作業項目
+kind: document
+match: planning/work-packages/*.yaml
+description: 工程の依存、成果物、完了条件を管理します。工程の完了と仕様の充足は別の判定です。
+root:
+  type: object
+  entity: { type: work-package, defines: true }
+  fields:
+    - { key: id, label: 作業ID, type: id, pattern: 'WP-[0-9]{2}', required: true }
+    - { key: title, label: 作業名, type: line, role: title, required: true }
+    - key: status
+      label: 状態
+      type: enum
+      required: true
+      values:
+        - { value: planned, label: 未着手 }
+        - { value: in-progress, label: 作業中 }
+        - { value: review, label: 確認待ち }
+        - { value: done, label: 完了 }
+    - { key: owner, label: 担当, type: line, required: true }
+    - key: dependsOn
+      label: 先行作業
+      type: array
+      item:
+        type: ref
+        idPatterns: ['WP-*']
+        scope: { schemaIds: [work-package] }
+    - { key: startCondition, label: 開始条件, type: text, required: true }
+    - { key: objective, label: 目的, type: text, required: true }
+    - key: deliverables
+      label: 成果物
+      type: array
+      required: true
+      item: { type: line }
+    - key: acceptance
+      label: 完了条件
+      type: array
+      required: true
+      item: { type: text }
+    - { key: notes, label: 補足, type: text }

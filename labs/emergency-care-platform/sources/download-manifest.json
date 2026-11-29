@@ -1,0 +1,83 @@
+[
+  {
+    "id": "SRC-00",
+    "title": "資料掲載ページ",
+    "url": "https://www.mhlw.go.jp/stf/newpage_69814.html",
+    "localPath": "sources/originals/index.html",
+    "retrievedAt": "2026-11-29T04:35:21.1415617+00:00",
+    "bytes": 49698,
+    "sha256": "3580459732986af0c0f18110d1cfc248d2ced8de62b71ba34403f718fae3de46"
+  },
+  {
+    "id": "SRC-01",
+    "title": "実証実施報告書",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477567.pdf",
+    "localPath": "sources/originals/01-demonstration-report.pdf",
+    "retrievedAt": "2026-11-29T04:35:25.0658505+00:00",
+    "bytes": 2714318,
+    "sha256": "e4b3511c463bdcfa77d1a326e3e60e405ca12fe527fc52919ae1e10c75bb833b"
+  },
+  {
+    "id": "SRC-02",
+    "title": "構築したプラットフォームモデルの仕様書案",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477569.pdf",
+    "localPath": "sources/originals/02-platform-specification.pdf",
+    "retrievedAt": "2026-11-29T04:35:26.0110007+00:00",
+    "bytes": 1345144,
+    "sha256": "0036d339e84e400907019b21b0440fcd656617f3d27d09fa880f04a824a9d2f6"
+  },
+  {
+    "id": "SRC-03",
+    "title": "別紙1 業務仕様・機能仕様一覧",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477571.pdf",
+    "localPath": "sources/originals/03-business-functions.pdf",
+    "retrievedAt": "2026-11-29T04:35:26.4094498+00:00",
+    "bytes": 583621,
+    "sha256": "9a07bdf4b00e2d6e3f1132b65394d51e8214d50fcfb8afe12545989557a8d65a"
+  },
+  {
+    "id": "SRC-04",
+    "title": "別紙2 業務フロー",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477572.pdf",
+    "localPath": "sources/originals/04-business-flows.pdf",
+    "retrievedAt": "2026-11-29T04:35:26.7270659+00:00",
+    "bytes": 498059,
+    "sha256": "bf04d0caab54ce3615da0c103907588709ad3731420469f7abdf107eb4344f0c"
+  },
+  {
+    "id": "SRC-05",
+    "title": "別紙3 システム全体構成・ER図",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477598.pdf",
+    "localPath": "sources/originals/05-architecture-er.pdf",
+    "retrievedAt": "2026-11-29T04:35:27.2516755+00:00",
+    "bytes": 609903,
+    "sha256": "de32cf17e2b2e476f2ac26f13b906b2df3da7c6604c32e5134e2459b72d7ba9a"
+  },
+  {
+    "id": "SRC-06",
+    "title": "別紙4 画面遷移図",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477601.pdf",
+    "localPath": "sources/originals/06-screen-transitions.pdf",
+    "retrievedAt": "2026-11-29T04:35:28.6775338+00:00",
+    "bytes": 484876,
+    "sha256": "96720eec9acfd443fb7abff68caac84feaf252e82bfdebefd91e76556ad92cea"
+  },
+  {
+    "id": "SRC-07",
+    "title": "別紙5 救急隊・医療機関向け簡易ガイド",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477605.pdf",
+    "localPath": "sources/originals/07-quick-guides.pdf",
+    "retrievedAt": "2026-11-29T04:35:29.5463712+00:00",
+    "bytes": 979762,
+    "sha256": "87ee11522640945fe43a5c980fb8e6330fdfacf5deb0b9a8886271cadd3292b2"
+  },
+  {
+    "id": "SRC-08",
+    "title": "別紙6 プライバシーポリシー",
+    "url": "https://www.mhlw.go.jp/content/10800000/001477611.pdf",
+    "localPath": "sources/originals/08-privacy-policy.pdf",
+    "retrievedAt": "2026-11-29T04:35:30.1299934+00:00",
+    "bytes": 545434,
+    "sha256": "f579149550e7782daa1b290be6297ab437116a7a4205d63896af4136d6b5e9de"
+  }
+]

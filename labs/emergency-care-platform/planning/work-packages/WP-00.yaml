@@ -1,0 +1,16 @@
+id: WP-00
+title: ワークスペースと資料の準備
+status: done
+owner: Codex
+dependsOn: []
+startCondition: 対象資料と保存先が決まっている。
+objective: 作業場所と原本を固定し、次の作業をYDEで管理できるようにする。
+deliverables:
+- ワークスペース構成
+- 原資料と取得記録
+- 資料台帳・作業一覧
+- 作業計画
+acceptance:
+- PDF8点と掲載ページの実体・ハッシュが確認できる。
+- 資料と作業項目のスキーマ・参照・一覧をCLIで検証できる。
+notes: 今回の準備範囲。全件の仕様抽出と業務モデル実装は含まない。

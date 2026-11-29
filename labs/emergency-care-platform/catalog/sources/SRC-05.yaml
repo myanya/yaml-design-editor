@@ -1,0 +1,13 @@
+id: SRC-05
+title: 別紙3 システム全体構成・ER図
+url: https://www.mhlw.go.jp/content/10800000/001477598.pdf
+localPath: sources/originals/05-architecture-er.pdf
+retrievedAt: '2026-11-29T04:35:27.2516755+00:00'
+bytes: 609903
+sha256: de32cf17e2b2e476f2ac26f13b906b2df3da7c6604c32e5134e2459b72d7ba9a
+pages: 2
+kind: appendix
+publishedOn: '2025-04-14'
+reviewStatus: pending
+use: データの関係と外部システムとの境界を整理する。
+notes: Salesforce固有の構造と業務概念を分け、原図への対応を残す。

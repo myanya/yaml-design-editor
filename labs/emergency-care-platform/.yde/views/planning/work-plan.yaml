@@ -1,0 +1,12 @@
+id: work-plan
+name: 作業計画
+description: 工程ごとの状態。作業項目を開くと依存関係と開始・完了条件を確認できます。
+rows:
+  idPattern: WP-*
+  schemaIds: [work-package]
+columns:
+  - { label: 作業ID, schemaId: work-package, path: id }
+  - { label: 作業名, schemaId: work-package, path: title }
+  - { label: 状態, schemaId: work-package, path: status, editable: true }
+  - { label: 担当, schemaId: work-package, path: owner, editable: true }
+  - { label: 開始条件, schemaId: work-package, path: startCondition }

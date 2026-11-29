@@ -1,0 +1,13 @@
+id: SRC-03
+title: 別紙1 業務仕様・機能仕様一覧
+url: https://www.mhlw.go.jp/content/10800000/001477571.pdf
+localPath: sources/originals/03-business-functions.pdf
+retrievedAt: '2026-11-29T04:35:26.4094498+00:00'
+bytes: 583621
+sha256: 9a07bdf4b00e2d6e3f1132b65394d51e8214d50fcfb8afe12545989557a8d65a
+pages: 6
+kind: appendix
+publishedOn: '2025-04-14'
+reviewStatus: pending
+use: 業務階層・機能・画面・運用支援業務のカタログの起点とする。
+notes: 備考欄の実証中の変更を落とさない。機能IDと画面IDを区別する。

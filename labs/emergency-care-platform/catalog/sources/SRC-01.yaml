@@ -1,0 +1,13 @@
+id: SRC-01
+title: 実証実施報告書
+url: https://www.mhlw.go.jp/content/10800000/001477567.pdf
+localPath: sources/originals/01-demonstration-report.pdf
+retrievedAt: '2026-11-29T04:35:25.0658505+00:00'
+bytes: 2714318
+sha256: e4b3511c463bdcfa77d1a326e3e60e405ca12fe527fc52919ae1e10c75bb833b
+pages: 49
+kind: report
+publishedOn: '2025-04-14'
+reviewStatus: pending
+use: 実施条件、実証中の課題、将来の改善案を整理する。
+notes: 現行仕様と将来案を区分する。表紙は2025年3月31日。

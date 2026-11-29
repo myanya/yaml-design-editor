@@ -1,0 +1,13 @@
+id: SRC-07
+title: 別紙5 救急隊・医療機関向け簡易ガイド
+url: https://www.mhlw.go.jp/content/10800000/001477605.pdf
+localPath: sources/originals/07-quick-guides.pdf
+retrievedAt: '2026-11-29T04:35:29.5463712+00:00'
+bytes: 979762
+sha256: 87ee11522640945fe43a5c980fb8e6330fdfacf5deb0b9a8886271cadd3292b2
+pages: 4
+kind: appendix
+publishedOn: '2025-04-14'
+reviewStatus: pending
+use: 救急隊と医療機関の操作手順をシナリオで確認する。
+notes: 仕様書案・別紙1・別紙2との不一致は判断記録にする。

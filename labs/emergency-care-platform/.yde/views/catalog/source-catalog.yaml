@@ -1,0 +1,13 @@
+id: source-catalog
+name: 資料一覧
+description: 取得した資料と棚卸し状況。原本の取得は全件の仕様抽出完了を意味しません。
+rows:
+  idPattern: SRC-*
+  schemaIds: [source-document]
+columns:
+  - { label: 資料ID, schemaId: source-document, path: id }
+  - { label: 資料名, schemaId: source-document, path: title }
+  - { label: 種別, schemaId: source-document, path: kind }
+  - { label: 棚卸し状態, schemaId: source-document, path: reviewStatus, editable: true }
+  - { label: ページ数, schemaId: source-document, path: pages }
+  - { label: 原本, schemaId: source-document, path: localPath }

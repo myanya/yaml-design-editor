@@ -1,0 +1,20 @@
+# ワークスペース構成。ledger は台帳（ID 索引・検証の集計・エージェントの対象）にするフォルダ。未宣言なら全体が台帳
+ledger:
+  - catalog
+  - planning
+  - assurance
+  - data
+scopes:
+  - id: catalog
+    name: 仕様カタログ
+    include: [schemas/catalog/**, views/catalog/**]
+  - id: business
+    name: 業務モデル
+    include: [schemas/business/**, views/business/**]
+  - id: assurance
+    name: 対応と検証
+    include: [schemas/assurance/**, views/assurance/**]
+    uses: [catalog, business]
+  - id: planning
+    name: 作業管理
+    include: [schemas/planning/**, views/planning/**]

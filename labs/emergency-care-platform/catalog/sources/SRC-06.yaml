@@ -1,0 +1,13 @@
+id: SRC-06
+title: 別紙4 画面遷移図
+url: https://www.mhlw.go.jp/content/10800000/001477601.pdf
+localPath: sources/originals/06-screen-transitions.pdf
+retrievedAt: '2026-11-29T04:35:28.6775338+00:00'
+bytes: 484876
+sha256: 96720eec9acfd443fb7abff68caac84feaf252e82bfdebefd91e76556ad92cea
+pages: 2
+kind: appendix
+publishedOn: '2025-04-14'
+reviewStatus: pending
+use: 画面と遷移を業務の操作へ対応づける。
+notes: 画面の再現性と業務上の意味の一致を別評価にする。
