@@ -1,10 +1,59 @@
 id: builtin-transform
 name: 生成の定義（業務モデルから文書へ）
-description: 業務モデルを展開した形（操作・State・Lifecycle・エンティティ型）から、YAML の文書を組み立てる変換（build・rules）と、作る文書の場所（output）。作った文書は生成物で、手で直さず、業務モデルか生成の定義を直して作り直す（CLI generate）
+description: 業務モデルを展開した形（操作・State・Lifecycle・エンティティ型）から、YAML の文書を組み立てる変換（build・rules）と、作る文書の場所（output）。作った文書は生成物で、手で直さず、業務モデルか生成の定義を直して作り直す（CLI generate）。種類（kind）が library の定義は、規則（rules）だけを持つ規則ライブラリで、生成の定義が uses で取り込む
 match: "_transforms/**/*.{yaml,yml}"
 root:
   type: object
+  # 種類ごとの必須と書けないキー（読み取りは workspace.Generators。ここは文書の検証とフォームのための同じ規則）
+  constraints:
+    - id: transform-requires-output
+      description: 生成の定義には、作る文書の場所（output）が必要
+      where:
+        - or: [ { path: kind, exists: false }, { path: kind, notEquals: library } ]
+        - { path: output, exists: false }
+      expect: absent
+      level: error
+      message: "output（作る文書の場所）が必要です（規則だけを持つ定義は kind: library と書きます）"
+    - id: transform-requires-build
+      description: 生成の定義には、文書の中身（build）が必要
+      where:
+        - or: [ { path: kind, exists: false }, { path: kind, notEquals: library } ]
+        - { path: build, exists: false }
+      expect: absent
+      level: error
+      message: "build（文書の中身）が必要です（規則だけを持つ定義は kind: library と書きます）"
+    - id: library-requires-rules
+      description: 規則ライブラリには、規則（rules）が必要
+      where:
+        - { path: kind, equals: library }
+        - { path: rules, empty: true }
+      expect: absent
+      level: error
+      message: "規則ライブラリ（kind: library）には rules（規則の配列）が必要です"
+    - id: library-has-rules-only
+      description: 規則ライブラリは規則だけを持ち、文書を作らない
+      where:
+        - { path: kind, equals: library }
+        - or: [ { path: output, exists: true }, { path: build, exists: true }, { path: each, exists: true }, { path: input, exists: true }, { path: dependsOn, exists: true }, { path: scope, exists: true }, { path: stage, exists: true } ]
+      expect: absent
+      level: error
+      message: "規則ライブラリ（kind: library）に書けるのは kind・id・name・description・rules だけです（output・build・each・input・dependsOn・scope・stage は書けません）"
+    - id: library-uses-nothing
+      description: 規則ライブラリは、ほかの規則ライブラリを取り込めない
+      where:
+        - { path: kind, equals: library }
+        - { path: uses, exists: true }
+      expect: absent
+      level: error
+      message: "規則ライブラリ（kind: library）は、ほかの規則ライブラリを取り込めません（uses は書けません）"
   fields:
+    - key: kind
+      label: 種類
+      type: enum
+      values:
+        - { value: transform, label: 生成の定義, description: 業務モデルから文書を作る（既定） }
+        - { value: library, label: 規則ライブラリ, description: 規則（rules）だけを持ち、文書を作らない。生成の定義が uses で取り込む }
+      description: "省くと transform（生成の定義）。library は規則ライブラリで、書けるのは kind・id・name・description・rules だけ"
     - key: id
       label: 生成の定義ID
       type: id
@@ -27,11 +76,16 @@ root:
       label: 文書ごとの要素
       type: string
       description: "業務モデルのどの並びの要素ごとに 1 文書を作るか（entities・actions・states・lifecycles）。省くと業務モデル全体から 1 文書。build が何も作らなかった要素（$when で外したもの）は文書を作らない"
+    - key: uses
+      label: 取り込む規則ライブラリ
+      type: array
+      item: { type: string }
+      description: "規則ライブラリ（kind: library の定義）の ID の配列。ライブラリの rules を、この定義の rules に合成してから読む。同じ名前の規則が自分の rules か別のライブラリにあるとエラー。存在しない ID・規則ライブラリでない定義もエラー"
     - key: dependsOn
       label: 先に生成する定義
       type: array
       item: { type: string }
-      description: 同じ計画内で先に生成し、ビューから新しい値を読める。循環と存在しない ID は誤り
+      description: 同じ計画内で先に生成し、ビューから新しい値を読める。循環・存在しない ID・規則ライブラリの ID はエラー
     - key: input
       label: 生成入力の組み立て
       type: any
@@ -39,17 +93,15 @@ root:
     - key: output
       label: 作る文書の場所
       type: string
-      required: true
-      description: "ワークスペース相対の YAML のパス。穴 {パス} は要素の値で埋める（例 design/generated/actions/{id}.yaml）。.yde の下と定義の置き場には書けない。穴を * にした場所にある、この定義の生成物で作り直さなかったものは消す"
+      description: "生成の定義では必須。ワークスペース相対の YAML のパス。プレースホルダ {パス} は要素の値で埋める（例 design/generated/actions/{id}.yaml）。.yde の下と定義の置き場には書けない。プレースホルダを * にした場所にある、この定義の生成物で作り直さなかったものは削除する"
     - key: build
       label: 文書の中身（変換のひな型）
       type: any
-      required: true
-      description: "変換のひな型（$copy / $format / $value / $each / $case / $compose / $schemaModel など）。$compose は候補を合成し競合で止める。$schemaModel はスキーマ文書の配列、または schemas と任意の views のマップから型とビューを解き、定義の誤りで止める。いまの場所は要素（each を省けば業務モデル全体）。全体は $of: model、いまの要素は $of: element で読める"
+      description: "生成の定義では必須。変換のひな型（$copy / $format / $value / $each / $case / $compose / $schemaModel など）。$compose は候補を合成し競合で止める。$schemaModel はスキーマ文書の配列、または schemas と任意の views のマップから型とビューを解き、定義の誤りで止める。いまの場所は要素（each を省けば業務モデル全体）。全体は $of: model、いまの要素は $of: element で読める"
     - key: rules
       label: 名前を付けた組み立て
       type: array
-      description: "同じ形を何か所でも組み立てるときに 1 か所に書く（変換の rules と同じ）。build の中から {$apply: 規則名} か {$each: パス, $apply: 規則名} で使う"
+      description: "同じ形を何か所でも組み立てるときに 1 か所に書く（変換の rules と同じ）。build の中から {$apply: 規則名} か {$each: パス, $apply: 規則名} で使う。規則ライブラリでは必須で、同じライブラリの規則だけを $apply できる"
       item:
         type: object
         fields:

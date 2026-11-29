@@ -1,0 +1,12 @@
+id: KW-generator.kind
+key: "kind"
+context: CTX-generator
+order: 0
+status: stable
+forms:
+  - value: "transform・library のどちらか"
+    default: "transform"
+    meaning: >-
+      定義の種類。transform は生成の定義で、業務モデルから文書を作ります。library は規則ライブラリで、規則（rules）だけを持ち、文書を作りません。
+      規則ライブラリに書けるのは kind・id・name・description・rules だけです（output・build・each・input・dependsOn・scope・stage・uses を書くとエラーです）。
+      規則ライブラリの規則は、単体で検査します。$apply できるのは同じライブラリの規則だけで、取り込む定義の規則は呼べません。

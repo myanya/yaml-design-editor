@@ -1,0 +1,38 @@
+id: EX-generate-library-rules-only
+title: "規則ライブラリに output や build を書くと、文書の検証でエラーになる"
+area: generation
+illustrates: [KW-generator.kind, KW-generator.output, KW-generator.build]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      entity: { type: task, defines: true }
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: title, type: string, role: title }
+          - { key: status, type: enum, values: [todo, done] }
+      actions:
+        - id: finish-task
+          label: 完了にする
+          target: { entity: task }
+          do:
+            - set: { path: status, value: done }
+        - id: reopen-task
+          label: やり直す
+          target: { entity: task }
+          do:
+            - set: { path: status, value: todo }
+  - path: ".yde/transforms/lib/action-rules.yaml"
+    text: |-
+      kind: library
+      id: action-rules
+      output: "design/rules.yaml"
+      build: { value: 1 }
+      rules:
+        - { id: method, build: { $case: { $copy: id }, $as: camel } }
+expect:
+  result: error
+  message: "書けるのは kind・id・name・description・rules だけです"

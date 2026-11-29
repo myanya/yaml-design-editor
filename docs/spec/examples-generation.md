@@ -108,6 +108,243 @@ build:
   id: { $copy: id }
 ```
 
+## 規則ライブラリの規則は、取り込む定義の規則を呼べない（単体で検査する）
+
+- ID: EX-generate-library-closed
+- 示す仕様: KW-generator.kind・KW-generator.uses
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「lib/action-rules.yaml（規則ライブラリ）: 規則「method」が rules にありません」を含む）。
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: status, type: enum, values: [todo, done] }
+actions:
+  - id: finish-task
+    label: 完了にする
+    target: { entity: task }
+    do:
+      - set: { path: status, value: done }
+  - id: reopen-task
+    label: やり直す
+    target: { entity: task }
+    do:
+      - set: { path: status, value: todo }
+```
+
+`.yde/transforms/lib/action-rules.yaml`
+
+```yaml
+kind: library
+id: action-rules
+rules:
+  - id: summary
+    build:
+      method: { $apply: method }
+```
+
+`.yde/transforms/actions.yaml`
+
+```yaml
+id: action-specs
+each: actions
+uses: [action-rules]
+output: "design/actions/{id}.yaml"
+build: { $apply: summary }
+rules:
+  - { id: method, build: { $case: { $copy: id }, $as: camel } }
+```
+
+## 取り込んだ規則ライブラリと同じ名前の規則を、自分の rules に書くとエラーになる
+
+- ID: EX-generate-library-duplicate-rule
+- 示す仕様: KW-generator.uses・KW-generator.rules
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「同じ名前の規則は取り込めません」を含む）。
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: status, type: enum, values: [todo, done] }
+actions:
+  - id: finish-task
+    label: 完了にする
+    target: { entity: task }
+    do:
+      - set: { path: status, value: done }
+  - id: reopen-task
+    label: やり直す
+    target: { entity: task }
+    do:
+      - set: { path: status, value: todo }
+```
+
+`.yde/transforms/lib/action-rules.yaml`
+
+```yaml
+kind: library
+id: action-rules
+rules:
+  - { id: method, build: { $case: { $copy: id }, $as: camel } }
+```
+
+`.yde/transforms/actions.yaml`
+
+```yaml
+id: action-specs
+each: actions
+uses: [action-rules]
+output: "design/actions/{id}.yaml"
+build:
+  method: { $apply: method }
+rules:
+  # 変換定義の中なら「when の別案」になる書き方だが、取り込んだ規則には追加できない
+  - { id: method, when: [ { path: id, equals: finish-task } ], build: finish }
+```
+
+## 規則ライブラリに output や build を書くと、文書の検証でエラーになる
+
+- ID: EX-generate-library-rules-only
+- 示す仕様: KW-generator.kind・KW-generator.output・KW-generator.build
+- 結果: 検証のエラーになる（文面に「書けるのは kind・id・name・description・rules だけです」を含む）
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: status, type: enum, values: [todo, done] }
+actions:
+  - id: finish-task
+    label: 完了にする
+    target: { entity: task }
+    do:
+      - set: { path: status, value: done }
+  - id: reopen-task
+    label: やり直す
+    target: { entity: task }
+    do:
+      - set: { path: status, value: todo }
+```
+
+`.yde/transforms/lib/action-rules.yaml`
+
+```yaml
+kind: library
+id: action-rules
+output: "design/rules.yaml"
+build: { value: 1 }
+rules:
+  - { id: method, build: { $case: { $copy: id }, $as: camel } }
+```
+
+## 規則ライブラリの規則を uses で取り込み、$apply で使う（ライブラリ自体は文書を作らない）
+
+- ID: EX-generate-library-uses
+- 示す仕様: KW-generator.kind・KW-generator.uses・KW-generator.rules・KW-template.$apply
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/actions/finish-task.yaml`
+
+```yaml
+id: finish-task
+name: "操作:完了にする"
+method: finishTask
+all: [finish-task, reopen-task]
+```
+
+生成する `design/actions/reopen-task.yaml`
+
+```yaml
+id: reopen-task
+name: "操作:やり直す"
+method: reopenTask
+all: [finish-task, reopen-task]
+```
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: status, type: enum, values: [todo, done] }
+actions:
+  - id: finish-task
+    label: 完了にする
+    target: { entity: task }
+    do:
+      - set: { path: status, value: done }
+  - id: reopen-task
+    label: やり直す
+    target: { entity: task }
+    do:
+      - set: { path: status, value: todo }
+```
+
+`.yde/transforms/lib/action-rules.yaml`
+
+```yaml
+kind: library
+id: action-rules
+name: 操作の規則
+rules:
+  # 前提: いまの場所は業務モデルの操作（actions の要素）
+  - id: titled
+    with: [prefix]
+    build:
+      $format: "{prefix}:{label}"
+      $with: { prefix: { $copy: ., $of: prefix }, label: { $copy: label } }
+  # 取り込んだ規則の $of: model は、取り込む定義の業務モデル
+  - id: all-actions
+    build: { $each: actions, $of: model, $build: { $copy: id } }
+```
+
+`.yde/transforms/actions.yaml`
+
+```yaml
+id: action-specs
+each: actions
+uses: [action-rules]
+output: "design/actions/{id}.yaml"
+build:
+  id: { $copy: id }
+  name: { $apply: titled, $with: { prefix: 操作 } }
+  method: { $apply: method }
+  all: { $apply: all-actions }
+rules:
+  - { id: method, build: { $case: { $copy: id }, $as: camel } }
+```
+
 ## output は YAML の文書の場所で書く
 
 - ID: EX-generate-output-yaml

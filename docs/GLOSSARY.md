@@ -66,6 +66,7 @@
 | 項 | 値の式の値（スカラー・配列・マップ）とその出どころの組で、集計は配列の項を受け取る関数 | 式の評価結果の値 | [architecture/schema.md「値の式」](architecture/schema.md) |
 | ひな型 | 新しい文書の初期の中身（必須の項目と `scaffold`）と、変換の出力の形（`$` で始まるキーが指示） | テンプレート | [architecture/schema.md「ひな型」](architecture/schema.md)・[architecture/transform.md「変換」](architecture/transform.md) |
 | 変換定義 | 選ぶ（クエリ）× 組み立てる（ひな型）で YAML から新しい YAML を作る定義で、入力を書き換えない | XSLT・jq | [architecture/transform.md「変換」](architecture/transform.md) |
+| 規則ライブラリ | 規則（`rules`）だけを持つ transforms ゾーンの定義（`kind: library`）で、生成の定義が `uses` で取り込む | XSLT の `xsl:include` | [architecture/transform.md「規則ライブラリ」](architecture/transform.md) |
 
 ## 検証と検査
 

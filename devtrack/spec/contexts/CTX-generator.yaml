@@ -3,11 +3,11 @@ title: "生成の定義"
 language: transform
 guide: GUIDE-templates
 order: 4
-description: "生成の定義（.yde/transforms/ の YAML）のトップレベル。業務モデルの項から、YAML の文書を作ります。作った文書は生成物で、手で直さず作り直します。"
+description: "生成の定義（.yde/transforms/ の YAML）のトップレベル。業務モデルの項から、YAML の文書を作ります。作った文書は生成物で、手で直さず作り直します。kind が library の文書は規則ライブラリで、規則（rules）だけを持ち、生成の定義が uses で取り込みます。"
 meta:
   schema: transform
   path: [root]
 features: [C-21]
 evidence:
   metaschema: "builtin-schemas/transform.yaml の root"
-  reader: "workspace-core/workspace/Generators.kt の GeneratorDef"
+  reader: "workspace-core/workspace/Generators.kt の GeneratorDef・RuleLibrary"

@@ -44,6 +44,7 @@ import dev.toros.yde.desktop.ui.common.Slot
  * - 表示が表の配列は列の見出しと行の値を並べる（FormTables）・スキーマの無い文書は汎用エディタでキーと値を出す（GenericEditor）
  * - map のキーの削除は確認を出し、キャンセルでは消さず、確定で消す（MapKeyDeleteButton）
  * - file 型の欄とスキーマを書くときの欄は、差し込み口（FormSlots）に渡された部品で描く（form は ui.file・ui.schema を import しない）
+ * - 規則ライブラリ（transforms ゾーンの kind: library）と uses を書いた生成の定義は、メタスキーマの項目（種類・取り込む規則ライブラリ）でフォームに出る
  * fixture は test-fixtures/workspaces/todos を一時ディレクトリへ写して使う（読み取り専用の決まり）。
  */
 // 時間: 続けて回すと 6 本で約 4 秒（2026-10-30）。クラスを作り直した直後の 1 回目だけ、最初のテストが 10〜16 秒かかることがある（手元の Windows。順には依らない）
@@ -122,6 +123,39 @@ class FormViewUiTest {
         for (header in listOf("ID", "タイトル", "カテゴリ")) assertTrue(count(header) > 0, "列の見出し「$header」が出ていません")
         for (value in listOf("TODO-001", "サンプルTODO一覧の作成", "TODO-005", "期限順ビューで予定を確認する")) {
             assertTrue(shows(value), "行の値「$value」が出ていません")
+        }
+    }
+
+    /** ワークスペースの検証のうち、その名前の文書の指摘の文面。 */
+    private fun issuesOf(state: AppState, fileName: String): List<String> =
+        state.validateWorkspace().filter { it.first.fileName.toString() == fileName }.flatMap { it.second }.map { it.message }
+
+    @Test
+    fun `規則ライブラリと uses を書いた生成の定義は メタスキーマの項目でフォームに出る`() {
+        val d = "$"
+        Files.createDirectories(dir.resolve(".yde/transforms/lib"))
+        Files.writeString(
+            dir.resolve(".yde/transforms/lib/names.yaml"),
+            "kind: library\nid: names\nname: 名前の規則\nrules:\n  - id: titled\n    with: [prefix]\n    build: { ${d}copy: title }\n",
+        )
+        Files.writeString(
+            dir.resolve(".yde/transforms/specs.yaml"),
+            "id: specs\nuses: [names]\noutput: todos/generated.yaml\nbuild: { title: { ${d}apply: titled, ${d}with: { prefix: 題 } } }\n",
+        )
+        runComposeUiTest {
+            val (state, doc) = open(".yde/transforms/lib/names.yaml")
+            assertEquals("builtin-transform", doc.schema?.id, "規則ライブラリにも、生成の定義のメタスキーマが当たる")
+            assertEquals(emptyList(), issuesOf(state, "names.yaml"), "規則ライブラリの文書は検証で指摘されない")
+            setContent { FormView(state, doc) }
+            for (text in listOf("種類", "名前を付けた組み立て", "名前の規則", "titled")) assertTrue(shows(text), "「$text」が出ていません")
+            // 規則ライブラリに書けない項目も、フォームは隠さない（書いたときは検証のエラーで分かる）
+            assertTrue(shows("取り込む規則ライブラリ") && shows("作る文書の場所"))
+        }
+        runComposeUiTest {
+            val (state, doc) = open(".yde/transforms/specs.yaml")
+            assertEquals(emptyList(), issuesOf(state, "specs.yaml"), "uses を書いた生成の定義は検証で指摘されない")
+            setContent { FormView(state, doc) }
+            for (text in listOf("種類", "取り込む規則ライブラリ", "names", "todos/generated.yaml")) assertTrue(shows(text), "「$text」が出ていません")
         }
     }
 

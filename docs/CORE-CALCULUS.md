@@ -789,6 +789,7 @@ Core Calculus = 定義を実行する
 | 業務の項目と型を定義の索引に（`yde-field`・`yde-type`）・業務モデルの項の `types` | Term（スキーマの木と原文を一緒に歩き、エンティティ型の項目を定義の出現に。新しい評価器を持たない） |
 | 段の項（`Stages`・段の規則と補正 `TermChanges`） | Query（`each` のパスのパターン）＋ Predicate（`where` は変換の条件）＋ Construct（値は変換のひな型）＋ 項の上の Rewrite（置き換え・足す。写しに当て、原本と業務モデルの項は変えない。出どころを付ける） |
 | 生成（`.yde/transforms`・CLI generate） | Construct（変換定義のひな型）＋ Rewrite（生成物の作成・置き換え・削除を 1 トランザクションで） |
+| 規則ライブラリ（transforms ゾーンの `kind: library`・生成の定義の `uses`） | Construct（規則 Rule の置き場を増やすだけ。読み込み時に規則を合成し、今までの評価器で評価する。新しい評価器・演算・書込経路を持たない） |
 | 名前の書き方（`$case`）・渡す場所（`$of: model`）・条件の値の `$copy` | Construct（ひな型の指示の追加。値の項の上の決定的な変換と、場所の読み出し） |
 | まとめる（`$group`）・キーを計算するマップ（`$entries`）・ひな型の条件の `includes` | Construct（ひな型の指示の追加。配列の項を構造のキーで分ける・{key, value} の並びをマップの項にする決定的な組み替え）＋ Predicate（条件の演算子を where・check と共有） |
 | ビューを定義の索引に（`yde-view`）・ダッシュボードからたどれる範囲（業務モデルの項の `reach`） | Term（ビューの定義と業務モデルの項から、たどれるエンティティ型・操作を集める決定的な集約。新しい評価器を持たない） |

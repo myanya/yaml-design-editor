@@ -1,5 +1,5 @@
 id: C-21
-title: 生成（業務モデルの項・原文と宣言・dependsOn と input・候補合成・型解決・利用箇所の指定・$validate による文書の検査・系譜・CLI generate）
+title: 生成（業務モデルの項・原文と宣言・dependsOn と input・規則ライブラリ・候補合成・型解決・利用箇所の指定・$validate による文書の検査・系譜・CLI generate）
 implementation:
   - path: workspace-core/workspace/BusinessModel.kt
     module: workspace-core
@@ -11,6 +11,7 @@ implementation:
     module: workspace-core
   - path: workspace-core/workspace/Generators.kt
     module: workspace-core
+    detail: 生成の定義と規則ライブラリ（kind が library）の 2 段の読み込み、uses の規則の合成と同じ名前の規則の拒否
   - path: workspace-core/workspace/SchemaModels.kt
     module: workspace-core
     detail: 組み立てたスキーマの定義検査と型解決を既存の読み取りへ接続。$validate の scopes でスコープの定義と、どのスコープにも入らない定義を検証にだけ追加
@@ -26,6 +27,11 @@ implementation:
     module: cli
 tests:
   - name: GenerationTest
+  - name: RuleLibraryTest
+    note: 規則ライブラリの取り込みと引数・別案、生成の対象外、同じ名前の規則・ネスト・開いたライブラリの拒否、エラーの文書名、系譜、メタスキーマでの検証
+  - name: FormViewUiTest
+    kind: ui
+    note: 規則ライブラリと uses を書いた定義が、メタスキーマの項目でフォームに出て、検証で指摘されないこと
   - name: SchemaModelsTest
     note: モジュール間の型解決、ビュー原文と参照、初期値、再帰、重複と誤った指定の拒否
   - name: SchemaUsesTest
@@ -98,9 +104,14 @@ design:
   - label: transform
     link: architecture/transform.md
     heading: 生成（業務モデルから文書へ）
+  - label: transform
+    link: architecture/transform.md
+    heading: 規則ライブラリ
 manual:
   - link: manual/generate.md
     heading: 生成の定義（`.yde/transforms/`）
+  - link: manual/generate.md
+    heading: 規則ライブラリ（規則を定義の間で共有する）
   - link: manual/generate.md
     heading: 組み立てた型を解決する
   - link: manual/generate.md

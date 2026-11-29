@@ -84,25 +84,27 @@ YAML から YAML への変換 1 つ。入力を選び（from）、ひな型で�
 
 ## 生成の定義
 
-生成の定義（.yde/transforms/ の YAML）のトップレベル。業務モデルの項から、YAML の文書を作ります。作った文書は生成物で、手で直さず作り直します。
+生成の定義（.yde/transforms/ の YAML）のトップレベル。業務モデルの項から、YAML の文書を作ります。作った文書は生成物で、手で直さず作り直します。kind が library の文書は規則ライブラリで、規則（rules）だけを持ち、生成の定義が uses で取り込みます。
 
 - メタスキーマ: builtin-schemas/transform.yaml の root
-- 読む実装: workspace-core/workspace/Generators.kt の GeneratorDef
+- 読む実装: workspace-core/workspace/Generators.kt の GeneratorDef・RuleLibrary
 - 実装する機能（[FEATURES.md](../FEATURES.md) の ID）: C-21
 
 | 語 | 必須 | 値の形 | 省いたとき | 意味 |
 |---|---|---|---|---|
-| `id` | 必須 | ID の文字列 |  | 生成の定義の ID。 |
+| `kind` |  | transform・library のどちらか | transform | 定義の種類。transform は生成の定義で、業務モデルから文書を作ります。library は規則ライブラリで、規則（rules）だけを持ち、文書を作りません。 規則ライブラリに書けるのは kind・id・name・description・rules だけです（output・build・each・input・dependsOn・scope・stage・uses を書くとエラーです）。 規則ライブラリの規則は、単体で検査します。$apply できるのは同じライブラリの規則だけで、取り込む定義の規則は呼べません。 |
+| `id` | 必須 | ID の文字列 |  | 生成の定義の ID。規則ライブラリの ID も同じ名前空間で、重複するとエラーです。 |
 | `name` |  | 文字列 |  | 表示名。 |
 | `description` |  | 文章 |  | 説明。 |
 | `scope` |  | スコープの ID | ワークスペースのすべてのスキーマ | 業務モデルを、どのスコープ（workspace.yaml の scopes）の定義から作るか。 |
 | `stage` |  | 段の ID | 業務モデルの項そのもの | どの段（workspace.yaml の stages）の項を読むか。段の項は、業務モデルの項に、その段までの規則と補正を当てたものです。 |
 | `each` |  | entities・actions・states・lifecycles のどれか | 業務モデル全体から 1 文書 | 業務モデルのどの並びの要素ごとに 1 文書を作るか。build が何も作らなかった要素は、文書を作りません。 |
-| `output` | 必須 | {パス} を含む文字列 |  | 作る文書の場所（ワークスペース相対の YAML）。穴は要素の値で埋めます。.yde の下と定義の置き場には書けません。 |
-| `build` | 必須 | ひな型 |  | 文書の中身。$compose で導出・追加・変更の候補を合成し、$schemaUses で利用箇所の指定場所を用意し、$schemaModel で型を解き、$validate で組み立てた文書の構造・参照・条件を検査できます。いまの場所は要素（each を省けば業務モデル全体）で、業務モデル全体は $of: model、いまの要素は $of: element で読めます。業務モデルの schemas は、読む範囲のスキーマ原文を {id, document, declared} の配列で保持します。viewDefinitions は同じ範囲のビュー定義の原文の配列です。 |
-| `rules` |  | {id, when, with, build} の配列 |  | 名前を付けた組み立て。 |
-| `dependsOn` |  | 生成の定義の ID の配列 |  | 先に生成する定義。同じ計画の中で先に生成し、その結果をビューから読めます。循環と、存在しない ID は誤りです。 |
+| `output` |  | {パス} を含む文字列 |  | 作る文書の場所（ワークスペース相対の YAML）。生成の定義（kind を省くか transform）では必ず書きます。規則ライブラリ（kind が library）には書けません。プレースホルダは要素の値で埋めます。.yde の下と定義の置き場には書けません。 |
+| `build` |  | ひな型 |  | 文書の中身。生成の定義（kind を省くか transform）では必ず書きます。規則ライブラリ（kind が library）には書けません。$compose で導出・追加・変更の候補を合成し、$schemaUses で利用箇所の指定場所を用意し、$schemaModel で型を解き、$validate で組み立てた文書の構造・参照・条件を検査できます。いまの場所は要素（each を省けば業務モデル全体）で、業務モデル全体は $of: model、いまの要素は $of: element で読めます。業務モデルの schemas は、読む範囲のスキーマ原文を {id, document, declared} の配列で保持します。viewDefinitions は同じ範囲のビュー定義の原文の配列です。 |
+| `rules` |  | {id, when, with, build} の配列 |  | 名前を付けた組み立て。規則ライブラリ（kind が library）では必ず書きます。uses で取り込んだ規則ライブラリの規則と同じ名前の規則は書けません。 |
+| `dependsOn` |  | 生成の定義の ID の配列 |  | 先に生成する定義。同じ計画の中で先に生成し、その結果をビューから読めます。循環と、存在しない ID はエラーです。規則ライブラリの ID は書けません（文書を作らないため。規則を取り込むときは uses に書きます）。 |
 | `input` |  | ひな型 |  | 生成の入力の組み立て。段を当てる前に、業務モデルと $view の行から入力を組み立てます（rules も使えます）。入力の stages に記録済みの段は当て直さず、残りの段だけを当てます。 |
+| `uses` |  | 規則ライブラリの ID の配列 |  | 取り込む規則ライブラリ（kind が library の定義）。読み込み時に、ライブラリの rules を自分の rules に合成してから読みます。build・input・自分の規則から $apply で呼べます。取り込んだ規則の $of: model は、取り込む定義の業務モデル（input の結果）です。同じ名前の規則が、自分の rules か、一緒に取り込んだ別のライブラリにあるとエラーです。 存在しない ID、規則ライブラリでない定義、同じ ID の重複もエラーです。規則ライブラリには書けません（ライブラリからライブラリは取り込めません）。 |
 
 ## レポートの定義
 

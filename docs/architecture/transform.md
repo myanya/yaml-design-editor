@@ -99,7 +99,7 @@ schemas の定義と documents の値をメモリ上の同じストアに置き�
 | `SchemaUses` | workspace-core/workspace/SchemaUses.kt | 型解決と有限の走査を共有し、継承値を書き込まずに利用箇所の子の指定場所を用意する |
 | `BusinessModelViews` | workspace-core/workspace/BusinessModelViews.kt | 業務モデルの項のビューの側（`views`・`dashboards`）と、ダッシュボードからたどれる範囲（`reach`。ADR-0033） |
 | `BusinessModelRules` | workspace-core/workspace/BusinessModelRules.kt | 業務モデルの項のデータの決まりの側（`constraints`。型の検査・スキーマの検査・関係レジストリ）と、操作が書くと破れうる決まり（操作の `checks`） |
-| `Generators` / `GeneratorDef` / `GenerationPlan` | workspace-core/workspace/Generators.kt | 生成の定義（transforms ゾーン）の読み込み・計画（作る・作り直す・消す・変わらない）・セッションの 1 トランザクション・生成の系譜（`lineage`） |
+| `Generators` / `GeneratorDef` / `RuleLibrary` / `GenerationPlan` | workspace-core/workspace/Generators.kt | 生成の定義と規則ライブラリ（transforms ゾーン）の読み込みと規則の合成・計画（作る・作り直す・削除する・変わらない）・1 トランザクション・生成の系譜（`lineage`） |
 | `TransformReads` | semantic-core/semantic/TransformReads.kt | 変換の定義が読む入力の場所（入力の足あと）を、定義を当てずに取り出す（名前の付いた入れ物からのパスのパターン） |
 | `Stages` / `StageChangeDef` | workspace-core/workspace/Stages.kt | 段の項（業務モデルの項に、段の並びの順に規則と補正を当てる）・stages ゾーンの読み込み・段の項の頭の `stages` |
 | `TermChanges` / `TermChangeDoc` / `TermChange` | semantic-core/semantic/TermChanges.kt | 項の変更（段の規則と補正）の読み取りと当て方（`each`・`where`・`set`・`add`・`after`・入れ子の `changes`・出どころ） |
@@ -112,6 +112,21 @@ schemas の定義と documents の値をメモリ上の同じストアに置き�
 結果は `schemas` と `uses`（所属・構造上の経路・文書内の座標・書き込み可否）。設計 ID との対応付けや補正の採用は変換の責務で、原本の宣言とこの作業用座標は混ぜない。
 継承した `cases` の子は現行の解決が利用箇所の指定を採用しないため、原文を保ったまま書き込み不可として返す。再帰の境界も既存の走査を共有する。
 Core Calculus では型を解釈した Term の射影と Construct の接続であり、補正や型の規則を追加せず、保存経路も持たない。
+
+### 規則ライブラリ
+
+規則（`rules`）を生成の定義の間で共有する仕組み（[ADR-0043](../decisions/0043-transform-rule-libraries.md)）。transforms ゾーンの `kind: library` の文書が規則ライブラリで、生成の定義が `uses` で取り込む。
+
+- **読み込みは 2 段**（`Generators` の `load`）: 先に規則ライブラリを `parseLibrary` で単体で読み、次に生成の定義を `parse` で読む。
+  `parse` は、`uses` のライブラリの規則を自分の `rules` の後ろへ合成した raw の配列を `TransformDef.parse` に渡す。
+- **評価器は合成後の規則だけを見る**: `SemanticTransform` と `TransformReads` は `TransformDef.rules` を読むだけで、規則ライブラリを知らない。
+  取り込んだ規則の `$of: model` と `$view` は、取り込んだ定義の `model` と `dependsOn` で評価される。
+- **単体の検査**: `parseLibrary` は、空のひな型とライブラリの規則で `TransformDef.parse` を呼ぶ。
+  規則の静的検査（`$apply` する規則があること・`$of` の名前）が生成の定義と同じになり、取り込む定義の規則を呼ぶライブラリはエラーになる。
+- **同じ名前の規則はエラー**: 合成の前に、自分の規則と取り込んだ規則の間、取り込んだライブラリどうしの間で、規則の ID の重複を調べる。ライブラリの中の同じ ID の規則（`when` の別案）は、並びのまま取り込む。
+- **計画と系譜**: 規則ライブラリは `definitions` に入らないので、`plan` の対象にも `lineage` の行にもならない。ID の重複は、生成の定義と規則ライブラリを合わせて調べる。
+- **エラーの場所**: ライブラリの中のエラーは `文書名（規則ライブラリ）` で始める。取り込む定義のエラーの文面に出た規則が取り込んだ規則なら、ライブラリの ID と文書名を添える（`ruleSources`）。
+- **メタスキーマ**: `builtin-schemas/transform.yaml` は、種類ごとの必須と書けないキーをルートの型の検査（`constraints`）で持つ。読み取り（`Generators`）と同じ規則を、文書の検証のために書いたもの。
 
 ## 段の項（段階的詳細化）
 
@@ -184,6 +199,7 @@ Core Calculus では Construct が組み立てた Term の候補を、Rewrite �
 - 入力の YAML から別の形の YAML を組み立てる処理は、まず変換定義で書けるかを考える。組み立ての Kotlin を機能ごとに書き足さない。
 - 選ぶのは既存のクエリ。ID の無い場所までクエリを広げない（選んだものの中は `$each` とパスで辿る）。
 - 入れ子には `$apply` で規則を子に当てる。同じ規則を同じ場所へ当て直す定義はエラー。外側の事実は `$with` で渡し、規則から外側の繰り返しの名前を読めるようにはしない。
+- 規則の共有は読み込み時の合成で行う（規則ライブラリ）。評価器に、定義をまたぐ規則の解決を持たせない。規則ライブラリは単体で閉じる（取り込む定義の規則を呼ばない・ネストしない）。
 - 出力のキーや値を `$` で始めるときは `$$` と書く。
 - 変換の出力はワークスペースへ保存しない。原本へ書くなら変更セットと承認を通す。
 - 消費側に評価ロジックを書かない（`Display` / `AiHttp` と同じ流儀）。
@@ -193,3 +209,4 @@ Core Calculus では Construct が組み立てた Term の候補を、Rewrite �
 - **ひな型の指示の追加**: `Template` のパースと `SemanticTransform` の評価に足す。出どころを結果に持たせる。
 - **値の式の列で新しい計算が要るとき**: 値の式の語彙（[schema.md「値の式」](schema.md)）に足す。列や `VirtualViews` に評価を書かない。
 - **組込みの変換定義の追加**: `builtin-transforms/` に YAML を足し、`BuiltinTransforms` から引けるようにする。
+- **規則ライブラリをほかの定義（レポートなど）でも使うとき**: その定義の読み込みで、`Generators` と同じように raw の規則の配列を合成してから `TransformDef.parse` に渡す。評価器に名前解決を追加しない。

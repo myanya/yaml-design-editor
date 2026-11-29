@@ -6,4 +6,4 @@ status: stable
 forms:
   - required: true
     value: "ID の文字列"
-    meaning: "生成の定義の ID。"
+    meaning: "生成の定義の ID。規則ライブラリの ID も同じ名前空間で、重複するとエラーです。"
