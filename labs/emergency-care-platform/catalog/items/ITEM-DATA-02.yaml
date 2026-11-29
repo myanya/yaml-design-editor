@@ -1,0 +1,7 @@
+id: ITEM-DATA-02
+title: 受入可否
+kind: data
+description: 患者と医療機関ごとの回答。care-responseへ対応。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+sources:
+- FR-F-1-2-6-1
+- FR-F-1-2-7-1

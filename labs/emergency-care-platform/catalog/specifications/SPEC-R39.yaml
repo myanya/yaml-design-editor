@@ -1,0 +1,12 @@
+id: SPEC-R39
+title: 医療圏の初期選択
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-6
+sources:
+- FR-F-1-1-2-6
+statement: 実証参加医療機関が属する全二次医療圏を初期選択する。
+acceptance: 同じ圏の病院が複数でも重複せず、病院未所属のマスタ圏は既定値へ含めない。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

@@ -8,6 +8,7 @@ model:
 - care-lifecycle
 - case-coordinating
 evidence:
-- RUN-PILOT-02
-gaps: []
-rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。
+- RUN-EXPANSION-01
+gaps:
+- GAP-08
+rationale: SCEN-07で登録時のcoordinatingと初期履歴を確認。業務結果は満たす。Lifecycle入口との直接結合はGAP-08に残り、YAML内の明示初期化を代替として使う。

@@ -1,0 +1,12 @@
+id: SPEC-R30
+title: 他院確定・取り下げ通知の宛先選定
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R23
+sources:
+- FR-F-1-2-6-2
+statement: 受入可と回答した他院へ確定・取り下げ通知を振り分ける。
+acceptance: 自院・受入不可・未回答は除外し、対象他院のサイト通知と全登録番号向けSMSの記録を分けて作る。電話未登録でもサイト通知は残る。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

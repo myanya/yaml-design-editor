@@ -1,0 +1,6 @@
+id: ITEM-DATA-01
+title: 患者情報
+kind: data
+description: 患者の入力情報と状態。care-caseへ対応。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+sources:
+- FR-F-1-1-2-2

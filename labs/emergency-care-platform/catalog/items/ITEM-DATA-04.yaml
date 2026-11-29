@@ -1,0 +1,6 @@
+id: ITEM-DATA-04
+title: 救急隊QRコード
+kind: data
+description: 救急隊・車両・QR画像。隊と車両だけをemergency-teamで模擬しQRは未実装。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+sources:
+- FR-F-2-2-1-1

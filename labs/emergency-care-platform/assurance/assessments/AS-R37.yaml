@@ -1,0 +1,11 @@
+id: AS-R37
+title: バイタル項目と方式の表示切替
+specification: SPEC-R37
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 当該要求は未実装。実SMS・サイト通知の配信や専用画面の実現は、模擬通知の記録・CLI入力からは確認できない。

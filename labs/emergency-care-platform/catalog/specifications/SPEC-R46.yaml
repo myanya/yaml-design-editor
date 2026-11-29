@@ -1,0 +1,12 @@
+id: SPEC-R46
+title: 医療圏の複数選択と候補
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-6
+sources:
+- FR-F-1-1-2-6
+statement: 参加医療機関の属する二次医療圏から複数を選ぶ。
+acceptance: 選択値を保持し、存在しない圏を拒否する。画面の候補は参加医療機関の属する圏だけに限定する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

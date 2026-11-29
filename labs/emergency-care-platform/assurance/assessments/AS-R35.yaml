@@ -1,0 +1,13 @@
+id: AS-R35
+title: 数値のバイタル項目
+specification: SPEC-R35
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- register-case
+- care-case
+evidence:
+- RUN-EXPANSION-01
+gaps: []
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-EXPANSION-01で確認した。

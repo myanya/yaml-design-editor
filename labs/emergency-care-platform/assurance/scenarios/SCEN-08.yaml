@@ -1,0 +1,16 @@
+id: SCEN-08
+title: 医療機関への通知の選定と項目
+specifications:
+- SPEC-R12
+- SPEC-R13
+- SPEC-R27
+- SPEC-R28
+- SPEC-R29
+- SPEC-R30
+- SPEC-R31
+- SPEC-R32
+initial: 原本をコピーした作業用ワークスペース。全データと電話番号は架空。
+steps: 圏を限定して登録し、複数病院の回答を作成、確定・取り下げする。受入不可、電話未登録、+入力も比較する。
+expected: 該当先だけへ所定項目を記録する。電話がなくてもサイト通知が残る。+は救急隊通知だけを止める。実配信は未検証。
+runner: scripts/verify.py
+limitation: YDE CLIによるモデル検証。実認証・実送信・GUIは未検証。DEC-05/06の仮定を含む。

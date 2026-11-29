@@ -1,0 +1,12 @@
+id: SPEC-R38
+title: 和暦・西暦の生年月日入力
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R19
+sources:
+- FR-F-1-1-2-2
+statement: 生年月日は和暦・西暦を選択して入力する。
+acceptance: 双方の入力が同じ日付へ解決されることを画面で確認する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

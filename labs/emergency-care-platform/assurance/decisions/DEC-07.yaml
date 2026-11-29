@@ -1,0 +1,11 @@
+id: DEC-07
+title: マスタ参照を伴う登録の代替モデル
+status: recorded
+question: 受け手を持つ患者登録をLifecycleの入口として結び付けられるか。
+proposal: register-caseはPF-01を受け手として番号照合・通知先選定を行い、createで初期状態と履歴を明示する。確定と取り下げはLifecycleを使う。
+reason: 現CLIでは入口に受け手を指定すると「入口の操作（新しい care-case を作る）は、受け手を持たない操作にします」と定義検証が拒否する。YDE本体は変更せずGAP-08に追跡する。
+owner: Codex（実行確認）
+sources:
+- FR-F-1-1-2-13
+- FR-F-1-1-2-5
+- FR-F-1-2-3-1

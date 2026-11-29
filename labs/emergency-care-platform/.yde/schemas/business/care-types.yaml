@@ -45,6 +45,44 @@ definitions:
       default: simulation
       pattern: simulation
       required: true
+    - key: audience
+      label: 宛先区分
+      type: enum
+      values:
+      - team
+      - hospital
+      required: true
+    - key: channel
+      label: 経路
+      type: enum
+      values:
+      - sms
+      - site
+      required: true
+    - key: caseNumber
+      label: 患者番号
+      type: line
+      required: true
+    - key: registeredAt
+      label: 患者登録日時
+      type: datetime
+    - key: sex
+      label: 性別
+      type: line
+    - key: age
+      label: 年齢
+      type: int
+    - key: complaint
+      label: 主訴・既往歴
+      type: text
+    - key: relatedHospital
+      label: 確定・回答した病院
+      type: ref
+      idPatterns:
+      - HOSP-*
+    - key: recipientList
+      label: 通知先一覧のモデル内参照
+      type: line
   状態履歴:
     type: object
     fields:
@@ -63,4 +101,166 @@ definitions:
     - key: to
       label: 変更後
       type: line
+      required: true
+  医療圏:
+    type: object
+    entity:
+      type: medical-area
+      defines: true
+    fields:
+    - key: id
+      label: ID
+      type: id
+      pattern: AREA-[0-9]{2}
+      required: true
+    - key: title
+      label: 名称
+      type: line
+      role: title
+      required: true
+  救急隊:
+    type: object
+    entity:
+      type: emergency-team
+      defines: true
+    fields:
+    - key: id
+      label: ID
+      type: id
+      pattern: TEAM-[0-9]{2}
+      required: true
+    - key: title
+      label: 名称
+      type: line
+      role: title
+      required: true
+    - key: vehicle
+      label: 車両番号
+      type: line
+      required: true
+  医療機関:
+    type: object
+    entity:
+      type: hospital
+      defines: true
+    fields:
+    - key: id
+      label: ID
+      type: id
+      pattern: HOSP-[0-9]{2}
+      required: true
+    - key: title
+      label: 名称
+      type: line
+      role: title
+      required: true
+    - key: medicalArea
+      label: 二次医療圏
+      type: ref
+      idPatterns:
+      - AREA-*
+      required: true
+    - key: email
+      label: メールアドレス
+      type: line
+  救急隊通知先:
+    type: object
+    entity:
+      type: emergency-phone
+      defines: true
+    fields:
+    - key: id
+      label: ID
+      type: id
+      pattern: EPHONE-[0-9]{3}
+      required: true
+    - key: title
+      label: 名称
+      type: line
+      role: title
+      required: true
+    - key: number
+      label: 電話番号
+      type: line
+      pattern: '[0-9]+'
+      required: true
+  医療機関通知先:
+    type: object
+    entity:
+      type: hospital-phone
+      defines: true
+    fields:
+    - key: id
+      label: ID
+      type: id
+      pattern: HPHONE-[0-9]{3}
+      required: true
+    - key: title
+      label: 名称
+      type: line
+      role: title
+      required: true
+    - key: hospital
+      label: 医療機関
+      type: ref
+      idPatterns:
+      - HOSP-*
+      required: true
+    - key: number
+      label: 電話番号
+      type: line
+      pattern: '[0-9]+'
+      required: true
+  バイタル:
+    type: object
+    fields:
+    - key: consciousnessScale
+      label: 意識レベルの入力方式
+      type: enum
+      values:
+      - JCS
+      - GCS
+    - key: jcs
+      label: JCS（選択肢の確定待ち）
+      type: line
+    - key: gcs
+      label: GCS（EVM3桁。各桁の範囲は照合待ち）
+      type: line
+      pattern: '[0-9]{3}'
+    - key: respiration
+      label: 呼吸
+      type: number
+    - key: pulse
+      label: 脈拍
+      type: number
+    - key: systolic
+      label: 血圧・収縮期
+      type: number
+    - key: diastolic
+      label: 血圧・拡張期
+      type: number
+    - key: temperature
+      label: 体温
+      type: number
+    - key: spo2
+      label: SpO2
+      type: number
+  年齢算出根拠:
+    type: object
+    fields:
+    - key: birthYear
+      label: 出生年
+      type: int
+      required: true
+    - key: birthMonthDay
+      label: 誕生月日（MMDD）
+      type: int
+      required: true
+    - key: registrationYear
+      label: 登録年
+      type: int
+      required: true
+    - key: registrationMonthDay
+      label: 登録月日（MMDD）
+      type: int
       required: true

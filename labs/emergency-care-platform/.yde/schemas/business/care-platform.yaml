@@ -1,0 +1,80 @@
+id: care-platform
+name: 運用マスタ
+kind: document
+match: data/masters/platform.yaml
+root:
+  type: object
+  entity:
+    type: care-platform
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: PF-[0-9]{2}
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: areas
+    label: 二次医療圏
+    type: array
+    item:
+      type: care-types#医療圏
+    default: []
+    methods:
+      insert:
+        id:
+          path: id
+          prefix: AREA-
+          digits: 2
+  - key: teams
+    label: 救急隊
+    type: array
+    item:
+      type: care-types#救急隊
+    default: []
+    methods:
+      insert:
+        id:
+          path: id
+          prefix: TEAM-
+          digits: 2
+  - key: hospitals
+    label: 医療機関
+    type: array
+    item:
+      type: care-types#医療機関
+    default: []
+    methods:
+      insert:
+        id:
+          path: id
+          prefix: HOSP-
+          digits: 2
+  - key: emergencyPhones
+    label: 救急隊通知先
+    type: array
+    item:
+      type: care-types#救急隊通知先
+    default: []
+    methods:
+      insert:
+        id:
+          path: id
+          prefix: EPHONE-
+          digits: 3
+  - key: hospitalPhones
+    label: 医療機関通知先
+    type: array
+    item:
+      type: care-types#医療機関通知先
+    default: []
+    methods:
+      insert:
+        id:
+          path: id
+          prefix: HPHONE-
+          digits: 3

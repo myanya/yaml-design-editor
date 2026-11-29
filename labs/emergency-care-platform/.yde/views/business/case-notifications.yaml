@@ -1,0 +1,12 @@
+id: case-notifications
+name: 通知の模擬記録
+rows:
+  match:
+  - node:
+      entity: care-case
+      bind: c
+columns:
+- label: 登録日時
+  path: registeredAt
+- label: 通知記録
+  path: notifications

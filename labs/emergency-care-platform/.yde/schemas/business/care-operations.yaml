@@ -1,11 +1,10 @@
 id: care-operations
 name: 搬送調整の操作
 kind: library
-description: 電話の合意は申告、通知は記録で模擬する。認証・実際の電話・SMS配信を実装したものではない。
+description: 電話合意は申告、配信は通知記録で模擬。登録・選定・通知本文の組立とマスタ操作はYAMLで実行する。認証・実SMS・実サイト通知は未接続。
 actions:
 - id: register-case
   label: 患者情報を登録する（模擬）
-  lifecycle: care-lifecycle
   params:
   - key: team
     label: 救急隊
@@ -31,6 +30,20 @@ actions:
     type: line
     pattern: (\+|[0-9]+)
     required: true
+  - key: sex
+    label: 性別
+    type: line
+  - key: vitals
+    label: バイタルサイン
+    type: care-types#バイタル
+  - key: medicalAreas
+    label: 通知する二次医療圏
+    type: array
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - AREA-*
   do:
   - create:
       schema: care-case
@@ -50,7 +63,167 @@ actions:
           $copy: complaint
         smsPhone: $smsPhone
         notifications: []
-        history: []
+        status: coordinating
+        history:
+        - date:
+            $value:
+              extract:
+              - path: at
+              - ^\d{4}-\d{2}-\d{2}
+          action: register-case
+          to: coordinating
+        sex:
+          $copy: sex
+        vitals:
+          $copy: vitals
+        medicalAreas:
+          $first:
+          - $copy: medicalAreas
+          - $group:
+              $copy: hospitals
+              $of: p
+            $by:
+              $copy: medicalArea
+            $build:
+              $copy: key
+  - each:
+      from: p
+      match:
+      - node:
+          entity: care-platform
+          bind: p
+      - edge:
+          relation: teams
+      - node:
+          entity: emergency-team
+          bind: t
+      do:
+      - when:
+          of: t
+          path: id
+          equals: $team
+        set:
+          of: c
+          path: vehicle
+          value:
+            $copy: vehicle
+            $of: t
+  - when:
+      path: birthDate
+      exists: true
+    set:
+      of: c
+      path: ageBasis
+      value:
+        birthYear:
+          $value:
+            year:
+              path: birthDate
+        birthMonthDay:
+          $value:
+            add:
+            - multiply:
+              - month:
+                  path: birthDate
+              - 100
+            - day:
+                path: birthDate
+        registrationYear:
+          $value:
+            year:
+              path: at
+        registrationMonthDay:
+          $value:
+            add:
+            - multiply:
+              - month:
+                  path: at
+              - 100
+            - day:
+                path: at
+  - when:
+      path: birthDate
+      exists: true
+    set:
+      of: c
+      path: age
+      value:
+        $value:
+          subtract:
+          - of: c
+            path: ageBasis.registrationYear
+          - of: c
+            path: ageBasis.birthYear
+  - when:
+    - path: birthDate
+      exists: true
+    - of: c
+      path: ageBasis.birthMonthDay
+      gt:
+        $copy: ageBasis.registrationMonthDay
+        $of: c
+    set:
+      of: c
+      path: age
+      value:
+        $value:
+          subtract:
+          - of: c
+            path: age
+          - 1
+  - each:
+      from: p
+      match:
+      - node:
+          entity: care-platform
+          bind: p
+      - edge:
+          relation: hospitalPhones
+      - node:
+          entity: hospital-phone
+          bind: hp
+      - edge:
+          via: hospital
+      - node:
+          entity: hospital
+          bind: h
+      do:
+      - when:
+          of: c
+          path: medicalAreas
+          includes:
+            $copy: medicalArea
+            $of: h
+        insert:
+          of: c
+          path: notifications
+          value:
+            kind: hospital-registered
+            at: $at
+            recipient:
+              $copy: number
+              $of: hp
+            mode: simulation
+            audience: hospital
+            channel: sms
+            caseNumber:
+              $copy: id
+              $of: c
+            registeredAt:
+              $copy: registeredAt
+              $of: c
+            age:
+              $copy: age
+              $of: c
+            sex:
+              $copy: sex
+              $of: c
+            complaint:
+              $copy: complaint
+              $of: c
+            hospital:
+              $copy: id
+              $of: h
   - when:
       of: c
       path: smsPhone
@@ -65,6 +238,73 @@ actions:
           $copy: smsPhone
           $of: c
         mode: simulation
+        audience: team
+        channel: sms
+        caseNumber:
+          $copy: id
+          $of: c
+        registeredAt:
+          $copy: registeredAt
+          $of: c
+        age:
+          $copy: age
+          $of: c
+        sex:
+          $copy: sex
+          $of: c
+        complaint:
+          $copy: complaint
+          $of: c
+        recipientList:
+          $format: notified-hospitals:{id}
+          $with:
+            id:
+              $copy: id
+              $of: c
+  target:
+    entity: care-platform
+    bind: p
+  input:
+    initial:
+      medicalAreas:
+        $group:
+          $copy: hospitals
+          $of: p
+        $by:
+          $copy: medicalArea
+        $build:
+          $copy: key
+  require:
+  - id: registered-phone-or-bypass
+    match:
+    - node:
+        entity: care-platform
+        bind: p
+    check:
+    - or:
+      - eq:
+        - $smsPhone
+        - +
+      - gt:
+        - count:
+            all:
+              from: p
+              match:
+              - node:
+                  entity: care-platform
+                  bind: p
+              - edge:
+                  relation: emergencyPhones
+              - node:
+                  entity: emergency-phone
+                  bind: ph
+              where:
+              - of: ph
+                path: number
+                equals: $smsPhone
+              of: ph
+        - 0
+    message: 救急隊通知先に登録された電話番号、または通知を省く + を入力してください。
 - id: register-response
   label: 受入可否を初めて回答する
   target:
@@ -145,6 +385,11 @@ actions:
           $copy: smsPhone
           $of: c
         mode: simulation
+        audience: team
+        channel: sms
+        caseNumber:
+          $copy: id
+          $of: c
         hospital: $hospital
         answer: $answer
 - id: change-response
@@ -178,7 +423,7 @@ actions:
     expect: exists
     message: 搬送先が確定した後は受入可否を変更できません。
   do:
-  - when: &id001
+  - when:
       of: r
       path: answer
       notEquals: $answer
@@ -208,16 +453,27 @@ actions:
               $copy: smsPhone
               $of: c
             mode: simulation
+            audience: team
+            channel: sms
+            caseNumber:
+              $copy: id
+              $of: c
             hospital:
               $copy: hospital
               $of: r
             answer: $answer
-  - when: *id001
+  - when:
+      of: r
+      path: answer
+      notEquals: $answer
     set:
       of: r
       path: answeredAt
       value: $at
-  - when: *id001
+  - when:
+      of: r
+      path: answer
+      notEquals: $answer
     set:
       of: r
       path: answer
@@ -277,7 +533,105 @@ actions:
           $copy: smsPhone
           $of: c
         mode: simulation
+        audience: team
+        channel: sms
+        caseNumber:
+          $copy: id
+          $of: c
         hospital: $hospital
+  - each:
+      from: c
+      match:
+      - node:
+          entity: care-case
+          bind: c
+      - edge:
+          via: caseId
+          dir: in
+      - node:
+          entity: care-response
+          bind: r
+      - edge:
+          via: hospital
+      - node:
+          entity: hospital
+          bind: h
+      where:
+      - of: r
+        path: answer
+        equals: available
+      do:
+      - insert:
+          of: c
+          path: notifications
+          value:
+            kind: other-confirmed
+            at: $at
+            recipient:
+              $copy: id
+              $of: h
+            mode: simulation
+            audience: hospital
+            channel: site
+            caseNumber:
+              $copy: id
+              $of: c
+            age:
+              $copy: age
+              $of: c
+            sex:
+              $copy: sex
+              $of: c
+            hospital:
+              $copy: id
+              $of: h
+            relatedHospital: $hospital
+        when:
+          of: h
+          path: id
+          notEquals: $hospital
+      - each:
+          from: h
+          match:
+          - node:
+              entity: hospital
+              bind: h2
+          - edge:
+              via: hospital
+              dir: in
+          - node:
+              entity: hospital-phone
+              bind: hp
+          do:
+          - insert:
+              of: c
+              path: notifications
+              value:
+                kind: other-confirmed
+                at: $at
+                recipient:
+                  $copy: number
+                  $of: hp
+                mode: simulation
+                audience: hospital
+                channel: sms
+                caseNumber:
+                  $copy: id
+                  $of: c
+                age:
+                  $copy: age
+                  $of: c
+                sex:
+                  $copy: sex
+                  $of: c
+                hospital:
+                  $copy: id
+                  $of: h2
+                relatedHospital: $hospital
+        when:
+          of: h
+          path: id
+          notEquals: $hospital
 - id: withdraw-case
   label: 受入確定を取り下げる
   target:
@@ -322,7 +676,105 @@ actions:
           $copy: smsPhone
           $of: c
         mode: simulation
+        audience: team
+        channel: sms
+        caseNumber:
+          $copy: id
+          $of: c
         hospital: $hospital
+  - each:
+      from: c
+      match:
+      - node:
+          entity: care-case
+          bind: c
+      - edge:
+          via: caseId
+          dir: in
+      - node:
+          entity: care-response
+          bind: r
+      - edge:
+          via: hospital
+      - node:
+          entity: hospital
+          bind: h
+      where:
+      - of: r
+        path: answer
+        equals: available
+      do:
+      - insert:
+          of: c
+          path: notifications
+          value:
+            kind: other-withdrawn
+            at: $at
+            recipient:
+              $copy: id
+              $of: h
+            mode: simulation
+            audience: hospital
+            channel: site
+            caseNumber:
+              $copy: id
+              $of: c
+            age:
+              $copy: age
+              $of: c
+            sex:
+              $copy: sex
+              $of: c
+            hospital:
+              $copy: id
+              $of: h
+            relatedHospital: $hospital
+        when:
+          of: h
+          path: id
+          notEquals: $hospital
+      - each:
+          from: h
+          match:
+          - node:
+              entity: hospital
+              bind: h2
+          - edge:
+              via: hospital
+              dir: in
+          - node:
+              entity: hospital-phone
+              bind: hp
+          do:
+          - insert:
+              of: c
+              path: notifications
+              value:
+                kind: other-withdrawn
+                at: $at
+                recipient:
+                  $copy: number
+                  $of: hp
+                mode: simulation
+                audience: hospital
+                channel: sms
+                caseNumber:
+                  $copy: id
+                  $of: c
+                age:
+                  $copy: age
+                  $of: c
+                sex:
+                  $copy: sex
+                  $of: c
+                hospital:
+                  $copy: id
+                  $of: h2
+                relatedHospital: $hospital
+        when:
+          of: h
+          path: id
+          notEquals: $hospital
   - delete:
       of: c
       path: destination

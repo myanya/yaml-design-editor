@@ -1,0 +1,12 @@
+id: SPEC-R31
+title: 他院確定・取り下げ通知の項目
+kind: function
+baselineClass: changed
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R23
+sources:
+- FR-F-1-2-6-2
+statement: 患者番号・性別・年齢を通知本文へ含める。
+acceptance: 既知の入力に対して両イベントの通知記録に各値が一致する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

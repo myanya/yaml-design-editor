@@ -1,0 +1,12 @@
+id: SPEC-R40
+title: 救急隊・車両のプリセット
+kind: function
+baselineClass: changed
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-1
+sources:
+- FR-F-1-1-2-1
+statement: QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。
+acceptance: 選択した隊の車両を登録時に写す。実QR読取・画面の編集禁止まで確認する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

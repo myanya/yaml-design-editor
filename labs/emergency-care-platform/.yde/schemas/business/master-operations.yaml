@@ -1,0 +1,277 @@
+id: master-operations
+name: 運用マスタの操作
+kind: library
+actions:
+- id: register-medical-area
+  label: 医療圏を登録する
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  do:
+  - insert:
+      of: p
+      path: areas
+      params:
+        title:
+          $copy: title
+- id: update-medical-area
+  label: 医療圏を更新する
+  target:
+    entity: medical-area
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  do:
+  - set:
+      of: self
+      path: title
+      value:
+        $copy: title
+- id: delete-medical-area
+  label: 医療圏を削除する
+  description: 参照が残る削除は前提条件で拒否する。権限チェックは模擬範囲外。
+  target:
+    entity: medical-area
+  require:
+  - id: no-area-referrers
+    match:
+    - node: {entity: medical-area, bind: m}
+    - edge: {dir: in}
+    - node: {bind: r}
+    expect: absent
+    message: 参照が残る医療圏は削除できません。
+  do:
+  - delete:
+      of: self
+      path: ''
+- id: register-hospital
+  label: 医療機関を登録する
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: medicalArea
+    label: 二次医療圏
+    type: ref
+    idPatterns:
+    - AREA-*
+    required: true
+  - key: email
+    label: メールアドレス
+    type: line
+  do:
+  - insert:
+      of: p
+      path: hospitals
+      params:
+        title:
+          $copy: title
+        medicalArea:
+          $copy: medicalArea
+        email:
+          $copy: email
+- id: update-hospital
+  label: 医療機関を更新する
+  target:
+    entity: hospital
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: medicalArea
+    label: 二次医療圏
+    type: ref
+    idPatterns:
+    - AREA-*
+    required: true
+  - key: email
+    label: メールアドレス
+    type: line
+  do:
+  - set:
+      of: self
+      path: title
+      value:
+        $copy: title
+  - set:
+      of: self
+      path: medicalArea
+      value:
+        $copy: medicalArea
+  - set:
+      of: self
+      path: email
+      value:
+        $copy: email
+- id: delete-hospital
+  label: 医療機関を削除する
+  description: 参照が残る削除は前提条件で拒否する。権限チェックは模擬範囲外。
+  target:
+    entity: hospital
+  require:
+  - id: no-hospital-referrers
+    match:
+    - node: {entity: hospital, bind: m}
+    - edge: {dir: in}
+    - node: {bind: r}
+    expect: absent
+    message: 参照が残る医療機関は削除できません。
+  do:
+  - delete:
+      of: self
+      path: ''
+- id: register-emergency-phone
+  label: 救急隊通知先を登録する
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: number
+    label: 電話番号
+    type: line
+    pattern: '[0-9]+'
+    required: true
+  do:
+  - insert:
+      of: p
+      path: emergencyPhones
+      params:
+        title:
+          $copy: title
+        number:
+          $copy: number
+- id: update-emergency-phone
+  label: 救急隊通知先を更新する
+  target:
+    entity: emergency-phone
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: number
+    label: 電話番号
+    type: line
+    pattern: '[0-9]+'
+    required: true
+  do:
+  - set:
+      of: self
+      path: title
+      value:
+        $copy: title
+  - set:
+      of: self
+      path: number
+      value:
+        $copy: number
+- id: delete-emergency-phone
+  label: 救急隊通知先を削除する
+  description: 通知先を削除する。過去の通知記録は送信時の番号を保持する。権限チェックは模擬範囲外。
+  target:
+    entity: emergency-phone
+  do:
+  - delete:
+      of: self
+      path: ''
+- id: register-hospital-phone
+  label: 医療機関通知先を登録する
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: hospital
+    label: 医療機関
+    type: ref
+    idPatterns:
+    - HOSP-*
+    required: true
+  - key: number
+    label: 電話番号
+    type: line
+    pattern: '[0-9]+'
+    required: true
+  do:
+  - insert:
+      of: p
+      path: hospitalPhones
+      params:
+        title:
+          $copy: title
+        hospital:
+          $copy: hospital
+        number:
+          $copy: number
+- id: update-hospital-phone
+  label: 医療機関通知先を更新する
+  target:
+    entity: hospital-phone
+  params:
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: hospital
+    label: 医療機関
+    type: ref
+    idPatterns:
+    - HOSP-*
+    required: true
+  - key: number
+    label: 電話番号
+    type: line
+    pattern: '[0-9]+'
+    required: true
+  do:
+  - set:
+      of: self
+      path: title
+      value:
+        $copy: title
+  - set:
+      of: self
+      path: hospital
+      value:
+        $copy: hospital
+  - set:
+      of: self
+      path: number
+      value:
+        $copy: number
+- id: delete-hospital-phone
+  label: 医療機関通知先を削除する
+  description: 通知先を削除する。過去の通知記録は送信時の番号を保持する。権限チェックは模擬範囲外。
+  target:
+    entity: hospital-phone
+  do:
+  - delete:
+      of: self
+      path: ''

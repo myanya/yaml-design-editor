@@ -1,0 +1,10 @@
+id: medical-area-master
+name: 二次医療圏
+rows:
+  match:
+  - node:
+      entity: medical-area
+      bind: m
+columns:
+- label: 名称
+  path: title

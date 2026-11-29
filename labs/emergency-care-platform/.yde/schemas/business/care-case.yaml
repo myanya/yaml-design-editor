@@ -67,3 +67,56 @@ root:
     default: []
     item:
       type: care-types#状態履歴
+  - key: sex
+    label: 性別（選択肢の確定待ち）
+    type: line
+  - key: age
+    label: 登録時の年齢
+    type: int
+  - key: ageBasis
+    label: 年齢算出の根拠
+    type: care-types#年齢算出根拠
+  - key: vitals
+    label: バイタルサイン
+    type: care-types#バイタル
+  - key: vehicle
+    label: 登録時の車両番号
+    type: line
+  - key: medicalAreas
+    label: 通知対象医療圏
+    type: array
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - AREA-*
+    required: true
+constraints:
+- id: confirmed-has-destination
+  match:
+  - node:
+      entity: care-case
+      bind: c
+  where:
+  - of: c
+    state: case-confirmed
+  - of: c
+    path: destination
+    exists: false
+  expect: absent
+  level: error
+  message: 搬送先確定の事案には搬送先医療機関が必要です。
+- id: coordinating-no-destination
+  match:
+  - node:
+      entity: care-case
+      bind: c
+  where:
+  - of: c
+    state: case-coordinating
+  - of: c
+    path: destination
+    exists: true
+  expect: absent
+  level: error
+  message: 搬送先調整中の事案には確定した搬送先を残せません。

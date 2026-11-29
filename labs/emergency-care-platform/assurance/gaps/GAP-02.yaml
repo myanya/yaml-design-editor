@@ -2,11 +2,11 @@ id: GAP-02
 title: SMS・サイト内通知
 kind: external
 impact: 正しい宛先・本文で送信し、実端末・サイトで受信する。
-alternative: 救急隊への主要イベントをnotificationsへ記録する。
-remaining: 実配信・再送・配送結果・病院宛通知・完全な通知本文は未実装。
+alternative: 救急隊と医療機関の通知先・主要項目・SMS/サイトの区別をnotificationsへ記録する。
+remaining: 実配信・再送・配送結果・サイトの受信UIは未実装。救急隊の通知先一覧リンクはモデル識別文字列で、実URLではない。
 owner: 依頼者・後続設計担当
 revisit: 外部サービス接続と通知仕様を設計するとき
 specifications:
 - SPEC-R13
-- SPEC-R20
-- SPEC-R23
+- SPEC-R29
+- SPEC-R32

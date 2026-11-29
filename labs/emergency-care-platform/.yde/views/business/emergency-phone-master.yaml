@@ -1,0 +1,12 @@
+id: emergency-phone-master
+name: 救急隊通知先
+rows:
+  match:
+  - node:
+      entity: emergency-phone
+      bind: m
+columns:
+- label: 端末
+  path: title
+- label: 電話番号
+  path: number

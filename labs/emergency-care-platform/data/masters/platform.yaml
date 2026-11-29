@@ -1,0 +1,37 @@
+id: PF-01
+title: 架空の救急医療連携PF
+areas:
+- id: AREA-01
+  title: 架空医療圏1
+- id: AREA-02
+  title: 架空医療圏2
+teams:
+- id: TEAM-01
+  title: 架空救急隊
+  vehicle: 架空車両001
+hospitals:
+- id: HOSP-01
+  title: 架空病院1
+  medicalArea: AREA-01
+  email: hospital1@example.invalid
+- id: HOSP-02
+  title: 架空病院2
+  medicalArea: AREA-02
+  email: hospital2@example.invalid
+emergencyPhones:
+- id: EPHONE-001
+  title: 架空救急隊の端末
+  number: '00000000000'
+hospitalPhones:
+- id: HPHONE-001
+  title: 病院1の端末A
+  hospital: HOSP-01
+  number: '00000000001'
+- id: HPHONE-002
+  title: 病院1の端末B
+  hospital: HOSP-01
+  number: '00000000002'
+- id: HPHONE-003
+  title: 病院2の端末
+  hospital: HOSP-02
+  number: '00000000003'

@@ -1,0 +1,12 @@
+id: SPEC-R42
+title: 救急隊通知先の参照・更新・削除
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-2-3-2-1
+sources:
+- FR-F-2-3-2-1
+statement: 管理者が通知先を参照・更新・削除する。
+acceptance: 一覧と更新・削除を確認し、変更後だけ照合される。管理者限定の実効性も確認する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

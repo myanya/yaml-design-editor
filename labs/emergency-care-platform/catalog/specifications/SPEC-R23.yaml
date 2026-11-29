@@ -3,10 +3,10 @@ title: 受入可と回答した他院への通知
 kind: function
 baselineClass: current
 maturity: reviewable
-evaluationUnit: true
+evaluationUnit: false
 sources:
 - FR-F-1-2-6-2
 statement: 他院による確定・取り下げを、受入可と回答した医療機関へサイト内通知とSMSで伝える。
 acceptance: 回答状況と確定病院に応じた宛先を選び、両経路で通知する。
-notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+notes: 入力・経路・通知内容・実配信を子仕様へ分解した。集計は子だけを数える。旧判定はassurance/history/pilot-parent-assessments.mdに保持。
 parent: SPEC-F-1-2-6-2

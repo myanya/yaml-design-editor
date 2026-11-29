@@ -1,14 +1,14 @@
 id: GAP-06
 title: 業務モデルの未実装範囲
 kind: unimplemented
-impact: 全入力項目・年齢・医療圏・マスタ検証と運用支援を表す。
-alternative: 最小の患者・救急隊・病院・回答を用意する。
-remaining: 不足はYDEの表現不能と断定せず、WP-20/40の未着手として残す。
+impact: QRコードの作成・読取、医療機関ユーザーの作成・保守と運用支援の未分解条件が残る。
+alternative: 入力項目・年齢の暫定算出、医療圏、病院・通知先マスタの保守を追加した。救急隊・車両を初期データから取得する。
+remaining: QR画像、ユーザー・パスワード等は未着手。YDEの表現不能とは断定しない。入力の未確定条件はGAP-09へ分離した。
 owner: 依頼者・後続設計担当
 revisit: 代表モデルのレビュー後に詳細仕様を追加するとき
 specifications:
-- SPEC-R18
-- SPEC-R19
-- SPEC-R20
-- SPEC-R22
-- SPEC-R23
+- SPEC-R40
+- SPEC-F-2-2-1-1
+- SPEC-F-2-2-2-1
+- SPEC-F-2-1-1-1
+- SPEC-F-2-1-2-1

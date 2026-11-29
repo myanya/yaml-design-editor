@@ -2,11 +2,12 @@ id: AS-R22
 title: 通知先電話番号のマスタ照合
 specification: SPEC-R22
 baseline: DEC-01
-result: unfulfilled
-executed: false
+result: fulfilled
+executed: true
 model:
-- care-case.smsPhone
-evidence: []
-gaps:
-- GAP-06
-rationale: 代表モデルに未実装。YDEでの表現不能とは断定せず、差異の確認先・再評価条件に従って追加する。
+- register-case
+- emergency-phone
+evidence:
+- RUN-EXPANSION-01
+gaps: []
+rationale: 登録済み番号と+だけを受理し、未登録番号・更新前番号・削除後番号を拒否することをSCEN-09で確認した。

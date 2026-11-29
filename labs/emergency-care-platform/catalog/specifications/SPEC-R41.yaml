@@ -1,0 +1,12 @@
+id: SPEC-R41
+title: 救急隊通知先の登録
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-2-3-1-1
+sources:
+- FR-F-2-3-1-1
+statement: 管理者が救急隊通知受信用電話番号を登録する。
+acceptance: 登録後の番号が患者登録時の照合対象になる。管理者限定の実効性も確認する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

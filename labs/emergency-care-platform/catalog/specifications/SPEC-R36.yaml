@@ -1,0 +1,12 @@
+id: SPEC-R36
+title: JCS・GCSの入力規則
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R19
+sources:
+- FR-F-1-1-2-2
+statement: JCSの単一選択とGCSのEVM入力規則を備える。
+acceptance: 原資料の選択肢・EVM規則と照合し、選択した方式で入力を検証する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

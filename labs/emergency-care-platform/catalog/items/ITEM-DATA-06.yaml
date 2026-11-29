@@ -1,0 +1,6 @@
+id: ITEM-DATA-06
+title: 医療機関通知受信用電話番号
+kind: data
+description: 医療機関と電話番号をhospital-phoneへ対応。複数番号を別レコードで保持。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+sources:
+- FR-F-2-3-3-1

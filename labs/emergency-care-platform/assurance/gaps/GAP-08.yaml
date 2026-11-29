@@ -1,0 +1,12 @@
+id: GAP-08
+title: マスタ参照を伴うLifecycle入口の結合
+kind: runtime
+impact: 受け手PF-01を持つ登録操作にはLifecycleの入口を直接付けられない。
+alternative: DEC-07に従い初期状態と履歴を明示する。業務結果の初期状態は受入検証で確認する。
+remaining: '入口の自動初期化とYAMLに書いた初期化を一元化できていない。定義変更時の一致を検査する必要がある。再現はregister-caseにlifecycle: care-lifecycleを追加してvalidateする。拒否結果をassurance/evidence/lifecycle-entry-limitation.jsonへ保存。'
+owner: 依頼者・YDE拡張の判断担当
+revisit: Lifecycle入口とマスタ参照の結合を見直すとき。拡張の実施は別途判断する。
+specifications:
+- SPEC-R02
+- SPEC-R22
+- SPEC-R27

@@ -1,0 +1,12 @@
+id: SPEC-R27
+title: 登録通知の宛先選定
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R20
+sources:
+- FR-F-1-2-3-1
+statement: 選択した医療圏に属する医療機関の通知受信用番号を通知先とする。
+acceptance: 圏を1つ選ぶと圏内の全登録番号へ記録し、圏外へ記録しない。複数番号も保持する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

@@ -1,0 +1,13 @@
+id: AS-R31
+title: 他院確定・取り下げ通知の項目
+specification: SPEC-R31
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- confirm-case
+- withdraw-case
+evidence:
+- RUN-EXPANSION-01
+gaps: []
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-EXPANSION-01で確認した。

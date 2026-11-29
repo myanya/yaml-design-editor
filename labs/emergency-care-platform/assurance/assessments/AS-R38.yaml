@@ -1,0 +1,12 @@
+id: AS-R38
+title: 和暦・西暦の生年月日入力
+specification: SPEC-R38
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model:
+- care-case
+evidence: []
+gaps:
+- GAP-03
+rationale: 当該要求は未実装。実SMS・サイト通知の配信や専用画面の実現は、模擬通知の記録・CLI入力からは確認できない。

@@ -1,0 +1,12 @@
+id: SPEC-R29
+title: 医療機関への登録通知の実配信
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R20
+sources:
+- FR-F-1-2-3-1
+statement: 患者登録を契機に医療機関の端末へSMSを送信する。
+acceptance: 実端末で受信できる。模擬記録だけでは充足しない。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

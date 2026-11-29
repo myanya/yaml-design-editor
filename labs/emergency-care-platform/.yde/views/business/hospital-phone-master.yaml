@@ -1,0 +1,12 @@
+id: hospital-phone-master
+name: 医療機関通知先
+rows:
+  match:
+  - node:
+      entity: hospital-phone
+      bind: m
+columns:
+- label: 医療機関
+  path: hospital
+- label: 電話番号
+  path: number

@@ -1,0 +1,12 @@
+id: SPEC-R34
+title: 性別の単一選択
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R19
+sources:
+- FR-F-1-1-2-2
+statement: 性別を単一選択として入力する。
+acceptance: 選択肢が原資料と一致し、選択外の値を拒否する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

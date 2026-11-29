@@ -1,0 +1,12 @@
+id: SPEC-R37
+title: バイタル項目と方式の表示切替
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R19
+sources:
+- FR-F-1-1-2-2
+statement: バイタル入力を初期状態で非表示とし、表示とJCS/GCS方式を切り替える。
+acceptance: 初期非表示、表示操作、方式ごとの欄を画面で確認する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

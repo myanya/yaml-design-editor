@@ -1,0 +1,12 @@
+id: AS-R29
+title: 医療機関への登録通知の実配信
+specification: SPEC-R29
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model:
+- register-case
+evidence: []
+gaps:
+- GAP-02
+rationale: 当該要求は未実装。実SMS・サイト通知の配信や専用画面の実現は、模擬通知の記録・CLI入力からは確認できない。

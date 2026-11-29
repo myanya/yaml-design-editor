@@ -17,3 +17,11 @@ columns:
   path: complaint
 - label: 状態
   path: status
+- label: 性別
+  path: sex
+- label: 年齢
+  path: age
+- label: バイタル
+  path: vitals
+- label: 車両番号
+  path: vehicle

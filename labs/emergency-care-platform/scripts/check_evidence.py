@@ -5,7 +5,7 @@ import json
 import sys
 from verify import ROOT, model_hash, catalog_hash, text_hash
 
-path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'assurance/evidence/pilot-02.json'
+path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'assurance/evidence/expansion-01.json'
 record = json.loads(path.read_text(encoding='utf-8'))
 checks = {
     'modelHash': model_hash(),

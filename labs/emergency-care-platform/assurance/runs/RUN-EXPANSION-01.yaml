@@ -1,0 +1,11 @@
+id: RUN-EXPANSION-01
+title: 入力・通知・運用マスタの受入検証
+recordedAt: '2026-11-29T16:12:59'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: 049764f643189af4a3065dd1db530a8ccab3ec5ba2c28230b7c5c43ac9fcca01
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/expansion-01.json
+command: py -3 labs/emergency-care-platform/scripts/verify.py --output scratchpad/emergency-care-checks/replay.json
+scope: SCEN-01〜09の96ステップ。通知の宛先・項目・模擬チャネル、年齢の仮定、マスタ保守、状態と搬送先の矛盾、評価台帳の負例を確認。認証・実配信・GUI・未確定の入力細則は未検証。

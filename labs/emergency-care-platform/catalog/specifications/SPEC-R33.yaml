@@ -1,0 +1,12 @@
+id: SPEC-R33
+title: 氏名・生年月日・主訴の保持
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-R19
+sources:
+- FR-F-1-1-2-2
+statement: 氏名、日付型の生年月日、長文の主訴・既往歴を入力する。
+acceptance: 登録した値を保持する。生年月日の入力操作と妥当な日付の検証は別仕様で評価する。
+notes: 原文の要求と、この評価単位に切り出した条件を区別する。親の残る条件・実認証・実配信へ充足を広げない。

@@ -1,0 +1,8 @@
+{
+  "schemaErrors": [
+    ".yde/schemas/business/care-operations.yaml [actions:register-case.lifecycle]: 入口の操作（新しい care-case を作る）は、受け手を持たない操作にします"
+  ],
+  "files": [],
+  "errors": 0,
+  "warnings": 0
+}

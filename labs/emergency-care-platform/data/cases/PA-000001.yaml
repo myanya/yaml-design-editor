@@ -9,3 +9,7 @@ smsPhone: '00000000000'
 status: coordinating
 notifications: []
 history: []
+medicalAreas:
+- AREA-01
+- AREA-02
+vehicle: 架空車両001

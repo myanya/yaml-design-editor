@@ -3,10 +3,10 @@ title: 患者入力項目
 kind: function
 baselineClass: current
 maturity: reviewable
-evaluationUnit: true
+evaluationUnit: false
 sources:
 - FR-F-1-1-2-2
 statement: 基本属性・主訴・既往歴・バイタルを入力する。
 acceptance: 全入力項目とJCS/GCS切替・入力規則を原資料の項目と照合する。
-notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+notes: 入力・経路・通知内容・実配信を子仕様へ分解した。集計は子だけを数える。旧判定はassurance/history/pilot-parent-assessments.mdに保持。
 parent: SPEC-F-1-1-2-2

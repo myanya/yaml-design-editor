@@ -1,0 +1,13 @@
+id: AS-R33
+title: 氏名・生年月日・主訴の保持
+specification: SPEC-R33
+baseline: DEC-01
+result: fulfilled
+executed: true
+model:
+- register-case
+- care-case
+evidence:
+- RUN-EXPANSION-01
+gaps: []
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-EXPANSION-01で確認した。 証跡の患者登録結果で氏名・生年月日・主訴の一致も照合した。

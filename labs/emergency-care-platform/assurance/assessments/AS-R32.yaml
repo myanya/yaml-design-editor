@@ -1,0 +1,14 @@
+id: AS-R32
+title: 他院確定・取り下げ通知の実配信と表示
+specification: SPEC-R32
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model:
+- confirm-case
+- withdraw-case
+evidence: []
+gaps:
+- GAP-02
+- GAP-03
+rationale: 当該要求は未実装。実SMS・サイト通知の配信や専用画面の実現は、模擬通知の記録・CLI入力からは確認できない。

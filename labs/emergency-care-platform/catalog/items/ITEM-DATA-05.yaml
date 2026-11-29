@@ -1,0 +1,6 @@
+id: ITEM-DATA-05
+title: 救急隊通知受信用電話番号
+kind: data
+description: 電話番号をemergency-phoneへ対応。医療機関通知先とは別。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+sources:
+- FR-F-2-3-1-1
