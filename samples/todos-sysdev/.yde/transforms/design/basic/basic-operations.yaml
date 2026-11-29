@@ -29,7 +29,6 @@ input:
 build:
   $copy: document
 rules:
-  # オーバーライド前の項目: 業務モデルの操作 1 つを、ID 付きレコードにする
   # オーバーライド前の項目: 業務モデルの操作 1 つを、ID 付きレコードにする。方式（全体の方針指定）が追加した版の項目を対象エンティティが持つ操作には、
   # 読んだときの版を渡す入力・版が同じという前提・版を進める効果を追加する（revision-input・revision-precondition・revision-effect）
   - id: derived-items

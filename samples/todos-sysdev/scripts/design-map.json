@@ -599,7 +599,7 @@
   "target": {
     "comment": "目指す形への対応（docs/design-target-map.html）の設定。段（layers）と、いまの各ファイルをどの段のどのグループ（groups）に置くかを人が書く。グループの間の流れと、目指す形から外れているかどうかは計算する。from は、その段が読んでよい段。carries は、そのグループが中身をコピーして持っている段（読むと、その段を読んだのと同じに数える）。",
     "title": "todos-sysdev 目指す形への対応",
-    "select": "corr-3",
+    "select": "b-ops",
     "layers": [
       {
         "id": "bm",
