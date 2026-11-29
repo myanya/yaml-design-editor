@@ -1,0 +1,43 @@
+id: care-dashboard
+name: 搬送調整の業務
+kind: dashboard
+default: true
+placement: vertical
+description: 登録入口の行から患者・マスタを登録し、事案や回答の行から業務を進めます。全データは架空で、通知は模擬記録です。
+sections:
+- id: start
+  label: 患者・マスタの新規登録
+  group: 業務を始める
+  view: operation-entry
+- id: coordinating
+  label: 搬送先調整中 — 回答・受入確定
+  group: 搬送調整
+  view: coordinating-cases
+- id: confirmed
+  label: 受入確定済み — 確認・取り下げ
+  group: 搬送調整
+  view: accepted-cases
+- id: responses
+  label: 受入可否回答 — 回答の変更
+  group: 搬送調整
+  view: all-responses
+- id: notifications
+  label: 通知の模擬記録
+  group: 搬送調整
+  view: case-notifications
+- id: hospitals
+  label: 医療機関の更新・削除
+  group: マスタ保守
+  view: all-hospitals
+- id: areas
+  label: 医療圏の更新・削除
+  group: マスタ保守
+  view: medical-area-master
+- id: team-phones
+  label: 救急隊通知先の更新・削除
+  group: マスタ保守
+  view: emergency-phone-master
+- id: hospital-phones
+  label: 医療機関通知先の更新・削除
+  group: マスタ保守
+  view: hospital-phone-master

@@ -1,0 +1,7 @@
+id: UX-383
+title: Hot Reload MCPで空の入力欄のeditableTextが得られない
+status: when-needed
+origin_on: 2026-11-29
+origin: 救急医療業務ダッシュボードの画面検証
+body: 患者登録の未入力の日時とSMS番号で意味ツリーにeditableTextがなく、入力欄をクリックしても公開されなかった。type_textの利用条件を満たさず、画面での登録完了を確認できない。参照候補や日時ピッカーからの選択は成功し、値を選択した日時欄はeditableTextに現れた。通常の手入力の不具合とは未判定。
+memo: ui-checkの手順を守り空欄へのtype_textは実行していない。まずHot Reload MCP側の空文字の出力仕様と、入力欄のsemanticsを切り分ける。OSキー操作や座標入力は使わない。

@@ -1,0 +1,336 @@
+{
+  "recordedAt": "2026-11-29T21:49:55+09:00",
+  "method": "Hot Reload MCPのclickとget_semantic_tree。画面の意味ツリーによる確認。",
+  "result": "passed-with-unverified-scope",
+  "workspace": "作業コピー。原本の業務データは変更していない。",
+  "modelHash": "e1814fb595c2ee7789428681941b3f2f76067c173745c4357ff9f918e0dd4f46",
+  "businessDefinitionsHash": "96bca9437f1a59f867dc27434723152157a76b9d62a25072bc555dec40e1a76c",
+  "buildInfo": "appVersion=0.2.3\nbuildVersion=20261129.5-dirty\ncommit=54f722ac",
+  "observations": [
+    {
+      "title": "登録入口の操作メニュー",
+      "nodes": [
+        {
+          "id": 224,
+          "text": "患者情報を登録する（模擬） 入力後に前提を確認します",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 229,
+          "text": "医療圏を登録する",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 233,
+          "text": "医療機関を登録する",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 237,
+          "text": "救急隊通知先を登録する",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 241,
+          "text": "医療機関通知先を登録する",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "患者登録に受け手PF-01が引き継がれる",
+      "nodes": [
+        {
+          "id": 268,
+          "text": "架空の救急医療連携PF",
+          "editableText": "PF-01",
+          "focused": false,
+          "actions": [
+            "onClick",
+            "onLongClick"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "救急隊の候補選択後。未入力の日時はeditableTextがない",
+      "nodes": [
+        {
+          "id": 340,
+          "text": "架空救急隊",
+          "editableText": "TEAM-01",
+          "focused": false,
+          "actions": [
+            "onClick",
+            "onLongClick"
+          ]
+        },
+        {
+          "id": 365,
+          "text": "YYYY-MM-DD HH:MM",
+          "focused": true,
+          "actions": [
+            "onClick",
+            "onLongClick"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "調整中は確定を選べ、取り下げには状態による拒否理由が出る",
+      "nodes": [
+        {
+          "id": 683,
+          "text": "電話で合意した受入を確定する 入力後に前提を確認します",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 688,
+          "text": "受入確定を取り下げる 「PA-000001」は「搬送先調整中」なので、「受入確定を取り下げる」はできません（できるのは「搬送先確定」のとき）",
+          "enabled": false,
+          "actions": [
+            "onClick"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "受入確定の入力",
+      "nodes": [
+        {
+          "id": 716,
+          "text": "架空患者の搬送調整",
+          "editableText": "PA-000001",
+          "focused": false,
+          "actions": [
+            "onClick",
+            "onLongClick"
+          ]
+        },
+        {
+          "id": 767,
+          "text": "架空病院1",
+          "editableText": "HOSP-01",
+          "focused": false,
+          "actions": [
+            "onClick",
+            "onLongClick"
+          ]
+        },
+        {
+          "id": 793,
+          "role": "Checkbox",
+          "toggleableState": "On",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 808,
+          "editableText": "2026-11-29 09:00",
+          "focused": false,
+          "actions": [
+            "onClick",
+            "onLongClick"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "受入確定の計画で検証エラー・警告0件",
+      "nodes": [
+        {
+          "id": 1075,
+          "role": "Button",
+          "text": "適用（書いて保存）",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 1061,
+          "text": "適用後の検証: エラー 0 件・警告 0 件"
+        }
+      ]
+    },
+    {
+      "title": "確定の適用後、調整中0行・確定済み1行へ更新",
+      "nodes": [
+        {
+          "id": 140,
+          "text": "搬送先調整中 — 回答・受入確定 0 行",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 144,
+          "text": "受入確定済み — 確認・取り下げ 1 行",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 1056,
+          "text": "・状態: PA-000001 搬送先調整中 → 搬送先確定（Lifecycle care-lifecycle）"
+        }
+      ]
+    },
+    {
+      "title": "確定済みの対象で取り下げを選べる",
+      "nodes": [
+        {
+          "id": 1336,
+          "text": "受入確定を取り下げる 入力後に前提を確認します",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "取り下げの計画で検証エラー・警告0件",
+      "nodes": [
+        {
+          "id": 1704,
+          "role": "Button",
+          "text": "適用（書いて保存）",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 1690,
+          "text": "適用後の検証: エラー 0 件・警告 0 件"
+        }
+      ]
+    },
+    {
+      "title": "取り下げ保存後、調整中1行・確定済み0行へ戻る",
+      "nodes": [
+        {
+          "id": 91,
+          "text": "受入確定を取り下げる を適用して保存しました（1 ファイル。Ctrl+Z で 1 回で戻せます）"
+        },
+        {
+          "id": 140,
+          "text": "搬送先調整中 — 回答・受入確定 1 行",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 144,
+          "text": "受入確定済み — 確認・取り下げ 0 行",
+          "focused": false,
+          "actions": [
+            "onClick"
+          ]
+        },
+        {
+          "id": 1685,
+          "text": "・状態: PA-000001 搬送先確定 → 搬送先調整中（Lifecycle care-lifecycle）"
+        }
+      ]
+    }
+  ],
+  "appliedActions": [
+    {
+      "name": "confirm-case",
+      "target": "PA-000001",
+      "mcpResult": {
+        "success": true
+      }
+    },
+    {
+      "name": "withdraw-case",
+      "target": "PA-000001",
+      "mcpResult": {
+        "success": true
+      }
+    }
+  ],
+  "afterCase": {
+    "id": "PA-000001",
+    "title": "架空患者の搬送調整",
+    "team": "TEAM-01",
+    "registeredAt": "2026-11-29T09:00:00",
+    "patientName": "架空患者一",
+    "birthDate": "1970-01-01",
+    "complaint": "動作確認用の架空事案",
+    "smsPhone": "00000000000",
+    "status": "coordinating",
+    "notifications": [
+      {
+        "kind": "confirmed",
+        "at": "2026-11-29 09:00",
+        "recipient": "00000000000",
+        "mode": "simulation",
+        "audience": "team",
+        "channel": "sms",
+        "caseNumber": "PA-000001",
+        "hospital": "HOSP-01"
+      },
+      {
+        "kind": "withdrawn",
+        "at": "2026-11-29 09:00",
+        "recipient": "00000000000",
+        "mode": "simulation",
+        "audience": "team",
+        "channel": "sms",
+        "caseNumber": "PA-000001",
+        "hospital": "HOSP-01"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-11-29",
+        "action": "confirm-case",
+        "from": "coordinating",
+        "to": "confirmed"
+      },
+      {
+        "date": "2026-11-29",
+        "action": "withdraw-case",
+        "from": "confirmed",
+        "to": "coordinating"
+      }
+    ],
+    "medicalAreas": [
+      "AREA-01",
+      "AREA-02"
+    ],
+    "vehicle": "架空車両001"
+  },
+  "unverified": [
+    "登録の入力完了と適用。空欄にeditableTextがなく、MCPのtype_textの条件を満たさないため実行しなかった。",
+    "回答・回答変更とマスタ保守の画面での適用。CLIのYAMLスイートで検証する。",
+    "画面の色・配置・使い勝手と依頼者レビュー。",
+    "実SMS・通話・本人認証。模擬記録と申告のみ。"
+  ]
+}

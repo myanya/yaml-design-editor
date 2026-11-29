@@ -2,6 +2,7 @@ suites:
 - assurance/tests/suites/business.yaml
 - assurance/tests/suites/progress.yaml
 - assurance/tests/suites/lifecycle.yaml
+- assurance/tests/suites/dashboard.yaml
 hashes:
   model:
   - .yde/schemas/business/**/*

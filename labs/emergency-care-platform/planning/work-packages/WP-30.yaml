@@ -20,7 +20,7 @@ kind: phase
 parent: WP-G2
 order: 30
 breakdown: defined
-summary: 主要フロー・代表例外・追跡の仕組みを検証済み。画面と依頼者の確認待ち。
-nextAction: WP-30-04でYDEの画面から代表業務を確認する。
+summary: 主要フロー・代表例外・追跡を検証し、業務ダッシュボードを追加。画面で受入確定・取り下げと一覧更新を確認済み。依頼者のレビュー待ち。
+nextAction: WP-30-04で登録・回答・マスタ保守の画面操作と使い勝手をレビューする。
 evidence: []
 references: []

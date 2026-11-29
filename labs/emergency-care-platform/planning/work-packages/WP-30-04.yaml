@@ -6,9 +6,11 @@ order: 3004
 breakdown: defined
 status: review
 owner: 依頼者・Codex
-summary: CLIの動作は確認済み。GUIでの操作確認・依頼者レビューは未完了。
-nextAction: 作業コピーをYDEで開いて代表フローと差異を確認する。
-evidence: []
+summary: CLIとダッシュボードの登録入口・受入確定・取り下げ・一覧更新を確認済み。登録の入力完了、回答・マスタ保守の画面適用と依頼者レビューは未完了。
+nextAction: 作業コピーの「搬送調整の業務」で残る画面操作と使い勝手、仕様との差異を依頼者と確認する。
+evidence:
+- assurance/DASHBOARD.md
+- assurance/evidence/dashboard-ui-01.json
 references:
 - GAP-03
 dependsOn: []

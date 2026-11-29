@@ -10,6 +10,7 @@
 | [business.yaml](tests/suites/business.yaml) | 旧業務検証の96回のCLI、各期待値、負例の復元後の検証 |
 | [progress.yaml](tests/suites/progress.yaml) | 旧進捗検証の16確認項目を具体的なCLI手順に分解 |
 | [lifecycle.yaml](tests/suites/lifecycle.yaml)・[care.yaml](behavior/care.yaml) | 確定・取り下げの初期条件、遷移前後と判定の期待値 |
+| [dashboard.yaml](tests/suites/dashboard.yaml) | 業務ダッシュボードの区画と操作対象、適用後の一覧の更新、拒否時の無変更 |
 | [cli-result.yaml](projections/cli-result.yaml) | CLIの結果から通知・保存値・ビュー行を取り出すYDE変換 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
@@ -68,12 +69,13 @@
 原資料は取得時のバイト列、テキストはLFへ正規化して照合します。失敗した手順も`failed`として保存します。
 鮮度の判定は共通ランナーで行います。YDEのビューだけで外部ファイルのハッシュ更新を監視する機能は追加していません。
 
-今回の作業は目標3 → WP-50 → [WP-50-06](../planning/work-packages/WP-50-06.yaml)です。
-GUIの表示・クリック操作、実SMS・通話・認証の確認はこの検証に含みません。
+検証管理の導入は目標3 → WP-50 → [WP-50-06](../planning/work-packages/WP-50-06.yaml)、業務ダッシュボードの追加は目標2 → WP-30 → [WP-30-05](../planning/work-packages/WP-30-05.yaml)です。
+CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の確認を含みません。画面の確認範囲は[業務ダッシュボード](DASHBOARD.md#検証の原本と記録)に分けて記録しています。
 
 ## 現在の実行記録
 
-[RUN-YAML-01](runs/RUN-YAML-01.yaml)と[実行証跡](evidence/yaml-tests-01.json)に、124手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）です。未実行の登録入口1遷移も期待値として残しています。
-検証の移行に伴い、ビューの解決エラーも失敗にするよう改めました。受け手PF-01を必要とする登録操作は、ダッシュボードの共通操作から外し、PF-01の操作として実行します。
-既存の適合判定の値は変更せず、再実行した判定の参照だけを新しい証跡へ更新しました。旧証跡と実行記録は保持しています。
+[RUN-YAML-02](runs/RUN-YAML-02.yaml)と[実行証跡](evidence/yaml-tests-02.json)に、145手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
+画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
+既存の適合判定の値は変更せず、再実行した32件の参照だけを新しい証跡へ更新しました。[RUN-YAML-01](runs/RUN-YAML-01.yaml)と旧証跡も当時の記録として保持しています。

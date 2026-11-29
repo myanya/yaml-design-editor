@@ -1,7 +1,7 @@
 id: assurance-dashboard
 name: 仕様・業務モデル・差異
 kind: dashboard
-default: true
+default: false
 description: 原行の棚卸しと代表仕様の評価は別の母数です。原行の未分解分が残る間は全体の一致率を算出しません。
 sections:
 - id: maturity

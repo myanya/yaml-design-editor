@@ -5,8 +5,8 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 主要な搬送調整と入力・通知・マスタの代表範囲をCLIで実行済み。
-nextAction: WP-30-04で画面を確認し、WP-40の残る業務へ展開する。
+summary: 主要な搬送調整と入力・通知・マスタをCLIで実行済み。業務ダッシュボードから確定・取り下げと一覧更新も確認した。
+nextAction: WP-30-04で残る画面操作と使い勝手をレビューし、WP-40の残る業務へ展開する。
 evidence: []
 references: []
 dependsOn: []

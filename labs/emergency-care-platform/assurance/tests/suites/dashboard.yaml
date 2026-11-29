@@ -1,0 +1,635 @@
+id: TEST-DASHBOARD
+title: 業務ダッシュボードの操作対象と状態更新
+description: ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-D-001
+  title: 登録・事案・回答・各マスタの対象をダッシュボードから選べる
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: start の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - start
+    operator: unordered-equals
+    expected:
+    - PF-01
+  - title: coordinating の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - coordinating
+    operator: unordered-equals
+    expected:
+    - PA-000001
+  - title: confirmed の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - confirmed
+    operator: unordered-equals
+    expected: []
+  - title: responses の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - responses
+    operator: unordered-equals
+    expected: []
+  - title: hospitals の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - hospitals
+    operator: unordered-equals
+    expected:
+    - HOSP-01
+    - HOSP-02
+  - title: areas の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - areas
+    operator: unordered-equals
+    expected:
+    - AREA-01
+    - AREA-02
+  - title: team-phones の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - team-phones
+    operator: unordered-equals
+    expected:
+    - EPHONE-001
+  - title: hospital-phones の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - hospital-phones
+    operator: unordered-equals
+    expected:
+    - HPHONE-001
+    - HPHONE-002
+    - HPHONE-003
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-002
+  title: 各区画の対象が既存操作の受け手と一致する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args: []
+  checks:
+  - title: 17操作の受け手
+    path:
+    - projected
+    - 対象付き操作
+    operator: unordered-equals
+    expected:
+    - name: register-case
+      target: 'entity: care-platform'
+    - name: register-medical-area
+      target: 'entity: care-platform'
+    - name: register-hospital
+      target: 'entity: care-platform'
+    - name: register-emergency-phone
+      target: 'entity: care-platform'
+    - name: register-hospital-phone
+      target: 'entity: care-platform'
+    - name: register-response
+      target: 'entity: care-case'
+    - name: confirm-case
+      target: 'entity: care-case'
+    - name: withdraw-case
+      target: 'entity: care-case'
+    - name: change-response
+      target: 'entity: care-response'
+    - name: update-medical-area
+      target: 'entity: medical-area'
+    - name: delete-medical-area
+      target: 'entity: medical-area'
+    - name: update-hospital
+      target: 'entity: hospital'
+    - name: delete-hospital
+      target: 'entity: hospital'
+    - name: update-emergency-phone
+      target: 'entity: emergency-phone'
+    - name: delete-emergency-phone
+      target: 'entity: emergency-phone'
+    - name: update-hospital-phone
+      target: 'entity: hospital-phone'
+    - name: delete-hospital-phone
+      target: 'entity: hospital-phone'
+  project:
+    対象付き操作:
+      $each: current.raw.actions
+      $build:
+        name:
+          $copy: name
+        target:
+          $copy: target
+- id: CHECK-D-003
+  title: 登録入口のPF-01から患者を登録する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: created / 0 / id
+    path:
+    - current
+    - created
+    - 0
+    - id
+    operator: equals
+    expected: PA-000002
+  - title: created / 0 / status
+    path:
+    - current
+    - created
+    - 0
+    - status
+    operator: equals
+    expected: coordinating
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    patientName: ダッシュボード確認用の架空患者
+- id: CHECK-D-004
+  title: 登録した事案が搬送先調整中へ現れる
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: start の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - start
+    operator: unordered-equals
+    expected:
+    - PF-01
+  - title: coordinating の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - coordinating
+    operator: unordered-equals
+    expected:
+    - PA-000001
+    - PA-000002
+  - title: confirmed の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - confirmed
+    operator: unordered-equals
+    expected: []
+  - title: responses の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - responses
+    operator: unordered-equals
+    expected: []
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-005
+  title: 調整中の事案から受入可否を回答する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    answer: available
+    at: '2026-11-29T10:00:00'
+- id: CHECK-D-006
+  title: 回答の区画から回答を選べる
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: responses の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - responses
+    operator: unordered-equals
+    expected:
+    - ANS-PA-000002-HOSP-01
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-007
+  title: 回答を対象に受入不可へ変更する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - change-response
+  - --on
+  - ANS-PA-000002-HOSP-01
+  - --apply
+  checks: []
+  params:
+    answer: unavailable
+    at: '2026-11-29T10:00:00'
+- id: CHECK-D-008
+  title: 変更した回答の値を確認する
+  source: assurance/tests/suites/dashboard.yaml
+  command: entity
+  args:
+  - show
+  - ANS-PA-000002-HOSP-01
+  checks:
+  - title: fields / answer
+    path:
+    - current
+    - fields
+    - answer
+    operator: equals
+    expected: unavailable
+- id: CHECK-D-009
+  title: ダッシュボード由来の対象でも電話合意なしを拒否する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  rejection: 電話による受入合意
+  unchanged:
+  - data/**/*
+  params:
+    hospital: HOSP-02
+    phoneAgreed: false
+    at: '2026-11-29T10:00:00'
+- id: CHECK-D-010
+  title: 調整中の事案を電話合意後に確定する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-02
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+- id: CHECK-D-011
+  title: 確定した事案が確定済みの区画へ移る
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: coordinating の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - coordinating
+    operator: unordered-equals
+    expected:
+    - PA-000001
+  - title: confirmed の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - confirmed
+    operator: unordered-equals
+    expected:
+    - PA-000002
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-012
+  title: 確定済みの事案から取り下げる
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - withdraw-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-02
+    at: '2026-11-29T10:00:00'
+- id: CHECK-D-013
+  title: 取り下げた事案が調整中の区画へ戻る
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: coordinating の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - coordinating
+    operator: unordered-equals
+    expected:
+    - PA-000001
+    - PA-000002
+  - title: confirmed の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - confirmed
+    operator: unordered-equals
+    expected: []
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-014
+  title: 取り下げ後に別の医療機関で再確定する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+- id: CHECK-D-015
+  title: 再確定した事案を確定済みから確認できる
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: coordinating の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - coordinating
+    operator: unordered-equals
+    expected:
+    - PA-000001
+  - title: confirmed の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - confirmed
+    operator: unordered-equals
+    expected:
+    - PA-000002
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-016
+  title: 同じ登録入口から医療圏を登録する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - register-medical-area
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    title: ダッシュボード確認用医療圏
+- id: CHECK-D-017
+  title: 登録した医療圏がマスタ保守の区画へ現れる
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: areas の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - areas
+    operator: unordered-equals
+    expected:
+    - AREA-01
+    - AREA-02
+    - AREA-03
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-018
+  title: マスタ保守の対象から未使用の医療圏を削除する
+  source: assurance/tests/suites/dashboard.yaml
+  command: action
+  args:
+  - delete-medical-area
+  - --on
+  - AREA-03
+  - --apply
+  checks: []
+- id: CHECK-D-019
+  title: マスタ削除後も登録入口と他のマスタが残る
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: start の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - start
+    operator: unordered-equals
+    expected:
+    - PF-01
+  - title: areas の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - areas
+    operator: unordered-equals
+    expected:
+    - AREA-01
+    - AREA-02
+  - title: hospitals の操作対象
+    path:
+    - projected
+    - 区画別の対象
+    - hospitals
+    operator: unordered-equals
+    expected:
+    - HOSP-01
+    - HOSP-02
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    区画別の対象:
+      $entries:
+        $each: current.raw.sections
+        $build:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              $copy: id
+- id: CHECK-D-020
+  title: 仕様・差異のダッシュボードも引き続き開ける
+  source: assurance/tests/suites/dashboard.yaml
+  command: view
+  args:
+  - assurance-dashboard
+  checks:
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+- id: CHECK-D-021
+  title: ダッシュボード経由の対象で操作した結果を検証する
+  source: assurance/tests/suites/dashboard.yaml
+  command: validate
+  args: []
+  checks:
+  - title: raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: raw / warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0

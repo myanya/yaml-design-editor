@@ -9,6 +9,7 @@
 | スイート | 手順数 | 確認範囲と限界 |
 |---|---:|---|
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
+| TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
 
@@ -113,6 +114,27 @@
 | [CHECK-B-095 搬送状態と搬送先の不整合を検出: coordinating](../assurance/tests/suites/business.yaml) | validate | 2 | — | verify.py / CLI 095 |
 | [CHECK-B-096 証跡なし充足・重複評価を検出](../assurance/tests/suites/business.yaml) | validate | 3 | — | verify.py / CLI 096 |
 | [CHECK-B-097 負例を復元した後の検証](../assurance/tests/suites/business.yaml) | validate | 2 | — | — |
+| [CHECK-D-001 登録・事案・回答・各マスタの対象をダッシュボードから選べる](../assurance/tests/suites/dashboard.yaml) | view | 9 | — | — |
+| [CHECK-D-002 各区画の対象が既存操作の受け手と一致する](../assurance/tests/suites/dashboard.yaml) | action | 1 | — | — |
+| [CHECK-D-003 登録入口のPF-01から患者を登録する](../assurance/tests/suites/dashboard.yaml) | action | 2 | — | — |
+| [CHECK-D-004 登録した事案が搬送先調整中へ現れる](../assurance/tests/suites/dashboard.yaml) | view | 5 | — | — |
+| [CHECK-D-005 調整中の事案から受入可否を回答する](../assurance/tests/suites/dashboard.yaml) | action | 0 | — | — |
+| [CHECK-D-006 回答の区画から回答を選べる](../assurance/tests/suites/dashboard.yaml) | view | 2 | — | — |
+| [CHECK-D-007 回答を対象に受入不可へ変更する](../assurance/tests/suites/dashboard.yaml) | action | 0 | — | — |
+| [CHECK-D-008 変更した回答の値を確認する](../assurance/tests/suites/dashboard.yaml) | entity | 1 | — | — |
+| [CHECK-D-009 ダッシュボード由来の対象でも電話合意なしを拒否する](../assurance/tests/suites/dashboard.yaml) | action | 0 | 電話による受入合意 | — |
+| [CHECK-D-010 調整中の事案を電話合意後に確定する](../assurance/tests/suites/dashboard.yaml) | action | 0 | — | — |
+| [CHECK-D-011 確定した事案が確定済みの区画へ移る](../assurance/tests/suites/dashboard.yaml) | view | 3 | — | — |
+| [CHECK-D-012 確定済みの事案から取り下げる](../assurance/tests/suites/dashboard.yaml) | action | 0 | — | — |
+| [CHECK-D-013 取り下げた事案が調整中の区画へ戻る](../assurance/tests/suites/dashboard.yaml) | view | 3 | — | — |
+| [CHECK-D-014 取り下げ後に別の医療機関で再確定する](../assurance/tests/suites/dashboard.yaml) | action | 0 | — | — |
+| [CHECK-D-015 再確定した事案を確定済みから確認できる](../assurance/tests/suites/dashboard.yaml) | view | 3 | — | — |
+| [CHECK-D-016 同じ登録入口から医療圏を登録する](../assurance/tests/suites/dashboard.yaml) | action | 0 | — | — |
+| [CHECK-D-017 登録した医療圏がマスタ保守の区画へ現れる](../assurance/tests/suites/dashboard.yaml) | view | 2 | — | — |
+| [CHECK-D-018 マスタ保守の対象から未使用の医療圏を削除する](../assurance/tests/suites/dashboard.yaml) | action | 0 | — | — |
+| [CHECK-D-019 マスタ削除後も登録入口と他のマスタが残る](../assurance/tests/suites/dashboard.yaml) | view | 4 | — | — |
+| [CHECK-D-020 仕様・差異のダッシュボードも引き続き開ける](../assurance/tests/suites/dashboard.yaml) | view | 1 | — | — |
+| [CHECK-D-021 ダッシュボード経由の対象で操作した結果を検証する](../assurance/tests/suites/dashboard.yaml) | validate | 2 | — | — |
 | [CHECK-L-001 確定・取り下げの遷移と判定](../assurance/tests/suites/lifecycle.yaml) | behavior-scenarios | 8 | — | — |
 | [CHECK-P-001 原本のスキーマ・参照・完了条件](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 01 |
 | [CHECK-P-002 目標別の集計](../assurance/tests/suites/progress.yaml) | view | 0 | — | — |

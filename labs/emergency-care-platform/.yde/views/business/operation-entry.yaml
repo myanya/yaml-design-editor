@@ -1,0 +1,11 @@
+id: operation-entry
+name: 患者・マスタの登録入口
+description: 行の「⋯」または詳細の「この対象の操作」から患者・マスタの登録を開始する。
+rows:
+  match:
+  - node: {entity: care-platform, bind: p}
+columns:
+- label: 登録できるもの
+  value: 患者情報・医療圏・医療機関・救急隊通知先・医療機関通知先
+- label: 操作の始め方
+  value: 行の「⋯」または詳細の「この対象の操作」を開く

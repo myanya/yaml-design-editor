@@ -7,6 +7,6 @@ executed: true
 model:
 - register-case
 evidence:
-- RUN-YAML-01
+- RUN-YAML-02
 gaps: []
-rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。 RUN-YAML-01でYAML管理へ移した検証を再実行した。
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。 RUN-YAML-02で業務ダッシュボードを含むYAML検証を再実行した。

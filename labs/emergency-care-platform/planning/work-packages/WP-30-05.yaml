@@ -1,0 +1,30 @@
+id: WP-30-05
+title: ダッシュボードから業務を実行する入口を用意する
+kind: task
+parent: WP-30
+order: 3005
+breakdown: defined
+status: done
+owner: Codex
+summary: 登録・搬送調整・回答・マスタ保守を既定の業務ダッシュボードに集約。21手順のYAML検証と、画面での登録入口・受入確定・取り下げ・一覧更新を確認した。
+nextAction: WP-30-04で登録の入力完了、回答・マスタ保守の画面操作と使い勝手を依頼者と確認する。
+evidence:
+- .yde/views/business/care-dashboard.yaml
+- .yde/views/business/operation-entry.yaml
+- assurance/tests/suites/dashboard.yaml
+- assurance/evidence/dashboard-ui-01.json
+- assurance/DASHBOARD.md
+references: [GAP-03, GAP-08]
+dependsOn: [WP-30-03]
+startCondition: 代表業務の操作と、各操作が受け取る対象が定義されている。
+objective: 原本ファイルを探さずに、ダッシュボードから代表業務とマスタ保守を実行できるようにする。
+deliverables:
+- 開始画面となる業務ダッシュボードと登録用の区画
+- 搬送調整・回答・マスタ保守の操作導線
+- YAMLの検証定義、実行証跡、画面での試し方
+acceptance:
+- 患者登録と各マスタ登録の受け手をダッシュボードから選べる。
+- 搬送調整中・確定済み・回答の一覧から対象を選び、既存の操作を実行できる。
+- 業務操作の適用後に区画と対象の状態が更新され、YAML原本・検証・証跡の整合が取れている。
+- YDE本体を変更せず、画面確認の実施範囲と未確認部分を記録している。
+notes: 実SMS・認証は接続しない。依頼者による全体レビューはWP-30-04で別に管理する。
