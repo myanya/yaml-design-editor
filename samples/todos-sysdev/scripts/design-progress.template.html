@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 配置: 上に全体の進み具合と歩ごとの棒、中央に「段 × 系統」に置いた目標のファイルと依存関係の線の図と選択中の箱の詳細、下に無くすもの・やることの一覧・数えたこと */
+/* 配置: 上に全体の進み具合とステップごとの棒、中央に「段 × 系統」に置いた目標のファイルと依存関係の線の図と選択中の箱の詳細、下に無くすもの・タスクの一覧・数えたこと */
 :root {
   --done: #2f7d4f; --done-fill: #e1f1e6; --formed-fill: #dfeafb; --doing: #a8690c; --doing-fill: #fbeed3; --todo-fill: #ffffff; --track: #e3e7ee;
   --c-from: #0a66c2; --c-ref: #7d889b; --c-view: #3f8a5c;
@@ -43,7 +43,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--sel); outl
 .bar { height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--done); }
 
-/* 歩 */
+/* ステップ */
 .steps { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .step { display: grid; grid-template-columns: 2.2em minmax(7em, 11em) minmax(0, 1fr) minmax(90px, 200px) 5.5em; gap: 12px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--line); }
 .step:first-child { border-top: 0; }
@@ -170,7 +170,7 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
   </section>
 
   <section>
-    <h2>歩ごとの進み具合</h2>
+    <h2>ステップごとの進み具合</h2>
     <div class="steps" id="steps"></div>
     <p class="note">系統ごとに、基本設計のレコードからソースコードまでを通します。通し終えたら、その系統の古い仕組みを削除します。</p>
   </section>
@@ -192,7 +192,7 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
     <div class="stage">
       <figure>
         <div class="scroll"><svg id="map" role="img" aria-label="業務モデルからソースコードまでの段ごとに、目標のファイルを系統の列に置き、ファイルの間の依存関係と、いまの進み具合を示す図"></svg></div>
-        <figcaption>行は段、列は系統です。矢印は「参照先 → 参照元」で、上の段から下の段へ作ります。段をまたぐ線は、列の間と段の間を通します。箱を押すと、その箱が読むもの・その箱を読むものだけが残り（ビューの線も出ます）、下に残っている「やること」が出ます。人が書く入力は、その段の全体に効くので、線は引いていません。</figcaption>
+        <figcaption>行は段、列は系統です。矢印は「参照先 → 参照元」で、上の段から下の段へ作ります。段をまたぐ線は、列の間と段の間を通します。箱を押すと、その箱が読むもの・その箱を読むものだけが残り（ビューの線も出ます）、下に残っている「タスク」が出ます。人が書く入力は、その段の全体に効くので、線は引いていません。</figcaption>
       </figure>
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </div>
@@ -211,9 +211,9 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
   </section>
 
   <section>
-    <h2>やることの一覧</h2>
+    <h2>タスクの一覧</h2>
     <div class="filters">
-      <label>歩 <select id="f-step"></select></label>
+      <label>ステップ <select id="f-step"></select></label>
       <label>状態 <select id="f-state"><option value="">すべて</option><option value="ng">残っている</option><option value="ok">済んだ</option></select></label>
       <span class="none" id="f-count"></span>
     </div>
@@ -240,7 +240,7 @@ const text = (id, value) => { document.getElementById(id).textContent = value; }
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 100;
 const bar = (a, b) => `<div class="bar" role="img" aria-label="${a} / ${b}"><i style="width:${pct(a, b)}%"></i></div>`;
 const STATE = { done: '目標の形', formed: '形は目標どおり', doing: '途中', todo: 'まだ', fixed: '変えない' };
-const stepName = id => { const s = DATA.steps.find(x => x.id === id); return s ? `歩 ${s.id} ${s.name}` : ''; };
+const stepName = id => { const s = DATA.steps.find(x => x.id === id); return s ? `ステップ ${s.id} ${s.name}` : ''; };
 const byId = Object.fromEntries([...DATA.targets, ...DATA.removals].map(t => [t.id, t]));
 
 text('title', DATA.title);
@@ -250,7 +250,7 @@ text('lede', DATA.summary);
 document.getElementById('totals').innerHTML = DATA.totals.map(t =>
   `<div class="total"><span class="k">${esc(t.label)}</span><span class="v">${esc(t.value)} <small>${esc(t.unit)}</small></span>${t.of != null ? bar(t.done, t.of) : ''}<span class="k">${esc(t.note)}</span></div>`).join('');
 
-// ---- 歩 ----
+// ---- ステップ ----
 document.getElementById('steps').innerHTML = DATA.steps.map(s =>
   `<div class="step${s.id === DATA.current ? ' now' : ''}${s.done === s.total ? ' fin' : ''}"><span class="n">${s.id}</span><span class="name">${esc(s.name)}</span><span class="does">${esc(s.does)}</span>${bar(s.done, s.total)}<span class="count">${s.done} / ${s.total}</span></div>`).join('');
 
@@ -318,7 +318,7 @@ for (const n of NODES) {
   g.appendChild(el('rect', { x: n.x, y: n.y, width: NW, height: NH, rx: n.lane === 'view' ? 12 : 4 }));
   const label = el('text', { x: n.x + 8, y: n.y + 16, class: 'label' }, n.label + (n.count > 1 ? ` ×${n.count}` : ''));
   g.appendChild(label);
-  const chip = n.state === 'done' ? '済' : n.state === 'fixed' ? '' : `歩 ${n.next}`;
+  const chip = n.state === 'done' ? '済' : n.state === 'fixed' ? '' : `ステップ ${n.next}`;
   if (chip) g.appendChild(el('text', { x: n.x + NW - 7, y: n.y + 16, 'text-anchor': 'end', class: 'chip' }, chip));
   const marks = el('text', { x: n.x + 8, y: n.y + 31 });
   n.aspects.forEach((a, i) => { const t = el('tspan', { class: 'mark ' + (a.done ? 'ok' : 'ng'), dx: i ? 6 : 0 }, (a.done ? '✓' : '○') + a.label); marks.appendChild(t); });
@@ -351,7 +351,7 @@ function select(id) {
   for (const e of document.querySelectorAll('.removal')) e.classList.toggle('sel', e.dataset.id === current);
   for (const n of NODES) n.el.classList.remove('sel', 'dim');
   for (const e of EDGES) e.el.classList.remove('dim', 'hot');
-  if (!current) { panel.innerHTML = '<h3>箱を選んでください</h3><p class="none">目標のファイルを押すと、読むもの・読まれるものと、残っている「やること」が出ます。</p>'; return; }
+  if (!current) { panel.innerHTML = '<h3>箱を選んでください</h3><p class="none">目標のファイルを押すと、読むもの・読まれるものと、残っている「タスク」が出ます。</p>'; return; }
   const t = byId[current], tasks = DATA.tasks.filter(k => k.target === current), node = nodeById[current];
   if (node) {
     const near = new Set([current]);
@@ -365,7 +365,7 @@ function select(id) {
     ${t.note ? `<p class="none">${esc(t.note)}</p>` : ''}
     ${node ? `<div class="rel"><h3>これが読むもの</h3>${rel(EDGES.filter(e => e.t === current), e => e.s)}</div>
     <div class="rel"><h3>これを読むもの</h3>${rel(EDGES.filter(e => e.s === current), e => e.t)}</div>` : ''}
-    <div><h3>${tasks.length ? `やること（${tasks.filter(k => k.done).length} / ${tasks.length} 済み）` : 'やること'}</h3></div>
+    <div><h3>${tasks.length ? `タスク（${tasks.filter(k => k.done).length} / ${tasks.length} 済み）` : 'タスク'}</h3></div>
     ${tasks.length ? `<ul class="todo-list">${tasks.map(k => `<li><span class="mark ${k.done ? 'ok' : 'ng'}">${k.done ? '✓' : '○'}</span><span>${esc(k.why)}<br><span class="meta">${esc(k.action)}: <span class="path">${esc(k.subject)}</span> ／ ${esc(stepName(k.step))}</span></span></li>`).join('')}</ul>` : `<p class="none">${t.state === 'fixed' ? '変えません。' : 'ありません。いまの形が目標の形です。'}</p>`}
     <button type="button" class="clear" id="clear">選択を外す</button>`;
 }
@@ -388,7 +388,7 @@ document.querySelector('.wrap').addEventListener('click', ev => {
       const from = EDGES.filter(e => e.t === n.id && e.type === 'from').map(e => e.s), ref = EDGES.filter(e => e.t === n.id && e.type !== 'from').map(e => e.s);
       const waiting = [...from, ...ref].filter(id => !ok(id));
       const ready = n.state === 'done' || n.state === 'fixed' ? '' : waiting.length ? `<span class="ng">○</span> 待ち（${waiting.map(id => esc(nodeById[id].label)).join('、')}）` : '<span class="ok">✓</span> そろっている';
-      rows += `<tr><td class="name">${esc(n.label)}${n.count > 1 ? ` ×${n.count}` : ''}</td><td class="ready">${markOf(n) || ''}${esc(STATE[n.state])}${n.next ? `（歩 ${n.next}）` : ''}</td><td>${from.map(item).join('') || '―'}</td><td>${ref.map(item).join('') || '―'}</td><td class="ready">${ready}</td></tr>`;
+      rows += `<tr><td class="name">${esc(n.label)}${n.count > 1 ? ` ×${n.count}` : ''}</td><td class="ready">${markOf(n) || ''}${esc(STATE[n.state])}${n.next ? `（ステップ ${n.next}）` : ''}</td><td>${from.map(item).join('') || '―'}</td><td>${ref.map(item).join('') || '―'}</td><td class="ready">${ready}</td></tr>`;
     }
   }
   document.getElementById('deps').innerHTML = rows + '</tbody>';
@@ -400,7 +400,7 @@ fStep.innerHTML = '<option value="">すべて</option>' + DATA.steps.map(s => `<
 function table() {
   const rows = DATA.tasks.filter(k => (!fStep.value || String(k.step) === fStep.value) && (!fState.value || (fState.value === 'ok') === k.done));
   text('f-count', `${rows.length} 件（全 ${DATA.tasks.length} 件）`);
-  document.getElementById('tasks').innerHTML = '<thead><tr><th>状態</th><th>歩</th><th>目標の箱</th><th>どうする</th><th>対象（変換定義・ファイル）</th><th>内容</th></tr></thead><tbody>' +
+  document.getElementById('tasks').innerHTML = '<thead><tr><th>状態</th><th>ステップ</th><th>目標の箱</th><th>どうする</th><th>対象（変換定義・ファイル）</th><th>内容</th></tr></thead><tbody>' +
     rows.map(k => `<tr><td class="state ${k.done ? 'ok' : 'ng'}">${k.done ? '✓ 済' : '○ 残'}</td><td class="num">${k.step}</td><td>${esc(byId[k.target].label)}</td><td class="num">${esc(k.action)}</td><td class="path">${esc(k.subject)}</td><td>${esc(k.why)}</td></tr>`).join('') + '</tbody>';
 }
 fStep.addEventListener('change', table); fState.addEventListener('change', table);
@@ -411,7 +411,7 @@ table();
 document.getElementById('stats').innerHTML = DATA.stats.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 document.getElementById('warnings').innerHTML = DATA.warnings.map(n => `<li>${esc(n)}</li>`).join('');
 document.getElementById('warnings-section').hidden = !DATA.warnings.length;
-document.getElementById('footer').innerHTML = [`目標の箱・無くすもの・やることは <code>scripts/design-map.json</code> の <code>plan</code> に人が書いたものです。済んだかどうかは、いまの変換定義・ファイル・読む線から <code>scripts/design-map.py</code> が計算します。`, `${esc(DATA.workspace)} について作りました。`].map(x => `<span>${x}</span>`).join('');
+document.getElementById('footer').innerHTML = [`目標の箱・無くすもの・タスクは <code>scripts/design-map.json</code> の <code>plan</code> に人が書いたものです。済んだかどうかは、いまの変換定義・ファイル・読む線から <code>scripts/design-map.py</code> が計算します。`, `${esc(DATA.workspace)} について作りました。`].map(x => `<span>${x}</span>`).join('');
 
 select(null);
 </script>

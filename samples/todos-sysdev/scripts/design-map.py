@@ -7,7 +7,7 @@
 3 枚目（docs/design-target-map.html）: 目指す形の段に、いまのファイルのグループを置き、外れている流れを出す。
 4 枚目（docs/design-ideal-graph.html）: 理想のファイルの種類と依存関係（設定に人が描く）。いまあって理想に無いファイルを出す。
 5 枚目（docs/design-progress.html）: 目標のファイル体系を「段 × 系統」に置き、箱ごとに済んだこと・残っていることを出す。
-    やること（設定の plan.tasks）が済んだかは、変換定義・ファイルがあるか、何を読んでいるかから計算する。
+    タスク（設定の plan.tasks）が済んだかは、変換定義・ファイルがあるか、何を読んでいるかから計算する。
 
 使い方（リポジトリのどこからでも。Windows は py -3）:
     python3 samples/todos-sysdev/scripts/design-map.py            # 5 枚とも作り直す（Git に入れる）
@@ -652,7 +652,7 @@ def build_ideal(workspace, config, files):
 
 
 def build_plan(workspace, config, files, target, ideal):
-    """移行の進み具合: 目標の箱ごとに、やること（plan.tasks）が済んだかを、いまの変換定義・ファイル・読む線から決める。"""
+    """移行の進み具合: 目標の箱ごとに、タスク（plan.tasks）が済んだかを、いまの変換定義・ファイル・読む線から決める。"""
     settings = config["plan"]
     baseline = settings["baseline"]
     node_ids = {n["id"] for n in files["nodes"]}
@@ -681,7 +681,7 @@ def build_plan(workspace, config, files, target, ideal):
     owners = {t["id"] for t in settings["targets"]} | {r["id"] for r in settings["removals"]}
     for task in tasks:
         if task["target"] not in owners:
-            warnings.append(f"やること「{task['subject']}」の箱「{task['target']}」がありません")
+            warnings.append(f"タスク「{task['subject']}」の箱「{task['target']}」がありません")
     aspects = settings["aspects"]
     targets = []
     for box in settings["targets"]:
@@ -730,8 +730,8 @@ def build_plan(workspace, config, files, target, ideal):
     goal = settings["goals"]["transforms"]
     totals = [{"label": "目標の形になった箱", "value": count("done"), "unit": f"/ {len(boxes)} 箱", "done": count("done"), "of": len(boxes),
                "note": f"ほかに、形は目標どおりの箱が {count('formed')}"},
-              {"label": "済んだ「やること」", "value": finished, "unit": f"/ {len(tasks)} 件", "done": finished, "of": len(tasks),
-               "note": f"いまは歩 {current}" if current else "すべて済み"},
+              {"label": "済んだ「タスク」", "value": finished, "unit": f"/ {len(tasks)} 件", "done": finished, "of": len(tasks),
+               "note": f"いまはステップ {current}" if current else "すべて済み"},
               {"label": "変換定義", "value": transforms, "unit": f"本（目標は {goal} 本前後）", "done": baseline["transforms"] - transforms,
                "of": baseline["transforms"] - goal, "note": f"計画を立てた時点は {baseline['transforms']} 本"}]
     if outside is not None:
@@ -741,7 +741,7 @@ def build_plan(workspace, config, files, target, ideal):
         totals.append({"label": "目指す形から外れている流れ", "value": off, "unit": "本（目標は 0）", "done": max(0, baseline["off"] - off),
                        "of": baseline["off"], "note": f"計画を立てた時点は {baseline['off']} 本"})
     summary = (f"目標の箱 {len(boxes)} のうち、{count('done')} が目標の形、{count('formed')} が形だけ目標どおり（読む元か置き場所が残る）、"
-               f"{count('doing') + count('todo')} がまだです。やること {len(tasks)} 件のうち {finished} 件が済みました。")
+               f"{count('doing') + count('todo')} がまだです。タスク {len(tasks)} 件のうち {finished} 件が済みました。")
     names = {"basic": "基本設計", "detail": "詳細設計", "program": "プログラム設計"}
     stats = []
     for layer, label in names.items():
@@ -754,7 +754,7 @@ def build_plan(workspace, config, files, target, ideal):
         entry = kinds.setdefault(task["action"], [0, 0])
         entry[0] += task["done"]
         entry[1] += 1
-    stats.append(["やることの内訳", "、".join(f"{kind} {a} / {b}" for kind, (a, b) in kinds.items())])
+    stats.append(["タスクの内訳", "、".join(f"{kind} {a} / {b}" for kind, (a, b) in kinds.items())])
     stats.append(["箱の間の線", f"作る元 {sum(1 for e in edges if e[2] == 'from')} 本、同じ段を参照する {sum(1 for e in edges if e[2] == 'ref')} 本、"
                   f"ビューが読む {sum(1 for e in edges if e[2] == 'view')} 本"])
     stats.append(["無くすもの", "、".join(f"{r['label']} {r['done']} / {r['total']}" for r in removals)])
@@ -918,7 +918,7 @@ def main():
         data = build_plan(workspace, config, files, target, ideal)
         data["workspace"] = place
         pages.append((arguments.progress_out or workspace / "docs" / "design-progress.html", arguments.progress_template, data,
-                      f"箱 {len(data['targets'])}、やること {len(data['tasks'])}"))
+                      f"箱 {len(data['targets'])}、タスク {len(data['tasks'])}"))
 
     stale = False
     for out, template, data, summary in pages:
