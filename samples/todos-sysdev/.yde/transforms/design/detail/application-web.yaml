@@ -221,16 +221,6 @@ rules:
           $with:
             row:
               $copy: values.record
-            table:
-              $apply: record
-              $with:
-                row:
-                  $view: application-physical-table-input
-                  $where:
-                    - path: id
-                      equals:
-                        $copy: values.record.tableId
-                  $one: true
       # ホームの画面と、遷移先にできる画面（ID と URL）。実行時に取得するのはこの 2 つだけなので、それだけを渡す。
       # Controller のレコードの、表示のハンドラ（画面とリクエスト）から取得する
       transitions:
@@ -325,12 +315,6 @@ rules:
               $copy: key
             methods:
               $copy: items
-            matches:
-              $view: application-service-programs-input
-              $where:
-                - path: values.record.name
-                  equals:
-                    $copy: key
   # ---- 入力アダプタ（Controller）: Controller のレコード（CTL-・HDL-）の ID を名前に解決して、下のルールが読む形にする ----
   # 解決するもの: 画面（SCR-）→ 画面のキー、Mapper のメソッド（MTH-）→ Mapper 名.メソッド名、Form（FRM-）→ クラス名、
   # 処理フロー（PRC-）→ Service のクラス名.メソッド名、セッション属性（SES-）→ キー、業務エラーのメッセージ（MSG-）→ メッセージキー、操作（ACT-）→ 操作の名前
@@ -1228,7 +1212,6 @@ rules:
   - id: web-row
     with:
       - row
-      - table
     build:
       $apply: web-row-bound
       $with:
@@ -1325,7 +1308,6 @@ rules:
     with:
       - className
       - methods
-      - matches
     build:
       $apply: web-read-service-result
       $with:
