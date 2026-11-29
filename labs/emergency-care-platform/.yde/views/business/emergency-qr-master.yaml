@@ -1,0 +1,19 @@
+id: emergency-qr-master
+name: 救急隊QRレコード
+description: 架空データの保守。実認証・QR読取の確認とは別に扱う。
+rows:
+  match:
+  - node:
+      entity: emergency-qr
+      bind: m
+columns:
+- label: QRレコードの名称
+  path: title
+- label: 救急隊
+  path: team
+- label: 救急車車両番号
+  path: vehicle
+- label: QRコードURL（モデル内の記録）
+  path: qrUrl
+- label: QR画像ファイル
+  path: qrImage

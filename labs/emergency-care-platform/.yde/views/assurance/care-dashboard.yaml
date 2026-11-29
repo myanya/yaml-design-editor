@@ -41,6 +41,14 @@ sections:
   label: 医療機関通知先の更新・削除
   group: マスタ保守
   view: hospital-phone-master
+- id: hospital-users
+  label: 医療機関ユーザー（模擬台帳）の更新・削除
+  group: マスタ保守
+  view: hospital-user-master
+- id: emergency-qrs
+  label: 救急隊QRレコードの更新・削除
+  group: マスタ保守
+  view: emergency-qr-master
 - id: capabilities
   label: 操作・閲覧と要求仕様
   group: 要求仕様との対応

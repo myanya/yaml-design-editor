@@ -1,0 +1,6666 @@
+{
+  "recordedAt": "2026-11-30T00:16:55+09:00",
+  "hashes": {
+    "model": "9ed38adec285404f69935652dbdf2e2d0240fdda695e5ec4824c77ebc7d13e29",
+    "catalog": "82344e102ed96b7cedeba6c14cc068c21a644fd328fc56aff65dc0854f135727",
+    "planning": "b4561b4dd59eb57cf244432275a9d79bf9cb68e1b0458eff73148eb991742380",
+    "verification": "2e30b55e89ea5a1119f020c9beb0d47ca5d2caf227e2bfe5f36fdb1586390315",
+    "sources": "b392b8a2f293c0d165086b18f04f35aad702c0b9ba5ec31dd57ea4edf8a6d424"
+  },
+  "suites": [
+    "assurance/tests/suites/dashboard.yaml",
+    "assurance/tests/suites/business.yaml",
+    "assurance/tests/suites/progress.yaml",
+    "assurance/tests/suites/lifecycle.yaml",
+    "assurance/tests/suites/traceability.yaml",
+    "assurance/tests/suites/input-rules.yaml",
+    "assurance/tests/suites/support.yaml"
+  ],
+  "result": "passed",
+  "guiVerified": false,
+  "steps": [
+    {
+      "id": "CHECK-D-001",
+      "title": "登録・事案・回答・各マスタの対象をダッシュボードから選べる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "start の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PF-01"
+          ],
+          "expected": [
+            "PF-01"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "coordinating の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PA-000001"
+          ],
+          "expected": [
+            "PA-000001"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "confirmed の操作対象",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "responses の操作対象",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "hospitals の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "HOSP-01",
+            "HOSP-02"
+          ],
+          "expected": [
+            "HOSP-01",
+            "HOSP-02"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "areas の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "expected": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "team-phones の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "EPHONE-001"
+          ],
+          "expected": [
+            "EPHONE-001"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "hospital-phones の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "HPHONE-001",
+            "HPHONE-002",
+            "HPHONE-003"
+          ],
+          "expected": [
+            "HPHONE-001",
+            "HPHONE-002",
+            "HPHONE-003"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "7d4a60e85ceab02fa4c7450a2331b44d8b22c5e1b489fd8cdba230d162aad298"
+    },
+    {
+      "id": "CHECK-D-002",
+      "title": "各区画の対象が既存操作の受け手と一致する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "23操作の受け手",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "name": "register-case",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "register-response",
+              "target": "entity: care-case"
+            },
+            {
+              "name": "change-response",
+              "target": "entity: care-response"
+            },
+            {
+              "name": "confirm-case",
+              "target": "entity: care-case"
+            },
+            {
+              "name": "withdraw-case",
+              "target": "entity: care-case"
+            },
+            {
+              "name": "register-medical-area",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-medical-area",
+              "target": "entity: medical-area"
+            },
+            {
+              "name": "delete-medical-area",
+              "target": "entity: medical-area"
+            },
+            {
+              "name": "register-hospital",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-hospital",
+              "target": "entity: hospital"
+            },
+            {
+              "name": "delete-hospital",
+              "target": "entity: hospital"
+            },
+            {
+              "name": "register-emergency-phone",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-emergency-phone",
+              "target": "entity: emergency-phone"
+            },
+            {
+              "name": "delete-emergency-phone",
+              "target": "entity: emergency-phone"
+            },
+            {
+              "name": "register-hospital-phone",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-hospital-phone",
+              "target": "entity: hospital-phone"
+            },
+            {
+              "name": "delete-hospital-phone",
+              "target": "entity: hospital-phone"
+            },
+            {
+              "name": "register-hospital-user",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-hospital-user",
+              "target": "entity: hospital-user"
+            },
+            {
+              "name": "delete-hospital-user",
+              "target": "entity: hospital-user"
+            },
+            {
+              "name": "register-emergency-qr",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-emergency-qr",
+              "target": "entity: emergency-qr"
+            },
+            {
+              "name": "delete-emergency-qr",
+              "target": "entity: emergency-qr"
+            }
+          ],
+          "expected": [
+            {
+              "name": "register-case",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "register-medical-area",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "register-hospital",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "register-emergency-phone",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "register-hospital-phone",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "register-response",
+              "target": "entity: care-case"
+            },
+            {
+              "name": "confirm-case",
+              "target": "entity: care-case"
+            },
+            {
+              "name": "withdraw-case",
+              "target": "entity: care-case"
+            },
+            {
+              "name": "change-response",
+              "target": "entity: care-response"
+            },
+            {
+              "name": "update-medical-area",
+              "target": "entity: medical-area"
+            },
+            {
+              "name": "delete-medical-area",
+              "target": "entity: medical-area"
+            },
+            {
+              "name": "update-hospital",
+              "target": "entity: hospital"
+            },
+            {
+              "name": "delete-hospital",
+              "target": "entity: hospital"
+            },
+            {
+              "name": "update-emergency-phone",
+              "target": "entity: emergency-phone"
+            },
+            {
+              "name": "delete-emergency-phone",
+              "target": "entity: emergency-phone"
+            },
+            {
+              "name": "update-hospital-phone",
+              "target": "entity: hospital-phone"
+            },
+            {
+              "name": "delete-hospital-phone",
+              "target": "entity: hospital-phone"
+            },
+            {
+              "name": "register-hospital-user",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-hospital-user",
+              "target": "entity: hospital-user"
+            },
+            {
+              "name": "delete-hospital-user",
+              "target": "entity: hospital-user"
+            },
+            {
+              "name": "register-emergency-qr",
+              "target": "entity: care-platform"
+            },
+            {
+              "name": "update-emergency-qr",
+              "target": "entity: emergency-qr"
+            },
+            {
+              "name": "delete-emergency-qr",
+              "target": "entity: emergency-qr"
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "8ea709200988a06bf128f12e71d92dc0ac7e42611b58225aff8ea584dd7b7008"
+    },
+    {
+      "id": "CHECK-D-003",
+      "title": "登録入口のPF-01から患者を登録する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "created / 0 / id",
+          "operator": "equals",
+          "actual": "PA-000002",
+          "expected": "PA-000002",
+          "result": "passed"
+        },
+        {
+          "title": "created / 0 / status",
+          "operator": "equals",
+          "actual": "coordinating",
+          "expected": "coordinating",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "2ca141aa8df3b6ba3a1428fe54fa22eb2c85fcfb75115ba4efcfa132b4df008f"
+    },
+    {
+      "id": "CHECK-D-004",
+      "title": "登録した事案が搬送先調整中へ現れる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "start の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PF-01"
+          ],
+          "expected": [
+            "PF-01"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "coordinating の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PA-000001",
+            "PA-000002"
+          ],
+          "expected": [
+            "PA-000001",
+            "PA-000002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "confirmed の操作対象",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "responses の操作対象",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "a78beec5681d8272889377fa8e09c76b2b6681ff431a480693c9804990437e5b"
+    },
+    {
+      "id": "CHECK-D-005",
+      "title": "調整中の事案から受入可否を回答する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "8f0c1788ec9ae505b8cbcaf7c1326ddf3734533143cbd4f768dff4ca9bccbf3c"
+    },
+    {
+      "id": "CHECK-D-006",
+      "title": "回答の区画から回答を選べる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "responses の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "ANS-PA-000002-HOSP-01"
+          ],
+          "expected": [
+            "ANS-PA-000002-HOSP-01"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ff69033423bf3553645513bc78796c11787e72797680aa5968fba792160d2485"
+    },
+    {
+      "id": "CHECK-D-007",
+      "title": "回答を対象に受入不可へ変更する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "75517b71aef89f8d9e1fff0f4d77189a8348e0beeec1807ad4d15960aaed6cd0"
+    },
+    {
+      "id": "CHECK-D-008",
+      "title": "変更した回答の値を確認する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields / answer",
+          "operator": "equals",
+          "actual": "unavailable",
+          "expected": "unavailable",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "7ecc81d7092fb23a93c8d1d43bf3e83928fa3828ac67185db7a209f563fee4db"
+    },
+    {
+      "id": "CHECK-D-009",
+      "title": "ダッシュボード由来の対象でも電話合意なしを拒否する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-D-010",
+      "title": "調整中の事案を電話合意後に確定する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "28b7cf98df0c3f40b32cafcb9a2b792192ff49fab06b64515918bd9d89ab0cc0"
+    },
+    {
+      "id": "CHECK-D-011",
+      "title": "確定した事案が確定済みの区画へ移る",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "coordinating の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PA-000001"
+          ],
+          "expected": [
+            "PA-000001"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "confirmed の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PA-000002"
+          ],
+          "expected": [
+            "PA-000002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "5b0958c6fdf8d66127cafddf6d81d1eff8a7f91f1750b483b27599a045775a4d"
+    },
+    {
+      "id": "CHECK-D-012",
+      "title": "確定済みの事案から取り下げる",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "1000971ee7f826407ca3ac6c8f2310a0241a083a6736b5361fb9b0c6878c13f9"
+    },
+    {
+      "id": "CHECK-D-013",
+      "title": "取り下げた事案が調整中の区画へ戻る",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "coordinating の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PA-000001",
+            "PA-000002"
+          ],
+          "expected": [
+            "PA-000001",
+            "PA-000002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "confirmed の操作対象",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "3136a3e72ac9858727fdcb3575d9bf9c1ba5436c641bc90a06fb8667ad67249d"
+    },
+    {
+      "id": "CHECK-D-014",
+      "title": "取り下げ後に別の医療機関で再確定する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "26ecf94399c5ae3a78715eade6159f205abbf796276480ca275799c9fab4d434"
+    },
+    {
+      "id": "CHECK-D-015",
+      "title": "再確定した事案を確定済みから確認できる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "coordinating の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PA-000001"
+          ],
+          "expected": [
+            "PA-000001"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "confirmed の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PA-000002"
+          ],
+          "expected": [
+            "PA-000002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "690b9a6845603cd2fde15662a84c82260c464b1c64b13828f16e6cfee99fbfff"
+    },
+    {
+      "id": "CHECK-D-016",
+      "title": "同じ登録入口から医療圏を登録する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "8f674cbd420e4d82f792081a68384003d28160ff80901c8b2562344dfad7b1ea"
+    },
+    {
+      "id": "CHECK-D-017",
+      "title": "登録した医療圏がマスタ保守の区画へ現れる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "areas の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "AREA-01",
+            "AREA-02",
+            "AREA-03"
+          ],
+          "expected": [
+            "AREA-01",
+            "AREA-02",
+            "AREA-03"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "fbef2d1252acc96664f68e26a24a4056dd6e2ad4beccb9c8e4dea5e019a68376"
+    },
+    {
+      "id": "CHECK-D-018",
+      "title": "マスタ保守の対象から未使用の医療圏を削除する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "6026f2f0a3aa191d69cab0f7928a2868836d946e21f0c7209bf088bb94602b38"
+    },
+    {
+      "id": "CHECK-D-019",
+      "title": "マスタ削除後も登録入口と他のマスタが残る",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "start の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "PF-01"
+          ],
+          "expected": [
+            "PF-01"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "areas の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "expected": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "hospitals の操作対象",
+          "operator": "unordered-equals",
+          "actual": [
+            "HOSP-01",
+            "HOSP-02"
+          ],
+          "expected": [
+            "HOSP-01",
+            "HOSP-02"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "690b9a6845603cd2fde15662a84c82260c464b1c64b13828f16e6cfee99fbfff"
+    },
+    {
+      "id": "CHECK-D-020",
+      "title": "仕様・差異のダッシュボードも引き続き開ける",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "8bd4522a8a80a243ad496fd7a1d5e3f73fbe6ca8f268fd15c91d7dd9422760f9"
+    },
+    {
+      "id": "CHECK-D-021",
+      "title": "ダッシュボード経由の対象で操作した結果を検証する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw / errors",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "raw / warnings",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-B-001",
+      "title": "初期ワークスペースの検証",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw.errors",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "raw.warnings",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-B-002",
+      "title": "将来の生成入力をbusinessに限定",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "entityIds",
+          "operator": "unordered-equals",
+          "actual": [
+            "care-case",
+            "care-platform",
+            "medical-area",
+            "emergency-team",
+            "hospital",
+            "emergency-phone",
+            "hospital-phone",
+            "hospital-user",
+            "emergency-qr",
+            "care-response"
+          ],
+          "expected": [
+            "care-case",
+            "care-response",
+            "hospital",
+            "emergency-team",
+            "care-platform",
+            "medical-area",
+            "emergency-phone",
+            "hospital-phone",
+            "hospital-user",
+            "emergency-qr"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "業務以外のスキーマ",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "efad184244ac1beafe77b62060446970fb0125255adbcc73f49c670300c21967"
+    },
+    {
+      "id": "CHECK-B-003",
+      "title": "患者登録と自動採番",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "登録通知",
+          "operator": "equals",
+          "actual": [
+            "registered"
+          ],
+          "expected": [
+            "registered"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "be13d6770fb98c3a59a7f91eb87f468c275a41b75933a6af45899fa49c1df3c0"
+    },
+    {
+      "id": "CHECK-B-004",
+      "title": "保存した値を読む: PA-000002",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields.status",
+          "operator": "equals",
+          "actual": "coordinating",
+          "expected": "coordinating",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "cd908f93f48c7828f056cb1e72cb5736ea4cb3a38f8bce0708009caad69be604"
+    },
+    {
+      "id": "CHECK-B-005",
+      "title": "電話合意なしを拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-006",
+      "title": "存在しない病院を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "666e09424d7e8c167cf17e0168d6764ee36aa755701c324f26850746f687b49f"
+    },
+    {
+      "id": "CHECK-B-007",
+      "title": "第一病院が受入可",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team.0.answer",
+          "operator": "equals",
+          "actual": "available",
+          "expected": "available",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "3e1fda30dba7dcf38173e8eed319b13a2752fa41036d05f9525628cec1fde7da"
+    },
+    {
+      "id": "CHECK-B-008",
+      "title": "同一病院の二重回答を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-009",
+      "title": "同じ回答は通知も日時も変更しない",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw.changes",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "raw.applied",
+          "operator": "equals",
+          "actual": false,
+          "expected": false,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "4566cb1ebb9eb2bc6895dd6700b58968051fb1627afde17efb1501c05d5ad2a9"
+    },
+    {
+      "id": "CHECK-B-010",
+      "title": "回答を受入不可へ変更",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team.0.kind",
+          "operator": "equals",
+          "actual": "answer-changed",
+          "expected": "answer-changed",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "377a8c6bc36af7562e701737569cbd4e6f6d74cb6262d93dc7e466605d2794b2"
+    },
+    {
+      "id": "CHECK-B-011",
+      "title": "保存した値を読む: ANS-PA-000002-HOSP-01",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields.answer",
+          "operator": "equals",
+          "actual": "unavailable",
+          "expected": "unavailable",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "d953c11b52971ba732b2f7e55e6a1887223a2cd915c9d809f9c510037a9adf12"
+    },
+    {
+      "id": "CHECK-B-012",
+      "title": "第二病院が受入可",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "975b84d71b6f483b658049a5163ffb0deffefab581449132026232c48223ebb3"
+    },
+    {
+      "id": "CHECK-B-013",
+      "title": "電話後に第二病院で確定",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "096ab451928e7981e80aaf95f28550537d1e9917c753f2fcc243aade1f433009"
+    },
+    {
+      "id": "CHECK-B-014",
+      "title": "保存した値を読む: PA-000002",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields.status",
+          "operator": "equals",
+          "actual": "confirmed",
+          "expected": "confirmed",
+          "result": "passed"
+        },
+        {
+          "title": "fields.destination",
+          "operator": "equals",
+          "actual": "HOSP-02",
+          "expected": "HOSP-02",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "92ef060ac0f32444a7ad3fa897e7683a90c512a467592839c6e38af23db72b80"
+    },
+    {
+      "id": "CHECK-B-015",
+      "title": "確定後の二重確定を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-016",
+      "title": "確定後の回答更新を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-017",
+      "title": "他院からの取り下げを拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-018",
+      "title": "確定後の指定病院の射影: HOSP-01",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "ids",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "9e4fc26fd42d43f1f579286f9c878c5e7d34088dabc3d401a3d900759b268c7e"
+    },
+    {
+      "id": "CHECK-B-019",
+      "title": "確定後の指定病院の射影: HOSP-02",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "ids",
+          "operator": "equals",
+          "actual": [
+            "PA-000002"
+          ],
+          "expected": [
+            "PA-000002"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "cd26b2e1e24c687ae73a326ee43a3eb932523e42653557e49d133ad504525916"
+    },
+    {
+      "id": "CHECK-B-020",
+      "title": "確定を取り下げる",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "08f05c8dd1e21357117cb6694983f6f45fca15cdd8c07a922db8cfa7d7493718"
+    },
+    {
+      "id": "CHECK-B-021",
+      "title": "保存した値を読む: PA-000002",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields.status",
+          "operator": "equals",
+          "actual": "coordinating",
+          "expected": "coordinating",
+          "result": "passed"
+        },
+        {
+          "title": "fields.destination",
+          "operator": "equals",
+          "actual": null,
+          "expected": null,
+          "result": "passed"
+        },
+        {
+          "title": "fields.phoneAgreed",
+          "operator": "equals",
+          "actual": null,
+          "expected": null,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "281f908dca56d48a37d5dd3cc85ffb055e943c1bafdec20ecfdaf45ae4e3ce77"
+    },
+    {
+      "id": "CHECK-B-022",
+      "title": "取り下げ後の再調整",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "e23f8af5142402c46fe656f8ebbd0481804aae1cc7e80ad96edf25e20eadce90"
+    },
+    {
+      "id": "CHECK-B-023",
+      "title": "第一病院で再確定",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "020015fd8db93bead64b208c6bc56e4dbce6d26174ad14028ff6f4e2cbe09584"
+    },
+    {
+      "id": "CHECK-B-024",
+      "title": "回答なしで電話合意後に確定",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "a916357f9c3919a35b2499b26a5b338942779504a4b8dca6f2fa3653aa21cae1"
+    },
+    {
+      "id": "CHECK-B-025",
+      "title": "プラス入力でSMSを省略",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "hospital",
+          "operator": "count",
+          "actual": [
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000001",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000003",
+              "registeredAt": "2026-11-29T10:00:00",
+              "hospital": "HOSP-01"
+            },
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000002",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000003",
+              "registeredAt": "2026-11-29T10:00:00",
+              "hospital": "HOSP-01"
+            },
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000003",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000003",
+              "registeredAt": "2026-11-29T10:00:00",
+              "hospital": "HOSP-02"
+            }
+          ],
+          "expected": 3,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "a23b0e7537682da13bf84c5d41fa9b15ff42d60148381f6da01074419df8dc22"
+    },
+    {
+      "id": "CHECK-B-026",
+      "title": "プラス入力の回答通知も省略",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "80f118b9d8d9873f77164ac8f1ed9b28cb2a26e914ab1ce39c238047ba2d9950"
+    },
+    {
+      "id": "CHECK-B-027",
+      "title": "プラス入力の回答変更通知も省略",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "8ac2d6abd531850c7a6f8f62d336e207e9e5e4ef772989db5fdfd487169f9c1f"
+    },
+    {
+      "id": "CHECK-B-028",
+      "title": "プラス入力の確定通知も省略",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "a82e79461969d02d3f59a1ab02e776f7fe06a93537a53e92d71f289b5f7ea71c"
+    },
+    {
+      "id": "CHECK-B-029",
+      "title": "プラス入力の取り下げ通知も省略",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "c29db14901b4d67a184a9231064c14c46568a96cc9dc70ab1702082e91271ee9"
+    },
+    {
+      "id": "CHECK-B-030",
+      "title": "不正な日付を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "03143adda67d8a889e0969c9fcf85b2e61f64b3511c7a7635054f30795723de4"
+    },
+    {
+      "id": "CHECK-B-031",
+      "title": "未登録の救急隊電話を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-032",
+      "title": "存在しない医療圏を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "1a5aa04fe3112da6a62837af63c62f3666a3bc9b0aaec944f004b170cb53fbe4"
+    },
+    {
+      "id": "CHECK-B-033",
+      "title": "バイタルの数値以外を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-034",
+      "title": "GCSの桁数違いを拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-035",
+      "title": "医療圏指定・年齢・全バイタルを登録",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "created.0.id",
+          "operator": "equals",
+          "actual": "PA-000004",
+          "expected": "PA-000004",
+          "result": "passed"
+        },
+        {
+          "title": "created.0.vitals",
+          "operator": "equals",
+          "actual": {
+            "consciousnessScale": "GCS",
+            "gcs": "456",
+            "respiration": 18,
+            "pulse": 80,
+            "systolic": 120,
+            "diastolic": 80,
+            "temperature": 36.5,
+            "spo2": 98
+          },
+          "expected": {
+            "consciousnessScale": "GCS",
+            "gcs": "456",
+            "respiration": 18,
+            "pulse": 80,
+            "systolic": 120,
+            "diastolic": 80,
+            "temperature": 36.5,
+            "spo2": 98
+          },
+          "result": "passed"
+        },
+        {
+          "title": "created.0.medicalAreas",
+          "operator": "equals",
+          "actual": [
+            "AREA-01"
+          ],
+          "expected": [
+            "AREA-01"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "created.0.vehicle",
+          "operator": "equals",
+          "actual": "架空車両001",
+          "expected": "架空車両001",
+          "result": "passed"
+        },
+        {
+          "title": "created.0.age",
+          "operator": "equals",
+          "actual": 45,
+          "expected": 45,
+          "result": "passed"
+        },
+        {
+          "title": "created.0.history.0",
+          "operator": "equals",
+          "actual": {
+            "date": "2026-11-29",
+            "action": "register-case",
+            "to": "coordinating"
+          },
+          "expected": {
+            "date": "2026-11-29",
+            "action": "register-case",
+            "to": "coordinating"
+          },
+          "result": "passed"
+        },
+        {
+          "title": "通知先",
+          "operator": "unordered-equals",
+          "actual": [
+            "00000000001",
+            "00000000002"
+          ],
+          "expected": [
+            "00000000001",
+            "00000000002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "病院通知内容",
+          "operator": "each-equals",
+          "actual": [
+            {
+              "hospital": "HOSP-01",
+              "age": 45,
+              "caseNumber": "PA-000004",
+              "registeredAt": "2026-11-29T10:00:00",
+              "complaint": "検証用の主訴",
+              "sex": "架空選択値"
+            },
+            {
+              "hospital": "HOSP-01",
+              "age": 45,
+              "caseNumber": "PA-000004",
+              "registeredAt": "2026-11-29T10:00:00",
+              "complaint": "検証用の主訴",
+              "sex": "架空選択値"
+            }
+          ],
+          "expected": {
+            "hospital": "HOSP-01",
+            "age": 45,
+            "caseNumber": "PA-000004",
+            "registeredAt": "2026-11-29T10:00:00",
+            "complaint": "検証用の主訴",
+            "sex": "架空選択値"
+          },
+          "result": "passed"
+        },
+        {
+          "title": "created.0.notifications",
+          "operator": "absent-keys",
+          "actual": [
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000001",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000004",
+              "registeredAt": "2026-11-29T10:00:00",
+              "age": 45,
+              "sex": "架空選択値",
+              "complaint": "検証用の主訴",
+              "hospital": "HOSP-01"
+            },
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000002",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000004",
+              "registeredAt": "2026-11-29T10:00:00",
+              "age": 45,
+              "sex": "架空選択値",
+              "complaint": "検証用の主訴",
+              "hospital": "HOSP-01"
+            },
+            {
+              "kind": "registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000000",
+              "mode": "simulation",
+              "audience": "team",
+              "channel": "sms",
+              "caseNumber": "PA-000004",
+              "registeredAt": "2026-11-29T10:00:00",
+              "age": 45,
+              "sex": "架空選択値",
+              "complaint": "検証用の主訴",
+              "recipientList": "notified-hospitals:PA-000004"
+            }
+          ],
+          "expected": [
+            "patientName",
+            "birthDate"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "team.0.recipientList",
+          "operator": "equals",
+          "actual": "notified-hospitals:PA-000004",
+          "expected": "notified-hospitals:PA-000004",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "a8b016141cb4d247daf22e8153f53fd406e658e1e4e97d7df112d1eac1220241"
+    },
+    {
+      "id": "CHECK-B-036",
+      "title": "通知比較のため両院が受入可: HOSP-01",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "ce7a3c57851147273df33d673b07bda6af6124df40dcf1717240ba00044cf1e0"
+    },
+    {
+      "id": "CHECK-B-037",
+      "title": "通知比較のため両院が受入可: HOSP-02",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "e466fb85a3098a141cb791e81d3efc7038517cbedeb3b1b10b6f5b024fa81ded"
+    },
+    {
+      "id": "CHECK-B-038",
+      "title": "他院確定を両チャネルへ記録",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "hospital",
+          "operator": "count",
+          "actual": [
+            {
+              "kind": "other-confirmed",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "HOSP-01",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "site",
+              "caseNumber": "PA-000004",
+              "age": 45,
+              "sex": "架空選択値",
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02"
+            },
+            {
+              "kind": "other-confirmed",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000001",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000004",
+              "age": 45,
+              "sex": "架空選択値",
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02"
+            },
+            {
+              "kind": "other-confirmed",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000002",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000004",
+              "age": 45,
+              "sex": "架空選択値",
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02"
+            }
+          ],
+          "expected": 3,
+          "result": "passed"
+        },
+        {
+          "title": "通知種別",
+          "operator": "each-equals",
+          "actual": [
+            "other-confirmed",
+            "other-confirmed",
+            "other-confirmed"
+          ],
+          "expected": "other-confirmed",
+          "result": "passed"
+        },
+        {
+          "title": "通知チャネル",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "channel": "site",
+              "recipient": "HOSP-01"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000001"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000002"
+            }
+          ],
+          "expected": [
+            {
+              "channel": "site",
+              "recipient": "HOSP-01"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000001"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000002"
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "他院通知内容",
+          "operator": "each-equals",
+          "actual": [
+            {
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02",
+              "age": 45,
+              "sex": "架空選択値"
+            },
+            {
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02",
+              "age": 45,
+              "sex": "架空選択値"
+            },
+            {
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02",
+              "age": 45,
+              "sex": "架空選択値"
+            }
+          ],
+          "expected": {
+            "hospital": "HOSP-01",
+            "relatedHospital": "HOSP-02",
+            "age": 45,
+            "sex": "架空選択値"
+          },
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "e02011c2cb9591fe6b49b9cc6e4cd6964e1ea3de06be6c99f51f7e08019f8190"
+    },
+    {
+      "id": "CHECK-B-039",
+      "title": "他院取り下げを両チャネルへ記録",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "hospital",
+          "operator": "count",
+          "actual": [
+            {
+              "kind": "other-withdrawn",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "HOSP-01",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "site",
+              "caseNumber": "PA-000004",
+              "age": 45,
+              "sex": "架空選択値",
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02"
+            },
+            {
+              "kind": "other-withdrawn",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000001",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000004",
+              "age": 45,
+              "sex": "架空選択値",
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02"
+            },
+            {
+              "kind": "other-withdrawn",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000002",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000004",
+              "age": 45,
+              "sex": "架空選択値",
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02"
+            }
+          ],
+          "expected": 3,
+          "result": "passed"
+        },
+        {
+          "title": "通知種別",
+          "operator": "each-equals",
+          "actual": [
+            "other-withdrawn",
+            "other-withdrawn",
+            "other-withdrawn"
+          ],
+          "expected": "other-withdrawn",
+          "result": "passed"
+        },
+        {
+          "title": "通知チャネル",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "channel": "site",
+              "recipient": "HOSP-01"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000001"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000002"
+            }
+          ],
+          "expected": [
+            {
+              "channel": "site",
+              "recipient": "HOSP-01"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000001"
+            },
+            {
+              "channel": "sms",
+              "recipient": "00000000002"
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "他院通知内容",
+          "operator": "each-equals",
+          "actual": [
+            {
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02",
+              "age": 45,
+              "sex": "架空選択値"
+            },
+            {
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02",
+              "age": 45,
+              "sex": "架空選択値"
+            },
+            {
+              "hospital": "HOSP-01",
+              "relatedHospital": "HOSP-02",
+              "age": 45,
+              "sex": "架空選択値"
+            }
+          ],
+          "expected": {
+            "hospital": "HOSP-01",
+            "relatedHospital": "HOSP-02",
+            "age": 45,
+            "sex": "架空選択値"
+          },
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "44e6fdaf357134c653e2f5dee891b8123b638737ec09c4770cc0ad529c9316c9"
+    },
+    {
+      "id": "CHECK-B-040",
+      "title": "通知対象から外れる受入不可へ更新",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "494de2e484fcf8af0c1c93fc023c98ddd27ea8218b34fa7b5cd87c1f0040e077"
+    },
+    {
+      "id": "CHECK-B-041",
+      "title": "受入不可と自院を通知対象から除く",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "hospital",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ac49430395339ff64bf7152284ab658449a4038f39855af335ec21fb606dffd9"
+    },
+    {
+      "id": "CHECK-B-042",
+      "title": "誕生日境界と生年月日未入力: 5",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "登録時年齢",
+          "operator": "equals",
+          "actual": 46,
+          "expected": 46,
+          "result": "passed"
+        },
+        {
+          "title": "created.0.medicalAreas",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "created.0.notifications",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "d448fac34b2c92312dbaa2ba78aa7a4c759de583491be67b691b715a0619dfea"
+    },
+    {
+      "id": "CHECK-B-043",
+      "title": "誕生日境界と生年月日未入力: 6",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "登録時年齢",
+          "operator": "equals",
+          "actual": 46,
+          "expected": 46,
+          "result": "passed"
+        },
+        {
+          "title": "created.0.medicalAreas",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "created.0.notifications",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "89a397f963d86bea525bc810d145427559f28ed3c4e5da60fe7ec728cb20db73"
+    },
+    {
+      "id": "CHECK-B-044",
+      "title": "誕生日境界と生年月日未入力: 7",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "登録時年齢",
+          "operator": "equals",
+          "actual": null,
+          "expected": null,
+          "result": "passed"
+        },
+        {
+          "title": "created.0.medicalAreas",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "created.0.notifications",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "148fe807161a577cda9180f68b1b77c86f875ebd183d0daa0acdbef822640474"
+    },
+    {
+      "id": "CHECK-B-045",
+      "title": "閏日生まれの実験規則: 2025-02-28T10:00:00",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "created.0.age",
+          "operator": "equals",
+          "actual": 44,
+          "expected": 44,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ec45a8dfcbb02af479318d1d9b5bb9bcb93de88f11a4fe2c0b32a8c88f66ade8"
+    },
+    {
+      "id": "CHECK-B-046",
+      "title": "閏日生まれの実験規則: 2025-03-01T10:00:00",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "created.0.age",
+          "operator": "equals",
+          "actual": 45,
+          "expected": 45,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "e1a0ac61252d54d1cdfef2b6233a6defc51c494985c79315ead9385e6b91eecd"
+    },
+    {
+      "id": "CHECK-B-047",
+      "title": "未使用の医療圏を登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "e7fdc2697c237841507e0b02fdee5f636ef0a916e92c7f89b7594e5467c19615"
+    },
+    {
+      "id": "CHECK-B-048",
+      "title": "医療圏の名称を更新",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "52dea09cbc9da7973d8f702e51e135db02495e502207263869b2e2d5c5969366"
+    },
+    {
+      "id": "CHECK-B-049",
+      "title": "保存した値を読む: AREA-03",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields.title",
+          "operator": "equals",
+          "actual": "架空医療圏3改",
+          "expected": "架空医療圏3改",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "64afb742b94448ab2513d06ed884cf9b7768869dd716c7564ea8fca7789af103"
+    },
+    {
+      "id": "CHECK-B-050",
+      "title": "同じ医療圏の病院を登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "b6bfeb2044b60572c3d01a2fdc753e1b1b69d9cd615a80301618c84815711bcc"
+    },
+    {
+      "id": "CHECK-B-051",
+      "title": "病院の名称とメールを更新",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "422a182ff12ee15efa777f79688d819174aafc74c7dd14ae64652ffdf0ca1cd7"
+    },
+    {
+      "id": "CHECK-B-052",
+      "title": "保存した値を読む: HOSP-03",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields.email",
+          "operator": "equals",
+          "actual": "hospital3@example.invalid",
+          "expected": "hospital3@example.invalid",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "0fbb95c2ba689215456360dd11fb14214654994c793e071851cad5a79859447a"
+    },
+    {
+      "id": "CHECK-B-053",
+      "title": "初期選択は参加病院の医療圏を重複除去",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "created.0.medicalAreas",
+          "operator": "unordered-equals",
+          "actual": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "expected": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "hospital",
+          "operator": "count",
+          "actual": [
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000001",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000010",
+              "registeredAt": "2026-11-29T10:00:00",
+              "hospital": "HOSP-01"
+            },
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000002",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000010",
+              "registeredAt": "2026-11-29T10:00:00",
+              "hospital": "HOSP-01"
+            },
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "00000000003",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000010",
+              "registeredAt": "2026-11-29T10:00:00",
+              "hospital": "HOSP-02"
+            }
+          ],
+          "expected": 3,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "58df117331bc895b3681fc961e4cdcc81e13664713d9d521f6333e77207395d1"
+    },
+    {
+      "id": "CHECK-B-054",
+      "title": "電話未登録の病院が受入可",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "cb4308e07e0a25ec3a8cf0610e942cef8be126ff7c89da9a57fa07d67f428f4e"
+    },
+    {
+      "id": "CHECK-B-055",
+      "title": "電話未登録でもサイト通知を記録",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "hospital",
+          "operator": "count",
+          "actual": [
+            {
+              "kind": "other-confirmed",
+              "at": "2026-11-29T10:00:00",
+              "recipient": "HOSP-03",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "site",
+              "caseNumber": "PA-000010",
+              "hospital": "HOSP-03",
+              "relatedHospital": "HOSP-02"
+            }
+          ],
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "hospital.0.channel",
+          "operator": "equals",
+          "actual": "site",
+          "expected": "site",
+          "result": "passed"
+        },
+        {
+          "title": "hospital.0.recipient",
+          "operator": "equals",
+          "actual": "HOSP-03",
+          "expected": "HOSP-03",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "a95419cbc147a6ed0219c4c902a5b0e4f5f80f566f2562ed44e5d8ee8f427222"
+    },
+    {
+      "id": "CHECK-B-056",
+      "title": "参照される病院の削除を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-057",
+      "title": "参照される医療圏の削除を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-058",
+      "title": "未使用の医療圏を削除",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "c405d60cbf57a8b72cf3f3715eee681952e54ebdf1fcbd1007d80411d543c9fb"
+    },
+    {
+      "id": "CHECK-B-059",
+      "title": "削除後の医療圏一覧",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "ids",
+          "operator": "unordered-equals",
+          "actual": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "expected": [
+            "AREA-01",
+            "AREA-02"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "800fc88770e11901f39cb37fa403f41bc4998467a870d91b8374bccca3aa53ca"
+    },
+    {
+      "id": "CHECK-B-060",
+      "title": "削除確認用の未使用病院を登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "61e0a6c279dba8f92e83876e27ba87d10dbdf07b73ce10bf8637506e27428953"
+    },
+    {
+      "id": "CHECK-B-061",
+      "title": "未使用の病院を削除",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "dc7f081bfd5f7a98441ad4f256b46b613a492cb344750343d20a2a2efc40716b"
+    },
+    {
+      "id": "CHECK-B-062",
+      "title": "削除後の病院一覧",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "ids",
+          "operator": "unordered-equals",
+          "actual": [
+            "HOSP-01",
+            "HOSP-02",
+            "HOSP-03"
+          ],
+          "expected": [
+            "HOSP-01",
+            "HOSP-02",
+            "HOSP-03"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ec66e21e8c87ae21dab64d60d0bb8f97d3364adcbbf7ed6dd87c03aa2d575d1b"
+    },
+    {
+      "id": "CHECK-B-063",
+      "title": "救急隊通知先を登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "eb756aa2cbb84227c9b710d01c01b7d12c6b46feba223ef898bc35abfa59c2e5"
+    },
+    {
+      "id": "CHECK-B-064",
+      "title": "救急隊通知先を更新",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "fafb451b7cc0ae865d16d850fa86b13be4f8d69feb7f3cd5a9fa86585abff2a2"
+    },
+    {
+      "id": "CHECK-B-065",
+      "title": "更新前の番号を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-066",
+      "title": "更新後の番号で患者登録",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "team.0.recipient",
+          "operator": "equals",
+          "actual": "00000000011",
+          "expected": "00000000011",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "8810dd4d0cc5745697bca6ce1616fe42ee677f9c6fb2c77f712df9e0273ba33d"
+    },
+    {
+      "id": "CHECK-B-067",
+      "title": "救急隊通知先を削除",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "c0d0848e759b0a79e5e1d36976281804ee59b28437222000e3cf9468e0d2a4d6"
+    },
+    {
+      "id": "CHECK-B-068",
+      "title": "削除済みの番号を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-B-069",
+      "title": "病院通知先を登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "eb16eca33042ea3687933cf2f3ffe2e52f4f97ad6406dea7332b8e608603d59f"
+    },
+    {
+      "id": "CHECK-B-070",
+      "title": "病院通知先を更新",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "3fc53454e8ca42823f8ca66ae3a77ddb403c3ad816dfb2cc9a9f568a1dab8a07"
+    },
+    {
+      "id": "CHECK-B-071",
+      "title": "更新後の病院番号へ振り分け",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "病院通知先の更新と削除",
+          "operator": "unordered-equals",
+          "actual": [
+            "00000000001",
+            "00000000002",
+            "00000000021"
+          ],
+          "expected": [
+            "00000000001",
+            "00000000002",
+            "00000000021"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "e843e2abdb59972011266afb599b34343ae5270c38145b03e612e4d28a1585ca"
+    },
+    {
+      "id": "CHECK-B-072",
+      "title": "病院通知先を削除",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "82510db2cba9cf2bddd02a18a1cf06dc3d56623aee25f78a327d5cb9f9b52782"
+    },
+    {
+      "id": "CHECK-B-073",
+      "title": "削除後の病院番号には通知しない",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "病院通知先の更新と削除",
+          "operator": "unordered-equals",
+          "actual": [
+            "00000000001",
+            "00000000002"
+          ],
+          "expected": [
+            "00000000001",
+            "00000000002"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "c75132450c2e15ade26686df3f2dcbca1cf35085bdf174f7e5f3d5e9162d8f7f"
+    },
+    {
+      "id": "CHECK-B-074",
+      "title": "保存した値を読む: PF-01",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "fields.title",
+          "operator": "equals",
+          "actual": "架空の救急医療連携PF",
+          "expected": "架空の救急医療連携PF",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "bc3598ba2b5bbdc205e30c140d7f2cfb05501e1297db62e5e02cec9114b178b5"
+    },
+    {
+      "id": "CHECK-B-075",
+      "title": "ビューの解決: source-catalog",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "96934248f6d6c2ef18a9a9cdcd8db921ec016f6aa98321a0883003a80caff7df"
+    },
+    {
+      "id": "CHECK-B-076",
+      "title": "ビューの解決: fragment-catalog",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "e49197c5f629ae6ac9db5ad0993d323859b1b6de29f4ed3c92d8a70ea3a12d2b"
+    },
+    {
+      "id": "CHECK-B-077",
+      "title": "ビューの解決: specification-catalog",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "d662904e49ade3e04c7beac64a5a03c5db8a01965355730df52021008b031abb"
+    },
+    {
+      "id": "CHECK-B-078",
+      "title": "ビューの解決: business-inventory",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "bb7eed974cd8fd75ba58711b0369e07fb630f96ccdf7e1e33eef0c50ceb47e01"
+    },
+    {
+      "id": "CHECK-B-079",
+      "title": "ビューの解決: conformance",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "ec87733816e72473d1399eca918ddb2d219707a1252a79b5b7a25162972589c8"
+    },
+    {
+      "id": "CHECK-B-080",
+      "title": "ビューの解決: model-gaps",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "155a6658b56da299822317bb98dff7f4be42d6bed310782e6826a0ca33329afb"
+    },
+    {
+      "id": "CHECK-B-081",
+      "title": "ビューの解決: decision-log",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "7bc2bdace612ed69709357e806649c14100f70e2aa00bc601a369c41d49fb4ad"
+    },
+    {
+      "id": "CHECK-B-082",
+      "title": "ビューの解決: coordinating-cases",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "47669fa871095db567367716d8e4a7ebf486955b574499b23f790373f93b0e0d"
+    },
+    {
+      "id": "CHECK-B-083",
+      "title": "ビューの解決: all-responses",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "b526445337c19296c4eaffaeb241e166f0383e24559f8e03f478ce0ec429ef3c"
+    },
+    {
+      "id": "CHECK-B-084",
+      "title": "ビューの解決: catalog-maturity",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "c4473a77d2b74d89c7dac5fb143b4edc6a15e7dcbd63c3fd1f8b2a3d120ae8eb"
+    },
+    {
+      "id": "CHECK-B-085",
+      "title": "ビューの解決: conformance-summary",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "f909935da7440c012d9204a081a144113c4d166a35c54b11e80a85c9f096fdce"
+    },
+    {
+      "id": "CHECK-B-086",
+      "title": "ビューの解決: assurance-dashboard",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "dd7c223b0e2b0e00f7db41baaf2dd12e474fb71e0ee7c3d5393f47b2e10bced3"
+    },
+    {
+      "id": "CHECK-B-087",
+      "title": "ビューの解決: pilot-metrics",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "556d02b13095c1b1894763433a51d792fd523e71f3588b1e1d8298bc07c3aed1"
+    },
+    {
+      "id": "CHECK-B-088",
+      "title": "ビューの解決: all-hospitals",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "ec66e21e8c87ae21dab64d60d0bb8f97d3364adcbbf7ed6dd87c03aa2d575d1b"
+    },
+    {
+      "id": "CHECK-B-089",
+      "title": "ビューの解決: medical-area-master",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "800fc88770e11901f39cb37fa403f41bc4998467a870d91b8374bccca3aa53ca"
+    },
+    {
+      "id": "CHECK-B-090",
+      "title": "ビューの解決: emergency-phone-master",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "2fdc5d192b7192126b3293837615b258a883db3e22a55ee9ef5384a79423f1f8"
+    },
+    {
+      "id": "CHECK-B-091",
+      "title": "ビューの解決: hospital-phone-master",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "76453865e739ee51ad6f00cb58d9309b4d782602f138fa2947de03818e4ae13d"
+    },
+    {
+      "id": "CHECK-B-092",
+      "title": "ビューの解決: case-notifications",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "6996b37b41fca1426666f1e7f5fb418e25dd6f53b642aa9a619c6c385f216521"
+    },
+    {
+      "id": "CHECK-B-093",
+      "title": "連続操作後の検証",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw.errors",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "raw.warnings",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-B-094",
+      "title": "搬送状態と搬送先の不整合を検出: confirmed",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw.errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "data/cases/PA-999999.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "搬送先確定の事案には搬送先医療機関が必要です。 — confirmed-has-destination"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "搬送先医療機関が必要",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ecd8aa5f5c50c2b965f2dc6447284c89705daebea509a8d29934f159478d4051"
+    },
+    {
+      "id": "CHECK-B-095",
+      "title": "搬送状態と搬送先の不整合を検出: coordinating",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw.errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "data/cases/PA-999999.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "搬送先調整中の事案には確定した搬送先を残せません。 — coordinating-no-destination"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "確定した搬送先を残せません",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "abf55599a6c6dcd73c6c95422837a2dfc76e733ac3843f65ca7a537a5ac9d6dc"
+    },
+    {
+      "id": "CHECK-B-096",
+      "title": "証跡なし充足・重複評価を検出",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw.errors",
+          "operator": "at-least",
+          "actual": 2,
+          "expected": 2,
+          "result": "passed"
+        },
+        {
+          "title": "raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "assurance/assessments/AS-NEG.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "充足にはモデル参照・検証実行・証跡が必要です。（ほか2組） — fulfilled-needs-evidence"
+                  }
+                ]
+              },
+              {
+                "file": "catalog/specifications/SPEC-R01.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "評価単位の仕様には評価記録をちょうど1件置きます。 — one-assessment-per-leaf"
+                  }
+                ]
+              }
+            ],
+            "errors": 2,
+            "warnings": 0
+          },
+          "expected": "充足には",
+          "result": "passed"
+        },
+        {
+          "title": "raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "assurance/assessments/AS-NEG.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "充足にはモデル参照・検証実行・証跡が必要です。（ほか2組） — fulfilled-needs-evidence"
+                  }
+                ]
+              },
+              {
+                "file": "catalog/specifications/SPEC-R01.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "評価単位の仕様には評価記録をちょうど1件置きます。 — one-assessment-per-leaf"
+                  }
+                ]
+              }
+            ],
+            "errors": 2,
+            "warnings": 0
+          },
+          "expected": "ちょうど1件",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ec40f267b802d1a8c2632e4455eed8878c7e029e468b18e538354c1bd5a2fedd"
+    },
+    {
+      "id": "CHECK-B-097",
+      "title": "負例を復元した後の検証",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "raw.errors",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "raw.warnings",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-P-001",
+      "title": "原本のスキーマ・参照・完了条件",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw / warnings",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-P-002",
+      "title": "目標別の集計",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "a8ad8cb512bb804a368b3412044b49543534add498f6b16784abee8f30aa8b3a"
+    },
+    {
+      "id": "CHECK-P-003",
+      "title": "工程別の集計",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "afb1dd82a180e6971ffa1d80c6712cc333b335f561d3874dddf52f212fb0f6d3"
+    },
+    {
+      "id": "CHECK-P-004",
+      "title": "具体作業一覧",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "7300d23eec9240293b8fe45974ca4a089371635c96a66d6e69317c846839d327"
+    },
+    {
+      "id": "CHECK-P-005",
+      "title": "階層に欠落・重複がない",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / ids",
+          "operator": "unique",
+          "actual": [
+            "WP-00-01",
+            "WP-00-02",
+            "WP-00-03",
+            "WP-60-01",
+            "WP-60-02",
+            "WP-60-03",
+            "WP-60-04",
+            "WP-10-01",
+            "WP-10-02",
+            "WP-10-03",
+            "WP-20-01",
+            "WP-20-02",
+            "WP-20-03",
+            "WP-20-04",
+            "WP-20-05",
+            "WP-20-06",
+            "WP-30-01",
+            "WP-30-02",
+            "WP-30-03",
+            "WP-30-04",
+            "WP-30-05",
+            "WP-40-01",
+            "WP-40-02",
+            "WP-40-03",
+            "WP-40-04",
+            "WP-40-05",
+            "WP-50-01",
+            "WP-50-02",
+            "WP-50-03",
+            "WP-50-04",
+            "WP-50-05",
+            "WP-50-06",
+            "WP-50-07"
+          ],
+          "expected": true,
+          "result": "passed"
+        },
+        {
+          "title": "current / ids",
+          "operator": "unordered-equals",
+          "actual": [
+            "WP-00-01",
+            "WP-00-02",
+            "WP-00-03",
+            "WP-60-01",
+            "WP-60-02",
+            "WP-60-03",
+            "WP-60-04",
+            "WP-10-01",
+            "WP-10-02",
+            "WP-10-03",
+            "WP-20-01",
+            "WP-20-02",
+            "WP-20-03",
+            "WP-20-04",
+            "WP-20-05",
+            "WP-20-06",
+            "WP-30-01",
+            "WP-30-02",
+            "WP-30-03",
+            "WP-30-04",
+            "WP-30-05",
+            "WP-40-01",
+            "WP-40-02",
+            "WP-40-03",
+            "WP-40-04",
+            "WP-40-05",
+            "WP-50-01",
+            "WP-50-02",
+            "WP-50-03",
+            "WP-50-04",
+            "WP-50-05",
+            "WP-50-06",
+            "WP-50-07"
+          ],
+          "expected": [
+            "WP-00-01",
+            "WP-00-02",
+            "WP-00-03",
+            "WP-10-01",
+            "WP-10-02",
+            "WP-10-03",
+            "WP-20-01",
+            "WP-20-02",
+            "WP-20-03",
+            "WP-20-04",
+            "WP-20-05",
+            "WP-20-06",
+            "WP-30-01",
+            "WP-30-02",
+            "WP-30-03",
+            "WP-30-04",
+            "WP-30-05",
+            "WP-40-01",
+            "WP-40-02",
+            "WP-40-03",
+            "WP-40-04",
+            "WP-40-05",
+            "WP-50-01",
+            "WP-50-02",
+            "WP-50-03",
+            "WP-50-04",
+            "WP-50-05",
+            "WP-50-06",
+            "WP-50-07",
+            "WP-60-01",
+            "WP-60-02",
+            "WP-60-03",
+            "WP-60-04"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "projected / 目標ID",
+          "operator": "unordered-equals",
+          "actual": [
+            "WP-G0",
+            "WP-G1",
+            "WP-G2",
+            "WP-G3"
+          ],
+          "expected": [
+            "WP-G1",
+            "WP-G2",
+            "WP-G3",
+            "WP-G0"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "projected / 工程ID",
+          "operator": "unordered-equals",
+          "actual": [
+            "WP-00",
+            "WP-60",
+            "WP-10",
+            "WP-20",
+            "WP-30",
+            "WP-40",
+            "WP-50"
+          ],
+          "expected": [
+            "WP-00",
+            "WP-10",
+            "WP-20",
+            "WP-30",
+            "WP-40",
+            "WP-50",
+            "WP-60"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "e769af67c48c218be916f6136432c63b1aea7238dea3fdc1fe8b3deaf15844df"
+    },
+    {
+      "id": "CHECK-P-006",
+      "title": "上位の状態別集計が明細と一致",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "projected / 目標ID集計",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "WP-G1",
+              "計画済み作業": 9,
+              "完了": 3,
+              "作業中": 3,
+              "確認待ち": 1,
+              "未着手": 2
+            },
+            {
+              "id": "WP-G2",
+              "計画済み作業": 10,
+              "完了": 8,
+              "作業中": 1,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-G3",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-G0",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            }
+          ],
+          "expected": [
+            {
+              "id": "WP-G0",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            },
+            {
+              "id": "WP-G1",
+              "計画済み作業": 9,
+              "完了": 3,
+              "作業中": 3,
+              "確認待ち": 1,
+              "未着手": 2
+            },
+            {
+              "id": "WP-G2",
+              "計画済み作業": 10,
+              "完了": 8,
+              "作業中": 1,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-G3",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "projected / 工程ID集計",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "WP-00",
+              "計画済み作業": 3,
+              "完了": 3,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-10",
+              "計画済み作業": 3,
+              "完了": 1,
+              "作業中": 1,
+              "確認待ち": 1,
+              "未着手": 0
+            },
+            {
+              "id": "WP-20",
+              "計画済み作業": 6,
+              "完了": 2,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 2
+            },
+            {
+              "id": "WP-30",
+              "計画済み作業": 5,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-40",
+              "計画済み作業": 5,
+              "完了": 3,
+              "作業中": 1,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-50",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-60",
+              "計画済み作業": 4,
+              "完了": 2,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            }
+          ],
+          "expected": [
+            {
+              "id": "WP-00",
+              "計画済み作業": 3,
+              "完了": 3,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-60",
+              "計画済み作業": 4,
+              "完了": 2,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            },
+            {
+              "id": "WP-10",
+              "計画済み作業": 3,
+              "完了": 1,
+              "作業中": 1,
+              "確認待ち": 1,
+              "未着手": 0
+            },
+            {
+              "id": "WP-20",
+              "計画済み作業": 6,
+              "完了": 2,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 2
+            },
+            {
+              "id": "WP-30",
+              "計画済み作業": 5,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-40",
+              "計画済み作業": 5,
+              "完了": 3,
+              "作業中": 1,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-50",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "e769af67c48c218be916f6136432c63b1aea7238dea3fdc1fe8b3deaf15844df"
+    },
+    {
+      "id": "CHECK-P-007",
+      "title": "工程で絞り込む",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / ids",
+          "operator": "unordered-equals",
+          "actual": [
+            "WP-40-01",
+            "WP-40-02",
+            "WP-40-03",
+            "WP-40-04",
+            "WP-40-05"
+          ],
+          "expected": [
+            "WP-40-01",
+            "WP-40-02",
+            "WP-40-03",
+            "WP-40-04",
+            "WP-40-05"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "af3767c89289d0bb2ea82d48d771c0eb7e3d7794e736fc5a456a4b60645a4bd4"
+    },
+    {
+      "id": "CHECK-P-008",
+      "title": "工程と状態で絞り込む",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / ids",
+          "operator": "unordered-equals",
+          "actual": [
+            "WP-40-04"
+          ],
+          "expected": [
+            "WP-40-04"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "b42d3e5ee2c5d2cbba6f0c1efa67ed6a21016f94639b4708c0aebaf030705de1"
+    },
+    {
+      "id": "CHECK-P-009",
+      "title": "工程の個票には直下の具体作業がある",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / children",
+          "operator": "unordered-equals",
+          "actual": [
+            "WP-40-01",
+            "WP-40-02",
+            "WP-40-03",
+            "WP-40-04",
+            "WP-40-05"
+          ],
+          "expected": [
+            "WP-40-01",
+            "WP-40-02",
+            "WP-40-03",
+            "WP-40-04",
+            "WP-40-05"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "8cc50d52b90ea4e17084d927ee6af15bc6bce3fa87c01b8762a8dbcaa41c5f26"
+    },
+    {
+      "id": "CHECK-P-010",
+      "title": "目標の個票には直下の工程がある",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / children",
+          "operator": "unordered-equals",
+          "actual": [
+            "WP-30",
+            "WP-40"
+          ],
+          "expected": [
+            "WP-30",
+            "WP-40"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "9ebaae83c08e41c6a2ed14b48c29bfe758d2ba54a2868b26c43252c992673962"
+    },
+    {
+      "id": "CHECK-P-011",
+      "title": "具体作業から根拠へ辿れる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / sections",
+          "operator": "text-contains",
+          "actual": [
+            {
+              "label": "現在地",
+              "fields": "(root)",
+              "include": [
+                "id",
+                "title",
+                "kind",
+                "parent",
+                "status",
+                "summary",
+                "nextAction",
+                "breakdown",
+                "owner"
+              ]
+            },
+            {
+              "label": "配下の工程・作業",
+              "rows": [
+                {
+                  "id": "WP-40-01",
+                  "title": "入力・通知・マスタの代表範囲を実行する",
+                  "path": "(root)",
+                  "backlinks": []
+                }
+              ]
+            },
+            {
+              "label": "成果と完了条件",
+              "fields": "(root)",
+              "include": [
+                "evidence",
+                "references",
+                "deliverables",
+                "acceptance",
+                "objective",
+                "startCondition",
+                "dependsOn",
+                "notes"
+              ]
+            }
+          ],
+          "expected": "evidence",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "dc2443e15318d02ace304647ed0eb01f697097866c88e87dab987e6513ac1d64"
+    },
+    {
+      "id": "CHECK-P-012",
+      "title": "進捗ダッシュボードを解決",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "82e1840f9112ff87daf3d5520a0a1977495935d5d39ab21b88aeaa812876a8db"
+    },
+    {
+      "id": "CHECK-P-013",
+      "title": "進捗の再生成結果と全階層の表示",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "texts / output/progress.md",
+          "operator": "occurrences",
+          "actual": "# 階層別の進捗\n\nこの文書は `planning/work-packages/` からYDEのレポートで生成しています。直接編集しません。\n\n**目標 → 工程 → 具体作業**の順に確認します。「完了」はその作業の完了であり、業務仕様の充足とは別です。\n件数は現在列挙した具体作業だけを数え、目標・工程を重複して数えません。作業の大きさは一定ではないため、工数や全体の完成率には換算しません。\n\n## 目標別の内訳\n\n| 目標・共通作業 | 状態・範囲 | 到達点 | 計画済み | 完了 | 作業中 | 確認待ち | 未着手 | 次にすること |\n|---|---|---|---:|---:|---:|---:|---:|---|\n| [目標1：要件・仕様をカタログ化する](../planning/work-packages/WP-G1.yaml) | 作業中・洗い出し途中 | 原資料の所在とカタログを整備し、ユーザー・QRの4件を含む47仕様へ分解した。全仕様の分解・図注の照合は途中。 | 9 | 3 | 3 | 1 | 2 | WP-10-02とWP-20-03で対象全体を洗い出し、分解漏れを把握する。 |\n| [目標2：業務モデルを定義して実行する](../planning/work-packages/WP-G2.yaml) | 作業中・洗い出し途中 | 代表業務の試作・依頼者確認、入力規則の照合を完了。ユーザー台帳・QRレコードの保守を追加し、実認証・QR生成読取の残差を記録した。時間制御が残る。 | 10 | 8 | 1 | 0 | 1 | WP-40-04で時間経過による表示制御へ進み、WP-40-05で外部基盤依存の範囲を整理する。 |\n| [目標3：一致度と未実現事項を管理する](../planning/work-packages/WP-G3.yaml) | 作業中・洗い出し途中 | 47仕様を評価し、23操作・11閲覧から要求・出典・検証・差異を辿れる。YAML検証と版照合を拡張した。全対象への評価とYDE上の再評価運用は途中。 | 7 | 5 | 2 | 0 | 0 | WP-50-03で全仕様へ評価を広げ、WP-50-04で再評価の運用を整える。 |\n| [共通：準備と全体受入](../planning/work-packages/WP-G0.yaml) | 作業中・洗い出し途中 | 準備は完了。全体受入と機械生成への受け渡しはこれから。 | 7 | 5 | 0 | 0 | 2 | 3目標の対象全体が整理できた段階でWP-60の全体受入へ進む。 |\n\n## 工程と具体作業\n\n\n### 共通：準備と全体受入\n\n\n#### WP-00 ワークスペースと資料の準備 — 完了\n\n[工程の完了条件と根拠](../planning/work-packages/WP-00.yaml)\n\n| 作業 | 状態 | 到達点 | 次にすること |\n|---|---|---|---|\n| [WP-00-01 作業場所と計画を用意する](../planning/work-packages/WP-00-01.yaml) | 完了 | ワークスペース・計画・ブランチ運用を用意した。 | 完了。 |\n| [WP-00-02 原資料と取得記録を保存する](../planning/work-packages/WP-00-02.yaml) | 完了 | 公開PDF8点と掲載ページを保存し、ハッシュを記録した。 | 完了。 |\n| [WP-00-03 資料台帳と初期検証を用意する](../planning/work-packages/WP-00-03.yaml) | 完了 | 資料台帳・初期スキーマ・参照検証を用意した。 | 完了。 |\n\n#### WP-60 受入と機械生成への受け渡し — 作業中\n\n[工程の完了条件と根拠](../planning/work-packages/WP-60.yaml)\n\n| 作業 | 状態 | 到達点 | 次にすること |\n|---|---|---|---|\n| [WP-60-01 作業コピーでの再実行手順を用意する](../planning/work-packages/WP-60-01.yaml) | 完了 | 検証スクリプトと再現手順を保存している。 | 完了。全体受入では対象を拡張して再確認する。 |\n| [WP-60-02 対象全体を依頼者と受け入れる](../planning/work-packages/WP-60-02.yaml) | 未着手 | 当面の3目標全体の受入はまだ行っていない。 | 全対象の仕様・モデル・差異をYDEで確認する。 |\n| [WP-60-03 機械生成への受け渡し方針を整理する](../planning/work-packages/WP-60-03.yaml) | 未着手 | 生成基盤の移植方式と不足一覧は未整理。 | todos-sysdevの対応範囲と、認証・外部連携等の不足を整理する。 |\n| [WP-60-04 業務モデルだけを生成入力へ取り出す](../planning/work-packages/WP-60-04.yaml) | 完了 | ユーザー・QRを含むbusinessスコープの10エンティティだけを生成入力へ取り出せることを確認した。 | 完了。アプリのコード生成は後続段階。 |\n\n### 目標1：要件・仕様をカタログ化する\n\n\n#### WP-10 資料棚卸しと仕様の基準版 — 作業中\n\n[工程の完了条件と根拠](../planning/work-packages/WP-10.yaml)\n\n| 作業 | 状態 | 到達点 | 次にすること |\n|---|---|---|---|\n| [WP-10-01 ページと機能行の所在を台帳化する](../planning/work-packages/WP-10-01.yaml) | 完了 | 87ページと55機能行の所在を登録した。 | 完了。細目の読み合わせは次の作業で行う。 |\n| [WP-10-02 報告書・図注・ガイドを読み合わせる](../planning/work-packages/WP-10-02.yaml) | 作業中 | 機能行の転記はあるが、図注・報告書の細目は照合途中。 | 対象箇所ごとの採用・参考・将来・対象外を整理する。 |\n| [WP-10-03 基準版と資料の不一致を確認する](../planning/work-packages/WP-10-03.yaml) | 確認待ち | 基準版案と判断待ちを記録した。 | DEC-01を含む採用基準と曖昧な条件をレビューする。 |\n\n#### WP-20 仕様カタログの構築 — 作業中\n\n[工程の完了条件と根拠](../planning/work-packages/WP-20.yaml)\n\n| 作業 | 状態 | 到達点 | 次にすること |\n|---|---|---|---|\n| [WP-20-01 カタログの定義と一覧を用意する](../planning/work-packages/WP-20-01.yaml) | 完了 | 仕様・資料箇所・目録をYDEで管理できる。 | 完了。 |\n| [WP-20-02 代表範囲を確認できる仕様へ分解する](../planning/work-packages/WP-20-02.yaml) | 完了 | 先行43仕様に受入条件を付け、親の3仕様と二重集計しない形にした。 | 完了。全対象の分解は次の作業で行う。 |\n| [WP-20-03 機能一覧の残る条件を仕様へ分解する](../planning/work-packages/WP-20-03.yaml) | 作業中 | 運用支援のユーザー登録・保守、QRレコード登録・保守を4仕様へ分解した。原機能55行の全条件の分解は途中。 | 他の原機能行にも子仕様と未分解条件を対応づけ、取り込み漏れを確認する。 |\n| [WP-20-04 画面・入力項目・ER図を照合する](../planning/work-packages/WP-20-04.yaml) | 作業中 | データ6件を含む目録49件を作成。入力候補とER図の詳細は途中。 | 画面図・項目一覧・ER図の対応と選択肢を確定する。 |\n| [WP-20-05 情報保護・非機能・運用要求を分解する](../planning/work-packages/WP-20-05.yaml) | 未着手 | 候補は台帳にあるが、確認条件の全件整理は未完了。 | 保管・削除・監査・可用性・停止時業務を確認単位にする。 |\n| [WP-20-06 出典から仕様への取り込み漏れを点検する](../planning/work-packages/WP-20-06.yaml) | 未着手 | 参照検証はあるが、全資料箇所の処置完了は未確認。 | 未転記・未分解・重複・受入条件の欠落を一覧にする。 |\n\n### 目標2：業務モデルを定義して実行する\n\n\n#### WP-30 搬送調整の業務モデル試作 — 完了\n\n[工程の完了条件と根拠](../planning/work-packages/WP-30.yaml)\n\n| 作業 | 状態 | 到達点 | 次にすること |\n|---|---|---|---|\n| [WP-30-01 登録から電話合意後の確定を実行する](../planning/work-packages/WP-30-01.yaml) | 完了 | 主要な搬送調整を架空データで実行した。電話合意は申告で模擬する。 | 完了。 |\n| [WP-30-02 回答変更・取り下げ・不正操作を確認する](../planning/work-packages/WP-30-02.yaml) | 完了 | 回答変更・再調整・重複や不正操作の拒否を確認した。 | 完了。 |\n| [WP-30-03 仕様・モデル・検証・差異を一巡させる](../planning/work-packages/WP-30-03.yaml) | 完了 | 試作で対応・検証・差異のつながりを確認した。 | 完了。 |\n| [WP-30-04 YDEの画面と代表業務をレビューする](../planning/work-packages/WP-30-04.yaml) | 完了 | 依頼者がダッシュボード操作を確認済みと回答。代表操作の機械確認と合わせてレビューを記録し、操作と仕様の紐づけという追加要望をWP-50-07へ分けた。 | 完了。個別操作の全件画面検査や原仕様全体の受入は、この確認から推定せずWP-60で扱う。 |\n| [WP-30-05 ダッシュボードから業務を実行する入口を用意する](../planning/work-packages/WP-30-05.yaml) | 完了 | 登録・搬送調整・回答・マスタ保守を既定の業務ダッシュボードに集約。21手順のYAML検証と、画面での登録入口・受入確定・取り下げ・一覧更新を確認した。 | 完了。依頼者確認をWP-30-04、要求仕様への紐づけをWP-50-07に記録した。 |\n\n#### WP-40 例外と運用支援への展開 — 作業中\n\n[工程の完了条件と根拠](../planning/work-packages/WP-40.yaml)\n\n| 作業 | 状態 | 到達点 | 次にすること |\n|---|---|---|---|\n| [WP-40-01 入力・通知・マスタの代表範囲を実行する](../planning/work-packages/WP-40-01.yaml) | 完了 | 入力値、通知先選定、模擬通知、マスタ保守を96ステップの検証へ追加した。 | 完了。実配信・認証の充足は含まない。 |\n| [WP-40-02 年齢・性別・JCS/GCSの細則を照合する](../planning/work-packages/WP-40-02.yaml) | 完了 | 仕様一覧・画面・ガイドの該当箇所を照合し、確認できた規則と未確定条件を分離。日付・文字形式とモデルの制限不足を6手順で確認した。 | 照合は完了。年齢の基準時点、全選択肢、EVM各桁の未確定条件はDEC-05・GAP-09に残し、追加根拠が得られた時に再評価する。 |\n| [WP-40-03 QRと医療機関ユーザー管理へ展開する](../planning/work-packages/WP-40-03.yaml) | 完了 | 医療機関ユーザー台帳と救急隊QRレコードの6操作・2一覧を追加。4要求を分解し、26手順で保守・参照整合・画像不備の拒否を確認。実認証・QR読取の残差を記録した。 | 代替モデルと差異の整理は完了。WP-40-04の時間制御へ進む。GAP-10/11の実接続は後続設計で判断する。 |\n| [WP-40-04 画像10分・48時間後の表示制御を扱う](../planning/work-packages/WP-40-04.yaml) | 未着手 | 時間経過を伴う要求を差異として保持している。 | 時間を与えるシナリオでモデル化を試し、実行上の制約を記録する。 |\n| [WP-40-05 外部連携・権限・非機能の代替を整理する](../planning/work-packages/WP-40-05.yaml) | 作業中 | 実認証・実配信・GPS等の差異を記録した。対象全体への展開は途中。 | 未着手・YDEの制約・外部基盤依存を区別して方針を付ける。 |\n\n### 目標3：一致度と未実現事項を管理する\n\n\n#### WP-50 対応関係と一致度の確立 — 作業中\n\n[工程の完了条件と根拠](../planning/work-packages/WP-50.yaml)\n\n| 作業 | 状態 | 到達点 | 次にすること |\n|---|---|---|---|\n| [WP-50-01 対応・判定・差異の管理を用意する](../planning/work-packages/WP-50-01.yaml) | 完了 | 対応と判定のスキーマ、差異・判断の台帳を用意した。 | 完了。 |\n| [WP-50-02 代表43仕様を評価して根拠を結ぶ](../planning/work-packages/WP-50-02.yaml) | 完了 | 充足18・部分充足14・不充足9・保留2を根拠付きで記録した。 | 完了。未実現が残ることと、評価作業の完了は区別する。 |\n| [WP-50-03 全対象仕様へ評価を広げる](../planning/work-packages/WP-50-03.yaml) | 作業中 | 先行43仕様にユーザー・QR管理の4仕様を追加し、47仕様へ評価を拡張した。全資料の未分解条件を含む評価は継続中。 | WP-20の分解に合わせて対象を追加し、台帳操作の検証と実接続の未実現を区別して判定する。 |\n| [WP-50-04 証跡の鮮度と再評価の運用を整える](../planning/work-packages/WP-50-04.yaml) | 作業中 | スクリプトの版照合と手順はある。YDE上での鮮度管理は未完了。 | 定義変更から再評価待ちへの移行と、実行対象の集計を整える。 |\n| [WP-50-05 目標・工程・作業の進捗を階層表示する](../planning/work-packages/WP-50-05.yaml) | 完了 | 目標・工程・具体作業の親子、状態内訳、根拠、次の作業をYDEと生成レポートで確認できる。 | 完了。以後は各作業の区切りで台帳と上位の要約を更新し、レポートを再生成する。 |\n| [WP-50-06 検証内容をYAMLで管理しYDEで実行する](../planning/work-packages/WP-50-06.yaml) | 完了 | 検証の順序・入力・期待値をYAMLへ移し、YDEの一覧・変換・標準状態遷移検証と共通ランナーを用意した。旧96回の業務CLIと進捗16項目の対応を保持し、失敗を成功にしない負例を追加した。 | WP-50-04で、検証定義と証跡の版照合を再評価の運用へ組み込む。 |\n| [WP-50-07 ダッシュボードの操作と要求仕様を対応づける](../planning/work-packages/WP-50-07.yaml) | 完了 | 23操作・11閲覧と要求仕様の88組の関係をYAMLで管理。ダッシュボードの一覧・仕様からの逆引き・YDE生成の対応表があり、13手順で対応漏れ・参照切れ・生成再現性を確認する。 | 完了。操作・閲覧・仕様を追加変更する時は対応台帳と検証を更新し、対応表を再生成する。 |\n",
+          "expected": [
+            {
+              "text": "\n### ",
+              "count": 4
+            },
+            {
+              "text": "\n#### ",
+              "count": 7
+            },
+            {
+              "text": "| [WP-00-01 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-00-02 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-00-03 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-10-01 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-10-02 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-10-03 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-20-01 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-20-02 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-20-03 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-20-04 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-20-05 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-20-06 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-30-01 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-30-02 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-30-03 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-30-04 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-30-05 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-40-01 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-40-02 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-40-03 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-40-04 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-40-05 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-50-01 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-50-02 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-50-03 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-50-04 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-50-05 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-50-06 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-50-07 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-60-01 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-60-02 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-60-03 ",
+              "count": 1
+            },
+            {
+              "text": "| [WP-60-04 ",
+              "count": 1
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "63ac46495826030f300d2356976f04bd47dc3919a5ba090378be1d0fcdb016a2"
+    },
+    {
+      "id": "CHECK-P-014",
+      "title": "状態変更は該当目標だけに反映",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "projected / 変更後",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "WP-G1",
+              "計画済み作業": 9,
+              "完了": 3,
+              "作業中": 3,
+              "確認待ち": 1,
+              "未着手": 2
+            },
+            {
+              "id": "WP-G2",
+              "計画済み作業": 10,
+              "完了": 7,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-G3",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-G0",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            }
+          ],
+          "expected": [
+            {
+              "id": "WP-G2",
+              "計画済み作業": 10,
+              "完了": 7,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-G1",
+              "計画済み作業": 9,
+              "完了": 3,
+              "作業中": 3,
+              "確認待ち": 1,
+              "未着手": 2
+            },
+            {
+              "id": "WP-G3",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-G0",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "5cee27ace8ca488d65b7aeca963bf55a45b26539fe90ab2fd83652242db199e9"
+    },
+    {
+      "id": "CHECK-P-015",
+      "title": "状態変更は該当工程だけに反映",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "projected / 変更後",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "WP-00",
+              "計画済み作業": 3,
+              "完了": 3,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-10",
+              "計画済み作業": 3,
+              "完了": 1,
+              "作業中": 1,
+              "確認待ち": 1,
+              "未着手": 0
+            },
+            {
+              "id": "WP-20",
+              "計画済み作業": 6,
+              "完了": 2,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 2
+            },
+            {
+              "id": "WP-30",
+              "計画済み作業": 5,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-40",
+              "計画済み作業": 5,
+              "完了": 2,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-50",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-60",
+              "計画済み作業": 4,
+              "完了": 2,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            }
+          ],
+          "expected": [
+            {
+              "id": "WP-40",
+              "計画済み作業": 5,
+              "完了": 2,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 1
+            },
+            {
+              "id": "WP-00",
+              "計画済み作業": 3,
+              "完了": 3,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-10",
+              "計画済み作業": 3,
+              "完了": 1,
+              "作業中": 1,
+              "確認待ち": 1,
+              "未着手": 0
+            },
+            {
+              "id": "WP-20",
+              "計画済み作業": 6,
+              "完了": 2,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 2
+            },
+            {
+              "id": "WP-30",
+              "計画済み作業": 5,
+              "完了": 5,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-50",
+              "計画済み作業": 7,
+              "完了": 5,
+              "作業中": 2,
+              "確認待ち": 0,
+              "未着手": 0
+            },
+            {
+              "id": "WP-60",
+              "計画済み作業": 4,
+              "完了": 2,
+              "作業中": 0,
+              "確認待ち": 0,
+              "未着手": 2
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "831d140fae1bedce9ee839a9fbc59db52b56b01ae1cfa9fcfc9a8648df994ac5"
+    },
+    {
+      "id": "CHECK-P-016",
+      "title": "未完了の子が残る親の完了を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "planning/work-packages/WP-00.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "未完了の子作業がある工程・目標は完了にできません。 — done-parent-no-open-child"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "未完了の子作業がある工程・目標は完了にできません。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "22a11f96a1765bec8c5431b685db857f7601a227e55721bf2286365c71397abb"
+    },
+    {
+      "id": "CHECK-P-017",
+      "title": "洗い出し途中の完了を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "planning/work-packages/WP-40-01.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "洗い出し途中の範囲を完了にしないでください。 — done-needs-defined-scope"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "洗い出し途中の範囲を完了にしないでください。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "c6d1623f5d907909aa43a047579b10ca49aa7dde0469713681a78f8f930a0709"
+    },
+    {
+      "id": "CHECK-P-018",
+      "title": "根拠が空の完了を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "planning/work-packages/WP-40-01.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "作業の完了には成果・確認の根拠ファイルが必要です。 — done-needs-evidence"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "作業の完了には成果・確認の根拠ファイルが必要です。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "3eb15d168df8294bad47b426492c7ab870e8a23622d9aee1f1d693fc87c96c18"
+    },
+    {
+      "id": "CHECK-P-019",
+      "title": "具体作業同士の親子を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "planning/work-packages/WP-40-01.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "具体作業の親は工程にしてください。 — task-under-phase"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "具体作業の親は工程にしてください。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "85ee144738788c7a96da1cf06cc1641cfb5ce03ca0bc3cd6ea076375faed8ac1"
+    },
+    {
+      "id": "CHECK-P-020",
+      "title": "親がない具体作業を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "planning/work-packages/WP-40-01.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "工程と具体作業には親が必要です。 — work-child-needs-parent"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "工程と具体作業には親が必要です。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ee55a4ebf9a625d8e7b515ce14728dc9954969e69d2e5ae3f02035d2cf1396ad"
+    },
+    {
+      "id": "CHECK-P-021",
+      "title": "親子の循環を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "at-least",
+          "actual": 4,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "planning/work-packages/WP-40-01.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "未完了の子作業がある工程・目標は完了にできません。 — done-parent-no-open-child"
+                  },
+                  {
+                    "severity": "ERROR",
+                    "path": "parent",
+                    "message": "関係「work-parent」は非循環（acyclic）ですが循環しています（循環経路: WP-40-01 → WP-40 → WP-40-01）"
+                  }
+                ]
+              },
+              {
+                "file": "planning/work-packages/WP-40.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "工程の親は目標または共通作業にしてください。 — phase-under-goal"
+                  },
+                  {
+                    "severity": "ERROR",
+                    "path": "parent",
+                    "message": "関係「work-parent」は非循環（acyclic）ですが循環しています（循環経路: WP-40 → WP-40-01 → WP-40）"
+                  }
+                ]
+              }
+            ],
+            "errors": 4,
+            "warnings": 0
+          },
+          "expected": "循環",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "86a1d7bc8b6e8a19474469e386a012d14a0c6e6e60d725bab4f1d6dffbb45796"
+    },
+    {
+      "id": "CHECK-P-022",
+      "title": "子のない工程を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "planning/work-packages/WP-99.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "目標・共通作業・工程には具体化した子項目を置いてください。 — work-container-has-children"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "目標・共通作業・工程には具体化した子項目を置いてください。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "0011a274a8643ab8b999fae605e9a0aeb50fe5ef1aa38aa36f556e17f89a1544"
+    },
+    {
+      "id": "CHECK-P-023",
+      "title": "生成入力に作業管理を混ぜない",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / entityIds",
+          "operator": "unordered-equals",
+          "actual": [
+            "care-case",
+            "care-platform",
+            "medical-area",
+            "emergency-team",
+            "hospital",
+            "emergency-phone",
+            "hospital-phone",
+            "hospital-user",
+            "emergency-qr",
+            "care-response"
+          ],
+          "expected": [
+            "care-case",
+            "care-response",
+            "hospital",
+            "emergency-team",
+            "care-platform",
+            "medical-area",
+            "emergency-phone",
+            "hospital-phone",
+            "hospital-user",
+            "emergency-qr"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "efad184244ac1beafe77b62060446970fb0125255adbcc73f49c670300c21967"
+    },
+    {
+      "id": "CHECK-P-024",
+      "title": "負例の復元後の検証",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / errors",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw / warnings",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-P-025",
+      "title": "検証管理の一覧・状態遷移・負例を解決",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "ビュー定義に解決エラーがない",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "370d21d6f90c78e17e6891baabf1fe7ce234770f776b3c3d0f401fbaa2eb5812"
+    },
+    {
+      "id": "CHECK-P-026",
+      "title": "検証一覧をYAML原本から再生成",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "c69f8c3203d29d885e105e4c089eb1d9855979bb81734ad023907b48b65cc027"
+    },
+    {
+      "id": "CHECK-L-001",
+      "title": "確定・取り下げの遷移と判定",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "current / raw / summary / passed",
+          "operator": "equals",
+          "actual": 2,
+          "expected": 2,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw / summary / failed",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "current / raw / summary / needsReview",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "遷移の確認範囲 cases",
+          "operator": "equals",
+          "actual": 2,
+          "expected": 2,
+          "result": "passed"
+        },
+        {
+          "title": "遷移の確認範囲 declaredEdges",
+          "operator": "equals",
+          "actual": 3,
+          "expected": 3,
+          "result": "passed"
+        },
+        {
+          "title": "遷移の確認範囲 exercisedEdges",
+          "operator": "equals",
+          "actual": 2,
+          "expected": 2,
+          "result": "passed"
+        },
+        {
+          "title": "遷移の確認範囲 unexercisedEdges",
+          "operator": "equals",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "全条件の証明とは区別",
+          "operator": "equals",
+          "actual": "not-proven",
+          "expected": "not-proven",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "d3685b72564ec12d03abdce565757cf4e7bd75bd47f6e8465a4cefabd0c22e13"
+    },
+    {
+      "id": "CHECK-T-001",
+      "title": "操作23件と閲覧11件を対応台帳で表示する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "対応台帳の件数",
+          "operator": "count",
+          "actual": [
+            "CAP-A01",
+            "CAP-A02",
+            "CAP-A03",
+            "CAP-A04",
+            "CAP-A05",
+            "CAP-A06",
+            "CAP-A07",
+            "CAP-A08",
+            "CAP-A09",
+            "CAP-A10",
+            "CAP-A11",
+            "CAP-A12",
+            "CAP-A13",
+            "CAP-A14",
+            "CAP-A15",
+            "CAP-A16",
+            "CAP-A17",
+            "CAP-A18",
+            "CAP-A19",
+            "CAP-A20",
+            "CAP-A21",
+            "CAP-A22",
+            "CAP-A23",
+            "CAP-V01",
+            "CAP-V02",
+            "CAP-V03",
+            "CAP-V04",
+            "CAP-V05",
+            "CAP-V06",
+            "CAP-V07",
+            "CAP-V08",
+            "CAP-V09",
+            "CAP-V10",
+            "CAP-V11"
+          ],
+          "expected": 34,
+          "result": "passed"
+        },
+        {
+          "title": "対応IDの重複なし",
+          "operator": "unique",
+          "actual": [
+            "CAP-A01",
+            "CAP-A02",
+            "CAP-A03",
+            "CAP-A04",
+            "CAP-A05",
+            "CAP-A06",
+            "CAP-A07",
+            "CAP-A08",
+            "CAP-A09",
+            "CAP-A10",
+            "CAP-A11",
+            "CAP-A12",
+            "CAP-A13",
+            "CAP-A14",
+            "CAP-A15",
+            "CAP-A16",
+            "CAP-A17",
+            "CAP-A18",
+            "CAP-A19",
+            "CAP-A20",
+            "CAP-A21",
+            "CAP-A22",
+            "CAP-A23",
+            "CAP-V01",
+            "CAP-V02",
+            "CAP-V03",
+            "CAP-V04",
+            "CAP-V05",
+            "CAP-V06",
+            "CAP-V07",
+            "CAP-V08",
+            "CAP-V09",
+            "CAP-V10",
+            "CAP-V11"
+          ],
+          "expected": true,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "f6ec5866bcd26ddd959341c8f3c01ac5043cc2293a9eca6e3f3c3482296b76fe"
+    },
+    {
+      "id": "CHECK-T-002",
+      "title": "実際の全業務操作と対応台帳のモデル参照が一致する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "操作の対応漏れ・重複なし",
+          "operator": "unordered-equals",
+          "actual": [
+            "register-case",
+            "register-response",
+            "change-response",
+            "confirm-case",
+            "withdraw-case",
+            "register-medical-area",
+            "update-medical-area",
+            "delete-medical-area",
+            "register-hospital",
+            "update-hospital",
+            "delete-hospital",
+            "register-emergency-phone",
+            "update-emergency-phone",
+            "delete-emergency-phone",
+            "register-hospital-phone",
+            "update-hospital-phone",
+            "delete-hospital-phone",
+            "register-hospital-user",
+            "update-hospital-user",
+            "delete-hospital-user",
+            "register-emergency-qr",
+            "update-emergency-qr",
+            "delete-emergency-qr"
+          ],
+          "expected": [
+            "register-case",
+            "register-response",
+            "change-response",
+            "confirm-case",
+            "withdraw-case",
+            "register-medical-area",
+            "update-medical-area",
+            "delete-medical-area",
+            "register-hospital",
+            "update-hospital",
+            "delete-hospital",
+            "register-emergency-phone",
+            "update-emergency-phone",
+            "delete-emergency-phone",
+            "register-hospital-phone",
+            "update-hospital-phone",
+            "delete-hospital-phone",
+            "register-hospital-user",
+            "update-hospital-user",
+            "delete-hospital-user",
+            "register-emergency-qr",
+            "update-emergency-qr",
+            "delete-emergency-qr"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "8ea709200988a06bf128f12e71d92dc0ac7e42611b58225aff8ea584dd7b7008"
+    },
+    {
+      "id": "CHECK-T-003",
+      "title": "業務ダッシュボードの全閲覧区画と対応台帳が一致する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "区画の対応漏れなし",
+          "operator": "unordered-equals",
+          "actual": [
+            "operation-entry",
+            "coordinating-cases",
+            "accepted-cases",
+            "all-responses",
+            "case-notifications",
+            "all-hospitals",
+            "medical-area-master",
+            "emergency-phone-master",
+            "hospital-phone-master",
+            "hospital-user-master",
+            "emergency-qr-master"
+          ],
+          "expected": [
+            "operation-entry",
+            "coordinating-cases",
+            "accepted-cases",
+            "all-responses",
+            "case-notifications",
+            "all-hospitals",
+            "medical-area-master",
+            "emergency-phone-master",
+            "hospital-phone-master",
+            "hospital-user-master",
+            "emergency-qr-master"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "要求への入口も存在する",
+          "operator": "unordered-equals",
+          "actual": [
+            "capability-catalog",
+            "capability-specifications"
+          ],
+          "expected": [
+            "capability-catalog",
+            "capability-specifications"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "7d4a60e85ceab02fa4c7450a2331b44d8b22c5e1b489fd8cdba230d162aad298"
+    },
+    {
+      "id": "CHECK-T-004",
+      "title": "要求・出典・評価を結合して未実現の条件も残す",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "現在の操作と仕様の組",
+          "operator": "count",
+          "actual": [
+            {
+              "id": "SPEC-R01",
+              "title": "患者番号の自動採番",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R01",
+                "要求": "登録時に一意の患者番号を自動採番する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R01",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R02",
+              "title": "登録時の搬送状態",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R02",
+                "要求": "登録時の状態を搬送先調整中にする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R02",
+                "判定": "fulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R03",
+              "title": "無効な生年月日の拒否",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R03",
+                "要求": "存在しない日付の入力を拒否する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R03",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R04",
+              "title": "医療機関別の初回回答",
+              "values": {
+                "機能": "CAP-A02",
+                "モデル": "register-response",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R04",
+                "要求": "医療機関は対象患者に自院の受入可否回答を登録する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R04",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R04",
+              "title": "医療機関別の初回回答",
+              "values": {
+                "機能": "CAP-V04",
+                "モデル": "all-responses",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R04",
+                "要求": "医療機関は対象患者に自院の受入可否回答を登録する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R04",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R05",
+              "title": "受入可否の変更",
+              "values": {
+                "機能": "CAP-A03",
+                "モデル": "change-response",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R05",
+                "要求": "自院の回答を受入可から不可、または不可から可へ更新する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R05",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R05",
+              "title": "受入可否の変更",
+              "values": {
+                "機能": "CAP-V04",
+                "モデル": "all-responses",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R05",
+                "要求": "自院の回答を受入可から不可、または不可から可へ更新する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R05",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R06",
+              "title": "同じ回答の再入力",
+              "values": {
+                "機能": "CAP-A03",
+                "モデル": "change-response",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R06",
+                "要求": "登録済みと同じ回答を選んでも回答レコードを更新しない。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R06",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R06",
+              "title": "同じ回答の再入力",
+              "values": {
+                "機能": "CAP-V04",
+                "モデル": "all-responses",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R06",
+                "要求": "登録済みと同じ回答を選んでも回答レコードを更新しない。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R06",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R07",
+              "title": "電話後に受入を確定",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R07",
+                "要求": "救急隊と電話で合意した後に受入確定を登録する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R07",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R08",
+              "title": "自主回答は必須でない",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R08",
+                "要求": "電話照会を基本ルートとし、事前の受入可否回答なしでも確定できる。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R08",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R09",
+              "title": "搬送先の確定状態",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R09",
+                "要求": "受入確定で搬送先確定の状態と確定した医療機関を記録する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R09",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R10",
+              "title": "確定の取り下げ",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R10",
+                "要求": "取り下げで搬送先調整中へ戻し、搬送先を空にする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R10",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R11",
+              "title": "自院だけの取り下げ",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R11",
+                "要求": "確定した医療機関だけが受入確定を取り下げる。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R11",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R12",
+              "title": "プラス入力時の通知省略",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R12",
+                "要求": "SMS受信先が+の場合、救急隊への通知を送らない。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R12",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R12",
+              "title": "プラス入力時の通知省略",
+              "values": {
+                "機能": "CAP-A02",
+                "モデル": "register-response",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R12",
+                "要求": "SMS受信先が+の場合、救急隊への通知を送らない。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R12",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R12",
+              "title": "プラス入力時の通知省略",
+              "values": {
+                "機能": "CAP-A03",
+                "モデル": "change-response",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R12",
+                "要求": "SMS受信先が+の場合、救急隊への通知を送らない。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R12",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R12",
+              "title": "プラス入力時の通知省略",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R12",
+                "要求": "SMS受信先が+の場合、救急隊への通知を送らない。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R12",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R12",
+              "title": "プラス入力時の通知省略",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R12",
+                "要求": "SMS受信先が+の場合、救急隊への通知を送らない。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R12",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R12",
+              "title": "プラス入力時の通知省略",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R12",
+                "要求": "SMS受信先が+の場合、救急隊への通知を送らない。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R12",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R13",
+              "title": "救急隊へのSMS通知",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R13",
+                "要求": "登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R13",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R13",
+              "title": "救急隊へのSMS通知",
+              "values": {
+                "機能": "CAP-A02",
+                "モデル": "register-response",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R13",
+                "要求": "登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R13",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R13",
+              "title": "救急隊へのSMS通知",
+              "values": {
+                "機能": "CAP-A03",
+                "モデル": "change-response",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R13",
+                "要求": "登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R13",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R13",
+              "title": "救急隊へのSMS通知",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R13",
+                "要求": "登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R13",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R13",
+              "title": "救急隊へのSMS通知",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R13",
+                "要求": "登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R13",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R13",
+              "title": "救急隊へのSMS通知",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R13",
+                "要求": "登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。",
+                "出典": "（配列 4 件）",
+                "評価": "AS-R13",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R14",
+              "title": "患者情報の可視範囲",
+              "values": {
+                "機能": "CAP-V02",
+                "モデル": "coordinating-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R14",
+                "要求": "確定後は確定した医療機関だけが患者情報を参照できる。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R14",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R14",
+              "title": "患者情報の可視範囲",
+              "values": {
+                "機能": "CAP-V03",
+                "モデル": "accepted-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R14",
+                "要求": "確定後は確定した医療機関だけが患者情報を参照できる。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R14",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R15",
+              "title": "48時間後の非表示",
+              "values": {
+                "機能": "CAP-V02",
+                "モデル": "coordinating-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R15",
+                "要求": "登録から48時間経過した事案を医療機関へ非表示にする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R15",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R15",
+              "title": "48時間後の非表示",
+              "values": {
+                "機能": "CAP-V03",
+                "モデル": "accepted-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R15",
+                "要求": "登録から48時間経過した事案を医療機関へ非表示にする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R15",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R16",
+              "title": "画像10分の期限",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R16",
+                "要求": "最初の画像のアップロード後10分を過ぎた次へ・登録操作ではフォーム再起動を求める。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R16",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R17",
+              "title": "GPSによる出動場所取得",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R17",
+                "要求": "位置情報を自動取得し目安の出動場所を記録する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R17",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R18",
+              "title": "年齢への仕様変更",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R18",
+                "要求": "2025-02-16の変更後は、生年月日から年齢を算出する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R18",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R18",
+              "title": "年齢への仕様変更",
+              "values": {
+                "機能": "CAP-V02",
+                "モデル": "coordinating-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R18",
+                "要求": "2025-02-16の変更後は、生年月日から年齢を算出する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R18",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R18",
+              "title": "年齢への仕様変更",
+              "values": {
+                "機能": "CAP-V03",
+                "モデル": "accepted-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R18",
+                "要求": "2025-02-16の変更後は、生年月日から年齢を算出する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R18",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R21",
+              "title": "医療機関の二要素認証",
+              "values": {
+                "機能": "CAP-V02",
+                "モデル": "coordinating-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R21",
+                "要求": "医療機関向けサイトは知識認証と所有物認証でログインする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R21",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R21",
+              "title": "医療機関の二要素認証",
+              "values": {
+                "機能": "CAP-V03",
+                "モデル": "accepted-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R21",
+                "要求": "医療機関向けサイトは知識認証と所有物認証でログインする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R21",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R22",
+              "title": "通知先電話番号のマスタ照合",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R22",
+                "要求": "+以外の受信電話番号は登録済みの救急隊通知先に限定する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R22",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R25",
+              "title": "管理者の患者情報閲覧制限",
+              "values": {
+                "機能": "CAP-V02",
+                "モデル": "coordinating-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R25",
+                "要求": "障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R25",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R25",
+              "title": "管理者の患者情報閲覧制限",
+              "values": {
+                "機能": "CAP-V03",
+                "モデル": "accepted-cases",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R25",
+                "要求": "障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R25",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R26",
+              "title": "取り下げ確認の画面文言",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R26",
+                "要求": "取り下げの確認画面から操作の意味を識別できる。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R26",
+                "判定": "withheld",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R27",
+              "title": "登録通知の宛先選定",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R27",
+                "要求": "選択した医療圏に属する医療機関の通知受信用番号を通知先とする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R27",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R27",
+              "title": "登録通知の宛先選定",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R27",
+                "要求": "選択した医療圏に属する医療機関の通知受信用番号を通知先とする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R27",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R28",
+              "title": "医療機関への登録通知の項目",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R28",
+                "要求": "患者番号・登録日時・年齢・性別・主訴等を通知本文に含める。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R28",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R28",
+              "title": "医療機関への登録通知の項目",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R28",
+                "要求": "患者番号・登録日時・年齢・性別・主訴等を通知本文に含める。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R28",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R29",
+              "title": "医療機関への登録通知の実配信",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R29",
+                "要求": "患者登録を契機に医療機関の端末へSMSを送信する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R29",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R29",
+              "title": "医療機関への登録通知の実配信",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R29",
+                "要求": "患者登録を契機に医療機関の端末へSMSを送信する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R29",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R30",
+              "title": "他院確定・取り下げ通知の宛先選定",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R30",
+                "要求": "受入可と回答した他院へ確定・取り下げ通知を振り分ける。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R30",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R30",
+              "title": "他院確定・取り下げ通知の宛先選定",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R30",
+                "要求": "受入可と回答した他院へ確定・取り下げ通知を振り分ける。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R30",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R30",
+              "title": "他院確定・取り下げ通知の宛先選定",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R30",
+                "要求": "受入可と回答した他院へ確定・取り下げ通知を振り分ける。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R30",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R31",
+              "title": "他院確定・取り下げ通知の項目",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R31",
+                "要求": "患者番号・性別・年齢を通知本文へ含める。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R31",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R31",
+              "title": "他院確定・取り下げ通知の項目",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R31",
+                "要求": "患者番号・性別・年齢を通知本文へ含める。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R31",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R31",
+              "title": "他院確定・取り下げ通知の項目",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R31",
+                "要求": "患者番号・性別・年齢を通知本文へ含める。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R31",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R32",
+              "title": "他院確定・取り下げ通知の実配信と表示",
+              "values": {
+                "機能": "CAP-A04",
+                "モデル": "confirm-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R32",
+                "要求": "他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R32",
+                "判定": "unfulfilled",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R32",
+              "title": "他院確定・取り下げ通知の実配信と表示",
+              "values": {
+                "機能": "CAP-A05",
+                "モデル": "withdraw-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R32",
+                "要求": "他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R32",
+                "判定": "unfulfilled",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R32",
+              "title": "他院確定・取り下げ通知の実配信と表示",
+              "values": {
+                "機能": "CAP-V05",
+                "モデル": "case-notifications",
+                "要求との関係": "experimental",
+                "仕様": "SPEC-R32",
+                "要求": "他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R32",
+                "判定": "unfulfilled",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R33",
+              "title": "氏名・生年月日・主訴の保持",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R33",
+                "要求": "氏名、日付型の生年月日、長文の主訴・既往歴を入力する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R33",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R34",
+              "title": "性別の単一選択",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R34",
+                "要求": "性別を単一選択として入力する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R34",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R35",
+              "title": "数値のバイタル項目",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R35",
+                "要求": "呼吸・脈拍・血圧の収縮期と拡張期・体温・SpO2を数値で保持する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R35",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R36",
+              "title": "JCS・GCSの入力規則",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R36",
+                "要求": "JCSの単一選択とGCSのEVM入力規則を備える。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R36",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R37",
+              "title": "バイタル項目と方式の表示切替",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R37",
+                "要求": "バイタル入力を初期状態で非表示とし、表示とJCS/GCS方式を切り替える。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R37",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R38",
+              "title": "和暦・西暦の生年月日入力",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R38",
+                "要求": "生年月日は和暦・西暦を選択して入力する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R38",
+                "判定": "unfulfilled",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R39",
+              "title": "医療圏の初期選択",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R39",
+                "要求": "実証参加医療機関が属する全二次医療圏を初期選択する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R39",
+                "判定": "fulfilled",
+                "差異": "（配列 0 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R40",
+              "title": "救急隊・車両のプリセット",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R40",
+                "要求": "QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R40",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R40",
+              "title": "救急隊・車両のプリセット",
+              "values": {
+                "機能": "CAP-V11",
+                "モデル": "emergency-qr-master",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R40",
+                "要求": "QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R40",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R41",
+              "title": "救急隊通知先の登録",
+              "values": {
+                "機能": "CAP-A12",
+                "モデル": "register-emergency-phone",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R41",
+                "要求": "管理者が救急隊通知受信用電話番号を登録する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R41",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R42",
+              "title": "救急隊通知先の参照・更新・削除",
+              "values": {
+                "機能": "CAP-A13",
+                "モデル": "update-emergency-phone",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R42",
+                "要求": "管理者が通知先を参照・更新・削除する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R42",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R42",
+              "title": "救急隊通知先の参照・更新・削除",
+              "values": {
+                "機能": "CAP-A14",
+                "モデル": "delete-emergency-phone",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R42",
+                "要求": "管理者が通知先を参照・更新・削除する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R42",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R42",
+              "title": "救急隊通知先の参照・更新・削除",
+              "values": {
+                "機能": "CAP-V08",
+                "モデル": "emergency-phone-master",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R42",
+                "要求": "管理者が通知先を参照・更新・削除する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R42",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R43",
+              "title": "医療機関通知先の登録",
+              "values": {
+                "機能": "CAP-A15",
+                "モデル": "register-hospital-phone",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R43",
+                "要求": "管理者が医療機関と電話番号を関連付けて登録する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R43",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R44",
+              "title": "医療機関通知先の参照・更新・削除",
+              "values": {
+                "機能": "CAP-A16",
+                "モデル": "update-hospital-phone",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R44",
+                "要求": "管理者が医療機関通知先を参照・更新・削除する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R44",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R44",
+              "title": "医療機関通知先の参照・更新・削除",
+              "values": {
+                "機能": "CAP-A17",
+                "モデル": "delete-hospital-phone",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R44",
+                "要求": "管理者が医療機関通知先を参照・更新・削除する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R44",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R44",
+              "title": "医療機関通知先の参照・更新・削除",
+              "values": {
+                "機能": "CAP-V09",
+                "モデル": "hospital-phone-master",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R44",
+                "要求": "管理者が医療機関通知先を参照・更新・削除する。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R44",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R45",
+              "title": "医療機関マスタの保持と保守",
+              "values": {
+                "機能": "CAP-A09",
+                "モデル": "register-hospital",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R45",
+                "要求": "管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R45",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R45",
+              "title": "医療機関マスタの保持と保守",
+              "values": {
+                "機能": "CAP-A10",
+                "モデル": "update-hospital",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R45",
+                "要求": "管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R45",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R45",
+              "title": "医療機関マスタの保持と保守",
+              "values": {
+                "機能": "CAP-A11",
+                "モデル": "delete-hospital",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R45",
+                "要求": "管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R45",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R45",
+              "title": "医療機関マスタの保持と保守",
+              "values": {
+                "機能": "CAP-V06",
+                "モデル": "all-hospitals",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R45",
+                "要求": "管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R45",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R46",
+              "title": "医療圏の複数選択と候補",
+              "values": {
+                "機能": "CAP-A01",
+                "モデル": "register-case",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R46",
+                "要求": "参加医療機関の属する二次医療圏から複数を選ぶ。",
+                "出典": "（配列 1 件）",
+                "評価": "AS-R46",
+                "判定": "partial",
+                "差異": "（配列 1 件）",
+                "実行記録": "（配列 1 件）"
+              }
+            },
+            {
+              "id": "SPEC-R47",
+              "title": "医療機関ユーザーの所属と登録",
+              "values": {
+                "機能": "CAP-A18",
+                "モデル": "register-hospital-user",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R47",
+                "要求": "システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R47",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R47",
+              "title": "医療機関ユーザーの所属と登録",
+              "values": {
+                "機能": "CAP-V10",
+                "モデル": "hospital-user-master",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R47",
+                "要求": "システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R47",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R48",
+              "title": "医療機関ユーザーの参照・更新・削除",
+              "values": {
+                "機能": "CAP-A19",
+                "モデル": "update-hospital-user",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R48",
+                "要求": "システム管理者が医療機関ユーザーを参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R48",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R48",
+              "title": "医療機関ユーザーの参照・更新・削除",
+              "values": {
+                "機能": "CAP-A20",
+                "モデル": "delete-hospital-user",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R48",
+                "要求": "システム管理者が医療機関ユーザーを参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R48",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R48",
+              "title": "医療機関ユーザーの参照・更新・削除",
+              "values": {
+                "機能": "CAP-V10",
+                "モデル": "hospital-user-master",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R48",
+                "要求": "システム管理者が医療機関ユーザーを参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R48",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R49",
+              "title": "救急隊QRレコードの保持と登録",
+              "values": {
+                "機能": "CAP-A21",
+                "モデル": "register-emergency-qr",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R49",
+                "要求": "システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R49",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R49",
+              "title": "救急隊QRレコードの保持と登録",
+              "values": {
+                "機能": "CAP-V11",
+                "モデル": "emergency-qr-master",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R49",
+                "要求": "システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R49",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R50",
+              "title": "救急隊QRレコードの参照・更新・削除",
+              "values": {
+                "機能": "CAP-A22",
+                "モデル": "update-emergency-qr",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R50",
+                "要求": "システム管理者が救急隊QRレコードを参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R50",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R50",
+              "title": "救急隊QRレコードの参照・更新・削除",
+              "values": {
+                "機能": "CAP-A23",
+                "モデル": "delete-emergency-qr",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R50",
+                "要求": "システム管理者が救急隊QRレコードを参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R50",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            },
+            {
+              "id": "SPEC-R50",
+              "title": "救急隊QRレコードの参照・更新・削除",
+              "values": {
+                "機能": "CAP-V11",
+                "モデル": "emergency-qr-master",
+                "要求との関係": "requirement",
+                "仕様": "SPEC-R50",
+                "要求": "システム管理者が救急隊QRレコードを参照・更新・削除する。",
+                "出典": "（配列 2 件）",
+                "評価": "AS-R50",
+                "判定": "partial",
+                "差異": "（配列 2 件）",
+                "実行記録": "（配列 0 件）"
+              }
+            }
+          ],
+          "expected": 88,
+          "result": "passed"
+        },
+        {
+          "title": "登録の画像期限は未充足のまま",
+          "operator": "equals",
+          "actual": [
+            "unfulfilled"
+          ],
+          "expected": [
+            "unfulfilled"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "電話合意は部分充足のまま",
+          "operator": "equals",
+          "actual": [
+            "partial"
+          ],
+          "expected": [
+            "partial"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "3f6d286bdb2023282de9d1a0b5fb5a459712b61018da2b3683cffcb3056988ef"
+    },
+    {
+      "id": "CHECK-T-005",
+      "title": "操作の個票に仕様・検証・限界を表示する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "仕様と検証への欄",
+          "operator": "text-contains",
+          "actual": [
+            {
+              "label": "業務上の入口と対応範囲",
+              "fields": "(root)",
+              "include": [
+                "id",
+                "title",
+                "kind",
+                "basis",
+                "entryViews",
+                "model",
+                "scope"
+              ]
+            },
+            {
+              "label": "要求と検証・残る条件",
+              "fields": "(root)",
+              "include": [
+                "specifications",
+                "checks",
+                "decisions",
+                "limitations"
+              ]
+            }
+          ],
+          "expected": "specifications",
+          "result": "passed"
+        },
+        {
+          "title": "限界の欄",
+          "operator": "text-contains",
+          "actual": [
+            {
+              "label": "業務上の入口と対応範囲",
+              "fields": "(root)",
+              "include": [
+                "id",
+                "title",
+                "kind",
+                "basis",
+                "entryViews",
+                "model",
+                "scope"
+              ]
+            },
+            {
+              "label": "要求と検証・残る条件",
+              "fields": "(root)",
+              "include": [
+                "specifications",
+                "checks",
+                "decisions",
+                "limitations"
+              ]
+            }
+          ],
+          "expected": "limitations",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "b800e673327aa68910220b93e468a683011f8780ed0d7cd32535f69888e96df1"
+    },
+    {
+      "id": "CHECK-T-006",
+      "title": "仕様側の個票から対応する確定操作へ戻れる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "仕様からの逆引き",
+          "operator": "unordered-equals",
+          "actual": [
+            "CAP-A04"
+          ],
+          "expected": [
+            "CAP-A04"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "6f54bab99d38562bc92783799aacafb52872bb979207380e6dd75884c86c6c4b"
+    },
+    {
+      "id": "CHECK-T-007",
+      "title": "実験用追加を原仕様の実装と区別する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "実験用追加の6件",
+          "operator": "unordered-equals",
+          "actual": [
+            "CAP-A06",
+            "CAP-A07",
+            "CAP-A08",
+            "CAP-V01",
+            "CAP-V05",
+            "CAP-V07"
+          ],
+          "expected": [
+            "CAP-A06",
+            "CAP-A07",
+            "CAP-A08",
+            "CAP-V01",
+            "CAP-V05",
+            "CAP-V07"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "f6ec5866bcd26ddd959341c8f3c01ac5043cc2293a9eca6e3f3c3482296b76fe"
+    },
+    {
+      "id": "CHECK-T-008",
+      "title": "仕様参照の欠落を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "不整合を検出",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "理由を記録",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "assurance/capabilities/CAP-A04.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "原仕様に対応する機能には仕様参照が必要です。 — capability-specifications"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "原仕様に対応する機能には仕様参照が必要です。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "bb0ec3855f7a104e4abe7ef4cc73e72f1416732f46060093ed7336b1be6ca4e8"
+    },
+    {
+      "id": "CHECK-T-009",
+      "title": "実験用追加の判断欠落を拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "不整合を検出",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "理由を記録",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "assurance/capabilities/CAP-A06.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "実験用追加には原仕様と区別した判断記録が必要です。 — capability-experimental"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "実験用追加には原仕様と区別した判断記録が必要です。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "9fb96085cb7cafb211e50c5372855df5a314c95f4a31cfb6de26162006132815"
+    },
+    {
+      "id": "CHECK-T-010",
+      "title": "削除・改名されたモデルへの参照を検出",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "不整合を検出",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "理由を記録",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "assurance/capabilities/CAP-A04.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "model",
+                    "message": "参照「missing-operation」（model）を解決できません"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "missing-operation",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "c5780c87b7c228b341020d44a71a23c50e59e2e9044a4984fb559ecf9e7364e3"
+    },
+    {
+      "id": "CHECK-T-011",
+      "title": "原機能行を末端仕様の代わりに結ぶ誤りを拒否",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "不整合を検出",
+          "operator": "at-least",
+          "actual": 1,
+          "expected": 1,
+          "result": "passed"
+        },
+        {
+          "title": "理由を記録",
+          "operator": "text-contains",
+          "actual": {
+            "schemaErrors": [],
+            "files": [
+              {
+                "file": "assurance/capabilities/CAP-A04.yaml",
+                "issues": [
+                  {
+                    "severity": "ERROR",
+                    "path": "(root)",
+                    "message": "対応台帳は評価単位の仕様を参照し、原行や親仕様を二重集計しないでください。 — capability-leaf-only"
+                  }
+                ]
+              }
+            ],
+            "errors": 1,
+            "warnings": 0
+          },
+          "expected": "対応台帳は評価単位の仕様を参照し、原行や親仕様を二重集計しないでください。",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "32a2a3d612622c39a227dce49bf7180fde1ed561844883ce24a7d33df9c6e5c1"
+    },
+    {
+      "id": "CHECK-T-012",
+      "title": "負例を復元して参照・構造に誤りがないことを確認",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "エラーなし",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "警告なし",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-T-013",
+      "title": "対応表はYAMLとYDEのビューから再生成できる",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "未解決項目なし",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "df13b227fef5c819ee1e2bbc763dff028165bdae74ca23767838ab16491cfeb5"
+    },
+    {
+      "id": "CHECK-I-001",
+      "title": "GCSは3文字でも数字以外が含まれる入力を拒否する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-I-002",
+      "title": "閏年の2月29日は受け付け、取得困難な任意項目の省略を認める",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "生年月日を保持",
+          "operator": "equals",
+          "actual": "2024-02-29",
+          "expected": "2024-02-29",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ebed2cf96c78700fa496a43f54be507c469212f0806fc6a9981cbdef88c21c4e"
+    },
+    {
+      "id": "CHECK-I-003",
+      "title": "平年の2月29日を無効な日付として拒否する",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "3f0378ce4251de4b03e644b0ff92af617373bbdf36fe802b415c04b627449619"
+    },
+    {
+      "id": "CHECK-I-004",
+      "title": "性別の選択肢とGCS各桁を制限できない現状を記録する（充足根拠にしない）",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "自由文字列のまま",
+          "operator": "equals",
+          "actual": "資料照合待ちの値",
+          "expected": "資料照合待ちの値",
+          "result": "passed"
+        },
+        {
+          "title": "各桁のEVM範囲は未検証",
+          "operator": "equals",
+          "actual": "999",
+          "expected": "999",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "af77a973b18cfc121f148d4f8148a337157f69fcec3a658ec11bfd21b60b4394"
+    },
+    {
+      "id": "CHECK-I-005",
+      "title": "JCSの選択肢が未確定で自由文字列を保持する現状を記録する（充足根拠にしない）",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "単一選択の未実現を保持",
+          "operator": "equals",
+          "actual": "資料照合待ちの値",
+          "expected": "資料照合待ちの値",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "b75b34c68b57194084ea9e50da81be364b71b1e6497f277400d5a37d080621e2"
+    },
+    {
+      "id": "CHECK-I-006",
+      "title": "現在のモデルの構造検証と原仕様への適合を区別する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "モデルの構造エラーなし",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    },
+    {
+      "id": "CHECK-S-001",
+      "title": "業務ダッシュボードにユーザー・QRの保守対象がある",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": [
+            "HUSER-001"
+          ],
+          "expected": [
+            "HUSER-001"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": [
+            "QRC-001"
+          ],
+          "expected": [
+            "QRC-001"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "7d4a60e85ceab02fa4c7450a2331b44d8b22c5e1b489fd8cdba230d162aad298"
+    },
+    {
+      "id": "CHECK-S-002",
+      "title": "所属先の未使用病院を登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "8e193225c4eeeaaf6e8789285223ff7991e292b377795e950813c1c890c0bc0f"
+    },
+    {
+      "id": "CHECK-S-003",
+      "title": "PF-01から医療機関ユーザーを登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "9d6d8c8d5a5fab00b8511cbf0372f0718cf99e05374f4ac822beb2e4d206819e"
+    },
+    {
+      "id": "CHECK-S-004",
+      "title": "利用者と所属を一覧で確認",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "unordered-equals",
+          "actual": [
+            "HUSER-001",
+            "HUSER-002"
+          ],
+          "expected": [
+            "HUSER-001",
+            "HUSER-002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": [
+            {
+              "氏名・表示名（模擬）": "架空の追加応対者",
+              "所属医療機関": "HOSP-03"
+            }
+          ],
+          "expected": [
+            {
+              "氏名・表示名（模擬）": "架空の追加応対者",
+              "所属医療機関": "HOSP-03"
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "fd9c0e37340626393111f212fd5fc1800fbb62d6e0f9a6956c9257a20bbbfe3d"
+    },
+    {
+      "id": "CHECK-S-005",
+      "title": "利用者が所属する病院の削除を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-S-006",
+      "title": "利用者の氏名と所属を変更",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "777672f69a0fecc52adad61af30c80c8e659c12856e866a5cf0c0170e607803d"
+    },
+    {
+      "id": "CHECK-S-007",
+      "title": "変更した利用者の保存値を確認",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "unordered-equals",
+          "actual": [
+            "HUSER-001",
+            "HUSER-002"
+          ],
+          "expected": [
+            "HUSER-001",
+            "HUSER-002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": [
+            {
+              "氏名・表示名（模擬）": "架空の変更応対者",
+              "所属医療機関": "HOSP-02"
+            }
+          ],
+          "expected": [
+            {
+              "氏名・表示名（模擬）": "架空の変更応対者",
+              "所属医療機関": "HOSP-02"
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ff42b32f220706ea2fb235666c2e403960c011027e44709695fd07a8f5b17879"
+    },
+    {
+      "id": "CHECK-S-008",
+      "title": "所属変更後の参照がない病院を削除",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "ec8b54ef4a758a966e6124900f7f8ba327c92c5d08a4c2ec7b950c283915014d"
+    },
+    {
+      "id": "CHECK-S-009",
+      "title": "存在しない所属先での登録を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "220e7eff0f1fbb82c78a37a0eb996155f7e23083e81b0a94eac1fdf849b6a947"
+    },
+    {
+      "id": "CHECK-S-010",
+      "title": "存在しない所属先への更新を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "77dbbd77e008d5f859ff06f90ddbcfd59cd3d9a762045985feda0c5dec543fd0"
+    },
+    {
+      "id": "CHECK-S-011",
+      "title": "資格情報を操作入力に持ち込むことを拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-S-012",
+      "title": "追加利用者を削除",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "f032ef4d361721d37b5504fd0baab96aa2705e9c9bcb00710cd52f19ecccf1b5"
+    },
+    {
+      "id": "CHECK-S-013",
+      "title": "削除後も初期利用者が残る",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "unordered-equals",
+          "actual": [
+            "HUSER-001"
+          ],
+          "expected": [
+            "HUSER-001"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "31504e36be467e09927ee97488d81f096b4ac1e9ed90632e2364efa4c23c5dcf"
+    },
+    {
+      "id": "CHECK-S-014",
+      "title": "QRレコードを模擬画像付きで登録",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "413c9ffc7bb20242f8fc246f07b757561414296db912f9d13459433bce181603"
+    },
+    {
+      "id": "CHECK-S-015",
+      "title": "QRレコードの隊・車両・URL・画像を確認",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "unordered-equals",
+          "actual": [
+            "QRC-001",
+            "QRC-002"
+          ],
+          "expected": [
+            "QRC-001",
+            "QRC-002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": [
+            {
+              "QRレコードの名称": "架空の追加QR（読取不可）",
+              "救急隊": "TEAM-01",
+              "救急車車両番号": "架空車両002",
+              "QRコードURL（モデル内の記録）": "https://example.invalid/patient?vehicle=002",
+              "QR画像ファイル": "data/assets/qr-placeholder.svg"
+            }
+          ],
+          "expected": [
+            {
+              "QRレコードの名称": "架空の追加QR（読取不可）",
+              "救急隊": "TEAM-01",
+              "救急車車両番号": "架空車両002",
+              "QRコードURL（モデル内の記録）": "https://example.invalid/patient?vehicle=002",
+              "QR画像ファイル": "data/assets/qr-placeholder.svg"
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "d63f3011f21095c732d4c83b38ff04084edb200dd46bcc181eabd9087af9623c"
+    },
+    {
+      "id": "CHECK-S-016",
+      "title": "QRの名称・車両・URL・画像参照を更新",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "d72eb7fd5144f225fd6bf214c679cb64bf81b8fcfcf8cb963511b593ac9ad3dc"
+    },
+    {
+      "id": "CHECK-S-017",
+      "title": "QRの更新結果を一覧で確認",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "unordered-equals",
+          "actual": [
+            "QRC-001",
+            "QRC-002"
+          ],
+          "expected": [
+            "QRC-001",
+            "QRC-002"
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": [
+            {
+              "QRレコードの名称": "更新した架空QR（読取不可）",
+              "救急隊": "TEAM-01",
+              "救急車車両番号": "架空車両003",
+              "QRコードURL（モデル内の記録）": "https://example.invalid/patient?vehicle=003",
+              "QR画像ファイル": "data/assets/qr-placeholder-b.svg"
+            }
+          ],
+          "expected": [
+            {
+              "QRレコードの名称": "更新した架空QR（読取不可）",
+              "救急隊": "TEAM-01",
+              "救急車車両番号": "架空車両003",
+              "QRコードURL（モデル内の記録）": "https://example.invalid/patient?vehicle=003",
+              "QR画像ファイル": "data/assets/qr-placeholder-b.svg"
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "6806dd5a5c40407149fa91ece80659623ee37ab3f5d0b1310c085e50866a0a7b"
+    },
+    {
+      "id": "CHECK-S-018",
+      "title": "存在しない隊でのQR登録を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "3122b0f3e78feeb3aba63a1a1cb28e4097a03ce8779148fe808b392fa5fa4022"
+    },
+    {
+      "id": "CHECK-S-019",
+      "title": "存在しない隊へのQR更新を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "4b1dfd797dfd4fdca94894510ab59a6959e6e6413795f364fb011db6e667beae"
+    },
+    {
+      "id": "CHECK-S-020",
+      "title": "存在しない画像の登録を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "575b6f524f8c06867961e922faf2c7816d08d26d274d355bd87922ed9f79fcdb"
+    },
+    {
+      "id": "CHECK-S-021",
+      "title": "画像以外の拡張子への更新を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "d58c3001e7a7f2031ff4cb6c95610c82be33126cd9ebc97c1f01b7c0d9001315"
+    },
+    {
+      "id": "CHECK-S-022",
+      "title": "必須のQR画像を省いた登録を拒否",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 1,
+      "outputHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "CHECK-S-023",
+      "title": "QRレコードを削除しても画像ファイルは保持",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "98ba76bca170b64cb6362e04d0bcad51a20cc32d3844ed5d76f070b1ad51d1e1"
+    },
+    {
+      "id": "CHECK-S-024",
+      "title": "QR削除後も初期レコードが残る",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "unordered-equals",
+          "actual": [
+            "QRC-001"
+          ],
+          "expected": [
+            "QRC-001"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "6a76aec03a8893b49efdddf31b29f85cd6e863c5f937290487bb57e45a9b2a86"
+    },
+    {
+      "id": "CHECK-S-025",
+      "title": "新規登録入口のPF-01を維持",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "unordered-equals",
+          "actual": [
+            "PF-01"
+          ],
+          "expected": [
+            "PF-01"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "9e832b1be82c2595e7b3fb14265e8a49becf12d7b02ff7291378f584b000edd2"
+    },
+    {
+      "id": "CHECK-S-026",
+      "title": "全保守操作後の参照とファイルの整合",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "保存値・一覧の確認",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    }
+  ],
+  "ydeVersion": "appVersion: 0.2.3\nbuildVersion: 20261124.10-dirty\ncommit: c096d54c",
+  "probes": [
+    {
+      "title": "期待値の不一致を失敗として記録する",
+      "result": "passed",
+      "expectedFailure": true,
+      "exitCode": 1,
+      "observed": {
+        "recordedAt": "2026-11-30T00:33:58+09:00",
+        "hashes": {
+          "model": "9ed38adec285404f69935652dbdf2e2d0240fdda695e5ec4824c77ebc7d13e29",
+          "catalog": "82344e102ed96b7cedeba6c14cc068c21a644fd328fc56aff65dc0854f135727",
+          "planning": "b4561b4dd59eb57cf244432275a9d79bf9cb68e1b0458eff73148eb991742380",
+          "verification": "c0e2564602f5d130a96c35f1f0444e7a1ab72e4b3a1e04a1052159fe07793af1",
+          "sources": "b392b8a2f293c0d165086b18f04f35aad702c0b9ba5ec31dd57ea4edf8a6d424"
+        },
+        "suites": [
+          "assurance/tests/suites/probe.yaml"
+        ],
+        "result": "failed",
+        "guiVerified": false,
+        "steps": [
+          {
+            "id": "CHECK-PROBE",
+            "title": "意図的な誤った期待値",
+            "result": "failed",
+            "checks": [
+              {
+                "title": "エラーが9999件あるという誤った期待",
+                "operator": "equals",
+                "actual": 0,
+                "expected": 9999,
+                "result": "failed"
+              }
+            ],
+            "exitCode": 0
+          }
+        ],
+        "error": "期待値と一致しません: エラーが9999件あるという誤った期待 / {\"actual\":0,\"expected\":9999,\"operator\":\"equals\",\"result\":\"failed\",\"title\":\"エラーが9999件あるという誤った期待\"}"
+      }
+    },
+    {
+      "title": "比較値の欠落を成功にしない",
+      "result": "passed",
+      "expectedFailure": true,
+      "exitCode": 1,
+      "observed": {
+        "recordedAt": "2026-11-30T00:34:12+09:00",
+        "hashes": {
+          "model": "9ed38adec285404f69935652dbdf2e2d0240fdda695e5ec4824c77ebc7d13e29",
+          "catalog": "82344e102ed96b7cedeba6c14cc068c21a644fd328fc56aff65dc0854f135727",
+          "planning": "b4561b4dd59eb57cf244432275a9d79bf9cb68e1b0458eff73148eb991742380",
+          "verification": "bb87c4c53bc876006ca16fd6f39a5929347805c58c04b64c72e4a0a0c87a7cf1",
+          "sources": "b392b8a2f293c0d165086b18f04f35aad702c0b9ba5ec31dd57ea4edf8a6d424"
+        },
+        "suites": [
+          "assurance/tests/suites/probe.yaml"
+        ],
+        "result": "failed",
+        "guiVerified": false,
+        "steps": [
+          {
+            "id": "CHECK-PROBE",
+            "title": "意図的な存在しない値",
+            "result": "failed",
+            "checks": [],
+            "exitCode": 0
+          }
+        ],
+        "error": "比較する値がありません: ['current', 'raw', 'missingKey']"
+      }
+    },
+    {
+      "title": "未知の比較方法をYDEスキーマが拒否する",
+      "result": "passed",
+      "expectedFailure": true,
+      "exitCode": 1,
+      "observed": {
+        "recordedAt": "2026-11-30T00:34:28+09:00",
+        "hashes": {
+          "model": "9ed38adec285404f69935652dbdf2e2d0240fdda695e5ec4824c77ebc7d13e29",
+          "catalog": "82344e102ed96b7cedeba6c14cc068c21a644fd328fc56aff65dc0854f135727",
+          "planning": "b4561b4dd59eb57cf244432275a9d79bf9cb68e1b0458eff73148eb991742380",
+          "verification": "18a2f54ed07e322cc9ebee3eeb0b879f04a799cf166026d3b51acf7e3022bb27",
+          "sources": "b392b8a2f293c0d165086b18f04f35aad702c0b9ba5ec31dd57ea4edf8a6d424"
+        },
+        "suites": [
+          "assurance/tests/suites/probe.yaml"
+        ],
+        "result": "failed",
+        "guiVerified": false,
+        "steps": [],
+        "error": "実行前の YDE 検証に失敗しました: {'schemaErrors': [], 'files': [{'file': 'assurance/tests/suites/probe.yaml', 'issues': [{'severity': 'ERROR', 'path': 'steps[0].checks[0].operator', 'message': '「比較方法」の値「misspelled」は選択肢 [equals, unordered-equals, contains, text-contains, at-least, count, unique, each-equals, absent-keys, occurrences] に含まれていません'}]}], 'errors': 1, 'warnings': 0} 出力を書きました: C:\\Users\\myany\\IdeaProjects\\yaml-design-editor-local-codex\\scratchpad\\emergency-care-yaml-runs\\run-vhxuk0r0\\cli-0001.out\n"
+      }
+    },
+    {
+      "title": "拒否されるはずの操作の成功を失敗にする",
+      "result": "passed",
+      "expectedFailure": true,
+      "exitCode": 1,
+      "observed": {
+        "recordedAt": "2026-11-30T00:34:44+09:00",
+        "hashes": {
+          "model": "9ed38adec285404f69935652dbdf2e2d0240fdda695e5ec4824c77ebc7d13e29",
+          "catalog": "82344e102ed96b7cedeba6c14cc068c21a644fd328fc56aff65dc0854f135727",
+          "planning": "b4561b4dd59eb57cf244432275a9d79bf9cb68e1b0458eff73148eb991742380",
+          "verification": "8b2206c68096b7a347b72be40e9b5fbaef26529803c7646a01fb33e76da6b2a5",
+          "sources": "b392b8a2f293c0d165086b18f04f35aad702c0b9ba5ec31dd57ea4edf8a6d424"
+        },
+        "suites": [
+          "assurance/tests/suites/probe.yaml"
+        ],
+        "result": "failed",
+        "guiVerified": false,
+        "steps": [
+          {
+            "id": "CHECK-PROBE",
+            "title": "正常な検証を拒否と誤認しない",
+            "result": "failed",
+            "checks": [],
+            "exitCode": 0
+          }
+        ],
+        "error": "拒否すべき操作が成功しました。"
+      }
+    },
+    {
+      "title": "件数の真偽値を整数と同一視しない",
+      "result": "passed",
+      "expectedFailure": true,
+      "exitCode": 1,
+      "observed": {
+        "recordedAt": "2026-11-30T00:35:09+09:00",
+        "hashes": {
+          "model": "9ed38adec285404f69935652dbdf2e2d0240fdda695e5ec4824c77ebc7d13e29",
+          "catalog": "82344e102ed96b7cedeba6c14cc068c21a644fd328fc56aff65dc0854f135727",
+          "planning": "b4561b4dd59eb57cf244432275a9d79bf9cb68e1b0458eff73148eb991742380",
+          "verification": "250e615e8d01b5e449090d6bb70bd3be09d32a73a720ea3ab5145e7efbbc2b10",
+          "sources": "b392b8a2f293c0d165086b18f04f35aad702c0b9ba5ec31dd57ea4edf8a6d424"
+        },
+        "suites": [
+          "assurance/tests/suites/probe.yaml"
+        ],
+        "result": "failed",
+        "guiVerified": false,
+        "steps": [
+          {
+            "id": "CHECK-PROBE",
+            "title": "空配列の件数とfalseを同一視しない",
+            "result": "failed",
+            "checks": [],
+            "exitCode": 0
+          }
+        ],
+        "error": "比較方法の期待値の型が不正です: count は整数を指定してください。"
+      }
+    }
+  ]
+}

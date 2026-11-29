@@ -1,0 +1,13 @@
+id: SPEC-R49
+title: 救急隊QRレコードの保持と登録
+kind: function
+baselineClass: changed
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-2-2-1-1
+sources:
+- FR-F-2-2-1-1
+- FR-SRC-05-02
+statement: システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。
+acceptance: 実証中の救急隊への名称変更を反映し、画像に埋め込まれる隊・車両がレコードと対応することを確認する。ER図のQRコードURLとの関係も確認する。
+notes: DEC-10で実行する台帳と原仕様を区別する。実認証・QR画像の意味検証・管理者権限を、CRUDの成功だけで充足としない。

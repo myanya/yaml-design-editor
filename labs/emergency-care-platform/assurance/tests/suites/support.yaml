@@ -1,0 +1,515 @@
+id: TEST-SUPPORT
+title: 医療機関ユーザー・救急隊QRの代替モデル
+description: 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-S-001
+  title: 業務ダッシュボードにユーザー・QRの保守対象がある
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - projected
+    - users
+    operator: equals
+    expected:
+    - HUSER-001
+  - title: 保存値・一覧の確認
+    path:
+    - projected
+    - qrs
+    operator: equals
+    expected:
+    - QRC-001
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    users:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: id
+          equals: hospital-users
+        $then:
+          $each: rows
+          $build:
+            $copy: id
+      $flatten: true
+    qrs:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: id
+          equals: emergency-qrs
+        $then:
+          $each: rows
+          $build:
+            $copy: id
+      $flatten: true
+  args:
+  - care-dashboard
+- id: CHECK-S-002
+  title: 所属先の未使用病院を登録
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空病院3
+    medicalArea: AREA-01
+    email: hospital3@example.invalid
+  args:
+  - register-hospital
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-003
+  title: PF-01から医療機関ユーザーを登録
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空の追加応対者
+    hospital: HOSP-03
+  args:
+  - register-hospital-user
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-004
+  title: 利用者と所属を一覧で確認
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - HUSER-001
+    - HUSER-002
+  - title: 保存値・一覧の確認
+    path:
+    - projected
+    - selected
+    operator: equals
+    expected:
+    - 氏名・表示名（模擬）: 架空の追加応対者
+      所属医療機関: HOSP-03
+  args:
+  - hospital-user-master
+  project:
+    selected:
+      $each: current.rows
+      $build:
+        $when:
+          path: id
+          equals: HUSER-002
+        $then:
+          $copy: values
+- id: CHECK-S-005
+  title: 利用者が所属する病院の削除を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params: {}
+  rejection: 参照が残る医療機関
+  unchanged:
+  - data/**/*
+  args:
+  - delete-hospital
+  - --on
+  - HOSP-03
+  - --apply
+- id: CHECK-S-006
+  title: 利用者の氏名と所属を変更
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空の変更応対者
+    hospital: HOSP-02
+  args:
+  - update-hospital-user
+  - --on
+  - HUSER-002
+  - --apply
+- id: CHECK-S-007
+  title: 変更した利用者の保存値を確認
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - HUSER-001
+    - HUSER-002
+  - title: 保存値・一覧の確認
+    path:
+    - projected
+    - selected
+    operator: equals
+    expected:
+    - 氏名・表示名（模擬）: 架空の変更応対者
+      所属医療機関: HOSP-02
+  args:
+  - hospital-user-master
+  project:
+    selected:
+      $each: current.rows
+      $build:
+        $when:
+          path: id
+          equals: HUSER-002
+        $then:
+          $copy: values
+- id: CHECK-S-008
+  title: 所属変更後の参照がない病院を削除
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params: {}
+  args:
+  - delete-hospital
+  - --on
+  - HOSP-03
+  - --apply
+- id: CHECK-S-009
+  title: 存在しない所属先での登録を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 拒否する利用者
+    hospital: HOSP-99
+  rejection: HOSP-99
+  unchanged:
+  - data/**/*
+  args:
+  - register-hospital-user
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-010
+  title: 存在しない所属先への更新を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 拒否する変更
+    hospital: HOSP-99
+  rejection: HOSP-99
+  unchanged:
+  - data/**/*
+  args:
+  - update-hospital-user
+  - --on
+  - HUSER-002
+  - --apply
+- id: CHECK-S-011
+  title: 資格情報を操作入力に持ち込むことを拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空応対者
+    hospital: HOSP-01
+    password: fixture-only
+  rejection: password
+  unchanged:
+  - data/**/*
+  args:
+  - register-hospital-user
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-012
+  title: 追加利用者を削除
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params: {}
+  args:
+  - delete-hospital-user
+  - --on
+  - HUSER-002
+  - --apply
+- id: CHECK-S-013
+  title: 削除後も初期利用者が残る
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - HUSER-001
+  args:
+  - hospital-user-master
+- id: CHECK-S-014
+  title: QRレコードを模擬画像付きで登録
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空の追加QR（読取不可）
+    team: TEAM-01
+    vehicle: 架空車両002
+    qrUrl: https://example.invalid/patient?vehicle=002
+    qrImage: data/assets/qr-placeholder.svg
+  args:
+  - register-emergency-qr
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-015
+  title: QRレコードの隊・車両・URL・画像を確認
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - QRC-001
+    - QRC-002
+  - title: 保存値・一覧の確認
+    path:
+    - projected
+    - selected
+    operator: equals
+    expected:
+    - QRレコードの名称: 架空の追加QR（読取不可）
+      救急隊: TEAM-01
+      救急車車両番号: 架空車両002
+      QRコードURL（モデル内の記録）: https://example.invalid/patient?vehicle=002
+      QR画像ファイル: data/assets/qr-placeholder.svg
+  args:
+  - emergency-qr-master
+  project:
+    selected:
+      $each: current.rows
+      $build:
+        $when:
+          path: id
+          equals: QRC-002
+        $then:
+          $copy: values
+- id: CHECK-S-016
+  title: QRの名称・車両・URL・画像参照を更新
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 更新した架空QR（読取不可）
+    team: TEAM-01
+    vehicle: 架空車両003
+    qrUrl: https://example.invalid/patient?vehicle=003
+    qrImage: data/assets/qr-placeholder-b.svg
+  args:
+  - update-emergency-qr
+  - --on
+  - QRC-002
+  - --apply
+- id: CHECK-S-017
+  title: QRの更新結果を一覧で確認
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - QRC-001
+    - QRC-002
+  - title: 保存値・一覧の確認
+    path:
+    - projected
+    - selected
+    operator: equals
+    expected:
+    - QRレコードの名称: 更新した架空QR（読取不可）
+      救急隊: TEAM-01
+      救急車車両番号: 架空車両003
+      QRコードURL（モデル内の記録）: https://example.invalid/patient?vehicle=003
+      QR画像ファイル: data/assets/qr-placeholder-b.svg
+  args:
+  - emergency-qr-master
+  project:
+    selected:
+      $each: current.rows
+      $build:
+        $when:
+          path: id
+          equals: QRC-002
+        $then:
+          $copy: values
+- id: CHECK-S-018
+  title: 存在しない隊でのQR登録を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空の追加QR（読取不可）
+    team: TEAM-99
+    vehicle: 架空車両002
+    qrUrl: https://example.invalid/patient?vehicle=002
+    qrImage: data/assets/qr-placeholder.svg
+  rejection: TEAM-99
+  unchanged:
+  - data/**/*
+  args:
+  - register-emergency-qr
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-019
+  title: 存在しない隊へのQR更新を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 更新した架空QR（読取不可）
+    team: TEAM-99
+    vehicle: 架空車両003
+    qrUrl: https://example.invalid/patient?vehicle=003
+    qrImage: data/assets/qr-placeholder-b.svg
+  rejection: TEAM-99
+  unchanged:
+  - data/**/*
+  args:
+  - update-emergency-qr
+  - --on
+  - QRC-002
+  - --apply
+- id: CHECK-S-020
+  title: 存在しない画像の登録を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空の追加QR（読取不可）
+    team: TEAM-01
+    vehicle: 架空車両002
+    qrUrl: https://example.invalid/patient?vehicle=002
+    qrImage: data/assets/missing.svg
+  rejection: missing.svg
+  unchanged:
+  - data/**/*
+  args:
+  - register-emergency-qr
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-021
+  title: 画像以外の拡張子への更新を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 更新した架空QR（読取不可）
+    team: TEAM-01
+    vehicle: 架空車両003
+    qrUrl: https://example.invalid/patient?vehicle=003
+    qrImage: sources/originals/03-business-functions.pdf
+  rejection: png / jpg / jpeg / svg
+  unchanged:
+  - data/**/*
+  args:
+  - update-emergency-qr
+  - --on
+  - QRC-002
+  - --apply
+- id: CHECK-S-022
+  title: 必須のQR画像を省いた登録を拒否
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params:
+    title: 架空の追加QR（読取不可）
+    team: TEAM-01
+    vehicle: 架空車両002
+    qrUrl: https://example.invalid/patient?vehicle=002
+  rejection: qrImage
+  unchanged:
+  - data/**/*
+  args:
+  - register-emergency-qr
+  - --on
+  - PF-01
+  - --apply
+- id: CHECK-S-023
+  title: QRレコードを削除しても画像ファイルは保持
+  source: assurance/tests/suites/support.yaml
+  command: action
+  checks: []
+  params: {}
+  unchanged:
+  - data/assets/**/*
+  args:
+  - delete-emergency-qr
+  - --on
+  - QRC-002
+  - --apply
+- id: CHECK-S-024
+  title: QR削除後も初期レコードが残る
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - QRC-001
+  args:
+  - emergency-qr-master
+- id: CHECK-S-025
+  title: 新規登録入口のPF-01を維持
+  source: assurance/tests/suites/support.yaml
+  command: view
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - PF-01
+  args:
+  - operation-entry
+- id: CHECK-S-026
+  title: 全保守操作後の参照とファイルの整合
+  source: assurance/tests/suites/support.yaml
+  command: validate
+  checks:
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 保存値・一覧の確認
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0

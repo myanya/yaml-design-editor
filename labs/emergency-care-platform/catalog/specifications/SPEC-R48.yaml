@@ -1,0 +1,13 @@
+id: SPEC-R48
+title: 医療機関ユーザーの参照・更新・削除
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-2-1-2-1
+sources:
+- FR-F-2-1-2-1
+- FR-SRC-05-02
+statement: システム管理者が医療機関ユーザーを参照・更新・削除する。
+acceptance: 一覧と変更・削除を確認し、認証基盤側のユーザーと整合して反映されること、管理者権限を確認する。
+notes: DEC-10で実行する台帳と原仕様を区別する。実認証・QR画像の意味検証・管理者権限を、CRUDの成功だけで充足としない。

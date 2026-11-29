@@ -4,11 +4,16 @@ kind: task
 parent: WP-20
 order: 2003
 breakdown: defined
-status: planned
+status: in-progress
 owner: Codex
-summary: 原機能55行の全条件を評価単位へ分解した状態には達していない。
-nextAction: 原機能行ごとに子仕様と未分解条件を確認する。
-evidence: []
+summary: 運用支援のユーザー登録・保守、QRレコード登録・保守を4仕様へ分解した。原機能55行の全条件の分解は途中。
+nextAction: 他の原機能行にも子仕様と未分解条件を対応づけ、取り込み漏れを確認する。
+evidence:
+- catalog/specifications/SPEC-R47.yaml
+- catalog/specifications/SPEC-R48.yaml
+- catalog/specifications/SPEC-R49.yaml
+- catalog/specifications/SPEC-R50.yaml
+- assurance/decisions/DEC-10.yaml
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

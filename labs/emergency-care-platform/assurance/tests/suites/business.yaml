@@ -49,6 +49,8 @@ steps:
     - medical-area
     - emergency-phone
     - hospital-phone
+    - hospital-user
+    - emergency-qr
   - title: 業務以外のスキーマ
     path:
     - projected

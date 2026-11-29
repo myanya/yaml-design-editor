@@ -4,13 +4,26 @@ kind: task
 parent: WP-40
 order: 4003
 breakdown: defined
-status: planned
+status: done
 owner: Codex
-summary: 隊・車両の保持はあるが、QR画像と利用者保守は未着手。
-nextAction: 対象仕様を分解し、YDEの実行モデルまたは理由付きの代替へ結ぶ。
-evidence: []
+summary: 医療機関ユーザー台帳と救急隊QRレコードの6操作・2一覧を追加。4要求を分解し、26手順で保守・参照整合・画像不備の拒否を確認。実認証・QR読取の残差を記録した。
+nextAction: 代替モデルと差異の整理は完了。WP-40-04の時間制御へ進む。GAP-10/11の実接続は後続設計で判断する。
+evidence:
+- .yde/schemas/business/support-types.yaml
+- .yde/schemas/business/support-operations.yaml
+- assurance/decisions/DEC-10.yaml
+- assurance/tests/suites/support.yaml
+- assurance/VERIFICATION.md
+- output/operation-traceability.md
 references:
-- GAP-06
+- SPEC-R47
+- SPEC-R48
+- SPEC-R49
+- SPEC-R50
+- DEC-10
+- GAP-01
+- GAP-10
+- GAP-11
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: QRと医療機関ユーザー管理へ展開する

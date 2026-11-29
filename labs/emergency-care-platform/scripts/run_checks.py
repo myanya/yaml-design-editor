@@ -143,6 +143,8 @@ class Runner:
             raise ValueError('定義で出力形式・出力ファイルを上書きできません。')
         self.counter += 1
         output = self.temp / f'cli-{self.counter:04}.out'
+        # 次のスイートでは番号を再利用する。出力を伴わない拒否で以前の結果を読まない。
+        output.unlink(missing_ok=True)
         proc = subprocess.run(self.cli + [command, str(self.root), *args, '--format', 'json', '--output-file', str(output)],
                               cwd=REPO, capture_output=True, encoding='utf-8', timeout=180)
         result = (read(output) if text else json.loads(output.read_text(encoding='utf-8-sig'))) if output.exists() else None

@@ -13,6 +13,7 @@
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
+| TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
 | TEST-TRACEABILITY ダッシュボードから要求仕様への追跡 | 13 | 全業務操作と閲覧区画を実際の定義へ照合する。未実現の条件、実験用追加、参照切れ、逆引き、YDEによる対応表の再生成を確認する。 |
 
 ## 具体的な検証
@@ -170,7 +171,33 @@
 | [CHECK-P-024 負例の復元後の検証](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 16 |
 | [CHECK-P-025 検証管理の一覧・状態遷移・負例を解決](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
 | [CHECK-P-026 検証一覧をYAML原本から再生成](../assurance/tests/suites/progress.yaml) | report | 0 | — | — |
-| [CHECK-T-001 操作17件と閲覧9件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
+| [CHECK-S-001 業務ダッシュボードにユーザー・QRの保守対象がある](../assurance/tests/suites/support.yaml) | view | 3 | — | — |
+| [CHECK-S-002 所属先の未使用病院を登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-003 PF-01から医療機関ユーザーを登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-004 利用者と所属を一覧で確認](../assurance/tests/suites/support.yaml) | view | 2 | — | — |
+| [CHECK-S-005 利用者が所属する病院の削除を拒否](../assurance/tests/suites/support.yaml) | action | 0 | 参照が残る医療機関 | — |
+| [CHECK-S-006 利用者の氏名と所属を変更](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-007 変更した利用者の保存値を確認](../assurance/tests/suites/support.yaml) | view | 2 | — | — |
+| [CHECK-S-008 所属変更後の参照がない病院を削除](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-009 存在しない所属先での登録を拒否](../assurance/tests/suites/support.yaml) | action | 0 | HOSP-99 | — |
+| [CHECK-S-010 存在しない所属先への更新を拒否](../assurance/tests/suites/support.yaml) | action | 0 | HOSP-99 | — |
+| [CHECK-S-011 資格情報を操作入力に持ち込むことを拒否](../assurance/tests/suites/support.yaml) | action | 0 | password | — |
+| [CHECK-S-012 追加利用者を削除](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-013 削除後も初期利用者が残る](../assurance/tests/suites/support.yaml) | view | 1 | — | — |
+| [CHECK-S-014 QRレコードを模擬画像付きで登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-015 QRレコードの隊・車両・URL・画像を確認](../assurance/tests/suites/support.yaml) | view | 2 | — | — |
+| [CHECK-S-016 QRの名称・車両・URL・画像参照を更新](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-017 QRの更新結果を一覧で確認](../assurance/tests/suites/support.yaml) | view | 2 | — | — |
+| [CHECK-S-018 存在しない隊でのQR登録を拒否](../assurance/tests/suites/support.yaml) | action | 0 | TEAM-99 | — |
+| [CHECK-S-019 存在しない隊へのQR更新を拒否](../assurance/tests/suites/support.yaml) | action | 0 | TEAM-99 | — |
+| [CHECK-S-020 存在しない画像の登録を拒否](../assurance/tests/suites/support.yaml) | action | 0 | missing.svg | — |
+| [CHECK-S-021 画像以外の拡張子への更新を拒否](../assurance/tests/suites/support.yaml) | action | 0 | png / jpg / jpeg / svg | — |
+| [CHECK-S-022 必須のQR画像を省いた登録を拒否](../assurance/tests/suites/support.yaml) | action | 0 | qrImage | — |
+| [CHECK-S-023 QRレコードを削除しても画像ファイルは保持](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
+| [CHECK-S-024 QR削除後も初期レコードが残る](../assurance/tests/suites/support.yaml) | view | 1 | — | — |
+| [CHECK-S-025 新規登録入口のPF-01を維持](../assurance/tests/suites/support.yaml) | view | 1 | — | — |
+| [CHECK-S-026 全保守操作後の参照とファイルの整合](../assurance/tests/suites/support.yaml) | validate | 2 | — | — |
+| [CHECK-T-001 操作23件と閲覧11件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-002 実際の全業務操作と対応台帳のモデル参照が一致する](../assurance/tests/suites/traceability.yaml) | action | 1 | — | — |
 | [CHECK-T-003 業務ダッシュボードの全閲覧区画と対応台帳が一致する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-004 要求・出典・評価を結合して未実現の条件も残す](../assurance/tests/suites/traceability.yaml) | view | 3 | — | — |

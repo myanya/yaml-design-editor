@@ -1,0 +1,236 @@
+id: support-operations
+name: ユーザー・QR台帳の保守操作
+kind: library
+actions:
+- id: register-hospital-user
+  label: 医療機関ユーザー（模擬台帳）を登録する
+  description: 管理台帳の模擬操作。認証ユーザーの発行やQR画像の生成・読取は行わない。
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: title
+    label: 氏名・表示名（模擬）
+    type: line
+    required: true
+    role: title
+  - key: hospital
+    label: 所属医療機関
+    type: ref
+    required: true
+    idPatterns:
+    - HOSP-*
+  do:
+  - insert:
+      of: p
+      path: hospitalUsers
+      params:
+        title:
+          $copy: title
+        hospital:
+          $copy: hospital
+- id: update-hospital-user
+  label: 医療機関ユーザー（模擬台帳）を更新する
+  target:
+    entity: hospital-user
+  params:
+  - key: title
+    label: 氏名・表示名（模擬）
+    type: line
+    required: true
+    role: title
+  - key: hospital
+    label: 所属医療機関
+    type: ref
+    required: true
+    idPatterns:
+    - HOSP-*
+  input:
+    submit: all
+    initial:
+      title:
+        $copy: title
+        $of: self
+      hospital:
+        $copy: hospital
+        $of: self
+  do:
+  - set:
+      of: self
+      path: title
+      value:
+        $copy: title
+  - set:
+      of: self
+      path: hospital
+      value:
+        $copy: hospital
+- id: delete-hospital-user
+  label: 医療機関ユーザー（模擬台帳）を削除する
+  description: 台帳の行を削除する。認証アカウントの失効や画像ファイルの削除は行わない。
+  target:
+    entity: hospital-user
+  require:
+  - id: no-hospital-user-referrers
+    match:
+    - node:
+        entity: hospital-user
+        bind: m
+    - edge:
+        dir: in
+    - node:
+        bind: r
+    expect: absent
+    message: 参照が残る医療機関ユーザー（模擬台帳）は削除できません。
+  do:
+  - delete:
+      of: self
+      path: ''
+- id: register-emergency-qr
+  label: 救急隊QRレコードを登録する
+  description: 管理台帳の模擬操作。認証ユーザーの発行やQR画像の生成・読取は行わない。
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: title
+    label: QRレコードの名称
+    type: line
+    required: true
+    role: title
+  - key: team
+    label: 救急隊
+    type: ref
+    required: true
+    idPatterns:
+    - TEAM-*
+  - key: vehicle
+    label: 救急車車両番号
+    type: line
+    required: true
+  - key: qrUrl
+    label: QRコードURL（モデル内の記録）
+    type: line
+    required: true
+  - key: qrImage
+    label: QR画像ファイル
+    type: file
+    required: true
+    extensions:
+    - png
+    - jpg
+    - jpeg
+    - svg
+  do:
+  - insert:
+      of: p
+      path: emergencyQrCodes
+      params:
+        title:
+          $copy: title
+        team:
+          $copy: team
+        vehicle:
+          $copy: vehicle
+        qrUrl:
+          $copy: qrUrl
+        qrImage:
+          $copy: qrImage
+- id: update-emergency-qr
+  label: 救急隊QRレコードを更新する
+  target:
+    entity: emergency-qr
+  params:
+  - key: title
+    label: QRレコードの名称
+    type: line
+    required: true
+    role: title
+  - key: team
+    label: 救急隊
+    type: ref
+    required: true
+    idPatterns:
+    - TEAM-*
+  - key: vehicle
+    label: 救急車車両番号
+    type: line
+    required: true
+  - key: qrUrl
+    label: QRコードURL（モデル内の記録）
+    type: line
+    required: true
+  - key: qrImage
+    label: QR画像ファイル
+    type: file
+    required: true
+    extensions:
+    - png
+    - jpg
+    - jpeg
+    - svg
+  input:
+    submit: all
+    initial:
+      title:
+        $copy: title
+        $of: self
+      team:
+        $copy: team
+        $of: self
+      vehicle:
+        $copy: vehicle
+        $of: self
+      qrUrl:
+        $copy: qrUrl
+        $of: self
+      qrImage:
+        $copy: qrImage
+        $of: self
+  do:
+  - set:
+      of: self
+      path: title
+      value:
+        $copy: title
+  - set:
+      of: self
+      path: team
+      value:
+        $copy: team
+  - set:
+      of: self
+      path: vehicle
+      value:
+        $copy: vehicle
+  - set:
+      of: self
+      path: qrUrl
+      value:
+        $copy: qrUrl
+  - set:
+      of: self
+      path: qrImage
+      value:
+        $copy: qrImage
+- id: delete-emergency-qr
+  label: 救急隊QRレコードを削除する
+  description: 台帳の行を削除する。認証アカウントの失効や画像ファイルの削除は行わない。
+  target:
+    entity: emergency-qr
+  require:
+  - id: no-emergency-qr-referrers
+    match:
+    - node:
+        entity: emergency-qr
+        bind: m
+    - edge:
+        dir: in
+    - node:
+        bind: r
+    expect: absent
+    message: 参照が残る救急隊QRレコードは削除できません。
+  do:
+  - delete:
+      of: self
+      path: ''

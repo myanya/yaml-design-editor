@@ -1,0 +1,13 @@
+id: SPEC-R47
+title: 医療機関ユーザーの所属と登録
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-2-1-1-1
+sources:
+- FR-F-2-1-1-1
+- FR-SRC-05-02
+statement: システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。
+acceptance: 所属先と利用者を保持し、医療機関向けサイトの利用者を発行できる。管理者による操作であることも確認する。
+notes: DEC-10で実行する台帳と原仕様を区別する。実認証・QR画像の意味検証・管理者権限を、CRUDの成功だけで充足としない。

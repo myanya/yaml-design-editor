@@ -1,0 +1,19 @@
+id: CAP-A21
+title: 救急隊QRレコードを登録する
+kind: action
+basis: requirement
+model: register-emergency-qr
+entryViews:
+- operation-entry
+specifications:
+- SPEC-R49
+checks:
+- CHECK-S-014
+- CHECK-S-015
+- CHECK-S-018
+- CHECK-S-020
+- CHECK-S-022
+decisions:
+- DEC-10
+scope: 模擬台帳の登録・保存値・一覧への反映を確認する。
+limitations: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。

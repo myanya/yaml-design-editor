@@ -1,0 +1,13 @@
+id: SCEN-10
+title: 医療機関ユーザーとQR台帳の保守
+specifications:
+- SPEC-R47
+- SPEC-R48
+- SPEC-R49
+- SPEC-R50
+initial: 全データが架空の作業コピー。初期のHUSER-001とQRC-001があり、QR画像は読取不能な模擬SVGである。
+steps: 利用者とQRレコードを登録・参照・更新・削除する。所属中の病院削除、不明な病院・隊、画像の欠落・不正拡張子を試す。
+expected: 保守結果をダッシュボードから確認でき、不正入力はファイルを変更せず拒否される。親のPF-01、他の初期データ、画像ファイルは残る。
+runner: scripts/run_checks.py
+limitation: 台帳モデルの検証。認証ユーザーの発行失効、管理者認可、QRの生成読取や画像内容の正しさは含まない。
+verification: TEST-SUPPORT

@@ -1,0 +1,67 @@
+id: support-types
+name: 運用支援の代替モデル
+kind: library
+definitions:
+  医療機関ユーザー台帳:
+    type: object
+    unknownFields: error
+    entity:
+      type: hospital-user
+      defines: true
+    fields:
+    - key: id
+      label: ID
+      type: id
+      required: true
+      pattern: HUSER-[0-9]{3}
+    - key: title
+      label: 氏名・表示名（模擬）
+      type: line
+      required: true
+      role: title
+    - key: hospital
+      label: 所属医療機関
+      type: ref
+      required: true
+      idPatterns:
+      - HOSP-*
+  救急隊QRレコード:
+    type: object
+    unknownFields: error
+    entity:
+      type: emergency-qr
+      defines: true
+    fields:
+    - key: id
+      label: ID
+      type: id
+      required: true
+      pattern: QRC-[0-9]{3}
+    - key: title
+      label: QRレコードの名称
+      type: line
+      required: true
+      role: title
+    - key: team
+      label: 救急隊
+      type: ref
+      required: true
+      idPatterns:
+      - TEAM-*
+    - key: vehicle
+      label: 救急車車両番号
+      type: line
+      required: true
+    - key: qrUrl
+      label: QRコードURL（モデル内の記録）
+      type: line
+      required: true
+    - key: qrImage
+      label: QR画像ファイル
+      type: file
+      required: true
+      extensions:
+      - png
+      - jpg
+      - jpeg
+      - svg

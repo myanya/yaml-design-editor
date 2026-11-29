@@ -9,4 +9,4 @@ disposition: adopt
 review: reviewed
 reason: 機能行を取り込む。備考の変更・将来案は本文の要求と区別して読む。
 excerpt: 救急隊QRコードレコードを、システム管理者が参照・更新・削除する
-notes: ー
+notes: ー DEC-10で運用支援の該当箇所を描画・本文照合。台帳と実認証、QR画像とURLの関係を区別した。ページ全体の分解完了を意味しない。

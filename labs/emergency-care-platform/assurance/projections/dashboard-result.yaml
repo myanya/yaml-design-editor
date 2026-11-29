@@ -1,0 +1,45 @@
+id: dashboard-result
+description: 連続する画面検証では比較に使う対象ID・操作・保存値だけを保持し、全画面の表示情報を履歴へ蓄積しない。
+build:
+  raw:
+    errors:
+      $copy: errors
+    warnings:
+      $copy: warnings
+    actions:
+      $each: actions
+      $build:
+        name:
+          $copy: name
+        target:
+          $copy: target
+    sections:
+      $each: sections
+      $build:
+        id:
+          $copy: id
+        rows:
+          $each: rows
+          $build:
+            id:
+              $copy: id
+  fields:
+    $entries:
+      $each: aspects
+      $build:
+        $each: fields
+        $build:
+          key:
+            $copy: key
+          value:
+            $first:
+            - $copy: value
+            - null
+      $flatten: true
+  created:
+    $each: changes
+    $build:
+      id:
+        $copy: content.id
+      status:
+        $copy: content.status

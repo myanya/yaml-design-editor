@@ -1,0 +1,13 @@
+id: hospital-user-master
+name: 医療機関ユーザー（模擬台帳）
+description: 架空データの保守。実認証・QR読取の確認とは別に扱う。
+rows:
+  match:
+  - node:
+      entity: hospital-user
+      bind: m
+columns:
+- label: 氏名・表示名（模擬）
+  path: title
+- label: 所属医療機関
+  path: hospital

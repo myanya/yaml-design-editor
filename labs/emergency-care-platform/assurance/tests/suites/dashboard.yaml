@@ -1,7 +1,7 @@
 id: TEST-DASHBOARD
 title: 業務ダッシュボードの操作対象と状態更新
 description: ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。
-projection: assurance/projections/cli-result.yaml
+projection: assurance/projections/dashboard-result.yaml
 steps:
 - id: CHECK-D-001
   title: 登録・事案・回答・各マスタの対象をダッシュボードから選べる
@@ -100,7 +100,7 @@ steps:
   command: action
   args: []
   checks:
-  - title: 17操作の受け手
+  - title: 23操作の受け手
     path:
     - projected
     - 対象付き操作
@@ -140,6 +140,18 @@ steps:
       target: 'entity: hospital-phone'
     - name: delete-hospital-phone
       target: 'entity: hospital-phone'
+    - name: register-hospital-user
+      target: 'entity: care-platform'
+    - name: update-hospital-user
+      target: 'entity: hospital-user'
+    - name: delete-hospital-user
+      target: 'entity: hospital-user'
+    - name: register-emergency-qr
+      target: 'entity: care-platform'
+    - name: update-emergency-qr
+      target: 'entity: emergency-qr'
+    - name: delete-emergency-qr
+      target: 'entity: emergency-qr'
   project:
     対象付き操作:
       $each: current.raw.actions

@@ -1,0 +1,18 @@
+id: CAP-A19
+title: 医療機関ユーザーを更新する
+kind: action
+basis: requirement
+model: update-hospital-user
+entryViews:
+- hospital-user-master
+specifications:
+- SPEC-R48
+checks:
+- CHECK-S-006
+- CHECK-S-007
+- CHECK-S-008
+- CHECK-S-010
+decisions:
+- DEC-10
+scope: 模擬台帳の登録・保存値・一覧への反映を確認する。
+limitations: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。

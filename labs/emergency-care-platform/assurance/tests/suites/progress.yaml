@@ -912,6 +912,8 @@ steps:
     - medical-area
     - emergency-phone
     - hospital-phone
+    - hospital-user
+    - emergency-qr
   restore:
   - planning/work-packages/WP-99.yaml
   legacy: verify_progress.py / 15

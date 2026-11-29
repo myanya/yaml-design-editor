@@ -1,0 +1,19 @@
+id: CAP-V10
+title: 医療機関ユーザー台帳
+kind: view
+basis: requirement
+model: hospital-user-master
+entryViews:
+- hospital-user-master
+specifications:
+- SPEC-R47
+- SPEC-R48
+checks:
+- CHECK-S-001
+- CHECK-S-004
+- CHECK-S-007
+- CHECK-S-013
+decisions:
+- DEC-10
+scope: 保守する対象を一覧から選び、保存値と関連する要求を確認する。
+limitations: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。

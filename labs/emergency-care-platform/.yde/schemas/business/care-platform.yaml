@@ -78,3 +78,27 @@ root:
           path: id
           prefix: HPHONE-
           digits: 3
+  - key: hospitalUsers
+    label: 医療機関ユーザー（模擬台帳）
+    type: array
+    item:
+      type: support-types#医療機関ユーザー台帳
+    default: []
+    methods:
+      insert:
+        id:
+          path: id
+          prefix: HUSER-
+          digits: 3
+  - key: emergencyQrCodes
+    label: 救急隊QRレコード
+    type: array
+    item:
+      type: support-types#救急隊QRレコード
+    default: []
+    methods:
+      insert:
+        id:
+          path: id
+          prefix: QRC-
+          digits: 3

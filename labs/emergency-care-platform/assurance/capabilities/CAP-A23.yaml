@@ -1,0 +1,17 @@
+id: CAP-A23
+title: 救急隊QRレコードを削除する
+kind: action
+basis: requirement
+model: delete-emergency-qr
+entryViews:
+- emergency-qr-master
+specifications:
+- SPEC-R50
+checks:
+- CHECK-S-023
+- CHECK-S-024
+- CHECK-S-025
+decisions:
+- DEC-10
+scope: 模擬台帳の登録・保存値・一覧への反映を確認する。
+limitations: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。

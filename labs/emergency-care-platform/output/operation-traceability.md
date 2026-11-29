@@ -245,6 +245,90 @@
 
 残る条件: 過去の通知記録の保持は実験条件。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。
 
+### CAP-A18 医療機関ユーザーを登録する
+
+[YAML原本](../assurance/capabilities/CAP-A18.yaml) · 操作 · 原仕様に対応
+
+入口: operation-entry  / 定義: register-hospital-user
+
+対応・関連仕様: [SPEC-R47](../catalog/specifications/SPEC-R47.yaml)
+
+検証: CHECK-S-003 CHECK-S-004 CHECK-S-005 CHECK-S-009 CHECK-S-011
+
+模擬台帳の登録・保存値・一覧への反映を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
+### CAP-A19 医療機関ユーザーを更新する
+
+[YAML原本](../assurance/capabilities/CAP-A19.yaml) · 操作 · 原仕様に対応
+
+入口: hospital-user-master  / 定義: update-hospital-user
+
+対応・関連仕様: [SPEC-R48](../catalog/specifications/SPEC-R48.yaml)
+
+検証: CHECK-S-006 CHECK-S-007 CHECK-S-008 CHECK-S-010
+
+模擬台帳の登録・保存値・一覧への反映を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
+### CAP-A20 医療機関ユーザーを削除する
+
+[YAML原本](../assurance/capabilities/CAP-A20.yaml) · 操作 · 原仕様に対応
+
+入口: hospital-user-master  / 定義: delete-hospital-user
+
+対応・関連仕様: [SPEC-R48](../catalog/specifications/SPEC-R48.yaml)
+
+検証: CHECK-S-012 CHECK-S-013 CHECK-S-025
+
+模擬台帳の登録・保存値・一覧への反映を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
+### CAP-A21 救急隊QRレコードを登録する
+
+[YAML原本](../assurance/capabilities/CAP-A21.yaml) · 操作 · 原仕様に対応
+
+入口: operation-entry  / 定義: register-emergency-qr
+
+対応・関連仕様: [SPEC-R49](../catalog/specifications/SPEC-R49.yaml)
+
+検証: CHECK-S-014 CHECK-S-015 CHECK-S-018 CHECK-S-020 CHECK-S-022
+
+模擬台帳の登録・保存値・一覧への反映を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
+### CAP-A22 救急隊QRレコードを更新する
+
+[YAML原本](../assurance/capabilities/CAP-A22.yaml) · 操作 · 原仕様に対応
+
+入口: emergency-qr-master  / 定義: update-emergency-qr
+
+対応・関連仕様: [SPEC-R50](../catalog/specifications/SPEC-R50.yaml)
+
+検証: CHECK-S-016 CHECK-S-017 CHECK-S-019 CHECK-S-021
+
+模擬台帳の登録・保存値・一覧への反映を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
+### CAP-A23 救急隊QRレコードを削除する
+
+[YAML原本](../assurance/capabilities/CAP-A23.yaml) · 操作 · 原仕様に対応
+
+入口: emergency-qr-master  / 定義: delete-emergency-qr
+
+対応・関連仕様: [SPEC-R50](../catalog/specifications/SPEC-R50.yaml)
+
+検証: CHECK-S-023 CHECK-S-024 CHECK-S-025
+
+模擬台帳の登録・保存値・一覧への反映を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
 ### CAP-V01 患者・マスタの登録入口
 
 [YAML原本](../assurance/capabilities/CAP-V01.yaml) · 閲覧・入口 · 実験用追加
@@ -371,6 +455,34 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 
 残る条件: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。
 
+### CAP-V10 医療機関ユーザー台帳
+
+[YAML原本](../assurance/capabilities/CAP-V10.yaml) · 閲覧・入口 · 原仕様に対応
+
+入口: hospital-user-master  / 定義: hospital-user-master
+
+対応・関連仕様: [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml)
+
+検証: CHECK-S-001 CHECK-S-004 CHECK-S-007 CHECK-S-013
+
+保守する対象を一覧から選び、保存値と関連する要求を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
+### CAP-V11 救急隊QRレコード
+
+[YAML原本](../assurance/capabilities/CAP-V11.yaml) · 閲覧・入口 · 原仕様に対応
+
+入口: emergency-qr-master  / 定義: emergency-qr-master
+
+対応・関連仕様: [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml)
+
+検証: CHECK-S-001 CHECK-S-015 CHECK-S-017 CHECK-S-024
+
+保守する対象を一覧から選び、保存値と関連する要求を確認する。
+
+残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+
 
 ## 仕様・出典・評価への逆引き
 
@@ -443,7 +555,8 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) | バイタル入力を初期状態で非表示とし、表示とJCS/GCS方式を切り替える。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 未充足 | [AS-R37](../assurance/assessments/AS-R37.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) | 生年月日は和暦・西暦を選択して入力する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 未充足 | [AS-R38](../assurance/assessments/AS-R38.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) | 実証参加医療機関が属する全二次医療圏を初期選択する。 | [FR-F-1-1-2-6](../catalog/fragments/FR-F-1-1-2-6.yaml)  | 充足 | [AS-R39](../assurance/assessments/AS-R39.yaml)  |
-| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [FR-F-1-1-2-1](../catalog/fragments/FR-F-1-1-2-1.yaml)  | 部分充足 | [AS-R40](../assurance/assessments/AS-R40.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-06](../assurance/gaps/GAP-06.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [FR-F-1-1-2-1](../catalog/fragments/FR-F-1-1-2-1.yaml)  | 部分充足 | [AS-R40](../assurance/assessments/AS-R40.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
+| [CAP-V11](../assurance/capabilities/CAP-V11.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [FR-F-1-1-2-1](../catalog/fragments/FR-F-1-1-2-1.yaml)  | 部分充足 | [AS-R40](../assurance/assessments/AS-R40.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
 | [CAP-A12](../assurance/capabilities/CAP-A12.yaml) | [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) | 管理者が救急隊通知受信用電話番号を登録する。 | [FR-F-2-3-1-1](../catalog/fragments/FR-F-2-3-1-1.yaml)  | 部分充足 | [AS-R41](../assurance/assessments/AS-R41.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-A13](../assurance/capabilities/CAP-A13.yaml) | [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) | 管理者が通知先を参照・更新・削除する。 | [FR-F-2-3-2-1](../catalog/fragments/FR-F-2-3-2-1.yaml)  | 部分充足 | [AS-R42](../assurance/assessments/AS-R42.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-A14](../assurance/capabilities/CAP-A14.yaml) | [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) | 管理者が通知先を参照・更新・削除する。 | [FR-F-2-3-2-1](../catalog/fragments/FR-F-2-3-2-1.yaml)  | 部分充足 | [AS-R42](../assurance/assessments/AS-R42.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
@@ -457,3 +570,13 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A11](../assurance/capabilities/CAP-A11.yaml) | [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | 管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml)  | 部分充足 | [AS-R45](../assurance/assessments/AS-R45.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml)  |
 | [CAP-V06](../assurance/capabilities/CAP-V06.yaml) | [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | 管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml)  | 部分充足 | [AS-R45](../assurance/assessments/AS-R45.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) | 参加医療機関の属する二次医療圏から複数を選ぶ。 | [FR-F-1-1-2-6](../catalog/fragments/FR-F-1-1-2-6.yaml)  | 部分充足 | [AS-R46](../assurance/assessments/AS-R46.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A18](../assurance/capabilities/CAP-A18.yaml) | [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R47](../assurance/assessments/AS-R47.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
+| [CAP-V10](../assurance/capabilities/CAP-V10.yaml) | [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R47](../assurance/assessments/AS-R47.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
+| [CAP-A19](../assurance/capabilities/CAP-A19.yaml) | [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R48](../assurance/assessments/AS-R48.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
+| [CAP-A20](../assurance/capabilities/CAP-A20.yaml) | [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R48](../assurance/assessments/AS-R48.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
+| [CAP-V10](../assurance/capabilities/CAP-V10.yaml) | [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R48](../assurance/assessments/AS-R48.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
+| [CAP-A21](../assurance/capabilities/CAP-A21.yaml) | [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。 | [FR-F-2-2-1-1](../catalog/fragments/FR-F-2-2-1-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R49](../assurance/assessments/AS-R49.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
+| [CAP-V11](../assurance/capabilities/CAP-V11.yaml) | [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。 | [FR-F-2-2-1-1](../catalog/fragments/FR-F-2-2-1-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R49](../assurance/assessments/AS-R49.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
+| [CAP-A22](../assurance/capabilities/CAP-A22.yaml) | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [FR-F-2-2-2-1](../catalog/fragments/FR-F-2-2-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R50](../assurance/assessments/AS-R50.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
+| [CAP-A23](../assurance/capabilities/CAP-A23.yaml) | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [FR-F-2-2-2-1](../catalog/fragments/FR-F-2-2-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R50](../assurance/assessments/AS-R50.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
+| [CAP-V11](../assurance/capabilities/CAP-V11.yaml) | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [FR-F-2-2-2-1](../catalog/fragments/FR-F-2-2-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R50](../assurance/assessments/AS-R50.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |

@@ -35,3 +35,14 @@ hospitalPhones:
   title: 病院2の端末
   hospital: HOSP-02
   number: '00000000003'
+hospitalUsers:
+- id: HUSER-001
+  title: 架空病院1の応対者
+  hospital: HOSP-01
+emergencyQrCodes:
+- id: QRC-001
+  title: 架空救急隊のQRレコード（読取未実装）
+  team: TEAM-01
+  vehicle: 架空車両001
+  qrUrl: https://example.invalid/patient?team=TEAM-01&vehicle=001
+  qrImage: data/assets/qr-placeholder.svg

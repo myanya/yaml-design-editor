@@ -1,0 +1,11 @@
+id: RUN-YAML-04
+title: ユーザー・QR台帳を含む業務モデル全件検証
+recordedAt: '2026-11-30T00:16:55'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: 9ed38adec285404f69935652dbdf2e2d0240fdda695e5ec4824c77ebc7d13e29
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-04.json
+command: scratchpad/emergency-care-qr-users/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-qr-users/final.json
+scope: 業務97、進捗・検証管理26、標準状態遷移1（2ケース）、ダッシュボード21、要求追跡13、入力規則6、ユーザー・QR保守26の計190手順と検証器の負例5ケース。businessスコープの10エンティティ、23操作・11閲覧と仕様88組の対応を確認。追加保守では登録・更新・削除と所属中の病院削除拒否、不明参照・画像不備の拒否時の無変更を確認。モデル・カタログ・差異台帳・計画・検証・ランナー・原資料を版照合。付属SVGは読取不能な代用品でありQR生成読取の証跡ではない。認証ユーザー発行失効・管理者認可・実配信は未接続。GUIの今回の追加操作は未確認で、旧証跡の範囲を拡張しない。

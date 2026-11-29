@@ -4,11 +4,16 @@ kind: task
 parent: WP-50
 order: 5003
 breakdown: defined
-status: planned
+status: in-progress
 owner: Codex
-summary: 未分解の資料箇所を含めた全体の対応・評価は未完了。
-nextAction: WP-20の分解に合わせ、未対応も含めて理由と次の確認を付ける。
-evidence: []
+summary: 先行43仕様にユーザー・QR管理の4仕様を追加し、47仕様へ評価を拡張した。全資料の未分解条件を含む評価は継続中。
+nextAction: WP-20の分解に合わせて対象を追加し、台帳操作の検証と実接続の未実現を区別して判定する。
+evidence:
+- assurance/assessments/AS-R47.yaml
+- assurance/assessments/AS-R48.yaml
+- assurance/assessments/AS-R49.yaml
+- assurance/assessments/AS-R50.yaml
+- assurance/VERIFICATION.md
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
