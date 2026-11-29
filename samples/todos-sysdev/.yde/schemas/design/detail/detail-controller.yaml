@@ -1,0 +1,161 @@
+id: detail-controller
+name: 詳細設計項目一覧（Controller）
+kind: document
+description: >-
+  具体システムモデルの「Controller（URL と遷移）」。Controller 1 つを 1 ファイル（CTL-）にし、ハンドラ 1 つを 1 レコード（HDL-）にする。
+  エンティティごとの Controller（kind: entity）は、詳細画面を表示するハンドラ（handlers）と、操作ごとのグループ（operations。入力 → 確認 → 入力へ戻る → 確定のハンドラ）を持つ。
+  一覧画面ごとの Controller（kind: list）は、一覧画面を表示するハンドラを持つ。
+  操作・処理フロー・Form・画面・テンプレート・Mapper のメソッド・セッション属性・業務エラーのメッセージ・画面遷移・対象エンティティは ID で参照する。
+  リクエストの URL・処理の説明・表示用の Service 名・Form の初期値の式は、値のまま持つ（プログラム設計が必要とする情報を、この段が渡す）。
+  オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、Controller のクラス名（class）とハンドラのメソッド名（method）。適用したオーバーライドは decisions に残る。
+  画面遷移設計は、このレコードを読むビュー。生成物（.yde/transforms/design/detail/detail-controllers.yaml）で、手で直さない
+match: design/detail/final/controllers/**/*.yaml
+entity:
+  type: sysdev-controller
+  defines: true
+definitions:
+  セッションの利用:
+    type: object
+    fields:
+      - key: puts
+        label: put する属性
+        type: array
+        item: { type: ref, idPatterns: [SES-*] }
+      - key: reads
+        label: read する属性
+        type: array
+        item: { type: ref, idPatterns: [SES-*] }
+      - key: removes
+        label: 削除する属性
+        type: array
+        item: { type: ref, idPatterns: [SES-*] }
+    unknownFields: error
+  ハンドラ:
+    type: object
+    fields:
+      - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^HDL-\S+$', description: HDL-Controller の名前.既定のメソッド名（メソッド名をオーバーライドしても ID は変わらない） }
+      - { key: method, label: メソッド名, type: string, required: true, role: title }
+      - { key: stage, label: 段階, type: enum, required: true, values: [show, input, confirm, back, execute], description: show＝画面の表示・input＝入力画面・confirm＝確認画面・back＝入力へ戻る・execute＝確定 }
+      - { key: operation, label: 操作, type: ref, idPatterns: [ACT-*], description: 操作のハンドラが処理する操作（表示のハンドラは持たない） }
+      - { key: start, label: ホーム, type: boolean, description: アプリが最初に表示する一覧画面のハンドラ }
+      - { key: request, label: リクエスト, type: string, required: true }
+      - key: screen
+        label: 表示する画面
+        type: ref
+        idPatterns: [SCR-*]
+      - key: page
+        label: テンプレート
+        type: ref
+        idPatterns: [PAGE-*]
+      - key: params
+        label: リクエストパラメータ
+        type: array
+        display: table
+        item:
+          type: object
+          fields:
+            - { key: key, label: キー, type: string, required: true }
+            - { key: label, label: 名称, type: string }
+            - { key: multiple, label: 複数, type: boolean }
+          unknownFields: error
+      - { key: does, label: 処理の説明, type: string }
+      - { key: service, label: 表示用の Service, type: string, description: 表示のハンドラが呼ぶ Service のクラス名.メソッド名（対応するレコードが詳細設計に無いので、値のまま持つ） }
+      - key: reads
+        label: 読み出し
+        type: array
+        item: { type: ref, idPatterns: [MTH-*] }
+      - key: sections
+        label: セクションごとの読み出し
+        type: array
+        display: table
+        item:
+          type: object
+          fields:
+            - { key: section, label: セクション, type: ref, required: true, idPatterns: [SEC-*] }
+            - { key: select, label: 一覧の読み出し, type: ref, idPatterns: [MTH-*] }
+            - { key: count, label: 件数の読み出し, type: ref, idPatterns: [MTH-*] }
+          unknownFields: error
+      - key: candidates
+        label: 選択肢の読み出し
+        type: array
+        item: { type: ref, idPatterns: [MTH-*] }
+      - key: calls
+        label: 確認で呼ぶチェック
+        type: array
+        item: { type: string }
+        description: Service のチェックのメソッド（クラス名.メソッド名。処理フローのレコードの confirm から求めた値）
+      - { key: session, label: セッションの利用, type: セッションの利用 }
+      - key: refusals
+        label: 業務エラーのメッセージ
+        type: array
+        item: { type: ref, idPatterns: [MSG-*] }
+    unknownFields: error
+root:
+  type: object
+  fields:
+    - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^CTL-\S+$' }
+    - key: source
+      label: 対象
+      type: ref
+      required: true
+      idPatterns: [ENT-*, SCR-*]
+      description: エンティティごとの Controller はエンティティ、一覧画面の Controller は一覧画面のレコード
+    - { key: kind, label: 種類, type: enum, required: true, values: [entity, list] }
+    - { key: class, label: クラス名, type: string, required: true, role: title }
+    - { key: label, label: 名称, type: string }
+    - key: handlers
+      label: 表示のハンドラ
+      type: array
+      item: { type: ハンドラ }
+    - key: operations
+      label: 操作ごとのハンドラ
+      type: array
+      item:
+        type: object
+        fields:
+          - { key: operation, label: 操作, type: ref, required: true, idPatterns: [ACT-*] }
+          - { key: label, label: 名称, type: string }
+          - { key: process, label: 処理フロー, type: ref, required: true, idPatterns: [PRC-*] }
+          - { key: form, label: Form, type: ref, idPatterns: [FRM-*] }
+          - { key: receiver, label: 対象エンティティ, type: ref, idPatterns: [ENT-*] }
+          - { key: returnTo, label: 確定後の遷移先, type: string }
+          - key: starts
+            label: 遷移元
+            type: array
+            display: table
+            item:
+              type: object
+              fields:
+                - { key: transition, label: 画面遷移, type: ref, required: true, idPatterns: [NAV-*] }
+                - { key: from, label: 遷移元画面, type: ref, required: true, idPatterns: [SCR-*] }
+                - { key: place, label: ボタンの場所, type: string }
+              unknownFields: error
+          - key: input
+            label: 入力ハンドラが使う値
+            type: object
+            fields:
+              - { key: initial, label: Form の初期値, type: any, description: 入力パラメータのキーごとの、値の式 }
+              - { key: carried, label: 画面が引き継ぐ値, type: any, description: 入力パラメータのキーごとの、値の式 }
+              - key: items
+                label: 入力する項目
+                type: array
+                item:
+                  type: object
+                  fields:
+                    - { key: key, label: キー, type: string, required: true }
+                    - { key: clearedBy, label: 値を削除するフラグ, type: string }
+                  unknownFields: error
+            unknownFields: error
+          - key: handlers
+            label: ハンドラ
+            type: array
+            item: { type: ハンドラ }
+        unknownFields: error
+    - key: decisions
+      label: 適用したオーバーライド
+      type: array
+      item:
+        type: object
+        unknownFields: allow
+        fields: []
+  unknownFields: error

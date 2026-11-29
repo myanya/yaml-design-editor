@@ -1,0 +1,1314 @@
+id: detail-controllers
+name: 詳細設計項目一覧（Controller）
+description: >-
+  具体システムモデルの「Controller（URL と遷移）」を、ID 付きレコードで作る（ADR-0042）。Controller 1 つを 1 ファイル（CTL-）にし、
+  ハンドラ 1 つを 1 レコード（HDL-）にする。エンティティごとの Controller（詳細画面の表示と、そのエンティティを主語にする操作）と、
+  一覧画面ごとの Controller を作る。操作のハンドラは、操作ごとのグループ（operations）に、入力 → 確認 → 入力へ戻る → 確定の順で持つ。
+  ほかのレコードは ID で参照する: 操作（ACT-）・処理フロー（PRC-）・Form（FRM-）・画面（SCR-）・テンプレート（PAGE-）・
+  Mapper のメソッド（MTH-）・セッション属性（SES-）・業務エラーのメッセージ（MSG-）・遷移元の画面遷移（NAV-）・対象エンティティ（ENT-）。
+  リクエストの URL・処理の説明（does）・表示用の Service 名は値のまま持つ。入力ハンドラが Form に設定する初期値と、
+  画面が引き継ぐ値（input）も、プログラム設計が必要とするので、ここが渡す。
+  入力は、基本設計のレコード（画面・操作・エンティティと項目・一覧の検索条件）と、同じ詳細設計のレコード
+  （処理フロー・画面コンポーネントと入力）だけで、業務モデル・中間ファイル・名前のマッピングテーブルは読まない。
+  固定のルール: 書き込みは POST だけ・確認で入力バリデーションとデータ制約のチェック・確定でトークンを照合して再チェック・
+  確定の後は遷移元画面へリダイレクト（PRG）・セッションはセッション情報設計の属性だけを使う。
+  詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、Controller の ID（クラス名 class）とハンドラの ID（メソッド名 method）を
+  対象にして、ここで直接適用する。存在しない対象と、変更できない属性は、合成がエラーで止める。オーバーライド前のファイルは作らない
+scope: business
+each: designControllers
+output: design/detail/final/controllers/{path}.yaml
+dependsOn:
+  - basic-screens
+  - basic-operations
+  - basic-entities
+  - basic-queries
+  - basic-transitions
+  - basic-messages
+  - detail-processes
+  - detail-table-access
+  - detail-pages-lists
+  - detail-pages-details
+  - detail-pages-operations
+  - detail-session
+  - detail-document-input-gate
+input:
+  $apply: model
+  $with:
+    # オーバーライドのうち、Controller（CTL-）とハンドラ（HDL-）を対象にするもの
+    decisions:
+      $each:
+        $view: detail-decisions-input
+      $flatten: true
+      $build:
+        $when:
+          - or:
+              - path: values.decision.target
+                startsWith: CTL-
+              - path: values.decision.target
+                startsWith: HDL-
+        $then:
+          - $copy: values.decision
+    controllers:
+      $concat:
+        # エンティティごとの Controller（詳細画面があるか、そのエンティティを主語にする操作の画面があるもの）
+        - $each:
+            $view: basic-model-entities
+          $flatten: true
+          $build:
+            $apply: entity-controller
+            $with:
+              entity:
+                $copy: values.record
+        # 一覧画面ごとの Controller
+        - $each:
+            $view: basic-model-screens
+          $flatten: true
+          $build:
+            $when:
+              - path: values.record.kind
+                equals: list
+            $then:
+              $apply: list-controller
+              $with:
+                screen:
+                  $copy: values.record
+build:
+  $apply: named-controller
+  $with:
+    names:
+      $copy: designDecided.records
+      $of: model
+    applied:
+      $copy: designDecided.decisions
+      $of: model
+rules:
+  - id: first
+    with:
+      - matches
+    build:
+      $copy: '[0]'
+      $of: matches
+  # ---- 入力の組み立て ----
+  # オーバーライドを適用した名前（Controller のクラス名・ハンドラのメソッド名）を、ID ごとに求める。
+  # 存在しない対象と、変更できない属性は、ここで合成がエラーで止める
+  - id: model
+    with:
+      - controllers
+      - decisions
+    build:
+      designControllers:
+        $copy: .
+        $of: controllers
+      designDecided:
+        $compose:
+          derived:
+            $concat:
+              - $each: .
+                $of: controllers
+                $build:
+                  id:
+                    $copy: id
+                  value:
+                    class:
+                      $copy: class
+                  source:
+                    id: rule-detail-controllers
+                    document: .yde/transforms/design/detail/detail-controllers.yaml
+              - $each: .
+                $of: controllers
+                $flatten: true
+                $build:
+                  $concat:
+                    - $each: handlers
+                      $build:
+                        $apply: handler-name
+                    - $each: operations
+                      $flatten: true
+                      $build:
+                        $each: handlers
+                        $build:
+                          $apply: handler-name
+          additions: []
+          changes:
+            $each: .
+            $of: decisions
+            $bind: decision
+            $flatten: true
+            $build:
+              $eachEntry: set
+              $flatten: true
+              $build:
+                $apply: name-change
+                $with:
+                  decision:
+                    $copy: .
+                    $of: decision
+  - id: handler-name
+    build:
+      id:
+        $copy: id
+      value:
+        method:
+          $copy: method
+      source:
+        id: rule-detail-controllers
+        document: .yde/transforms/design/detail/detail-controllers.yaml
+  - id: name-change
+    with:
+      - decision
+    when:
+      - of: decision
+        path: target
+        startsWith: CTL-
+      - path: $key
+        equals: class
+    build:
+      - target:
+          $copy: target
+          $of: decision
+        path:
+          - $key
+        value:
+          $copy: .
+        priority: individual
+        source:
+          id:
+            $copy: id
+            $of: decision
+          document: design/detail/inputs/decisions.yaml
+  - id: name-change
+    with:
+      - decision
+    when:
+      - of: decision
+        path: target
+        startsWith: HDL-
+      - path: $key
+        equals: method
+    build:
+      - target:
+          $copy: target
+          $of: decision
+        path:
+          - $key
+        value:
+          $copy: .
+        priority: individual
+        source:
+          id:
+            $copy: id
+            $of: decision
+          document: design/detail/inputs/decisions.yaml
+  - id: name-change
+    with:
+      - decision
+    build:
+      - target:
+          $format: '{t}（{k} は、この対象では変更できません）'
+          $with:
+            t:
+              $copy: target
+              $of: decision
+            k: $key
+        set:
+          $copy: set
+          $of: decision
+        priority: individual
+        source:
+          id:
+            $copy: id
+            $of: decision
+          document: design/detail/inputs/decisions.yaml
+  # ---- エンティティごとの Controller ----
+  - id: entity-controller
+    with:
+      - entity
+    build:
+      $apply: entity-controller-of
+      $with:
+        entity:
+          $copy: .
+          $of: entity
+        shows:
+          $each:
+            $view: basic-model-screens
+          $flatten: true
+          $build:
+            $apply: show-handler
+            $at: values.record
+            $with:
+              entity:
+                $copy: .
+                $of: entity
+        operations:
+          $each:
+            $view: basic-model-screens
+          $flatten: true
+          $build:
+            $when:
+              - path: values.record.kind
+                equals: operation
+            $then:
+              $apply: operation-of-entity
+              $with:
+                entity:
+                  $copy: .
+                  $of: entity
+                screen:
+                  $copy: values.record
+  - id: entity-controller-of
+    with:
+      - entity
+      - shows
+      - operations
+    when:
+      - or:
+          - of: shows
+            path: .
+            empty: false
+          - of: operations
+            path: .
+            empty: false
+    build:
+      - id:
+          $format: CTL-{s}
+          $with:
+            s:
+              $copy: source
+              $of: entity
+        path:
+          $copy: source
+          $of: entity
+        source:
+          $copy: id
+          $of: entity
+        kind: entity
+        class:
+          $format: '{n}Controller'
+          $with:
+            'n':
+              $case:
+                $copy: source
+                $of: entity
+              $as: pascal
+        label:
+          $format: '{l}の画面の動き'
+          $with:
+            l:
+              $copy: label
+              $of: entity
+        handlers:
+          $copy: .
+          $of: shows
+        operations:
+          $copy: .
+          $of: operations
+        ids:
+          $concat:
+            - - $format: CTL-{s}
+                $with:
+                  s:
+                    $copy: source
+                    $of: entity
+            - $each: .
+              $of: shows
+              $build:
+                $copy: id
+            - $each: .
+              $of: operations
+              $flatten: true
+              $build:
+                $each: handlers
+                $build:
+                  $copy: id
+  - id: entity-controller-of
+    with:
+      - entity
+      - shows
+      - operations
+    build: []
+  # 詳細画面を表示するハンドラ（画面のレコード SCR- の kind が detail で、エンティティがこの Controller のもの）
+  - id: show-handler
+    with:
+      - entity
+    when:
+      - path: kind
+        equals: detail
+      - path: entity
+        equals:
+          $copy: id
+          $of: entity
+    build:
+      - id:
+          $format: HDL-{s}.show
+          $with:
+            s:
+              $copy: source
+              $of: entity
+        method: show
+        stage: show
+        request:
+          $format: GET {url}
+        screen:
+          $copy: id
+        page:
+          $format: PAGE-{source}
+        does: 対象エンティティを読んで詳細画面を出す（無ければ「見つかりません」）
+        service:
+          $format: '{n}Service.findDetail'
+          $with:
+            'n':
+              $case:
+                $copy: source
+                $of: entity
+              $as: pascal
+        reads:
+          - $format: MTH-{s}.findDetail
+            $with:
+              s:
+                $copy: source
+                $of: entity
+        session:
+          reads:
+            - SES-notice
+  - id: show-handler
+    with:
+      - entity
+    build: []
+  # 操作の画面のレコード（SCR-）に、操作（ACT-）と処理フロー（PRC-）を ID で取得して結合する。
+  # 操作の主語（subject）がこのエンティティのものだけを、操作のグループにする
+  - id: operation-of-entity
+    with:
+      - entity
+      - screen
+    build:
+      $apply: operation-entry
+      $with:
+        op:
+          ctl:
+            $copy: source
+            $of: entity
+          method:
+            $case:
+              $copy: source
+              $of: screen
+            $as: camel
+          screen:
+            $copy: .
+            $of: screen
+          action:
+            $apply: first
+            $with:
+              matches:
+                $each:
+                  $view: basic-model-operations
+                $build:
+                  $when:
+                    - path: values.record.id
+                      equals:
+                        $copy: operation
+                        $of: screen
+                  $then:
+                    id:
+                      $copy: values.record.id
+                    label:
+                      $copy: values.record.label
+                    subject:
+                      $copy: values.record.subject
+                    receiver:
+                      $copy: values.record.receiver
+                    receiverName:
+                      $value:
+                        extract:
+                          - path: values.record.receiver
+                          - ^ENT-(.*)$
+                    row:
+                      $copy: values.record.row
+                    inputs:
+                      $copy: values.record.inputs
+          process:
+            $apply: first
+            $with:
+              matches:
+                $each:
+                  $view: detail-model-processes
+                $build:
+                  $when:
+                    - path: values.record.source
+                      equals:
+                        $copy: operation
+                        $of: screen
+                  $then:
+                    id:
+                      $copy: values.record.id
+                    inputs:
+                      $copy: values.record.inputs
+                    service:
+                      $copy: values.record.service
+                    confirm:
+                      $copy: values.record.confirm
+  - id: operation-entry
+    with:
+      - op
+    when:
+      - of: op
+        path: action.subject
+        equals:
+          $copy: ctl
+          $of: op
+    build:
+      $apply: operation-body
+      $of: op
+      $with:
+        op:
+          $copy: .
+          $of: op
+  - id: operation-entry
+    with:
+      - op
+    build: []
+  # 操作 1 つのグループ。現在の場所は、結合した操作（ctl・method・screen・action・process）
+  - id: operation-body
+    with:
+      - op
+    build:
+      - operation:
+          $copy: action.id
+        label:
+          $copy: action.label
+        process:
+          $copy: process.id
+        form:
+          $when:
+            - path: process.inputs
+              empty: false
+          $then:
+            $format: FRM-{screen.source}
+        receiver:
+          $copy: action.receiver
+        returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+        # 遷移元: この操作のボタンがある画面と場所（画面遷移のレコード NAV- を ID で参照する）
+        starts:
+          $apply: starts
+          $with:
+            operation:
+              $copy: action.id
+        # 入力ハンドラが Form に設定する初期値（initial）・画面が引き継ぐ値（carried）・入力する項目（items）
+        input:
+          $apply: input-binding
+          $with:
+            initial:
+              $each: action.inputs
+              $flatten: true
+              $build:
+                $when:
+                  - path: initial
+                    exists: true
+                  - path: carried
+                    exists: false
+                $then:
+                  - key:
+                      $copy: key
+                    value:
+                      $copy: initial
+            carried:
+              $each: action.inputs
+              $flatten: true
+              $build:
+                $when:
+                  - path: initial
+                    exists: true
+                  - path: carried
+                    equals: true
+                $then:
+                  - key:
+                      $copy: key
+                    value:
+                      $copy: initial
+            items:
+              $each: screen.input.items
+              $bind: prm
+              $flatten: true
+              $build:
+                $each: action.inputs
+                $of: op
+                $flatten: true
+                $build:
+                  $when:
+                    - path: id
+                      equals:
+                        $copy: .
+                        $of: prm
+                  $then:
+                    - key:
+                        $copy: key
+                      clearedBy:
+                        $copy: clearedBy
+        handlers:
+          $concat:
+            - $when:
+                - path: screen.input
+                  exists: true
+              $then:
+                - id:
+                    $format: HDL-{ctl}.{method}Input
+                  method:
+                    $format: '{method}Input'
+                  operation:
+                    $copy: action.id
+                  stage: input
+                  request:
+                    $copy: screen.input.request
+                  screen:
+                    $copy: screen.input.id
+                  page:
+                    $format: PAGE-{screen.source}.input
+                  does:
+                    $first:
+                      - $when:
+                          - path: action.receiver
+                            exists: true
+                        $then: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
+                      - 初期値でフォームを作って入力画面を出す
+                  reads:
+                    $concat:
+                      - $when:
+                          - path: action.receiver
+                            exists: true
+                        $then:
+                          - $format: MTH-{action.receiverName}.findById
+                      - $group:
+                          $each: process.inputs
+                          $build:
+                            $first:
+                              - $copy: target
+                              - $copy: item.target
+                        $by:
+                          $copy: .
+                        $build:
+                          $format: MTH-{key}.selectAll
+            - - id:
+                  $format: HDL-{ctl}.{method}Confirm
+                method:
+                  $format: '{method}Confirm'
+                operation:
+                  $copy: action.id
+                stage: confirm
+                request:
+                  $copy: screen.confirm.request
+                screen:
+                  $copy: screen.confirm.id
+                page:
+                  $format: PAGE-{screen.source}.confirm
+                does:
+                  $first:
+                    - $when:
+                        - path: screen.input
+                          exists: true
+                      $then: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は hidden 項目）
+                    - $when:
+                        - path: action.row
+                          exists: true
+                      $then: 対象エンティティを読み、行のボタンが渡した番号をフォームに受けて検査し（@Validated）、確認画面を出す（番号は hidden 項目）
+                    - 対象エンティティを読んで確認画面を出す
+                reads:
+                  $concat:
+                    - $when:
+                        - path: action.receiver
+                          exists: true
+                      $then:
+                        - $format: MTH-{action.receiverName}.findById
+                # 確認で呼ぶ、Service のチェックのメソッド（処理フローのレコードの confirm。Service のクラス名.メソッド名）
+                calls:
+                  $each: process.confirm
+                  $build:
+                    $format: '{c}.{method}'
+                    $with:
+                      c:
+                        $copy: process.service.class
+                        $of: op
+                session:
+                  puts:
+                    - SES-token
+            - $when:
+                - path: screen.confirm.back
+                  exists: true
+              $then:
+                - id:
+                    $format: HDL-{ctl}.{method}Back
+                  method:
+                    $format: '{method}Back'
+                  operation:
+                    $copy: action.id
+                  stage: back
+                  request:
+                    $copy: screen.confirm.back.request
+                  screen:
+                    $copy: screen.input.id
+                  page:
+                    $format: PAGE-{screen.source}.input
+                  does: hidden 項目の値で入力画面を出す
+            - - id:
+                  $format: HDL-{ctl}.{method}
+                method:
+                  $copy: method
+                operation:
+                  $copy: action.id
+                stage: execute
+                request:
+                  $copy: screen.execute.request
+                does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
+                session:
+                  reads:
+                    - SES-token
+                  removes:
+                    - SES-token
+                  puts:
+                    - SES-notice
+                refusals:
+                  $each: screen.execute.refusals
+                  $build:
+                    $format: MSG-{key}
+  # 入力ハンドラが使う値。空の部分は持たない
+  - id: input-binding
+    with:
+      - initial
+      - carried
+      - items
+    build:
+      initial:
+        $when:
+          - of: initial
+            path: .
+            empty: false
+        $then:
+          $entries:
+            $copy: .
+            $of: initial
+      carried:
+        $when:
+          - of: carried
+            path: .
+            empty: false
+        $then:
+          $entries:
+            $copy: .
+            $of: carried
+      items:
+        $when:
+          - of: items
+            path: .
+            empty: false
+        $then:
+          $copy: .
+          $of: items
+  # 遷移元: 一覧画面のボタン → 一覧画面のセクションの行ボタン → 詳細画面のボタン → 詳細画面の表の行ボタン の順
+  - id: starts
+    with:
+      - operation
+    build:
+      $concat:
+        - $each:
+            $view: basic-model-screens
+          $flatten: true
+          $build:
+            $when:
+              - path: values.record.kind
+                equals: list
+            $then:
+              $apply: button-starts
+              $with:
+                buttons:
+                  $copy: values.record.buttons
+                owner:
+                  $copy: values.record.id
+                operation:
+                  $copy: .
+                  $of: operation
+                place: 上部のボタン
+        - $each:
+            $view: basic-model-screens
+          $flatten: true
+          $build:
+            $when:
+              - path: values.record.kind
+                equals: list
+            $then:
+              $apply: section-starts
+              $with:
+                screen:
+                  $copy: values.record
+                operation:
+                  $copy: .
+                  $of: operation
+        - $each:
+            $view: basic-model-screens
+          $flatten: true
+          $build:
+            $when:
+              - path: values.record.kind
+                equals: detail
+            $then:
+              $apply: button-starts
+              $with:
+                buttons:
+                  $copy: values.record.buttons
+                owner:
+                  $copy: values.record.id
+                operation:
+                  $copy: .
+                  $of: operation
+                place: 画面のボタン
+        - $each:
+            $view: basic-model-screens
+          $flatten: true
+          $build:
+            $when:
+              - path: values.record.kind
+                equals: detail
+            $then:
+              $apply: table-starts
+              $with:
+                screen:
+                  $copy: values.record
+                operation:
+                  $copy: .
+                  $of: operation
+  - id: section-starts
+    with:
+      - screen
+      - operation
+    build:
+      $each: sections
+      $of: screen
+      $flatten: true
+      $build:
+        $apply: button-starts
+        $with:
+          buttons:
+            $copy: rowButtons
+          owner:
+            $copy: id
+            $of: screen
+          operation:
+            $copy: .
+            $of: operation
+          place:
+            $format: セクション「{l}」の行のボタン
+            $with:
+              l:
+                $first:
+                  - $copy: label
+                  - $apply: query-label
+                    $with:
+                      ref:
+                        $copy: query
+  - id: table-starts
+    with:
+      - screen
+      - operation
+    build:
+      $each: tables
+      $of: screen
+      $flatten: true
+      $build:
+        $apply: button-starts
+        $with:
+          buttons:
+            $copy: rowButtons
+          owner:
+            $copy: id
+            $of: screen
+          operation:
+            $copy: .
+            $of: operation
+          place:
+            $format: 表「{l}」の行のボタン
+            $with:
+              l:
+                $first:
+                  - $copy: label
+                  - $apply: field-label
+                    $with:
+                      ref:
+                        $copy: item
+  # ボタンの配列のうち、この操作のもの
+  - id: button-starts
+    with:
+      - buttons
+      - owner
+      - operation
+      - place
+    build:
+      $each: .
+      $of: buttons
+      $build:
+        $when:
+          - path: operation
+            equals:
+              $copy: .
+              $of: operation
+        $then:
+          transition:
+            $format: NAV-{n}
+            $with:
+              'n':
+                $value:
+                  extract:
+                    - path: id
+                    - ^BTN-(.*)$
+          from:
+            $copy: .
+            $of: owner
+          place:
+            $copy: .
+            $of: place
+  - id: query-label
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each:
+            $view: basic-model-queries
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.label
+  - id: field-label
+    with:
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each:
+            $view: basic-model-fields
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.label
+  # ---- 一覧画面ごとの Controller ----
+  # 一覧画面のレコード（SCR-）に、テンプレートのレコード（PAGE-）を ID で取得して結合する
+  - id: list-controller
+    with:
+      - screen
+    build:
+      $apply: list-body
+      $with:
+        list:
+          screen:
+            $copy: .
+            $of: screen
+          page:
+            $apply: first
+            $with:
+              matches:
+                $each:
+                  $view: detail-model-pages-lists
+                $build:
+                  $when:
+                    - path: values.record.source
+                      equals:
+                        $copy: id
+                        $of: screen
+                  $then:
+                    $copy: values.record
+  - id: list-body
+    with:
+      - list
+    build:
+      - id:
+          $format: CTL-{s}
+          $with:
+            s:
+              $copy: screen.source
+              $of: list
+        path:
+          $format: dashboards/{s}
+          $with:
+            s:
+              $copy: screen.source
+              $of: list
+        source:
+          $copy: screen.id
+          $of: list
+        kind: list
+        class:
+          $format: '{n}Controller'
+          $with:
+            'n':
+              $case:
+                $copy: screen.source
+                $of: list
+              $as: pascal
+        label:
+          $format: '{l}の画面の動き'
+          $with:
+            l:
+              $copy: screen.label
+              $of: list
+        handlers:
+          - id:
+              $format: HDL-{s}.show
+              $with:
+                s:
+                  $copy: screen.source
+                  $of: list
+            method: show
+            stage: show
+            # アプリのホーム（最初に表示する一覧画面）
+            start:
+              $when:
+                - of: list
+                  path: screen.start
+                  equals: true
+              $then: true
+            request:
+              $format: GET {u}
+              $with:
+                u:
+                  $copy: screen.url
+                  $of: list
+            screen:
+              $copy: screen.id
+              $of: list
+            page:
+              $copy: page.id
+              $of: list
+            # リクエストパラメータ: 絞り込みの入力（テンプレートの filters）と、集計のセクションのセル
+            params:
+              $concat:
+                - $each: page.page.body
+                  $of: list
+                  $flatten: true
+                  $build:
+                    $each: filters.body
+                    $build:
+                      $first:
+                        - $when:
+                            - path: field
+                              exists: true
+                          $then:
+                            key:
+                              $copy: field.item
+                            label:
+                              $copy: field.label
+                        - $when:
+                            - path: choices
+                              exists: true
+                          $then:
+                            key:
+                              $copy: choices.item
+                            label:
+                              $copy: choices.label
+                            multiple: true
+                - $each: screen.sections
+                  $of: list
+                  $flatten: true
+                  $build:
+                    $when:
+                      - path: cell
+                        exists: true
+                    $then:
+                      - key:
+                          $format: '{s}.cell'
+                          $with:
+                            s:
+                              $value:
+                                extract:
+                                  - path: id
+                                  - '[^.]+$'
+                        label:
+                          $format: セクション「{l}」のセル（行と列）
+                          $with:
+                            l:
+                              $first:
+                                - $copy: label
+                                - $apply: query-label
+                                  $with:
+                                    ref:
+                                      $copy: query
+            does: 絞り込みでセクションの一覧と集計を読んで、一覧画面を出す
+            service:
+              $format: '{n}Service.show'
+              $with:
+                'n':
+                  $case:
+                    $copy: screen.source
+                    $of: list
+                  $as: pascal
+            # セクションごとの読み出し（テンプレートのセクションが参照するメソッド）
+            sections:
+              $each: screen.sections
+              $of: list
+              $flatten: true
+              $build:
+                $apply: section-reads
+                $with:
+                  sec:
+                    $copy: id
+                  name:
+                    $value:
+                      extract:
+                        - path: id
+                        - '[^.]+$'
+                  body:
+                    $copy: page.page.body
+                    $of: list
+            candidates:
+              $each: page.page.body
+              $of: list
+              $flatten: true
+              $build:
+                $each: filters.body
+                $flatten: true
+                $build:
+                  $concat:
+                    - $when:
+                        - path: field.candidates.read
+                          exists: true
+                      $then:
+                        - $copy: field.candidates.read
+                    - $when:
+                        - path: choices.candidates.read
+                          exists: true
+                      $then:
+                        - $copy: choices.candidates.read
+            session:
+              reads:
+                - SES-notice
+        operations: []
+        ids:
+          - $format: CTL-{s}
+            $with:
+              s:
+                $copy: screen.source
+                $of: list
+          - $format: HDL-{s}.show
+            $with:
+              s:
+                $copy: screen.source
+                $of: list
+  # 画面のセクション（SEC-）の読み出し: テンプレートのコンポーネントツリーから、同じ名前のセクションを探して、参照しているメソッドを取得する
+  - id: section-reads
+    with:
+      - sec
+      - name
+      - body
+    build:
+      $each: .
+      $of: body
+      $flatten: true
+      $build:
+        $each: section.body
+        $flatten: true
+        $build:
+          $when:
+            - path: section.id
+              equals:
+                $copy: .
+                $of: name
+          $then:
+            - section:
+                $copy: .
+                $of: sec
+              select:
+                $first:
+                  - $copy: section.body[0].table.read
+                  - $copy: section.body[0].matrix.read
+              count:
+                $copy: section.count
+  # ---- 出力: オーバーライドを適用した名前に置き換える ----
+  - id: decided-name
+    with:
+      - names
+      - ref
+    build:
+      $apply: first
+      $with:
+        matches:
+          $each: .
+          $of: names
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $first:
+                - $copy: value.class
+                - $copy: value.method
+  - id: named-controller
+    with:
+      - names
+      - applied
+    build:
+      id:
+        $copy: id
+      source:
+        $copy: source
+      kind:
+        $copy: kind
+      class:
+        $apply: decided-name
+        $with:
+          names:
+            $copy: .
+            $of: names
+          ref:
+            $copy: id
+      label:
+        $copy: label
+      handlers:
+        $each: handlers
+        $build:
+          $apply: named-handler
+          $with:
+            names:
+              $copy: .
+              $of: names
+            handler:
+              $copy: .
+      operations:
+        $each: operations
+        $build:
+          $apply: named-operation
+          $with:
+            names:
+              $copy: .
+              $of: names
+      decisions:
+        $apply: own-decisions
+        $with:
+          list:
+            $each: .
+            $of: applied
+            $bind: d
+            $flatten: true
+            $build:
+              $each: ids
+              $of: element
+              $flatten: true
+              $build:
+                $when:
+                  - path: .
+                    equals:
+                      $copy: target
+                      $of: d
+                $then:
+                  - target:
+                      $copy: target
+                      $of: d
+                    path:
+                      $copy: path
+                      $of: d
+                    value:
+                      $copy: selected[0].value
+                      $of: d
+                    by:
+                      $each: selected
+                      $of: d
+                      $build:
+                        $copy: source.id
+  - id: own-decisions
+    with:
+      - list
+    when:
+      - of: list
+        path: .
+        empty: false
+    build:
+      $copy: .
+      $of: list
+  - id: named-operation
+    with:
+      - names
+    build:
+      $entries:
+        $eachEntry: .
+        $flatten: true
+        $build:
+          $apply: operation-entry-value
+          $with:
+            names:
+              $copy: .
+              $of: names
+  - id: operation-entry-value
+    with:
+      - names
+    when:
+      - path: $key
+        equals: handlers
+    build:
+      - key: $key
+        value:
+          $each: .
+          $build:
+            $apply: named-handler
+            $with:
+              names:
+                $copy: .
+                $of: names
+              handler:
+                $copy: .
+  - id: operation-entry-value
+    with:
+      - names
+    build:
+      - key: $key
+        value:
+          $copy: .
+  - id: named-handler
+    with:
+      - names
+      - handler
+    build:
+      $entries:
+        $eachEntry: .
+        $flatten: true
+        $build:
+          $apply: handler-entry-value
+          $with:
+            names:
+              $copy: .
+              $of: names
+            ref:
+              $copy: id
+              $of: handler
+  - id: handler-entry-value
+    with:
+      - names
+      - ref
+    when:
+      - path: $key
+        equals: method
+    build:
+      - key: $key
+        value:
+          $apply: decided-name
+          $with:
+            names:
+              $copy: .
+              $of: names
+            ref:
+              $copy: .
+              $of: ref
+  - id: handler-entry-value
+    with:
+      - names
+      - ref
+    build:
+      - key: $key
+        value:
+          $copy: .

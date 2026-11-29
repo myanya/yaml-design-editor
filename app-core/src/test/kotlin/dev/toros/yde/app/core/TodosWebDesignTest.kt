@@ -152,8 +152,9 @@ class TodosWebDesignTest {
         assertEquals(listOf("FinishTodoForm", "finishTodoForm"), listOf(form["className"], form["beanName"]))
         val keys = rows(forms, "validationMessages").map { it["key"].toString() }
         assertTrue(keys.any { it.startsWith("validation.NotNull.finishTodoForm.") } && keys.none { ".completeTodoForm." in it }, "バリデーションメッセージのキーは、Form のクラス名から組み立てる")
-        val handler = rows(output("design/detail/final/controllers/todo.yaml"), "handlers").single { it["action"] == "complete-todo" }
-        assertEquals("FinishTodoForm", handler["form"])
+        // Controller のレコードは Form を ID で参照する（クラス名はコピーしない）。変更後のクラス名は、Web のプログラム設計に出る
+        val operation = rows(output("design/detail/final/controllers/todo.yaml"), "operations").single { it["operation"] == "ACT-complete-todo" }
+        assertEquals("FRM-complete-todo", operation["form"])
         val web = plan.outputs.single { it.document.value == "design/detail/final/application-web.yaml" }.text
         assertTrue("FinishTodoForm" in web && "CompleteTodoForm" !in web)
         for (line in listOf(

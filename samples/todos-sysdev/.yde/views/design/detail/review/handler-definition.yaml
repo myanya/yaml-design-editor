@@ -1,0 +1,21 @@
+id: handler-definition
+name: 画面遷移設計（Controller）
+description: 詳細設計の Controller のレコード（1 つを 1 行）を一覧する。画面遷移設計にあたるビューで、ハンドラは handler-definition-handlers に出す
+rows: { idPattern: "CTL-*", schemaIds: [detail-controller] }
+columns:
+  - label: クラス名
+    path: class
+  - label: 種類
+    path: kind
+  - label: 対象
+    path: source
+  - label: 名称
+    path: label
+  - label: 表示のハンドラ
+    value:
+      path: handlers[*].id
+  - label: 操作
+    value:
+      path: operations[*].operation
+  - label: 設計項目ID
+    path: id

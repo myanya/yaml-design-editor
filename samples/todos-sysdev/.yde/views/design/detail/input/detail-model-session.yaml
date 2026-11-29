@@ -1,0 +1,11 @@
+id: detail-model-session
+name: 詳細設計の生成入力（セッション）
+description: セッションのレコード（SYS-detail-session）を 1 件で読む。Web のプログラム設計が、セッション属性のキーとロールを取得するのに使う
+rows:
+  idPattern: SYS-detail-session
+  schemaIds:
+    - detail-session
+columns:
+  - label: record
+    path: .
+    schemaId: detail-session

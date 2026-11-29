@@ -8,6 +8,9 @@
 #   例外 EXC-…: class（例外のクラス名）
 #   画面のクラス CSS-…: applies（CSS の宣言）
 #   Form FRM-…: class（Form のクラス名）
+#   Controller CTL-…: class（Controller のクラス名）
+#   Controller のハンドラ HDL-…: method（メソッド名。ID は変わらない）
+#   セッション属性 SES-…: key（キー。ID は変わらない）
 # 状態の遷移（どの状態のときに操作できるか）は業務の事実なので、ここでは変えない（業務モデルを直す）。
 # 定数の名前（ENC-…）は、テーブルに保存する値と同じでなければならないので、変えない。
 inputId: INPUT-detail-decisions

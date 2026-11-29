@@ -4,7 +4,7 @@ scope: design
 dependsOn:
   - application-web-forms
   - application-service-programs
-  - screen-flows
+  - detail-controllers
 output: design/detail/final/application-web-bindings.yaml
 input:
   forms:
@@ -17,14 +17,9 @@ input:
       $view: application-service-programs-input
     $build:
       $copy: values.record
+  # Controller は ID 付きレコード（CTL-・HDL-）。入力アダプタで、ID を名前に解決した操作ごとのハンドラの形にしてから、下のルールへ渡す
   handlers:
-    $each:
-      $view: screen-flows-input
-    $build:
-      $each: values.record.handlers
-      $build:
-        $copy: .
-    $flatten: true
+    $apply: controller-operations
   types:
     $apply: record
     $with:
@@ -46,6 +41,197 @@ build:
     global:
       $copy: .
 rules:
+  # ---- 入力アダプタ（Controller）: Controller のレコード（CTL-・HDL-）の ID を名前に解決して、下のルールが読む形にする ----
+  # 解決するもの: 画面（SCR-）→ 画面のキー、Mapper のメソッド（MTH-）→ Mapper 名.メソッド名、Form（FRM-）→ クラス名、
+  # 処理フロー（PRC-）→ Service のクラス名.メソッド名、セッション属性（SES-）→ キー、業務エラーのメッセージ（MSG-）→ メッセージキー、操作（ACT-）→ 操作の名前
+  - id: controller-first
+    with:
+      - matches
+    build:
+      $copy: '[0]'
+      $of: matches
+  # 操作ごとのグループ
+  - id: controller-operation
+    build:
+      action:
+        $value:
+          extract:
+            - path: operation
+            - ^ACT-(.*)$
+      name:
+        $copy: label
+      form:
+        $when:
+          - path: form
+            exists: true
+        $then:
+          $apply: controller-form
+          $with:
+            ref:
+              $copy: form
+      service:
+        $apply: controller-service
+        $with:
+          ref:
+            $copy: process
+      returnTo:
+        $copy: returnTo
+      steps:
+        $each: handlers
+        $build:
+          $apply: controller-step
+  - id: controller-step
+    build:
+      handler:
+        $copy: method
+      request:
+        $copy: request
+      screen:
+        $when:
+          - path: screen
+            exists: true
+        $then:
+          $format: '{o}/{s}'
+          $with:
+            o:
+              $value:
+                extract:
+                  - path: screen
+                  - ^SCR-(.*)\.[^.]+$
+            s:
+              $value:
+                extract:
+                  - path: screen
+                  - '[^.]+$'
+      does:
+        $copy: does
+      reads:
+        $when:
+          - path: reads
+            exists: true
+        $then:
+          $each: reads
+          $build:
+            $apply: controller-method
+            $with:
+              ref:
+                $copy: .
+      calls:
+        $copy: calls
+      session:
+        $when:
+          - path: session
+            exists: true
+        $then:
+          $apply: controller-session
+      refusals:
+        $when:
+          - path: refusals
+            exists: true
+        $then:
+          $each: refusals
+          $build:
+            $value:
+              extract:
+                - path: .
+                - ^MSG-(.*)$
+  # セッションの利用（puts・reads・removes の SES- を、セッション属性のキーにする）
+  - id: controller-session
+    build:
+      $entries:
+        $eachEntry: session
+        $flatten: true
+        $build:
+          - key: $key
+            value:
+              $each: .
+              $build:
+                $apply: controller-session-key
+                $with:
+                  ref:
+                    $copy: .
+  - id: controller-session-key
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-session-attributes
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.key
+  - id: controller-method
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-methods
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $format: '{values.mapper}.{values.name}'
+  - id: controller-form
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-forms
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.class
+  - id: controller-service
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-processes
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $format: '{values.record.service.class}.{values.record.service.method}'
+  - id: controller-operations
+    build:
+      $each:
+        $view: detail-model-controllers
+      $flatten: true
+      $build:
+        $when:
+          - path: values.record.kind
+            equals: entity
+        $then:
+          $each: values.record.operations
+          $build:
+            $apply: controller-operation
+  # ---- 入力アダプタ（Controller）ここまで ----
   - id: first
     with:
       - items

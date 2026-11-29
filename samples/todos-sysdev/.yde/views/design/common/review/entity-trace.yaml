@@ -62,9 +62,15 @@ columns:
             - node:
                 bind: e
             - edge:
-                via: id
+                via: source
                 dir: in
             - node:
-                entity: sysdev-screen-flow
+                id: ENT-*
+                bind: x
+            - edge:
+                via: source
+                dir: in
+            - node:
+                entity: sysdev-controller
                 bind: design
           of: design

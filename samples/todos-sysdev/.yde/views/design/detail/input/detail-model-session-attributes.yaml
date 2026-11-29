@@ -1,0 +1,7 @@
+id: detail-model-session-attributes
+name: 詳細設計の生成入力（セッション属性 1 件）
+description: セッション属性のレコード（SES-）を 1 件ずつ読む。セッション属性を ID で参照している側が、キーを解決するのに使う
+rows: { idPattern: "SES-*", schemaIds: [detail-session] }
+order: { schemaId: detail-session }
+columns:
+  - { label: record, path: . }

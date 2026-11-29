@@ -87,12 +87,18 @@ class TodosWebBindingsTest {
                 } }
             } }
         }
+        // Controller のレコードは、Service のメソッドを処理フローのレコード（PRC-）への参照で持つ。Service の名前は処理フローのレコードから解決するので、
+        // 処理フローのレコードの名前と、Controller のレコードの確認のチェック（calls。値で持つ）を合わせて変える
+        val processFile = "design/detail/final/processes/edit-todo.yaml"
+        val process = raw(sources.getValue(processFile)).toMutableMap().also { record ->
+            record["service"] = (record["service"] as Map<*, *>).toMutableMap().also { it["method"] = "updateTodo" }
+            record["confirm"] = rows(record, "confirm").map { check -> check.toMutableMap().also { it["method"] = "checkChange" } }
+        }
         val controllerFile = "design/detail/final/controllers/todo.yaml"
-        // 名前の前方一致で、コメントの編集（editTodoComment・checkEditTodoComment）まで書き換えない
+        // 名前の前方一致で、コメントの編集（checkEditTodoComment）まで書き換えない
         val controller = raw(sources.getValue(controllerFile)
-            .replace(Regex("""TodoService\.editTodo(?![A-Za-z])"""), "TodoService.updateTodo")
             .replace(Regex("""TodoService\.checkEditTodo(?![A-Za-z])"""), "TodoService.checkChange"))
-        val text = requireNotNull(probe(sources, renamed, mapOf(programsFile to programs, controllerFile to controller), expectValid = true))
+        val text = requireNotNull(probe(sources, renamed, mapOf(programsFile to programs, processFile to process, controllerFile to controller), expectValid = true))
         val copy = Files.createTempDirectory("sysdev-web-binding")
         try {
             TodosSysdevFiles.copy(sample, copy)
@@ -131,11 +137,12 @@ class TodosWebBindingsTest {
             }
             val controllerFile = "design/detail/final/controllers/todo.yaml"
             val controller = raw(sources.getValue(controllerFile)).toMutableMap().also { doc ->
-                doc["handlers"] = rows(doc, "handlers").map { handler -> handler.toMutableMap().also { edited ->
-                    if (handler["action"] == "edit-todo") {
-                        if (change == "controller") edited["service"] = "TodoService.unknown"
-                        if (change == "confirm") edited["steps"] = rows(handler, "steps").map { step -> step.toMutableMap().also {
-                            if (step["calls"] != null && (step["calls"] as List<*>).isNotEmpty()) it["calls"] = listOf("TodoService.unknownCheck")
+                doc["operations"] = rows(doc, "operations").map { operation -> operation.toMutableMap().also { edited ->
+                    if (operation["operation"] == "ACT-edit-todo") {
+                        // 存在しない処理フローを参照すると、Service の名前を解決できない
+                        if (change == "controller") edited["process"] = "PRC-unknown"
+                        if (change == "confirm") edited["handlers"] = rows(operation, "handlers").map { handler -> handler.toMutableMap().also {
+                            if (handler["calls"] != null && (handler["calls"] as List<*>).isNotEmpty()) it["calls"] = listOf("TodoService.unknownCheck")
                         } }
                     }
                 } }

@@ -273,6 +273,42 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     新しいレコードの ID を名前に解決し直すと、変更前の画面設計書（操作の画面）15 本とキーの順序まで一致する。`application-web.yaml`・Controller・`app/` は変わらない。
   - 画面設計書のビューに、Form の一覧（`page-definition-forms`）を追加した。横断ビュー `screen-design-related` は、画面のレコード経由で操作の画面のレコードを取得し、`form`・`input`・`confirm` を表示する。
 
+- 4-3 Controller（URL と遷移）とセッションを ID 付きレコードにし、Web のプログラム設計を切り替えた（`detail-controllers`・`detail-session`）。
+  - Controller: 出力は `design/detail/final/controllers/<エンティティ>.yaml` と `controllers/dashboards/<ダッシュボード>.yaml`。変換定義は 1 本で、出力先を要素ごとに変える（`output` の `{path}`。一覧画面の Controller は `dashboards/<ダッシュボード>`）。
+    Controller 1 つを 1 ファイル（`CTL-`）、ハンドラ 1 つを 1 レコード（`HDL-Controller の名前.既定のメソッド名`）にした。
+    エンティティごとの Controller は、詳細画面を表示するハンドラ（`handlers`）と、操作ごとのグループ（`operations`）を持つ。グループは、操作（`ACT-`）・処理フロー（`PRC-`）・Form（`FRM-`）・
+    対象エンティティ（`ENT-`）・遷移元（画面遷移 `NAV-` と画面 `SCR-`）・入力ハンドラが使う値（Form の初期値・画面が引き継ぐ値・入力する項目）と、入力 → 確認 → 入力へ戻る → 確定のハンドラを持つ。
+    ハンドラをグループに入れたのは、操作の単位の値（Form・処理フロー・確定後の遷移先・遷移元）をハンドラごとに重複して持たないため。ハンドラも、操作（`operation`）への参照を持つ（ビューと逆引き用）。
+  - ハンドラが ID で参照するもの: 画面（`SCR-`）・テンプレート（`PAGE-`）・Mapper のメソッド（`MTH-`）・セッション属性（`SES-`）・業務エラーのメッセージ（`MSG-`）。
+    値のまま持つもの: リクエストの URL・処理の説明（`does`）・表示のハンドラが呼ぶ Service 名（`CategoryService.findDetail` など。対応するレコードが詳細設計に無い）・
+    確認で呼ぶ Service のチェックのメソッド（`calls`。処理フローのレコードの `confirm` から求めた、クラス名.メソッド名）・Form の初期値の式（`input`）。
+  - 入力は、基本設計のレコード（画面・操作・エンティティと項目・一覧の検索条件）と、同じ詳細設計のレコード（処理フロー・一覧画面のテンプレート）だけ。
+    業務モデル・中間ファイル（参照解決済みの操作・参照解決済みの画面）・名前のマッピングテーブル 4 本を読まない。
+    業務エラーのメッセージは画面のレコードの `execute.refusals`、確認のチェックと Service 名は処理フローのレコード、一覧画面のリクエストパラメータ・セクションごとの読み出し・選択肢の読み出しは、
+    一覧画面のテンプレートのレコード（`PAGE-`）のコンポーネントツリーから取得する。
+  - セッション: 出力は `design/detail/final/session.yaml`。セッション属性 1 つを 1 レコード（`SES-ロール`）にした。内容は固定のルールで、業務モデルも基本設計も読まない。
+    属性を put／read するハンドラの一覧は持たない。ハンドラのレコードの `session`（`puts`・`reads`・`removes`）が正で、ビュー（`session-definition-puts`・`session-definition-reads`）が逆引きする。
+    ハンドラ以外が put／read する場合の説明は `putBy`・`readBy` に書く。
+  - オーバーライド（`design/detail/inputs/decisions.yaml`）に、Controller（`CTL-`）のクラス名（`class`）、ハンドラ（`HDL-`）のメソッド名（`method`）、セッション属性（`SES-`）のキー（`key`）を追加した。
+    ID は変わらない。Web のプログラム設計と、生成する Controller の Java まで反映される。
+  - 参照元は入力アダプタで切り替えた: `application-web-bindings`（`controller-operation` 以下。操作ごとのグループを、ID を名前に解決した形にする）と、
+    `application-web`（`controller-documents` 以下。Controller のレコードを、種類ごとに解決済みの形にする）。本体のルールは変えていない。
+    `application-web` の `transitions`（ホームの画面と、遷移先にできる画面の ID と URL）は、基本設計の画面のレコードではなく、Controller のレコードの表示のハンドラから取得する。
+    `inputs`（操作ごとの対象エンティティ・遷移元画面・入力ハンドラが使う値）は、中間ファイル「参照解決済みの画面」ではなく、Controller のレコードの操作ごとのグループから取得する。
+    `application-web` が基本設計を直接読むのは、メッセージの一覧（`messages-input`）だけになった。
+  - `app/` が 1 ファイル変わった（`web-model.json`）。`session` に、セッション情報設計が丸ごと（設計書の ID・生成元の変換定義のパスを含めて）入っていたので、
+    実行時に使う値（属性のキーとロール）だけにした。`transitions` の画面の並びが、Controller の ID の順になった。実行時に読む値は変更前と同じで、アプリの検証テストは通る。
+  - ドキュメント形式の設計書が無くなった（種類が 0 件）。文書へのオーバーライド・指定・追加の種類（`system-inputs` の `種類`）は、どの値も一致しないパターンにした
+    （選択肢が 0 件の enum は定義できない）。`system-final` は、3 種類の文書に対する検査（導出と確定で ID と Controller のクラス名が変わらないこと・Controller の `form` と Form のクラス名の一致）を外し、
+    エンティティ・型・区分・テーブルと入力ファイルのスキーマ検証だけにした。設計書別のダッシュボード（`design-review-*`）は無くなり、全体レビュー（`system-review`）は、操作とエンティティの対応表だけを出す。
+  - セッションのキーのマッピングテーブル（`system-session-bindings`）は、依存先（`session-design`）が無くなるので、4-4 を待たずに削除した。
+    残りの中間ファイル 2 本（`basic-operations-resolved`・`basic-screens-resolved`）とマッピングテーブル 3 本（`system-screen-bindings`・`system-access-bindings`・`system-process-bindings`）は、
+    参照元が無くなった（互いに読むだけ）。4-4 で削除する。
+  - 対応の検査: `dashboard-has-screens`（一覧画面の Controller）と `action-has-handler` は、レコードの `source`・`operation` 経由でたどる形にした。
+    横断ビュー `entity-trace` の Controller の列も同じ。`action-trace` の「扱う Controller と Mapper」（操作への参照の数）は、「Controller のハンドラ」（その操作のハンドラの数）に替えた。
+  - 新しいレコードの ID を名前に解決し直すと、変更前の Controller の設計 5 本とキーの順序まで一致し、セッション情報設計の put／read するハンドラの一覧は、ハンドラのレコードからの逆引きと一致する。
+    `application-web-bindings.yaml` は変わらず、`application-web.yaml` の差は `session` と `transitions` だけ。
+
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
 ### 人の入力（16 種）

@@ -150,10 +150,12 @@ def read_schemas(workspace):
 
 
 def glob_regex(pattern):
-    """ファイルの型を正規表現にする（** は階層をまたぎ、* と {名前} は 1 階層の中）。"""
+    """ファイルの型を正規表現にする（** と {path} は階層をまたぎ、* とそのほかの {名前} は 1 階層の中。**/ は 0 階層にも一致する）。"""
     out = ""
-    for part in re.split(r"(\*\*|\*|\{[^}]+\})", pattern):
-        if part == "**":
+    for part in re.split(r"(\*\*/|\*\*|\*|\{[^}]+\})", pattern):
+        if part == "**/":
+            out += "(?:.*/)?"
+        elif part in ("**", "{path}"):
             out += ".*"
         elif part == "*" or (part.startswith("{") and part.endswith("}")):
             out += "[^/]*"

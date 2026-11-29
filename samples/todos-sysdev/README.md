@@ -26,7 +26,7 @@
 
 エンティティと型について人が書くのは `design/basic/inputs/entities/corrections.yaml` のオーバーライドと指定、`design/basic/inputs/entities/additions.yaml` の追加です。
 操作について人が書くのは `design/basic/inputs/operations/corrections.yaml` の個別のオーバーライドです（対象は操作 `ACT-` か入力 `PRM-`。例 `target: PRM-complete-todo.result`・`set: { maxLength: 500 }`。置き換えられるのは名称・説明・入力の制約で、状態・前提・効果は業務モデルを直します）。
-まだドキュメント形式の設計書（詳細設計の画面まわり）の入力は、`design/detail/inputs/documents/corrections.yaml`・`additions.yaml` です（基本設計には、ドキュメント形式の設計書が無いので、このファイルも無い）。物理設計は `design/detail/inputs/tables/` の入力を使います。
+設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます（文書へのオーバーライド・追加の入力 `design/detail/inputs/documents/` は、種類が無いので何も書けません。削除する予定です）。物理設計は `design/detail/inputs/tables/` の入力を使います。
 旧台帳の区分定義は追加へ、各エンティティの区分は `entity-class` の指定へ移しました。
 エンティティと型の確定項目は `design/basic/final/` の `entities.yaml`・`types.yaml`・`classes.yaml` です。導出記録と合成の記録は各段階の `derived/`・`composed/` に残ります。
 説明の食い違い、オーバーライドの競合、型・参照のエラー、未処理の指定があれば生成を止めます。業務モデルの説明の食い違いは、業務モデルを直します（TODO の ID の説明は 2026-11-25 にそろえ、オーバーライド `COR-001` を無くしました）。
@@ -79,10 +79,10 @@
 | エンティティ定義書（基本設計） | エンティティごと（ダッシュボードの入力で選ぶ） | 基本設計の設計項目（`ENT-todo`・`FLD-todo.title`・`OPS-todo.complete-todo`） | ビュー（オーバーライド・指定・追加を反映して検査した確定項目を読む） | ― |
 | 画面遷移（基本設計） | 1 本（遷移ごとのレコード） | 基本設計の設計項目（`NAV-todo-dashboard.overdue.link`・`NAV-register-todo.confirm.execute`） | 生成（ID 付きレコード。基本設計の画面のレコードだけを読む）。画面遷移定義書はビュー（`transition-definition`・`transition-definition-returns`） | ― |
 | 画面（基本設計） | 一覧画面（ダッシュボードごと）・詳細画面（エンティティ型ごと）・操作の画面（操作ごと。入力・確認・確定をまとめる） | 基本設計の設計項目（`SCR-todo-dashboard`・`SCR-complete-todo.input`・`BTN-todo.complete-todo`） | 生成（ID 付きレコード。画面定義書はビュー） | ― |
-| 画面遷移設計（詳細設計） | エンティティ型ごと・一覧画面はダッシュボードごと | 業務の ID | 生成 | Controller |
+| 画面遷移設計（詳細設計） | Controller ごと（エンティティごと・一覧画面ごと）のレコード | 詳細設計の設計項目（`CTL-todo`・`HDL-todo.completeTodoConfirm`） | 生成（ID 付きレコード。操作・処理フロー・Form・画面・テンプレート・Mapper のメソッド・セッション属性・業務エラーのメッセージを ID で参照する）。ビューは `handler-definition`・`handler-definition-handlers` | Controller |
 | 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 詳細設計の設計項目（テンプレート 1 枚 `PAGE-todo-dashboard`・`PAGE-todo`・`PAGE-complete-todo.input`、Form `FRM-complete-todo`） | 生成。ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルアクセス・処理フローのレコードだけを読む。Form のクラス名のオーバーライドは `design/detail/inputs/decisions.yaml`。ビューは `page-definition`・`page-definition-parts`・`page-definition-forms`） | View（Thymeleaf の手前のコンポーネントツリー）・Form |
 | 画面のクラスの対応表（詳細設計） | 1 本（クラスごとのレコード） | 詳細設計の設計項目（`CSS-table`・`CSS-shell-header`） | 生成（ID 付きレコード。クラスの追加は `design/detail/inputs/appearance/classes.yaml`、宣言のオーバーライドは `design/detail/inputs/decisions.yaml`）。ビューは `screen-style-definition` | 通常の CSS。配色などは画面デザイン台帳の確定値 |
-| セッション情報設計（詳細設計） | 1 本 | ― | 生成 | Controller が使うセッションのキー |
+| セッション情報設計（詳細設計） | 1 本（セッション属性ごとのレコード） | 詳細設計の設計項目（`SES-token`） | 生成（ID 付きレコード。属性を put／read するハンドラは、ハンドラのレコードから逆引きする）。ビューは `session-definition`・`session-definition-puts`・`session-definition-reads` | Controller が使うセッションのキー |
 | 処理フロー（詳細設計。処理設計書はビュー） | 操作ごと | 処理 `PRC-complete-todo`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルアクセス・状態の型のレコードだけ） | Service |
 | 状態の型（詳細設計） | Lifecycle ごと | 詳細設計の設計項目（`ENM-todo-lifecycle`・`ENC-todo-OPEN`・`ENG-todo-ACTIVE`） | 生成（ID 付きレコード。基本設計の「状態と遷移」の項目だけを読む。状態チェックはビュー） | 状態の enum と遷移の判定 |
 | テーブル設計書（詳細設計） | テーブルごと（ダッシュボードの入力で選ぶ） | 詳細設計の設計項目（`TBL-todo`・`COL-todo.title`・`IDX-ix_todo_category`・`FK-fk_todo_category`） | ビュー（詳細のオーバーライドを重ね、確定した基本設計項目・区分と型対応表を読む） | schema.sql（DDL のレポート） |

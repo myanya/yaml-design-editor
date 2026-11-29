@@ -1,62 +1,79 @@
-# 生成物（screen-flows）: 手で直さず、業務モデルか生成の定義（design/detail/screen-flows.yaml）を直して作り直します（CLI generate）。
-id: category
-name: カテゴリの画面の動き
-controller: CategoryController
-screens:
-  - screen: category
-    handler: show
+# 生成物（detail-controllers）: 手で直さず、業務モデルか生成の定義（design/detail/detail-controllers.yaml）を直して作り直します（CLI generate）。
+id: CTL-category
+source: ENT-category
+kind: entity
+class: CategoryController
+label: カテゴリの画面の動き
+handlers:
+  - id: HDL-category.show
+    method: show
+    stage: show
     request: GET /category/{id}
+    screen: SCR-category
+    page: PAGE-category
     does: 対象エンティティを読んで詳細画面を出す（無ければ「見つかりません」）
     service: CategoryService.findDetail
     reads:
-      - CategoryMapper.findDetail
+      - MTH-category.findDetail
     session:
       reads:
-        - notice
-handlers:
-  - action: add-category
-    name: カテゴリを追加する
-    form: AddCategoryForm
-    service: CategoryService.addCategory
+        - SES-notice
+operations:
+  - operation: ACT-add-category
+    label: カテゴリを追加する
+    process: PRC-add-category
+    form: FRM-add-category
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: addCategoryInput
+    starts:
+      - transition: NAV-todo-dashboard.add-category
+        from: SCR-todo-dashboard
+        place: 上部のボタン
+    input:
+      items:
+        - key: name
+    handlers:
+      - id: HDL-category.addCategoryInput
+        method: addCategoryInput
+        operation: ACT-add-category
+        stage: input
         request: GET /category/add-category
-        screen: add-category/input
+        screen: SCR-add-category.input
+        page: PAGE-add-category.input
         does: 初期値でフォームを作って入力画面を出す
         reads: []
-      - handler: addCategoryConfirm
+      - id: HDL-category.addCategoryConfirm
+        method: addCategoryConfirm
+        operation: ACT-add-category
+        stage: confirm
         request: POST /category/add-category/confirm
-        screen: add-category/confirm
+        screen: SCR-add-category.confirm
+        page: PAGE-add-category.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads: []
         calls: []
         session:
           puts:
-            - token
-      - handler: addCategoryBack
+            - SES-token
+      - id: HDL-category.addCategoryBack
+        method: addCategoryBack
+        operation: ACT-add-category
+        stage: back
         request: POST /category/add-category/back
-        screen: add-category/input
+        screen: SCR-add-category.input
+        page: PAGE-add-category.input
         does: hidden 項目の値で入力画面を出す
-      - handler: addCategory
+      - id: HDL-category.addCategory
+        method: addCategory
+        operation: ACT-add-category
+        stage: execute
         request: POST /category/add-category
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals: []
-designId: DOC-screen-flows.category
-designKind: screen-flows
-designPath: design/detail/final/controllers/category.yaml
-origins:
-  source:
-    id: rule-screen-flows
-    document: .yde/transforms/design/detail/screen-flows-derived.yaml
-    path: []
-  decisions: []
-  inputs: []

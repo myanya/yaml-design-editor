@@ -1,0 +1,213 @@
+id: detail-session
+name: 詳細設計項目一覧（セッション）
+description: >-
+  具体システムモデルの「セッション」を、ID 付きレコードで作る（ADR-0042）。セッション属性 1 つを 1 レコード（SES-ロール）にし、
+  キー・内容・目的・削除するタイミングを持つ。セッションに置かないもの（入力値・絞り込み・遷移元画面）の保持場所も持つ。
+  属性を put／read するハンドラの一覧は持たない。Controller のハンドラのレコード（HDL-）が、使うセッション属性を ID で参照し、
+  セッション情報設計のビューが逆引きして表示する。ハンドラ以外が put／read する場合の説明は putBy・readBy に書く。
+  内容は固定のルール（セキュリティに必要なものを先に置く・タブをまたいで共有してよいものだけを置く）で、業務モデルも基本設計も読まない。
+  詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、セッション属性の ID を対象にして、ここで直接適用する（変更できるのはキー key）。
+  存在しない対象と、変更できない属性は、合成がエラーで止める。オーバーライド前のファイルは作らない
+scope: business
+dependsOn:
+  - detail-document-input-gate
+output: design/detail/final/session.yaml
+input:
+  $apply: document
+  $with:
+    composed:
+      $apply: composed-items
+      $with:
+        decisions:
+          $each:
+            $view: detail-decisions-input
+          $build:
+            $copy: values.decision
+        items:
+          - key: csrf
+            role: csrf
+            contents: CSRF トークン
+            purpose: セキュリティ（よそのサイトからの POST を拒否する）
+            putBy: Spring Security（入れるときに議論する）
+            readBy: すべての POST
+            status: 将来
+          - key: token
+            role: token
+            contents: 二重確定を防ぐトークン（流れの ID → トークン。流れの ID は確認画面の hidden 項目で持つので、タブごとに別）
+            purpose: セキュリティ（同じ確定を 2 回通さない・確認画面を経ない確定を拒否する）
+            removes: 確定で照合したとき（使った・違った）と、セッションの期限
+          - key: notice
+            role: notice
+            contents: 完了通知（「TODO-006 を登録しました」。メッセージのキーは 操作ID.done）と、二重の確定・時間切れの通知（error.token）
+            purpose: 利便（確定の後のリダイレクト（PRG）の先で 1 回だけ出す）
+            putBy: 確定のハンドラのほかに、GlobalExceptionHandler（InvalidTokenException。エラー設計書）が put する
+            removes: 1 回読んだとき（Spring の flash 属性）
+build:
+  $copy: .
+rules:
+  - id: document
+    with:
+      - composed
+    build:
+      $apply: decided
+      $with:
+        value:
+          documentId: SYS-detail-session
+          policy:
+            - セキュリティに要るもの（CSRF トークン・二重確定を防ぐトークン）を先に置く
+            - そのほかは、タブをまたいで共有してよいものだけを置く（セッションはすべてのタブで共有される）
+            - Controller は、ここにあるキーだけを使う
+          attributes:
+            $each: records
+            $of: composed
+            $build:
+              $copy: value
+          notKept:
+            - what: 入力の値
+              where: 確認画面の hidden 項目（確定で入力バリデーション・状態・前提を再チェックする）
+            - what: 絞り込み
+              where: URL のパラメータ（タブごとに独立）
+            - what: 遷移元画面
+              where: 画面の ID（パラメータ from。URL は受け取らない）
+        decisions:
+          $each: decisions
+          $of: composed
+          $build:
+            target:
+              $copy: target
+            path:
+              $copy: path
+            value:
+              $copy: selected[0].value
+            by:
+              $each: selected
+              $build:
+                $copy: source.id
+  - id: decided
+    with:
+      - value
+      - decisions
+    when:
+      - of: decisions
+        path: .
+        empty: false
+    build:
+      $apply: decided-result
+      $with:
+        combined:
+          $compose:
+            derived:
+              - id: record
+                value:
+                  $copy: .
+                  $of: value
+                source:
+                  id: composed
+            additions: []
+            changes:
+              - target: record
+                set:
+                  decisions:
+                    $copy: .
+                    $of: decisions
+                priority: individual
+                source:
+                  id: decisions
+  - id: decided
+    with:
+      - value
+      - decisions
+    build:
+      $copy: .
+      $of: value
+  - id: decided-result
+    with:
+      - combined
+    build:
+      $copy: records[0].value
+      $of: combined
+  # オーバーライドを適用する。対象はセッション属性（SES-）で、変更できるのはキー（key）。
+  # 存在しない対象と、変更できない属性は、合成がエラーで止める
+  - id: composed-items
+    with:
+      - items
+      - decisions
+    build:
+      $compose:
+        # 属性の ID は SES-ロール。変換定義に ID を直接書かない（定義の文書の中の ID が、レコードの ID として索引に載らないようにする）
+        derived:
+          $each: .
+          $of: items
+          $build:
+            id:
+              $format: SES-{role}
+            value:
+              id:
+                $format: SES-{role}
+              key:
+                $copy: key
+              role:
+                $copy: role
+              contents:
+                $copy: contents
+              purpose:
+                $copy: purpose
+              putBy:
+                $copy: putBy
+              readBy:
+                $copy: readBy
+              removes:
+                $copy: removes
+              status:
+                $copy: status
+            source:
+              id: rule-detail-session
+              document: .yde/transforms/design/detail/detail-session.yaml
+        additions: []
+        changes:
+          $each: .
+          $of: decisions
+          $bind: decision
+          $flatten: true
+          $build:
+            $when:
+              - path: target
+                startsWith: SES-
+            $then:
+              $eachEntry: set
+              $flatten: true
+              $build:
+                $first:
+                  - $when:
+                      - path: $key
+                        equals: key
+                    $then:
+                      - target:
+                          $copy: target
+                          $of: decision
+                        path:
+                          - $key
+                        value:
+                          $copy: .
+                        priority: individual
+                        source:
+                          id:
+                            $copy: id
+                            $of: decision
+                          document: design/detail/inputs/decisions.yaml
+                  - - target:
+                        $format: '{t}（{k} は、この対象では変更できません）'
+                        $with:
+                          t:
+                            $copy: target
+                            $of: decision
+                          k: $key
+                      set:
+                        $copy: set
+                        $of: decision
+                      priority: individual
+                      source:
+                        id:
+                          $copy: id
+                          $of: decision
+                        document: design/detail/inputs/decisions.yaml

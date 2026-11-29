@@ -560,10 +560,14 @@ class TodosSysdevTest {
         val pagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-operations" }
         assertEquals(setOf("basic-screens", "basic-operations", "basic-entities", "basic-states", "detail-processes", "detail-table-access", "application-java-types", "detail-document-input-gate"),
             pagesDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（参照解決済みの操作・参照解決済みの画面）・名前のマッピングテーブルに依存しない")
-        listOf("screen-flows", "session-design").forEach { id ->
-            assertTrue(concepts("$id-derived").none { it.toString().startsWith("actions") }, "$id の導出は、業務モデルの操作を直接読まない: ${concepts("$id-derived")}")
-            assertTrue(concepts("$id-derived").any { it.toString().startsWith("designActions") }, "$id の導出は、操作を基本設計のレコードから読む: ${concepts("$id-derived")}")
-        }
+        // Controller は、入力で組んだ基本設計と詳細設計のレコード（画面に操作・処理フロー・テンプレートを結合したもの）と、オーバーライドを適用した名前だけを読む。
+        // セッションは固定のルールで、業務モデルの概念を読まない
+        assertTrue(concepts("detail-controllers").all { c -> listOf("designControllers", "designDecided").any { c.toString().startsWith(it) } }, "Controller: ${concepts("detail-controllers")}")
+        assertEquals(emptyList<Any>(), concepts("detail-session"), "セッションは業務モデルを読まない")
+        val controllersDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-controllers" }
+        assertEquals(setOf("basic-screens", "basic-operations", "basic-entities", "basic-queries", "basic-transitions", "basic-messages", "detail-processes", "detail-table-access",
+            "detail-pages-lists", "detail-pages-details", "detail-pages-operations", "detail-session", "detail-document-input-gate"),
+            controllersDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（参照解決済みの操作・参照解決済みの画面）・名前のマッピングテーブルに依存しない")
         // 一覧画面の「画面コンポーネントと入力」は、基本設計のレコードと、同じ詳細設計のテーブルアクセスのレコードだけを入口で組んで読む。業務モデルも、中間ファイルも読まない
         val listPages = concepts("detail-pages-lists").map { it.toString().substringBefore(".") }.toSet()
         assertEquals(setOf("designLists", "designScreens", "designQueries", "designActions", "designLifecycles", "designEntities", "designTypes", "designMethods"), listPages, "一覧画面: ${concepts("detail-pages-lists")}")

@@ -1,0 +1,6 @@
+id: detail-model-controllers
+name: 詳細設計の生成入力（Controller）
+description: Controller のレコード（CTL-）を 1 件ずつ読む。Web のプログラム設計が、ID を名前に解決して読む
+rows: { idPattern: "CTL-*", schemaIds: [detail-controller] }
+columns:
+  - { label: record, path: . }

@@ -1,62 +1,79 @@
-# 生成物（screen-flows）: 手で直さず、業務モデルか生成の定義（design/detail/screen-flows.yaml）を直して作り直します（CLI generate）。
-id: tag
-name: タグの画面の動き
-controller: TagController
-screens:
-  - screen: tag
-    handler: show
+# 生成物（detail-controllers）: 手で直さず、業務モデルか生成の定義（design/detail/detail-controllers.yaml）を直して作り直します（CLI generate）。
+id: CTL-tag
+source: ENT-tag
+kind: entity
+class: TagController
+label: タグの画面の動き
+handlers:
+  - id: HDL-tag.show
+    method: show
+    stage: show
     request: GET /tag/{id}
+    screen: SCR-tag
+    page: PAGE-tag
     does: 対象エンティティを読んで詳細画面を出す（無ければ「見つかりません」）
     service: TagService.findDetail
     reads:
-      - TagMapper.findDetail
+      - MTH-tag.findDetail
     session:
       reads:
-        - notice
-handlers:
-  - action: add-tag
-    name: タグを追加する
-    form: AddTagForm
-    service: TagService.addTag
+        - SES-notice
+operations:
+  - operation: ACT-add-tag
+    label: タグを追加する
+    process: PRC-add-tag
+    form: FRM-add-tag
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: addTagInput
+    starts:
+      - transition: NAV-todo-dashboard.add-tag
+        from: SCR-todo-dashboard
+        place: 上部のボタン
+    input:
+      items:
+        - key: name
+    handlers:
+      - id: HDL-tag.addTagInput
+        method: addTagInput
+        operation: ACT-add-tag
+        stage: input
         request: GET /tag/add-tag
-        screen: add-tag/input
+        screen: SCR-add-tag.input
+        page: PAGE-add-tag.input
         does: 初期値でフォームを作って入力画面を出す
         reads: []
-      - handler: addTagConfirm
+      - id: HDL-tag.addTagConfirm
+        method: addTagConfirm
+        operation: ACT-add-tag
+        stage: confirm
         request: POST /tag/add-tag/confirm
-        screen: add-tag/confirm
+        screen: SCR-add-tag.confirm
+        page: PAGE-add-tag.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads: []
         calls: []
         session:
           puts:
-            - token
-      - handler: addTagBack
+            - SES-token
+      - id: HDL-tag.addTagBack
+        method: addTagBack
+        operation: ACT-add-tag
+        stage: back
         request: POST /tag/add-tag/back
-        screen: add-tag/input
+        screen: SCR-add-tag.input
+        page: PAGE-add-tag.input
         does: hidden 項目の値で入力画面を出す
-      - handler: addTag
+      - id: HDL-tag.addTag
+        method: addTag
+        operation: ACT-add-tag
+        stage: execute
         request: POST /tag/add-tag
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals: []
-designId: DOC-screen-flows.tag
-designKind: screen-flows
-designPath: design/detail/final/controllers/tag.yaml
-origins:
-  source:
-    id: rule-screen-flows
-    document: .yde/transforms/design/detail/screen-flows-derived.yaml
-    path: []
-  decisions: []
-  inputs: []

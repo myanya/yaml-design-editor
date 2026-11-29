@@ -43,9 +43,9 @@ class TodosSystemDocumentsTest {
 
     @Test
     fun `ドキュメント形式で無くなった種類へのオーバーライドと指定と追加は確定前に止める`() {
-        // 画面遷移は ID 付きレコードになったので、文書へのオーバーライド・指定・追加の種類（kind）に無い。基本設計には文書への入力のファイルが無い
+        // 設計書はすべて ID 付きレコードになったので、文書へのオーバーライド・指定・追加の種類（kind）は 1 つも無い。基本設計には文書への入力のファイルが無い
         assertTrue(Files.notExists(sample.resolve("design/basic/inputs/documents")))
-        for ((phase, kind, target) in listOf(Triple("detail", "screen-transitions", "todo-dashboard"))) {
+        for ((phase, kind, target) in listOf(Triple("detail", "screen-transitions", "todo-dashboard"), Triple("detail", "session-design", "session-design"), Triple("detail", "screen-flows", "todo"))) {
             val input = store()
             val corrections = "design/$phase/inputs/documents/corrections.yaml"
             val additions = "design/$phase/inputs/documents/additions.yaml"
@@ -67,34 +67,19 @@ class TodosSystemDocumentsTest {
     }
 
     @Test
-    fun `設計書別ダッシュボードは候補と表示を同じ種類に限定し確定内容を表示する`() {
+    fun `ドキュメント形式の設計書と設計書別ダッシュボードは残っていない`() {
         val ws = Workspace.open(sample)
         val views = Views.load(ws.root, ws.schemas)
         assertEquals(emptyList(), views.errors)
-        val documents = TodosSysdevFiles.documents(sample).map { raw(Files.readString(it)) }.associateBy { it["designId"].toString() }
-        val dashboards = views.dashboards.filter { it.id.startsWith("design-review-") }
-        assertEquals(documents.values.map { it["designKind"] }.toSet(), dashboards.map { it.id.removePrefix("design-review-") }.toSet())
-        for (dashboard in dashboards) {
-            val kind = dashboard.id.removePrefix("design-review-")
-            val expected = documents.filterValues { it["designKind"] == kind }.keys
-            val input = dashboard.inputs.single()
-            val options = dev.toros.yde.semantic.DashboardInputs.options(input, ws.index.entries).map { it.first }.toSet()
-            assertEquals(expected, options, dashboard.id)
-            val chosen = assertNotNull(input.default)
-            val otherKind = documents.keys.first { it !in expected }
-            for ((selection, shown) in listOf(chosen to setOf(chosen), expected.last() to setOf(expected.last()), null to expected, otherKind to emptySet())) {
-                val result = Dashboards.resolve(dashboard, LocalDate.of(2026, 11, 19), views, ws.index, ws::schemaFor, ws::treeOf,
-                    mapOf("document" to selection))
-                for (section in result.sections) {
-                    assertEquals(null, section.error, dashboard.id)
-                    assertTrue(section.pending.isEmpty(), dashboard.id)
-                    assertEquals(if (section.definition.id == "documents") expected else shown, section.rows.map { it.id }.toSet(), "${dashboard.id}/${section.definition.id}")
-                    if (section.definition.id == "content") for (row in section.rows) {
-                        assertEquals(documents[row.id], row.cells.single().value?.let(YamlIO::toAny))
-                    }
-                }
-            }
-        }
+        // 設計書はすべて ID 付きレコード。designId を持つ確定文書と、文書の種類ごとのレビュー用ダッシュボード（design-review-*）は無い
+        assertEquals(emptyList(), TodosSysdevFiles.documents(sample))
+        assertEquals(emptyList(), views.dashboards.filter { it.id.startsWith("design-review-") }.map { it.id })
+        assertTrue(ws.index.entries.keys.none { it.startsWith("DOC-") }, "DOC- の ID は残っていない")
+        // 全体レビューのダッシュボードは、操作とエンティティの対応表だけを出す
+        val review = views.dashboards.single { it.id == "system-review" }
+        val result = Dashboards.resolve(review, LocalDate.of(2026, 11, 29), views, ws.index, ws::schemaFor, ws::treeOf)
+        assertEquals(listOf("actions" to 15, "entities" to 4), result.sections.map { it.definition.id to it.rows.size })
+        assertTrue(result.sections.all { it.error == null && it.pending.isEmpty() })
     }
 
     @Test
@@ -106,7 +91,7 @@ class TodosSystemDocumentsTest {
             assertNotNull(views.view(name)), ws.index, ws::treeOf, ws::schemaFor, params)
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) =
             row.cells.single { it.column.label == label }.value?.let(YamlIO::toAny)
-        assertEquals(6, shown("system-document-list").size)
+        assertEquals(0, shown("system-document-list").size, "ドキュメント形式の設計書は無い")
         assertEquals(setOf("category", "tag", "todo", "todo-task"), shown("entity-trace").map { it.id }.toSet())
         assertEquals(15, shown("action-trace").size)
         val process = raw(Files.readString(sample.resolve("design/detail/final/processes/complete-todo.yaml")))
@@ -120,29 +105,20 @@ class TodosSystemDocumentsTest {
         assertEquals(detailed["confirm"], cell(screen, "confirm"))
         assertEquals(listOf("PAGE-complete-todo", "SCR-complete-todo"), listOf(detailed["id"], detailed["source"]), "操作の画面コンポーネントと入力は ID 付きレコードで、基本設計の画面を参照する")
     }
-    private fun store(corrections: String = "[]", additions: String = "[]", specifications: String = "[]"): InMemoryDocumentStore {
+    /** ワークスペースの入力のコピー。ドキュメントへのオーバーライド・追加の入力（種類が無いので、中身は空）は、空の内容にそろえる */
+    private fun store(): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
             .associate { sample.relativize(it).toString().replace('\\', '/') to Files.readString(it) }.toMutableMap()
-        fun parsed(text: String) = YamlIO.parseToRaw(text) as List<*>
         files["design/detail/inputs/documents/corrections.yaml"] = YamlIO.dumpPlain(YamlIO.fromAny(mapOf(
-            "inputId" to "INPUT-detail-document-corrections", "corrections" to parsed(corrections), "specifications" to parsed(specifications))))
+            "inputId" to "INPUT-detail-document-corrections", "corrections" to emptyList<Any>(), "specifications" to emptyList<Any>())))
         files["design/detail/inputs/documents/additions.yaml"] = YamlIO.dumpPlain(YamlIO.fromAny(mapOf(
-            "inputId" to "INPUT-detail-document-additions", "additions" to parsed(additions))))
+            "inputId" to "INPUT-detail-document-additions", "additions" to emptyList<Any>())))
         return InMemoryDocumentStore(files)
     }
 
     @Test
     fun `物理名と呼出先と画面入力とメッセージとセッションのオーバーライドを後段へ渡す`() {
-        val input = store("""
-            - {id: SCOR-session, kind: session-design, target: DOC-session-design.session-design, select: {collection: attributes, key: role, equals: token}, set: {key: confirmationToken}, reason: セッションのキー}
-        """.trimIndent().prependIndent("\n  "), """
-            - id: SADD-preference
-              kind: session-design
-              target: DOC-session-design.session-design
-              collection: attributes
-              items: [{key: reviewPreference, role: reviewPreference, contents: 表示設定, purpose: 追加の検証}]
-              reason: 方式による追加
-        """.trimIndent().prependIndent("\n  "))
+        val input = store()
         input.write(DocumentId("design/detail/inputs/tables/corrections.yaml"), """
             corrections:
               - {id: DCOR-901, target: TBL-todo, set: {name: todo_records}, reason: 物理名}
@@ -161,6 +137,9 @@ class TodosSystemDocumentsTest {
               - {id: DDEC-901, target: ACC-todo, set: {mapper: TodoStore}, reason: 保存先}
               - {id: DDEC-902, target: MTH-todo.completeTodo, set: {name: saveCompletion}, reason: 呼出名}
               - {id: DDEC-903, target: PRC-complete-todo, set: {serviceClass: CompletionService, serviceMethod: finish}, reason: 呼出名}
+              - {id: DDEC-904, target: SES-token, set: {key: confirmationToken}, reason: セッションのキー}
+              - {id: DDEC-905, target: CTL-todo, set: {class: TodoPageController}, reason: クラス名}
+              - {id: DDEC-906, target: HDL-todo.completeTodoConfirm, set: {method: reviewCompletion}, reason: メソッド名}
         """.trimIndent())
         // 操作への個別のオーバーライドは、基本設計の「操作」の項目（操作 ACT-・入力 PRM-）を ID で参照する
         input.write(DocumentId("design/basic/inputs/operations/corrections.yaml"), """
@@ -197,11 +176,26 @@ class TodosSystemDocumentsTest {
         val serviceBindings = plan.outputs.single { it.document.value == "design/detail/final/application-service-bindings.yaml" }.text
         val servicePrograms = plan.outputs.single { it.document.value == "design/detail/final/application-service-programs.yaml" }.text
         assertTrue("TodoStore.saveCompletion" in serviceBindings && "CompletionService" in servicePrograms, "名前のオーバーライドは、ID から解決して Service のプログラム設計へ届く")
-        val handler = rows(doc("design/detail/final/controllers/todo.yaml"), "handlers").single { it["action"] == "complete-todo" }
-        assertEquals("CompletionService.finish", handler["service"])
-        val execute = rows(handler, "steps").last()
+        // Controller のレコードは、処理フロー・セッション属性・Form を ID で参照する（名前はコピーしない）。
+        // Controller のクラス名とハンドラのメソッド名のオーバーライドは、レコードへ直接適用する（ID は変わらない）
+        val controller = doc("design/detail/final/controllers/todo.yaml")
+        assertEquals(listOf("CTL-todo", "ENT-todo", "TodoPageController"), listOf(controller["id"], controller["source"], controller["class"]))
+        val handler = rows(controller, "operations").single { it["operation"] == "ACT-complete-todo" }
+        assertEquals(listOf("PRC-complete-todo", "FRM-complete-todo", "ENT-todo"), listOf(handler["process"], handler["form"], handler["receiver"]))
+        assertEquals(listOf("HDL-todo.completeTodoConfirm" to "reviewCompletion"), rows(handler, "handlers").filter { it["stage"] == "confirm" }.map { it["id"] to it["method"] })
+        val execute = rows(handler, "handlers").last()
         assertEquals("POST /todo/{id}/finish", execute["request"])
-        assertEquals(listOf("confirmationToken"), map(execute, "session")["reads"])
+        assertEquals(listOf("SES-token"), map(execute, "session")["reads"])
+        assertEquals(setOf(listOf("DDEC-905"), listOf("DDEC-906")), rows(controller, "decisions").map { it["by"] }.toSet())
+        // セッション属性のキーのオーバーライドは、属性のレコードへ直接適用する（ID は変わらない）。属性のレコードは、put／read するハンドラの一覧を持たない
+        val session = doc("design/detail/final/session.yaml")
+        val token = rows(session, "attributes").single { it["id"] == "SES-token" }
+        assertEquals(listOf("confirmationToken", "token"), listOf(token["key"], token["role"]))
+        assertTrue(rows(session, "attributes").none { it.containsKey("puts") || it.containsKey("reads") })
+        // 変更後の名前は、ID から解決して Web のプログラム設計へ届く
+        val web = plan.outputs.single { it.document.value == "design/detail/final/application-web.yaml" }.text
+        assertEquals(emptyList(), listOf("CompletionService.finish", "TodoPageController", "handler: reviewCompletion", "- confirmationToken", "key: confirmationToken").filter { it !in web }, "変更後の名前とキーが、Web のプログラム設計に届く")
+        assertTrue("TodoController" !in web && "completeTodoConfirm" !in web, "変更前の名前は残らない")
         val form = map(doc("design/detail/final/screen-designs/operations/complete-todo.yaml"), "form")
         val result = rows(form, "fields").single { it["name"] == "result" }
         assertEquals(123, rows(result, "validations").single { it["name"] == "Size" }["max"])
@@ -240,7 +234,6 @@ class TodosSystemDocumentsTest {
         assertEquals("TODOを取りやめる", doc("design/detail/final/processes/cancel-todo.yaml")["label"])
         val cancelForm = map(doc("design/detail/final/screen-designs/operations/cancel-todo.yaml"), "form")
         assertEquals(200, rows(rows(cancelForm, "fields").single { it["name"] == "reason" }, "validations").single { it["name"] == "Size" }["max"])
-        assertEquals("reviewPreference", rows(doc("design/detail/final/session.yaml"), "attributes").last()["key"])
         assertEquals("validated", doc("design/detail/composed/review.yaml")["status"])
         plan.outputs.forEach { input.write(it.document, it.text) }
         assertTrue(Generators.plan(WorkspaceSession(input)).upToDate, "オーバーライド後の二度目の生成は同じ結果になる")
@@ -248,14 +241,21 @@ class TodosSystemDocumentsTest {
 
     @Test
     fun `存在しない対象と選択先と不正な型と識別子変更では前回の出力を保存したまま止まる`() {
+        // ドキュメントへのオーバーライドは、種類が無いので書けない。Controller・ハンドラ・セッション属性へのオーバーライド（decisions.yaml）は、
+        // 存在しない対象・スキーマに無いキー・対象に合わないキーで止まる
         val cases = listOf(
-            "[{id: SCOR-test, kind: session-design, target: DOC-session-design.missing, set: {name: 不明}, reason: 検証}]",
-            "[{id: SCOR-test, kind: session-design, target: DOC-session-design.session-design, set: {typo: 不明}, reason: 検証}]",
-            "[{id: SCOR-test, kind: session-design, target: DOC-session-design.session-design, set: {id: other}, reason: 検証}]",
-            "[{id: SCOR-test, kind: screen-designs-operations, target: DOC-screen-designs-operations.complete-todo, changes: [{path: [form, class], value: OtherForm}], reason: 検証}]",
+            "design/detail/inputs/documents/corrections.yaml" to "inputId: INPUT-detail-document-corrections\ncorrections: [{id: SCOR-test, kind: session-design, target: DOC-session-design.session-design, set: {name: 不明}, reason: 検証}]\nspecifications: []\n",
+            "design/detail/inputs/decisions.yaml" to "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-test, target: SES-missing, set: {key: other}, reason: 検証}]\n",
+            "design/detail/inputs/decisions.yaml" to "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-test, target: SES-token, set: {typo: 不明}, reason: 検証}]\n",
+            "design/detail/inputs/decisions.yaml" to "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-test, target: SES-token, set: {class: Other}, reason: 検証}]\n",
+            "design/detail/inputs/decisions.yaml" to "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-test, target: CTL-missing, set: {class: Other}, reason: 検証}]\n",
+            "design/detail/inputs/decisions.yaml" to "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-test, target: HDL-todo.completeTodo, set: {class: Other}, reason: 検証}]\n",
+            "design/detail/inputs/decisions.yaml" to "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-test, target: CTL-todo, set: {method: other}, reason: 検証}]\n",
         )
-        for (corrections in cases) {
-            val input = store(corrections)
+        for ((file, text) in cases) {
+            val corrections = "$file: $text"
+            val input = store()
+            input.write(DocumentId(file), text)
             val id = DocumentId("design/detail/final/processes/complete-todo.yaml")
             val before = input.read(id)?.text
             val plan = Generators.plan(WorkspaceSession(input))
@@ -390,26 +390,11 @@ class TodosSystemDocumentsTest {
         val added = rows(definition, "transitions").filter { it["from"] == "SCR-category-only" }
         assertEquals(setOf("row-link" to "SCR-category", "button" to "SCR-add-category.input"), added.map { it["trigger"] to it["to"] }.toSet())
         assertEquals(setOf("NAV-category-only.categories.link", "NAV-category-only.add-category"), added.map { it["id"] }.toSet())
-    }
-
-    @Test
-    fun `追加の重複と未対応の追加先を拒否する`() {
-        for ((collection, item) in listOf("attributes" to "{key: token}", "unknown" to "{key: extra}")) {
-            val input = store(additions = "[{id: SADD-test, kind: session-design, target: DOC-session-design.session-design, collection: $collection, items: [$item], reason: 検証}]")
-            val plan = Generators.plan(WorkspaceSession(input))
-            assertTrue(plan.errors.isNotEmpty(), "$collection: ${plan.errors}")
-            assertTrue(plan.transaction.operations.isEmpty())
-        }
-    }
-
-    @Test
-    fun `方式の既定値の競合は個別指定で解決し不採用の候補と理由も残す`() {
-        val specifications = "[{id: SSPC-a, kind: session-design, target: DOC-session-design.session-design, rule: defaults, settings: {name: A}, reason: 方式 A}, {id: SSPC-b, kind: session-design, target: DOC-session-design.session-design, rule: defaults, settings: {name: B}, reason: 方式 B}]"
-        val failed = Generators.plan(WorkspaceSession(store(specifications = specifications)))
-        assertTrue(failed.errors.any { "異なる規則の既定値" in it }, failed.errors.toString())
-        val plan = Generators.plan(WorkspaceSession(store("[{id: SCOR-choice, kind: session-design, target: DOC-session-design.session-design, set: {name: 採用した名前}, reason: 代表値を採用}]", specifications = specifications)))
-        assertEquals(emptyList(), plan.errors)
-        val output = plan.outputs.single { it.document.value == "design/detail/final/session.yaml" }.text
-        assertTrue(listOf("採用した名前", "SSPC-a", "SSPC-b", "方式 A", "方式 B", "代表値を採用").all { it in output }, output)
+        // 追加したダッシュボードにも、一覧画面の Controller のレコードが作られる（表示のハンドラが、画面とテンプレートを ID で参照する）
+        val controllers = Generators.plan(WorkspaceSession(input), setOf("detail-controllers"))
+        assertEquals(emptyList(), controllers.errors)
+        val controller = raw(controllers.outputs.single { it.document.value == "design/detail/final/controllers/dashboards/category-only.yaml" }.text)
+        assertEquals(listOf("CTL-category-only", "SCR-category-only", "list", "CategoryOnlyController"), listOf(controller["id"], controller["source"], controller["kind"], controller["class"]))
+        assertEquals(listOf(listOf("HDL-category-only.show", "SCR-category-only", "PAGE-category-only")), rows(controller, "handlers").map { listOf(it["id"], it["screen"], it["page"]) })
     }
 }

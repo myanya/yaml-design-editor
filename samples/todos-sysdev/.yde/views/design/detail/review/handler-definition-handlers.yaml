@@ -1,0 +1,35 @@
+id: handler-definition-handlers
+name: 画面遷移設計（ハンドラ）
+description: 詳細設計の Controller のハンドラのレコード（1 つを 1 行）を一覧する。画面・テンプレート・操作・Mapper のメソッド・セッション属性・業務エラーのメッセージは ID で表示する
+rows: { idPattern: "HDL-*", schemaIds: [detail-controller] }
+order:
+  schemaId: detail-controller
+columns:
+  - label: メソッド名
+    path: method
+  - label: 段階
+    path: stage
+  - label: リクエスト
+    path: request
+  - label: 操作
+    path: operation
+  - label: 表示する画面
+    path: screen
+  - label: テンプレート
+    path: page
+  - label: 読み出し
+    path: reads
+  - label: 確認で呼ぶチェック
+    path: calls
+  - label: セッションに put
+    path: session.puts
+  - label: セッションから read
+    path: session.reads
+  - label: セッションから削除
+    path: session.removes
+  - label: 業務エラーのメッセージ
+    path: refusals
+  - label: 処理の説明
+    path: does
+  - label: 設計項目ID
+    path: id

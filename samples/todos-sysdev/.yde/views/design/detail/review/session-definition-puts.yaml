@@ -1,0 +1,14 @@
+id: session-definition-puts
+name: セッション情報設計（属性を put するハンドラ）
+description: セッション属性を put するハンドラを一覧する。セッション属性のレコードはハンドラの一覧を持たないので、ハンドラのレコード（HDL-）の session.puts から逆引きする
+rows:
+  match:
+    - node: { id: "SES-*", bind: s }
+    - edge: { via: session.puts, dir: in }
+    - node: { id: "HDL-*", bind: h }
+  rowKey: h
+columns:
+  - { label: セッション属性, of: s, path: key }
+  - { label: ハンドラ, of: h, path: id }
+  - { label: メソッド名, of: h, path: method }
+  - { label: リクエスト, of: h, path: request }

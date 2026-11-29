@@ -5,16 +5,14 @@ dependsOn:
   - detail-pages-lists
   - detail-pages-details
   - detail-pages-operations
-  - screen-flows
-  - dashboard-flows
-  - basic-screens
+  - detail-controllers
   - application-web-forms
   - application-web-bindings
   - application-access
   - application-data-model
   - basic-messages
   - application-theme
-  - session-design
+  - detail-session
 output: design/detail/final/application-web.yaml
 input:
   $validate:
@@ -29,287 +27,16 @@ input:
           $copy: declared
     documents:
       design/detail/final/application-web.yaml:
-        id: APP-web
-        pages:
-          $concat:
-            # 一覧画面は ID 付きレコード（PAGE-）。入力アダプタで、ID を名前に解決した画面の形にしてから、下のルールへ渡す
-            - $each:
-                $view: detail-model-pages-lists
-              $build:
-                $apply: page-record-page
-                $with:
-                  screen:
-                    $apply: page-record-screen
-                    $at: values.record
-            # 詳細画面も ID 付きレコード（PAGE-）。同じ入力アダプタを通す
-            - $each:
-                $view: detail-model-pages-details
-              $build:
-                $apply: page-record-page
-                $with:
-                  screen:
-                    $apply: page-record-screen
-                    $at: values.record
-            # 操作の画面も ID 付きレコード（PAGE-）。1 件が入力画面と確認画面のテンプレートを持つ（入力画面は、人が入力する項目がある操作だけ）
-            - $each:
-                $view: detail-model-pages-operations
-              $build:
-                $concat:
-                  - $when:
-                      - path: values.record.kind
-                        exists: true
-                      - path: values.record.input
-                        exists: true
-                    $then:
-                      - $apply: page-record-page
-                        $with:
-                          screen:
-                            $apply: page-record-template
-                            $at: values.record.input
-                  - $when:
-                      - path: values.record.kind
-                        exists: true
-                    $then:
-                      - $apply: page-record-page
-                        $with:
-                          screen:
-                            $apply: page-record-template
-                            $at: values.record.confirm
-              $flatten: true
-        controllers:
-          $concat:
-            - $each:
-                $view: screen-flows-input
-              $build:
-                $apply: web-controller
-                $at: values.record
-                $with: {}
-            - $each:
-                $view: dashboard-flows-input
-              $build:
-                $apply: web-controller
-                $at: values.record
-                $with: {}
-        forms:
-          $each:
-            $view: application-web-forms-input
-          $build:
-            className:
-              $copy: values.record.className
-            beanName:
-              $copy: values.record.beanName
-            fields:
-              $each: values.record.fields
-              $build:
-                name:
-                  $copy: name
-                item:
-                  $copy: item
-                type:
-                  $copy: type
-            classes:
-              $each: values.record.classes
-              $build:
-                name:
-                  $copy: name
-                fields:
-                  $each: fields
-                  $build:
-                    name:
-                      $copy: name
-                    item:
-                      $copy: item
-                    type:
-                      $copy: type
-        operations:
-          $each:
-            $view: application-web-bindings-input
-          $build:
-            $apply: operation
-            $at: values.record
-        reads:
-          $each:
-            $view: application-access-input
-          $build:
-            name:
-              $copy: values.record.name
-            methods:
-              $each: values.record.methods
-              $build:
-                $when:
-                  - or:
-                      - path: select
-                        equals: true
-                      - path: count
-                        equals: true
-                $then:
-                  name:
-                    $copy: name
-                  call:
-                    $copy: call
-                  mapper:
-                    $copy: mapper
-                  select:
-                    $copy: select
-                  count:
-                    $copy: count
-                  many:
-                    $copy: many
-                  single:
-                    $copy: single
-                  inputClass:
-                    $copy: inputClass
-                  parameters:
-                    $copy: parameters
-                  tableId:
-                    $copy: tableId
-                  raw:
-                    columnBindings:
-                      $copy: raw.columnBindings
-                    groupBy:
-                      $copy: raw.groupBy
-                  properties:
-                    $each: properties
-                    $build:
-                      name:
-                        $copy: name
-                      axisValue:
-                        $copy: axisValue
-                  projections:
-                    $zip:
-                      column: raw.columns
-                      property: properties
-                    $build:
-                      $when:
-                        - path: column
-                          exists: true
-                      $then:
-                        item:
-                          $copy: column.item
-                        label:
-                          $copy: column.label
-                        property:
-                          $copy: property.name
-        rows:
-          $each:
-            $view: application-row-model-input
-          $build:
-            $apply: web-row
+        $apply: web-document
+        $with:
+          flows:
+            $apply: controller-documents
             $with:
-              row:
-                $copy: values.record
-              table:
-                $apply: record
-                $with:
-                  row:
-                    $view: application-physical-table-input
-                    $where:
-                      - path: id
-                        equals:
-                          $copy: values.record.tableId
-                    $one: true
-        # 遷移先にできる画面（ID と URL）と、遷移元画面。実行時に取得するのはこの 2 つだけなので、それだけを渡す
-        # （画面遷移のレコードは読まない。Controller のレコードから読むようにするまでは、基本設計の画面のレコードから取得する）
-        transitions:
-          $each:
-            $view: basic-model-screens
-          $flatten: true
-          $build:
-            $when:
-              - path: values.record.start
-                equals: true
-            $then:
-              - start:
-                  $copy: values.record.source
-                screens:
-                  $each:
-                    $view: basic-model-screens
-                  $flatten: true
-                  $build:
-                    $when:
-                      - path: values.record.url
-                        exists: true
-                    $then:
-                      - id:
-                          $copy: values.record.source
-                        url:
-                          $copy: values.record.url
-        inputs:
-          $each:
-            $view: basic-screens-resolved-operations
-          $build:
-            id:
-              $copy: values.record.id
-            target:
-              $copy: values.record.target
-            starts:
-              $copy: values.record.starts
-            input:
-              initial:
-                $copy: values.record.input.initial
-              carried:
-                $copy: values.record.carried
-              items:
-                $each: values.record.input.items
-                $build:
-                  key:
-                    $copy: key
-                  clearedBy:
-                    $copy: clearedBy
-        # 画面に出すエラーと通知のメッセージ。実行時に取得するのはキーとテキストだけなので、その 2 つだけを渡す
-        # （バリデーションメッセージは、Form のプログラム設計がキーを組み立てる）
-        messages:
-          $apply: message-catalogue
-          $with:
-            row:
-              $view: messages-input
-              $one: true
-        theme:
-          $apply: record
-          $with:
-            row:
-              $view: application-theme-input
-              $one: true
-        session:
-          $apply: record
-          $with:
-            row:
-              $view: session-design-input
-              $one: true
-        readServices:
-          $group:
-            $concat:
-              - $each:
-                  $view: screen-flows-input
-                $build:
-                  $each: values.record.screens
-                  $build:
-                    $apply: web-read-method
-                    $with: {}
-                $flatten: true
-              - $each:
-                  $view: dashboard-flows-input
-                $build:
-                  $each: values.record.screens
-                  $build:
-                    $apply: web-read-method
-                    $with: {}
-                $flatten: true
-          $by:
-            $copy: serviceClass
-          $build:
-            $apply: web-read-service
+              kind: entity
+          dashboards:
+            $apply: controller-documents
             $with:
-              className:
-                $copy: key
-              methods:
-                $copy: items
-              matches:
-                $view: application-service-programs-input
-                $where:
-                  - path: values.record.name
-                    equals:
-                      $copy: key
+              kind: list
 build:
   $apply: first
   $with:
@@ -319,6 +46,650 @@ build:
       $build:
         - $copy: .
 rules:
+  # 出力する文書。Controller のレコードは、入力アダプタで解決済みの形（flows＝エンティティごと・dashboards＝一覧画面ごと）にして受け取る
+  - id: web-document
+    with:
+      - flows
+      - dashboards
+    build:
+      id: APP-web
+      pages:
+        $concat:
+          # 一覧画面は ID 付きレコード（PAGE-）。入力アダプタで、ID を名前に解決した画面の形にしてから、下のルールへ渡す
+          - $each:
+              $view: detail-model-pages-lists
+            $build:
+              $apply: page-record-page
+              $with:
+                screen:
+                  $apply: page-record-screen
+                  $at: values.record
+          # 詳細画面も ID 付きレコード（PAGE-）。同じ入力アダプタを通す
+          - $each:
+              $view: detail-model-pages-details
+            $build:
+              $apply: page-record-page
+              $with:
+                screen:
+                  $apply: page-record-screen
+                  $at: values.record
+          # 操作の画面も ID 付きレコード（PAGE-）。1 件が入力画面と確認画面のテンプレートを持つ（入力画面は、人が入力する項目がある操作だけ）
+          - $each:
+              $view: detail-model-pages-operations
+            $build:
+              $concat:
+                - $when:
+                    - path: values.record.kind
+                      exists: true
+                    - path: values.record.input
+                      exists: true
+                  $then:
+                    - $apply: page-record-page
+                      $with:
+                        screen:
+                          $apply: page-record-template
+                          $at: values.record.input
+                - $when:
+                    - path: values.record.kind
+                      exists: true
+                  $then:
+                    - $apply: page-record-page
+                      $with:
+                        screen:
+                          $apply: page-record-template
+                          $at: values.record.confirm
+            $flatten: true
+      controllers:
+        $concat:
+          - $each: .
+            $of: flows
+            $build:
+              $apply: web-controller
+              $at: values.record
+              $with: {}
+          - $each: .
+            $of: dashboards
+            $build:
+              $apply: web-controller
+              $at: values.record
+              $with: {}
+      forms:
+        $each:
+          $view: application-web-forms-input
+        $build:
+          className:
+            $copy: values.record.className
+          beanName:
+            $copy: values.record.beanName
+          fields:
+            $each: values.record.fields
+            $build:
+              name:
+                $copy: name
+              item:
+                $copy: item
+              type:
+                $copy: type
+          classes:
+            $each: values.record.classes
+            $build:
+              name:
+                $copy: name
+              fields:
+                $each: fields
+                $build:
+                  name:
+                    $copy: name
+                  item:
+                    $copy: item
+                  type:
+                    $copy: type
+      operations:
+        $each:
+          $view: application-web-bindings-input
+        $build:
+          $apply: operation
+          $at: values.record
+      reads:
+        $each:
+          $view: application-access-input
+        $build:
+          name:
+            $copy: values.record.name
+          methods:
+            $each: values.record.methods
+            $build:
+              $when:
+                - or:
+                    - path: select
+                      equals: true
+                    - path: count
+                      equals: true
+              $then:
+                name:
+                  $copy: name
+                call:
+                  $copy: call
+                mapper:
+                  $copy: mapper
+                select:
+                  $copy: select
+                count:
+                  $copy: count
+                many:
+                  $copy: many
+                single:
+                  $copy: single
+                inputClass:
+                  $copy: inputClass
+                parameters:
+                  $copy: parameters
+                tableId:
+                  $copy: tableId
+                raw:
+                  columnBindings:
+                    $copy: raw.columnBindings
+                  groupBy:
+                    $copy: raw.groupBy
+                properties:
+                  $each: properties
+                  $build:
+                    name:
+                      $copy: name
+                    axisValue:
+                      $copy: axisValue
+                projections:
+                  $zip:
+                    column: raw.columns
+                    property: properties
+                  $build:
+                    $when:
+                      - path: column
+                        exists: true
+                    $then:
+                      item:
+                        $copy: column.item
+                      label:
+                        $copy: column.label
+                      property:
+                        $copy: property.name
+      rows:
+        $each:
+          $view: application-row-model-input
+        $build:
+          $apply: web-row
+          $with:
+            row:
+              $copy: values.record
+            table:
+              $apply: record
+              $with:
+                row:
+                  $view: application-physical-table-input
+                  $where:
+                    - path: id
+                      equals:
+                        $copy: values.record.tableId
+                  $one: true
+      # ホームの画面と、遷移先にできる画面（ID と URL）。実行時に取得するのはこの 2 つだけなので、それだけを渡す。
+      # Controller のレコードの、表示のハンドラ（画面とリクエスト）から取得する
+      transitions:
+        $each:
+          $view: detail-model-controllers
+        $flatten: true
+        $build:
+          $each: values.record.handlers
+          $flatten: true
+          $build:
+            $when:
+              - path: start
+                equals: true
+            $then:
+              - start:
+                  $value:
+                    extract:
+                      - path: screen
+                      - ^SCR-(.*)$
+                screens:
+                  $apply: controller-destinations
+      # 操作ごとの、対象エンティティ・遷移元画面・入力ハンドラが使う値（Form の初期値・画面が引き継ぐ値・入力する項目）。
+      # Controller のレコードの操作ごとのグループから取得する（並びは、操作の画面のレコードの ID の順）
+      inputs:
+        $each:
+          $view: detail-model-pages-operations
+        $flatten: true
+        $build:
+          $when:
+            - path: values.record.kind
+              exists: true
+          $then:
+            $apply: controller-input
+            $with:
+              operation:
+                $format: ACT-{s}
+                $with:
+                  s:
+                    $value:
+                      extract:
+                        - path: values.record.id
+                        - ^PAGE-(.*)$
+      # 画面に出すエラーと通知のメッセージ。実行時に取得するのはキーとテキストだけなので、その 2 つだけを渡す
+      # （バリデーションメッセージは、Form のプログラム設計がキーを組み立てる）
+      messages:
+        $apply: message-catalogue
+        $with:
+          row:
+            $view: messages-input
+            $one: true
+      theme:
+        $apply: record
+        $with:
+          row:
+            $view: application-theme-input
+            $one: true
+      # セッション属性のキーとロール。実行時に取得するのはこの 2 つだけなので、それだけを渡す
+      session:
+        attributes:
+          $each:
+            $view: detail-model-session-attributes
+          $build:
+            key:
+              $copy: values.record.key
+            role:
+              $copy: values.record.role
+      readServices:
+        $group:
+          $concat:
+            - $each: .
+              $of: flows
+              $build:
+                $each: values.record.screens
+                $build:
+                  $apply: web-read-method
+                  $with: {}
+              $flatten: true
+            - $each: .
+              $of: dashboards
+              $build:
+                $each: values.record.screens
+                $build:
+                  $apply: web-read-method
+                  $with: {}
+              $flatten: true
+        $by:
+          $copy: serviceClass
+        $build:
+          $apply: web-read-service
+          $with:
+            className:
+              $copy: key
+            methods:
+              $copy: items
+            matches:
+              $view: application-service-programs-input
+              $where:
+                - path: values.record.name
+                  equals:
+                    $copy: key
+  # ---- 入力アダプタ（Controller）: Controller のレコード（CTL-・HDL-）の ID を名前に解決して、下のルールが読む形にする ----
+  # 解決するもの: 画面（SCR-）→ 画面のキー、Mapper のメソッド（MTH-）→ Mapper 名.メソッド名、Form（FRM-）→ クラス名、
+  # 処理フロー（PRC-）→ Service のクラス名.メソッド名、セッション属性（SES-）→ キー、業務エラーのメッセージ（MSG-）→ メッセージキー、操作（ACT-）→ 操作の名前
+  - id: controller-first
+    with:
+      - matches
+    build:
+      $copy: '[0]'
+      $of: matches
+  # Controller のレコードを、種類（entity・list）ごとに、解決済みの形で並べる（{values: {record: …}} の形で返す）
+  - id: controller-documents
+    with:
+      - kind
+    build:
+      $each:
+        $view: detail-model-controllers
+      $flatten: true
+      $build:
+        $when:
+          - path: values.record.kind
+            equals:
+              $copy: .
+              $of: kind
+        $then:
+          - values:
+              record:
+                $apply: controller-document
+                $at: values.record
+  - id: controller-document
+    build:
+      id:
+        $value:
+          extract:
+            - path: id
+            - ^CTL-(.*)$
+      name:
+        $copy: label
+      controller:
+        $copy: class
+      screens:
+        $first:
+          - $when:
+              - path: kind
+                equals: list
+            $then:
+              $each: handlers
+              $build:
+                $apply: controller-show
+          - $when:
+              - path: handlers
+                empty: false
+            $then:
+              $each: handlers
+              $build:
+                $apply: controller-show
+      handlers:
+        $when:
+          - path: kind
+            equals: entity
+        $then:
+          $each: operations
+          $build:
+            $apply: controller-operation
+  # 表示のハンドラ
+  - id: controller-show
+    build:
+      screen:
+        $value:
+          extract:
+            - path: screen
+            - ^SCR-(.*)$
+      handler:
+        $copy: method
+      request:
+        $copy: request
+      params:
+        $copy: params
+      does:
+        $copy: does
+      service:
+        $copy: service
+      reads:
+        $first:
+          - $when:
+              - path: sections
+                exists: true
+            $then:
+              $each: sections
+              $build:
+                section:
+                  $value:
+                    extract:
+                      - path: section
+                      - '[^.]+$'
+                select:
+                  $apply: controller-method
+                  $with:
+                    ref:
+                      $copy: select
+                count:
+                  $apply: controller-method
+                  $with:
+                    ref:
+                      $copy: count
+          - $each: reads
+            $build:
+              $apply: controller-method
+              $with:
+                ref:
+                  $copy: .
+      candidates:
+        $when:
+          - path: candidates
+            exists: true
+        $then:
+          $each: candidates
+          $build:
+            $apply: controller-method
+            $with:
+              ref:
+                $copy: .
+      session:
+        $when:
+          - path: session
+            exists: true
+        $then:
+          $apply: controller-session
+  # 操作ごとのグループ
+  - id: controller-operation
+    build:
+      action:
+        $value:
+          extract:
+            - path: operation
+            - ^ACT-(.*)$
+      name:
+        $copy: label
+      form:
+        $when:
+          - path: form
+            exists: true
+        $then:
+          $apply: controller-form
+          $with:
+            ref:
+              $copy: form
+      service:
+        $apply: controller-service
+        $with:
+          ref:
+            $copy: process
+      returnTo:
+        $copy: returnTo
+      steps:
+        $each: handlers
+        $build:
+          $apply: controller-step
+  - id: controller-step
+    build:
+      handler:
+        $copy: method
+      request:
+        $copy: request
+      screen:
+        $when:
+          - path: screen
+            exists: true
+        $then:
+          $format: '{o}/{s}'
+          $with:
+            o:
+              $value:
+                extract:
+                  - path: screen
+                  - ^SCR-(.*)\.[^.]+$
+            s:
+              $value:
+                extract:
+                  - path: screen
+                  - '[^.]+$'
+      does:
+        $copy: does
+      reads:
+        $when:
+          - path: reads
+            exists: true
+        $then:
+          $each: reads
+          $build:
+            $apply: controller-method
+            $with:
+              ref:
+                $copy: .
+      calls:
+        $copy: calls
+      session:
+        $when:
+          - path: session
+            exists: true
+        $then:
+          $apply: controller-session
+      refusals:
+        $when:
+          - path: refusals
+            exists: true
+        $then:
+          $each: refusals
+          $build:
+            $value:
+              extract:
+                - path: .
+                - ^MSG-(.*)$
+  # セッションの利用（puts・reads・removes の SES- を、セッション属性のキーにする）
+  - id: controller-session
+    build:
+      $entries:
+        $eachEntry: session
+        $flatten: true
+        $build:
+          - key: $key
+            value:
+              $each: .
+              $build:
+                $apply: controller-session-key
+                $with:
+                  ref:
+                    $copy: .
+  - id: controller-session-key
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-session-attributes
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.key
+  - id: controller-method
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-methods
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $format: '{values.mapper}.{values.name}'
+  - id: controller-form
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-forms
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.class
+  - id: controller-service
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-processes
+          $build:
+            $when:
+              - path: values.record.id
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $format: '{values.record.service.class}.{values.record.service.method}'
+  # 遷移先にできる画面（表示のハンドラの、画面のキーと URL）
+  - id: controller-destinations
+    build:
+      $each:
+        $view: detail-model-controllers
+      $flatten: true
+      $build:
+        $each: values.record.handlers
+        $build:
+          id:
+            $value:
+              extract:
+                - path: screen
+                - ^SCR-(.*)$
+          url:
+            $value:
+              extract:
+                - path: request
+                - ^GET (.*)$
+  # 操作 1 つの、対象エンティティ・遷移元画面・入力ハンドラが使う値
+  - id: controller-input
+    with:
+      - operation
+    build:
+      $each:
+        $view: detail-model-controllers
+      $flatten: true
+      $build:
+        $each: values.record.operations
+        $flatten: true
+        $build:
+          $when:
+            - path: operation
+              equals:
+                $copy: .
+                $of: operation
+          $then:
+            - id:
+                $value:
+                  extract:
+                    - path: operation
+                    - ^ACT-(.*)$
+              target:
+                $when:
+                  - path: receiver
+                    exists: true
+                $then:
+                  $value:
+                    extract:
+                      - path: receiver
+                      - ^ENT-(.*)$
+              starts:
+                $each: starts
+                $build:
+                  screen:
+                    $value:
+                      extract:
+                        - path: from
+                        - ^SCR-(.*)$
+                  place:
+                    $copy: place
+              input:
+                $copy: input
+  # ---- 入力アダプタ（Controller）ここまで ----
   - id: message-catalogue
     with:
       - row
@@ -1095,9 +1466,28 @@ rules:
     with:
       - screenId
     build:
+      $apply: page-routes-of
+      $with:
+        screenId:
+          $copy: .
+          $of: screenId
+        flows:
+          $apply: controller-documents
+          $with:
+            kind: entity
+        dashboards:
+          $apply: controller-documents
+          $with:
+            kind: list
+  - id: page-routes-of
+    with:
+      - screenId
+      - flows
+      - dashboards
+    build:
       $concat:
-        - $each:
-            $view: screen-flows-input
+        - $each: .
+          $of: flows
           $build:
             $concat:
               - $each: values.record.screens
@@ -1124,8 +1514,8 @@ rules:
                         $copy: handler
                 $flatten: true
           $flatten: true
-        - $each:
-            $view: dashboard-flows-input
+        - $each: .
+          $of: dashboards
           $build:
             $concat:
               - $each: values.record.screens

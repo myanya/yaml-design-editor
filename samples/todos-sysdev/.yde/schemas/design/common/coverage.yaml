@@ -63,10 +63,25 @@ constraints:
           bind: a
     check:
       - gte:
-          - refCount:
-              of: a
-              dir: in
-              via: action
+          - count:
+              all:
+                from: a
+                match:
+                  - node:
+                      bind: a
+                  - edge:
+                      via: source
+                      dir: in
+                  - node:
+                      entity: sysdev-operation
+                      bind: op
+                  - edge:
+                      via: operation
+                      dir: in
+                  - node:
+                      entity: sysdev-controller
+                      bind: design
+                of: design
           - 1
     level: warning
     message: 操作「{id}」を扱う Controller のハンドラがありません（ダッシュボードからたどれない操作か、主体のエンティティ型が決まらない操作です）
@@ -356,10 +371,16 @@ constraints:
                   - node:
                       bind: v
                   - edge:
-                      via: id
+                      via: source
                       dir: in
                   - node:
-                      entity: sysdev-dashboard-flow
+                      entity: sysdev-screen
+                      bind: screen
+                  - edge:
+                      via: source
+                      dir: in
+                  - node:
+                      entity: sysdev-controller
                       bind: design
                 of: design
           - 1

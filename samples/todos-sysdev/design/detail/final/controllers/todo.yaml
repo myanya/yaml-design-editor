@@ -1,36 +1,62 @@
-# 生成物（screen-flows）: 手で直さず、業務モデルか生成の定義（design/detail/screen-flows.yaml）を直して作り直します（CLI generate）。
-id: todo
-name: TODOの画面の動き
-controller: TodoController
-screens:
-  - screen: todo
-    handler: show
+# 生成物（detail-controllers）: 手で直さず、業務モデルか生成の定義（design/detail/detail-controllers.yaml）を直して作り直します（CLI generate）。
+id: CTL-todo
+source: ENT-todo
+kind: entity
+class: TodoController
+label: TODOの画面の動き
+handlers:
+  - id: HDL-todo.show
+    method: show
+    stage: show
     request: GET /todo/{id}
+    screen: SCR-todo
+    page: PAGE-todo
     does: 対象エンティティを読んで詳細画面を出す（無ければ「見つかりません」）
     service: TodoService.findDetail
     reads:
-      - TodoMapper.findDetail
+      - MTH-todo.findDetail
     session:
       reads:
-        - notice
-handlers:
-  - action: register-todo
-    name: TODOを登録する
-    form: RegisterTodoForm
-    service: TodoService.registerTodo
+        - SES-notice
+operations:
+  - operation: ACT-register-todo
+    label: TODOを登録する
+    process: PRC-register-todo
+    form: FRM-register-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: registerTodoInput
+    starts:
+      - transition: NAV-todo-dashboard.register-todo
+        from: SCR-todo-dashboard
+        place: 上部のボタン
+    input:
+      items:
+        - key: title
+        - key: summary
+        - key: category
+        - key: tags
+        - key: follows
+        - key: due
+        - key: details
+    handlers:
+      - id: HDL-todo.registerTodoInput
+        method: registerTodoInput
+        operation: ACT-register-todo
+        stage: input
         request: GET /todo/register-todo
-        screen: register-todo/input
+        screen: SCR-register-todo.input
+        page: PAGE-register-todo.input
         does: 初期値でフォームを作って入力画面を出す
         reads:
-          - CategoryMapper.selectAll
-          - TagMapper.selectAll
-          - TodoMapper.selectAll
-      - handler: registerTodoConfirm
+          - MTH-category.selectAll
+          - MTH-tag.selectAll
+          - MTH-todo.selectAll
+      - id: HDL-todo.registerTodoConfirm
+        method: registerTodoConfirm
+        operation: ACT-register-todo
+        stage: confirm
         request: POST /todo/register-todo/confirm
-        screen: register-todo/confirm
+        screen: SCR-register-todo.confirm
+        page: PAGE-register-todo.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads: []
@@ -38,467 +64,866 @@ handlers:
           - TodoService.checkRegisterTodo
         session:
           puts:
-            - token
-      - handler: registerTodoBack
+            - SES-token
+      - id: HDL-todo.registerTodoBack
+        method: registerTodoBack
+        operation: ACT-register-todo
+        stage: back
         request: POST /todo/register-todo/back
-        screen: register-todo/input
+        screen: SCR-register-todo.input
+        page: PAGE-register-todo.input
         does: hidden 項目の値で入力画面を出す
-      - handler: registerTodo
+      - id: HDL-todo.registerTodo
+        method: registerTodo
+        operation: ACT-register-todo
+        stage: execute
         request: POST /todo/register-todo
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - check.due-not-before-created
-          - check.updated-not-before-created
-          - check.follows-not-self
-          - check.follow-up-of.acyclic
-  - action: add-todo-comment
-    name: TODOにコメントを追加する
-    form: AddTodoCommentForm
-    service: TodoService.addTodoComment
+          - MSG-check.due-not-before-created
+          - MSG-check.updated-not-before-created
+          - MSG-check.follows-not-self
+          - MSG-check.follow-up-of.acyclic
+  - operation: ACT-add-todo-comment
+    label: TODOにコメントを追加する
+    process: PRC-add-todo-comment
+    form: FRM-add-todo-comment
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: addTodoCommentInput
+    starts:
+      - transition: NAV-todo-dashboard.overdue.add-todo-comment
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.add-todo-comment
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.add-todo-comment
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      initial:
+        date:
+          $copy: today
+          $of: context
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: date
+        - key: body
+    handlers:
+      - id: HDL-todo.addTodoCommentInput
+        method: addTodoCommentInput
+        operation: ACT-add-todo-comment
+        stage: input
         request: GET /todo/{id}/add-todo-comment
-        screen: add-todo-comment/input
+        screen: SCR-add-todo-comment.input
+        page: PAGE-add-todo-comment.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-      - handler: addTodoCommentConfirm
+          - MTH-todo.findById
+      - id: HDL-todo.addTodoCommentConfirm
+        method: addTodoCommentConfirm
+        operation: ACT-add-todo-comment
+        stage: confirm
         request: POST /todo/{id}/add-todo-comment/confirm
-        screen: add-todo-comment/confirm
+        screen: SCR-add-todo-comment.confirm
+        page: PAGE-add-todo-comment.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: addTodoCommentBack
+            - SES-token
+      - id: HDL-todo.addTodoCommentBack
+        method: addTodoCommentBack
+        operation: ACT-add-todo-comment
+        stage: back
         request: POST /todo/{id}/add-todo-comment/back
-        screen: add-todo-comment/input
+        screen: SCR-add-todo-comment.input
+        page: PAGE-add-todo-comment.input
         does: hidden 項目の値で入力画面を出す
-      - handler: addTodoComment
+      - id: HDL-todo.addTodoComment
+        method: addTodoComment
+        operation: ACT-add-todo-comment
+        stage: execute
         request: POST /todo/{id}/add-todo-comment
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - add-todo-comment.version-unchanged
-          - check.updated-not-before-created
-  - action: edit-todo-comment
-    name: コメントを編集する
-    form: EditTodoCommentForm
-    service: TodoService.editTodoComment
+          - MSG-add-todo-comment.version-unchanged
+          - MSG-check.updated-not-before-created
+  - operation: ACT-edit-todo-comment
+    label: コメントを編集する
+    process: PRC-edit-todo-comment
+    form: FRM-edit-todo-comment
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: editTodoCommentInput
+    starts:
+      - transition: NAV-todo.comments.edit-todo-comment
+        from: SCR-todo
+        place: 表「コメント一覧」の行のボタン
+    input:
+      initial:
+        date:
+          $copy: comments[$row].date
+          $of: self
+          $in:
+            schemaId: todo-detail
+        body:
+          $copy: comments[$row].body
+          $of: self
+          $in:
+            schemaId: todo-detail
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: date
+        - key: body
+    handlers:
+      - id: HDL-todo.editTodoCommentInput
+        method: editTodoCommentInput
+        operation: ACT-edit-todo-comment
+        stage: input
         request: GET /todo/{id}/edit-todo-comment
-        screen: edit-todo-comment/input
+        screen: SCR-edit-todo-comment.input
+        page: PAGE-edit-todo-comment.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-      - handler: editTodoCommentConfirm
+          - MTH-todo.findById
+      - id: HDL-todo.editTodoCommentConfirm
+        method: editTodoCommentConfirm
+        operation: ACT-edit-todo-comment
+        stage: confirm
         request: POST /todo/{id}/edit-todo-comment/confirm
-        screen: edit-todo-comment/confirm
+        screen: SCR-edit-todo-comment.confirm
+        page: PAGE-edit-todo-comment.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: editTodoCommentBack
+            - SES-token
+      - id: HDL-todo.editTodoCommentBack
+        method: editTodoCommentBack
+        operation: ACT-edit-todo-comment
+        stage: back
         request: POST /todo/{id}/edit-todo-comment/back
-        screen: edit-todo-comment/input
+        screen: SCR-edit-todo-comment.input
+        page: PAGE-edit-todo-comment.input
         does: hidden 項目の値で入力画面を出す
-      - handler: editTodoComment
+      - id: HDL-todo.editTodoComment
+        method: editTodoComment
+        operation: ACT-edit-todo-comment
+        stage: execute
         request: POST /todo/{id}/edit-todo-comment
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - edit-todo-comment.version-unchanged
-          - check.updated-not-before-created
-  - action: delete-todo-comment
-    name: コメントを削除する
-    form: DeleteTodoCommentForm
-    service: TodoService.deleteTodoComment
+          - MSG-edit-todo-comment.version-unchanged
+          - MSG-check.updated-not-before-created
+  - operation: ACT-delete-todo-comment
+    label: コメントを削除する
+    process: PRC-delete-todo-comment
+    form: FRM-delete-todo-comment
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: deleteTodoCommentConfirm
+    starts:
+      - transition: NAV-todo.comments.delete-todo-comment
+        from: SCR-todo
+        place: 表「コメント一覧」の行のボタン
+    input:
+      carried:
+        version:
+          $copy: version
+          $of: self
+    handlers:
+      - id: HDL-todo.deleteTodoCommentConfirm
+        method: deleteTodoCommentConfirm
+        operation: ACT-delete-todo-comment
+        stage: confirm
         request: GET /todo/{id}/delete-todo-comment/confirm
-        screen: delete-todo-comment/confirm
+        screen: SCR-delete-todo-comment.confirm
+        page: PAGE-delete-todo-comment.confirm
         does: 対象エンティティを読み、行のボタンが渡した番号をフォームに受けて検査し（@Validated）、確認画面を出す（番号は hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: deleteTodoComment
+            - SES-token
+      - id: HDL-todo.deleteTodoComment
+        method: deleteTodoComment
+        operation: ACT-delete-todo-comment
+        stage: execute
         request: POST /todo/{id}/delete-todo-comment
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - delete-todo-comment.version-unchanged
-          - check.updated-not-before-created
-  - action: add-todo-task
-    name: 作業項目を追加する
-    form: AddTodoTaskForm
-    service: TodoService.addTodoTask
+          - MSG-delete-todo-comment.version-unchanged
+          - MSG-check.updated-not-before-created
+  - operation: ACT-add-todo-task
+    label: 作業項目を追加する
+    process: PRC-add-todo-task
+    form: FRM-add-todo-task
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: addTodoTaskInput
+    starts:
+      - transition: NAV-todo-dashboard.overdue.add-todo-task
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.add-todo-task
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.add-todo-task
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: title
+    handlers:
+      - id: HDL-todo.addTodoTaskInput
+        method: addTodoTaskInput
+        operation: ACT-add-todo-task
+        stage: input
         request: GET /todo/{id}/add-todo-task
-        screen: add-todo-task/input
+        screen: SCR-add-todo-task.input
+        page: PAGE-add-todo-task.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-      - handler: addTodoTaskConfirm
+          - MTH-todo.findById
+      - id: HDL-todo.addTodoTaskConfirm
+        method: addTodoTaskConfirm
+        operation: ACT-add-todo-task
+        stage: confirm
         request: POST /todo/{id}/add-todo-task/confirm
-        screen: add-todo-task/confirm
+        screen: SCR-add-todo-task.confirm
+        page: PAGE-add-todo-task.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: addTodoTaskBack
+            - SES-token
+      - id: HDL-todo.addTodoTaskBack
+        method: addTodoTaskBack
+        operation: ACT-add-todo-task
+        stage: back
         request: POST /todo/{id}/add-todo-task/back
-        screen: add-todo-task/input
+        screen: SCR-add-todo-task.input
+        page: PAGE-add-todo-task.input
         does: hidden 項目の値で入力画面を出す
-      - handler: addTodoTask
+      - id: HDL-todo.addTodoTask
+        method: addTodoTask
+        operation: ACT-add-todo-task
+        stage: execute
         request: POST /todo/{id}/add-todo-task
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - add-todo-task.active
-          - add-todo-task.version-unchanged
-          - check.updated-not-before-created
-          - check.closed-has-no-open-task
-  - action: delete-todo-task
-    name: 作業項目を削除する
-    form: DeleteTodoTaskForm
-    service: TodoService.deleteTodoTask
+          - MSG-add-todo-task.active
+          - MSG-add-todo-task.version-unchanged
+          - MSG-check.updated-not-before-created
+          - MSG-check.closed-has-no-open-task
+  - operation: ACT-delete-todo-task
+    label: 作業項目を削除する
+    process: PRC-delete-todo-task
+    form: FRM-delete-todo-task
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: deleteTodoTaskConfirm
+    starts:
+      - transition: NAV-todo.tasks.delete-todo-task
+        from: SCR-todo
+        place: 表「作業項目」の行のボタン
+    input:
+      carried:
+        version:
+          $copy: version
+          $of: self
+    handlers:
+      - id: HDL-todo.deleteTodoTaskConfirm
+        method: deleteTodoTaskConfirm
+        operation: ACT-delete-todo-task
+        stage: confirm
         request: GET /todo/{id}/delete-todo-task/confirm
-        screen: delete-todo-task/confirm
+        screen: SCR-delete-todo-task.confirm
+        page: PAGE-delete-todo-task.confirm
         does: 対象エンティティを読み、行のボタンが渡した番号をフォームに受けて検査し（@Validated）、確認画面を出す（番号は hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: deleteTodoTask
+            - SES-token
+      - id: HDL-todo.deleteTodoTask
+        method: deleteTodoTask
+        operation: ACT-delete-todo-task
+        stage: execute
         request: POST /todo/{id}/delete-todo-task
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - delete-todo-task.active
-          - delete-todo-task.version-unchanged
-          - check.updated-not-before-created
-          - check.closed-has-no-open-task
-  - action: edit-todo
-    name: TODOを編集する
-    form: EditTodoForm
-    service: TodoService.editTodo
+          - MSG-delete-todo-task.active
+          - MSG-delete-todo-task.version-unchanged
+          - MSG-check.updated-not-before-created
+          - MSG-check.closed-has-no-open-task
+  - operation: ACT-edit-todo
+    label: TODOを編集する
+    process: PRC-edit-todo
+    form: FRM-edit-todo
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: editTodoInput
+    starts:
+      - transition: NAV-todo-dashboard.overdue.edit-todo
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.edit-todo
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.edit-todo
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      initial:
+        title:
+          $copy: title
+          $of: self
+          $in:
+            schemaId: todo-list
+        summary:
+          $copy: summary
+          $of: self
+          $in:
+            schemaId: todo-list
+        category:
+          $copy: category
+          $of: self
+          $in:
+            schemaId: todo-list
+        tags:
+          $copy: tags
+          $of: self
+          $in:
+            schemaId: todo-list
+        created_on:
+          $copy: created_on
+          $of: self
+          $in:
+            schemaId: todo-detail
+        due_on:
+          $copy: due_on
+          $of: self
+          $in:
+            schemaId: todo-detail
+        details:
+          $copy: details
+          $of: self
+          $in:
+            schemaId: todo-detail
+        result:
+          $copy: result
+          $of: self
+          $in:
+            schemaId: todo-detail
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: title
+        - key: summary
+        - key: category
+          clearedBy: clear.category
+        - key: tags
+          clearedBy: clear.tags
+        - key: created_on
+        - key: due_on
+          clearedBy: clear.due_on
+        - key: details
+          clearedBy: clear.details
+        - key: result
+          clearedBy: clear.result
+        - key: clear
+    handlers:
+      - id: HDL-todo.editTodoInput
+        method: editTodoInput
+        operation: ACT-edit-todo
+        stage: input
         request: GET /todo/{id}/edit-todo
-        screen: edit-todo/input
+        screen: SCR-edit-todo.input
+        page: PAGE-edit-todo.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-          - CategoryMapper.selectAll
-          - TagMapper.selectAll
-      - handler: editTodoConfirm
+          - MTH-todo.findById
+          - MTH-category.selectAll
+          - MTH-tag.selectAll
+      - id: HDL-todo.editTodoConfirm
+        method: editTodoConfirm
+        operation: ACT-edit-todo
+        stage: confirm
         request: POST /todo/{id}/edit-todo/confirm
-        screen: edit-todo/confirm
+        screen: SCR-edit-todo.confirm
+        page: PAGE-edit-todo.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls:
           - TodoService.checkEditTodo
         session:
           puts:
-            - token
-      - handler: editTodoBack
+            - SES-token
+      - id: HDL-todo.editTodoBack
+        method: editTodoBack
+        operation: ACT-edit-todo
+        stage: back
         request: POST /todo/{id}/edit-todo/back
-        screen: edit-todo/input
+        screen: SCR-edit-todo.input
+        page: PAGE-edit-todo.input
         does: hidden 項目の値で入力画面を出す
-      - handler: editTodo
+      - id: HDL-todo.editTodo
+        method: editTodo
+        operation: ACT-edit-todo
+        stage: execute
         request: POST /todo/{id}/edit-todo
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - edit-todo.version-unchanged
-          - check.due-not-before-created
-          - check.updated-not-before-created
-          - check.completed-not-before-created
-          - check.closed-has-result
-  - action: start-todo
-    name: TODOに着手する
-    form: StartTodoForm
-    service: TodoService.startTodo
+          - MSG-edit-todo.version-unchanged
+          - MSG-check.due-not-before-created
+          - MSG-check.updated-not-before-created
+          - MSG-check.completed-not-before-created
+          - MSG-check.closed-has-result
+  - operation: ACT-start-todo
+    label: TODOに着手する
+    process: PRC-start-todo
+    form: FRM-start-todo
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: startTodoConfirm
+    starts:
+      - transition: NAV-todo-dashboard.overdue.start-todo
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.start-todo
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.start-todo
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      carried:
+        version:
+          $copy: version
+          $of: self
+    handlers:
+      - id: HDL-todo.startTodoConfirm
+        method: startTodoConfirm
+        operation: ACT-start-todo
+        stage: confirm
         request: GET /todo/{id}/start-todo/confirm
-        screen: start-todo/confirm
+        screen: SCR-start-todo.confirm
+        page: PAGE-start-todo.confirm
         does: 対象エンティティを読んで確認画面を出す
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: startTodo
+            - SES-token
+      - id: HDL-todo.startTodo
+        method: startTodo
+        operation: ACT-start-todo
+        stage: execute
         request: POST /todo/{id}/start-todo
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - start-todo.state
-          - start-todo.version-unchanged
-          - check.updated-not-before-created
-          - check.unfinished-has-no-completed-on
-  - action: suspend-todo
-    name: TODOを中断する
-    form: SuspendTodoForm
-    service: TodoService.suspendTodo
+          - MSG-start-todo.state
+          - MSG-start-todo.version-unchanged
+          - MSG-check.updated-not-before-created
+          - MSG-check.unfinished-has-no-completed-on
+  - operation: ACT-suspend-todo
+    label: TODOを中断する
+    process: PRC-suspend-todo
+    form: FRM-suspend-todo
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: suspendTodoInput
+    starts:
+      - transition: NAV-todo-dashboard.overdue.suspend-todo
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.suspend-todo
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.suspend-todo
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      initial:
+        date:
+          $copy: today
+          $of: context
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: date
+        - key: reason
+        - key: resume_on
+    handlers:
+      - id: HDL-todo.suspendTodoInput
+        method: suspendTodoInput
+        operation: ACT-suspend-todo
+        stage: input
         request: GET /todo/{id}/suspend-todo
-        screen: suspend-todo/input
+        screen: SCR-suspend-todo.input
+        page: PAGE-suspend-todo.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-      - handler: suspendTodoConfirm
+          - MTH-todo.findById
+      - id: HDL-todo.suspendTodoConfirm
+        method: suspendTodoConfirm
+        operation: ACT-suspend-todo
+        stage: confirm
         request: POST /todo/{id}/suspend-todo/confirm
-        screen: suspend-todo/confirm
+        screen: SCR-suspend-todo.confirm
+        page: PAGE-suspend-todo.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls:
           - TodoService.checkSuspendTodo
         session:
           puts:
-            - token
-      - handler: suspendTodoBack
+            - SES-token
+      - id: HDL-todo.suspendTodoBack
+        method: suspendTodoBack
+        operation: ACT-suspend-todo
+        stage: back
         request: POST /todo/{id}/suspend-todo/back
-        screen: suspend-todo/input
+        screen: SCR-suspend-todo.input
+        page: PAGE-suspend-todo.input
         does: hidden 項目の値で入力画面を出す
-      - handler: suspendTodo
+      - id: HDL-todo.suspendTodo
+        method: suspendTodo
+        operation: ACT-suspend-todo
+        stage: execute
         request: POST /todo/{id}/suspend-todo
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - suspend-todo.state
-          - suspend-todo.version-unchanged
-          - check.updated-not-before-created
-          - check.unfinished-has-no-completed-on
-          - check.resume-not-before-suspend
-  - action: resume-todo
-    name: TODOを再開する
-    form: ResumeTodoForm
-    service: TodoService.resumeTodo
+          - MSG-suspend-todo.state
+          - MSG-suspend-todo.version-unchanged
+          - MSG-check.updated-not-before-created
+          - MSG-check.unfinished-has-no-completed-on
+          - MSG-check.resume-not-before-suspend
+  - operation: ACT-resume-todo
+    label: TODOを再開する
+    process: PRC-resume-todo
+    form: FRM-resume-todo
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: resumeTodoInput
+    starts:
+      - transition: NAV-todo-dashboard.overdue.resume-todo
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.resume-todo
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.resume-todo
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      initial:
+        date:
+          $copy: today
+          $of: context
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: date
+        - key: note
+    handlers:
+      - id: HDL-todo.resumeTodoInput
+        method: resumeTodoInput
+        operation: ACT-resume-todo
+        stage: input
         request: GET /todo/{id}/resume-todo
-        screen: resume-todo/input
+        screen: SCR-resume-todo.input
+        page: PAGE-resume-todo.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-      - handler: resumeTodoConfirm
+          - MTH-todo.findById
+      - id: HDL-todo.resumeTodoConfirm
+        method: resumeTodoConfirm
+        operation: ACT-resume-todo
+        stage: confirm
         request: POST /todo/{id}/resume-todo/confirm
-        screen: resume-todo/confirm
+        screen: SCR-resume-todo.confirm
+        page: PAGE-resume-todo.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: resumeTodoBack
+            - SES-token
+      - id: HDL-todo.resumeTodoBack
+        method: resumeTodoBack
+        operation: ACT-resume-todo
+        stage: back
         request: POST /todo/{id}/resume-todo/back
-        screen: resume-todo/input
+        screen: SCR-resume-todo.input
+        page: PAGE-resume-todo.input
         does: hidden 項目の値で入力画面を出す
-      - handler: resumeTodo
+      - id: HDL-todo.resumeTodo
+        method: resumeTodo
+        operation: ACT-resume-todo
+        stage: execute
         request: POST /todo/{id}/resume-todo
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - resume-todo.state
-          - resume-todo.version-unchanged
-          - check.updated-not-before-created
-          - check.unfinished-has-no-completed-on
-  - action: complete-todo
-    name: TODOを完了する
-    form: CompleteTodoForm
-    service: TodoService.completeTodo
+          - MSG-resume-todo.state
+          - MSG-resume-todo.version-unchanged
+          - MSG-check.updated-not-before-created
+          - MSG-check.unfinished-has-no-completed-on
+  - operation: ACT-complete-todo
+    label: TODOを完了する
+    process: PRC-complete-todo
+    form: FRM-complete-todo
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: completeTodoInput
+    starts:
+      - transition: NAV-todo-dashboard.overdue.complete-todo
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.complete-todo
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.complete-todo
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      initial:
+        date:
+          $copy: today
+          $of: context
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: date
+        - key: result
+    handlers:
+      - id: HDL-todo.completeTodoInput
+        method: completeTodoInput
+        operation: ACT-complete-todo
+        stage: input
         request: GET /todo/{id}/complete-todo
-        screen: complete-todo/input
+        screen: SCR-complete-todo.input
+        page: PAGE-complete-todo.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-      - handler: completeTodoConfirm
+          - MTH-todo.findById
+      - id: HDL-todo.completeTodoConfirm
+        method: completeTodoConfirm
+        operation: ACT-complete-todo
+        stage: confirm
         request: POST /todo/{id}/complete-todo/confirm
-        screen: complete-todo/confirm
+        screen: SCR-complete-todo.confirm
+        page: PAGE-complete-todo.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls:
           - TodoService.checkCompleteTodo
         session:
           puts:
-            - token
-      - handler: completeTodoBack
+            - SES-token
+      - id: HDL-todo.completeTodoBack
+        method: completeTodoBack
+        operation: ACT-complete-todo
+        stage: back
         request: POST /todo/{id}/complete-todo/back
-        screen: complete-todo/input
+        screen: SCR-complete-todo.input
+        page: PAGE-complete-todo.input
         does: hidden 項目の値で入力画面を出す
-      - handler: completeTodo
+      - id: HDL-todo.completeTodo
+        method: completeTodo
+        operation: ACT-complete-todo
+        stage: execute
         request: POST /todo/{id}/complete-todo
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - complete-todo.state
-          - complete-todo.no-open-task
-          - complete-todo.version-unchanged
-          - check.updated-not-before-created
-          - check.completed-not-before-created
-          - check.closed-has-completed-on
-          - check.closed-has-result
-          - check.closed-has-no-open-task
-  - action: cancel-todo
-    name: TODOを中止する
-    form: CancelTodoForm
-    service: TodoService.cancelTodo
+          - MSG-complete-todo.state
+          - MSG-complete-todo.no-open-task
+          - MSG-complete-todo.version-unchanged
+          - MSG-check.updated-not-before-created
+          - MSG-check.completed-not-before-created
+          - MSG-check.closed-has-completed-on
+          - MSG-check.closed-has-result
+          - MSG-check.closed-has-no-open-task
+  - operation: ACT-cancel-todo
+    label: TODOを中止する
+    process: PRC-cancel-todo
+    form: FRM-cancel-todo
+    receiver: ENT-todo
     returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
-    steps:
-      - handler: cancelTodoInput
+    starts:
+      - transition: NAV-todo-dashboard.overdue.cancel-todo
+        from: SCR-todo-dashboard
+        place: セクション「期限超過」の行のボタン
+      - transition: NAV-todo-dashboard.all.cancel-todo
+        from: SCR-todo-dashboard
+        place: セクション「すべてのTODO」の行のボタン
+      - transition: NAV-todo.cancel-todo
+        from: SCR-todo
+        place: 画面のボタン
+    input:
+      carried:
+        version:
+          $copy: version
+          $of: self
+      items:
+        - key: reason
+    handlers:
+      - id: HDL-todo.cancelTodoInput
+        method: cancelTodoInput
+        operation: ACT-cancel-todo
+        stage: input
         request: GET /todo/{id}/cancel-todo
-        screen: cancel-todo/input
+        screen: SCR-cancel-todo.input
+        page: PAGE-cancel-todo.input
         does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
-          - TodoMapper.findById
-      - handler: cancelTodoConfirm
+          - MTH-todo.findById
+      - id: HDL-todo.cancelTodoConfirm
+        method: cancelTodoConfirm
+        operation: ACT-cancel-todo
+        stage: confirm
         request: POST /todo/{id}/cancel-todo/confirm
-        screen: cancel-todo/confirm
+        screen: SCR-cancel-todo.confirm
+        page: PAGE-cancel-todo.confirm
         does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
-          - TodoMapper.findById
+          - MTH-todo.findById
         calls: []
         session:
           puts:
-            - token
-      - handler: cancelTodoBack
+            - SES-token
+      - id: HDL-todo.cancelTodoBack
+        method: cancelTodoBack
+        operation: ACT-cancel-todo
+        stage: back
         request: POST /todo/{id}/cancel-todo/back
-        screen: cancel-todo/input
+        screen: SCR-cancel-todo.input
+        page: PAGE-cancel-todo.input
         does: hidden 項目の値で入力画面を出す
-      - handler: cancelTodo
+      - id: HDL-todo.cancelTodo
+        method: cancelTodo
+        operation: ACT-cancel-todo
+        stage: execute
         request: POST /todo/{id}/cancel-todo
         does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
-            - token
+            - SES-token
           removes:
-            - token
+            - SES-token
           puts:
-            - notice
+            - SES-notice
         refusals:
-          - cancel-todo.state
-          - cancel-todo.version-unchanged
-          - check.updated-not-before-created
-          - check.unfinished-has-no-completed-on
-designId: DOC-screen-flows.todo
-designKind: screen-flows
-designPath: design/detail/final/controllers/todo.yaml
-origins:
-  source:
-    id: rule-screen-flows
-    document: .yde/transforms/design/detail/screen-flows-derived.yaml
-    path: []
-  decisions: []
-  inputs: []
+          - MSG-cancel-todo.state
+          - MSG-cancel-todo.version-unchanged
+          - MSG-check.updated-not-before-created
+          - MSG-check.unfinished-has-no-completed-on

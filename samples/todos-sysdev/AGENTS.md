@@ -9,9 +9,8 @@
 - 未処理のオーバーライド・未対応の追加や方式は `basic-final` で生成を止めます。対応範囲は `docs/entity-generation-contract.md` を更新してください。中間結果を確定済みとして表示しません。
 - 既存のエンティティ定義書・横断ビュー・C/U とテーブル生成は、保存した確定値を読みます。ビューへ基本設計のオーバーライドや型継承の計算を戻しません。
 - 生成用ビューで確定項目を集めるときは、`rows.schemaIds` などで確定文書に限定します。`idPattern` だけだと、メタスキーマを注入しないカーネルのテストで、検索条件に書いた ID の文字まで対象になることがあります。
-- まだドキュメント形式の設計書（詳細設計の画面まわり）は、導出・オーバーライドと指定・追加・確定の経路を使います。`design/detail/inputs/documents/corrections.yaml`・`additions.yaml` が手書き入力、`final/` が確定した出力です。ID 付きレコードにした種類（画面遷移など）は、種類の一覧に無いので、入力バリデーションで拒否します。全体の内容をまとめてレビューします。
-- 設計書別のダッシュボードは `design-review-<kind>`。候補と各セクションを同じ種類の確定文書に限定します。この接頭辞は設計書の閲覧用で、業務画面の生成との対応検査から外します。
-- `basic-document-input-gate`・`detail-document-input-gate` と各候補の合成、`system-final` の検査を経て保存します。選択するオーバーライドは `select` でコレクションとキーを指定します。対応範囲と試し方は `docs/design-document-migration-plan.md` にあります。
+- 設計書はすべて ID 付きレコードで、変換定義 1 本が、上流のレコードから直接作ります（導出と確定の 2 本立て・ドキュメント形式の設計書・設計書別のダッシュボード `design-review-<kind>` はありません）。個別のオーバーライドは `design/basic/inputs/decisions.yaml`・`design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。
+- 文書へのオーバーライド・追加の入力（`design/detail/inputs/documents/`）と `system-final` の検査は、対象の種類が無いので何も適用しません（削除する予定）。入力ファイルの形は `basic-document-input-gate`・`detail-document-input-gate` が検査します。
 - `.yde/` の設計の定義は基本・詳細・共用に分け、ビューは `input/` と `review/` を分けます。フォルダを定義 ID の名前空間にせず、既存 ID を維持します。
 - 設計のテスト入力は `.yde/` の定義と `design/` に限定します。生成アプリの `app/` や、その `build/`・`.gradle/`、ワークスペースの表示状態をコピーしません。
 - `app/` は独立した Gradle プロジェクトです。YDE 本体の settings に登録しません。生成方法・固定資源・検証は `docs/application-generation.md` に従います。生成済みファイルは `scripts/generate-app.ps1` から更新し、記録や競合検査を迂回して上書きしません。

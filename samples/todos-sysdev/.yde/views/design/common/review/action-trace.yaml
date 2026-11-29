@@ -82,8 +82,24 @@ columns:
                 entity: sysdev-screen
                 bind: design
           of: design
-  - label: 扱う Controller と Mapper
+  - label: Controller のハンドラ
     value:
-      refCount:
-        of: a
-        dir: in
+      count:
+        all:
+          match:
+            - node:
+                entity: yde-action
+                bind: a
+            - edge:
+                via: source
+                dir: in
+            - node:
+                id: ACT-*
+                bind: x
+            - edge:
+                via: operation
+                dir: in
+            - node:
+                id: HDL-*
+                bind: h
+          of: h

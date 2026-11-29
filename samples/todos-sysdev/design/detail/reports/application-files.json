@@ -543,7 +543,7 @@
     },
     {
       "path": "app/src/main/resources/web-model.json",
-      "sha256": "e2f79cab0f7c9475d946cbab19732bfe8dfff9ed8ba3b30d66fe1d738823f949"
+      "sha256": "71239662d5e07fad38aabfadf9932615fbf34e4dabea45535ad3f4084a68d420"
     },
     {
       "path": "app/src/test/java/example/todos/TodoApplicationTest.java",

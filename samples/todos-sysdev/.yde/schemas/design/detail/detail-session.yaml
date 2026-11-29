@@ -1,0 +1,58 @@
+id: detail-session
+name: 詳細設計項目一覧（セッション）
+kind: document
+description: >-
+  具体システムモデルの「セッション」。セッション属性 1 つを 1 レコード（SES-ロール）にする。
+  属性を put／read するハンドラの一覧は持たない（Controller のハンドラのレコード HDL- が、使う属性を ID で参照する）。
+  オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、キー（key）。適用したオーバーライドは decisions に残る。
+  セッション情報設計は、このレコードを読むビュー。生成物（.yde/transforms/design/detail/detail-session.yaml）で、手で直さない
+match: design/detail/final/session.yaml
+entity:
+  type: sysdev-session
+  defines: true
+root:
+  type: object
+  fields:
+    - key: documentId
+      type: id
+      required: true
+    - key: policy
+      label: 方針
+      type: array
+      item:
+        type: string
+    - key: attributes
+      label: セッション属性
+      type: array
+      display: table
+      item:
+        type: object
+        fields:
+          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^SES-\S+$', description: SES-ロール（キーをオーバーライドしても ID は変わらない） }
+          - { key: key, label: キー, type: string, required: true, role: title }
+          - { key: role, label: ロール, type: string, required: true, description: Controller がセッション属性を選ぶときの名前（csrf・token・notice） }
+          - { key: contents, label: 内容, type: string }
+          - { key: purpose, label: 目的, type: string }
+          - { key: putBy, label: put する主体（ハンドラ以外）, type: string }
+          - { key: readBy, label: read する主体（ハンドラ以外）, type: string }
+          - { key: removes, label: 削除するタイミング, type: string }
+          - { key: status, label: 状態, type: string }
+        unknownFields: error
+    - key: notKept
+      label: セッションに置かないもの
+      type: array
+      display: table
+      item:
+        type: object
+        fields:
+          - { key: what, label: 対象, type: string }
+          - { key: where, label: 保持場所, type: string }
+        unknownFields: error
+    - key: decisions
+      label: 適用したオーバーライド
+      type: array
+      item:
+        type: object
+        unknownFields: allow
+        fields: []
+  unknownFields: error

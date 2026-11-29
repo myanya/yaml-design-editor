@@ -4,7 +4,7 @@ kind: document
 description: >-
   詳細設計（具体システムモデル）の項目への個別のオーバーライド（ADR-0042）。項目を ID で参照して、値を置き換える。
   基本設計の操作・画面へのオーバーライドと同じ書き方（対象の ID と set）。詳細設計のレコードを ID 付きレコードにするたびに、対象と、置き換えられる値を追加する。
-  いまの対象は、状態の型（ENM-）と判定（ENG-）、テーブルアクセスのグループ（ACC-）とメソッド（MTH-）、処理（PRC-）、例外（EXC-）、画面のクラス（CSS-）、Form（FRM-）で、変更できるのは名前（enum・method・mapper・name・serviceClass・serviceMethod・class）。
+  いまの対象は、状態の型（ENM-）と判定（ENG-）、テーブルアクセスのグループ（ACC-）とメソッド（MTH-）、処理（PRC-）、例外（EXC-）、画面のクラス（CSS-）、Form（FRM-）、Controller（CTL-）とハンドラ（HDL-）、セッション属性（SES-）で、変更できるのは名前（enum・method・mapper・name・serviceClass・serviceMethod・class・key）と CSS の宣言（applies）。
   状態の遷移・名称・対応する基本設計のレコードは変えられない（業務の事実と、基本設計から渡す値なので、上流を直す）。
   定数（ENC-）の名前も変えられない（enum の定数の名前が、そのままテーブルに保存する値になるため）。人が書く。
 match: design/detail/inputs/decisions.yaml
@@ -29,7 +29,7 @@ root:
             label: 対象
             type: string
             required: true
-            pattern: ^(ENM|ENG|ACC|MTH|PRC|EXC|CSS|FRM)-\S+$
+            pattern: ^(ENM|ENG|ACC|MTH|PRC|EXC|CSS|FRM|CTL|HDL|SES)-\S+$
             description: 詳細設計のレコードの ID
           - key: set
             label: 置き換える値
@@ -44,10 +44,10 @@ root:
                 pattern: ^[A-Z][A-Za-z0-9]*$
                 description: 状態の型（ENM-）の、Java の enum の名前
               - key: method
-                label: 判定のメソッドの名前
+                label: メソッドの名前（判定・ハンドラ）
                 type: string
                 pattern: ^[a-z][A-Za-z0-9]*$
-                description: 判定（ENG-）のメソッドの名前
+                description: 判定（ENG-）のメソッドの名前、Controller のハンドラ（HDL-）のメソッド名。ハンドラの ID は変わらない
               - key: mapper
                 label: Mapper の名前
                 type: string
@@ -62,7 +62,12 @@ root:
                 label: クラス名
                 type: string
                 pattern: ^[A-Z][A-Za-z0-9]*$
-                description: 例外（EXC-）のクラス名、Form（FRM-）のクラス名
+                description: 例外（EXC-）のクラス名、Form（FRM-）のクラス名、Controller（CTL-）のクラス名
+              - key: key
+                label: セッション属性のキー
+                type: string
+                pattern: ^[a-z][A-Za-z0-9]*$
+                description: セッション属性（SES-）のキー。属性の ID は変わらない
               - key: applies
                 label: CSS の宣言
                 type: string

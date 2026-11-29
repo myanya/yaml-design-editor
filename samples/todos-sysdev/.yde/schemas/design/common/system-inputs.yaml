@@ -6,11 +6,10 @@ definitions:
     type: string
     pattern: ^DOC-\S+$
   種類:
-    type: enum
-    values:
-      - value: dashboard-flows
-      - value: screen-flows
-      - value: session-design
+    # ドキュメント形式の設計書は無くなった（すべて ID 付きレコード）。種類が無いので、オーバーライド・指定・追加は 1 件も書けない
+    # （選択肢が 0 件の enum は定義できないので、どの値も一致しないパターンにしている）
+    type: string
+    pattern: ^$
   オーバーライド:
     type: object
     fields:
@@ -158,7 +157,6 @@ definitions:
         message: コレクションへの追加には collection が必要です
   詳細設計の種類:
     type: 種類
-    values: [dashboard-flows, screen-flows, session-design]
   詳細設計のオーバーライド:
     type: オーバーライド
     fields:

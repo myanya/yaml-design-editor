@@ -105,6 +105,7 @@ LSI の論理合成・テクノロジマッピング・配置配線にならっ�
 | 2026-11-28 | 歩 4-2c: 画面コンポーネントと入力のうち、詳細画面（`design/detail/final/screen-designs/details/`）を ID 付きレコード（`PAGE-`）にした。変換定義は `detail-pages-details` の 1 本で、入力は基本設計のレコードと、同じ詳細設計のテーブルアクセスのレコードだけ。導出と確定の 2 本（`screen-designs-details-derived`・`screen-designs-details`）を削除した。変更前の導出の食い違い 2 件を devtrack に登録した（UX-385・UX-386） | 変換定義 66 → 65、ドキュメント形式の一覧 24 → 21。`app/` は変わらない |
 | 2026-11-28 | 歩 4-2d: 画面コンポーネントと入力のうち、操作の画面と Form（`design/detail/final/screen-designs/operations/`）を ID 付きレコード（`PAGE-`・`FRM-`）にした。変換定義は `detail-pages-operations` の 1 本で、入力は基本設計のレコードと、同じ詳細設計の処理フロー・テーブルアクセスのレコード。導出と確定の 2 本（`screen-designs-operations-derived`・`screen-designs-operations`）を削除した。Form のクラス名のオーバーライドは `decisions.yaml`（対象 `FRM-`） | 変換定義 65 → 64、ドキュメント形式の一覧 21 → 6。`app/` は変わらない |
 | 2026-11-29 | 歩 4-2 で見つけた、変更前からの不具合 2 件を直した（UX-385: TODO 詳細画面の「作業項目」の表に「作業項目を削除する」の行ボタンが出ない、UX-386: 同じ表の列の名称が「タイトル」になる）。行ボタンの URL の ID と、確認画面の「対象の行」の項目も直した | `app/` は `WebPage.java`・`web-model.json`。アプリの検証テストに、詳細画面から作業項目を削除する流れを追加した |
+| 2026-11-29 | 歩 4-3: Controller（`design/detail/final/controllers/`）とセッション（`design/detail/final/session.yaml`）を ID 付きレコード（`CTL-`・`HDL-`・`SES-`）にした。変換定義は `detail-controllers`・`detail-session` の各 1 本。導出と確定の 6 本（`screen-flows-*`・`dashboard-flows-*`・`session-design-*`）と、セッションのキーのマッピングテーブルを削除した。Web のプログラム設計（`application-web-bindings`・`application-web`）は、入力アダプタでレコードを読む。ドキュメント形式の設計書は無くなった | 変換定義 64 → 59、ドキュメント形式の一覧 6 → 0。`app/` は `web-model.json` の 1 ファイル（`session` を実行時に使う値だけにした） |
 
 ## 進め方
 

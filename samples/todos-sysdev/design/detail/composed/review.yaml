@@ -1,31 +1,7 @@
 # 生成物（system-final）: 手で直さず、業務モデルか生成の定義（design/detail/system-final.yaml）を直して作り直します（CLI generate）。
 id: SYS-system-review
 status: validated
-documents:
-  - id: DOC-dashboard-flows.todo-dashboard
-    kind: dashboard-flows
-    source: todo-dashboard
-    path: design/detail/final/controllers/dashboards/todo-dashboard.yaml
-  - id: DOC-screen-flows.category
-    kind: screen-flows
-    source: category
-    path: design/detail/final/controllers/category.yaml
-  - id: DOC-screen-flows.tag
-    kind: screen-flows
-    source: tag
-    path: design/detail/final/controllers/tag.yaml
-  - id: DOC-screen-flows.todo
-    kind: screen-flows
-    source: todo
-    path: design/detail/final/controllers/todo.yaml
-  - id: DOC-screen-flows.todo-task
-    kind: screen-flows
-    source: todo-task
-    path: design/detail/final/controllers/todo-task.yaml
-  - id: DOC-session-design.session-design
-    kind: session-design
-    source: session
-    path: design/detail/final/session.yaml
+documents: []
 inputs:
   corrections: []
   specifications: []

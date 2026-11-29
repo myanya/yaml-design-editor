@@ -98,11 +98,6 @@
       "transform": "system-process-bindings",
       "id": "SYS-system-process-bindings",
       "label": "Service の名前"
-    },
-    {
-      "transform": "system-session-bindings",
-      "id": "SYS-system-session-bindings",
-      "label": "セッションのキー"
     }
   ],
   "inputs": [
@@ -395,24 +390,29 @@
     },
     {
       "id": "flow",
-      "name": "画面遷移設計",
+      "name": "Controller（URL と遷移）",
       "column": "detail",
       "lane": "screen",
-      "kind": "screen-flows"
-    },
-    {
-      "id": "dflow",
-      "name": "画面遷移設計（一覧）",
-      "column": "detail",
-      "lane": "screen",
-      "kind": "dashboard-flows"
+      "transforms": [
+        "detail-controllers"
+      ],
+      "ids": [
+        "CTL-*",
+        "HDL-*"
+      ]
     },
     {
       "id": "sess",
-      "name": "セッション情報設計",
+      "name": "セッション",
       "column": "detail",
       "lane": "screen",
-      "kind": "session-design"
+      "transforms": [
+        "detail-session"
+      ],
+      "ids": [
+        "SES-*",
+        "SYS-detail-session"
+      ]
     },
     {
       "id": "style",
@@ -1288,6 +1288,71 @@
         ]
       },
       {
+        "id": "d-hdl",
+        "layer": "detail",
+        "row": 8,
+        "col": 2,
+        "kind": "main",
+        "shape": "items",
+        "label": [
+          "Controller（URL と遷移）",
+          "（ID 付きレコード）"
+        ],
+        "members": [
+          "t:detail-controllers"
+        ],
+        "note": "Controller 1 つを 1 ファイル（CTL-）、ハンドラ 1 つを 1 レコード（HDL-）にします。エンティティごとの Controller は、詳細画面を表示するハンドラと、操作ごとのグループ（入力 → 確認 → 入力へ戻る → 確定のハンドラ）を持ち、一覧画面ごとの Controller は、一覧画面を表示するハンドラを持ちます。基本設計のレコード（画面・操作・エンティティと項目・一覧の検索条件）と、同じ詳細設計のレコード（処理フロー・画面コンポーネントと入力）だけを読んで作ります。操作・処理フロー・Form・画面・テンプレート・Mapper のメソッド・セッション属性・業務エラーのメッセージ・画面遷移・対象エンティティは ID で参照し、リクエストの URL・処理の説明・Form の初期値の式は値のまま持ちます。オーバーライド（inputs/decisions.yaml）は、Controller のクラス名とハンドラのメソッド名を直接適用します。オーバーライド前のファイルと、確定の変換定義はありません。"
+      },
+      {
+        "id": "d-hdl-view",
+        "layer": "detail",
+        "row": 8,
+        "col": 3,
+        "kind": "view",
+        "label": [
+          "画面遷移設計"
+        ],
+        "views": [
+          "detail/review/handler-definition*.yaml"
+        ],
+        "reads": [
+          "d-hdl"
+        ]
+      },
+      {
+        "id": "d-ses",
+        "layer": "detail",
+        "row": 9,
+        "col": 2,
+        "kind": "main",
+        "shape": "items",
+        "label": [
+          "セッション",
+          "（ID 付きレコード）"
+        ],
+        "members": [
+          "t:detail-session"
+        ],
+        "note": "セッション属性 1 つを 1 レコード（SES-）にします。内容は固定のルールで、業務モデルも基本設計も読みません。属性を put／read するハンドラの一覧は持たず、Controller のハンドラのレコードが、使う属性を ID で参照します（セッション情報設計のビューが逆引きして表示します）。オーバーライド（inputs/decisions.yaml）は、属性のキーを直接適用します。オーバーライド前のファイルと、確定の変換定義はありません。"
+      },
+      {
+        "id": "d-ses-view",
+        "layer": "detail",
+        "row": 9,
+        "col": 3,
+        "kind": "view",
+        "label": [
+          "セッション情報設計"
+        ],
+        "views": [
+          "detail/review/session-definition*.yaml"
+        ],
+        "reads": [
+          "d-ses",
+          "d-hdl"
+        ]
+      },
+      {
         "id": "d-acc",
         "layer": "detail",
         "row": 3,
@@ -1336,22 +1401,6 @@
         ]
       },
       {
-        "id": "d-doc-derived",
-        "layer": "detail",
-        "row": 1,
-        "col": 0,
-        "kind": "work",
-        "label": [
-          "Controller・セッションの導出",
-          "（3 種）"
-        ],
-        "members": [
-          "t:session-design-derived",
-          "t:screen-flows-derived",
-          "t:dashboard-flows-derived"
-        ]
-      },
-      {
         "id": "d-names",
         "layer": "detail",
         "row": 1,
@@ -1362,26 +1411,9 @@
         ],
         "members": [
           "t:system-access-bindings",
-          "t:system-process-bindings",
-          "t:system-session-bindings"
-        ]
-      },
-      {
-        "id": "d-doc",
-        "layer": "detail",
-        "row": 1,
-        "col": 2,
-        "kind": "main",
-        "shape": "documents",
-        "label": [
-          "Controller・セッション",
-          "（ドキュメント形式。3 種）"
+          "t:system-process-bindings"
         ],
-        "members": [
-          "t:session-design",
-          "t:screen-flows",
-          "t:dashboard-flows"
-        ]
+        "note": "参照元が無くなったマッピングテーブルです（Controller・画面のレコードが、Mapper のメソッドと処理フローを ID で参照するようになったため）。歩 4-4 で削除します。"
       },
       {
         "id": "d-check",
@@ -1400,24 +1432,6 @@
         ]
       },
       {
-        "id": "d-doc-view",
-        "layer": "detail",
-        "row": 1,
-        "col": 4,
-        "kind": "view",
-        "asIs": true,
-        "label": [
-          "画面遷移設計・",
-          "セッション情報設計"
-        ],
-        "views": [
-          "detail/review/design-review-*.yaml"
-        ],
-        "reads": [
-          "d-doc"
-        ]
-      },
-      {
         "id": "x-view",
         "layer": "detail",
         "row": 2,
@@ -1432,7 +1446,7 @@
         ],
         "reads": [
           "b-doc",
-          "d-doc"
+          "d-hdl"
         ]
       },
       {
@@ -2197,10 +2211,9 @@
         "label": [
           "URL と遷移"
         ],
-        "status": "reshape",
+        "status": "same",
         "current": [
-          "t:screen-flows",
-          "t:dashboard-flows"
+          "t:detail-controllers"
         ],
         "from": [
           "a-trn",
@@ -2212,7 +2225,8 @@
           "c-ses",
           "c-acc"
         ],
-        "unit": "エンティティごと（一覧はダッシュボードごと）"
+        "unit": "エンティティごと（一覧はダッシュボードごと）",
+        "note": "2026-11-29 に ID 付きレコードにしました。Controller（CTL-）とハンドラ（HDL-）に ID を振り、操作・処理フロー・Form・画面・テンプレート・Mapper のメソッド・セッション属性・業務エラーのメッセージを ID で参照します。"
       },
       {
         "id": "c-ses",
@@ -2223,14 +2237,15 @@
         "label": [
           "セッション"
         ],
-        "status": "reshape",
+        "status": "same",
         "current": [
-          "t:session-design"
+          "t:detail-session"
         ],
         "from": [
           "a-trn"
         ],
-        "unit": "1 ファイル"
+        "unit": "1 ファイル",
+        "note": "2026-11-29 に ID 付きレコードにしました。セッション属性（SES-）に ID を振り、put／read するハンドラの一覧は持ちません（ハンドラのレコードが属性を ID で参照します）。"
       },
       {
         "id": "c-eh",
@@ -2253,22 +2268,6 @@
         ],
         "unit": "1 ファイル",
         "note": "2026-11-28 に ID 付きレコードにしました。例外（EXC-）に ID を振り、操作ごとに投げる例外は、処理フローのレコード（読むステップ・チェックのステップがあるか）から決めます。エラーとメッセージは、処理フローを通して参照します。"
-      },
-      {
-        "id": "c-base",
-        "layer": "c",
-        "kind": "aux",
-        "row": 2,
-        "col": 3,
-        "label": [
-          "オーバーライド前（比較用）"
-        ],
-        "status": "role",
-        "current": [
-          "t:session-design-derived",
-          "t:screen-flows-derived",
-          "t:dashboard-flows-derived"
-        ]
       },
       {
         "id": "c-chk",

@@ -75,7 +75,7 @@ class TodosWebPagesTest {
         screen["page"] = (screen["page"] as Map<*, *>).toMutableMap().also { page -> page["body"] = listOf(mapOf("unsupported" to mapOf("text" to "未対応"))) }
         val controllerFile = "design/detail/final/controllers/todo.yaml"
         val controller = raw(Files.readString(sample.resolve(controllerFile))).toMutableMap()
-        controller["screens"] = rows(controller, "screens").map { it.toMutableMap().also { item -> item["screen"] = "missing-screen" } }
+        controller["handlers"] = rows(controller, "handlers").map { it.toMutableMap().also { item -> item["screen"] = "SCR-missing-screen" } }
         for (change in listOf(mapOf(screenFile to screen), mapOf(controllerFile to controller))) {
             val plan = probe(change)
             assertTrue(plan.errors.isNotEmpty())
