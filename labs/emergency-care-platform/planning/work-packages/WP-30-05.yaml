@@ -7,15 +7,18 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 登録・搬送調整・回答・マスタ保守を既定の業務ダッシュボードに集約。21手順のYAML検証と、画面での登録入口・受入確定・取り下げ・一覧更新を確認した。
-nextAction: WP-30-04で登録の入力完了、回答・マスタ保守の画面操作と使い勝手を依頼者と確認する。
+nextAction: 完了。依頼者確認をWP-30-04、要求仕様への紐づけをWP-50-07に記録した。
 evidence:
-- .yde/views/business/care-dashboard.yaml
+- .yde/views/assurance/care-dashboard.yaml
 - .yde/views/business/operation-entry.yaml
 - assurance/tests/suites/dashboard.yaml
 - assurance/evidence/dashboard-ui-01.json
 - assurance/DASHBOARD.md
-references: [GAP-03, GAP-08]
-dependsOn: [WP-30-03]
+references:
+- GAP-03
+- GAP-08
+dependsOn:
+- WP-30-03
 startCondition: 代表業務の操作と、各操作が受け取る対象が定義されている。
 objective: 原本ファイルを探さずに、ダッシュボードから代表業務とマスタ保守を実行できるようにする。
 deliverables:

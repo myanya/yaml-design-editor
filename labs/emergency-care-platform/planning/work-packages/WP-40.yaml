@@ -21,7 +21,7 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 入力・通知先選定・運用マスタの代表範囲を追加し、96ステップを確認。
-nextAction: WP-40-02で入力規則を照合し、QR・利用者・時間制御へ進む。
+summary: 入力・通知先選定・運用マスタの代表範囲を実行済み。入力規則の資料照合と6手順の境界・制限確認を完了し、不明点を判断・差異に残した。
+nextAction: WP-40-03でQR・利用者保守の対応と代替モデルを検討し、WP-40-04で時間制御へ進む。
 evidence: []
 references: []

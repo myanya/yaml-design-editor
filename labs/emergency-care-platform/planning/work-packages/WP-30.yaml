@@ -1,6 +1,6 @@
 id: WP-30
 title: 搬送調整の業務モデル試作
-status: review
+status: done
 owner: Codex
 dependsOn:
 - WP-20
@@ -15,12 +15,15 @@ acceptance:
 - 患者登録から電話調整後の受入確定までを定義した操作で実行できる。
 - 受入可否の回答と受入確定を区別している。
 - 原仕様との差、外部連携の模擬範囲、確認結果を台帳で追跡できる。
-notes: 最小業務モデルと代表例外を実行し、SCEN-01〜06の45ステップを検証。RUN-PILOT-02で記録。依頼者の試作レビュー待ち。
+notes: 代表業務の試作と依頼者確認の工程を完了。全仕様への適合・全件画面検査・本番接続の受入は含めない。
 kind: phase
 parent: WP-G2
 order: 30
 breakdown: defined
-summary: 主要フロー・代表例外・追跡を検証し、業務ダッシュボードを追加。画面で受入確定・取り下げと一覧更新を確認済み。依頼者のレビュー待ち。
-nextAction: WP-30-04で登録・回答・マスタ保守の画面操作と使い勝手をレビューする。
-evidence: []
+summary: 代表フロー・例外・追跡と業務ダッシュボードを用意し、依頼者の操作確認を記録した。
+nextAction: WP-40の残る運用支援へ進み、要求との対応はWP-50で広げる。
+evidence:
+- assurance/decisions/DEC-09.yaml
+- assurance/PILOT.md
+- assurance/DASHBOARD.md
 references: []

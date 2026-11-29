@@ -1,0 +1,15 @@
+id: CAP-A14
+title: 救急隊通知先を削除する
+kind: action
+basis: requirement
+model: delete-emergency-phone
+entryViews:
+- emergency-phone-master
+specifications:
+- SPEC-R42
+checks:
+- CHECK-B-067
+decisions:
+- DEC-06
+scope: 救急隊通知先を削除する。
+limitations: 過去の通知記録には送信時点の番号を保持する実験条件。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

@@ -1,0 +1,15 @@
+id: CAP-A10
+title: 医療機関を更新する
+kind: action
+basis: requirement
+model: update-hospital
+entryViews:
+- all-hospitals
+specifications:
+- SPEC-R45
+checks:
+- CHECK-B-051
+decisions:
+- DEC-06
+scope: 医療機関名・メール・医療圏を更新する。
+limitations: 管理者限定の制御は模擬していない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

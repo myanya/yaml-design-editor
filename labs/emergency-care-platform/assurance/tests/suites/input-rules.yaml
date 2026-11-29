@@ -1,0 +1,139 @@
+id: TEST-INPUT-RULES
+title: 入力規則の確定範囲と未確定の制約
+description: DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-I-001
+  title: GCSは3文字でも数字以外が含まれる入力を拒否する
+  source: assurance/tests/suites/input-rules.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    vitals:
+      consciousnessScale: GCS
+      gcs: A56
+  checks: []
+  rejection: GCS
+  unchanged:
+  - data/**/*
+- id: CHECK-I-002
+  title: 閏年の2月29日は受け付け、取得困難な任意項目の省略を認める
+  source: assurance/tests/suites/input-rules.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    birthDate: '2024-02-29'
+  checks:
+  - title: 生年月日を保持
+    path:
+    - current
+    - created
+    - 0
+    - birthDate
+    operator: equals
+    expected: '2024-02-29'
+- id: CHECK-I-003
+  title: 平年の2月29日を無効な日付として拒否する
+  source: assurance/tests/suites/input-rules.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    birthDate: '2025-02-29'
+  checks: []
+  rejection: 生年月日
+  unchanged:
+  - data/**/*
+- id: CHECK-I-004
+  title: 性別の選択肢とGCS各桁を制限できない現状を記録する（充足根拠にしない）
+  source: assurance/tests/suites/input-rules.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    sex: 資料照合待ちの値
+    vitals:
+      consciousnessScale: GCS
+      gcs: '999'
+  checks:
+  - title: 自由文字列のまま
+    path:
+    - current
+    - created
+    - 0
+    - sex
+    operator: equals
+    expected: 資料照合待ちの値
+  - title: 各桁のEVM範囲は未検証
+    path:
+    - current
+    - created
+    - 0
+    - vitals
+    - gcs
+    operator: equals
+    expected: '999'
+- id: CHECK-I-005
+  title: JCSの選択肢が未確定で自由文字列を保持する現状を記録する（充足根拠にしない）
+  source: assurance/tests/suites/input-rules.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    vitals:
+      consciousnessScale: JCS
+      jcs: 資料照合待ちの値
+  checks:
+  - title: 単一選択の未実現を保持
+    path:
+    - current
+    - created
+    - 0
+    - vitals
+    - jcs
+    operator: equals
+    expected: 資料照合待ちの値
+- id: CHECK-I-006
+  title: 現在のモデルの構造検証と原仕様への適合を区別する
+  source: assurance/tests/suites/input-rules.yaml
+  command: validate
+  checks:
+  - title: モデルの構造エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0

@@ -1,0 +1,168 @@
+id: dashboard-capability
+name: ダッシュボードの操作と要求仕様
+kind: document
+match: assurance/capabilities/*.yaml
+filePattern: assurance/capabilities/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: dashboard-capability
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    pattern: CAP-.+
+    required: true
+  - key: title
+    label: 機能
+    type: line
+    role: title
+    required: true
+  - key: kind
+    label: 種類
+    type: enum
+    values:
+    - value: action
+      label: 操作
+    - value: view
+      label: 閲覧・入口
+    required: true
+  - key: basis
+    label: 要求との関係
+    type: enum
+    values:
+    - value: requirement
+      label: 原仕様に対応
+    - value: experimental
+      label: 実験用追加
+    required: true
+  - key: model
+    label: 操作・ビュー定義
+    type: ref
+    idPatterns:
+    - '*'
+    relation: capability-model
+    required: true
+  - key: entryViews
+    label: ダッシュボード上の入口
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - '*'
+      relation: capability-entry
+    required: true
+  - key: specifications
+    label: 対応・関連仕様（未実現を含む）
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: capability-specification
+    required: true
+  - key: checks
+    label: 確認する検証手順
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - CHECK-*
+    required: true
+  - key: decisions
+    label: 判断・実験条件
+    type: array
+    item:
+      type: ref
+      idPatterns:
+      - DEC-*
+    required: true
+  - key: scope
+    label: 対応する範囲
+    type: text
+    required: true
+  - key: limitations
+    label: 残る条件・確認範囲
+    type: text
+    required: true
+constraints:
+- id: capability-entries
+  match:
+  - node:
+      entity: dashboard-capability
+      bind: c
+  where: []
+  check:
+  - gt:
+    - count:
+        each:
+          of: c
+          path: entryViews
+        value: 1
+    - 0
+  - gt:
+    - count:
+        each:
+          of: c
+          path: checks
+        value: 1
+    - 0
+  level: error
+  message: 操作・閲覧の対応には入口と検証手順を指定してください。
+- id: capability-specifications
+  match:
+  - node:
+      entity: dashboard-capability
+      bind: c
+  where:
+  - of: c
+    path: basis
+    equals: requirement
+  check:
+  - gt:
+    - count:
+        each:
+          of: c
+          path: specifications
+        value: 1
+    - 0
+  level: error
+  message: 原仕様に対応する機能には仕様参照が必要です。
+- id: capability-experimental
+  match:
+  - node:
+      entity: dashboard-capability
+      bind: c
+  where:
+  - of: c
+    path: basis
+    equals: experimental
+  check:
+  - gt:
+    - count:
+        each:
+          of: c
+          path: decisions
+        value: 1
+    - 0
+  level: error
+  message: 実験用追加には原仕様と区別した判断記録が必要です。
+- id: capability-leaf-only
+  match:
+  - node:
+      entity: dashboard-capability
+      bind: c
+  - edge:
+      relation: capability-specification
+  - node:
+      entity: specification
+      bind: s
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+  level: error
+  message: 対応台帳は評価単位の仕様を参照し、原行や親仕様を二重集計しないでください。

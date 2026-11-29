@@ -11,6 +11,8 @@
 | [progress.yaml](tests/suites/progress.yaml) | 旧進捗検証の16確認項目を具体的なCLI手順に分解 |
 | [lifecycle.yaml](tests/suites/lifecycle.yaml)・[care.yaml](behavior/care.yaml) | 確定・取り下げの初期条件、遷移前後と判定の期待値 |
 | [dashboard.yaml](tests/suites/dashboard.yaml) | 業務ダッシュボードの区画と操作対象、適用後の一覧の更新、拒否時の無変更 |
+| [traceability.yaml](tests/suites/traceability.yaml) | 全操作・閲覧から要求仕様への対応、仕様からの逆引き、参照切れ等の負例、対応表の再生成 |
+| [input-rules.yaml](tests/suites/input-rules.yaml) | 入力規則の資料照合に伴う日付・文字形式の境界と、未制限の選択肢・EVM各桁を区別した検証 |
 | [cli-result.yaml](projections/cli-result.yaml) | CLIの結果から通知・保存値・ビュー行を取り出すYDE変換 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
@@ -61,7 +63,7 @@
 ## 変更と実行記録
 
 1. YDEでYAML原本を更新し、ワークスペース検証を行います。
-2. `work-progress`と`verification-catalog`のレポートを再生成します。生成Markdownは直接編集しません。
+2. `work-progress`・`verification-catalog`・`operation-traceability`のレポートを再生成します。生成Markdownは直接編集しません。
 3. [READMEのコマンド](../README.md#受入検証と証跡の更新)で全スイートを実行します。`--suite`を付けた部分実行は全件の証跡として扱いません。
 4. 成功した証跡の版を`--check-evidence`で照合し、別名で保存します。実行記録と適合評価の参照を更新します。
 
@@ -70,12 +72,13 @@
 鮮度の判定は共通ランナーで行います。YDEのビューだけで外部ファイルのハッシュ更新を監視する機能は追加していません。
 
 検証管理の導入は目標3 → WP-50 → [WP-50-06](../planning/work-packages/WP-50-06.yaml)、業務ダッシュボードの追加は目標2 → WP-30 → [WP-30-05](../planning/work-packages/WP-30-05.yaml)です。
+操作と要求の紐づけは [WP-50-07](../planning/work-packages/WP-50-07.yaml)、入力規則の資料照合は [WP-40-02](../planning/work-packages/WP-40-02.yaml) で管理します。未制限の値が保存されることを確認した手順はモデルの制限を示す記録であり、要求の充足や臨床上の妥当性の証明には使いません。
 CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の確認を含みません。画面の確認範囲は[業務ダッシュボード](DASHBOARD.md#検証の原本と記録)に分けて記録しています。
 
 ## 現在の実行記録
 
-[RUN-YAML-02](runs/RUN-YAML-02.yaml)と[実行証跡](evidence/yaml-tests-02.json)に、145手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+[RUN-YAML-03](runs/RUN-YAML-03.yaml)と[実行証跡](evidence/yaml-tests-03.json)に、164手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
-既存の適合判定の値は変更せず、再実行した32件の参照だけを新しい証跡へ更新しました。[RUN-YAML-01](runs/RUN-YAML-01.yaml)と旧証跡も当時の記録として保持しています。
+既存の適合判定の値は変更せず、再実行した32件の参照だけを新しい証跡へ更新しました。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)と旧証跡も当時の記録として保持しています。

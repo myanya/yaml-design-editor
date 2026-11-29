@@ -1,0 +1,15 @@
+id: CAP-V08
+title: 救急隊通知先
+kind: view
+basis: requirement
+model: emergency-phone-master
+entryViews:
+- emergency-phone-master
+specifications:
+- SPEC-R42
+checks:
+- CHECK-D-001
+- CHECK-T-001
+decisions: []
+scope: 救急隊通知先を閲覧し保守対象を選ぶ。
+limitations: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

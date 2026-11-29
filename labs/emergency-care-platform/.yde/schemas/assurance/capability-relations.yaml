@@ -1,0 +1,27 @@
+id: capability-relations
+kind: relations
+relations:
+- name: capability-specification
+  label: 対応・関連する要求仕様
+  inverseLabel: ダッシュボードの操作・閲覧
+  source:
+  - dashboard-capability
+  target:
+  - specification
+- name: capability-model
+  label: 操作・ビュー定義
+  inverseLabel: 要求仕様との対応
+  source:
+  - dashboard-capability
+  target:
+  - yde-action
+  - yde-view
+  cardinality:
+    outMax: 1
+- name: capability-entry
+  label: 業務の入口
+  inverseLabel: 入口から利用する機能
+  source:
+  - dashboard-capability
+  target:
+  - yde-view

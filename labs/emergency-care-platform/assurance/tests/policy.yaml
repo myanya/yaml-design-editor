@@ -3,6 +3,8 @@ suites:
 - assurance/tests/suites/progress.yaml
 - assurance/tests/suites/lifecycle.yaml
 - assurance/tests/suites/dashboard.yaml
+- assurance/tests/suites/traceability.yaml
+- assurance/tests/suites/input-rules.yaml
 hashes:
   model:
   - .yde/schemas/business/**/*
@@ -16,6 +18,7 @@ hashes:
   - .yde/views/assurance/**/*
   - assurance/decisions/**/*
   - assurance/scenarios/**/*
+  - assurance/capabilities/**/*
   planning:
   - .yde/workspace.yaml
   - planning/work-packages/**/*

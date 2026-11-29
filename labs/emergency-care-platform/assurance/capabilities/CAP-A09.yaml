@@ -1,0 +1,15 @@
+id: CAP-A09
+title: 医療機関を登録する
+kind: action
+basis: requirement
+model: register-hospital
+entryViews:
+- operation-entry
+specifications:
+- SPEC-R45
+checks:
+- CHECK-B-050
+decisions:
+- DEC-06
+scope: 医療機関名・メール・医療圏を保持する。
+limitations: 医療機関ユーザーの登録と管理者権限の実効性は含まない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

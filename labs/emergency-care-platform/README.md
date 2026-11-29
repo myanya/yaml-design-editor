@@ -29,6 +29,7 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 - 43件の末端仕様に受入条件を付け、原機能行・分解済みの親仕様と区別して対応・判定・差異を管理します。
 - 登録、受入可否の回答・変更、電話合意後の確定、取り下げ・再調整をYAMLの操作とLifecycleで実行できます。
 - 患者の入力項目、登録時年齢の暫定計算、医療圏別の通知先選定、他院への確定・取り下げ通知の模擬記録、医療機関・通知先のマスタ保守を追加しています。
+- ダッシュボードの17操作・9つの閲覧／入口をYAML台帳にし、要求仕様・出典・評価・差異・検証へ辿れます。参照があることと、仕様を満たしたことを区別しています。
 - 資料の細目・図注の読み合わせ、全仕様の分解、入力項目・運用支援への展開は継続中です。当面の3目標の全件完了ではありません。
 - 実験データは架空データに限定します。実運用システムの構築・本番接続はこの段階に含めません。
 
@@ -47,12 +48,14 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 | `.yde/schemas/`・`.yde/views/` | 台帳の定義と表示 |
 | `data/` | 運用マスタ1（医療圏2・救急隊1・医療機関2・救急隊番号1・病院番号3）と搬送事案1の架空データ |
 | `assurance/` | 対応、差異、判断、シナリオ、実行証跡 |
+| `assurance/capabilities/`・`output/operation-traceability.md` | ダッシュボードの操作・閲覧と要求仕様の対応原本、YDE生成の一覧 |
 | `assurance/tests/`・`assurance/behavior/` | 検証の順序・入力・期待値・状態遷移と版照合のYAML原本 |
 | `assurance/projections/` | CLI結果から比較値を取り出すYDEの変換定義 |
 | `scripts/run_checks.py` | 作業コピーでのCLI実行・比較・証跡記録を行う共通ランナー |
 | `.yde/reports/assurance/`・`output/verification.md` | 検証一覧の定義と生成結果 |
 
 業務モデルの定義は `.yde/schemas/business/` と `.yde/views/business/` に置いています。
+業務と仕様の対応をまとめるダッシュボードは `.yde/views/assurance/care-dashboard.yaml` に置き、両方を参照します。
 `generate --model --scope business` で、カタログ・作業管理を含まない8エンティティの生成入力を取り出せます。アプリ生成は後続です。
 
 ## 開き方と確認
@@ -64,12 +67,13 @@ YDE の「ワークスペースを開く」で、この `labs/emergency-care-pla
 1. 「患者・マスタの新規登録」で、`PF-01` 行の「⋯」（操作）から「患者情報を登録する（模擬）」を実行します。救急隊を `TEAM-01`、SMS番号を `00000000000` または `+` に指定します。医療圏 `AREA-01` のみを選ぶと、病院1の2番号だけが病院への通知先になります。`+` は救急隊への通知だけを省きます。
 2. 「搬送先調整中 — 回答・受入確定」で事案の操作メニューから確定操作を開きます。電話確認をしていない入力では拒否され、確認済みの申告では状態と搬送先が変わることを確認します。
 3. 「医療機関通知先の更新・削除」などの区画で、対象行の「⋯」から更新・削除を試します。新規登録は同じ登録入口の `PF-01` から行います。「通知の模擬記録」で通知内容を確認できます。
-4. ダッシュボードを「仕様・業務モデル・差異」へ切り替えます。「仕様カタログ」で `SPEC-R07` を開き、電話後の確定という要求から出典箇所をたどります。
-5. 「仕様とモデルの対応」で `AS-R07` を開き、モデルの前提・証跡・`GAP-01` を確認します。電話合意の申告と、実際の通話・本人確認の違いが残っています。
+4. 同じダッシュボードの下部「要求仕様との対応」で「操作・閲覧と要求仕様」を開きます。`CAP-A04`（受入確定）から対応する要求 `SPEC-R07` へ進み、出典箇所を辿れます。仕様側にも「この仕様に対応する操作・閲覧」を表示します。
+5. 「仕様・出典・評価を辿る」では、同じ行で `AS-R07` の判定と `GAP-01` を確認できます。電話合意の申告と、実際の通話・本人確認の違いが残っています。「仕様・業務モデル・差異」へ切り替えて全仕様を見ることもできます。
 
 具体的な操作手順と画面確認の範囲は[業務ダッシュボード](assurance/DASHBOARD.md)を参照してください。
+[操作・閲覧と要求仕様の対応表](output/operation-traceability.md)もYAML原本から生成しています。要求への対応、実験用の追加、残る制限を記載し、判定は既存の適合評価を参照します。
 
-年齢の基準日・閏日の扱い、性別・JCSの選択肢、GCSの各桁の規則は確認待ちです。実験上の条件は `DEC-05/06`、残る差異は `GAP-09` に記録しています。
+年齢・性別・JCS/GCSの資料照合は `DEC-08` に記録しました。年齢の基準日・閏日の扱い、全選択肢、GCSの各桁の規則は未確定です。実験上の条件は `DEC-05/06`、残る差異は `GAP-09` に記録しています。
 初期状態と履歴は登録操作内で明示し、確定・取り下げはLifecycleで実行します。この結合上の制約は `GAP-08` に残しています。
 
 操作を適用するとこのワークスペースの架空データが変わります。原本を保持して試す場合は、下の受入検証を使うかフォルダをコピーして開いてください。
@@ -83,6 +87,7 @@ $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
 .\yde.cmd view labs/emergency-care-platform work-plan
 .\yde.cmd view labs/emergency-care-platform progress-dashboard
 .\yde.cmd view labs/emergency-care-platform care-dashboard
+.\yde.cmd view labs/emergency-care-platform capability-specifications
 .\yde.cmd view labs/emergency-care-platform assurance-dashboard
 ```
 
@@ -106,13 +111,14 @@ py -3 -m venv scratchpad/emergency-care-checks/venv
 ```powershell
 .\yde.cmd report labs/emergency-care-platform work-progress --out output/progress.md
 .\yde.cmd report labs/emergency-care-platform verification-catalog --out output/verification.md
+.\yde.cmd report labs/emergency-care-platform operation-traceability --out output/operation-traceability.md
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-checks/replay.json
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --check-evidence scratchpad/emergency-care-checks/replay.json
 ```
 
-検証はスイートごとに新しい作業コピーを作り、業務操作・進捗・状態遷移を確認します。原本の架空データは変更しません。
+検証はスイートごとに新しい作業コピーを作り、業務操作・進捗・状態遷移・仕様への紐づけ・入力規則の境界を確認します。原本の架空データは変更しません。
 CLIで同じ定義の計画・適用・ビュー解決を検証します。GUIでは登録入口と、受入確定・取り下げ後の一覧更新を意味ツリーで確認しました。
-登録の入力完了、回答・マスタ保守の画面での適用、見た目・使い勝手は依頼者レビューに残しています。実SMS・認証は接続しません。
+依頼者によるダッシュボード確認は `DEC-09` に記録しました。個々の全入力・全操作や要求仕様全体の受入完了を意味しません。実SMS・認証は接続しません。
 失敗時も`result: failed`の証跡を残します。検証中に原本が変わった場合も成功とは記録しません。
 
 新しい証跡は旧記録を残して別名で保存し、`assurance/runs/`と評価側の参照を更新します。版が一致しない証跡を現在の充足根拠にしません。

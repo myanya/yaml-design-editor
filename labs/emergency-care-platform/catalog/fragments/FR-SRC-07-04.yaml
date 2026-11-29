@@ -7,3 +7,4 @@ location: SRC-07 PDF 4ページ
 disposition: adopt
 review: inventory
 reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+notes: DEC-08の入力規則の観点で描画と本文を確認した。画面例と全選択肢を区別した。ページ全体の図注・機能条件の分解完了を意味しない。

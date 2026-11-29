@@ -4,14 +4,16 @@ kind: task
 parent: WP-30
 order: 3004
 breakdown: defined
-status: review
+status: done
 owner: 依頼者・Codex
-summary: CLIとダッシュボードの登録入口・受入確定・取り下げ・一覧更新を確認済み。登録の入力完了、回答・マスタ保守の画面適用と依頼者レビューは未完了。
-nextAction: 作業コピーの「搬送調整の業務」で残る画面操作と使い勝手、仕様との差異を依頼者と確認する。
+summary: 依頼者がダッシュボード操作を確認済みと回答。代表操作の機械確認と合わせてレビューを記録し、操作と仕様の紐づけという追加要望をWP-50-07へ分けた。
+nextAction: 完了。個別操作の全件画面検査や原仕様全体の受入は、この確認から推定せずWP-60で扱う。
 evidence:
+- assurance/decisions/DEC-09.yaml
 - assurance/DASHBOARD.md
 - assurance/evidence/dashboard-ui-01.json
 references:
+- DEC-09
 - GAP-03
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

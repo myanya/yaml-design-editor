@@ -1,0 +1,15 @@
+id: CAP-A06
+title: 医療圏を登録する
+kind: action
+basis: experimental
+model: register-medical-area
+entryViews:
+- operation-entry
+specifications: []
+checks:
+- CHECK-B-047
+- CHECK-D-016
+decisions:
+- DEC-06
+scope: 実験データの医療圏マスタを登録する。
+limitations: 原資料の二次医療圏選択と、その候補を保守する操作は別。保守操作は実験用追加。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

@@ -8,6 +8,6 @@ model:
 - register-response
 - care-response
 evidence:
-- RUN-YAML-02
+- RUN-YAML-03
 gaps: []
-rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。 RUN-YAML-02で業務ダッシュボードを含むYAML検証を再実行した。
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。 RUN-YAML-03で操作と要求仕様の対応・入力規則を含む全YAML検証を再実行した。

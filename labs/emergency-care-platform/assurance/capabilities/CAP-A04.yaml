@@ -1,0 +1,24 @@
+id: CAP-A04
+title: 電話で合意した受入を確定する
+kind: action
+basis: requirement
+model: confirm-case
+entryViews:
+- coordinating-cases
+specifications:
+- SPEC-R07
+- SPEC-R08
+- SPEC-R09
+- SPEC-R12
+- SPEC-R13
+- SPEC-R30
+- SPEC-R31
+- SPEC-R32
+checks:
+- CHECK-B-005
+- CHECK-B-013
+- CHECK-B-024
+- CHECK-B-038
+decisions: []
+scope: 電話合意の申告後に確定し、搬送先と模擬通知を記録する。
+limitations: 通話そのもの、本人認証、実配信は確認しない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

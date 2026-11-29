@@ -1,0 +1,15 @@
+id: CAP-A16
+title: 医療機関通知先を更新する
+kind: action
+basis: requirement
+model: update-hospital-phone
+entryViews:
+- hospital-phone-master
+specifications:
+- SPEC-R44
+checks:
+- CHECK-B-070
+decisions:
+- DEC-06
+scope: 医療機関通知先の番号・名称を更新する。
+limitations: 管理者限定の制御は残る。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

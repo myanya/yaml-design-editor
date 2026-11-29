@@ -1,0 +1,359 @@
+id: TEST-TRACEABILITY
+title: ダッシュボードから要求仕様への追跡
+description: 全業務操作と閲覧区画を実際の定義へ照合する。未実現の条件、実験用追加、参照切れ、逆引き、YDEによる対応表の再生成を確認する。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-T-001
+  title: 操作17件と閲覧9件を対応台帳で表示する
+  source: assurance/tests/suites/traceability.yaml
+  command: view
+  args:
+  - capability-catalog
+  checks:
+  - title: 対応台帳の件数
+    path:
+    - current
+    - ids
+    operator: count
+    expected: 26
+  - title: 対応IDの重複なし
+    path:
+    - current
+    - ids
+    operator: unique
+    expected: true
+- id: CHECK-T-002
+  title: 実際の全業務操作と対応台帳のモデル参照が一致する
+  source: assurance/tests/suites/traceability.yaml
+  command: action
+  args: []
+  checks:
+  - title: 操作の対応漏れ・重複なし
+    path:
+    - projected
+    - actual
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - mapped
+  project:
+    actual:
+      $each: current.raw.actions
+      $build:
+        $copy: name
+    mapped:
+      $each: saved.CHECK-T-001.rows
+      $build:
+        $when:
+          path: values.種類
+          equals: action
+        $then:
+          $copy: values.モデル
+- id: CHECK-T-003
+  title: 業務ダッシュボードの全閲覧区画と対応台帳が一致する
+  source: assurance/tests/suites/traceability.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 区画の対応漏れなし
+    path:
+    - projected
+    - actual
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - mapped
+  - title: 要求への入口も存在する
+    path:
+    - projected
+    - traceSections
+    operator: unordered-equals
+    expected:
+    - capability-catalog
+    - capability-specifications
+  project:
+    actual:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: group
+          notEquals: 要求仕様との対応
+        $then:
+          $copy: view
+    mapped:
+      $each: saved.CHECK-T-001.rows
+      $build:
+        $when:
+          path: values.種類
+          equals: view
+        $then:
+          $copy: values.モデル
+    traceSections:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: group
+          equals: 要求仕様との対応
+        $then:
+          $copy: view
+- id: CHECK-T-004
+  title: 要求・出典・評価を結合して未実現の条件も残す
+  source: assurance/tests/suites/traceability.yaml
+  command: view
+  args:
+  - capability-specifications
+  checks:
+  - title: 現在の操作と仕様の組
+    path:
+    - current
+    - rows
+    operator: count
+    expected: 77
+  - title: 登録の画像期限は未充足のまま
+    path:
+    - projected
+    - image
+    operator: equals
+    expected:
+    - unfulfilled
+  - title: 電話合意は部分充足のまま
+    path:
+    - projected
+    - phone
+    operator: equals
+    expected:
+    - partial
+  project:
+    image:
+      $each: current.rows
+      $build:
+        $when:
+        - path: values.機能
+          equals: CAP-A01
+        - path: values.仕様
+          equals: SPEC-R16
+        $then:
+          $copy: values.判定
+    phone:
+      $each: current.rows
+      $build:
+        $when:
+        - path: values.機能
+          equals: CAP-A04
+        - path: values.仕様
+          equals: SPEC-R07
+        $then:
+          $copy: values.判定
+- id: CHECK-T-005
+  title: 操作の個票に仕様・検証・限界を表示する
+  source: assurance/tests/suites/traceability.yaml
+  command: view
+  args:
+  - capability-detail
+  - CAP-A04
+  checks:
+  - title: 仕様と検証への欄
+    path:
+    - current
+    - raw
+    - sections
+    operator: text-contains
+    expected: specifications
+  - title: 限界の欄
+    path:
+    - current
+    - raw
+    - sections
+    operator: text-contains
+    expected: limitations
+- id: CHECK-T-006
+  title: 仕様側の個票から対応する確定操作へ戻れる
+  source: assurance/tests/suites/traceability.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R07
+  checks:
+  - title: 仕様からの逆引き
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A04
+- id: CHECK-T-007
+  title: 実験用追加を原仕様の実装と区別する
+  source: assurance/tests/suites/traceability.yaml
+  command: view
+  args:
+  - capability-catalog
+  checks:
+  - title: 実験用追加の6件
+    path:
+    - projected
+    - experimental
+    operator: unordered-equals
+    expected:
+    - CAP-A06
+    - CAP-A07
+    - CAP-A08
+    - CAP-V01
+    - CAP-V05
+    - CAP-V07
+  project:
+    experimental:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.要求との関係
+          equals: experimental
+        $then:
+          $copy: id
+- id: CHECK-T-008
+  title: 仕様参照の欠落を拒否
+  source: assurance/tests/suites/traceability.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不整合を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を記録
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 原仕様に対応する機能には仕様参照が必要です。
+  prepare:
+  - file: assurance/capabilities/CAP-A04.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+- id: CHECK-T-009
+  title: 実験用追加の判断欠落を拒否
+  source: assurance/tests/suites/traceability.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不整合を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を記録
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 実験用追加には原仕様と区別した判断記録が必要です。
+  prepare:
+  - file: assurance/capabilities/CAP-A06.yaml
+    ops:
+    - op: set
+      path: decisions
+      value: []
+  restore:
+  - assurance/capabilities/CAP-A04.yaml
+- id: CHECK-T-010
+  title: 削除・改名されたモデルへの参照を検出
+  source: assurance/tests/suites/traceability.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不整合を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を記録
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: missing-operation
+  prepare:
+  - file: assurance/capabilities/CAP-A04.yaml
+    ops:
+    - op: set
+      path: model
+      value: missing-operation
+  restore:
+  - assurance/capabilities/CAP-A06.yaml
+- id: CHECK-T-011
+  title: 原機能行を末端仕様の代わりに結ぶ誤りを拒否
+  source: assurance/tests/suites/traceability.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不整合を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を記録
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 対応台帳は評価単位の仕様を参照し、原行や親仕様を二重集計しないでください。
+  prepare:
+  - file: assurance/capabilities/CAP-A04.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-F-1-1-2-13
+  restore:
+  - assurance/capabilities/CAP-A04.yaml
+- id: CHECK-T-012
+  title: 負例を復元して参照・構造に誤りがないことを確認
+  source: assurance/tests/suites/traceability.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - assurance/capabilities/CAP-A04.yaml
+- id: CHECK-T-013
+  title: 対応表はYAMLとYDEのビューから再生成できる
+  source: assurance/tests/suites/traceability.yaml
+  command: report
+  args:
+  - operation-traceability
+  - --out
+  - output/operation-traceability.md
+  checks:
+  - title: 未解決項目なし
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  sameFiles:
+  - output/operation-traceability.md

@@ -1,0 +1,37 @@
+id: specification-detail
+name: 要求仕様から操作を辿る
+kind: document
+schemaId: specification
+idPattern: SPEC-*
+sections:
+- label: 要求と出典
+  fields:
+    include:
+    - id
+    - title
+    - kind
+    - baselineClass
+    - evaluationUnit
+    - parent
+    - sources
+    - statement
+    - acceptance
+    - notes
+- label: この仕様に対応する操作・閲覧
+  backlinks:
+    relation: capability-specification
+    schemaIds:
+    - dashboard-capability
+    columns:
+    - label: 種類
+      path: kind
+    - label: 要求との関係
+      path: basis
+    - label: 入口
+      path: entryViews
+    - label: モデル
+      path: model
+    - label: 検証
+      path: checks
+    - label: 残る条件
+      path: limitations

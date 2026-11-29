@@ -1,0 +1,15 @@
+id: CAP-V06
+title: 医療機関マスタ
+kind: view
+basis: requirement
+model: all-hospitals
+entryViews:
+- all-hospitals
+specifications:
+- SPEC-R45
+checks:
+- CHECK-D-001
+- CHECK-T-001
+decisions: []
+scope: 医療機関マスタを閲覧し保守対象を選ぶ。
+limitations: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

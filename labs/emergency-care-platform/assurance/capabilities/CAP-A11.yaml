@@ -1,0 +1,16 @@
+id: CAP-A11
+title: 医療機関を削除する
+kind: action
+basis: requirement
+model: delete-hospital
+entryViews:
+- all-hospitals
+specifications:
+- SPEC-R45
+checks:
+- CHECK-B-056
+- CHECK-B-061
+decisions:
+- DEC-06
+scope: 医療機関を削除する。参照中は拒否する。
+limitations: 参照中削除の拒否は実験条件であり、原仕様への適合とは分ける。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

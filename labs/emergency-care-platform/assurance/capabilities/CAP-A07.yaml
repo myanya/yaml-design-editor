@@ -1,0 +1,14 @@
+id: CAP-A07
+title: 医療圏を更新する
+kind: action
+basis: experimental
+model: update-medical-area
+entryViews:
+- medical-area-master
+specifications: []
+checks:
+- CHECK-B-048
+decisions:
+- DEC-06
+scope: 実験データの医療圏名称を更新する。
+limitations: 原資料に医療圏の名称更新操作の直接要求を確認していない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

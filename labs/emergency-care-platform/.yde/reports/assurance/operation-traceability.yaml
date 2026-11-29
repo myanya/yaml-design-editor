@@ -1,0 +1,83 @@
+id: operation-traceability
+name: ダッシュボードと要求仕様の対応表
+build:
+  capabilities:
+    $each:
+      $view: capability-catalog
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      kind:
+        $map:
+          $copy: values.種類
+        $using:
+          action: 操作
+          view: 閲覧・入口
+      basis:
+        $map:
+          $copy: values.要求との関係
+        $using:
+          requirement: 原仕様に対応
+          experimental: 実験用追加
+      model:
+        $copy: values.モデル
+      entries:
+        $each: values.入口
+        $build:
+          id:
+            $copy: .
+      specifications:
+        $each: values.仕様
+        $build:
+          id:
+            $copy: .
+      checks:
+        $each: values.検証
+        $build:
+          id:
+            $copy: .
+      scope:
+        $copy: values.対応範囲
+      limitations:
+        $copy: values.残る条件
+  links:
+    $each:
+      $view: capability-specifications
+    $build:
+      capability:
+        $copy: values.機能
+      specification:
+        $copy: values.仕様
+      statement:
+        $copy: values.要求
+      sources:
+        $each: values.出典
+        $build:
+          id:
+            $copy: .
+      assessment:
+        $copy: values.評価
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+          out-of-scope: 対象外
+      gaps:
+        $each: values.差異
+        $build:
+          id:
+            $copy: .
+      runs:
+        $each: values.実行記録
+        $build:
+          id:
+            $copy: .
+template: operation-traceability.md
+output: output/operation-traceability.md

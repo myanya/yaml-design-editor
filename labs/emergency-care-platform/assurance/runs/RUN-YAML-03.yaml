@@ -1,0 +1,12 @@
+id: RUN-YAML-03
+title: ダッシュボードの要求対応・入力規則を含む全YAML検証
+recordedAt: '2026-11-29T23:05:50'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: daab6f9fa557000d1a8dd52c687160be89b0c1f01918069ab9f0d9dbb7638d35
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-03.json
+command: scratchpad/emergency-care-traceability/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py
+  --output scratchpad/emergency-care-traceability/final.json
+scope: 業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、検証処理の負例5ケース。17操作・9閲覧と仕様77組の対応、仕様からの逆引き、参照切れ等の負例、YDEによる対応表の再生成を確認。入力規則はDEC-08の照合範囲とモデルの制限を確認し、未制限の値の受入を要求充足や臨床上の妥当性とは扱わない。モデル・カタログ・計画・検証定義・ランナー・原資料の版を固定。GUIは旧証跡dashboard-ui-01.jsonと依頼者確認DEC-09の範囲に限る。実SMS・認証・全要求の受入、GAP-08のLifecycle登録入口との結合は含まない。

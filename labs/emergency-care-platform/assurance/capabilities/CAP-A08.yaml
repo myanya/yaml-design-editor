@@ -1,0 +1,15 @@
+id: CAP-A08
+title: 医療圏を削除する
+kind: action
+basis: experimental
+model: delete-medical-area
+entryViews:
+- medical-area-master
+specifications: []
+checks:
+- CHECK-B-057
+- CHECK-B-058
+decisions:
+- DEC-06
+scope: 未使用の医療圏を削除し、参照中の削除を拒否する。
+limitations: 削除時の参照拒否を含めて実験条件。原資料の要求に追加しない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

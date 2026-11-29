@@ -1,0 +1,32 @@
+id: capability-catalog
+name: ダッシュボードの操作・閲覧と要求仕様
+description: 対応があることと充足は別。実験用追加や未実現の関連条件も表示する。
+rows:
+  idPattern: CAP-*
+  schemaIds:
+  - dashboard-capability
+columns:
+- label: 種類
+  schemaId: dashboard-capability
+  path: kind
+- label: 要求との関係
+  schemaId: dashboard-capability
+  path: basis
+- label: 入口
+  schemaId: dashboard-capability
+  path: entryViews
+- label: モデル
+  schemaId: dashboard-capability
+  path: model
+- label: 仕様
+  schemaId: dashboard-capability
+  path: specifications
+- label: 検証
+  schemaId: dashboard-capability
+  path: checks
+- label: 対応範囲
+  schemaId: dashboard-capability
+  path: scope
+- label: 残る条件
+  schemaId: dashboard-capability
+  path: limitations

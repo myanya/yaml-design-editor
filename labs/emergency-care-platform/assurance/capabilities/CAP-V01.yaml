@@ -1,0 +1,15 @@
+id: CAP-V01
+title: 患者・マスタの登録入口
+kind: view
+basis: experimental
+model: operation-entry
+entryViews:
+- operation-entry
+specifications: []
+checks:
+- CHECK-D-001
+- CHECK-T-001
+decisions:
+- DEC-09
+scope: PF-01を選んで患者・各マスタ登録を始める実験用の共通入口。
+limitations: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

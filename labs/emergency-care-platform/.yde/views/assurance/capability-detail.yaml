@@ -1,0 +1,23 @@
+id: capability-detail
+name: 操作と要求の詳細
+kind: document
+schemaId: dashboard-capability
+idPattern: CAP-*
+sections:
+- label: 業務上の入口と対応範囲
+  fields:
+    include:
+    - id
+    - title
+    - kind
+    - basis
+    - entryViews
+    - model
+    - scope
+- label: 要求と検証・残る条件
+  fields:
+    include:
+    - specifications
+    - checks
+    - decisions
+    - limitations

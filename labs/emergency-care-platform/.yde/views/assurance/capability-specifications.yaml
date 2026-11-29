@@ -1,0 +1,51 @@
+id: capability-specifications
+name: 操作×仕様・出典・評価
+description: 1行は操作・閲覧と仕様の組。行数は仕様数や適合率の分母ではない。
+rows:
+  match:
+  - node:
+      entity: dashboard-capability
+      bind: c
+  - edge:
+      relation: capability-specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+columns:
+- label: 機能
+  of: c
+  path: id
+- label: モデル
+  of: c
+  path: model
+- label: 要求との関係
+  of: c
+  path: basis
+- label: 仕様
+  of: s
+  path: id
+- label: 要求
+  of: s
+  path: statement
+- label: 出典
+  of: s
+  path: sources
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 差異
+  of: a
+  path: gaps
+- label: 実行記録
+  of: a
+  path: evidence

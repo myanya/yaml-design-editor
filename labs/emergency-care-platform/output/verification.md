@@ -10,8 +10,10 @@
 |---|---:|---|
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
+| TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
+| TEST-TRACEABILITY ダッシュボードから要求仕様への追跡 | 13 | 全業務操作と閲覧区画を実際の定義へ照合する。未実現の条件、実験用追加、参照切れ、逆引き、YDEによる対応表の再生成を確認する。 |
 
 ## 具体的な検証
 
@@ -135,6 +137,12 @@
 | [CHECK-D-019 マスタ削除後も登録入口と他のマスタが残る](../assurance/tests/suites/dashboard.yaml) | view | 4 | — | — |
 | [CHECK-D-020 仕様・差異のダッシュボードも引き続き開ける](../assurance/tests/suites/dashboard.yaml) | view | 1 | — | — |
 | [CHECK-D-021 ダッシュボード経由の対象で操作した結果を検証する](../assurance/tests/suites/dashboard.yaml) | validate | 2 | — | — |
+| [CHECK-I-001 GCSは3文字でも数字以外が含まれる入力を拒否する](../assurance/tests/suites/input-rules.yaml) | action | 0 | GCS | — |
+| [CHECK-I-002 閏年の2月29日は受け付け、取得困難な任意項目の省略を認める](../assurance/tests/suites/input-rules.yaml) | action | 1 | — | — |
+| [CHECK-I-003 平年の2月29日を無効な日付として拒否する](../assurance/tests/suites/input-rules.yaml) | action | 0 | 生年月日 | — |
+| [CHECK-I-004 性別の選択肢とGCS各桁を制限できない現状を記録する（充足根拠にしない）](../assurance/tests/suites/input-rules.yaml) | action | 2 | — | — |
+| [CHECK-I-005 JCSの選択肢が未確定で自由文字列を保持する現状を記録する（充足根拠にしない）](../assurance/tests/suites/input-rules.yaml) | action | 1 | — | — |
+| [CHECK-I-006 現在のモデルの構造検証と原仕様への適合を区別する](../assurance/tests/suites/input-rules.yaml) | validate | 1 | — | — |
 | [CHECK-L-001 確定・取り下げの遷移と判定](../assurance/tests/suites/lifecycle.yaml) | behavior-scenarios | 8 | — | — |
 | [CHECK-P-001 原本のスキーマ・参照・完了条件](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 01 |
 | [CHECK-P-002 目標別の集計](../assurance/tests/suites/progress.yaml) | view | 0 | — | — |
@@ -162,6 +170,19 @@
 | [CHECK-P-024 負例の復元後の検証](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 16 |
 | [CHECK-P-025 検証管理の一覧・状態遷移・負例を解決](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
 | [CHECK-P-026 検証一覧をYAML原本から再生成](../assurance/tests/suites/progress.yaml) | report | 0 | — | — |
+| [CHECK-T-001 操作17件と閲覧9件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
+| [CHECK-T-002 実際の全業務操作と対応台帳のモデル参照が一致する](../assurance/tests/suites/traceability.yaml) | action | 1 | — | — |
+| [CHECK-T-003 業務ダッシュボードの全閲覧区画と対応台帳が一致する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
+| [CHECK-T-004 要求・出典・評価を結合して未実現の条件も残す](../assurance/tests/suites/traceability.yaml) | view | 3 | — | — |
+| [CHECK-T-005 操作の個票に仕様・検証・限界を表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
+| [CHECK-T-006 仕様側の個票から対応する確定操作へ戻れる](../assurance/tests/suites/traceability.yaml) | view | 1 | — | — |
+| [CHECK-T-007 実験用追加を原仕様の実装と区別する](../assurance/tests/suites/traceability.yaml) | view | 1 | — | — |
+| [CHECK-T-008 仕様参照の欠落を拒否](../assurance/tests/suites/traceability.yaml) | validate | 2 | — | — |
+| [CHECK-T-009 実験用追加の判断欠落を拒否](../assurance/tests/suites/traceability.yaml) | validate | 2 | — | — |
+| [CHECK-T-010 削除・改名されたモデルへの参照を検出](../assurance/tests/suites/traceability.yaml) | validate | 2 | — | — |
+| [CHECK-T-011 原機能行を末端仕様の代わりに結ぶ誤りを拒否](../assurance/tests/suites/traceability.yaml) | validate | 2 | — | — |
+| [CHECK-T-012 負例を復元して参照・構造に誤りがないことを確認](../assurance/tests/suites/traceability.yaml) | validate | 2 | — | — |
+| [CHECK-T-013 対応表はYAMLとYDEのビューから再生成できる](../assurance/tests/suites/traceability.yaml) | report | 1 | — | — |
 
 ## YDE標準の状態遷移検証
 

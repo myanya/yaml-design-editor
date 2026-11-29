@@ -1,0 +1,19 @@
+id: CAP-V02
+title: 搬送先調整中（氏名・生年月日を省いた射影）
+kind: view
+basis: requirement
+model: coordinating-cases
+entryViews:
+- coordinating-cases
+specifications:
+- SPEC-R14
+- SPEC-R15
+- SPEC-R18
+- SPEC-R21
+- SPEC-R25
+checks:
+- CHECK-D-001
+- CHECK-T-001
+decisions: []
+scope: 調整中の事案を表示する。認証・管理者の閲覧制限・48時間の非表示は未実現。
+limitations: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

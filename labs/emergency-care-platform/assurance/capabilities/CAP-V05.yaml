@@ -1,0 +1,23 @@
+id: CAP-V05
+title: 通知の模擬記録
+kind: view
+basis: experimental
+model: case-notifications
+entryViews:
+- case-notifications
+specifications:
+- SPEC-R12
+- SPEC-R13
+- SPEC-R27
+- SPEC-R28
+- SPEC-R29
+- SPEC-R30
+- SPEC-R31
+- SPEC-R32
+checks:
+- CHECK-D-001
+- CHECK-T-001
+decisions:
+- DEC-09
+scope: 実配信の代わりに宛先・内容の模擬記録を観察する実験用一覧。
+limitations: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

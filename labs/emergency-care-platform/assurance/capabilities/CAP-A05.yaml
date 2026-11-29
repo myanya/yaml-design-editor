@@ -1,0 +1,24 @@
+id: CAP-A05
+title: 受入確定を取り下げる
+kind: action
+basis: requirement
+model: withdraw-case
+entryViews:
+- accepted-cases
+specifications:
+- SPEC-R10
+- SPEC-R11
+- SPEC-R12
+- SPEC-R13
+- SPEC-R26
+- SPEC-R30
+- SPEC-R31
+- SPEC-R32
+checks:
+- CHECK-B-017
+- CHECK-B-020
+- CHECK-B-039
+- CHECK-D-012
+decisions: []
+scope: 確定病院の申告を比較し、取り下げて再調整へ戻す。
+limitations: 申告病院の本人性と原画面の確認文言の再現は残る。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

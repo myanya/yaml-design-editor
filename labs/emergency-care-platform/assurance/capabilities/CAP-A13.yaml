@@ -1,0 +1,15 @@
+id: CAP-A13
+title: 救急隊通知先を更新する
+kind: action
+basis: requirement
+model: update-emergency-phone
+entryViews:
+- emergency-phone-master
+specifications:
+- SPEC-R42
+checks:
+- CHECK-B-064
+decisions:
+- DEC-06
+scope: 救急隊通知先の番号・名称を更新する。
+limitations: 管理者限定の制御は残る。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

@@ -1,0 +1,15 @@
+id: CAP-V07
+title: 二次医療圏
+kind: view
+basis: experimental
+model: medical-area-master
+entryViews:
+- medical-area-master
+specifications: []
+checks:
+- CHECK-D-001
+- CHECK-T-001
+decisions:
+- DEC-06
+scope: 通知先選択の候補を整える実験用の医療圏マスタ一覧。
+limitations: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

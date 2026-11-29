@@ -1,0 +1,19 @@
+id: CAP-A03
+title: 受入可否を更新する（同じ回答なら変更なし）
+kind: action
+basis: requirement
+model: change-response
+entryViews:
+- all-responses
+specifications:
+- SPEC-R05
+- SPEC-R06
+- SPEC-R12
+- SPEC-R13
+checks:
+- CHECK-B-009
+- CHECK-B-010
+- CHECK-D-007
+decisions: []
+scope: 回答変更と同一回答の無操作を扱う。
+limitations: 実配信と医療機関の本人認証は含まない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

@@ -1,0 +1,34 @@
+id: WP-50-07
+title: ダッシュボードの操作と要求仕様を対応づける
+kind: task
+parent: WP-50
+order: 5007
+breakdown: defined
+status: done
+owner: Codex
+summary: 17操作・9閲覧と要求仕様の77組の関係をYAMLで管理。ダッシュボードの一覧・仕様からの逆引き・YDE生成の対応表を追加し、対応漏れ・参照切れ・生成再現性を13手順で確認した。
+nextAction: 完了。操作・閲覧・仕様を追加変更する時は対応台帳と検証を更新し、対応表を再生成する。
+evidence:
+- assurance/capabilities/CAP-A01.yaml
+- .yde/schemas/assurance/dashboard-capability.yaml
+- .yde/views/assurance/capability-specifications.yaml
+- assurance/tests/suites/traceability.yaml
+- output/operation-traceability.md
+references:
+- GAP-03
+- GAP-08
+dependsOn:
+- WP-30-05
+- WP-50-02
+startCondition: ダッシュボードの操作対象と既存の仕様・適合評価・検証台帳がある。
+objective: ダッシュボード上の機能を要求仕様へ逆引きでき、対応があることを充足と混同しない。
+deliverables:
+- 操作・閲覧ごとのYAML対応台帳
+- 要求・出典・評価・検証への導線とYDE生成の対応表
+- 対応漏れ、参照切れ、実験用追加の区別を確認するYAML検証
+acceptance:
+- ダッシュボードの全操作と閲覧区画に対応または実験用追加の理由がある。
+- 各対応から要求仕様と原資料箇所、評価・差異・検証へ辿れる。
+- 仕様側からも対応する操作を確認でき、参照や集計の不整合を検出する。
+- Markdown一覧はYAML原本からYDEで生成し、既存の適合判定を参照の有無で変更しない。
+notes: 依頼者のダッシュボード操作確認後の追加要望。医療圏保守等の実験上の操作を原資料の要求として追加しない。

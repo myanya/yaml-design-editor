@@ -1,0 +1,17 @@
+id: CAP-V04
+title: 受入可否回答
+kind: view
+basis: requirement
+model: all-responses
+entryViews:
+- all-responses
+specifications:
+- SPEC-R04
+- SPEC-R05
+- SPEC-R06
+checks:
+- CHECK-D-001
+- CHECK-T-001
+decisions: []
+scope: 事案・医療機関別の回答を表示し、回答の変更対象を選ぶ。
+limitations: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

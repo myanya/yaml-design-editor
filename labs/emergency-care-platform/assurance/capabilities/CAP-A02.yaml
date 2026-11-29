@@ -1,0 +1,17 @@
+id: CAP-A02
+title: 受入可否を初めて回答する
+kind: action
+basis: requirement
+model: register-response
+entryViews:
+- coordinating-cases
+specifications:
+- SPEC-R04
+- SPEC-R12
+- SPEC-R13
+checks:
+- CHECK-B-007
+- CHECK-B-008
+decisions: []
+scope: 医療機関ごとの初回回答と通知の模擬記録。
+limitations: 医療機関IDは申告であり、本人認証ではない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

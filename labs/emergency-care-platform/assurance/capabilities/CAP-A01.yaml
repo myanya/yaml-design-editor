@@ -1,0 +1,44 @@
+id: CAP-A01
+title: 患者情報を登録する（模擬）
+kind: action
+basis: requirement
+model: register-case
+entryViews:
+- operation-entry
+specifications:
+- SPEC-R01
+- SPEC-R02
+- SPEC-R03
+- SPEC-R12
+- SPEC-R13
+- SPEC-R16
+- SPEC-R17
+- SPEC-R18
+- SPEC-R22
+- SPEC-R27
+- SPEC-R28
+- SPEC-R29
+- SPEC-R33
+- SPEC-R34
+- SPEC-R35
+- SPEC-R36
+- SPEC-R37
+- SPEC-R38
+- SPEC-R39
+- SPEC-R40
+- SPEC-R46
+checks:
+- CHECK-B-003
+- CHECK-B-025
+- CHECK-B-030
+- CHECK-B-035
+- CHECK-I-001
+- CHECK-I-002
+- CHECK-I-003
+- CHECK-I-004
+- CHECK-I-005
+decisions:
+- DEC-05
+- DEC-08
+scope: 患者登録、入力保持、採番、初期状態、通知予定を扱う。画像期限・GPS・画面の切替等の未実現条件も登録に関係する要求として結ぶ。
+limitations: 受け手はPF-01。QR・GPS・画像・実配信・未確定の入力細則は満たしていない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。

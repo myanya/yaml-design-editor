@@ -4,13 +4,18 @@ kind: task
 parent: WP-40
 order: 4002
 breakdown: defined
-status: in-progress
+status: done
 owner: Codex
-summary: 暫定モデルは実行済み。原仕様との境界や選択肢は確認待ち。
-nextAction: 資料から決まる規則と実験の仮定を分けて確定する。
-evidence: []
+summary: 仕様一覧・画面・ガイドの該当箇所を照合し、確認できた規則と未確定条件を分離。日付・文字形式とモデルの制限不足を6手順で確認した。
+nextAction: 照合は完了。年齢の基準時点、全選択肢、EVM各桁の未確定条件はDEC-05・GAP-09に残し、追加根拠が得られた時に再評価する。
+evidence:
+- assurance/decisions/DEC-08.yaml
+- assurance/decisions/DEC-05.yaml
+- assurance/gaps/GAP-09.yaml
+- assurance/tests/suites/input-rules.yaml
 references:
 - DEC-05
+- DEC-08
 - GAP-09
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
