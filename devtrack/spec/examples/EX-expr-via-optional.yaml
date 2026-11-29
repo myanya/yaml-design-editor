@@ -1,0 +1,56 @@
+id: EX-expr-via-optional
+title: "via でたどる参照が書かれていない行と、参照先に値が無い行は、空欄になる"
+area: views
+illustrates: [KW-expr.via, KW-expr.path]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      entity: { type: task, defines: true }
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: title, type: string, role: title }
+          - { key: due, type: date }
+          - { key: parent, type: ref, relation: child-of }
+  - path: "tasks/a.yaml"
+    text: |-
+      id: TASK-1
+      title: 設計
+      due: 2026-10-05
+  - path: "tasks/b.yaml"
+    text: |-
+      id: TASK-2
+      title: 実装
+      parent: TASK-1
+  - path: "tasks/c.yaml"
+    text: |-
+      id: TASK-3
+      title: 試験
+      parent: TASK-2
+  - path: ".yde/views/example.yaml"
+    text: |-
+      id: example
+      name: 例
+      rows: { idPattern: "TASK-*" }
+      columns:
+        - label: 親
+          path: parent
+        # TASK-1 は親を書いていない（任意の参照が空）。TASK-3 の親（TASK-2）は期限を書いていない。どちらも空欄で、エラーではない
+        - label: 親の期限
+          value: { via: parent, path: due }
+        - label: 親の題
+          value: { via: parent, path: title }
+expect:
+  result: ok
+  view:
+    id: example
+    rows:
+      - id: "TASK-1"
+        values: { "親": "", "親の期限": "", "親の題": "" }
+      - id: "TASK-2"
+        values: { "親": "TASK-1", "親の期限": "2026-10-05", "親の題": "設計" }
+      - id: "TASK-3"
+        values: { "親": "TASK-2", "親の期限": "", "親の題": "実装" }

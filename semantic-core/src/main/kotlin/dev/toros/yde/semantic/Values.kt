@@ -102,8 +102,11 @@ object SemanticValues {
     /**
      * 評価の結果: 値（得られなければ null）と、埋まらなかった穴・読めなかった項目の名前（初出順）と、
      * 得られなかった理由（集計が値を読めなかった場所など。表示に添える文。無ければ null）。
+     * unwritten は、値が得られなかったのが「読み出す参照か値が書かれていないから」だけのとき true（任意の参照が空・参照先の項目に値が無い）。
+     * 参照切れ・参照が 1 つに決まらない・型が合わない・ひな型のプレースホルダが埋まらない、のような誤りでは false。
+     * ビューのセルは、これを理由の無い空欄にする（検査の判定には使わない。検査は今までどおり reason と missing を見る）。
      */
-    class Result(val side: SemanticCheckSide?, val missing: List<String>, val reason: String? = null)
+    class Result(val side: SemanticCheckSide?, val missing: List<String>, val reason: String? = null, val unwritten: Boolean = false)
 
     /** 式を評価する（得られなければ null）。 */
     fun evaluate(expr: ValueExpr, env: Environment): SemanticCheckSide? = evaluateDetailed(expr, env).side
@@ -113,7 +116,7 @@ object SemanticValues {
         val missing = LinkedHashSet<String>()
         val eval = Eval(env, missing)
         val side = eval.eval(expr)
-        return Result(side, missing.toList(), eval.reason)
+        return Result(side, missing.toList(), eval.reason, unwritten = side == null && eval.unwrittenRead && !eval.failed)
     }
 
     /**
@@ -195,7 +198,7 @@ object SemanticValues {
                         (i > 0 || (r.document == base.document && r.path.size > base.path.size && r.path.subList(0, base.path.size) == base.path))
                 }
                 id = when (refs.size) {
-                    0 -> return fail("$via に参照が書かれていません")
+                    0 -> return unwritten("$via に参照が書かれていません")
                     1 -> refs.single().targetId
                     else -> return fail("$via の参照が 1 つに決まりません（${refs.size} 本）")
                 }
@@ -206,9 +209,29 @@ object SemanticValues {
                 ?: fail("参照先「$id」の出現がありません" + (ref.inDoc?.let { "（in の指定に合う文書）" } ?: ""))
         }
 
+        /** 誤り（参照切れ・参照が 1 つに決まらない・型が合わない・ひな型のプレースホルダが埋まらないなど）で値が得られなかったか。 */
+        var failed = false
+            private set
+
+        /** 読み出す参照か値が書かれていなかったか（任意の参照が空・項目に値が無い。誤りではない）。 */
+        var unwrittenRead = false
+            private set
+
+        /** reason が「書かれていない」の理由か（後から誤りが起きたら、誤りの理由に置き換える）。 */
+        private var reasonUnwritten = false
+
         /** 得られない理由を残して null。 */
         private fun fail(text: String): Nothing? {
-            if (reason == null) reason = text
+            if (reason == null || reasonUnwritten) reason = text
+            reasonUnwritten = false
+            failed = true
+            return null
+        }
+
+        /** 読み出す参照か値が書かれていない（誤りではない）。理由は残す（検査の保留の文面は今までどおり）。 */
+        private fun unwritten(text: String? = null): Nothing? {
+            if (reason == null && text != null) { reason = text; reasonUnwritten = true }
+            unwrittenRead = true
             return null
         }
 
@@ -330,11 +353,13 @@ object SemanticValues {
             return when (node) {
                 null -> {
                     missing += pretty
+                    unwritten()
                     fallbackSide()
                 }
                 is YNode.Scalar -> {
                     val text = scalarText(node) ?: run {
                         missing += pretty
+                        unwritten()
                         return fallbackSide()
                     }
                     SemanticCheckSide(
@@ -558,6 +583,8 @@ object SemanticValues {
             var evaluated = Projection.evaluate(template.text, scopeNodes.map { it.second }, env.holeValue)
             if (!evaluated.complete) {
                 evaluated.resolutions.filter { it.value == null }.forEach { missing += it.placeholder }
+                // ひな型のプレースホルダが埋まらないのは、読み出しの「書かれていない」とは別（理由を表示に残す）
+                failed = true
                 val fb = env.fallback ?: return null
                 evaluated = evaluated.copy(text = Projection.fillRemaining(evaluated.text, fb), complete = true)
             }

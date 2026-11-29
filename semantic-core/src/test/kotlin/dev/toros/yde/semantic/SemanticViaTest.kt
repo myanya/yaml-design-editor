@@ -12,6 +12,7 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * 値の式の「参照を 1 段辿る」読み出しと入れ物（`via`）のテスト。ビューの派生列（旧 computed の lookup）が
@@ -166,6 +167,39 @@ class SemanticViaTest {
         val noTarget = SemanticValues.evaluateDetailed(derived, env("FLD-NOTE", 2))
         assertNull(noTarget.side)
         assertEquals("参照先「VT-NOTE」の出現がありません（in の指定に合う文書）", noTarget.reason)
+        // 「書かれていない」だけで得られないのは、参照が無いときだけ（参照が複数・相手の出現が無いのは誤り）
+        assertEquals(listOf(true, false, false), listOf(none.unwritten, many.unwritten, noTarget.unwritten))
+    }
+
+    @Test
+    fun `参照先の項目に値が無いときは 書かれていないだけとして区別できる`() {
+        fun read(path: String, id: String, index: Int) =
+            SemanticValues.evaluateDetailed(ValueExpr.parseValue(mapOf("via" to "vtype", "in" to mapOf("schemaId" to "vt"), "path" to path), "x"), env(id, index))
+        // 参照先（値型の定義）に無い項目: 値は得られず、読めなかった項目の名前が残る。誤りではない
+        val absent = read("nothing", "FLD-TITLE", 0)
+        assertNull(absent.side)
+        assertEquals(listOf("nothing"), absent.missing)
+        assertNull(absent.reason)
+        assertTrue(absent.unwritten)
+        // 値が得られたときと、ひな型のプレースホルダが埋まらないときは、書かれていないだけではない
+        assertEquals(false, read("name", "FLD-TITLE", 0).unwritten)
+        val unfilled = SemanticValues.evaluateDetailed(ValueExpr.parseValue(mapOf("format" to "{nothing}/{name}", "scopes" to listOf(mapOf("via" to "vtype", "in" to mapOf("schemaId" to "vt")))), "x"), env("FLD-TITLE", 0))
+        assertNull(unfilled.side)
+        assertEquals(false, unfilled.unwritten)
+        // 書かれていない読み出しの後で誤りが起きたら、誤りの理由を残す
+        val mixed = SemanticValues.evaluateDetailed(
+            ValueExpr.parseValue(mapOf("first" to listOf(mapOf("via" to "vtype", "in" to mapOf("schemaId" to "vt"), "path" to "nothing"), mapOf("via" to "tags", "path" to "name"))), "x"),
+            env("FLD-TITLE", 0),
+        )
+        assertNull(mixed.side)
+        assertEquals(false, mixed.unwritten)
+        assertEquals("tags の参照が 1 つに決まりません（2 本）", mixed.reason)
+        // どの読み出しも書かれていないだけなら、first の全体も書かれていないだけ
+        val allAbsent = SemanticValues.evaluateDetailed(
+            ValueExpr.parseValue(mapOf("first" to listOf(mapOf("via" to "vtype", "path" to "name"), mapOf("via" to "tags", "path" to "name"))), "x"), env("FLD-FREE", 1),
+        )
+        assertNull(allAbsent.side)
+        assertTrue(allAbsent.unwritten)
     }
 
     @Test

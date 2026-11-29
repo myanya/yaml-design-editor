@@ -591,7 +591,10 @@ object VirtualViews {
          * 値の式の列（読み取り専用の派生列＝計算セル）: 行の要素（列の schemaId / fileGlob で選んだ出現。式側の選び方＝定義出現優先）を
          * 「いまの要素」として、値の式を 1 つの環境で評価する（SemanticValues＝検査の check と同じ評価器。整合検証の期待値と同じ解決）。
          * セルの座標は値の出どころ（ひな型の場所・読み出した値の場所・最小と最大で選ばれた要素。合計は無し）。来歴は全ての材料。
-         * 得られなければ値なしで、理由を来歴の元値に残す（表示で気づける）。クエリ行では束縛（of）も読める（割当ては渡さず、
+         * 得られなければ値なしで、理由を来歴の元値に残す（表示で気づける）。ただし、得られないのが「読み出す参照か値が書かれていないから」
+         * だけのとき（任意の参照が空・参照先の項目に値が無い。SemanticValues.Result.unwritten）は、理由の無い空欄にする（誤りではない。
+         * path の列の値なしと同じ扱い）。参照切れ・参照が 1 つに決まらない・ひな型のプレースホルダが埋まらないときは、理由を残す。
+         * クエリ行では束縛（of）も読める（割当ては渡さず、
          * 定義出現優先の選び方に任せる）。集合から値へ落とす all には、行を 1 つの解と見なした解の一覧（クエリ行）と、
          * 行の要素を起点に固定した照合（SemanticQuery.matchesFrom）を渡す。値が配列ならセルの値は配列の項。
          */
@@ -624,6 +627,7 @@ object VirtualViews {
             )
             val result = SemanticValues.evaluateDetailed(value.expr, env)
             val side = result.side
+            if (side == null && result.unwritten) return VirtualCell(column, null, null, null, computed = true)
             val raw = side?.raw ?: result.reason
                 ?: result.missing.takeIf { it.isNotEmpty() }?.let { m -> "埋まらない穴: " + m.joinToString("・") { "{$it}" } }
                 ?: value.text
@@ -1482,6 +1486,8 @@ object VirtualViews {
                         }
                         // 値が得られない計算列: 理由（来歴の元値）を出す
                         cell.computed && trace != null -> appendLine("（値が得られません: ${trace.raw}）")
+                        // 値の式の列の空欄: 読み出す参照か値が書かれていない（path の列の値なしと同じ表示）
+                        cell.computed && cell.column.value != null -> appendLine(cellText(null))
                         cell.computed -> appendLine("（導出元なし）")
                         else -> appendLine("（出現なし）")
                     }

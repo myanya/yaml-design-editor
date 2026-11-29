@@ -904,6 +904,72 @@ class ViewsTest {
     }
 
     @Test
+    fun `任意の参照が空の行と 参照先に値が無いセルは 理由の無い空欄になる`() {
+        writeDerivedFixtures()
+        write(
+            "attrs.yaml",
+            """
+            attrs:
+              - id: FLD-TITLE
+                vtype: VT-TITLE
+              - id: FLD-FREE
+              - id: FLD-NOTE
+                vtype: VT-NOTE
+              - id: FLD-GONE
+                vtype: VT-GONE
+            """,
+        )
+        write(
+            "_views/fld-names.yaml",
+            """
+            id: fld-names
+            rows: { idPattern: "FLD-*" }
+            order: { schemaId: attr }
+            columns:
+              - { label: 値型, schemaId: attr, path: vtype }
+              - { label: 値型の名前, schemaId: attr, value: { via: vtype, in: { schemaId: vt }, path: name } }
+              - { label: 最大長, schemaId: attr, value: { via: vtype, in: { schemaId: vt }, path: maxLength } }
+            """,
+        )
+        val workspace = Workspace.open(ws)
+        val loaded = Views.load(ws, workspace.schemas)
+        assertTrue(loaded.errors.isEmpty(), loaded.errors.toString())
+        val view = loaded.view("fld-names")!!
+        val rows = Views.resolve(view, workspace.index, workspace::treeOf)
+        fun cells(id: String) = rows.first { it.id == id }.cells
+        fun text(id: String) = cells(id).map { (it.value as? YNode.Scalar)?.value?.toString() }
+
+        // 参照が書かれていて、参照先に値がある行は今までどおり
+        assertEquals(listOf("VT-TITLE", "タイトル", "100"), text("FLD-TITLE"))
+        // 参照の項目が無い行（任意の参照が空）: 値も理由も無い空欄（計算列の印は残る）
+        assertEquals(listOf(null, null, null), text("FLD-FREE"))
+        assertEquals(listOf(null, null), cells("FLD-FREE").drop(1).map { it.trace })
+        assertTrue(cells("FLD-FREE").drop(1).all { it.computed })
+        // 参照先のレコードに値が無いセルも空欄（名前はあり、最大長だけが無い）
+        assertEquals(listOf("VT-NOTE", "メモ", null), text("FLD-NOTE"))
+        assertNull(cells("FLD-NOTE")[2].trace)
+        // 参照切れ（参照は書かれているが、参照先が無い）は誤りなので、今までどおり理由を残す
+        assertEquals(listOf("VT-GONE", null, null), text("FLD-GONE"))
+        assertEquals(
+            List(2) { "参照先「VT-GONE」の出現がありません（in の指定に合う文書）" },
+            cells("FLD-GONE").drop(1).map { it.trace?.raw },
+        )
+
+        // テキスト表現（エージェント・CLI 共用）: 空欄は path の列の値なしと同じ表示、参照切れは理由つき
+        val rendered = Views.renderText(view, rows)
+        val free = rendered.substringAfter("- id: FLD-FREE").substringBefore("- id: FLD-NOTE")
+        assertTrue("値型の名前: （未設定）\n" in free && "最大長: （未設定）\n" in free, rendered)
+        assertTrue("値が得られません" !in free, rendered)
+        assertTrue("最大長: （値が得られません: 参照先「VT-GONE」の出現がありません（in の指定に合う文書））" in rendered, rendered)
+        // レポートと生成の $view の行: 空欄のセルは values に入らない
+        val reportRows = YamlIO.toAny(dev.toros.yde.semantic.ReportRows.node(rows)) as List<*>
+        val values = reportRows.associate { row -> (row as Map<*, *>)["id"] to (row["values"] as Map<*, *>).keys }
+        assertEquals(setOf<Any?>("値型", "値型の名前", "最大長"), values["FLD-TITLE"])
+        assertEquals(emptySet<Any?>(), values["FLD-FREE"])
+        assertEquals(setOf<Any?>("値型", "値型の名前"), values["FLD-NOTE"])
+    }
+
+    @Test
     fun `computed column is rejected with a hint that shows the equivalent value column`() {
         writeDerivedFixtures()
         write(

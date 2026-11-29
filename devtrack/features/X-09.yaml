@@ -8,8 +8,10 @@ implementation:
   module: semantic-core
 tests:
 - name: ViewsTest
+  note: 値の式の列の値・座標・来歴、任意の参照が空の行と参照先に値が無いセルが空欄になり、参照切れは理由を残すこと
 - name: ValueOperationsTest
 - name: SemanticViaTest
+  note: 参照をたどる読み出し、得られない理由、書かれていないだけの読み出し（unwritten）の区別
 - name: SemanticAggregateTest
 - name: SemanticAllTest
 - name: AllFromCheckTest

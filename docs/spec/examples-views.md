@@ -1394,6 +1394,71 @@ columns:
     value: { each: { path: comments }, value: { path: text } }
 ```
 
+## via でたどる参照が書かれていない行と、参照先に値が無い行は、空欄になる
+
+- ID: EX-expr-via-optional
+- 示す仕様: KW-expr.via・KW-expr.path
+- 結果: 通る（誤りも警告も無い）
+- ビュー `example` の行（並びの順）:
+  - `TASK-1`: 親＝、親の期限＝、親の題＝
+  - `TASK-2`: 親＝TASK-1、親の期限＝2026-10-05、親の題＝設計
+  - `TASK-3`: 親＝TASK-2、親の期限＝、親の題＝実装
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: due, type: date }
+    - { key: parent, type: ref, relation: child-of }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+title: 設計
+due: 2026-10-05
+```
+
+`tasks/b.yaml`
+
+```yaml
+id: TASK-2
+title: 実装
+parent: TASK-1
+```
+
+`tasks/c.yaml`
+
+```yaml
+id: TASK-3
+title: 試験
+parent: TASK-2
+```
+
+`.yde/views/example.yaml`
+
+```yaml
+id: example
+name: 例
+rows: { idPattern: "TASK-*" }
+columns:
+  - label: 親
+    path: parent
+  # TASK-1 は親を書いていない（任意の参照が空）。TASK-3 の親（TASK-2）は期限を書いていない。どちらも空欄で、エラーではない
+  - label: 親の期限
+    value: { via: parent, path: due }
+  - label: 親の題
+    value: { via: parent, path: title }
+```
+
 ## レンズの絞り込みに、決まった語でないキーは書けない
 
 - ID: EX-lens-filter-unknown-key
