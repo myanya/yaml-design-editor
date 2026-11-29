@@ -81,7 +81,7 @@ fun FormView(state: AppState, doc: OpenDocument, docView: DocViewDef? = null) {
             indexed = state.isIndexed(doc.file), allSchemas = state.schemas,
             loader = state.unsavedFirstTree(),
             relations = state.relations, enforcement = state.enforcement,
-            files = state.filePolicy, fileExists = state::fileExists,
+            files = state.filePolicy, fileExists = state::fileExists, layout = state.layout,
         )
             .filter { it.path.isNotEmpty() && it.severity != Severity.INFO }
             .groupBy({ it.path }) { it.severity }

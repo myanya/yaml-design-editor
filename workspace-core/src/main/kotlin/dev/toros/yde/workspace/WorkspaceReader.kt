@@ -463,44 +463,55 @@ object WorkspaceReader {
     }
 
     /**
-     * 文書1件へのスキーマ割当（C-2 でメタスキーマ対応）。schemas ゾーンにはメタスキーマだけを適用し
-     * （kind: relations の文書には関係レジストリのメタスキーマ）、一般スキーマの match は及ばない
-     * （root Workspace.schemaFor と同じ規則）。load・セッション再構築・増分取り込みが共有する。
-     * ほかの場所は、場所に合う最初のスキーマ（[matchingSchema]。規則ライブラリのメタスキーマは kind: library の文書だけ）。
+     * 文書 1 件へのスキーマの割り当て（規則の原本）。load・セッションの再構築・増分取り込み・検証・文書の移動の警告と、
+     * app-core の Workspace.schemaFor が、この 1 つを通す。
+     * - 構成ファイル（.yde/workspace.yaml）には、構成のメタスキーマだけを適用する（一般スキーマの match は及ばない）。
+     * - schemas ゾーンには、メタスキーマだけを適用する（kind: relations の文書には関係レジストリのメタスキーマ）。
+     * - ほかの場所は、場所に合う最初のスキーマ。transforms ゾーンの文書だけは、中身の kind も見る（[matchingSchema]）。
+     *
+     * root は文書のルートを返す（新しく作る文書など、中身が無ければ null）。中身を見る場所（schemas・transforms ゾーン）でだけ呼ぶ。
      */
-    fun assignSchemaId(rel: String, document: YDocument, schemas: List<WorkspaceSchema>, layout: WorkspaceLayout): String? {
-        // 構成ファイル（.yde/workspace.yaml）には、構成のメタスキーマだけを適用する（一般スキーマの match は及ばない）
-        if (layout.isConfigFile(rel)) return schemas.firstOrNull { it.id == WORKSPACE_SCHEMA_ID }?.id
+    fun assignSchema(rel: String, schemas: List<WorkspaceSchema>, layout: WorkspaceLayout, root: () -> YNode?): WorkspaceSchema? {
+        if (layout.isConfigFile(rel)) return schemas.firstOrNull { it.id == WORKSPACE_SCHEMA_ID }
         if (layout.zoneOf(rel) == WorkspaceLayout.Zone.SCHEMAS) {
-            val metaId = if (isRelationsDoc(document)) RELATIONS_SCHEMA_ID else META_SCHEMA_ID
-            return schemas.firstOrNull { it.id == metaId && it.matches(rel) }?.id
+            val metaId = if (isRelations(root())) RELATIONS_SCHEMA_ID else META_SCHEMA_ID
+            return schemas.firstOrNull { it.id == metaId && it.matches(rel) }
         }
-        return matchingSchema(rel, document.documents.firstOrNull(), schemas)?.id
+        return matchingSchema(rel, schemas, layout, root)
     }
+
+    /** 文書 1 件に割り当てるスキーマの ID（[assignSchema]）。 */
+    fun assignSchemaId(rel: String, document: YDocument, schemas: List<WorkspaceSchema>, layout: WorkspaceLayout): String? =
+        assignSchema(rel, schemas, layout) { document.documents.firstOrNull() }?.id
 
     /**
      * 場所に合う最初のスキーマ（schemas ゾーンと構成ファイルの振り分けの後の規則）。
-     * 規則ライブラリのメタスキーマは、生成の定義のメタスキーマと同じ場所（transforms ゾーン）に合う。規則ライブラリの文書
-     * （[isRuleLibrary]）にはこれを適用し、それ以外の文書では候補から外す（kind を書かない・transform・空・不正な値の文書は、
-     * 今までどおり場所に合う最初のスキーマ＝生成の定義のメタスキーマ）。root は文書のルート（新しく作る文書など、中身が無ければ null）。
+     * 規則ライブラリのメタスキーマは、生成の定義のメタスキーマと同じ場所（transforms ゾーン）に合うので、場所だけで選ぶ候補からは外す。
+     * 場所に合う最初のスキーマが生成の定義のメタスキーマで、文書が transforms ゾーンの規則ライブラリ（[isRuleLibrary]）のときだけ、
+     * 規則ライブラリのメタスキーマに差し替える。
+     * - transforms ゾーンの外の文書は、kind: library と書いても割り当てが変わらない（利用者が規則ライブラリのメタスキーマの match を広げても同じ）。
+     * - 利用者が先に合うスキーマを置いていれば、生成の定義も規則ライブラリも、そのスキーマになる。
+     * - kind を書かない・transform・空・不正な値の文書と、中身の無い文書（root が null）は、場所に合う最初のスキーマのまま。
+     * - layout が null（ワークスペースの配置を持たない呼び出し。文書 1 つだけの検証など）では、ゾーンが分からないので kind を見ない。
      */
-    fun matchingSchema(rel: String, root: YNode?, schemas: List<WorkspaceSchema>): WorkspaceSchema? {
-        if (isRuleLibrary(root)) schemas.firstOrNull { it.id == RULE_LIBRARY_SCHEMA_ID && it.matches(rel) }?.let { return it }
-        return schemas.firstOrNull { it.id != RULE_LIBRARY_SCHEMA_ID && it.matches(rel) }
+    fun matchingSchema(rel: String, schemas: List<WorkspaceSchema>, layout: WorkspaceLayout?, root: () -> YNode?): WorkspaceSchema? {
+        val first = schemas.firstOrNull { it.id != RULE_LIBRARY_SCHEMA_ID && it.matches(rel) }
+        if (first?.id != TRANSFORM_SCHEMA_ID || layout?.zoneOf(rel) != WorkspaceLayout.Zone.TRANSFORMS) return first
+        if (!isRuleLibrary(root())) return first
+        return schemas.firstOrNull { it.id == RULE_LIBRARY_SCHEMA_ID && it.matches(rel) } ?: first
     }
 
     /**
      * 文書のルートが規則ライブラリ（kind: library）か。生成の読み取り（Generators の 2 段の読み込み）と、メタスキーマの割り当てが
-     * 同じ判定を使う。transforms ゾーンの文書かどうかは見ない（割り当てでは、メタスキーマの match が場所を決める）。
+     * 同じ判定を使う。transforms ゾーンの文書かどうかは、呼び出し側が見る（生成の読み取りは transforms ゾーンの文書だけを渡し、
+     * 割り当ては [matchingSchema] がゾーンを見る）。
      */
     fun isRuleLibrary(root: YNode?): Boolean =
         scalarText((root as? YNode.Map)?.entries?.get("kind")) == Generators.KIND_LIBRARY
 
-    /** schemas ゾーンの文書が関係レジストリ（kind: relations）か。 */
-    private fun isRelationsDoc(document: YDocument): Boolean {
-        val root = document.documents.firstOrNull() as? YNode.Map ?: return false
-        return scalarText(root.entries["kind"]) == SchemaKind.RELATIONS.id
-    }
+    /** schemas ゾーンの文書のルートが関係レジストリ（kind: relations）か。 */
+    private fun isRelations(root: YNode?): Boolean =
+        scalarText((root as? YNode.Map)?.entries?.get("kind")) == SchemaKind.RELATIONS.id
 
     /**
      * ワークスペースを読み取り、working snapshot と派生状態を組み立てる。

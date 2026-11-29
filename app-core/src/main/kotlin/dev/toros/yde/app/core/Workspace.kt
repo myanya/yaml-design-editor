@@ -24,7 +24,6 @@ import dev.toros.yde.app.schema.SchemaDef
 import dev.toros.yde.app.schema.SchemaLoader
 import dev.toros.yde.workspace.layout.WorkspaceLayout
 import dev.toros.yde.app.validate.Issue
-import dev.toros.yde.yaml.model.scalarText
 import dev.toros.yde.yaml.validate.Severity
 import dev.toros.yde.app.validate.Validator
 import dev.toros.yde.yaml.YamlIO
@@ -280,41 +279,28 @@ class Workspace private constructor(val root: Path) {
     /** 文書ID の文書に当てるスキーマ。 */
     fun schemaFor(document: DocumentId): SchemaDef? = schemaFor(fileOf(document))
 
+    /**
+     * ファイルに適用するスキーマ（ディスクの内容を基準にする）。選び方はカーネルの WorkspaceReader.assignSchema の 1 つで、
+     * ここは、文書の中身をディスクから読んで渡すだけ（schemas ゾーンの kind: relations・transforms ゾーンの kind: library の振り分けも、
+     * カーネルの規則。architecture/schema.md「推測・メタスキーマ・派生」）。
+     */
     fun schemaFor(file: Path): SchemaDef? {
         val rel = relPath(file)
-        if (layout.zoneOf(rel) == WorkspaceLayout.Zone.SCHEMAS) {
-            // schemas ゾーンにはメタスキーマ（R11-02）だけを適用する。一般スキーマの match は及ばない
-            // （catch-all スキーマの誤適用を防ぐ。利用者は同IDのスキーマで上書きできる）。
-            // kind: relations の文書には関係レジストリのメタスキーマ（R20-02。architecture/graph-query.md「エンティティ型と関係レジストリ」）を振り分ける
-            val metaId = if (isRelationsDoc(file)) BuiltinSchemas.RELATIONS_SCHEMA_ID
-            else BuiltinSchemas.META_SCHEMA_ID
-            return schemas.firstOrNull { it.id == metaId && it.matches(rel) }
-        }
-        // 構成ファイル（.yde/workspace.yaml）には、構成のメタスキーマだけを当てる
-        if (layout.isConfigFile(rel)) return schemas.firstOrNull { it.id == BuiltinSchemas.WORKSPACE_SCHEMA_ID }
-        // そのほかのゾーン外の予約の場所にはスキーマを当てない（architecture/workspace.md「ワークスペース構造と layout」）
-        if (layout.isReserved(rel) && layout.zoneOf(rel) == null) return null
-        // transforms ゾーンの kind: library の文書には規則ライブラリのメタスキーマを振り分け、それ以外の文書では候補から外す
-        // （カーネルの WorkspaceReader.matchingSchema と同じ規則。architecture/transform.md「規則ライブラリ」）
-        val libraryId = BuiltinSchemas.RULE_LIBRARY_SCHEMA_ID
-        if (layout.zoneOf(rel) == WorkspaceLayout.Zone.TRANSFORMS && isRuleLibraryDoc(file)) {
-            schemas.firstOrNull { it.id == libraryId && it.matches(rel) }?.let { return it }
-        }
-        return schemas.firstOrNull { it.id != libraryId && it.matches(rel) }
+        // 構成ファイルを除く、ゾーンの外の予約の場所（.yde 直下の文書など）にはスキーマを適用しない（architecture/workspace.md「ワークスペース構造と layout」）
+        if (layout.isReserved(rel) && layout.zoneOf(rel) == null && !layout.isConfigFile(rel)) return null
+        val all = schemas
+        val picked = WorkspaceReader.assignSchema(rel, all.map { it.kernel }, layout) { diskRoot(file) } ?: return null
+        return all.firstOrNull { it.kernel === picked }
     }
 
-    /** transforms ゾーンの文書が規則ライブラリ（kind: library）か（ディスク基準の軽量判定。まだ無いファイルは偽）。 */
-    private fun isRuleLibraryDoc(file: Path): Boolean = runCatching {
+    /**
+     * ディスクの文書のルート（スキーマの割り当てが中身の kind を見る場所でだけ読まれる。まだ無いファイル・読めないファイルは null）。
+     * 大きな定義を、スキーマを選ぶたびに解析しない: 割り当てが見る kind の値（relations・library）を含まない文書は解析しない。
+     */
+    private fun diskRoot(file: Path): YNode? = runCatching {
         val text = Files.readString(file)
-        // 大きな生成の定義を、スキーマを選ぶたびに解析しない（値 library を含む文書だけ解析する）
-        Generators.KIND_LIBRARY in text && WorkspaceReader.isRuleLibrary(YamlIO.parseFirst(text))
-    }.getOrDefault(false)
-
-    /** schemas ゾーンの文書が関係レジストリ（kind: relations）か（ディスク基準の軽量判定）。 */
-    private fun isRelationsDoc(file: Path): Boolean = runCatching {
-        val root = YamlIO.parseFirst(Files.readString(file)) as? YNode.Map
-        scalarText(root?.entries?.get("kind")) == SchemaKind.RELATIONS.id
-    }.getOrDefault(false)
+        if (SchemaKind.RELATIONS.id in text || Generators.KIND_LIBRARY in text) YamlIO.parseFirst(text) else null
+    }.getOrNull()
 
     fun load(rel: String): LoadedDocument {
         val file = resolve(rel)
@@ -415,7 +401,7 @@ class Workspace private constructor(val root: Path) {
             relations = relations, enforcement = enforcement,
             // ディスクの索引とディスクの内容: 検査の評価を、他の文書の検証と共有する（全体の検証が文書数に比例する。P27 段B）
             shareEvaluations = true,
-            files = layout.files, fileExists = ::fileExists,
+            files = layout.files, fileExists = ::fileExists, layout = layout,
         )
     }
 

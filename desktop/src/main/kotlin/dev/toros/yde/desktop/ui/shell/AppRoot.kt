@@ -494,7 +494,7 @@ fun StatusBar(state: AppState, engine: AutomationEngine?, inboxCount: Int, onOpe
                     indexed = state.isIndexed(doc.file), allSchemas = state.schemas,
                     loader = state.unsavedFirstTree(),
                     relations = state.relations, enforcement = state.enforcement,
-                    files = state.filePolicy, fileExists = state::fileExists,
+                    files = state.filePolicy, fileExists = state::fileExists, layout = state.layout,
                 )
             }
             val errors = issues.count { it.severity == Severity.ERROR } + state.schemaErrors.size

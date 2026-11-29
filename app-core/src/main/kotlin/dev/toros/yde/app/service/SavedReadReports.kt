@@ -171,7 +171,7 @@ internal class SavedReadReports(private val root: Path, private val texts: Map<D
     private fun validation(id: DocumentId): Map<String, Any?> {
         val result = Validator.validateDetailed(tree(id), parsed(id).exceptionOrNull()?.message, id, schema(id), workspace.index,
             indexed = !layout.indexExcluded(id.value), loader = ::tree, allSchemas = workspace.schemas,
-            relations = workspace.relations, enforcement = workspace.enforcement, shareEvaluations = true, files = layout.files)
+            relations = workspace.relations, enforcement = workspace.enforcement, shareEvaluations = true, files = layout.files, layout = layout)
         // file 型の実ファイルの存在は YAML のスナップショットに含まれないので調べず、応答に明示する。
         return mapOf("document" to id.value,
             "issues" to result.issues.map { issue -> mapOf(

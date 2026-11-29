@@ -129,11 +129,14 @@ Core Calculus では型を解釈した Term の射影と Construct の接続で�
 - **エラーの場所**: ライブラリの中のエラーは `文書名（規則ライブラリ）` で始める。取り込む定義のエラーの文面に出た規則が取り込んだ規則なら、ライブラリの ID と文書名を添える（`ruleSources`）。
   添えて投げ直すときは、元の例外を cause に残す。
 - **メタスキーマは 2 つ**: 生成の定義は `builtin-transform`（`builtin-schemas/transform.yaml`。`id`・`output`・`build` が必須）、規則ライブラリは `builtin-transform-library`（`transform-library.yaml`。`kind`・`id`・`rules` が必須で、ほかのキーはエラー）。
-  ルートのキーは、読み取りのキーの集まり（`Generators` の `KEYS`・`LIBRARY_KEYS`）と同じにする（`RuleLibraryTest` が照合する）。
+  ルートのキーは、読み取りのキーの集合（`Generators` の `KEYS`・`LIBRARY_KEYS`）と同じにする（`RuleLibraryTest` が照合する）。
 - **メタスキーマの割り当て**: 2 つは同じ場所（transforms ゾーン）に合うので、文書の `kind` で分ける。`kind: library` の文書だけが規則ライブラリのメタスキーマになり、それ以外（`kind` なし・`transform`・空・不正な値）は生成の定義のメタスキーマになる。
   - 判定は `WorkspaceReader.isRuleLibrary` の 1 つで、`Generators` の 2 段の読み込みも同じ判定で文書を分ける。
-  - カーネルは `WorkspaceReader.assignSchemaId`（`matchingSchema`）、app-core は `Workspace.schemaFor` で割り当てる（関係レジストリの `kind: relations` と同じ方式）。
-  - セッションは、transforms ゾーンの文書の中身を変えたとき（`EditDocument`・`ReplaceDocument`）に割り当て直す。画面の文書（`Workspace.schemaFor`）は、保存した内容で決まる。
+  - 割り当ての規則はカーネルの `WorkspaceReader.assignSchema`（transforms ゾーンの `kind` の振り分けは `matchingSchema`）の 1 つ。
+    読み込み・セッション・検証（`WorkspaceChecks`）・文書の移動の警告と、app-core の `Workspace.schemaFor`（ディスクの内容を渡すだけ）が、これを通す。
+  - `kind` を見るのは transforms ゾーンの文書だけ。規則ライブラリのメタスキーマは、場所だけで選ぶ候補に入れない。
+    場所に合う最初のスキーマが生成の定義のメタスキーマのときだけ、規則ライブラリの文書で差し替える（利用者が先に合うスキーマを置いていれば、両方ともそのスキーマになる）。
+  - セッションは、transforms ゾーンの文書の中身を変えたとき（`EditDocument`・`ReplaceDocument`・`replaceDocument`・`derivedWith`）に割り当て直す。画面の文書（`Workspace.schemaFor`）は、保存した内容で決まる。
   - 文書の中身を見ずに場所だけでスキーマを選ぶ処理（新しい文書の初期値など）は、生成の定義のメタスキーマを選ぶ。
 
 ## 段の項（段階的詳細化）

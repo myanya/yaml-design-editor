@@ -199,7 +199,7 @@ fun SourcePane(state: AppState, doc: OpenDocument) {
             root, doc.parseError, state.documentOf(doc.file), doc.schema, state.overlayIndex(),
             indexed = state.isIndexed(doc.file), allSchemas = state.schemas,
             loader = state.unsavedFirstTree(), relations = state.relations, enforcement = state.enforcement,
-            files = state.filePolicy, fileExists = state::fileExists,
+            files = state.filePolicy, fileExists = state::fileExists, layout = state.layout,
         ).filter { it.path.isNotEmpty() && it.severity != Severity.INFO }
     }
     val issueLines = remember(issues, positions) {

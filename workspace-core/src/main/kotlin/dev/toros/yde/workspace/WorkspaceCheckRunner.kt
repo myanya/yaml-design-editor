@@ -53,7 +53,7 @@ object WorkspaceCheckRunner {
             integrity = { integrity },
             rel = { it.value },
             tree = { d -> documents[d]?.let(::rootOf) },
-            files = layout.files, fileExists = fileExists,
+            files = layout.files, fileExists = fileExists, layout = layout,
         )
         val out = LinkedHashMap<DocumentId, DocumentValidation>()
         for ((id, document) in documents.entries.sortedBy { it.key.value }) {
@@ -92,6 +92,7 @@ object WorkspaceCheckRunner {
             SemanticCheckSession(semantic.ids, semantic.refs, semantic.graph),
             rel = { it.value },
             tree = { d -> documents[d]?.document?.documents?.firstOrNull() },
+            layout = loaded.layout,
         )
         val out = LinkedHashMap<DocumentId, CheckDelivery>()
         for (scan in semantic.scans.sortedBy { it.document.value }) {

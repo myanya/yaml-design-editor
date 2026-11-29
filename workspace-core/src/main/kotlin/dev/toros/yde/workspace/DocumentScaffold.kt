@@ -172,7 +172,7 @@ object DocumentScaffolds {
     fun scaffold(pattern: ExpressionValue, source: ScaffoldSource, schemas: List<WorkspaceSchema>): DocumentScaffold {
         val rel = pathFor(pattern, source)
         // 新しい文書はまだ中身が無いので、場所だけで選ぶ（transforms ゾーンでは生成の定義のメタスキーマ。規則ライブラリのものは選ばない）
-        return DocumentScaffold(rel, contents(WorkspaceReader.matchingSchema(rel, null, schemas), source))
+        return DocumentScaffold(rel, contents(WorkspaceReader.matchingSchema(rel, schemas, null) { null }, source))
     }
 
     /** 文字列のパターンと ID だけから（newRow のファイルモード・互換）。 */

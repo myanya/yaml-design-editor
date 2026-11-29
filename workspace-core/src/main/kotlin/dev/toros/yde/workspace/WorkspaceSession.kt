@@ -712,8 +712,9 @@ class WorkspaceSession private constructor(
                 workingDocuments[id]?.document?.documents?.firstOrNull()
             }
             val moved = workingDocuments[request.from]?.document?.documents?.firstOrNull()
-            val oldSchema = WorkspaceReader.matchingSchema(request.from.value, moved, schemas)
-            val newSchema = WorkspaceReader.matchingSchema(request.to.value, moved, schemas)
+            // 文書への割り当てと同じ規則（移動の前後で、割り当てが変わるかを見る）
+            val oldSchema = WorkspaceReader.assignSchema(request.from.value, schemas, layout) { moved }
+            val newSchema = WorkspaceReader.assignSchema(request.to.value, schemas, layout) { moved }
             val warning = if (oldSchema?.id != newSchema?.id) {
                 listOf("スキーマの適用が変わります: ${oldSchema?.id ?: "（なし）"} → ${newSchema?.id ?: "（なし）"}")
             } else emptyList()

@@ -66,10 +66,14 @@
 
 - **メタスキーマを 2 つに分ける**。生成の定義は今までの `builtin-transform` で、`kind` と `uses` を追加するだけにする（`id`・`output`・`build` は必須のまま）。
   規則ライブラリは新しい `builtin-transform-library` で、`kind`・`id`・`rules` が必須、`name`・`description` は任意、ほかのキーはエラー（`unknownFields: error`）にする。
-  書けるキーは、読み取り（`Generators`）のキーの集まりと同じにし、テストで照合する。
+  書けるキーは、読み取り（`Generators`）のキーの集合と同じにし、テストで照合する。
 - **割り当ては文書の `kind` で決める**。transforms ゾーンの文書のうち、`kind: library` の文書だけに `builtin-transform-library` を適用する。
   それ以外（`kind` を書かない・`transform`・空・不正な値）は `builtin-transform` で、不正な値は選択肢の検査で指摘する。
   関係レジストリ（schemas ゾーンの `kind: relations`）と同じ方式で、判定は読み取りの 2 段の読み込みと共有する。
+- **割り当ての規則はカーネルの 1 つ**（`WorkspaceReader.assignSchema`）にし、ワークスペースの検証・文書 1 つの検証・画面が同じ結果になるようにする。
+  - `kind` を見るのは transforms ゾーンの文書だけ。ほかの場所の文書は、`kind: library` と書いても割り当てが変わらない（利用者が `builtin-transform-library` の `match` を広げても同じ）。
+  - `builtin-transform-library` は、場所だけで選ぶ候補に入れない。場所に合う最初のスキーマが `builtin-transform` のときだけ、規則ライブラリの文書で差し替える。
+    利用者が先に合うスキーマを置いていれば、生成の定義も規則ライブラリも、そのスキーマになる（規則ライブラリだけ ID の指定を先に効かせない）。
 - 文書の中身を見ずに場所だけでスキーマを選ぶ処理（新しい文書の初期値など）は、`builtin-transform` を選ぶ。新しい文書は生成の定義（`id`・`output`・`build`）で始まる。
 - セッションは、transforms ゾーンの文書の中身を変えたときに、スキーマを割り当て直す。画面の文書は、保存した内容の `kind` で決まる（保存すると、その種類の項目に切り替わる）。
 - フォーム・入力補完・構成ツリーは、割り当てたメタスキーマの項目を出す。規則ライブラリでは規則ライブラリの項目だけ、生成の定義では今までの項目（必須の印つき）と `kind`・`uses` が出る。
@@ -106,6 +110,7 @@
 - ADR-0009（Core Calculus）: 新しい評価器・演算を追加しない。規則ライブラリは Construct の規則（Rule）の置き場を増やすだけで、合成後の定義は今までの変換定義と同じである。
 - ADR-0002（依存方向）: 合成と検査の呼び出しは workspace-core に置く。semantic-core は、合成後の規則の並びを受け取るだけで、ワークスペースの文書の配置を知らない。
 - ADR-0040（仕様）: 語 `kind`・`uses` を、位置「生成の定義」の語として仕様に追加する。
+  位置「規則ライブラリ」（`CTX-rule-library`）と、その語 5 つ（`kind`・`id`・`name`・`description`・`rules`）も追加する。
 - ADR-0042（各段のモデル）: 中間ファイルを増やさずに、規則のコピーを減らす手段になる。
 
 ## 影響

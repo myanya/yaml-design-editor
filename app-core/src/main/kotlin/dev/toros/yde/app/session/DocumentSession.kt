@@ -1194,7 +1194,7 @@ class DocumentSession(private val editClock: () -> Long = System::currentTimeMil
                 indexed = true, allSchemas = schemas,
                 loader = unsavedFirstTree(), relations = relations, enforcement = enforcement,
                 shareEvaluations = true,  // 未保存の編集を重ねた索引と、未保存を優先する loader
-                files = filePolicy, fileExists = ::fileExists,
+                files = filePolicy, fileExists = ::fileExists, layout = layout,
             )
             if (issues.isEmpty()) null else file to issues
         }

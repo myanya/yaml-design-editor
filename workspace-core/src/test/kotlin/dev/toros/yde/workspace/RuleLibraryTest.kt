@@ -215,7 +215,7 @@ class RuleLibraryTest {
         assertTrue(empty.any { "lib/action-rules.yaml: 規則ライブラリには rules（規則の配列）が必要です" in it }, empty.toString())
     }
 
-    /** 生成の定義には書けて、規則ライブラリには書けないキー（キー → 書いた 1 行）。読み取りのキーの集まりから決まる。 */
+    /** 生成の定義には書けて、規則ライブラリには書けないキー（キー → 書いた 1 行）。読み取りのキーの集合から決まる。 */
     private val forbiddenInLibrary: Map<String, String> = mapOf(
         "output" to "output: design/x.yaml", "build" to "build: { value: 1 }", "each" to "each: actions", "input" to "input: { value: 1 }",
         "dependsOn" to "dependsOn: [specs]", "scope" to "scope: business", "stage" to "stage: basic", "uses" to "uses: [other-rules]",
@@ -361,7 +361,37 @@ class RuleLibraryTest {
         assertEquals(setOf("other.yaml"), issues.keys)
         assertTrue(issues.getValue("other.yaml").single().let { it.first == Severity.ERROR && it.second == "kind" && "選択肢 [transform, library]" in it.third }, issues.toString())
         // 場所だけで選ぶ処理（新しい文書の初期値など）は、生成の定義のメタスキーマ
-        assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, WorkspaceReader.matchingSchema(".yde/transforms/new.yaml", null, loaded.schemas)?.id)
+        assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, WorkspaceReader.matchingSchema(".yde/transforms/new.yaml", loaded.schemas, loaded.layout) { null }?.id)
+    }
+
+    @Test
+    fun `transforms ゾーンの外の文書は 規則ライブラリのメタスキーマの match を広げても kind を見ない`() {
+        val wide = "id: ${WorkspaceReader.RULE_LIBRARY_SCHEMA_ID}\nmatch: \"**/*.yaml\"\nroot: { type: object, unknownFields: error, fields: [{ key: id, type: id }] }\n"
+        val note = "kind: library\nid: n1\n"
+        val store = store(mapOf(".yde/workspace.yaml" to "ledger: [tasks, design, notes]\n", ".yde/schemas/library-meta.yaml" to wide, "notes/n1.yaml" to note))
+        val loaded = loaded(store)
+        fun schemaOf(rel: String) = loaded.snapshot.documents.getValue(DocumentId(rel)).schemaId
+        assertNull(schemaOf("notes/n1.yaml"), "場所に合うスキーマが無い文書は、kind: library と書いても割り当てが無いまま")
+        assertEquals(WorkspaceReader.RULE_LIBRARY_SCHEMA_ID, schemaOf(".yde/transforms/lib/action-rules.yaml"))
+        assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, schemaOf(".yde/transforms/specs.yaml"))
+        assertEquals(emptyList(), WorkspaceCheckRunner.validateAll(loaded)[DocumentId("notes/n1.yaml")]?.issues.orEmpty().map { it.message })
+        // 生成の定義のメタスキーマの match まで広げても、transforms ゾーンの外では kind を見ない（生成の定義のメタスキーマのまま）
+        val wideTransform = "id: ${WorkspaceReader.TRANSFORM_SCHEMA_ID}\nmatch: \"**/*.yaml\"\nroot: { type: object, fields: [{ key: id, type: id }] }\n"
+        val both = loaded(store(mapOf(
+            ".yde/workspace.yaml" to "ledger: [tasks, design, notes]\n", ".yde/schemas/library-meta.yaml" to wide,
+            ".yde/schemas/transform-meta.yaml" to wideTransform, "notes/n1.yaml" to note,
+        )))
+        assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, both.snapshot.documents.getValue(DocumentId("notes/n1.yaml")).schemaId)
+        assertEquals(WorkspaceReader.RULE_LIBRARY_SCHEMA_ID, both.snapshot.documents.getValue(DocumentId(".yde/transforms/lib/action-rules.yaml")).schemaId)
+    }
+
+    @Test
+    fun `利用者のスキーマが先に合えば 生成の定義も規則ライブラリも そのスキーマになる`() {
+        val catchAll = "id: anything\nmatch: \"**/*.yaml\"\nroot: { type: object, fields: [{ key: id, type: id }] }\n"
+        val loaded = loaded(store(mapOf(".yde/schemas/anything.yaml" to catchAll)))
+        fun schemaOf(rel: String) = loaded.snapshot.documents.getValue(DocumentId(rel)).schemaId
+        assertEquals("anything", schemaOf(".yde/transforms/specs.yaml"))
+        assertEquals("anything", schemaOf(".yde/transforms/lib/action-rules.yaml"), "規則ライブラリだけ ID の指定を先に効かせない")
     }
 
     @Test
@@ -391,6 +421,37 @@ class RuleLibraryTest {
         val replaced = DefaultYamlCodec.parse(id, "id: action-rules\noutput: design/x.yaml\nbuild: { value: 1 }\n")
         assertTrue(session.apply(WorkspaceTransaction(session.version, ChangeIntent("置き換える"), listOf(WorkspaceOperation.ReplaceDocument(id, replaced)))).ok)
         assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, schemaId())
+        // Undo・Redo でも、その時点の中身の kind で割り当て直す
+        assertTrue(session.undo().ok)
+        assertEquals(WorkspaceReader.RULE_LIBRARY_SCHEMA_ID, schemaId(), "置き換えの Undo で戻る")
+        assertTrue(session.redo().ok)
+        assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, schemaId(), "Redo で、置き換えた後の割り当てになる")
+    }
+
+    @Test
+    fun `replaceDocument と derivedWith も 中身の kind でメタスキーマを割り当て直す`() {
+        val store = store()
+        val session = WorkspaceSession(store, builtins = BuiltinSchemaResources.kernelSchemas(WorkspaceReader.load(store).layout))
+        val libraryId = DocumentId(".yde/transforms/lib/action-rules.yaml")
+        val definitionId = DocumentId(".yde/transforms/specs.yaml")
+        fun schemaId(id: DocumentId) = session.snapshot.documents.getValue(id).schemaId
+        val asDefinition = DefaultYamlCodec.parse(libraryId, "id: action-rules\nrules: []\n")
+        val asLibrary = DefaultYamlCodec.parse(definitionId, "kind: library\nid: specs\nrules: [{ id: r, build: 1 }]\n")
+        fun structural(derived: WorkspaceDerivedState, id: DocumentId) = derived.structuralIssues[id].orEmpty().map { it.path.pretty() to it.message }
+
+        // derivedWith: セッションの状態は変えずに、重ねた内容の kind で検証する
+        val overlaid = session.derivedWith(mapOf(libraryId to asDefinition, definitionId to asLibrary))
+        assertEquals(listOf("output", "build"), structural(overlaid, libraryId).map { it.first }, "kind を削除した文書は、生成の定義として必須を指摘する")
+        assertEquals(emptyList(), structural(overlaid, definitionId), "kind: library にした文書は、規則ライブラリとして検証する（output・build は必須でない）")
+        assertEquals(WorkspaceReader.RULE_LIBRARY_SCHEMA_ID, schemaId(libraryId), "セッションの割り当ては変わらない")
+        assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, schemaId(definitionId))
+
+        // replaceDocument（画面の編集内容の反映。履歴に積まない）
+        assertTrue(session.replaceDocument(libraryId, asDefinition).ok)
+        assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, schemaId(libraryId))
+        assertTrue(session.replaceDocument(definitionId, asLibrary).ok)
+        assertEquals(WorkspaceReader.RULE_LIBRARY_SCHEMA_ID, schemaId(definitionId))
+        assertEquals(listOf("output", "build"), structural(session.derivedWith(mapOf(DocumentId("tasks/none.yaml") to null)), libraryId).map { it.first })
     }
 
     @Test
@@ -441,7 +502,7 @@ class RuleLibraryTest {
             .associateBy { it["key"].toString() }
 
     @Test
-    fun `メタスキーマに書けるキーは 読み取りのキーの集まりと同じ`() {
+    fun `メタスキーマに書けるキーは 読み取りのキーの集合と同じ`() {
         val transform = rootFields("transform")
         val library = rootFields("transform-library")
         assertEquals(Generators.KEYS, transform.keys, "builtin-schemas/transform.yaml のルートの項目と Generators.KEYS（どちらかに追加したら、もう一方にも追加する）")
@@ -460,7 +521,7 @@ class RuleLibraryTest {
     @Test
     fun `新しい生成の定義の初期値は id と output と build`() {
         val loaded = loaded(store())
-        val schema = assertNotNull(WorkspaceReader.matchingSchema(".yde/transforms/new.yaml", null, loaded.schemas))
+        val schema = assertNotNull(WorkspaceReader.matchingSchema(".yde/transforms/new.yaml", loaded.schemas, loaded.layout) { null })
         assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, schema.id)
         assertEquals(mapOf("id" to "", "output" to "", "build" to ""), YamlIO.toAny(SchemaScaffold.defaultTree(schema.tree)))
         // ファイルのパターンから作る文書（DocumentScaffolds）も、場所だけで生成の定義のメタスキーマを選ぶ

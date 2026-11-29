@@ -44,9 +44,11 @@
 - `kind: library` の文書は `definitions` だけを公開し、文書には適用されない（`match` / `root` / `phases` / `coverage` を持たない）。`kind: relations` は関係レジストリ（[graph-query.md](graph-query.md)）。
 - 検査の定義の読み込み（展開・パース・出どころ・メタスキーマへの語彙のキーの合成）は `CheckCatalog` の 1 実装（[checks.md「検査の定義の読み込み」](checks.md)）。
 - スキーマの定義そのものの点検と、宣言のない関係名の点検は `SchemaDefinitionChecks` にあり、`WorkspaceReader.buildSchemas` がスキーマ置き場のスキーマについて行い、読み込みエラーへ足す。`SchemaDef.validateDefinition()` は 1 件だけを読んだ場面（設計 UI のプレビュー）の窓口。
-- `_schemas/` 配下の文書にはメタスキーマ（`builtin-schema`）だけが適用される（`Workspace.schemaFor`。一般スキーマの `match` は及ばない）。`kind: relations` の文書には `builtin-relations`。利用者は同 ID のスキーマを置けば上書きできる。
+- 文書へのスキーマの割り当ての規則は、カーネルの `WorkspaceReader.assignSchema` の 1 つ。app-core の `Workspace.schemaFor` は、ディスクの内容を渡してこれを呼ぶ（選び方を別に持たない）。
+- `_schemas/` 配下の文書にはメタスキーマ（`builtin-schema`）だけが適用される（一般スキーマの `match` は及ばない）。`kind: relations` の文書には `builtin-relations`。利用者は同 ID のスキーマを置けば上書きできる。
 - 構成ファイル（`.yde/workspace.yaml`）には、構成のメタスキーマ（`builtin-workspace`）だけが適用される（[workspace.md](workspace.md)「ワークスペース構造と layout」）。
 - transforms ゾーンの文書は、`kind: library` のものだけに規則ライブラリのメタスキーマ（`builtin-transform-library`）が適用され、それ以外は生成の定義のメタスキーマ（`builtin-transform`）になる（[transform.md「規則ライブラリ」](transform.md)）。
+  transforms ゾーンの外の文書では `kind` を見ない。利用者のスキーマが先に合えば、どちらの文書もそのスキーマになる。
 
 ## `$ref` と実効フィールド
 

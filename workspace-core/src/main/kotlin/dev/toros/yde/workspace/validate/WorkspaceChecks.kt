@@ -38,6 +38,7 @@ import dev.toros.yde.workspace.ScaffoldSource
 import dev.toros.yde.workspace.WorkspaceReader
 import dev.toros.yde.workspace.WorkspaceSchema
 import dev.toros.yde.workspace.layout.FilePolicy
+import dev.toros.yde.workspace.layout.WorkspaceLayout
 import dev.toros.yde.yaml.validate.Severity
 
 /** 指摘の配り方（P27 段A）: 同じ違反が、どの立場でこの場所に出ているか。 */
@@ -233,6 +234,8 @@ class WorkspaceChecks(
     /** file 型の値の許可と、ファイルの存在（CodedDocumentChecks.fileIssues）。 */
     private val files: FilePolicy = FilePolicy.DEFAULT,
     private val fileExists: ((String) -> Boolean)? = null,
+    /** ワークスペースの配置（値を読んだ文書のスキーマを、文書への割り当てと同じ規則で選ぶ。null なら場所だけで選ぶ）。 */
+    private val layout: WorkspaceLayout? = null,
 ) {
     private class RuleGroup<R>(val key: String, val owner: WorkspaceSchema?, val rules: List<R>)
 
@@ -241,11 +244,14 @@ class WorkspaceChecks(
 
     /**
      * 値を読んだ場所の項目の定義（順序の比較・集計の種類を項目の型から決める。SemanticValues.Environment.fieldAt）。
-     * 文書のスキーマは、文書の場所に合う最初のスキーマ（WorkspaceReader.matchingSchema。規則ライブラリの文書には、そのメタスキーマ）。
+     * 文書のスキーマは、文書への割り当てと同じ規則で選ぶ（WorkspaceReader.assignSchema。配置が分からなければ、場所に合う最初のスキーマ）。
      */
     private val schemaByDocument = HashMap<DocumentId, WorkspaceSchema?>()
+    private fun schemaOf(document: DocumentId): WorkspaceSchema? =
+        if (layout != null) WorkspaceReader.assignSchema(rel(document), schemas, layout) { tree(document) }
+        else WorkspaceReader.matchingSchema(rel(document), schemas, null) { tree(document) }
     private val fieldAt: FieldResolver = { document, path ->
-        val schema = synchronized(schemaByDocument) { schemaByDocument.getOrPut(document) { WorkspaceReader.matchingSchema(rel(document), tree(document), schemas) } }
+        val schema = synchronized(schemaByDocument) { schemaByDocument.getOrPut(document) { schemaOf(document) } }
         schema?.let { s -> tree(document)?.let { root -> s.tree.fieldAt(root, path) } }
     }
 

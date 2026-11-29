@@ -14,7 +14,7 @@ implementation:
     detail: 生成の定義と規則ライブラリ（kind が library）の 2 段の読み込み、uses の規則の合成と同じ名前の規則の拒否
   - path: workspace-core/workspace/WorkspaceReader.kt
     module: workspace-core
-    detail: kind が library の文書だけに規則ライブラリのメタスキーマを割り当てる
+    detail: 文書へのスキーマの割り当ての規則（assignSchema）。transforms ゾーンの kind が library の文書だけに規則ライブラリのメタスキーマを割り当てる
   - path: workspace-core/workspace/SchemaModels.kt
     module: workspace-core
     detail: 組み立てたスキーマの定義検査と型解決を既存の読み取りへ接続。$validate の scopes でスコープの定義と、どのスコープにも入らない定義を検証にだけ追加
@@ -32,6 +32,8 @@ tests:
   - name: GenerationTest
   - name: RuleLibraryTest
     note: 規則ライブラリの取り込みと引数・別案、生成の対象外、同じ名前の規則・ネスト・開いたライブラリの拒否、ID の重複、エラーの文書名、系譜、メタスキーマの割り当てと必須・書けないキーの検証、新しい文書の初期値
+  - name: SchemaAssignmentParityTest
+    note: アプリの窓口（Workspace.schemaFor）とセッションの割り当てが一致すること、transforms ゾーンの外では kind を見ないこと、利用者のスキーマとの優先順
   - name: FormViewUiTest
     kind: ui
     note: 規則ライブラリは自分の項目だけ、生成の定義は必須の印つきの項目でフォームと構成ツリーに出ること、新しい生成の定義の初期値
