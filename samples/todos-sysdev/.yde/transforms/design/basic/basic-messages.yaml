@@ -270,11 +270,17 @@ rules:
               entities:
                 $copy: .
                 $of: entities
-        - - id: MSG-error.token
+        - - id:
+              $format: MSG-{k}
+              $with:
+                k: error.token
             key: error.token
             kind: 二重送信・タイムアウト
             text: この操作は確定済みか、時間が経って無効になりました。もう一度やり直してください
-          - id: MSG-error.unexpected
+          - id:
+              $format: MSG-{k}
+              $with:
+                k: error.unexpected
             key: error.unexpected
             kind: 想定外エラー
             text: 処理できませんでした。時間をおいてやり直してください（受付番号 {no}）

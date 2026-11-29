@@ -19,31 +19,58 @@ build:
   id: APP-output-plan
   outputs:
     $concat:
-      - - id: OUTPUT-settings
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: settings
           report: app-settings
           params: {}
-        - id: OUTPUT-build
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: build
           report: app-build
           params: {}
-        - id: OUTPUT-gradle-properties
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: gradle-properties
           report: app-gradle-properties
           params: {}
-        - id: OUTPUT-main
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: main
           report: app-main
           params: {}
-        - id: OUTPUT-properties
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: properties
           report: app-properties
           params: {}
-        - id: OUTPUT-test
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: test
           report: app-test
           params: {}
-        - id: OUTPUT-gitignore
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: gitignore
           report: app-gitignore
           params: {}
-        - id: OUTPUT-readme
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: readme
           report: app-readme
           params: {}
-        - id: OUTPUT-wrapper-properties
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: wrapper-properties
           report: app-wrapper-properties
           params: {}
       - $each:
@@ -72,7 +99,10 @@ build:
                 params:
                   mapper:
                     $copy: id
-      - - id: OUTPUT-app-schema
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-schema
           report: ddl
           params: {}
           destination: app/src/main/resources/schema.sql
@@ -100,7 +130,10 @@ build:
           params:
             runtime:
               $copy: id
-      - - id: OUTPUT-business-violation
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: business-violation
           report: app-business-violation
           params: {}
       - $each:
@@ -112,16 +145,28 @@ build:
           params:
             operation:
               $copy: id
-      - - id: OUTPUT-operation-runner
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: operation-runner
           report: app-operation-runner
           params: {}
-        - id: OUTPUT-sequence-numbers
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: sequence-numbers
           report: app-sequence-numbers
           params: {}
-      - - id: OUTPUT-service-checks
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: service-checks
           report: app-service-checks
           params: {}
-        - id: OUTPUT-operation-outcome
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: operation-outcome
           report: app-operation-outcome
           params: {}
       - $each:
@@ -133,13 +178,22 @@ build:
           params:
             service:
               $copy: id
-      - - id: OUTPUT-app-theme-css
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-theme-css
           report: app-theme-css
           params: {}
-        - id: OUTPUT-app-design-preview
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-design-preview
           report: app-design-preview
           params: {}
-        - id: OUTPUT-app-design-preview-controller
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-design-preview-controller
           report: app-design-preview-controller
           params: {}
       - $each:
@@ -151,10 +205,16 @@ build:
           params:
             form:
               $copy: id
-      - - id: OUTPUT-app-web-binding
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-binding
           report: app-web-binding
           params: {}
-        - id: OUTPUT-app-validation-messages
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-validation-messages
           report: app-validation-messages
           params: {}
       - $each:
@@ -175,31 +235,58 @@ build:
           params:
             page:
               $copy: id
-      - - id: OUTPUT-app-web-model
+      - - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-model
           report: app-web-model
           params: {}
-        - id: OUTPUT-app-business-fragments
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-business-fragments
           report: app-business-fragments
           params: {}
-        - id: OUTPUT-app-web-runtime
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-runtime
           report: app-web-runtime
           params: {}
-        - id: OUTPUT-app-web-page-model
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-page-model
           report: app-web-page-model
           params: {}
-        - id: OUTPUT-app-web-catalog
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-catalog
           report: app-web-catalog
           params: {}
-        - id: OUTPUT-app-web-reads
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-reads
           report: app-web-reads
           params: {}
-        - id: OUTPUT-app-web-actions
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-actions
           report: app-web-actions
           params: {}
-        - id: OUTPUT-app-web-errors
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-web-errors
           report: app-web-errors
           params: {}
-        - id: OUTPUT-app-error-page
+        - id:
+            $format: OUTPUT-{k}
+            $with:
+              k: app-error-page
           report: app-error-page
           params: {}
       - $each:

@@ -1,8 +1,0 @@
-id: detail-document-corrections
-name: 詳細設計の設計書のオーバーライドと指定の入力
-rows:
-  idPattern: INPUT-detail-document-corrections
-columns:
-  - label: record
-    path: .
-    fileGlob: design/detail/inputs/documents/corrections.yaml

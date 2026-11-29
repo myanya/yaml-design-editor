@@ -26,8 +26,7 @@ input:
           $build:
             $copy: values.decision
         items:
-          - id: EXC-refused
-            kind: refused
+          - kind: refused
             class: RefusedException
             extends: RuntimeException
             holds: メッセージのキー・プレースホルダの値（id・state・left・right）・欄の名前（受け取る値が原因のとき）
@@ -36,8 +35,7 @@ input:
             caughtBy: 各 Controller の確定のハンドラ（確認画面にエラーメッセージを出す。HTTP 200）
             transaction: 取り消す（RuntimeException なので、@Transactional が書いたものを取り消す）
             log: 出さない（業務エラーは正常な応答）
-          - id: EXC-notFound
-            kind: notFound
+          - kind: notFound
             class: NotFoundException
             extends: RuntimeException
             holds: エンティティ型・ID
@@ -46,8 +44,7 @@ input:
             caughtBy: GlobalExceptionHandler（見つからない画面。HTTP 404）
             transaction: 取り消す
             log: INFO（エンティティ型と ID）
-          - id: EXC-invalidToken
-            kind: invalidToken
+          - kind: invalidToken
             class: InvalidTokenException
             extends: RuntimeException
             holds: 遷移元画面の ID
@@ -56,8 +53,7 @@ input:
             caughtBy: GlobalExceptionHandler（遷移元画面へリダイレクトし、通知 error.token を置く）
             transaction: 始めない（照合は Service を呼ぶ前）
             log: INFO（遷移元画面の ID）
-          - id: EXC-unexpected
-            kind: unexpected
+          - kind: unexpected
             class: そのほかの例外（Exception）
             means: 想定外（DB のエラー・外部キーで書けない参照の値・プログラムの不具合）
             caughtBy: GlobalExceptionHandler（エラー画面。HTTP 500）
@@ -314,11 +310,22 @@ rules:
         derived:
           $each: .
           $of: items
+          # 例外の ID は EXC-種類。変換定義に ID を直接書かない（定義の文書の中の ID が、レコードの ID として索引に載るのを避ける）
           $build:
             id:
-              $copy: id
+              $format: EXC-{kind}
             value:
-              $copy: .
+              $entries:
+                $concat:
+                  - - key: id
+                      value:
+                        $format: EXC-{kind}
+                  - $eachEntry: .
+                    $flatten: true
+                    $build:
+                      - key: $key
+                        value:
+                          $copy: .
             source:
               id: rule-detail-error-handling
               document: .yde/transforms/design/detail/detail-error-handling.yaml

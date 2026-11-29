@@ -31,39 +31,66 @@ input:
 build:
   documentId: SYS-basic-errors
   kinds:
-    - id: ERK-input
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: input
       label: 入力エラー
       when: 確認へを押したとき（入力バリデーション）
       shownAt: 入力画面（欄の横と、上のまとめ）
-    - id: ERK-input-rule
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: input-rule
       label: 入力値が原因の制約違反
       when: 確認へを押したとき（書く前にチェックする）と、確定のとき
       shownAt: 入力画面（欄の横と、上のまとめ）と、確認画面のエラーメッセージ
-    - id: ERK-state
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: state
       label: 状態エラー
       when: 確定のとき
       shownAt: 確認画面のエラーメッセージ
-    - id: ERK-precondition
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: precondition
       label: 事前条件エラー
       when: 確定のとき
       shownAt: 確認画面のエラーメッセージ
-    - id: ERK-rule
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: rule
       label: 制約違反
       when: 確定のとき（書いた後の値で）
       shownAt: 確認画面のエラーメッセージ
-    - id: ERK-empty
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: empty
       label: 検索結果 0 件（正常）
       when: 一覧画面を出すとき
       shownAt: 一覧画面の表の代わりの文
-    - id: ERK-not-found
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: not-found
       label: 対象なし（ID 指定）
       when: 詳細画面・操作の画面で対象エンティティを読んだとき
       shownAt: 見つからない画面
-    - id: ERK-token
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: token
       label: 二重送信・タイムアウト
       when: 確定のとき（確認画面を経ていない・確定済み・時間切れ）
       shownAt: 遷移元画面へ戻し、通知で出す
-    - id: ERK-unexpected
+    - id:
+        $format: ERK-{k}
+        $with:
+          k: unexpected
       label: 想定外エラー
       when: いつでも
       shownAt: エラー画面（受付番号だけ。中身は出さない）

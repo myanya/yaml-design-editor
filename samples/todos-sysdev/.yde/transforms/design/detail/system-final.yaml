@@ -1,8 +1,11 @@
 id: system-final
-name: 設計の入力と確定値の検査
+name: 詳細設計の確定値の検証（テーブル）
 description: >-
-  基本設計のエンティティ・型・区分と、詳細設計のテーブルの確定値を、業務モデルのスキーマとビューを含めてスキーマ検証し、検証結果（review.yaml）を保存する。
-  ドキュメント形式の設計書は無くなった（すべて ID 付きレコード）ので、文書へのオーバーライド・指定・追加は、入力ファイルに書かれていれば未対応として止める。
+  詳細設計のテーブルのレコード（design/detail/final/tables.yaml）を、参照先の基本設計のエンティティ・型・区分のレコードと合わせて、
+  業務モデルのスキーマとビューを含むスキーマ一式で検証する。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
+  テーブルの変換定義（detail-tables）は $validate を持たず、テーブルへのオーバーライドの set は any なので、
+  型の誤りや存在しない参照先は、ここで止める。generate は作る文書も検証するが、そのエラーは --allow-errors で書ける。ここで止めたものは書けない。
+  ドキュメント形式の設計書と、文書へのオーバーライド・指定・追加の入力は無くなったので、その確定前検査は持たない
 scope: design
 dependsOn:
   - system-model
@@ -24,36 +27,21 @@ input:
             notEquals: design-coverage
         $then:
           $copy: declared
-    # ドキュメント形式の設計書は無い（すべて ID 付きレコード）
-    documents: []
     business:
       $view: system-model-input
       $one: true
 build:
   id: SYS-system-review
   status: validated
-  documents: []
-  inputs:
-    corrections:
-      $each:
-        $view: system-corrections-input
-      $build:
-        $copy: values.correction
-    specifications:
-      $each:
-        $view: system-specifications-input
-      $build:
-        $copy: values.specification
-    additions:
-      $each:
-        $view: system-additions-input
-      $build:
-        $copy: values.addition
+  validated:
+    - design/basic/final/entities.yaml
+    - design/basic/final/types.yaml
+    - design/basic/final/classes.yaml
+    - design/detail/final/tables.yaml
 rules:
   - id: validate-system
     with:
       - schemas
-      - documents
       - business
     build:
       $validate:
@@ -69,260 +57,33 @@ rules:
           $copy: values.model.viewDefinitions
           $of: business
         documents:
-          $entries:
-            $concat:
-              - - key: design/basic/final/entities.yaml
-                  value:
-                    entities:
-                      $each:
-                        $view: basic-model-entities
-                      $build:
-                        $copy: values.record
-                - key: design/basic/final/types.yaml
-                  value:
-                    types:
-                      $each:
-                        $view: basic-model-types
-                      $build:
-                        $copy: values.record
-                - key: design/basic/final/classes.yaml
-                  value:
-                    classes:
-                      $each:
-                        $view: system-classes-input
-                      $build:
-                        $copy: values.record
-                - key: design/detail/final/tables.yaml
-                  value:
-                    $apply: record-row
-                    $with:
-                      row:
-                        $view: physical-final-input
-                        $one: true
-                - key: design/detail/inputs/documents/corrections.yaml
-                  value:
-                    $apply: record-row
-                    $with:
-                      row:
-                        $view: detail-document-corrections
-                        $one: true
-                - key: design/detail/inputs/documents/additions.yaml
-                  value:
-                    $apply: record-row
-                    $with:
-                      row:
-                        $view: detail-document-additions
-                        $one: true
-                - key: design/detail/composed/documents/finalization-gate.yaml
-                  value:
-                    $apply: gate
-                    $with:
-                      documents:
-                        $copy: .
-                        $of: documents
+          design/basic/final/entities.yaml:
+            entities:
+              $each:
+                $view: basic-model-entities
+              $build:
+                $copy: values.record
+          design/basic/final/types.yaml:
+            types:
+              $each:
+                $view: basic-model-types
+              $build:
+                $copy: values.record
+          design/basic/final/classes.yaml:
+            classes:
+              $each:
+                $view: system-classes-input
+              $build:
+                $copy: values.record
+          design/detail/final/tables.yaml:
+            $apply: record-row
+            $with:
+              row:
+                $view: physical-final-input
+                $one: true
   - id: record-row
     with:
       - row
     build:
       $copy: values.record
       $of: row
-  - id: gate
-    with:
-      - documents
-    build:
-      id: GATE-system-final
-      documents:
-        $each: .
-        $of: documents
-        $build:
-          $copy: designId
-      identities: []
-      pending:
-        $concat:
-          - $each:
-              $view: system-corrections-input
-            $flatten: true
-            $build:
-              $apply: pending-keys
-              $with:
-                input:
-                  $copy: values.correction
-                value:
-                  $copy: values.correction.set
-                reserved:
-                  - id
-                  - designId
-                  - designKind
-                  - designPath
-                  - origins
-                  - originalRoutes
-                  - originalService
-                  - methodId
-                  - originalName
-                  - role
-          - $each:
-              $view: system-specifications-input
-            $flatten: true
-            $build:
-              $apply: pending-keys
-              $with:
-                input:
-                  $copy: values.specification
-                value:
-                  $copy: values.specification.settings
-                reserved:
-                  - id
-                  - designId
-                  - designKind
-                  - designPath
-                  - origins
-                  - originalRoutes
-                  - originalService
-                  - methodId
-                  - originalName
-                  - role
-          - $each:
-              $view: system-corrections-input
-            $bind: correction
-            $flatten: true
-            $build:
-              $each: values.correction.changes
-              $build:
-                $when:
-                  - path: path[0]
-                    oneOf:
-                      - id
-                      - designId
-                      - designKind
-                      - designPath
-                      - origins
-                      - originalRoutes
-                      - originalService
-                      - methodId
-                      - originalName
-                      - role
-                $then:
-                  input:
-                    $copy: id
-                    $of: correction
-                  path:
-                    $copy: path
-                  reason: 識別子と導出記録は変更できません
-          - $each:
-              $view: system-additions-input
-            $build:
-              $when:
-                - path: values.addition.collection
-                  exists: true
-              $then:
-                $apply: pending-addition
-                $with:
-                  input:
-                    $copy: values.addition
-                  document:
-                    $apply: contract-first
-                    $with:
-                      matches:
-                        $each: .
-                        $of: documents
-                        $build:
-                          $when:
-                            - path: designId
-                              equals:
-                                $copy: values.addition.target
-                                $of: addition
-                          $then:
-                            $copy: .
-            $bind: addition
-          - $each:
-              $view: system-corrections-input
-            $bind: correction
-            $flatten: true
-            $build:
-              $each: values.correction.changes
-              $bind: change
-              $flatten: true
-              $build:
-                $each: path
-                $build:
-                  $when:
-                    - path: .
-                      oneOf:
-                        - designId
-                        - designKind
-                        - designPath
-                        - origins
-                        - originalRoutes
-                        - originalService
-                        - methodId
-                        - originalName
-                  $then:
-                    input:
-                      $copy: id
-                      $of: correction
-                    path:
-                      $copy: path
-                      $of: change
-                    reason: 導出時の識別子や来歴は変更できません
-      inputs: []
-      consistency: []
-  - id: pending-keys
-    with:
-      - input
-      - value
-      - reserved
-    build:
-      $eachEntry: .
-      $of: value
-      $flatten: true
-      $build:
-        - $when:
-            - path: $key
-              oneOf:
-                - id
-                - designId
-                - designKind
-                - designPath
-                - origins
-                - originalRoutes
-                - originalService
-                - methodId
-                - originalName
-                - role
-          $then:
-            input:
-              $copy: id
-              $of: input
-            attribute: $key
-            reason: 識別子と導出記録は変更できません
-  # ドキュメント形式の設計書は無くなった（すべて ID 付きレコード）。コレクションへの追加は、どれも未対応として残す
-  - id: pending-addition
-    with:
-      - input
-      - document
-    build:
-      $first:
-        - $when:
-            - path: collection
-              of: input
-              exists: true
-          $then:
-            input:
-              $copy: id
-              $of: input
-            collection:
-              $copy: collection
-              $of: input
-            reason: ドキュメント形式の設計書が無いので、コレクションへの追加には対応していません
-  - id: contract-result
-    with:
-      - combined
-    build:
-      $copy: records[0].value
-      $of: combined
-  - id: contract-first
-    with:
-      - matches
-    build:
-      $copy: '[0]'
-      $of: matches

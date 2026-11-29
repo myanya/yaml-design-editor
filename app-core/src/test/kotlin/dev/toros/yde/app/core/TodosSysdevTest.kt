@@ -84,20 +84,23 @@ class TodosSysdevTest {
         assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/transitions")), "ドキュメント形式の画面遷移定義書は作らない")
         // 画面は ID 付きレコード（1 画面 1 ファイル）。操作・入力・行き先の画面は ID で参照し、参照先にある値（名称・出す条件）はコピーしない
         assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/todo-task.yaml")), "子エンティティの型は詳細画面にしない")
-        // 参照元が使う形（参照解決済みの画面）では、参照先の値に置き換わっている
-        val resolved = doc("design/basic/composed/screens-resolved.yaml")
-        fun resolved(kind: String, id: String) = list(resolved, kind).map { it["record"] as Map<*, *> }.single { it["id"] == id }
+        // 参照先の値（名称・ボタンを出す状態・遷移元）は、詳細設計のレコード（画面コンポーネントと Controller）が解決して持つ。
+        // 参照解決済みの中間ファイル（operations-resolved・screens-resolved）は作らない
+        assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/composed/screens-resolved.yaml")) && java.nio.file.Files.notExists(root.resolve("design/basic/composed/operations-resolved.yaml")))
+        val todoPage = java.nio.file.Files.readString(root.resolve("design/detail/final/screen-designs/details/todo.yaml"))
+        val todoController = doc("design/detail/final/controllers/todo.yaml")
+        fun controllerOperation(id: String) = list(todoController, "operations").single { it["operation"] == "ACT-$id" }
         val start = doc("design/basic/final/screens/start-todo.yaml")
         kotlin.test.assertNull(start["input"], "受け取る値が無い操作は、入力画面を作らない")
         assertEquals("GET /todo/{id}/start-todo/confirm", (start["confirm"] as Map<*, *>)["request"])
-        assertEquals(listOf(mapOf("value" to "OPEN", "label" to "未着手")), resolved("operations", "start-todo")["shownWhen"], "ボタンは Lifecycle の状態で出す")
+        assertTrue(Regex("""- operation: ACT-start-todo\n(\s+\S.*\n)*?\s+shownWhen:\n\s+- OPEN\n""").containsMatchIn(todoPage), "ボタンは Lifecycle の状態で出す")
         // 配列要素をインデックスで指定する操作: 起点は詳細画面のその配列の表の行だけ。番号は入力の項目に出さず、画面が引き継ぐ入力にする
         val editComment = doc("design/basic/final/screens/edit-todo-comment.yaml")
         assertEquals(listOf("PRM-edit-todo-comment.date", "PRM-edit-todo-comment.body"), (editComment["input"] as Map<*, *>)["items"], "番号は人が入れない")
         assertTrue("PRM-edit-todo-comment.row" in (editComment["hidden"] as List<*>))
-        val editResolved = resolved("operations", "edit-todo-comment")
-        assertEquals(listOf(mapOf("screen" to "todo", "place" to "表「コメント一覧」の行のボタン")), editResolved["starts"])
-        assertEquals("row" to "comments", (editResolved["row"] as Map<*, *>).let { it["key"] to it["table"] })
+        assertEquals(listOf(mapOf("transition" to "NAV-todo.comments.edit-todo-comment", "from" to "SCR-todo", "place" to "表「コメント一覧」の行のボタン")), controllerOperation("edit-todo-comment")["starts"])
+        val editPage = java.nio.file.Files.readString(root.resolve("design/detail/final/screen-designs/operations/edit-todo-comment.yaml"))
+        assertTrue("row:\n            table: comments\n            param: row\n            item: seq\n" in editPage, "Form は、行のインデックスを row で受け取る")
         val deleteComment = doc("design/basic/final/screens/delete-todo-comment.yaml")
         kotlin.test.assertNull(deleteComment["input"], "受け取る値が番号だけの操作は、入力画面を作らない（行のボタンから確認画面へ）")
         assertEquals("GET /todo/{id}/delete-todo-comment/confirm", (deleteComment["confirm"] as Map<*, *>)["request"])
@@ -112,12 +115,10 @@ class TodosSysdevTest {
         assertTrue("edit-todo-comment" !in list.toString() && "delete-todo-comment" !in list.toString(), "一覧の行のボタンにも出さない")
         assertEquals(listOf("ACT-register-todo", "ACT-add-category", "ACT-add-tag"), list(list, "buttons").map { it["operation"] }, "上部のボタンはダッシュボードに書いた順")
         assertEquals(listOf("QRY-todo-dashboard.overdue", "SCR-todo"), list(list, "sections").first().let { listOf(it["query"], (it["link"] as Map<*, *>)["to"]) }, "セクションは検索条件を、行の ID は詳細画面を参照する")
-        // 参照解決済みの形では、ボタンの名称と行き先が参照元の書き方になる
-        assertEquals(listOf("TODOを登録する" to "register-todo/input"), list(resolved("lists", "todo-dashboard"), "buttons").take(1).map { it["label"] to it["to"] })
-        // 画面の項目があるエンティティと操作が、ダッシュボードからたどれる範囲
-        val reach = resolved["reach"] as Map<*, *>
-        assertEquals(listOf(listOf("todo-dashboard"), listOf("todo", "category", "tag"), listOf("todo-task"), 15),
-            listOf(reach["dashboards"], reach["entities"], reach["nested"], (reach["operations"] as List<*>).size), "詳細設計は、たどれる範囲をここから読む")
+        // 一覧画面のテンプレートのレコードでは、ボタンの名称とリクエストが解決済みになる
+        val listPage = java.nio.file.Files.readString(root.resolve("design/detail/final/screen-designs/lists/todo-dashboard.yaml"))
+        assertTrue(Regex("""- operation: ACT-register-todo\n\s+label: TODOを登録する\n\s+kind: link\n\s+to: GET /todo/register-todo\n""").containsMatchIn(listPage), listPage.take(600))
+        // ダッシュボードからたどれる範囲は、画面のレコードがあるエンティティと操作（一覧 1・詳細 3・操作 15）
         val screenFiles = java.nio.file.Files.list(root.resolve("design/basic/final/screens")).use { files -> files.filter { java.nio.file.Files.isRegularFile(it) }.count() }
         assertEquals(19L, screenFiles, "一覧 1・詳細 3・操作 15")
         val session = doc("design/detail/final/session.yaml")
@@ -580,8 +581,6 @@ class TodosSysdevTest {
         val detailPagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-details" }
         assertEquals(setOf("basic-screens", "basic-entities", "basic-operations", "basic-states", "detail-table-access", "detail-document-input-gate"),
             detailPagesDefinition.dependsOn.toSet(), "作る元は基本設計のレコードと、同じ詳細設計のレコード")
-        // 参照解決済みの操作は、基本設計のレコード（操作・エンティティ・型・状態と遷移・データ制約）だけから作る
-        assertTrue(concepts("basic-operations-resolved").all { c -> listOf("operations", "entities", "lifecycles", "rules", "types").any { c.toString() == it || c.toString().startsWith("$it.") } }, "参照解決済みの操作: ${concepts("basic-operations-resolved")}")
         // テーブルアクセスは、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）だけを入口で組んで読む。業務モデルも、参照解決済みの形も読まない
         val access = concepts("detail-table-access").map { it.toString().substringBefore(".") }.toSet()
         assertEquals(setOf("entities", "designActions", "designRules", "designQueries", "designReach", "designDetails", "designSoftDeleted", "designDecisions"), access, "テーブルアクセス: ${concepts("detail-table-access")}")

@@ -1,5 +1,5 @@
 id: detail-document-input-gate
-name: 詳細設計の設計書の手書き入力を検査する
+name: 詳細設計の入力ファイル（オーバーライドと方式の指定）を検証する
 scope: design
 dependsOn: []
 output: design/detail/composed/documents/input-check.yaml
@@ -12,26 +12,11 @@ input:
         $when:
           - path: id
             oneOf:
-              - system-inputs
-              - detail-document-corrections
-              - detail-document-additions
               - detail-decisions
               - detail-specifications
         $then:
           $copy: declared
     documents:
-      design/detail/inputs/documents/corrections.yaml:
-        $apply: input-document
-        $with:
-          row:
-            $view: detail-document-corrections
-            $one: true
-      design/detail/inputs/documents/additions.yaml:
-        $apply: input-document
-        $with:
-          row:
-            $view: detail-document-additions
-            $one: true
       # 詳細設計のレコードへの個別のオーバーライド（対象の ID と set）
       design/detail/inputs/decisions.yaml:
         $apply: input-document

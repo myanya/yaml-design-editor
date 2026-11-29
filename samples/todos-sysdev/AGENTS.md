@@ -2,7 +2,7 @@
 
 - `.yde/schemas/business/` と `.yde/views/business/` は samples/todos のコピーです。ここを直さず、samples/todos を直してから丸ごとコピーします（オーナーの指示があったとき）。
 - `design/basic/`・`design/detail/` の `inputs/` は手書き入力、`derived/`・`composed/`・`final/` は生成物です。生成物は手で直さず、入力か生成定義を直し、`generate samples/todos-sysdev --apply` で作り直します。生成物が最新かは `TodosSysdevTest` がチェックします。
-- 設計項目一覧は独自の ID（ENT・FLD・TYP など）を持ち、業務モデルを導出元として参照します。確定項目への移行は ADR-0039 に従います。導出記録の中の識別子を、確定項目と同じ ID の出現として登録しません。ほかの設計書は `designId` を確定項目の ID とし、従来の `id` は導出元への参照として維持します。
+- 設計項目一覧は独自の ID（ENT・FLD・TYP など）を持ち、業務モデルを導出元として参照します。確定項目への移行は ADR-0039 に従います。導出記録の中の識別子を、確定項目と同じ ID の出現として登録しません。ほかの設計書も ID 付きレコードで、作る元のレコードを ID で参照します（`source`・`sources`）（`designId` を持つドキュメント形式の設計書は、残っていません）。
 - エンティティ・型の生成は ADR-0039 の経路を使います。導出 → 共通型のオーバーライド → 利用箇所のオーバーライド → 候補の統合 → `basic-final` の検査 → 確定項目の保存です。`stage` を再適用せず、`dependsOn` で今回の依存出力を読みます。
 - 人が書くオーバーライド・指定は `design/basic/inputs/entities/corrections.yaml`、追加は `design/basic/inputs/entities/additions.yaml`。区分の定義と割当を分けます。生成中の対象は文字、確定項目だけが通常の設計 ID と参照です。
 - 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライド `COR-001` を無くしました。基本設計のオーバーライドは、いま 0 件です。
@@ -10,32 +10,35 @@
 - 既存のエンティティ定義書・横断ビュー・C/U とテーブル生成は、保存した確定値を読みます。ビューへ基本設計のオーバーライドや型継承の計算を戻しません。
 - 生成用ビューで確定項目を集めるときは、`rows.schemaIds` などで確定文書に限定します。`idPattern` だけだと、メタスキーマを注入しないカーネルのテストで、検索条件に書いた ID の文字まで対象になることがあります。
 - 設計書はすべて ID 付きレコードで、変換定義 1 本が、上流のレコードから直接作ります（導出と確定の 2 本立て・ドキュメント形式の設計書・設計書別のダッシュボード `design-review-<kind>` はありません）。個別のオーバーライドは `design/basic/inputs/decisions.yaml`・`design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。
-- 文書へのオーバーライド・追加の入力（`design/detail/inputs/documents/`）と `system-final` の検査は、対象の種類が無いので何も適用しません（削除する予定）。入力ファイルの形は `basic-document-input-gate`・`detail-document-input-gate` が検査します。
+- 人が書く入力ファイルの形は `basic-document-input-gate`・`detail-document-input-gate` が検証します。文書へのオーバーライド・指定・追加の入力（`inputs/documents/`。ID は `SCOR-`・`SSPC-`・`SADD-`）と、そのスキーマ・ビューは、ドキュメント形式の設計書と一緒に削除しました（ステップ 4-4）。
+- `system-final` は、テーブルのレコード（`design/detail/final/tables.yaml`）を、参照先の基本設計のエンティティ・型・区分のレコードと合わせて、スキーマと ID 参照で検証するだけです（検証したファイルの一覧を `design/detail/composed/review.yaml` に保存します）。`detail-tables` は `$validate` を持たず、テーブルへのオーバーライド（`design/detail/inputs/tables/corrections.yaml`）の `set` は `any` なので、型の誤りと存在しない参照先を、ここで生成の定義のエラーとして止めます（`generate` は作る文書も検証しますが、そのエラーは `--allow-errors` で書けます。ここで止めたものは書けません）。ほかの種類のレコードは、入力のスキーマ・各変換定義のオーバーライドの適用・参照元のプログラム設計の `$validate`・`basic-final`・`validate` が検証するので、ここに検査を追加しません。
+- 中間ファイル（参照解決済みの操作・参照解決済みの画面）と、名前のマッピングテーブル（URL・Mapper・Service・セッション）は削除しました。参照元の変換定義が、基本設計のレコードを直接読み、ID の参照先を定義の中のルールで解決します。同じ形の中間ファイルを作り直しません。
+- 変換定義の中に、レコードの ID を直接書きません（`id: EXC-refused` ではなく、`$format: EXC-{kind}` のように組み立てます）。ID の文字で検索したときに、定義の文書がレコードと一緒に見つからないようにするためです。生成するファイルの ID（`SYS-…`・`APP-…`・`CMP-…`・`DRV-…`）は、直接書いています。
 - `.yde/` の設計の定義は基本・詳細・共用に分け、ビューは `input/` と `review/` を分けます。フォルダを定義 ID の名前空間にせず、既存 ID を維持します。
 - 設計のテスト入力は `.yde/` の定義と `design/` に限定します。生成アプリの `app/` や、その `build/`・`.gradle/`、ワークスペースの表示状態をコピーしません。
 - `app/` は独立した Gradle プロジェクトです。YDE 本体の settings に登録しません。生成方法・固定資源・検証は `docs/application-generation.md` に従います。生成済みファイルは `scripts/generate-app.ps1` から更新し、記録や競合検査を迂回して上書きしません。
 - アプリの型・操作・画面が変わる変更（業務モデル・生成の定義・ひな形）では、`verification/` の検証テストも合わせて直し、`scripts/verify-app.ps1`（PowerShell が無ければ `scripts/verify-app.sh`）を手元で通します。この検証は `./gradlew test` に入れていません（毎回の待ちが長くなり開発が滞るので、意図して外に出しています。オーナーの判断 2026-11-24）。GitHub Actions の `todos-application` が push ごとに回すので、そこで失敗が見つかったら、そのとき直します。
 - `app/data/` は実行時の保存データで、生成記録にも Git にも入れません。Java パッケージの `data/` は生成ソースとして登録します。コミット前は `scripts/export-app-index.ps1` で Git の登録内容を取り出し、その内容で再生成と独立ビルドを確認します。
-- 画面の入力は、操作の入力（`PRM-`）が持ちます。参照解決済みの画面（`basic-screens-resolved`）の入力から、Form とメッセージを生成します（画面だけの入力の制約は持ちません）。
+- 画面の入力は、操作の入力（`PRM-`）が持ちます（画面だけの入力の制約は持ちません）。Form は処理フローのレコード（`PRC-` の `inputs`）から、バリデーションメッセージは基本設計の操作のレコードの入力から作ります。
 - テーブルの項目は、変換定義 `detail-tables` の 1 本で作ります（基本設計のレコードからの導出と、台帳・型対応・オーバーライドの合成を 1 本で行い、オーバーライド前のファイルは作りません。適用したオーバーライドは `decisions` に残ります）。ビューへオーバーライドの適用を戻さず、DDL と Mapper は同じ物理名を読みます。
 - 詳細設計項目一覧（`design/detail/final/tables.yaml`）には、詳細設計にだけ出てくるものと、次の段が要るので渡すもの（カラムの `base`・`maxLength`・`default`、主のテーブルの `entity`＝業務のエンティティ型の名前）を持たせます。Service のプログラム設計（`application-service-programs`）も、基本設計のエンティティを読まず、テーブルのレコードの `entity` を読みます。行モデルのプログラム設計（`application-data-model`）はカラムの項目だけを読み、基本設計を読みません。名称・必須・選択肢は、テーブル設計書のビューが導出元をたどって読みます。SQL の型は型対応表（`design/detail/inputs/tables/sql-types.yaml`。人が書く）で決め、DDL はレポート `ddl` で作り直します（`TodosSysdevTest` が `design/detail/reports/ddl/schema.sql` が最新かを確認します）。
 - 業務モデルを読む生成には `scope: business` を書きます。確定前の検査は保存スキーマの原文を得るため `scope: design` を使い、業務の値は依存出力から読みます。設計の型は設計のスコープに置き、業務モデルから設計は使いません。
 - 命名規則（ケバブからの機械的な変換だけ・URL は業務の ID のまま）と、データ系・画面系・エラーとメッセージ系のルール（テーブル・カラムの名前・型の対応・採番・前提とデータ制約のチェック方法・エラーの表示方法）は README の通りです。
 - 「どの制約（データ制約）を、操作の実行時にチェックするか」の条件は、エラー定義（`basic-errors`）・メッセージ定義（`basic-messages`）・処理設計書・テーブルアクセス・Controller の変換定義に、同じ条件で書いています。1 つを直したら、ほかもそろえます（参照しているメッセージキーが定義にあるかは `TodosSysdevTest` が検証します）。チェックの実装方式（アプリ側の判定か SQL か）は、基本設計のエラー定義には持たせず、処理設計書だけが持ちます。
-- `design/basic/final/errors.yaml`（エラー定義）と `messages.yaml`（メッセージ定義）は、ID 付きレコードのリストです。変換定義は `basic-errors`・`basic-messages` の各 1 本で、入力は基本設計のレコード（操作・制約・一覧の検索条件・エンティティ・画面）だけです（業務モデルと中間ファイルは読まない）。
+- `design/basic/final/errors.yaml`（エラー定義）と `messages.yaml`（メッセージ定義）は、ID 付きレコードのリストです。変換定義は `basic-errors`・`basic-messages` の各 1 本で、入力は基本設計のレコード（操作・制約・一覧の検索条件・エンティティ・画面）だけです（業務モデルは読まない）。
   - エラーケース `ERR-<操作>.<名前>` は、エラー種別 `ERK-`・操作 `ACT-`・原因（`ENT-`・`FLD-`・`TRN-`・`PRE-`・`RUL-`・`SCR-`）・メッセージ `MSG-` を ID で参照します。入力値が原因の制約違反は、その入力パラメータ `PRM-` も参照します。
   - メッセージ `MSG-<キー>` は、テキストの生成元を `source` で参照します。バリデーションメッセージ（`MSG-input.<操作>.<入力>.<チェック>`）は、キーを持たず、操作・入力パラメータ・チェックの種類で持ちます。メッセージキー（`validation.NotNull.addCategoryForm.name` のように Form クラス名と Bean Validation のコードを含む）は、Form のプログラム設計（`application-web-forms` の `validationMessages`）が組み立てます。
   - アプリに埋め込むメッセージカタログ（`web-model.json` の `messages`）は、Web のプログラム設計（`application-web`）がキーとテキストだけを出力します。
   - 基本設計のレコードへのオーバーライド（個別のオーバーライド）は `design/basic/inputs/decisions.yaml` の 1 ファイルに「対象の ID と `set`」で書きます（ID は `BDEC-`）。いまの対象はメッセージのテキスト（`text`）です。操作と画面へのオーバーライド（`inputs/operations/`・`inputs/screens/`）は、ステップ 6 でここへ移します。
 - `design/detail/final/status/<状態の流れ>.yaml`（状態の型）は、詳細設計で最初に ID 付きレコードにした確定項目です。基本設計の「状態と遷移」の項目だけを読み（変換定義 `detail-status` の 1 本。導出と確定に分けない）、型 `ENM-`・定数 `ENC-`・判定 `ENG-` に ID を振り、各要素が作る元（`LCY-`・`STA-`・`STG-`・`TRN-`）を `source` で参照します。同じファイルの中の定数は ID で参照し、参照元（`application-runtime-model`・`detail-processes`）が定数の名前に解きます。
-- `design/detail/final/table-access/<エンティティ>.yaml`（テーブルアクセス）も ID 付きレコードです。変換定義は `detail-table-access` の 1 本で、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけを読みます（業務モデルも、参照解決済みの形も読まない）。エンティティ型ごとのグループ `ACC-`（Mapper 1 つ）とメソッド `MTH-` に ID を振り、メソッドは作る元（`sources`。`ACT-`・`QRY-`・`SCR-`・`ENT-`）を参照し、テーブルとカラムは ID（`TBL-`・`COL-`）で参照します（名前をコピーしない）。前提・データ制約・同じ条件のメソッドも ID（`PRE-`・`RUL-`・`MTH-`）です。Mapper のプログラム設計（`application-access`）は、入口の規則（`access-document`）で ID から名前を取得して読みます。
+- `design/detail/final/table-access/<エンティティ>.yaml`（テーブルアクセス）も ID 付きレコードです。変換定義は `detail-table-access` の 1 本で、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけを読みます（業務モデルは読まない）。エンティティ型ごとのグループ `ACC-`（Mapper 1 つ）とメソッド `MTH-` に ID を振り、メソッドは作る元（`sources`。`ACT-`・`QRY-`・`SCR-`・`ENT-`）を参照し、テーブルとカラムは ID（`TBL-`・`COL-`）で参照します（名前をコピーしない）。前提・データ制約・同じ条件のメソッドも ID（`PRE-`・`RUL-`・`MTH-`）です。Mapper のプログラム設計（`application-access`）は、入口の規則（`access-document`）で ID から名前を取得して読みます。
   - プログラム設計の Mapper の ID が `MAP-` なので、詳細設計の側は `ACC-` にしています（同じ ID は使えない）。
-  - ID で 1 件読むメソッド（`findDetail`）と参照の候補（`selectAll`）は、詳細画面（画面の項目の `kind: detail`）があるエンティティに作ります。参照解決済みの画面の「たどれる範囲」ではなく、画面のレコードを直接読みます。詳細画面の無いエンティティ（明細の形によっては、1 件読む読み出しをまだ作れない）には作りません。
+  - ID で 1 件読むメソッド（`findDetail`）と参照の候補（`selectAll`）は、詳細画面（画面の項目の `kind: detail`）があるエンティティに作ります（画面のレコードを直接読みます）。詳細画面の無いエンティティ（明細の形によっては、1 件読む読み出しをまだ作れない）には作りません。
   - 基本設計のレコードを参照元の形に組む規則（`item-entity`・`item-action`）は、この定義の中に持っています。変換定義の規則は定義の間で共有できないためです（devtrack UX-384）。
-- `design/detail/final/processes/<操作>.yaml`（処理フロー）も ID 付きレコードです。変換定義は `detail-processes` の 1 本で、入力は基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルアクセス・状態の型）だけです（業務モデル・中間ファイル「参照解決済みの操作」・Mapper の名前のマッピングテーブルは読まない）。
+- `design/detail/final/processes/<操作>.yaml`（処理フロー）も ID 付きレコードです。変換定義は `detail-processes` の 1 本で、入力は基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルアクセス・状態の型）だけです（業務モデルは読まない）。
   - 処理 `PRC-<操作>`（Service のメソッド 1 つ）とステップ `STP-<操作>.<連番>` に ID を振ります。ステップは、呼ぶ Mapper のメソッド `MTH-`・事前条件 `PRE-`・状態エラーのエラーケース `ERR-<操作>.state`・制約 `RUL-`・メッセージ `MSG-`・エンティティ `ENT-`・状態の定数 `ENC-` を ID で参照します。メッセージのテキストと Mapper の名前はコピーしません。業務モデルの式（`rule` など）の中は変えません。
-  - 操作のレコードが ID で参照している先の解決は、この変換定義の中のルール（`resolved-action` 以下）で行います。中間ファイル「参照解決済みの操作」（`basic-operations-resolved`）と同じルールで、画面の設計書（ステップ 4 の対象）がまだその中間ファイルを読んでいるため、いまは両方にあります。
-  - 処理のレコードは、Service が受け取る入力パラメータの定義（`inputs`。基本設計の操作の入力を、参照先を解決したもの）も持ちます。Service の入力のプログラム設計（`application-service-inputs`）は、基本設計も中間ファイルも読まず、これを読みます。
+  - 操作のレコードが ID で参照している先の解決は、この変換定義の中のルール（`resolved-action` 以下）で行います。
+  - 処理のレコードは、Service が受け取る入力パラメータの定義（`inputs`。基本設計の操作の入力を、参照先を解決したもの）も持ちます。Service の入力のプログラム設計（`application-service-inputs`）は、基本設計を読まず、これを読みます。
   - オーバーライドは `decisions.yaml` に書きます（対象 `PRC-`。`serviceClass`・`serviceMethod`）。
   - 処理フローを入力にする変換定義（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）は、入力アダプタ（`process-document` 以下のルール）で、ID から名前・テキスト・定数名を解決してから読みます。同じアダプタが 4 本にあります（ルールを変換定義の間で共有できないため。devtrack UX-384）。直すときは 4 本をそろえます。
 - `design/detail/final/error-handling.yaml`（エラーハンドリング）も ID 付きレコードです。変換定義は `detail-error-handling` の 1 本で、入力は処理フローのレコード（`PRC-`）と、基本設計の画面のレコードだけです。例外 `EXC-<種類>` に ID を振り、共通の例外ハンドラと、操作ごとに投げる例外（`operations`）は、例外と処理を ID で参照します。操作ごとの例外は、処理フローのステップから決めます（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）。オーバーライドは `decisions.yaml`（対象 `EXC-`。`class`）。エラー設計書は、ビュー `error-handling-definition`・`error-handling-definition-operations` です。

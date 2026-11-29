@@ -12,7 +12,6 @@ input:
         $when:
           - path: id
             oneOf:
-              - system-inputs
               - basic-operation-corrections
               - basic-screen-corrections
               - basic-decisions

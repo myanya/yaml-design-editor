@@ -1,6 +1,0 @@
-id: basic-model-transitions
-name: 基本設計の生成入力（画面遷移 1 件）
-description: 画面遷移のレコード（NAV-）を 1 件ずつ読む
-rows: { idPattern: "NAV-*", schemaIds: [basic-transition-list] }
-columns:
-  - { label: record, path: . }

@@ -1,6 +1,7 @@
 id: system-review
-name: system-review
+name: 詳細設計の確定値の検証結果
 kind: document
+description: 変換定義 system-final が、テーブルと参照先の基本設計のレコードを検証した結果。検証に通ったファイルの一覧を持つ。生成物で、手で直さない
 match: design/detail/composed/review.yaml
 root:
   type: object
@@ -9,20 +10,9 @@ root:
       type: id
     - key: status
       type: string
-    - key: documents
+    - key: validated
+      label: 検証したファイル
       type: array
       item:
-        type: object
-        fields:
-          - key: id
-            type: ref
-            idPatterns:
-              - DOC-*
-          - key: kind
-            type: string
-          - key: source
-            type: string
-          - key: path
-            type: string
-    - key: inputs
-      type: any
+        type: string
+  unknownFields: error

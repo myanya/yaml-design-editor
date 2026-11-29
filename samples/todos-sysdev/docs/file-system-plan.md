@@ -303,11 +303,38 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     エンティティ・型・区分・テーブルと入力ファイルのスキーマ検証だけにした。設計書別のダッシュボード（`design-review-*`）は無くなり、全体レビュー（`system-review`）は、操作とエンティティの対応表だけを出す。
   - セッションのキーのマッピングテーブル（`system-session-bindings`）は、依存先（`session-design`）が無くなるので、4-4 を待たずに削除した。
     残りの中間ファイル 2 本（`basic-operations-resolved`・`basic-screens-resolved`）とマッピングテーブル 3 本（`system-screen-bindings`・`system-access-bindings`・`system-process-bindings`）は、
-    参照元が無くなった（互いに読むだけ）。4-4 で削除する。
+    参照元が無くなった（互いに読むだけ）。4-4 で削除した。
   - 対応の検査: `dashboard-has-screens`（一覧画面の Controller）と `action-has-handler` は、レコードの `source`・`operation` 経由でたどる形にした。
     横断ビュー `entity-trace` の Controller の列も同じ。`action-trace` の「扱う Controller と Mapper」（操作への参照の数）は、「Controller のハンドラ」（その操作のハンドラの数）に替えた。
   - 新しいレコードの ID を名前に解決し直すと、変更前の Controller の設計 5 本とキーの順序まで一致し、セッション情報設計の put／read するハンドラの一覧は、ハンドラのレコードからの逆引きと一致する。
     `application-web-bindings.yaml` は変わらず、`application-web.yaml` の差は `session` と `transitions` だけ。
+
+- 4-4 参照元の無くなった中間ファイル・名前のマッピングテーブル・文書へのオーバーライドと追加の入力の仕組みを削除した（2026-11-29）。ステップ 4 は、ここまで。
+  - 削除した変換定義は 5 本（59 → 54）: 中間ファイル `basic-operations-resolved`・`basic-screens-resolved` と、名前のマッピングテーブル `system-screen-bindings`・`system-access-bindings`・`system-process-bindings`。
+    それぞれのスキーマ・入力ビュー・出力ファイル（`design/basic/composed/operations-resolved.yaml`・`screens-resolved.yaml`、`composed/documents/system-*-bindings.yaml` の 3 本）も削除した。
+  - 文書へのオーバーライド・指定・追加の入力を削除した: 入力ファイル `design/detail/inputs/documents/corrections.yaml`・`additions.yaml`（ID は `SCOR-`・`SSPC-`・`SADD-`）、
+    スキーマ `system-inputs`・`detail-document-corrections`・`detail-document-additions`、入力を読むビュー `system-corrections-input`・`system-specifications-input`・`system-additions-input`・`detail-document-corrections`・`detail-document-additions`、
+    文書を選んで見るビュー `system-document-list`・`system-document-content`・`system-document-summary`・`system-design-document`・`system-related-documents`。
+    入力バリデーション（`basic-document-input-gate`・`detail-document-input-gate`）は、残る入力（操作と画面へのオーバーライド・`decisions.yaml`・`specifications.yaml`）のスキーマ検証として残した。
+    既存挙動の変更: `design/detail/inputs/documents/` にファイルを置いても、どの変換定義も読まない（以前は、種類が無いので、1 件でも書くと生成が止まった）。
+  - `system-final`（ドキュメント形式の設計書の確定前検査）は、テーブルのレコードの検証だけにした。
+    - 削除した検査: 文書へのオーバーライド・指定・追加の未処理の検査（識別子と導出記録を変える入力・コレクションへの追加）、入力ファイル 2 本のスキーマ検証、確定前検査の記録（`finalization-gate.yaml`。スキーマ `system-final-gate`）。
+      対象の入力が無くなったので、検査するものが無い。入力ファイルのスキーマ検証は入力バリデーションが、存在しない対象と変更できない属性は、各変換定義のオーバーライドの適用（`$compose`）が止める。
+    - 残した検査: テーブルのレコード（`design/detail/final/tables.yaml`）を、参照先の基本設計のエンティティ・型・区分のレコードと合わせて、スキーマと ID 参照で検証する。
+      テーブルへのオーバーライド（`design/detail/inputs/tables/corrections.yaml`）の `set` は `any` で、`detail-tables` は `$validate` を持たないので、型の誤り（例 `notNull: maybe`）と存在しない参照先（例 `sqlType: SQL-nothing`）を、
+      生成の定義のエラーとして止めるのは、ここだけである。`generate` は作る文書も検証するので、同じ指摘は `issues` にも出るが、そのエラーは `--allow-errors` で書ける。ここで止めたものは書けない。
+      この違いを残すかどうかは判断が要るので、検査を削除せずに残した（`TodosSystemDocumentsTest` が 2 つの例でチェックする）。
+    - 出力 `design/detail/composed/review.yaml` は、確定した文書と入力の一覧（`documents`・`inputs`。どちらも空だった）をやめ、検証したファイルの一覧（`validated`）だけにした。スキーマ `system-review` もその形にした。
+      全体レビューのダッシュボード（ビュー `system-review`）は変えていない。
+  - 参照元の無い定義を削除した: 入力ビュー `application-basic-field-input`・`physical-columns-input`・`basic-model-transitions`、スキーマ `basic-ledger`（区分参照の型。使う定義が無い）・`system-derived`（`derived/documents/` の文書の形。該当するファイルが無い）。
+    ビュー `sql-type-map`（型対応表を論理型の値と並べて見るビュー）は、変換定義は読まないが、YDE のマニュアル（`docs/manual/views.md`）が実例として参照しているので残した。
+  - 変換定義に直接書いていたレコードの ID を、`$format` で組み立てる形にした（`basic-errors` の `ERK-`、`basic-messages` の `MSG-error.token`・`MSG-error.unexpected`、`detail-error-handling` の `EXC-`、`detail-screen-styles` の `CSS-`、`application-output-plan` の `OUTPUT-`）。
+    ID の文字で検索したときに、定義の文書がレコードと一緒に見つからないようにするため。生成するファイルの ID（`SYS-…`・`APP-…`・`CMP-…`・`DRV-…`）は、直接書いたままである。出力は変わらない。
+  - 削除・整理したテスト: `TodosSystemDocumentsTest` の「ドキュメント形式で無くなった種類へのオーバーライドと指定と追加は確定前に止める」（削除した仕組みだけをチェックしていた）を削除した。
+    中間ファイルを読んでいた確認（`TodosSysdevTest`・`TodosSystemDocumentsTest`）は、同じ値を、画面コンポーネントと Controller のレコードから読む形にした。
+  - 残る生成物（`design/**/final/**`・プログラム設計）と `app/` は、変更前と同じ。変わった生成物は `review.yaml` だけ。
+  - [設計書の確定と全体レビュー](design-document-migration-plan.md)（ドキュメント形式の仕組みの計画書）は、役目を終えたので、何が何に置き換わったかの記録に整理した。
+  - ステップ 4 のタスク 34 件は、すべて済んだ（[移行の進み具合](design-progress.html)。タスク 99 件のうち 67 件。残りはステップ 5 の 15 件とステップ 6 の 17 件）。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

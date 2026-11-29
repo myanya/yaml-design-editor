@@ -11,9 +11,9 @@
 ## レビューと次の作業
 
 **エンティティ定義書・テーブル設計書を含め、設計書全体の内容をレビューする段階**です。生成や検査の成功を、オーナーのレビュー完了とは扱いません。
-ほかの設計書も導出・オーバーライドと指定・追加から確定する経路へ移し、ダッシュボードの切替欄から「処理設計書」「画面設計書」などの設計書を選んで確認できます（操作と画面は ID 付きレコードになり、アクション定義書は操作のファイルのビュー「操作の設計書（基本から詳細まで）」で、画面定義書は画面のファイルのビュー「画面の設計書（基本から詳細まで）」で見ます）。
-「対象の設計書」で文書を選ぶと、概要と根拠・設計内容が切り替わります。「この設計書の一覧」には同じ種類の文書だけが並びます。全体の対応は「設計書の全体レビュー」で確認できます。
-[設計書の確定と全体レビュー](docs/design-document-migration-plan.md)に、対象・受け渡し・入力例・試し方をまとめています。
+設計書はすべて ID 付きレコードで、定義書・設計書は、レコードを読むビューで確認します（処理設計書は `process-definition`、画面設計書は `page-definition` など。アクション定義書は操作のファイルのビュー「操作の設計書（基本から詳細まで）」で、画面定義書は画面のファイルのビュー「画面の設計書（基本から詳細まで）」で見ます）。
+業務モデルの操作・エンティティと、設計のレコードの対応は、ダッシュボード「設計の全体レビュー」（`system-review`）で確認できます。
+ドキュメント形式の設計書を確定していた以前の仕組みが、いまの何に置き換わったかは [設計書の確定と全体レビュー](docs/design-document-migration-plan.md) にあります。
 計画と未決事項は [ロードマップ](../../docs/ROADMAP.md#p53-業務モデルから作る設計書体系とアプリ生成) にあります。
 設計の配置を段階・役割ごとに整理し、独立した `app/` の行モデル・Mapper・XML・共通 DDL・状態型・業務例外・全操作の Service・入力バリデーション付き Form と Service への接続を生成します。
 サイバーパンクのデザイン台帳から CSS と確認用画面も生成します。型対応は Form・行モデル・Mapper・Service で共通です。
@@ -26,7 +26,7 @@
 
 エンティティと型について人が書くのは `design/basic/inputs/entities/corrections.yaml` のオーバーライドと指定、`design/basic/inputs/entities/additions.yaml` の追加です。
 操作について人が書くのは `design/basic/inputs/operations/corrections.yaml` の個別のオーバーライドです（対象は操作 `ACT-` か入力 `PRM-`。例 `target: PRM-complete-todo.result`・`set: { maxLength: 500 }`。置き換えられるのは名称・説明・入力の制約で、状態・前提・効果は業務モデルを直します）。
-設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます（文書へのオーバーライド・追加の入力 `design/detail/inputs/documents/` は、種類が無いので何も書けません。削除する予定です）。物理設計は `design/detail/inputs/tables/` の入力を使います。
+設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。詳細設計の方式の指定は `design/detail/inputs/specifications.yaml`、CSS クラスの追加は `design/detail/inputs/appearance/classes.yaml` に書きます。文書へのオーバーライド・指定・追加の入力（`design/detail/inputs/documents/`）は、ドキュメント形式の設計書と一緒に無くなりました。物理設計は `design/detail/inputs/tables/` の入力を使います。
 旧台帳の区分定義は追加へ、各エンティティの区分は `entity-class` の指定へ移しました。
 エンティティと型の確定項目は `design/basic/final/` の `entities.yaml`・`types.yaml`・`classes.yaml` です。導出記録と合成の記録は各段階の `derived/`・`composed/` に残ります。
 説明の食い違い、オーバーライドの競合、型・参照のエラー、未処理の指定があれば生成を止めます。業務モデルの説明の食い違いは、業務モデルを直します（TODO の ID の説明は 2026-11-25 にそろえ、オーバーライド `COR-001` を無くしました）。
@@ -54,10 +54,10 @@
 | `.yde/transforms/design/` | 業務モデルと上流の確定項目から、導出・合成・検査・保存を行う YAML の計算。依存は `dependsOn` で宣言 |
 | `.yde/stages/design/` | 段のルール（業務モデルに無いが、システムとして要るものを段の項に追加する。いまは無い） |
 | `.yde/views/design/` | 基本・詳細・共用のビュー（`input/` は生成用、`review/` は個別・横断のレビュー用） |
-| `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（エンティティと型は `entities/`、物理設計は `tables/`、ほかの設計書は `documents/`） |
+| `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（エンティティと型は `entities/`、操作と画面は `operations/`・`screens/`、物理設計は `tables/`、画面デザインは `appearance/`、アプリ方式は `application/`、レコードへの個別のオーバーライドは `decisions.yaml`、詳細設計の方式の指定は `specifications.yaml`） |
 | `design/basic/final/`・`design/detail/final/` | 確定項目と設計書（ビューと後段の生成が同じ値を読む） |
-| `design/basic/derived/`・`design/detail/derived/` | 業務モデルと上流の確定項目から導出した記録 |
-| `design/basic/composed/`・`design/detail/composed/` | 合成途中の候補と検証結果（確定項目としては使わない） |
+| `design/basic/derived/` | 業務モデルから導出した記録（詳細設計には無い） |
+| `design/basic/composed/`・`design/detail/composed/` | 合成途中の候補と検証結果（確定項目としては使わない）。詳細設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、テーブルの確定値の検証結果（`review.yaml`）など |
 | `design/detail/reports/ddl/` | 確定したテーブル設計から出力する DDL |
 | `.yde/reports/design/` と `design/detail/reports/ddl/` | DDL のレポート（テーブル設計書のビューからひな形で作る）と、作った DDL `schema.sql`（派生物） |
 | `design/detail/inputs/application/` と `design/detail/final/application.yaml` | 業務モデルから導けないアプリ方式の設定と、検査後の確定値 |
@@ -67,7 +67,7 @@
 
 ## 設計書と Spring Boot の対応
 
-以下の ID は導出元を示します。各段階の `final/` の設計文書には `DOC-種類.導出元` の `designId` があり、個別・横断ビューはその確定値を読みます。
+以下の ID は、各段階の `final/` に保存するレコードの ID です。個別・横断ビューと後段の生成は、そのレコードを読みます（`DOC-種類.導出元` の `designId` を持つドキュメント形式の設計書は、残っていません）。
 
 | 設計書 | 1 本の単位 | ID | 作り方 | Spring Boot |
 |---|---|---|---|---|
@@ -232,7 +232,7 @@
    - `design/basic/final/operations/complete-todo.yaml` の「ビュー」タブの「操作の設計書（基本から詳細まで）」: 操作の項目（アクション定義書にあたる内容）と処理設計書が 1 つの画面に並び、この操作を扱う Controller と Mapper へ移れます。
    - 台帳のビュー「操作の設計の対応」「エンティティの設計の対応」: 操作・エンティティ型ごとに、どの設計書へ降りているかを一覧できます。
 6. 画面系の生成物を読みます。
-   - `design/basic/final/screens/transitions/todo-dashboard.yaml`: 29 の画面と、移り方（セクションの行の ID → 詳細・ボタン → 入力 → 確認 → 遷移元画面。コメントの編集と削除は、詳細画面の表「コメント一覧」の行のボタンから）。
+   - `design/basic/final/transitions.yaml`（ビュー `transition-definition`・`transition-definition-returns`）: 画面の移り方（セクションの行の ID → 詳細・ボタン → 入力 → 確認 → 遷移元画面。コメントの編集と削除は、詳細画面の表「コメント一覧」の行のボタンから）。
    - `design/basic/final/screens/complete-todo.yaml`: 操作の画面の項目。入力画面と確認画面のリクエスト、入力する項目（`PRM-`）、画面が引き継ぐ入力、拒否する理由（遷移・前提・データ制約を ID で参照する）。名称や入力の制約はコピーしていません。
    - `design/basic/final/screens/todo-dashboard.yaml` と `todo.yaml`: 一覧画面（絞り込み・上部のボタン・セクションと行のボタン）と、詳細画面（表示する項目・表・ボタン）。ボタンは操作（`ACT-`）と行き先の画面（`SCR-`）を参照します。
    - `design/detail/final/controllers/todo.yaml` と `design/detail/final/session.yaml`: ハンドラごとの URL と、セッションに置く・読むキー。
@@ -303,7 +303,7 @@ GitHub Actions の `todos-application`（ジョブ `design-maps`）が、push �
 - **エンティティ定義書のレビュー**: 基底・項目固有の制限・組込み型の性質を保持し、C/U は書込の値から表示します。項目と操作を別々に選ぶため、書込の無い項目も残ります。項目の値・オーバーライド・詳細生成・DDL をテストで照合しますが、オーナーのレビュー完了を意味しません。子要素（配列要素）への作用は C・U・D で出します（コメントは追加＝C・編集＝U・削除＝D の 3 つの操作）。条件付き必須・項目間の規則と、エンティティそのものの R/D への拡張は後回しです。
 - **SQL と Java の文字**: テーブルの DDL（schema.sql）はレポートで生成します。MyBatis の XML・Entity クラス・Thymeleaf のテンプレート・CSS の文字は③で、設計書の組み立て（テーブル・項目・値・条件・コンポーネントツリー）から作ります。テーブルアクセス設計書の列は業務の項目のキーで書かれています。
 - **詳細設計へのオーバーライドの伝わり**: テーブル名・カラム名のリネームはオーバーライド一覧（詳細設計）に書けますが、生成時に確定し、テーブル設計書・DDL・テーブルアクセス設計書で同じ値を使います（予約語の `_` の辞書は、詳細設計項目一覧の生成の定義にあります）。
-- **オーバーライドの範囲**: 基本設計のオーバーライドは再生成時に反映し、検査した確定値をビューとテーブル生成で共有します。`TYP-*` は共通型、`FLD-*` は個別項目へのオーバーライドです。対応する属性と残る作業は[生成処理と対応範囲](docs/entity-generation-contract.md)にあります。ほかの設計書の対応範囲は[設計書の確定と全体レビュー](docs/design-document-migration-plan.md)にあります。
+- **オーバーライドの範囲**: 基本設計のオーバーライドは再生成時に反映し、検査した確定値をビューとテーブル生成で共有します。`TYP-*` は共通型、`FLD-*` は個別項目へのオーバーライドです。対応する属性と残る作業は[生成処理と対応範囲](docs/entity-generation-contract.md)にあります。ほかの設計書へのオーバーライドの書き方は、各入力ファイルの先頭のコメントと[設計書の確定と全体レビュー](docs/design-document-migration-plan.md)にあります。
 - **番号と参照の文字数の上限**: 業務モデルに上限が無いので、長さなしの `VARCHAR` です（業務モデルの側の課題）。
 - **前提の形**: 件数（対象エンティティの中の要素の条件）と読んだ行（対象エンティティの値の条件）のほかの形は、処理設計書に「手で書く」として出ます。todos の前提は、どちらかの形です。
 - **要求の形の誤り**: URL のパラメータが読めない・決まっていない HTTP メソッドのような誤りは、いまは想定外（500）に入ります。

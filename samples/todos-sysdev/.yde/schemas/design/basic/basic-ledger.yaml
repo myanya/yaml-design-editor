@@ -1,7 +1,0 @@
-id: basic-ledger
-name: 区分参照
-kind: library
-definitions:
-  区分参照:
-    type: ref
-    idPatterns: ["CLS-*"]
