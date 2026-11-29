@@ -289,6 +289,12 @@ object WorkspaceReader {
     /** 構成ファイル（.yde/workspace.yaml）に適用されるメタスキーマのID。 */
     const val WORKSPACE_SCHEMA_ID = "builtin-workspace"
 
+    /** 生成の定義（transforms ゾーンの文書。kind を書かないか transform）に適用されるメタスキーマのID。 */
+    const val TRANSFORM_SCHEMA_ID = "builtin-transform"
+
+    /** 規則ライブラリ（transforms ゾーンの kind: library の文書）に適用されるメタスキーマのID。 */
+    const val RULE_LIBRARY_SCHEMA_ID = "builtin-transform-library"
+
     /**
      * スキーマ文書のテキスト集合からスキーマ束を組み立てる（構造＋意味宣言・`$ref` の横断リンク）。
      * sources は（文書ID, 本文）の相対パス順。
@@ -460,16 +466,35 @@ object WorkspaceReader {
      * 文書1件へのスキーマ割当（C-2 でメタスキーマ対応）。schemas ゾーンにはメタスキーマだけを適用し
      * （kind: relations の文書には関係レジストリのメタスキーマ）、一般スキーマの match は及ばない
      * （root Workspace.schemaFor と同じ規則）。load・セッション再構築・増分取り込みが共有する。
+     * ほかの場所は、場所に合う最初のスキーマ（[matchingSchema]。規則ライブラリのメタスキーマは kind: library の文書だけ）。
      */
     fun assignSchemaId(rel: String, document: YDocument, schemas: List<WorkspaceSchema>, layout: WorkspaceLayout): String? {
-        // 構成ファイル（.yde/workspace.yaml）には、構成のメタスキーマだけを当てる（一般スキーマの match は及ばない）
+        // 構成ファイル（.yde/workspace.yaml）には、構成のメタスキーマだけを適用する（一般スキーマの match は及ばない）
         if (layout.isConfigFile(rel)) return schemas.firstOrNull { it.id == WORKSPACE_SCHEMA_ID }?.id
         if (layout.zoneOf(rel) == WorkspaceLayout.Zone.SCHEMAS) {
             val metaId = if (isRelationsDoc(document)) RELATIONS_SCHEMA_ID else META_SCHEMA_ID
             return schemas.firstOrNull { it.id == metaId && it.matches(rel) }?.id
         }
-        return schemas.firstOrNull { it.matches(rel) }?.id
+        return matchingSchema(rel, document.documents.firstOrNull(), schemas)?.id
     }
+
+    /**
+     * 場所に合う最初のスキーマ（schemas ゾーンと構成ファイルの振り分けの後の規則）。
+     * 規則ライブラリのメタスキーマは、生成の定義のメタスキーマと同じ場所（transforms ゾーン）に合う。規則ライブラリの文書
+     * （[isRuleLibrary]）にはこれを適用し、それ以外の文書では候補から外す（kind を書かない・transform・空・不正な値の文書は、
+     * 今までどおり場所に合う最初のスキーマ＝生成の定義のメタスキーマ）。root は文書のルート（新しく作る文書など、中身が無ければ null）。
+     */
+    fun matchingSchema(rel: String, root: YNode?, schemas: List<WorkspaceSchema>): WorkspaceSchema? {
+        if (isRuleLibrary(root)) schemas.firstOrNull { it.id == RULE_LIBRARY_SCHEMA_ID && it.matches(rel) }?.let { return it }
+        return schemas.firstOrNull { it.id != RULE_LIBRARY_SCHEMA_ID && it.matches(rel) }
+    }
+
+    /**
+     * 文書のルートが規則ライブラリ（kind: library）か。生成の読み取り（Generators の 2 段の読み込み）と、メタスキーマの割り当てが
+     * 同じ判定を使う。transforms ゾーンの文書かどうかは見ない（割り当てでは、メタスキーマの match が場所を決める）。
+     */
+    fun isRuleLibrary(root: YNode?): Boolean =
+        scalarText((root as? YNode.Map)?.entries?.get("kind")) == Generators.KIND_LIBRARY
 
     /** schemas ゾーンの文書が関係レジストリ（kind: relations）か。 */
     private fun isRelationsDoc(document: YDocument): Boolean {

@@ -11,8 +11,10 @@ import dev.toros.yde.semantic.schema.EntityTypeDef
 import dev.toros.yde.semantic.schema.SchemaKind
 import dev.toros.yde.workspace.FileSystemDocumentStore
 import dev.toros.yde.workspace.FileSystemListing
+import dev.toros.yde.workspace.Generators
 import dev.toros.yde.workspace.Timings
 import dev.toros.yde.workspace.WorkspacePaths
+import dev.toros.yde.workspace.WorkspaceReader
 import dev.toros.yde.workspace.WorkspaceSession
 import dev.toros.yde.workspace.changeset.ChangeSet
 import dev.toros.yde.yaml.model.DocumentId
@@ -292,8 +294,21 @@ class Workspace private constructor(val root: Path) {
         if (layout.isConfigFile(rel)) return schemas.firstOrNull { it.id == BuiltinSchemas.WORKSPACE_SCHEMA_ID }
         // そのほかのゾーン外の予約の場所にはスキーマを当てない（architecture/workspace.md「ワークスペース構造と layout」）
         if (layout.isReserved(rel) && layout.zoneOf(rel) == null) return null
-        return schemas.firstOrNull { it.matches(rel) }
+        // transforms ゾーンの kind: library の文書には規則ライブラリのメタスキーマを振り分け、それ以外の文書では候補から外す
+        // （カーネルの WorkspaceReader.matchingSchema と同じ規則。architecture/transform.md「規則ライブラリ」）
+        val libraryId = BuiltinSchemas.RULE_LIBRARY_SCHEMA_ID
+        if (layout.zoneOf(rel) == WorkspaceLayout.Zone.TRANSFORMS && isRuleLibraryDoc(file)) {
+            schemas.firstOrNull { it.id == libraryId && it.matches(rel) }?.let { return it }
+        }
+        return schemas.firstOrNull { it.id != libraryId && it.matches(rel) }
     }
+
+    /** transforms ゾーンの文書が規則ライブラリ（kind: library）か（ディスク基準の軽量判定。まだ無いファイルは偽）。 */
+    private fun isRuleLibraryDoc(file: Path): Boolean = runCatching {
+        val text = Files.readString(file)
+        // 大きな生成の定義を、スキーマを選ぶたびに解析しない（値 library を含む文書だけ解析する）
+        Generators.KIND_LIBRARY in text && WorkspaceReader.isRuleLibrary(YamlIO.parseFirst(text))
+    }.getOrDefault(false)
 
     /** schemas ゾーンの文書が関係レジストリ（kind: relations）か（ディスク基準の軽量判定）。 */
     private fun isRelationsDoc(file: Path): Boolean = runCatching {

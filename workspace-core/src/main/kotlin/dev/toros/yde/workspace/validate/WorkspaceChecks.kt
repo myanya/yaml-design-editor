@@ -35,6 +35,7 @@ import dev.toros.yde.semantic.phaseActive
 import dev.toros.yde.workspace.CheckCatalog
 import dev.toros.yde.workspace.DocumentScaffolds
 import dev.toros.yde.workspace.ScaffoldSource
+import dev.toros.yde.workspace.WorkspaceReader
 import dev.toros.yde.workspace.WorkspaceSchema
 import dev.toros.yde.workspace.layout.FilePolicy
 import dev.toros.yde.yaml.validate.Severity
@@ -240,11 +241,11 @@ class WorkspaceChecks(
 
     /**
      * 値を読んだ場所の項目の定義（順序の比較・集計の種類を項目の型から決める。SemanticValues.Environment.fieldAt）。
-     * 文書のスキーマは、文書の場所に合う最初のスキーマ（WorkspaceReader.schemaIdFor と同じ規則）。
+     * 文書のスキーマは、文書の場所に合う最初のスキーマ（WorkspaceReader.matchingSchema。規則ライブラリの文書には、そのメタスキーマ）。
      */
     private val schemaByDocument = HashMap<DocumentId, WorkspaceSchema?>()
     private val fieldAt: FieldResolver = { document, path ->
-        val schema = synchronized(schemaByDocument) { schemaByDocument.getOrPut(document) { schemas.firstOrNull { it.matches(rel(document)) } } }
+        val schema = synchronized(schemaByDocument) { schemaByDocument.getOrPut(document) { WorkspaceReader.matchingSchema(rel(document), tree(document), schemas) } }
         schema?.let { s -> tree(document)?.let { root -> s.tree.fieldAt(root, path) } }
     }
 

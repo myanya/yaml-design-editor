@@ -57,9 +57,9 @@ class SourceCompletionTest {
         Files.writeString(file, content.trimIndent() + "\n")
     }
 
-    private fun candidatesAt(text: String, caret: Int): List<Candidate> {
+    private fun candidatesAt(text: String, caret: Int, file: String = "list.yaml"): List<Candidate> {
         val state = AppState().also { it.openWorkspace(dir) }
-        state.openFile(dir.resolve("list.yaml"))
+        state.openFile(dir.resolve(file))
         val doc = state.openDoc!!
         val files = SourceCompletion.listWorkspaceFiles(dir)
         return SourceCompletion.candidates(state, doc, SourceContext.at(text, caret), files)
@@ -80,6 +80,18 @@ class SourceCompletionTest {
         val fresh = candidatesAt(newItem, newItem.length)
         assertEquals(listOf("id", "name", "parent"), fresh.map { it.label })
         assertTrue(fresh.first { it.label == "name" }.detail!!.contains("必須"))
+    }
+
+    @Test
+    fun `生成の定義のキーの候補は必須が分かり 規則ライブラリでは自分のキーだけが出る`() {
+        write("_transforms/specs.yaml", "id: specs")
+        write("_transforms/lib/names.yaml", "kind: library\nid: names")
+        val definition = candidatesAt("id: specs\n", "id: specs\n".length, "_transforms/specs.yaml")
+        assertEquals(listOf("kind", "name", "description", "scope", "stage", "each", "uses", "dependsOn", "input", "output", "build", "rules"), definition.map { it.label })
+        assertEquals(listOf("output", "build"), definition.filter { it.detail!!.contains("必須") }.map { it.label })
+        val library = candidatesAt("kind: library\nid: names\n", "kind: library\nid: names\n".length, "_transforms/lib/names.yaml")
+        assertEquals(listOf("name", "description", "rules"), library.map { it.label })
+        assertEquals(listOf("rules"), library.filter { it.detail!!.contains("必須") }.map { it.label })
     }
 
     @Test

@@ -1,7 +1,7 @@
 id: EX-generate-library-rules-only
 title: "規則ライブラリに output や build を書くと、文書の検証でエラーになる"
 area: generation
-illustrates: [KW-generator.kind, KW-generator.output, KW-generator.build]
+illustrates: [CTX-rule-library, KW-rule-library.kind]
 files:
   - path: ".yde/schemas/task.yaml"
     text: |-
@@ -35,4 +35,4 @@ files:
         - { id: method, build: { $case: { $copy: id }, $as: camel } }
 expect:
   result: error
-  message: "書けるのは kind・id・name・description・rules だけです"
+  message: "スキーマに定義されていない項目です: output"

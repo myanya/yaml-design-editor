@@ -1,0 +1,13 @@
+id: UX-389
+title: FlowLayoutsTest「空の図と長い鎖を配置できる」が、全モジュールのテストの中で StackOverflowError で失敗することがある
+status: todo
+kind: dev
+origin_on: 2026-11-29
+origin: 規則ライブラリのメタスキーマを分ける修正で ./gradlew test を実行したとき
+memo: |-
+  ./gradlew test（全モジュール）の :desktop:test で、FlowLayoutsTest「空の図と長い鎖を配置できる」が java.lang.StackOverflowError（ArrayList.java:760）で 1 回失敗した。
+  同じソースで、このテストだけの実行（--tests '*FlowLayoutsTest*'）と、全モジュールの再実行では成功した。Linux のクラウド環境（JDK 21）で発生。
+  2001 個の工程を 1 本につないだ図の配置（GraphLayouts.arrangeFlow）で、再帰の深さが工程の数に比例していると見られる。スタックの残りは、同じ JVM で先に動いたテストと JIT の状態で変わる。
+  対応の候補: 配置の再帰をループにする。または、テストの鎖の長さと、対応する長さの上限を決める。
+features:
+  - C-18

@@ -4,5 +4,6 @@ context: CTX-generator
 order: 7
 status: stable
 forms:
-  - value: "{パス} を含む文字列"
-    meaning: "作る文書の場所（ワークスペース相対の YAML）。生成の定義（kind を省くか transform）では必ず書きます。規則ライブラリ（kind が library）には書けません。プレースホルダは要素の値で埋めます。.yde の下と定義の置き場には書けません。"
+  - required: true
+    value: "{パス} を含む文字列"
+    meaning: "作る文書の場所（ワークスペース相対の YAML）。プレースホルダは要素の値で埋めます。.yde の下と定義の置き場には書けません。"

@@ -2,7 +2,7 @@ id: EX-generate-library-uses
 title: "規則ライブラリの規則を uses で取り込み、$apply で使う（ライブラリ自体は文書を作らない）"
 area: generation
 compare_with: [EX-generate-library-duplicate-rule, EX-generate-library-closed, EX-generate-library-rules-only]
-illustrates: [KW-generator.kind, KW-generator.uses, KW-generator.rules, KW-template.$apply]
+illustrates: [KW-generator.uses, KW-rule-library.kind, KW-rule-library.rules, KW-template.$apply]
 files:
   - path: ".yde/schemas/task.yaml"
     text: |-

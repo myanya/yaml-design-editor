@@ -13,8 +13,12 @@ import dev.toros.yde.yaml.model.DocumentId
  */
 object BuiltinSchemaResources {
 
-    /** 資源名（読み込み・パースの順序もこの並び＝従来の BuiltinSchemas.all と同一）。 */
-    val names: List<String> = listOf("agent", "activity", "eval", "skill", "view", "report", "transform", "stage", "schema", "relations", "workspace")
+    /**
+     * 資源名（読み込み・パースの順序もこの並び＝従来の BuiltinSchemas.all と同一）。
+     * transform は transform-library より前に置く。2 つは同じ場所（transforms ゾーン）に合うので、場所だけでスキーマを選ぶ処理
+     * （一覧の「場所に合う最初のスキーマ」）は、生成の定義のメタスキーマを選ぶ。文書への割り当ては WorkspaceReader.assignSchemaId。
+     */
+    val names: List<String> = listOf("agent", "activity", "eval", "skill", "view", "report", "transform", "transform-library", "stage", "schema", "relations", "workspace")
 
     /** 1件の原文を読む（読み込み失敗はあり得ない前提。失敗時は例外で気付かせる）。 */
     fun text(name: String): String =
@@ -47,7 +51,8 @@ object BuiltinSchemaResources {
         "builtin-skill" to WorkspaceLayout.Zone.SKILLS,
         "builtin-view" to WorkspaceLayout.Zone.VIEWS,
         "builtin-report" to WorkspaceLayout.Zone.REPORTS,
-        "builtin-transform" to WorkspaceLayout.Zone.TRANSFORMS,
+        WorkspaceReader.TRANSFORM_SCHEMA_ID to WorkspaceLayout.Zone.TRANSFORMS,
+        WorkspaceReader.RULE_LIBRARY_SCHEMA_ID to WorkspaceLayout.Zone.TRANSFORMS,
         "builtin-stage" to WorkspaceLayout.Zone.STAGES,
         WorkspaceReader.META_SCHEMA_ID to WorkspaceLayout.Zone.SCHEMAS,
         WorkspaceReader.RELATIONS_SCHEMA_ID to WorkspaceLayout.Zone.SCHEMAS,

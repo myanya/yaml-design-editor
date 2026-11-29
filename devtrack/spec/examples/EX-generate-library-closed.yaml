@@ -1,7 +1,7 @@
 id: EX-generate-library-closed
 title: "規則ライブラリの規則は、取り込む定義の規則を呼べない（単体で検査する）"
 area: generation
-illustrates: [KW-generator.kind, KW-generator.uses]
+illustrates: [KW-rule-library.rules, KW-generator.uses]
 files:
   - path: ".yde/schemas/task.yaml"
     text: |-

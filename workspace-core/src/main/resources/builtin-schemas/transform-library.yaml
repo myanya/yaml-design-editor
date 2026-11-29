@@ -1,0 +1,49 @@
+id: builtin-transform-library
+name: 規則ライブラリ（生成の定義が取り込む規則）
+description: "規則（rules）だけを持つ定義（kind: library）。文書を作らず、生成の定義が uses で取り込む。transforms ゾーンの文書のうち、kind: library と書いた文書だけに適用される（それ以外は生成の定義のメタスキーマ builtin-transform）"
+match: "_transforms/**/*.{yaml,yml}"
+root:
+  type: object
+  # 書けるキーは、読み取り（workspace.Generators の LIBRARY_KEYS）と同じ。ほかのキー（output・build・uses など）はエラー
+  unknownFields: error
+  constraints:
+    - id: rules-not-empty
+      description: 空の規則ライブラリ
+      where:
+        - { path: rules, exists: true }
+        - { path: rules, empty: true }
+      expect: absent
+      level: error
+      message: "rules に規則を 1 つ以上書きます"
+  fields:
+    - key: kind
+      label: 種類
+      type: enum
+      required: true
+      values:
+        - { value: library, label: 規則ライブラリ, description: 規則（rules）だけを持ち、文書を作らない }
+      description: "library で固定。kind を削除するか transform に変えた文書は生成の定義で、生成の定義のメタスキーマ（builtin-transform）が適用される"
+    - key: id
+      label: 規則ライブラリID
+      type: id
+      required: true
+      description: 生成の定義が uses に書く ID。生成の定義の ID と同じ名前空間で、重複するとエラー
+    - key: name
+      label: 表示名
+      type: string
+    - key: description
+      label: 説明
+      type: text
+      description: "規則が前提にする「いまの場所」と model の形（取り込む定義が決める）を書く"
+    - key: rules
+      label: 名前を付けた組み立て
+      type: array
+      required: true
+      description: "生成の定義が {$apply: 規則名} で使う規則。$apply できるのは同じライブラリの規則だけで、取り込む定義の規則は呼べない。$of: model は、取り込む定義の model を読む"
+      item:
+        type: object
+        fields:
+          - { key: id, label: 規則名, type: string, required: true }
+          - { key: when, label: 条件, type: any, description: "検査の where と同じ書き方の並び。省くといつでも合う" }
+          - { key: with, label: 受け取る値, type: array, item: { type: string }, description: "適用する側が $with で渡す値の名前（規則の中で $of: 名前 で読む）。ネストした要素をたどる規則が、外側の値（親の名前など）を必要とするときに使う" }
+          - { key: build, label: ひな型, type: any, required: true }

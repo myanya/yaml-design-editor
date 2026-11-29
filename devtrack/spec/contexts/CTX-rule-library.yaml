@@ -1,0 +1,13 @@
+id: CTX-rule-library
+title: "規則ライブラリ"
+language: transform
+guide: GUIDE-templates
+order: 5
+description: "規則ライブラリ（.yde/transforms/ の YAML のうち、kind が library のもの）のトップレベル。規則（rules）だけを持ち、文書を作りません。生成の定義が uses で取り込みます。ここに無いキー（output・build・each・input・dependsOn・scope・stage・uses など）はエラーです。"
+meta:
+  schema: transform-library
+  path: [root]
+features: [C-21]
+evidence:
+  metaschema: "builtin-schemas/transform-library.yaml の root"
+  reader: "workspace-core/workspace/Generators.kt の RuleLibrary"

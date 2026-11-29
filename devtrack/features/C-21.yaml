@@ -12,6 +12,9 @@ implementation:
   - path: workspace-core/workspace/Generators.kt
     module: workspace-core
     detail: 生成の定義と規則ライブラリ（kind が library）の 2 段の読み込み、uses の規則の合成と同じ名前の規則の拒否
+  - path: workspace-core/workspace/WorkspaceReader.kt
+    module: workspace-core
+    detail: kind が library の文書だけに規則ライブラリのメタスキーマを割り当てる
   - path: workspace-core/workspace/SchemaModels.kt
     module: workspace-core
     detail: 組み立てたスキーマの定義検査と型解決を既存の読み取りへ接続。$validate の scopes でスコープの定義と、どのスコープにも入らない定義を検証にだけ追加
@@ -28,10 +31,12 @@ implementation:
 tests:
   - name: GenerationTest
   - name: RuleLibraryTest
-    note: 規則ライブラリの取り込みと引数・別案、生成の対象外、同じ名前の規則・ネスト・開いたライブラリの拒否、エラーの文書名、系譜、メタスキーマでの検証
+    note: 規則ライブラリの取り込みと引数・別案、生成の対象外、同じ名前の規則・ネスト・開いたライブラリの拒否、ID の重複、エラーの文書名、系譜、メタスキーマの割り当てと必須・書けないキーの検証、新しい文書の初期値
   - name: FormViewUiTest
     kind: ui
-    note: 規則ライブラリと uses を書いた定義が、メタスキーマの項目でフォームに出て、検証で指摘されないこと
+    note: 規則ライブラリは自分の項目だけ、生成の定義は必須の印つきの項目でフォームと構成ツリーに出ること、新しい生成の定義の初期値
+  - name: SourceCompletionTest
+    note: 生成の定義と規則ライブラリで、キーの候補と必須の表示が分かれること
   - name: SchemaModelsTest
     note: モジュール間の型解決、ビュー原文と参照、初期値、再帰、重複と誤った指定の拒否
   - name: SchemaUsesTest

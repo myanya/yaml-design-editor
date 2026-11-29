@@ -181,8 +181,11 @@ rules:
   - { id: method, build: { $case: { $copy: id }, $as: camel } }
 ```
 
-- 規則ライブラリに書けるのは `kind`・`id`・`name`・`description`・`rules` だけです。`output`・`build`・`each`・`input`・`dependsOn`・`scope`・`stage`・`uses` を書くとエラーになります。
-- `kind` を省いた定義は、今までどおり生成の定義です（`kind: transform` と書いても同じです）。
+- 規則ライブラリに書けるのは `kind`・`id`・`name`・`description`・`rules` だけです。`id` と `rules`（1 つ以上）は必須です。
+  `output`・`build`・`each`・`input`・`dependsOn`・`scope`・`stage`・`uses` を書くと、検証（`validate`）でも生成でもエラーになります。
+- `kind` を省いた定義は、今までどおり生成の定義です（`kind: transform` と書いても、値を空にしても同じです）。生成の定義では `id`・`output`・`build` が必須です。
+- 検証とフォームは、種類ごとの項目を使います。`kind: library` の文書のフォームと入力補完には規則ライブラリの項目だけが出て、それ以外の文書には生成の定義の項目が出ます。
+  画面で `kind` を書き換えたときは、保存した後に、その種類の項目に切り替わります。新しく作った文書は生成の定義（`id`・`output`・`build`）で始まります。
 - `uses` を書くと、読み込み時に、ライブラリの `rules` を自分の `rules` に合成してから読みます。`build`・`input`・自分の規則から `$apply` で呼べます。
 - **同じ名前の規則はエラー**です。取り込んだ規則と同じ ID の規則を自分の `rules` に書くこと、同じ ID の規則を持つ 2 つのライブラリを一緒に取り込むことはできません。
   1 つの定義（または 1 つのライブラリ）の中で同じ ID の規則を複数書くと、`when` の別案になります。取り込んだ規則に、取り込む側から別案を追加することはできません。

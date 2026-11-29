@@ -124,9 +124,17 @@ Core Calculus では型を解釈した Term の射影と Construct の接続で�
 - **単体の検査**: `parseLibrary` は、空のひな型とライブラリの規則で `TransformDef.parse` を呼ぶ。
   規則の静的検査（`$apply` する規則があること・`$of` の名前）が生成の定義と同じになり、取り込む定義の規則を呼ぶライブラリはエラーになる。
 - **同じ名前の規則はエラー**: 合成の前に、自分の規則と取り込んだ規則の間、取り込んだライブラリどうしの間で、規則の ID の重複を調べる。ライブラリの中の同じ ID の規則（`when` の別案）は、並びのまま取り込む。
-- **計画と系譜**: 規則ライブラリは `definitions` に入らないので、`plan` の対象にも `lineage` の行にもならない。ID の重複は、生成の定義と規則ライブラリを合わせて調べる。
+- **計画と系譜**: 規則ライブラリは `definitions` に入らないので、`plan` の対象にも `lineage` の行にもならない。
+  ID の重複は、生成の定義と規則ライブラリを合わせて調べる。規則ライブラリが含まれる重複は、文書ごとに種類を添えて報告する。
 - **エラーの場所**: ライブラリの中のエラーは `文書名（規則ライブラリ）` で始める。取り込む定義のエラーの文面に出た規則が取り込んだ規則なら、ライブラリの ID と文書名を添える（`ruleSources`）。
-- **メタスキーマ**: `builtin-schemas/transform.yaml` は、種類ごとの必須と書けないキーをルートの型の検査（`constraints`）で持つ。読み取り（`Generators`）と同じ規則を、文書の検証のために書いたもの。
+  添えて投げ直すときは、元の例外を cause に残す。
+- **メタスキーマは 2 つ**: 生成の定義は `builtin-transform`（`builtin-schemas/transform.yaml`。`id`・`output`・`build` が必須）、規則ライブラリは `builtin-transform-library`（`transform-library.yaml`。`kind`・`id`・`rules` が必須で、ほかのキーはエラー）。
+  ルートのキーは、読み取りのキーの集まり（`Generators` の `KEYS`・`LIBRARY_KEYS`）と同じにする（`RuleLibraryTest` が照合する）。
+- **メタスキーマの割り当て**: 2 つは同じ場所（transforms ゾーン）に合うので、文書の `kind` で分ける。`kind: library` の文書だけが規則ライブラリのメタスキーマになり、それ以外（`kind` なし・`transform`・空・不正な値）は生成の定義のメタスキーマになる。
+  - 判定は `WorkspaceReader.isRuleLibrary` の 1 つで、`Generators` の 2 段の読み込みも同じ判定で文書を分ける。
+  - カーネルは `WorkspaceReader.assignSchemaId`（`matchingSchema`）、app-core は `Workspace.schemaFor` で割り当てる（関係レジストリの `kind: relations` と同じ方式）。
+  - セッションは、transforms ゾーンの文書の中身を変えたとき（`EditDocument`・`ReplaceDocument`）に割り当て直す。画面の文書（`Workspace.schemaFor`）は、保存した内容で決まる。
+  - 文書の中身を見ずに場所だけでスキーマを選ぶ処理（新しい文書の初期値など）は、生成の定義のメタスキーマを選ぶ。
 
 ## 段の項（段階的詳細化）
 

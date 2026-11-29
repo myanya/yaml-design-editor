@@ -1,0 +1,8 @@
+id: KW-rule-library.description
+key: "description"
+context: CTX-rule-library
+order: 3
+status: stable
+forms:
+  - value: "文章"
+    meaning: "説明。規則が前提にする「いまの場所」と model の形（取り込む定義が決めます）を書きます。"

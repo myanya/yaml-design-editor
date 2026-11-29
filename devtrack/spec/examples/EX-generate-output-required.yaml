@@ -1,0 +1,24 @@
+id: EX-generate-output-required
+title: "生成の定義に output を書かないと、文書の検証で output の場所にエラーが出る"
+area: generation
+compare_with: [EX-generate-library-rules-only]
+illustrates: [KW-generator.output, KW-generator.kind]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      entity: { type: task, defines: true }
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: title, type: string, role: title }
+  - path: ".yde/transforms/summary.yaml"
+    text: |-
+      id: summary
+      rules:
+        - { id: method, build: { $case: { $copy: id }, $as: camel } }
+expect:
+  result: error
+  message: ".yde/transforms/summary.yaml output: 必須項目「作る文書の場所」が未設定です"

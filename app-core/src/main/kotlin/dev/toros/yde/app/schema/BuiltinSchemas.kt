@@ -19,6 +19,8 @@ import java.nio.file.Path
  *   architecture/schema.md「推測・メタスキーマ・派生」）——自機能のドッグフーディング
  * - 関係レジストリのメタスキーマ（R20-02・architecture/graph-query.md「エンティティ型と関係レジストリ」）: `_schemas` の `kind: relations` 文書にだけ適用される
  *   （振り分けは core.Workspace.schemaFor）
+ * - 規則ライブラリのメタスキーマ（architecture/transform.md「規則ライブラリ」）: transforms ゾーンの `kind: library` の文書にだけ適用される
+ *   （同じ振り分け。それ以外の文書は生成の定義のメタスキーマ）
  */
 object BuiltinSchemas {
 
@@ -27,6 +29,9 @@ object BuiltinSchemas {
 
     /** 関係レジストリ文書（kind: relations。R20-02）に適用されるメタスキーマのID。 */
     const val RELATIONS_SCHEMA_ID = WorkspaceReader.RELATIONS_SCHEMA_ID
+
+    /** 規則ライブラリ（transforms ゾーンの kind: library の文書）に適用されるメタスキーマのID。 */
+    const val RULE_LIBRARY_SCHEMA_ID = WorkspaceReader.RULE_LIBRARY_SCHEMA_ID
 
     /** 構成ファイル（.yde/workspace.yaml）に適用されるメタスキーマのID。 */
     const val WORKSPACE_SCHEMA_ID = WorkspaceReader.WORKSPACE_SCHEMA_ID
@@ -46,7 +51,7 @@ object BuiltinSchemas {
 
     /** 組込みスキーマの原文（テスト用: すべてがメタスキーマ検証を通ることのドッグフーディングに使う）。 */
     val allYamlTexts: List<String>
-        get() = listOf("schema", "relations", "agent", "activity", "eval", "skill", "view", "report", "transform", "stage", "workspace").map(::yaml)
+        get() = listOf("schema", "relations", "agent", "activity", "eval", "skill", "view", "report", "transform", "transform-library", "stage", "workspace").map(::yaml)
 
     /**
      * 組込みスキーマを、カーネルの reader / session へ注入する形で返す（実体は workspace-core の資源供給）。

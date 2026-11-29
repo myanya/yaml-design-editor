@@ -1,0 +1,9 @@
+id: KW-rule-library.kind
+key: "kind"
+context: CTX-rule-library
+order: 0
+status: stable
+forms:
+  - required: true
+    value: "library"
+    meaning: "定義の種類。library と書いた文書が規則ライブラリです。kind を削除するか transform に変えた文書は、生成の定義として読みます。"

@@ -1,0 +1,9 @@
+id: KW-rule-library.id
+key: "id"
+context: CTX-rule-library
+order: 1
+status: stable
+forms:
+  - required: true
+    value: "ID の文字列"
+    meaning: "規則ライブラリの ID。生成の定義が uses に書きます。生成の定義の ID と同じ名前空間で、重複するとエラーです。"

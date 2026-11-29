@@ -192,6 +192,7 @@ definitions:
           - { value: schema, label: スキーマ（builtin-schemas/schema.yaml） }
           - { value: relations, label: 関係レジストリ（builtin-schemas/relations.yaml） }
           - { value: transform, label: 生成の定義（builtin-schemas/transform.yaml） }
+          - { value: transform-library, label: 規則ライブラリ（builtin-schemas/transform-library.yaml） }
           - { value: report, label: レポート（builtin-schemas/report.yaml） }
           - { value: view, label: ビュー（builtin-schemas/view.yaml） }
           - { value: workspace, label: ワークスペースの構成（builtin-schemas/workspace.yaml） }

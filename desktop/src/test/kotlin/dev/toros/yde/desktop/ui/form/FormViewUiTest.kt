@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import dev.toros.yde.semantic.schema.FieldDef
 import dev.toros.yde.semantic.schema.FieldType
+import dev.toros.yde.yaml.YamlIO
 import dev.toros.yde.yaml.model.YNode
 import dev.toros.yde.yaml.model.YPath
 import java.nio.file.Files
@@ -44,7 +45,8 @@ import dev.toros.yde.desktop.ui.common.Slot
  * - 表示が表の配列は列の見出しと行の値を並べる（FormTables）・スキーマの無い文書は汎用エディタでキーと値を出す（GenericEditor）
  * - map のキーの削除は確認を出し、キャンセルでは消さず、確定で消す（MapKeyDeleteButton）
  * - file 型の欄とスキーマを書くときの欄は、差し込み口（FormSlots）に渡された部品で描く（form は ui.file・ui.schema を import しない）
- * - 規則ライブラリ（transforms ゾーンの kind: library）と uses を書いた生成の定義は、メタスキーマの項目（種類・取り込む規則ライブラリ）でフォームに出る
+ * - 規則ライブラリ（transforms ゾーンの kind: library）は規則ライブラリのメタスキーマの項目だけ、生成の定義は必須の印つきの項目でフォームと構成ツリーに出る
+ * - 新しい生成の定義の初期値は、必須の項目（id・output・build）。kind を書き換えて保存すると、その種類のメタスキーマに切り替わる
  * fixture は test-fixtures/workspaces/todos を一時ディレクトリへ写して使う（読み取り専用の決まり）。
  */
 // 時間: 続けて回すと 6 本で約 4 秒（2026-10-30）。クラスを作り直した直後の 1 回目だけ、最初のテストが 10〜16 秒かかることがある（手元の Windows。順には依らない）
@@ -131,7 +133,7 @@ class FormViewUiTest {
         state.validateWorkspace().filter { it.first.fileName.toString() == fileName }.flatMap { it.second }.map { it.message }
 
     @Test
-    fun `規則ライブラリと uses を書いた生成の定義は メタスキーマの項目でフォームに出る`() {
+    fun `規則ライブラリは自分の項目だけ 生成の定義は必須の印つきの項目でフォームに出る`() {
         val d = "$"
         Files.createDirectories(dir.resolve(".yde/transforms/lib"))
         Files.writeString(
@@ -144,19 +146,66 @@ class FormViewUiTest {
         )
         runComposeUiTest {
             val (state, doc) = open(".yde/transforms/lib/names.yaml")
-            assertEquals("builtin-transform", doc.schema?.id, "規則ライブラリにも、生成の定義のメタスキーマが当たる")
+            assertEquals("builtin-transform-library", doc.schema?.id, "kind: library の文書には、規則ライブラリのメタスキーマが適用される")
             assertEquals(emptyList(), issuesOf(state, "names.yaml"), "規則ライブラリの文書は検証で指摘されない")
             setContent { FormView(state, doc) }
-            for (text in listOf("種類", "名前を付けた組み立て", "名前の規則", "titled")) assertTrue(shows(text), "「$text」が出ていません")
-            // 規則ライブラリに書けない項目も、フォームは隠さない（書いたときは検証のエラーで分かる）
-            assertTrue(shows("取り込む規則ライブラリ") && shows("作る文書の場所"))
+            for (text in listOf("種類", "規則ライブラリID", "名前を付けた組み立て", "名前の規則", "titled")) assertTrue(shows(text), "「$text」が出ていません")
+            // 規則ライブラリに書けない項目は、フォームに出さない
+            for (text in listOf("取り込む規則ライブラリ", "作る文書の場所", "文書の中身（変換のひな型）", "先に生成する定義")) assertFalse(shows(text), "「$text」が出ています")
+            // 構成ツリーも規則ライブラリの項目だけで、必須は kind・id・rules
+            val outline = documentOutline(doc.root!!, doc.schema).filter { it.depth == 1 }
+            assertEquals(listOf("kind", "id", "name", "description", "rules"), outline.map { it.path.single() })
+            assertEquals(listOf("kind", "id", "rules"), outline.filter { it.badge == "必須" }.map { it.path.single() })
         }
         runComposeUiTest {
             val (state, doc) = open(".yde/transforms/specs.yaml")
+            assertEquals("builtin-transform", doc.schema?.id)
             assertEquals(emptyList(), issuesOf(state, "specs.yaml"), "uses を書いた生成の定義は検証で指摘されない")
             setContent { FormView(state, doc) }
             for (text in listOf("種類", "取り込む規則ライブラリ", "names", "todos/generated.yaml")) assertTrue(shows(text), "「$text」が出ていません")
+            // 構成ツリーの必須の印は、id・output・build（kind・uses を追加する前と同じ）
+            val outline = documentOutline(doc.root!!, doc.schema).filter { it.depth == 1 }
+            assertEquals(listOf("id", "output", "build"), outline.filter { it.badge == "必須" }.map { it.path.single() })
+            assertEquals(
+                listOf("kind", "id", "name", "description", "scope", "stage", "each", "uses", "dependsOn", "input", "output", "build", "rules"),
+                outline.map { it.path.single() },
+            )
         }
+    }
+
+    @Test
+    fun `新しい生成の定義の初期値は id と output と build で 空の output は項目の場所で指摘される`() {
+        Files.createDirectories(dir.resolve(".yde/transforms"))
+        val state = AppState()
+        state.openWorkspace(dir)
+        val created = state.createYaml(dir.resolve(".yde/transforms"), "fresh").getOrThrow()
+        assertEquals(mapOf<String, Any?>("id" to "", "output" to "", "build" to ""), YamlIO.parseToRaw(Files.readString(created)))
+        state.openFile(created)
+        assertEquals("builtin-transform", state.openDoc!!.schema?.id)
+        val issues = state.validateWorkspace().filter { it.first == created }.flatMap { it.second }.map { it.path to it.message }
+        // 空の値の必須は、項目の場所（output）に出る（build は型が any で、空の値は必須の指摘にならない）
+        assertEquals(
+            listOf(listOf<Any>("id") to "必須項目「生成の定義ID」が未設定です", listOf<Any>("output") to "必須項目「作る文書の場所」が未設定です"),
+            issues,
+        )
+    }
+
+    @Test
+    fun `kind を書き換えて保存すると その種類のメタスキーマに切り替わる`() {
+        Files.createDirectories(dir.resolve(".yde/transforms"))
+        Files.writeString(dir.resolve(".yde/transforms/names.yaml"), "id: names\noutput: todos/x.yaml\nbuild: { value: 1 }\nrules:\n  - { id: a, build: x }\n")
+        val (state, doc) = open(".yde/transforms/names.yaml")
+        assertEquals("builtin-transform", doc.schema?.id)
+        val root = doc.root as YNode.Map
+        root.entries.remove("output")
+        root.entries.remove("build")
+        root.entries["kind"] = YNode.Scalar("library")
+        doc.markEdited()
+        assertEquals("builtin-transform", doc.schema?.id, "保存するまでは、保存した内容の種類のまま")
+        state.saveCurrent()
+        assertFalse(doc.dirty, state.status)
+        assertEquals("builtin-transform-library", doc.schema?.id, "保存すると、規則ライブラリのメタスキーマになる")
+        assertEquals(emptyList(), issuesOf(state, "names.yaml"))
     }
 
     @Test

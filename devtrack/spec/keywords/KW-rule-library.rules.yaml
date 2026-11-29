@@ -1,0 +1,12 @@
+id: KW-rule-library.rules
+key: "rules"
+context: CTX-rule-library
+value_contexts: [CTX-template-rule]
+order: 4
+status: stable
+forms:
+  - required: true
+    value: "{id, when, with, build} の配列（1 つ以上）"
+    meaning: >-
+      生成の定義が $apply で使う規則。規則は単体で検査します。$apply できるのは同じライブラリの規則だけで、取り込む定義の規則は呼べません。
+      規則の中の $of: model は、取り込む定義の業務モデル（input の結果）です。同じ ID の規則を複数書くと、when を上から順に調べる別案になります。

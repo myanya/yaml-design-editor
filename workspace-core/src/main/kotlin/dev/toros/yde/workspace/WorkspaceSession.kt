@@ -711,8 +711,9 @@ class WorkspaceSession private constructor(
             val plan = SemanticRefactor.plan(derived.semantic, schemaSemantics(), request) { id ->
                 workingDocuments[id]?.document?.documents?.firstOrNull()
             }
-            val oldSchema = schemas.firstOrNull { it.matches(request.from.value) }
-            val newSchema = schemas.firstOrNull { it.matches(request.to.value) }
+            val moved = workingDocuments[request.from]?.document?.documents?.firstOrNull()
+            val oldSchema = WorkspaceReader.matchingSchema(request.from.value, moved, schemas)
+            val newSchema = WorkspaceReader.matchingSchema(request.to.value, moved, schemas)
             val warning = if (oldSchema?.id != newSchema?.id) {
                 listOf("スキーマの適用が変わります: ${oldSchema?.id ?: "（なし）"} → ${newSchema?.id ?: "（なし）"}")
             } else emptyList()
@@ -859,7 +860,7 @@ class WorkspaceSession private constructor(
         val schemaTouched = layout.zoneOf(rel) == WorkspaceLayout.Zone.SCHEMAS ||
             schemas.any { s -> s.derive?.matchesSource(rel) == true }
         val candidate = LinkedHashMap(workingDocuments)
-        candidate[id] = existing?.copy(document = copied)
+        candidate[id] = existing?.let { reassigned(id, it.copy(document = copied)) }
             ?: WorkspaceDocument(copied, null, WorkspaceReader.assignSchemaId(rel, copied, schemas, layout), layout.inLedger(rel))
         commitCandidate(candidate, touched = setOf(id), removed = emptySet(), schemaTouched = schemaTouched)
         return TransactionResult(true, null, version)
@@ -1091,7 +1092,7 @@ class WorkspaceSession private constructor(
             }
             val rel = id.value
             val existing = candidate[id]
-            candidate[id] = existing?.copy(document = doc)
+            candidate[id] = existing?.let { reassigned(id, it.copy(document = doc)) }
                 ?: WorkspaceDocument(doc, null, WorkspaceReader.assignSchemaId(rel, doc, schemas, layout), layout.inLedger(rel))
             touched += id
         }
@@ -1120,6 +1121,18 @@ class WorkspaceSession private constructor(
 
     // ---------------------------------------------------------------- 適用の本体（CoW）
 
+    /**
+     * 中身でメタスキーマが決まる場所（transforms ゾーン。kind: library は規則ライブラリのメタスキーマ）の文書は、中身を変えたら
+     * スキーマを割り当て直す（kind を書き換えた直後から、その種類の検証になる）。トランザクションの適用・文書の置き換え・
+     * 未保存の編集を重ねた導出が共有する。ほかの場所の割り当ては場所だけで決まるので変えない（schemas ゾーンは、スキーマの
+     * 再構築で割り当て直す）。
+     */
+    private fun reassigned(id: DocumentId, d: WorkspaceDocument): WorkspaceDocument {
+        if (layout.zoneOf(id.value) != WorkspaceLayout.Zone.TRANSFORMS) return d
+        val schemaId = WorkspaceReader.assignSchemaId(id.value, d.document, schemas, layout)
+        return if (schemaId == d.schemaId) d else d.copy(schemaId = schemaId)
+    }
+
     private fun applyOperations(
         operations: List<WorkspaceOperation>,
         requireValid: Boolean,
@@ -1139,7 +1152,7 @@ class WorkspaceSession private constructor(
                         val roots = d.document.documents.map { it.deepCopy() }
                         val root = roots.firstOrNull() ?: error("空の文書は編集できません: ${op.documentId.value}")
                         val inverse = YamlEdit.applyBatch(root, EditBatch(op.operations))
-                        candidate[op.documentId] = d.copy(document = d.document.copy(documents = roots))
+                        candidate[op.documentId] = reassigned(op.documentId, d.copy(document = d.document.copy(documents = roots)))
                         inverseOps.add(0, WorkspaceOperation.EditDocument(op.documentId, inverse))
                     }
                     is WorkspaceOperation.CreateDocument -> {
@@ -1165,9 +1178,9 @@ class WorkspaceSession private constructor(
                                 d.document.copy(documents = d.document.documents.map { it.deepCopy() }),
                             ),
                         )
-                        candidate[op.documentId] = d.copy(
+                        candidate[op.documentId] = reassigned(op.documentId, d.copy(
                             document = op.document.copy(documents = op.document.documents.map { it.deepCopy() }),
-                        )
+                        ))
                     }
                     is WorkspaceOperation.DeleteDocument -> {
                         val d = candidate.remove(op.documentId)

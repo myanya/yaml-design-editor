@@ -111,7 +111,7 @@ build:
 ## 規則ライブラリの規則は、取り込む定義の規則を呼べない（単体で検査する）
 
 - ID: EX-generate-library-closed
-- 示す仕様: KW-generator.kind・KW-generator.uses
+- 示す仕様: KW-rule-library.rules・KW-generator.uses
 - 結果: 通る（誤りも警告も無い）
 
 生成は誤りになる（文面に「lib/action-rules.yaml（規則ライブラリ）: 規則「method」が rules にありません」を含む）。
@@ -223,8 +223,8 @@ rules:
 ## 規則ライブラリに output や build を書くと、文書の検証でエラーになる
 
 - ID: EX-generate-library-rules-only
-- 示す仕様: KW-generator.kind・KW-generator.output・KW-generator.build
-- 結果: 検証のエラーになる（文面に「書けるのは kind・id・name・description・rules だけです」を含む）
+- 示す仕様: CTX-rule-library・KW-rule-library.kind
+- 結果: 検証のエラーになる（文面に「スキーマに定義されていない項目です: output」を含む）
 
 `.yde/schemas/task.yaml`
 
@@ -265,7 +265,7 @@ rules:
 ## 規則ライブラリの規則を uses で取り込み、$apply で使う（ライブラリ自体は文書を作らない）
 
 - ID: EX-generate-library-uses
-- 示す仕様: KW-generator.kind・KW-generator.uses・KW-generator.rules・KW-template.$apply
+- 示す仕様: KW-generator.uses・KW-rule-library.kind・KW-rule-library.rules・KW-template.$apply
 - 結果: 通る（誤りも警告も無い）
 
 生成する `design/actions/finish-task.yaml`
@@ -341,6 +341,33 @@ build:
   name: { $apply: titled, $with: { prefix: 操作 } }
   method: { $apply: method }
   all: { $apply: all-actions }
+rules:
+  - { id: method, build: { $case: { $copy: id }, $as: camel } }
+```
+
+## 生成の定義に output を書かないと、文書の検証で output の場所にエラーが出る
+
+- ID: EX-generate-output-required
+- 示す仕様: KW-generator.output・KW-generator.kind
+- 結果: 検証のエラーになる（文面に「.yde/transforms/summary.yaml output: 必須項目「作る文書の場所」が未設定です」を含む）
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+```
+
+`.yde/transforms/summary.yaml`
+
+```yaml
+id: summary
 rules:
   - { id: method, build: { $case: { $copy: id }, $as: camel } }
 ```
