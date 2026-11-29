@@ -1,0 +1,964 @@
+id: TEST-PROGRESS
+title: 進捗の階層・集計・完了条件
+description: 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-P-001
+  title: 原本のスキーマ・参照・完了条件
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current / raw / warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  legacy: verify_progress.py / 01
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-002
+  title: 目標別の集計
+  command: view
+  args:
+  - work-goals
+  checks: []
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-003
+  title: 工程別の集計
+  command: view
+  args:
+  - work-plan
+  checks: []
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-004
+  title: 具体作業一覧
+  command: view
+  args:
+  - work-tasks
+  checks: []
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-005
+  title: 階層に欠落・重複がない
+  command: view
+  args:
+  - work-breakdown
+  checks:
+  - title: current / ids
+    path:
+    - current
+    - ids
+    operator: unique
+    expected: true
+  - title: current / ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expectedFrom:
+    - saved
+    - CHECK-P-004
+    - ids
+  - title: projected / 目標ID
+    path:
+    - projected
+    - 目標ID
+    operator: unordered-equals
+    expectedFrom:
+    - saved
+    - CHECK-P-002
+    - ids
+  - title: projected / 工程ID
+    path:
+    - projected
+    - 工程ID
+    operator: unordered-equals
+    expectedFrom:
+    - saved
+    - CHECK-P-003
+    - ids
+  legacy: verify_progress.py / 02
+  project:
+    目標ID:
+      $group: current.rows
+      $by:
+        $copy: values.目標ID
+      $build:
+        $copy: key
+    工程ID:
+      $group: current.rows
+      $by:
+        $copy: values.工程ID
+      $build:
+        $copy: key
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-006
+  title: 上位の状態別集計が明細と一致
+  command: view
+  args:
+  - work-breakdown
+  checks:
+  - title: projected / 目標ID集計
+    path:
+    - projected
+    - 目標ID集計
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - 目標ID明細
+  - title: projected / 工程ID集計
+    path:
+    - projected
+    - 工程ID集計
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - 工程ID明細
+  legacy: verify_progress.py / 03
+  project:
+    目標ID集計:
+      $each: saved.CHECK-P-002.rows
+      $build:
+        id:
+          $copy: id
+        計画済み作業:
+          $value:
+            number:
+              path: values.計画済み作業
+        完了:
+          $value:
+            number:
+              path: values.完了
+        作業中:
+          $value:
+            number:
+              path: values.作業中
+        確認待ち:
+          $value:
+            number:
+              path: values.確認待ち
+        未着手:
+          $value:
+            number:
+              path: values.未着手
+    目標ID明細:
+      $group: current.rows
+      $by:
+        $copy: values.目標ID
+      $build:
+        id:
+          $copy: key
+        計画済み作業:
+          $value:
+            count:
+              path: items
+        完了:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: done
+                $then: 1
+        作業中:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: in-progress
+                $then: 1
+        確認待ち:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: review
+                $then: 1
+        未着手:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: planned
+                $then: 1
+    工程ID集計:
+      $each: saved.CHECK-P-003.rows
+      $build:
+        id:
+          $copy: id
+        計画済み作業:
+          $value:
+            number:
+              path: values.計画済み作業
+        完了:
+          $value:
+            number:
+              path: values.完了
+        作業中:
+          $value:
+            number:
+              path: values.作業中
+        確認待ち:
+          $value:
+            number:
+              path: values.確認待ち
+        未着手:
+          $value:
+            number:
+              path: values.未着手
+    工程ID明細:
+      $group: current.rows
+      $by:
+        $copy: values.工程ID
+      $build:
+        id:
+          $copy: key
+        計画済み作業:
+          $value:
+            count:
+              path: items
+        完了:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: done
+                $then: 1
+        作業中:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: in-progress
+                $then: 1
+        確認待ち:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: review
+                $then: 1
+        未着手:
+          $apply: count-values
+          $with:
+            values:
+              $each: items
+              $build:
+                $when:
+                  path: values.状態
+                  equals: planned
+                $then: 1
+  rules:
+  - id: count-values
+    with:
+    - values
+    build:
+      $value:
+        count:
+          each:
+            of: values
+            path: .
+          value: 1
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-007
+  title: 工程で絞り込む
+  command: view
+  args:
+  - work-tasks
+  checks:
+  - title: current / ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - 配下作業
+  params:
+    parent: WP-40
+  legacy: verify_progress.py / 04
+  project:
+    配下作業:
+      $each: saved.CHECK-P-005.rows
+      $build:
+        $when:
+          path: values.工程ID
+          equals: WP-40
+        $then:
+          $copy: id
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-008
+  title: 工程と状態で絞り込む
+  command: view
+  args:
+  - work-tasks
+  checks:
+  - title: current / ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - 未着手作業
+  params:
+    parent: WP-40
+    status: planned
+  project:
+    未着手作業:
+      $each: saved.CHECK-P-005.rows
+      $build:
+        $when:
+        - path: values.工程ID
+          equals: WP-40
+        - path: values.状態
+          equals: planned
+        $then:
+          $copy: id
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-009
+  title: 工程の個票には直下の具体作業がある
+  command: view
+  args:
+  - work-detail
+  - planning/work-packages/WP-40.yaml
+  checks:
+  - title: current / children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expectedFrom:
+    - saved
+    - CHECK-P-007
+    - ids
+  legacy: verify_progress.py / 05
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-010
+  title: 目標の個票には直下の工程がある
+  command: view
+  args:
+  - work-detail
+  - planning/work-packages/WP-G2.yaml
+  checks:
+  - title: current / children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - 直下工程
+  project:
+    直下工程:
+      $group:
+        $each: saved.CHECK-P-005.rows
+        $build:
+          $when:
+            path: values.目標ID
+            equals: WP-G2
+          $then:
+            $copy: .
+      $by:
+        $copy: values.工程ID
+      $build:
+        $copy: key
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-011
+  title: 具体作業から根拠へ辿れる
+  command: view
+  args:
+  - work-detail-card
+  - WP-40-01
+  checks:
+  - title: current / raw / sections
+    path:
+    - current
+    - raw
+    - sections
+    operator: text-contains
+    expected: evidence
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-012
+  title: 進捗ダッシュボードを解決
+  command: view
+  args:
+  - progress-dashboard
+  checks: []
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-013
+  title: 進捗の再生成結果と全階層の表示
+  command: report
+  args:
+  - work-progress
+  - --out
+  - output/progress.md
+  checks:
+  - title: texts / output/progress.md
+    path:
+    - texts
+    - output/progress.md
+    operator: occurrences
+    expectedFrom:
+    - projected
+    - 見出しと全作業
+  sameFiles:
+  - output/progress.md
+  texts:
+  - output/progress.md
+  legacy: verify_progress.py / 06
+  project:
+    見出しと全作業:
+      $concat:
+      - - text: '
+
+            ### '
+          count:
+            $value:
+              count:
+                path: saved.CHECK-P-002.rows
+        - text: '
+
+            #### '
+          count:
+            $value:
+              count:
+                path: saved.CHECK-P-003.rows
+      - $each: saved.CHECK-P-004.rows
+        $build:
+          text:
+            $format: '| [{id} '
+          count: 1
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-014
+  title: 状態変更は該当目標だけに反映
+  command: view
+  args:
+  - work-goals
+  checks:
+  - title: projected / 変更後
+    path:
+    - projected
+    - 変更後
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - 予想される増減
+  prepare:
+  - file: planning/work-packages/WP-40-01.yaml
+    ops:
+    - op: set
+      path: status
+      value: in-progress
+  legacy: verify_progress.py / 07
+  project:
+    変更後:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        計画済み作業:
+          $value:
+            number:
+              path: values.計画済み作業
+        完了:
+          $value:
+            number:
+              path: values.完了
+        作業中:
+          $value:
+            number:
+              path: values.作業中
+        確認待ち:
+          $value:
+            number:
+              path: values.確認待ち
+        未着手:
+          $value:
+            number:
+              path: values.未着手
+    予想される増減:
+      $concat:
+      - $each: saved.CHECK-P-002.rows
+        $build:
+          $when:
+            path: id
+            equals: WP-G2
+          $then:
+            id:
+              $copy: id
+            計画済み作業:
+              $value:
+                number:
+                  path: values.計画済み作業
+            完了:
+              $value:
+                add:
+                - number:
+                    path: values.完了
+                - -1
+            作業中:
+              $value:
+                add:
+                - number:
+                    path: values.作業中
+                - 1
+            確認待ち:
+              $value:
+                number:
+                  path: values.確認待ち
+            未着手:
+              $value:
+                number:
+                  path: values.未着手
+      - $each: saved.CHECK-P-002.rows
+        $build:
+          $when:
+            path: id
+            notEquals: WP-G2
+          $then:
+            id:
+              $copy: id
+            計画済み作業:
+              $value:
+                number:
+                  path: values.計画済み作業
+            完了:
+              $value:
+                number:
+                  path: values.完了
+            作業中:
+              $value:
+                number:
+                  path: values.作業中
+            確認待ち:
+              $value:
+                number:
+                  path: values.確認待ち
+            未着手:
+              $value:
+                number:
+                  path: values.未着手
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-015
+  title: 状態変更は該当工程だけに反映
+  command: view
+  args:
+  - work-plan
+  checks:
+  - title: projected / 変更後
+    path:
+    - projected
+    - 変更後
+    operator: unordered-equals
+    expectedFrom:
+    - projected
+    - 予想される増減
+  project:
+    変更後:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        計画済み作業:
+          $value:
+            number:
+              path: values.計画済み作業
+        完了:
+          $value:
+            number:
+              path: values.完了
+        作業中:
+          $value:
+            number:
+              path: values.作業中
+        確認待ち:
+          $value:
+            number:
+              path: values.確認待ち
+        未着手:
+          $value:
+            number:
+              path: values.未着手
+    予想される増減:
+      $concat:
+      - $each: saved.CHECK-P-003.rows
+        $build:
+          $when:
+            path: id
+            equals: WP-40
+          $then:
+            id:
+              $copy: id
+            計画済み作業:
+              $value:
+                number:
+                  path: values.計画済み作業
+            完了:
+              $value:
+                add:
+                - number:
+                    path: values.完了
+                - -1
+            作業中:
+              $value:
+                add:
+                - number:
+                    path: values.作業中
+                - 1
+            確認待ち:
+              $value:
+                number:
+                  path: values.確認待ち
+            未着手:
+              $value:
+                number:
+                  path: values.未着手
+      - $each: saved.CHECK-P-003.rows
+        $build:
+          $when:
+            path: id
+            notEquals: WP-40
+          $then:
+            id:
+              $copy: id
+            計画済み作業:
+              $value:
+                number:
+                  path: values.計画済み作業
+            完了:
+              $value:
+                number:
+                  path: values.完了
+            作業中:
+              $value:
+                number:
+                  path: values.作業中
+            確認待ち:
+              $value:
+                number:
+                  path: values.確認待ち
+            未着手:
+              $value:
+                number:
+                  path: values.未着手
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-016
+  title: 未完了の子が残る親の完了を拒否
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current / raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未完了の子作業がある工程・目標は完了にできません。
+  restore:
+  - planning/work-packages/WP-40-01.yaml
+  prepare:
+  - file: planning/work-packages/WP-00-01.yaml
+    ops:
+    - op: set
+      path: status
+      value: in-progress
+  legacy: verify_progress.py / 08
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-017
+  title: 洗い出し途中の完了を拒否
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current / raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 洗い出し途中の範囲を完了にしないでください。
+  restore:
+  - planning/work-packages/WP-00-01.yaml
+  prepare:
+  - file: planning/work-packages/WP-40-01.yaml
+    ops:
+    - op: set
+      path: breakdown
+      value: provisional
+  legacy: verify_progress.py / 09
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-018
+  title: 根拠が空の完了を拒否
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current / raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 作業の完了には成果・確認の根拠ファイルが必要です。
+  restore:
+  - planning/work-packages/WP-40-01.yaml
+  prepare:
+  - file: planning/work-packages/WP-40-01.yaml
+    ops:
+    - op: set
+      path: evidence
+      value: []
+  legacy: verify_progress.py / 10
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-019
+  title: 具体作業同士の親子を拒否
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current / raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 具体作業の親は工程にしてください。
+  restore:
+  - planning/work-packages/WP-40-01.yaml
+  prepare:
+  - file: planning/work-packages/WP-40-01.yaml
+    ops:
+    - op: set
+      path: parent
+      value: WP-40-02
+  legacy: verify_progress.py / 11
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-020
+  title: 親がない具体作業を拒否
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current / raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 工程と具体作業には親が必要です。
+  restore:
+  - planning/work-packages/WP-40-01.yaml
+  prepare:
+  - file: planning/work-packages/WP-40-01.yaml
+    ops:
+    - op: delete
+      path: parent
+  legacy: verify_progress.py / 12
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-021
+  title: 親子の循環を拒否
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current / raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 循環
+  restore:
+  - planning/work-packages/WP-40-01.yaml
+  prepare:
+  - file: planning/work-packages/WP-40.yaml
+    ops:
+    - op: set
+      path: parent
+      value: WP-40-01
+  legacy: verify_progress.py / 13
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-022
+  title: 子のない工程を拒否
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current / raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 目標・共通作業・工程には具体化した子項目を置いてください。
+  restore:
+  - planning/work-packages/WP-40.yaml
+  prepare:
+  - file: planning/work-packages/WP-99.yaml
+    create: true
+    content:
+      id: WP-99
+      title: 子のない工程の負例
+      status: planned
+      owner: Codex
+      dependsOn:
+      - WP-20
+      - WP-30
+      startCondition: 展開する範囲の仕様と試作結果を利用できる。全カタログの分解完了を待たず、境界を明記して順次進める。
+      objective: 主要な例外経路と運用支援をモデル化し、できない部分を明らかにする。
+      deliverables:
+      - 回答変更と確定取り下げ
+      - 管理業務のモデル
+      - 通常・例外・不正操作のシナリオ
+      - 外部連携と非機能の評価項目
+      acceptance:
+      - 回答更新・確定取り下げ・再調整を再現するか、阻害要因を根拠付きの差異として記録する。
+      - 運用支援の各仕様に対応または理由付きの差異がある。
+      - 定義の不足とYDEの制約と資料の不明点を区別している。
+      notes: 入力・年齢の暫定計算、医療圏別通知、他院通知、医療機関・通知先マスタ保守へ展開。QRコード・ユーザー保守・時間制御・実認証と配信は残る。可視範囲の模擬をアクセス制御の実現として数えない。
+      kind: phase
+      parent: WP-G2
+      order: 40
+      breakdown: provisional
+      summary: 入力・通知先選定・運用マスタの代表範囲を追加し、96ステップを確認。
+      nextAction: WP-40-02で入力規則を照合し、QR・利用者・時間制御へ進む。
+      evidence: []
+      references: []
+  legacy: verify_progress.py / 14
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-023
+  title: 生成入力に作業管理を混ぜない
+  command: generate
+  args:
+  - --model
+  - --scope
+  - business
+  checks:
+  - title: current / entityIds
+    path:
+    - current
+    - entityIds
+    operator: unordered-equals
+    expected:
+    - care-case
+    - care-response
+    - hospital
+    - emergency-team
+    - care-platform
+    - medical-area
+    - emergency-phone
+    - hospital-phone
+  restore:
+  - planning/work-packages/WP-99.yaml
+  legacy: verify_progress.py / 15
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-024
+  title: 負例の復元後の検証
+  command: validate
+  args: []
+  checks:
+  - title: current / raw / errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current / raw / warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  legacy: verify_progress.py / 16
+  source: assurance/tests/suites/progress.yaml
+- id: CHECK-P-025
+  title: 検証管理の一覧・状態遷移・負例を解決
+  source: assurance/tests/suites/progress.yaml
+  command: view
+  args:
+  - verification-dashboard
+  checks:
+  - title: ビュー定義に解決エラーがない
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+- id: CHECK-P-026
+  title: 検証一覧をYAML原本から再生成
+  source: assurance/tests/suites/progress.yaml
+  command: report
+  args:
+  - verification-catalog
+  - --out
+  - output/verification.md
+  sameFiles:
+  - output/verification.md
+  checks: []

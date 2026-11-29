@@ -1,0 +1,32 @@
+id: WP-50-06
+title: 検証内容をYAMLで管理しYDEで実行する
+kind: task
+parent: WP-50
+order: 5006
+breakdown: defined
+status: done
+owner: Codex
+summary: 検証の順序・入力・期待値をYAMLへ移し、YDEの一覧・変換・標準状態遷移検証と共通ランナーを用意した。旧96回の業務CLIと進捗16項目の対応を保持し、失敗を成功にしない負例を追加した。
+nextAction: WP-50-04で、検証定義と証跡の版照合を再評価の運用へ組み込む。
+evidence:
+- assurance/VERIFICATION.md
+- assurance/tests/suites/business.yaml
+- assurance/tests/suites/progress.yaml
+- assurance/tests/suites/lifecycle.yaml
+- assurance/tests/runner-probes.yaml
+- output/verification.md
+references: []
+dependsOn:
+- WP-50-05
+startCondition: 既存の検証スクリプトと実行記録を確認し、標準機能と実行補助の担当範囲を定める。
+objective: 検証の内容をYDEで管理し、個別の手順や期待値をPythonに持たせない。
+deliverables:
+- 検証手順・入力・期待値のYAML原本とスキーマ
+- YDE標準の状態遷移シナリオと、連続実行を補う共通ランナー
+- YDEで生成する検証一覧、移行の対応表、実行証跡
+acceptance:
+- 検証内容をYDEで編集・参照・検証でき、一覧を原本から再生成できる。
+- 既存の業務・進捗の検証範囲を保ち、失敗を成功として記録しないことを確認している。
+- YAMLに業務別の入力・期待値を集約し、Pythonは共通の実行・比較・記録だけを担当する。
+- 原本を変更せずに再実行でき、旧証跡を保持して現在の版の証跡へ参照を更新している。
+notes: YDE本体は拡張しない。標準の状態遷移検証はケース間で結果を引き継がないため、連続操作は作業コピーで補う。

@@ -1,0 +1,78 @@
+suiteFile: assurance/tests/suites/probe.yaml
+suite:
+  id: TEST-PROBE
+  title: 検証処理の負例
+  description: 作業コピーだけに生成する。誤った検証が成功の証跡にならないことを確認する。
+  projection: assurance/projections/cli-result.yaml
+cases:
+- title: 期待値の不一致を失敗として記録する
+  message: 期待値と一致しません
+  step:
+    id: CHECK-PROBE
+    title: 意図的な誤った期待値
+    source: assurance/tests/suites/probe.yaml
+    command: validate
+    checks:
+    - title: エラーが9999件あるという誤った期待
+      path:
+      - current
+      - raw
+      - errors
+      operator: equals
+      expected: 9999
+  id: PROBE-01
+- title: 比較値の欠落を成功にしない
+  message: 比較する値がありません
+  step:
+    id: CHECK-PROBE
+    title: 意図的な存在しない値
+    source: assurance/tests/suites/probe.yaml
+    command: validate
+    checks:
+    - title: 欠落をnullと同一視しない
+      path:
+      - current
+      - raw
+      - missingKey
+      operator: equals
+      expected: null
+  id: PROBE-02
+- title: 未知の比較方法をYDEスキーマが拒否する
+  message: 実行前の YDE 検証に失敗しました
+  step:
+    id: CHECK-PROBE
+    title: 比較方法の綴り間違い
+    source: assurance/tests/suites/probe.yaml
+    command: validate
+    checks:
+    - title: 未知の比較
+      path:
+      - current
+      - raw
+      - errors
+      operator: misspelled
+      expected: 0
+  id: PROBE-03
+- title: 拒否されるはずの操作の成功を失敗にする
+  message: 拒否すべき操作が成功しました
+  step:
+    id: CHECK-PROBE
+    title: 正常な検証を拒否と誤認しない
+    source: assurance/tests/suites/probe.yaml
+    command: validate
+    rejection: 存在しない拒否理由
+    checks: []
+  id: PROBE-04
+- id: PROBE-05
+  title: 件数の真偽値を整数と同一視しない
+  message: 比較方法の期待値の型が不正です
+  step:
+    id: CHECK-PROBE
+    title: 空配列の件数とfalseを同一視しない
+    source: assurance/tests/suites/probe.yaml
+    command: validate
+    checks:
+    - title: 件数には整数を指定する
+      path: [current, raw, files]
+      operator: count
+      expected: false

@@ -1,0 +1,15 @@
+id: verification-suites
+name: 検証スイートの一覧
+rows:
+  match:
+  - node:
+      entity: verification-suite
+      bind: s
+columns:
+- label: 確認範囲と限界
+  schemaId: verification-suite
+  path: description
+- label: 手順数
+  value:
+    count:
+      path: steps

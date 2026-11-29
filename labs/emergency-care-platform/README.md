@@ -47,8 +47,10 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 | `.yde/schemas/`・`.yde/views/` | 台帳の定義と表示 |
 | `data/` | 運用マスタ1（医療圏2・救急隊1・医療機関2・救急隊番号1・病院番号3）と搬送事案1の架空データ |
 | `assurance/` | 対応、差異、判断、シナリオ、実行証跡 |
-| `scripts/verify.py`・`scripts/check_evidence.py` | 作業コピーでの受入検証と証跡の版照合 |
-| `scripts/verify_progress.py` | 進捗の集計・階層・完了条件と生成レポートの検証 |
+| `assurance/tests/`・`assurance/behavior/` | 検証の順序・入力・期待値・状態遷移と版照合のYAML原本 |
+| `assurance/projections/` | CLI結果から比較値を取り出すYDEの変換定義 |
+| `scripts/run_checks.py` | 作業コピーでのCLI実行・比較・証跡記録を行う共通ランナー |
+| `.yde/reports/assurance/`・`output/verification.md` | 検証一覧の定義と生成結果 |
 
 業務モデルの定義は `.yde/schemas/business/` と `.yde/views/business/` に置いています。
 `generate --model --scope business` で、カタログ・作業管理を含まない8エンティティの生成入力を取り出せます。アプリ生成は後続です。
@@ -82,28 +84,31 @@ $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
 
 ## 受入検証と証跡の更新
 
-リポジトリのルートで実行します。Pythonの外部パッケージは不要です。
+検証内容の原本はYAMLです。[検証一覧](output/verification.md)から各手順へ辿れます。
+YDEでは「検証スイートの一覧」「検証手順と期待値」を開き、入力・比較する値・期待値を編集できます。
+実行方式と変更手順は[検証管理](assurance/VERIFICATION.md)を参照してください。
+
+初回はリポジトリのルートでCLIと作業用Python環境を用意します。共通ランナーのYAML読込にはPyYAMLを使います。
 
 ```powershell
 $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
 .\gradlew.bat :cli:cliDist --console=plain
-py -3 labs/emergency-care-platform/scripts/verify.py --output scratchpad/emergency-care-checks/replay.json
-py -3 labs/emergency-care-platform/scripts/check_evidence.py
-py -3 labs/emergency-care-platform/scripts/verify_progress.py --output scratchpad/emergency-care-checks/progress-replay.json
+py -3 -m venv scratchpad/emergency-care-checks/venv
+& scratchpad/emergency-care-checks/venv/Scripts/python.exe -m pip install -r labs/emergency-care-platform/scripts/requirements.txt
 ```
 
-検証は作業コピーに対して搬送調整、入力境界、通知先選定、マスタ保守、状態と搬送先の整合性、ビュー・生成入力・判定台帳の負例を確認します。ステップ数と結果は最新の確認記録に記載しています。
-元の架空データは変更しません。GUIの表示・操作は未確認で、CLIで同じ定義の計画・適用・ビュー解決を検証しています。
-画面配置などの個人状態 `.yde/state/` はコピーしません。検証中にモデル・カタログ・検証スクリプトが変わった場合は証跡の保存を止めます。
+原本を編集した後は一覧を再生成し、全スイートを実行します。
 
-`check_evidence.py` は、モデル・初期データ・カタログ・検証スクリプト・資料取得記録のハッシュと、各原資料のSHA-256を確認します。
-テキストのハッシュは改行をLFに正規化し、原資料は取得したバイト列のまま照合します。
-変更後に不一致となった証跡を現在の適合根拠として使わず、該当評価を未評価に戻して再実行してください。YDEのビューだけでは証跡の鮮度を自動更新しません。
+```powershell
+.\yde.cmd report labs/emergency-care-platform work-progress --out output/progress.md
+.\yde.cmd report labs/emergency-care-platform verification-catalog --out output/verification.md
+& scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-checks/replay.json
+& scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --check-evidence scratchpad/emergency-care-checks/replay.json
+```
 
-新しい実行証跡は旧記録を残して別名で保存し、`assurance/runs/` の実行記録と評価側の参照を更新します。
-現在の記録と残作業は[入力・通知・マスタの確認記録](assurance/EXPANSION.md)を参照してください。
-過去の[代表モデルの確認記録](assurance/PILOT.md)と[準備記録](planning/PREPARATION.md)は当時の記録として保持しています。
+検証はスイートごとに新しい作業コピーを作り、業務操作・進捗・状態遷移を確認します。原本の架空データは変更しません。
+GUIの表示・操作は未確認で、CLIで同じ定義の計画・適用・ビュー解決を検証しています。実SMS・認証は接続しません。
+失敗時も`result: failed`の証跡を残します。検証中に原本が変わった場合も成功とは記録しません。
 
-進捗管理の検証は作業コピーで状態を変更し、工程・目標の内訳への反映、親子の辿り方、不正な完了や階層の拒否、レポートの一致を確認します。
-計画のハッシュは業務モデル・カタログと別に保存します。[進捗管理の確認記録](assurance/evidence/progress-01.json)はその版の結果で、変更後は再実行します。
-GUIの表示・クリック操作は未確認です。ここでの確認はCLIでのビュー解決までです。
+新しい証跡は旧記録を残して別名で保存し、`assurance/runs/`と評価側の参照を更新します。版が一致しない証跡を現在の充足根拠にしません。
+過去の[入力・通知・マスタの確認記録](assurance/EXPANSION.md)、[代表モデルの確認記録](assurance/PILOT.md)、[進捗管理の確認記録](assurance/evidence/progress-01.json)は当時の記録として保持しています。

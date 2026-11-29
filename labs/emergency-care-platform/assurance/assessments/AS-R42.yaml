@@ -9,7 +9,7 @@ model:
 - delete-emergency-phone
 - emergency-phone-master
 evidence:
-- RUN-EXPANSION-01
+- RUN-YAML-01
 gaps:
 - GAP-01
-rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-EXPANSION-01で確認した。 模擬モデルで実行した部分だけを評価し、認証・画面・未確定規則などは差異に残す。
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-01で確認した。 模擬モデルで実行した部分だけを評価し、認証・画面・未確定規則などは差異に残す。

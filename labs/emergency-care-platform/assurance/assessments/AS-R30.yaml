@@ -9,6 +9,6 @@ model:
 - withdraw-case
 - care-response
 evidence:
-- RUN-EXPANSION-01
+- RUN-YAML-01
 gaps: []
-rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-EXPANSION-01で確認した。
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-01で確認した。

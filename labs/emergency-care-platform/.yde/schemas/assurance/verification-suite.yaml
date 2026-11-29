@@ -1,0 +1,179 @@
+id: verification-suite
+name: 検証スイート
+kind: document
+match: assurance/tests/suites/*.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: verification-suite
+    defines: true
+  fields:
+  - key: id
+    label: スイートID
+    type: id
+    pattern: TEST-.+
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
+  - key: description
+    label: 確認範囲と限界
+    type: text
+    required: true
+  - key: projection
+    label: CLI結果のYDE変換
+    type: file
+    required: true
+  - key: steps
+    label: 順番に実行する検証
+    type: array
+    item:
+      type: object
+      unknownFields: error
+      entity:
+        type: verification-step
+        defines: true
+      fields:
+      - key: id
+        label: 手順ID
+        type: id
+        required: true
+        pattern: CHECK-.+
+      - key: title
+        label: 確認内容
+        type: line
+        role: title
+        required: true
+      - key: legacy
+        label: 移行元の検査
+        type: line
+      - key: scenarios
+        label: 関連シナリオ
+        type: array
+        item:
+          type: ref
+          idPatterns:
+          - SCEN-*
+      - key: command
+        label: YDE命令
+        type: enum
+        values:
+        - value: action
+          label: action
+        - value: entity
+          label: entity
+        - value: view
+          label: view
+        - value: validate
+          label: validate
+        - value: generate
+          label: generate
+        - value: behavior-scenarios
+          label: behavior-scenarios
+        - value: report
+          label: report
+        required: true
+      - key: args
+        label: 引数
+        type: array
+        item:
+          type: line
+      - key: params
+        label: 入力パラメータ
+        type: map
+        value:
+          type: any
+      - key: rejection
+        label: 期待する拒否理由
+        type: line
+      - key: unchanged
+        label: 変更してはいけないファイルのglob
+        type: array
+        item:
+          type: line
+      - key: restore
+        label: 原本へ戻す相対パス
+        type: array
+        item:
+          type: line
+      - key: sameFiles
+        label: 原本と再生成結果を比較する相対パス
+        type: array
+        item:
+          type: line
+      - key: prepare
+        label: 作業コピーに適用するYDE変更セット
+        type: array
+        item:
+          type: any
+      - key: project
+        label: 比較値を抽出するYDE変換
+        type: any
+      - key: checks
+        label: 期待値
+        type: array
+        item:
+          type: object
+          unknownFields: error
+          fields:
+          - key: title
+            label: 確認点
+            type: line
+            required: true
+          - key: path
+            label: 比較値の場所（キー・添字）
+            type: array
+            item:
+              type: any
+            required: true
+          - key: operator
+            label: 比較方法
+            type: enum
+            values:
+            - value: equals
+              label: equals
+            - value: unordered-equals
+              label: unordered-equals
+            - value: contains
+              label: contains
+            - value: text-contains
+              label: text-contains
+            - value: at-least
+              label: at-least
+            - value: count
+              label: count
+            - value: unique
+              label: unique
+            - value: each-equals
+              label: each-equals
+            - value: absent-keys
+              label: absent-keys
+            - value: occurrences
+              label: 出現回数
+            required: true
+          - key: expected
+            label: 期待値
+            type: any
+          - key: expectedFrom
+            label: 先行結果を期待値にする場所
+            type: array
+            item:
+              type: any
+      - key: texts
+        label: 比較用の生成文書
+        type: array
+        item:
+          type: line
+      - key: rules
+        label: YDE変換の共通規則
+        type: array
+        item:
+          type: any
+      - key: source
+        label: 検証原本
+        type: file
+        required: true
+    required: true

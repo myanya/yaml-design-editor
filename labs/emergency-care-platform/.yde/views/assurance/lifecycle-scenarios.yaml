@@ -1,0 +1,23 @@
+id: lifecycle-scenarios
+name: 標準の状態遷移検証
+rows:
+  match:
+  - node:
+      entity: lifecycle-scenario
+      bind: c
+columns:
+- label: 操作
+  schemaId: behavior-scenarios
+  path: action
+- label: 受け手
+  schemaId: behavior-scenarios
+  path: target
+- label: 前の状態
+  schemaId: behavior-scenarios
+  path: expect[0].before
+- label: 後の状態
+  schemaId: behavior-scenarios
+  path: expect[0].after
+- label: 期待判定
+  schemaId: behavior-scenarios
+  path: expect[0].verdict

@@ -5,5 +5,6 @@ specifications:
 initial: SMS受信先を+とする。
 steps: 登録・回答・回答変更・確定・取り下げを連続実行する。
 expected: 業務上の変更は成立するが、救急隊への模擬通知は作られない。
-runner: scripts/verify.py
+runner: scripts/run_checks.py
 limitation: YDE CLIの模擬実行。認証・認可、実SMS、実通話、GUIの見た目、全仕様の適合を保証しない。
+verification: TEST-BUSINESS

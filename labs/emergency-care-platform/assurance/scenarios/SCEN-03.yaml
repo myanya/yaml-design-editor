@@ -8,5 +8,6 @@ specifications:
 initial: 調整中の事案と医療機関2件。
 steps: 電話合意なしを拒否し、合意ありで病院2が確定。二重確定と確定後の回答更新を試す。病院別の確定ビューを参照する。別事案は事前回答なしで確定する。
 expected: 搬送先は1つ。事前回答は必須でない。病院1の指定ビューは空、病院2だけに事案が出る。
-runner: scripts/verify.py
+runner: scripts/run_checks.py
 limitation: YDE CLIの模擬実行。認証・認可、実SMS、実通話、GUIの見た目、全仕様の適合を保証しない。
+verification: TEST-BUSINESS

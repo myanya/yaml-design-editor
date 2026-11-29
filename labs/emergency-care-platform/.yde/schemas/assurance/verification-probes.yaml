@@ -1,0 +1,45 @@
+id: verification-probes
+name: 検証処理の負例
+kind: document
+match: assurance/tests/runner-probes.yaml
+root:
+  type: object
+  unknownFields: error
+  fields:
+  - key: suiteFile
+    label: 作業コピーに作るスイート
+    type: line
+    required: true
+  - key: suite
+    label: 作業コピーのスイート定義
+    type: any
+    required: true
+  - key: cases
+    label: 意図的な失敗の確認
+    type: array
+    required: true
+    item:
+      type: object
+      unknownFields: error
+      fields:
+      - key: id
+        label: 負例ID
+        type: id
+        required: true
+        pattern: PROBE-.+
+      - key: title
+        label: 確認内容
+        type: line
+        required: true
+        role: title
+      - key: message
+        label: 期待する失敗理由
+        type: line
+        required: true
+      - key: step
+        label: 意図的に誤った検証内容
+        type: any
+        required: true
+      entity:
+        type: verification-probe
+        defines: true

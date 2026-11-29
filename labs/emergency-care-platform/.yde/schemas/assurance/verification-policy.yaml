@@ -1,0 +1,45 @@
+id: verification-policy
+name: 検証の実行範囲と版照合
+kind: document
+match: assurance/tests/policy.yaml
+root:
+  type: object
+  unknownFields: error
+  fields:
+  - key: suites
+    label: 実行するスイート
+    type: array
+    item:
+      type: file
+    required: true
+  - key: hashes
+    label: 版を固定するファイル
+    type: map
+    value:
+      type: array
+      item:
+        type: line
+    required: true
+  - key: manifests
+    label: 原資料の取得記録
+    type: array
+    item:
+      type: object
+      unknownFields: error
+      fields:
+      - key: file
+        label: 取得記録
+        type: file
+        required: true
+      - key: pathKey
+        label: 相対パスの項目
+        type: line
+        required: true
+      - key: hashKey
+        label: SHA256の項目
+        type: line
+        required: true
+  - key: probes
+    label: 検証処理の負例
+    type: file
+    required: true

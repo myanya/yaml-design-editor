@@ -1,0 +1,37 @@
+suites:
+- assurance/tests/suites/business.yaml
+- assurance/tests/suites/progress.yaml
+- assurance/tests/suites/lifecycle.yaml
+hashes:
+  model:
+  - .yde/schemas/business/**/*
+  - .yde/views/business/**/*
+  - data/**/*
+  catalog:
+  - catalog/**/*
+  - .yde/schemas/catalog/**/*
+  - .yde/schemas/assurance/**/*
+  - .yde/views/catalog/**/*
+  - .yde/views/assurance/**/*
+  - assurance/decisions/**/*
+  - assurance/scenarios/**/*
+  planning:
+  - .yde/workspace.yaml
+  - planning/work-packages/**/*
+  - .yde/schemas/planning/**/*
+  - .yde/views/planning/**/*
+  - .yde/reports/planning/**/*
+  verification:
+  - assurance/tests/**/*
+  - assurance/projections/**/*
+  - assurance/behavior/**/*
+  - .yde/reports/assurance/**/*
+  - scripts/*.py
+  - scripts/requirements.txt
+  sources:
+  - sources/download-manifest.json
+manifests:
+- file: sources/download-manifest.json
+  pathKey: localPath
+  hashKey: sha256
+probes: assurance/tests/runner-probes.yaml

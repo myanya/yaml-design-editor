@@ -1,0 +1,32 @@
+cases:
+- id: LIFE-CONFIRM
+  action: confirm-case
+  target: PA-000001
+  at: '2026-11-29T10:00:00'
+  params:
+    hospital: HOSP-01
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  expect:
+  - lifecycle: care-lifecycle
+    entity: PA-000001
+    before:
+    - case-coordinating
+    after:
+    - case-confirmed
+    verdict: MATCHED
+- id: LIFE-WITHDRAW
+  action: withdraw-case
+  target: PA-000002
+  at: '2026-11-29T10:00:00'
+  params:
+    hospital: HOSP-01
+    at: '2026-11-29T10:00:00'
+  expect:
+  - lifecycle: care-lifecycle
+    entity: PA-000002
+    before:
+    - case-confirmed
+    after:
+    - case-coordinating
+    verdict: MATCHED

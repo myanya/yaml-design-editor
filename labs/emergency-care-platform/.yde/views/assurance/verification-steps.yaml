@@ -1,0 +1,35 @@
+id: verification-steps
+name: 検証手順と期待値
+params:
+- command
+rows:
+  match:
+  - node:
+      entity: verification-step
+      bind: s
+  where:
+  - of: s
+    path: command
+    equals: $command
+order:
+  path: id
+columns:
+- label: YDE命令
+  schemaId: verification-suite
+  path: command
+- label: 移行元
+  schemaId: verification-suite
+  path: legacy
+- label: シナリオ
+  schemaId: verification-suite
+  path: scenarios
+- label: 期待値数
+  value:
+    count:
+      path: checks
+- label: 拒否理由
+  schemaId: verification-suite
+  path: rejection
+- label: 原本
+  schemaId: verification-suite
+  path: source

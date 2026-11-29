@@ -1,0 +1,18 @@
+id: verification-dashboard
+name: 検証の管理
+kind: dashboard
+default: false
+description: 検証内容の原本を開く。実行・鮮度の確認はREADMEのコマンドから行う。
+sections:
+- id: suites
+  label: 検証範囲
+  view: verification-suites
+- id: steps
+  label: 操作・入力・期待値
+  view: verification-steps
+- id: lifecycles
+  label: 状態遷移の具体例
+  view: lifecycle-scenarios
+- id: probes
+  label: 検証処理の負例
+  view: verification-probe-cases

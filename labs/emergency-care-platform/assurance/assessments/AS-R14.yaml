@@ -8,8 +8,8 @@ model:
 - accepted-cases
 - coordinating-cases
 evidence:
-- RUN-EXPANSION-01
+- RUN-YAML-01
 gaps:
 - GAP-01
 - GAP-03
-rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。 RUN-EXPANSION-01で拡張後のモデルを再確認した。
+rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。 RUN-YAML-01でYAML管理へ移した検証を再実行した。

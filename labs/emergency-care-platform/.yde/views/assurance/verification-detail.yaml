@@ -1,0 +1,16 @@
+id: verification-detail
+name: 検証の入力・操作・期待値
+kind: document
+schemaId: verification-suite
+sections:
+- label: 検証範囲
+  fields:
+    include:
+    - id
+    - title
+    - description
+    - projection
+- label: YAMLで管理する実行手順
+  fields:
+    include:
+    - steps

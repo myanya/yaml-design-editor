@@ -1,0 +1,101 @@
+id: TEST-LIFECYCLE
+title: YDE標準の状態遷移検証
+description: 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-L-001
+  title: 確定・取り下げの遷移と判定
+  command: behavior-scenarios
+  args:
+  - assurance/behavior/care.yaml
+  prepare:
+  - file: data/cases/PA-000002.yaml
+    create: true
+    content:
+      id: PA-000002
+      title: 取り下げの初期条件
+      team: TEAM-01
+      registeredAt: '2026-11-29T09:00:00'
+      patientName: 架空患者一
+      birthDate: '1970-01-01'
+      complaint: 動作確認用の架空事案
+      smsPhone: '00000000000'
+      status: confirmed
+      notifications: []
+      history: []
+      medicalAreas:
+      - AREA-01
+      - AREA-02
+      vehicle: 架空車両001
+      destination: HOSP-01
+      phoneAgreed: true
+  unchanged:
+  - data/**/*
+  checks:
+  - title: current / raw / summary / passed
+    path:
+    - current
+    - raw
+    - summary
+    - passed
+    operator: equals
+    expected: 2
+  - title: current / raw / summary / failed
+    path:
+    - current
+    - raw
+    - summary
+    - failed
+    operator: equals
+    expected: 0
+  - title: current / raw / summary / needsReview
+    path:
+    - current
+    - raw
+    - summary
+    - needsReview
+    operator: equals
+    expected: 0
+  - title: 遷移の確認範囲 cases
+    path:
+    - current
+    - raw
+    - summary
+    - cases
+    operator: equals
+    expected: 2
+  - title: 遷移の確認範囲 declaredEdges
+    path:
+    - current
+    - raw
+    - summary
+    - declaredEdges
+    operator: equals
+    expected: 3
+  - title: 遷移の確認範囲 exercisedEdges
+    path:
+    - current
+    - raw
+    - summary
+    - exercisedEdges
+    operator: equals
+    expected: 2
+  - title: 遷移の確認範囲 unexercisedEdges
+    path:
+    - current
+    - raw
+    - summary
+    - unexercisedEdges
+    operator: equals
+    expected: 1
+  - title: 全条件の証明とは区別
+    path:
+    - current
+    - raw
+    - proofStatus
+    operator: equals
+    expected: not-proven
+  source: assurance/tests/suites/lifecycle.yaml
+  scenarios:
+  - SCEN-03
+  - SCEN-04

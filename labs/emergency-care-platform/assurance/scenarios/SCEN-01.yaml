@@ -7,5 +7,6 @@ specifications:
 initial: 既存PA-000001、救急隊1、病院2。
 steps: 患者を新規登録する。存在しない日付でも登録を試す。
 expected: 次の番号で調整中の事案が作られる。不正日付では作られない。
-runner: scripts/verify.py
+runner: scripts/run_checks.py
 limitation: YDE CLIの模擬実行。認証・認可、実SMS、実通話、GUIの見た目、全仕様の適合を保証しない。
+verification: TEST-BUSINESS

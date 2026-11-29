@@ -1,0 +1,11 @@
+id: verification-probe-cases
+name: 検証処理の負例一覧
+rows:
+  match:
+  - node:
+      entity: verification-probe
+      bind: p
+columns:
+- label: 期待する失敗理由
+  schemaId: verification-probes
+  path: message

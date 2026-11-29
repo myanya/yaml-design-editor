@@ -1,0 +1,2214 @@
+id: TEST-BUSINESS
+title: 業務操作・入力・通知・マスタの検証
+description: 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-B-001
+  title: 初期ワークスペースの検証
+  legacy: verify.py / CLI 001
+  command: validate
+  args: []
+  checks:
+  - title: raw.errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: raw.warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-002
+  title: 将来の生成入力をbusinessに限定
+  legacy: verify.py / CLI 002
+  command: generate
+  args:
+  - --model
+  - --scope
+  - business
+  checks:
+  - title: entityIds
+    path:
+    - current
+    - entityIds
+    operator: unordered-equals
+    expected:
+    - care-case
+    - care-response
+    - hospital
+    - emergency-team
+    - care-platform
+    - medical-area
+    - emergency-phone
+    - hospital-phone
+  - title: 業務以外のスキーマ
+    path:
+    - projected
+    - 業務以外のスキーマ
+    operator: equals
+    expected: []
+  project:
+    業務以外のスキーマ:
+      $each: current.raw.schemas
+      $build:
+        $when:
+          path: document
+          matches: ^(?!\.yde/schemas/business/).*
+        $then:
+          $copy: document
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-003
+  title: 患者登録と自動採番
+  legacy: verify.py / CLI 003
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 登録通知
+    path:
+    - projected
+    - 登録通知
+    operator: equals
+    expected:
+    - registered
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    patientName: 架空患者二
+    birthDate: '1980-02-03'
+    complaint: 動作確認
+    smsPhone: '00000000000'
+  project:
+    登録通知:
+      $each: current.team
+      $build:
+        $copy: kind
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-01
+- id: CHECK-B-004
+  title: '保存した値を読む: PA-000002'
+  legacy: verify.py / CLI 004
+  command: entity
+  args:
+  - show
+  - PA-000002
+  checks:
+  - title: fields.status
+    path:
+    - current
+    - fields
+    - status
+    operator: equals
+    expected: coordinating
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-01
+- id: CHECK-B-005
+  title: 電話合意なしを拒否
+  legacy: verify.py / CLI 005
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    phoneAgreed: false
+    at: '2026-11-29T10:00:00'
+  rejection: 電話による受入合意
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-006
+  title: 存在しない病院を拒否
+  legacy: verify.py / CLI 006
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-99
+    answer: available
+    at: '2026-11-29T10:00:00'
+  rejection: HOSP-99
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-02
+- id: CHECK-B-007
+  title: 第一病院が受入可
+  legacy: verify.py / CLI 007
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000002
+  - --apply
+  checks:
+  - title: team.0.answer
+    path:
+    - current
+    - team
+    - 0
+    - answer
+    operator: equals
+    expected: available
+  params:
+    hospital: HOSP-01
+    answer: available
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-02
+- id: CHECK-B-008
+  title: 同一病院の二重回答を拒否
+  legacy: verify.py / CLI 008
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    answer: unavailable
+    at: '2026-11-29T10:00:00'
+  rejection: 回答済み
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-02
+- id: CHECK-B-009
+  title: 同じ回答は通知も日時も変更しない
+  legacy: verify.py / CLI 009
+  command: action
+  args:
+  - change-response
+  - --on
+  - ANS-PA-000002-HOSP-01
+  - --apply
+  checks:
+  - title: raw.changes
+    path:
+    - current
+    - raw
+    - changes
+    operator: equals
+    expected: []
+  - title: raw.applied
+    path:
+    - current
+    - raw
+    - applied
+    operator: equals
+    expected: false
+  params:
+    answer: available
+    at: '2026-11-29T10:01:00'
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-02
+- id: CHECK-B-010
+  title: 回答を受入不可へ変更
+  legacy: verify.py / CLI 010
+  command: action
+  args:
+  - change-response
+  - --on
+  - ANS-PA-000002-HOSP-01
+  - --apply
+  checks:
+  - title: team.0.kind
+    path:
+    - current
+    - team
+    - 0
+    - kind
+    operator: equals
+    expected: answer-changed
+  params:
+    answer: unavailable
+    at: '2026-11-29T10:02:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-02
+- id: CHECK-B-011
+  title: '保存した値を読む: ANS-PA-000002-HOSP-01'
+  legacy: verify.py / CLI 011
+  command: entity
+  args:
+  - show
+  - ANS-PA-000002-HOSP-01
+  checks:
+  - title: fields.answer
+    path:
+    - current
+    - fields
+    - answer
+    operator: equals
+    expected: unavailable
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-02
+- id: CHECK-B-012
+  title: 第二病院が受入可
+  legacy: verify.py / CLI 012
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-02
+    answer: available
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-02
+- id: CHECK-B-013
+  title: 電話後に第二病院で確定
+  legacy: verify.py / CLI 013
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-02
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-014
+  title: '保存した値を読む: PA-000002'
+  legacy: verify.py / CLI 014
+  command: entity
+  args:
+  - show
+  - PA-000002
+  checks:
+  - title: fields.status
+    path:
+    - current
+    - fields
+    - status
+    operator: equals
+    expected: confirmed
+  - title: fields.destination
+    path:
+    - current
+    - fields
+    - destination
+    operator: equals
+    expected: HOSP-02
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-015
+  title: 確定後の二重確定を拒否
+  legacy: verify.py / CLI 015
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  rejection: 搬送先確定
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-016
+  title: 確定後の回答更新を拒否
+  legacy: verify.py / CLI 016
+  command: action
+  args:
+  - change-response
+  - --on
+  - ANS-PA-000002-HOSP-01
+  - --apply
+  checks: []
+  params:
+    answer: available
+    at: '2026-11-29T10:00:00'
+  rejection: 搬送先が確定した後
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-017
+  title: 他院からの取り下げを拒否
+  legacy: verify.py / CLI 017
+  command: action
+  args:
+  - withdraw-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    at: '2026-11-29T10:00:00'
+  rejection: 確定した医療機関だけ
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+  - SCEN-04
+- id: CHECK-B-018
+  title: '確定後の指定病院の射影: HOSP-01'
+  legacy: verify.py / CLI 018
+  command: view
+  args:
+  - accepted-cases
+  checks:
+  - title: ids
+    path:
+    - current
+    - ids
+    operator: equals
+    expected: []
+  params:
+    hospital: HOSP-01
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-019
+  title: '確定後の指定病院の射影: HOSP-02'
+  legacy: verify.py / CLI 019
+  command: view
+  args:
+  - accepted-cases
+  checks:
+  - title: ids
+    path:
+    - current
+    - ids
+    operator: equals
+    expected:
+    - PA-000002
+  params:
+    hospital: HOSP-02
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-020
+  title: 確定を取り下げる
+  legacy: verify.py / CLI 020
+  command: action
+  args:
+  - withdraw-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-02
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-04
+- id: CHECK-B-021
+  title: '保存した値を読む: PA-000002'
+  legacy: verify.py / CLI 021
+  command: entity
+  args:
+  - show
+  - PA-000002
+  checks:
+  - title: fields.status
+    path:
+    - current
+    - fields
+    - status
+    operator: equals
+    expected: coordinating
+  - title: fields.destination
+    path:
+    - current
+    - fields
+    - destination
+    operator: equals
+    expected: null
+  - title: fields.phoneAgreed
+    path:
+    - current
+    - fields
+    - phoneAgreed
+    operator: equals
+    expected: null
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-04
+- id: CHECK-B-022
+  title: 取り下げ後の再調整
+  legacy: verify.py / CLI 022
+  command: action
+  args:
+  - change-response
+  - --on
+  - ANS-PA-000002-HOSP-01
+  - --apply
+  checks: []
+  params:
+    answer: available
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-04
+- id: CHECK-B-023
+  title: 第一病院で再確定
+  legacy: verify.py / CLI 023
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-04
+- id: CHECK-B-024
+  title: 回答なしで電話合意後に確定
+  legacy: verify.py / CLI 024
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000001
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-03
+- id: CHECK-B-025
+  title: プラス入力でSMSを省略
+  legacy: verify.py / CLI 025
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: team
+    path:
+    - current
+    - team
+    operator: equals
+    expected: []
+  - title: hospital
+    path:
+    - current
+    - hospital
+    operator: count
+    expected: 3
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-05
+  - SCEN-08
+- id: CHECK-B-026
+  title: プラス入力の回答通知も省略
+  legacy: verify.py / CLI 026
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000003
+  - --apply
+  checks:
+  - title: team
+    path:
+    - current
+    - team
+    operator: equals
+    expected: []
+  params:
+    hospital: HOSP-01
+    answer: available
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-05
+- id: CHECK-B-027
+  title: プラス入力の回答変更通知も省略
+  legacy: verify.py / CLI 027
+  command: action
+  args:
+  - change-response
+  - --on
+  - ANS-PA-000003-HOSP-01
+  - --apply
+  checks:
+  - title: team
+    path:
+    - current
+    - team
+    operator: equals
+    expected: []
+  params:
+    answer: unavailable
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-05
+- id: CHECK-B-028
+  title: プラス入力の確定通知も省略
+  legacy: verify.py / CLI 028
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000003
+  - --apply
+  checks:
+  - title: team
+    path:
+    - current
+    - team
+    operator: equals
+    expected: []
+  params:
+    hospital: HOSP-01
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-05
+- id: CHECK-B-029
+  title: プラス入力の取り下げ通知も省略
+  legacy: verify.py / CLI 029
+  command: action
+  args:
+  - withdraw-case
+  - --on
+  - PA-000003
+  - --apply
+  checks:
+  - title: team
+    path:
+    - current
+    - team
+    operator: equals
+    expected: []
+  params:
+    hospital: HOSP-01
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-05
+- id: CHECK-B-030
+  title: 不正な日付を拒否
+  legacy: verify.py / CLI 030
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    birthDate: '1980-02-31'
+    smsPhone: +
+  rejection: 生年月日
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-01
+  - SCEN-07
+- id: CHECK-B-031
+  title: 未登録の救急隊電話を拒否
+  legacy: verify.py / CLI 031
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: 00000000099
+  rejection: 登録された電話番号
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-032
+  title: 存在しない医療圏を拒否
+  legacy: verify.py / CLI 032
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    medicalAreas:
+    - AREA-99
+  rejection: AREA-99
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-033
+  title: バイタルの数値以外を拒否
+  legacy: verify.py / CLI 033
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    vitals:
+      pulse: abc
+  rejection: 脈拍
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-034
+  title: GCSの桁数違いを拒否
+  legacy: verify.py / CLI 034
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    vitals:
+      consciousnessScale: GCS
+      gcs: '45'
+  rejection: GCS
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-035
+  title: 医療圏指定・年齢・全バイタルを登録
+  legacy: verify.py / CLI 035
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: created.0.id
+    path:
+    - current
+    - created
+    - 0
+    - id
+    operator: equals
+    expected: PA-000004
+  - title: created.0.vitals
+    path:
+    - current
+    - created
+    - 0
+    - vitals
+    operator: equals
+    expected:
+      consciousnessScale: GCS
+      gcs: '456'
+      respiration: 18
+      pulse: 80
+      systolic: 120
+      diastolic: 80
+      temperature: 36.5
+      spo2: 98
+  - title: created.0.medicalAreas
+    path:
+    - current
+    - created
+    - 0
+    - medicalAreas
+    operator: equals
+    expected:
+    - AREA-01
+  - title: created.0.vehicle
+    path:
+    - current
+    - created
+    - 0
+    - vehicle
+    operator: equals
+    expected: 架空車両001
+  - title: created.0.age
+    path:
+    - current
+    - created
+    - 0
+    - age
+    operator: equals
+    expected: 45
+  - title: created.0.history.0
+    path:
+    - current
+    - created
+    - 0
+    - history
+    - 0
+    operator: equals
+    expected:
+      date: '2026-11-29'
+      action: register-case
+      to: coordinating
+  - title: 通知先
+    path:
+    - projected
+    - 通知先
+    operator: unordered-equals
+    expected:
+    - '00000000001'
+    - '00000000002'
+  - title: 病院通知内容
+    path:
+    - projected
+    - 病院通知内容
+    operator: each-equals
+    expected:
+      hospital: HOSP-01
+      age: 45
+      caseNumber: PA-000004
+      registeredAt: '2026-11-29T10:00:00'
+      complaint: 検証用の主訴
+      sex: 架空選択値
+  - title: created.0.notifications
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    operator: absent-keys
+    expected:
+    - patientName
+    - birthDate
+  - title: team.0.recipientList
+    path:
+    - current
+    - team
+    - 0
+    - recipientList
+    operator: equals
+    expected: notified-hospitals:PA-000004
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    patientName: 架空患者四
+    birthDate: '1980-11-30'
+    sex: 架空選択値
+    vitals:
+      consciousnessScale: GCS
+      gcs: '456'
+      respiration: 18
+      pulse: 80
+      systolic: 120
+      diastolic: 80
+      temperature: 36.5
+      spo2: 98
+    complaint: 検証用の主訴
+    smsPhone: '00000000000'
+    medicalAreas:
+    - AREA-01
+  project:
+    通知先:
+      $each: current.hospital
+      $build:
+        $copy: recipient
+    病院通知内容:
+      $each: current.hospital
+      $build:
+        hospital:
+          $copy: hospital
+        age:
+          $copy: age
+        caseNumber:
+          $copy: caseNumber
+        registeredAt:
+          $copy: registeredAt
+        complaint:
+          $copy: complaint
+        sex:
+          $copy: sex
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+  - SCEN-08
+- id: CHECK-B-036
+  title: '通知比較のため両院が受入可: HOSP-01'
+  legacy: verify.py / CLI 036
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000004
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-01
+    answer: available
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+- id: CHECK-B-037
+  title: '通知比較のため両院が受入可: HOSP-02'
+  legacy: verify.py / CLI 037
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000004
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-02
+    answer: available
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+- id: CHECK-B-038
+  title: 他院確定を両チャネルへ記録
+  legacy: verify.py / CLI 038
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000004
+  - --apply
+  checks:
+  - title: hospital
+    path:
+    - current
+    - hospital
+    operator: count
+    expected: 3
+  - title: 通知種別
+    path:
+    - projected
+    - 通知種別
+    operator: each-equals
+    expected: other-confirmed
+  - title: 通知チャネル
+    path:
+    - projected
+    - 通知チャネル
+    operator: unordered-equals
+    expected:
+    - channel: site
+      recipient: HOSP-01
+    - channel: sms
+      recipient: '00000000001'
+    - channel: sms
+      recipient: '00000000002'
+  - title: 他院通知内容
+    path:
+    - projected
+    - 他院通知内容
+    operator: each-equals
+    expected:
+      hospital: HOSP-01
+      relatedHospital: HOSP-02
+      age: 45
+      sex: 架空選択値
+  params:
+    hospital: HOSP-02
+    at: '2026-11-29T10:00:00'
+    phoneAgreed: true
+  project:
+    通知種別:
+      $each: current.hospital
+      $build:
+        $copy: kind
+    通知チャネル:
+      $each: current.hospital
+      $build:
+        channel:
+          $copy: channel
+        recipient:
+          $copy: recipient
+    他院通知内容:
+      $each: current.hospital
+      $build:
+        hospital:
+          $copy: hospital
+        relatedHospital:
+          $copy: relatedHospital
+        age:
+          $copy: age
+        sex:
+          $copy: sex
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+- id: CHECK-B-039
+  title: 他院取り下げを両チャネルへ記録
+  legacy: verify.py / CLI 039
+  command: action
+  args:
+  - withdraw-case
+  - --on
+  - PA-000004
+  - --apply
+  checks:
+  - title: hospital
+    path:
+    - current
+    - hospital
+    operator: count
+    expected: 3
+  - title: 通知種別
+    path:
+    - projected
+    - 通知種別
+    operator: each-equals
+    expected: other-withdrawn
+  - title: 通知チャネル
+    path:
+    - projected
+    - 通知チャネル
+    operator: unordered-equals
+    expected:
+    - channel: site
+      recipient: HOSP-01
+    - channel: sms
+      recipient: '00000000001'
+    - channel: sms
+      recipient: '00000000002'
+  - title: 他院通知内容
+    path:
+    - projected
+    - 他院通知内容
+    operator: each-equals
+    expected:
+      hospital: HOSP-01
+      relatedHospital: HOSP-02
+      age: 45
+      sex: 架空選択値
+  params:
+    hospital: HOSP-02
+    at: '2026-11-29T10:00:00'
+  project:
+    通知種別:
+      $each: current.hospital
+      $build:
+        $copy: kind
+    通知チャネル:
+      $each: current.hospital
+      $build:
+        channel:
+          $copy: channel
+        recipient:
+          $copy: recipient
+    他院通知内容:
+      $each: current.hospital
+      $build:
+        hospital:
+          $copy: hospital
+        relatedHospital:
+          $copy: relatedHospital
+        age:
+          $copy: age
+        sex:
+          $copy: sex
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+- id: CHECK-B-040
+  title: 通知対象から外れる受入不可へ更新
+  legacy: verify.py / CLI 040
+  command: action
+  args:
+  - change-response
+  - --on
+  - ANS-PA-000004-HOSP-01
+  - --apply
+  checks: []
+  params:
+    answer: unavailable
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+- id: CHECK-B-041
+  title: 受入不可と自院を通知対象から除く
+  legacy: verify.py / CLI 041
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000004
+  - --apply
+  checks:
+  - title: hospital
+    path:
+    - current
+    - hospital
+    operator: equals
+    expected: []
+  params:
+    hospital: HOSP-02
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+- id: CHECK-B-042
+  title: '誕生日境界と生年月日未入力: 5'
+  legacy: verify.py / CLI 042
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 登録時年齢
+    path:
+    - projected
+    - 登録時年齢
+    operator: equals
+    expected: 46
+  - title: created.0.medicalAreas
+    path:
+    - current
+    - created
+    - 0
+    - medicalAreas
+    operator: equals
+    expected: []
+  - title: created.0.notifications
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    operator: equals
+    expected: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    medicalAreas: []
+    birthDate: '1980-11-29'
+  project:
+    登録時年齢:
+      $first:
+      - $copy: current.created[0].age
+      - null
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-043
+  title: '誕生日境界と生年月日未入力: 6'
+  legacy: verify.py / CLI 043
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 登録時年齢
+    path:
+    - projected
+    - 登録時年齢
+    operator: equals
+    expected: 46
+  - title: created.0.medicalAreas
+    path:
+    - current
+    - created
+    - 0
+    - medicalAreas
+    operator: equals
+    expected: []
+  - title: created.0.notifications
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    operator: equals
+    expected: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    medicalAreas: []
+    birthDate: '1980-11-28'
+  project:
+    登録時年齢:
+      $first:
+      - $copy: current.created[0].age
+      - null
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-044
+  title: '誕生日境界と生年月日未入力: 7'
+  legacy: verify.py / CLI 044
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 登録時年齢
+    path:
+    - projected
+    - 登録時年齢
+    operator: equals
+    expected: null
+  - title: created.0.medicalAreas
+    path:
+    - current
+    - created
+    - 0
+    - medicalAreas
+    operator: equals
+    expected: []
+  - title: created.0.notifications
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    operator: equals
+    expected: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    medicalAreas: []
+  project:
+    登録時年齢:
+      $first:
+      - $copy: current.created[0].age
+      - null
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-045
+  title: '閏日生まれの実験規則: 2025-02-28T10:00:00'
+  legacy: verify.py / CLI 045
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: created.0.age
+    path:
+    - current
+    - created
+    - 0
+    - age
+    operator: equals
+    expected: 44
+  params:
+    team: TEAM-01
+    at: '2025-02-28T10:00:00'
+    birthDate: '1980-02-29'
+    smsPhone: +
+    medicalAreas: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-046
+  title: '閏日生まれの実験規則: 2025-03-01T10:00:00'
+  legacy: verify.py / CLI 046
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: created.0.age
+    path:
+    - current
+    - created
+    - 0
+    - age
+    operator: equals
+    expected: 45
+  params:
+    team: TEAM-01
+    at: '2025-03-01T10:00:00'
+    birthDate: '1980-02-29'
+    smsPhone: +
+    medicalAreas: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+- id: CHECK-B-047
+  title: 未使用の医療圏を登録
+  legacy: verify.py / CLI 047
+  command: action
+  args:
+  - register-medical-area
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    title: 架空医療圏3
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-048
+  title: 医療圏の名称を更新
+  legacy: verify.py / CLI 048
+  command: action
+  args:
+  - update-medical-area
+  - --on
+  - AREA-03
+  - --apply
+  checks: []
+  params:
+    title: 架空医療圏3改
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-049
+  title: '保存した値を読む: AREA-03'
+  legacy: verify.py / CLI 049
+  command: entity
+  args:
+  - show
+  - AREA-03
+  checks:
+  - title: fields.title
+    path:
+    - current
+    - fields
+    - title
+    operator: equals
+    expected: 架空医療圏3改
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-050
+  title: 同じ医療圏の病院を登録
+  legacy: verify.py / CLI 050
+  command: action
+  args:
+  - register-hospital
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    title: 架空病院3
+    medicalArea: AREA-01
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-051
+  title: 病院の名称とメールを更新
+  legacy: verify.py / CLI 051
+  command: action
+  args:
+  - update-hospital
+  - --on
+  - HOSP-03
+  - --apply
+  checks: []
+  params:
+    title: 架空病院3改
+    medicalArea: AREA-01
+    email: hospital3@example.invalid
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-052
+  title: '保存した値を読む: HOSP-03'
+  legacy: verify.py / CLI 052
+  command: entity
+  args:
+  - show
+  - HOSP-03
+  checks:
+  - title: fields.email
+    path:
+    - current
+    - fields
+    - email
+    operator: equals
+    expected: hospital3@example.invalid
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-053
+  title: 初期選択は参加病院の医療圏を重複除去
+  legacy: verify.py / CLI 053
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: created.0.medicalAreas
+    path:
+    - current
+    - created
+    - 0
+    - medicalAreas
+    operator: unordered-equals
+    expected:
+    - AREA-01
+    - AREA-02
+  - title: hospital
+    path:
+    - current
+    - hospital
+    operator: count
+    expected: 3
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-07
+  - SCEN-08
+  - SCEN-09
+- id: CHECK-B-054
+  title: 電話未登録の病院が受入可
+  legacy: verify.py / CLI 054
+  command: action
+  args:
+  - register-response
+  - --on
+  - PA-000010
+  - --apply
+  checks: []
+  params:
+    hospital: HOSP-03
+    answer: available
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+  - SCEN-09
+- id: CHECK-B-055
+  title: 電話未登録でもサイト通知を記録
+  legacy: verify.py / CLI 055
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000010
+  - --apply
+  checks:
+  - title: hospital
+    path:
+    - current
+    - hospital
+    operator: count
+    expected: 1
+  - title: hospital.0.channel
+    path:
+    - current
+    - hospital
+    - 0
+    - channel
+    operator: equals
+    expected: site
+  - title: hospital.0.recipient
+    path:
+    - current
+    - hospital
+    - 0
+    - recipient
+    operator: equals
+    expected: HOSP-03
+  params:
+    hospital: HOSP-02
+    phoneAgreed: true
+    at: '2026-11-29T10:00:00'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+  - SCEN-09
+- id: CHECK-B-056
+  title: 参照される病院の削除を拒否
+  legacy: verify.py / CLI 056
+  command: action
+  args:
+  - delete-hospital
+  - --on
+  - HOSP-03
+  - --apply
+  checks: []
+  rejection: 参照が残る
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-057
+  title: 参照される医療圏の削除を拒否
+  legacy: verify.py / CLI 057
+  command: action
+  args:
+  - delete-medical-area
+  - --on
+  - AREA-01
+  - --apply
+  checks: []
+  rejection: 参照が残る
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-058
+  title: 未使用の医療圏を削除
+  legacy: verify.py / CLI 058
+  command: action
+  args:
+  - delete-medical-area
+  - --on
+  - AREA-03
+  - --apply
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-059
+  title: 削除後の医療圏一覧
+  legacy: verify.py / CLI 059
+  command: view
+  args:
+  - medical-area-master
+  checks:
+  - title: ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - AREA-01
+    - AREA-02
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-060
+  title: 削除確認用の未使用病院を登録
+  legacy: verify.py / CLI 060
+  command: action
+  args:
+  - register-hospital
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    title: 架空病院4
+    medicalArea: AREA-02
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-061
+  title: 未使用の病院を削除
+  legacy: verify.py / CLI 061
+  command: action
+  args:
+  - delete-hospital
+  - --on
+  - HOSP-04
+  - --apply
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-062
+  title: 削除後の病院一覧
+  legacy: verify.py / CLI 062
+  command: view
+  args:
+  - all-hospitals
+  checks:
+  - title: ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - HOSP-01
+    - HOSP-02
+    - HOSP-03
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-063
+  title: 救急隊通知先を登録
+  legacy: verify.py / CLI 063
+  command: action
+  args:
+  - register-emergency-phone
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    title: 架空追加端末
+    number: '00000000010'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-064
+  title: 救急隊通知先を更新
+  legacy: verify.py / CLI 064
+  command: action
+  args:
+  - update-emergency-phone
+  - --on
+  - EPHONE-002
+  - --apply
+  checks: []
+  params:
+    title: 架空追加端末改
+    number: '00000000011'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-065
+  title: 更新前の番号を拒否
+  legacy: verify.py / CLI 065
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: '00000000010'
+  rejection: 登録された電話番号
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-066
+  title: 更新後の番号で患者登録
+  legacy: verify.py / CLI 066
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: team.0.recipient
+    path:
+    - current
+    - team
+    - 0
+    - recipient
+    operator: equals
+    expected: '00000000011'
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: '00000000011'
+    medicalAreas: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-067
+  title: 救急隊通知先を削除
+  legacy: verify.py / CLI 067
+  command: action
+  args:
+  - delete-emergency-phone
+  - --on
+  - EPHONE-002
+  - --apply
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-068
+  title: 削除済みの番号を拒否
+  legacy: verify.py / CLI 068
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: '00000000011'
+  rejection: 登録された電話番号
+  unchanged:
+  - data/**/*
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-069
+  title: 病院通知先を登録
+  legacy: verify.py / CLI 069
+  command: action
+  args:
+  - register-hospital-phone
+  - --on
+  - PF-01
+  - --apply
+  checks: []
+  params:
+    title: 病院3の端末
+    hospital: HOSP-03
+    number: '00000000020'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-070
+  title: 病院通知先を更新
+  legacy: verify.py / CLI 070
+  command: action
+  args:
+  - update-hospital-phone
+  - --on
+  - HPHONE-004
+  - --apply
+  checks: []
+  params:
+    title: 病院3の端末改
+    hospital: HOSP-03
+    number: '00000000021'
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-071
+  title: 更新後の病院番号へ振り分け
+  legacy: verify.py / CLI 071
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 病院通知先の更新と削除
+    path:
+    - projected
+    - 病院通知先の更新と削除
+    operator: unordered-equals
+    expected:
+    - '00000000001'
+    - '00000000002'
+    - '00000000021'
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    medicalAreas:
+    - AREA-01
+  project:
+    病院通知先の更新と削除:
+      $each: current.hospital
+      $build:
+        $copy: recipient
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+  - SCEN-09
+- id: CHECK-B-072
+  title: 病院通知先を削除
+  legacy: verify.py / CLI 072
+  command: action
+  args:
+  - delete-hospital-phone
+  - --on
+  - HPHONE-004
+  - --apply
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-073
+  title: 削除後の病院番号には通知しない
+  legacy: verify.py / CLI 073
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 病院通知先の更新と削除
+    path:
+    - projected
+    - 病院通知先の更新と削除
+    operator: unordered-equals
+    expected:
+    - '00000000001'
+    - '00000000002'
+  params:
+    team: TEAM-01
+    at: '2026-11-29T10:00:00'
+    smsPhone: +
+    medicalAreas:
+    - AREA-01
+  project:
+    病院通知先の更新と削除:
+      $each: current.hospital
+      $build:
+        $copy: recipient
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-08
+  - SCEN-09
+- id: CHECK-B-074
+  title: '保存した値を読む: PF-01'
+  legacy: verify.py / CLI 074
+  command: entity
+  args:
+  - show
+  - PF-01
+  checks:
+  - title: fields.title
+    path:
+    - current
+    - fields
+    - title
+    operator: equals
+    expected: 架空の救急医療連携PF
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-09
+- id: CHECK-B-075
+  title: 'ビューの解決: source-catalog'
+  legacy: verify.py / CLI 075
+  command: view
+  args:
+  - source-catalog
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-076
+  title: 'ビューの解決: fragment-catalog'
+  legacy: verify.py / CLI 076
+  command: view
+  args:
+  - fragment-catalog
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-077
+  title: 'ビューの解決: specification-catalog'
+  legacy: verify.py / CLI 077
+  command: view
+  args:
+  - specification-catalog
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-078
+  title: 'ビューの解決: business-inventory'
+  legacy: verify.py / CLI 078
+  command: view
+  args:
+  - business-inventory
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-079
+  title: 'ビューの解決: conformance'
+  legacy: verify.py / CLI 079
+  command: view
+  args:
+  - conformance
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-080
+  title: 'ビューの解決: model-gaps'
+  legacy: verify.py / CLI 080
+  command: view
+  args:
+  - model-gaps
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-081
+  title: 'ビューの解決: decision-log'
+  legacy: verify.py / CLI 081
+  command: view
+  args:
+  - decision-log
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-082
+  title: 'ビューの解決: coordinating-cases'
+  legacy: verify.py / CLI 082
+  command: view
+  args:
+  - coordinating-cases
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-083
+  title: 'ビューの解決: all-responses'
+  legacy: verify.py / CLI 083
+  command: view
+  args:
+  - all-responses
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-084
+  title: 'ビューの解決: catalog-maturity'
+  legacy: verify.py / CLI 084
+  command: view
+  args:
+  - catalog-maturity
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-085
+  title: 'ビューの解決: conformance-summary'
+  legacy: verify.py / CLI 085
+  command: view
+  args:
+  - conformance-summary
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-086
+  title: 'ビューの解決: assurance-dashboard'
+  legacy: verify.py / CLI 086
+  command: view
+  args:
+  - assurance-dashboard
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-087
+  title: 'ビューの解決: pilot-metrics'
+  legacy: verify.py / CLI 087
+  command: view
+  args:
+  - pilot-metrics
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-088
+  title: 'ビューの解決: all-hospitals'
+  legacy: verify.py / CLI 088
+  command: view
+  args:
+  - all-hospitals
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-089
+  title: 'ビューの解決: medical-area-master'
+  legacy: verify.py / CLI 089
+  command: view
+  args:
+  - medical-area-master
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-090
+  title: 'ビューの解決: emergency-phone-master'
+  legacy: verify.py / CLI 090
+  command: view
+  args:
+  - emergency-phone-master
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-091
+  title: 'ビューの解決: hospital-phone-master'
+  legacy: verify.py / CLI 091
+  command: view
+  args:
+  - hospital-phone-master
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-092
+  title: 'ビューの解決: case-notifications'
+  legacy: verify.py / CLI 092
+  command: view
+  args:
+  - case-notifications
+  checks: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-093
+  title: 連続操作後の検証
+  legacy: verify.py / CLI 093
+  command: validate
+  args: []
+  checks:
+  - title: raw.errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: raw.warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-094
+  title: '搬送状態と搬送先の不整合を検出: confirmed'
+  legacy: verify.py / CLI 094
+  command: validate
+  args: []
+  checks:
+  - title: raw.errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 搬送先医療機関が必要
+  restore:
+  - data/cases/PA-999999.yaml
+  prepare:
+  - file: data/cases/PA-999999.yaml
+    create: true
+    content:
+      id: PA-999999
+      title: 状態不整合の負例
+      team: TEAM-01
+      registeredAt: '2026-11-29T10:00:00'
+      smsPhone: +
+      medicalAreas: []
+      status: confirmed
+      notifications: []
+      history: []
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-095
+  title: '搬送状態と搬送先の不整合を検出: coordinating'
+  legacy: verify.py / CLI 095
+  command: validate
+  args: []
+  checks:
+  - title: raw.errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 確定した搬送先を残せません
+  restore:
+  - data/cases/PA-999999.yaml
+  prepare:
+  - file: data/cases/PA-999999.yaml
+    create: true
+    content:
+      id: PA-999999
+      title: 状態不整合の負例
+      team: TEAM-01
+      registeredAt: '2026-11-29T10:00:00'
+      smsPhone: +
+      medicalAreas: []
+      status: coordinating
+      notifications: []
+      history: []
+      destination: HOSP-01
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-096
+  title: 証跡なし充足・重複評価を検出
+  legacy: verify.py / CLI 096
+  command: validate
+  args: []
+  checks:
+  - title: raw.errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 2
+  - title: raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 充足には
+  - title: raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ちょうど1件
+  restore:
+  - data/cases/PA-999999.yaml
+  prepare:
+  - file: assurance/assessments/AS-NEG.yaml
+    create: true
+    content:
+      id: AS-NEG
+      title: 検査の負例
+      specification: SPEC-R01
+      baseline: DEC-01
+      result: fulfilled
+      executed: false
+      model: []
+      evidence: []
+      gaps: []
+      rationale: 負例
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06
+- id: CHECK-B-097
+  title: 負例を復元した後の検証
+  command: validate
+  restore:
+  - assurance/assessments/AS-NEG.yaml
+  checks:
+  - title: raw.errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: raw.warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  source: assurance/tests/suites/business.yaml
+  scenarios:
+  - SCEN-06

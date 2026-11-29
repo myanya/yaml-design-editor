@@ -1,0 +1,78 @@
+id: behavior-scenarios
+name: 標準の状態遷移シナリオ
+kind: document
+match: assurance/behavior/*.yaml
+root:
+  type: object
+  unknownFields: error
+  fields:
+  - key: cases
+    label: 独立した状態遷移の確認
+    type: array
+    required: true
+    item:
+      type: object
+      unknownFields: error
+      fields:
+      - key: id
+        label: ケースID
+        type: id
+        required: true
+      - key: action
+        label: 操作
+        type: ref
+        idPatterns:
+        - confirm-case
+        - withdraw-case
+        required: true
+      - key: target
+        label: 受け手（作業コピーの初期条件）
+        type: line
+        required: true
+      - key: at
+        label: 基準日時
+        type: datetime
+        required: true
+      - key: params
+        label: パラメータ
+        type: map
+        value:
+          type: any
+        required: true
+      - key: expect
+        label: 遷移の期待値
+        type: array
+        required: true
+        item:
+          type: object
+          unknownFields: error
+          fields:
+          - key: lifecycle
+            label: Lifecycle
+            type: line
+            required: true
+          - key: entity
+            label: 事案ID
+            type: line
+            required: true
+          - key: before
+            label: 操作前
+            type: array
+            item:
+              type: line
+            required: true
+          - key: after
+            label: 操作後
+            type: array
+            item:
+              type: line
+            required: true
+          - key: verdict
+            label: 判定
+            type: enum
+            values:
+            - MATCHED
+            required: true
+      entity:
+        type: lifecycle-scenario
+        defines: true

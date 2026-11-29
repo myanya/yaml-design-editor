@@ -1,0 +1,12 @@
+id: RUN-YAML-01
+title: YAML管理へ移した業務・進捗・状態遷移の検証
+recordedAt: '2026-11-29T20:52:56'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: 049764f643189af4a3065dd1db530a8ccab3ec5ba2c28230b7c5c43ac9fcca01
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-01.json
+command: scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py
+  --output scratchpad/emergency-care-checks/replay.json
+scope: TEST-BUSINESSの97手順、TEST-PROGRESSの26手順、TEST-LIFECYCLEの1手順（標準状態遷移2ケース）、検証処理の負例5ケース。旧業務96CLIと進捗16項目の期待値を維持し、YDEの変換・操作・検査で再確認。モデル・カタログ・計画・検証定義・ランナー・原資料の版を固定。GAP-08の登録入口、全条件の証明、GUI・認証・実SMSは未検証。

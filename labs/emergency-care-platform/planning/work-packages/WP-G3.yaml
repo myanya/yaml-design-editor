@@ -5,7 +5,7 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 先行43仕様のモデル・検証・差異を追跡できる。対象全体への評価は途中。
+summary: 先行43仕様のモデル・検証・差異を追跡でき、検証の入力・期待値もYDEで管理できる。対象全体への評価と再評価の運用は途中。
 nextAction: WP-50-03で全仕様へ評価を広げ、WP-50-04で再評価の運用を整える。
 evidence: []
 references: []

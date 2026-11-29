@@ -1,0 +1,164 @@
+# 検証内容の一覧
+
+この文書はYDEの検証スイート・手順のビューから生成しています。直接編集しません。
+入力・期待値の原本はリンク先のYAMLです。期待値数は比較の数であり、網羅率や仕様の一致率ではありません。
+初期検証、拒否時の無変更、生成ファイルの一致、原資料と版の照合は共通ランナーでも確認します。
+
+## スイート
+
+| スイート | 手順数 | 確認範囲と限界 |
+|---|---:|---|
+| TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
+| TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
+| TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
+
+## 具体的な検証
+
+| 手順 | YDE命令 | 期待値数 | 拒否理由 | 移行元 |
+|---|---|---:|---|---|
+| [CHECK-B-001 初期ワークスペースの検証](../assurance/tests/suites/business.yaml) | validate | 2 | — | verify.py / CLI 001 |
+| [CHECK-B-002 将来の生成入力をbusinessに限定](../assurance/tests/suites/business.yaml) | generate | 2 | — | verify.py / CLI 002 |
+| [CHECK-B-003 患者登録と自動採番](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 003 |
+| [CHECK-B-004 保存した値を読む: PA-000002](../assurance/tests/suites/business.yaml) | entity | 1 | — | verify.py / CLI 004 |
+| [CHECK-B-005 電話合意なしを拒否](../assurance/tests/suites/business.yaml) | action | 0 | 電話による受入合意 | verify.py / CLI 005 |
+| [CHECK-B-006 存在しない病院を拒否](../assurance/tests/suites/business.yaml) | action | 0 | HOSP-99 | verify.py / CLI 006 |
+| [CHECK-B-007 第一病院が受入可](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 007 |
+| [CHECK-B-008 同一病院の二重回答を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 回答済み | verify.py / CLI 008 |
+| [CHECK-B-009 同じ回答は通知も日時も変更しない](../assurance/tests/suites/business.yaml) | action | 2 | — | verify.py / CLI 009 |
+| [CHECK-B-010 回答を受入不可へ変更](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 010 |
+| [CHECK-B-011 保存した値を読む: ANS-PA-000002-HOSP-01](../assurance/tests/suites/business.yaml) | entity | 1 | — | verify.py / CLI 011 |
+| [CHECK-B-012 第二病院が受入可](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 012 |
+| [CHECK-B-013 電話後に第二病院で確定](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 013 |
+| [CHECK-B-014 保存した値を読む: PA-000002](../assurance/tests/suites/business.yaml) | entity | 2 | — | verify.py / CLI 014 |
+| [CHECK-B-015 確定後の二重確定を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 搬送先確定 | verify.py / CLI 015 |
+| [CHECK-B-016 確定後の回答更新を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 搬送先が確定した後 | verify.py / CLI 016 |
+| [CHECK-B-017 他院からの取り下げを拒否](../assurance/tests/suites/business.yaml) | action | 0 | 確定した医療機関だけ | verify.py / CLI 017 |
+| [CHECK-B-018 確定後の指定病院の射影: HOSP-01](../assurance/tests/suites/business.yaml) | view | 1 | — | verify.py / CLI 018 |
+| [CHECK-B-019 確定後の指定病院の射影: HOSP-02](../assurance/tests/suites/business.yaml) | view | 1 | — | verify.py / CLI 019 |
+| [CHECK-B-020 確定を取り下げる](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 020 |
+| [CHECK-B-021 保存した値を読む: PA-000002](../assurance/tests/suites/business.yaml) | entity | 3 | — | verify.py / CLI 021 |
+| [CHECK-B-022 取り下げ後の再調整](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 022 |
+| [CHECK-B-023 第一病院で再確定](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 023 |
+| [CHECK-B-024 回答なしで電話合意後に確定](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 024 |
+| [CHECK-B-025 プラス入力でSMSを省略](../assurance/tests/suites/business.yaml) | action | 2 | — | verify.py / CLI 025 |
+| [CHECK-B-026 プラス入力の回答通知も省略](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 026 |
+| [CHECK-B-027 プラス入力の回答変更通知も省略](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 027 |
+| [CHECK-B-028 プラス入力の確定通知も省略](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 028 |
+| [CHECK-B-029 プラス入力の取り下げ通知も省略](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 029 |
+| [CHECK-B-030 不正な日付を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 生年月日 | verify.py / CLI 030 |
+| [CHECK-B-031 未登録の救急隊電話を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 登録された電話番号 | verify.py / CLI 031 |
+| [CHECK-B-032 存在しない医療圏を拒否](../assurance/tests/suites/business.yaml) | action | 0 | AREA-99 | verify.py / CLI 032 |
+| [CHECK-B-033 バイタルの数値以外を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 脈拍 | verify.py / CLI 033 |
+| [CHECK-B-034 GCSの桁数違いを拒否](../assurance/tests/suites/business.yaml) | action | 0 | GCS | verify.py / CLI 034 |
+| [CHECK-B-035 医療圏指定・年齢・全バイタルを登録](../assurance/tests/suites/business.yaml) | action | 10 | — | verify.py / CLI 035 |
+| [CHECK-B-036 通知比較のため両院が受入可: HOSP-01](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 036 |
+| [CHECK-B-037 通知比較のため両院が受入可: HOSP-02](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 037 |
+| [CHECK-B-038 他院確定を両チャネルへ記録](../assurance/tests/suites/business.yaml) | action | 4 | — | verify.py / CLI 038 |
+| [CHECK-B-039 他院取り下げを両チャネルへ記録](../assurance/tests/suites/business.yaml) | action | 4 | — | verify.py / CLI 039 |
+| [CHECK-B-040 通知対象から外れる受入不可へ更新](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 040 |
+| [CHECK-B-041 受入不可と自院を通知対象から除く](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 041 |
+| [CHECK-B-042 誕生日境界と生年月日未入力: 5](../assurance/tests/suites/business.yaml) | action | 3 | — | verify.py / CLI 042 |
+| [CHECK-B-043 誕生日境界と生年月日未入力: 6](../assurance/tests/suites/business.yaml) | action | 3 | — | verify.py / CLI 043 |
+| [CHECK-B-044 誕生日境界と生年月日未入力: 7](../assurance/tests/suites/business.yaml) | action | 3 | — | verify.py / CLI 044 |
+| [CHECK-B-045 閏日生まれの実験規則: 2025-02-28T10:00:00](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 045 |
+| [CHECK-B-046 閏日生まれの実験規則: 2025-03-01T10:00:00](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 046 |
+| [CHECK-B-047 未使用の医療圏を登録](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 047 |
+| [CHECK-B-048 医療圏の名称を更新](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 048 |
+| [CHECK-B-049 保存した値を読む: AREA-03](../assurance/tests/suites/business.yaml) | entity | 1 | — | verify.py / CLI 049 |
+| [CHECK-B-050 同じ医療圏の病院を登録](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 050 |
+| [CHECK-B-051 病院の名称とメールを更新](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 051 |
+| [CHECK-B-052 保存した値を読む: HOSP-03](../assurance/tests/suites/business.yaml) | entity | 1 | — | verify.py / CLI 052 |
+| [CHECK-B-053 初期選択は参加病院の医療圏を重複除去](../assurance/tests/suites/business.yaml) | action | 2 | — | verify.py / CLI 053 |
+| [CHECK-B-054 電話未登録の病院が受入可](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 054 |
+| [CHECK-B-055 電話未登録でもサイト通知を記録](../assurance/tests/suites/business.yaml) | action | 3 | — | verify.py / CLI 055 |
+| [CHECK-B-056 参照される病院の削除を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 参照が残る | verify.py / CLI 056 |
+| [CHECK-B-057 参照される医療圏の削除を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 参照が残る | verify.py / CLI 057 |
+| [CHECK-B-058 未使用の医療圏を削除](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 058 |
+| [CHECK-B-059 削除後の医療圏一覧](../assurance/tests/suites/business.yaml) | view | 1 | — | verify.py / CLI 059 |
+| [CHECK-B-060 削除確認用の未使用病院を登録](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 060 |
+| [CHECK-B-061 未使用の病院を削除](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 061 |
+| [CHECK-B-062 削除後の病院一覧](../assurance/tests/suites/business.yaml) | view | 1 | — | verify.py / CLI 062 |
+| [CHECK-B-063 救急隊通知先を登録](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 063 |
+| [CHECK-B-064 救急隊通知先を更新](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 064 |
+| [CHECK-B-065 更新前の番号を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 登録された電話番号 | verify.py / CLI 065 |
+| [CHECK-B-066 更新後の番号で患者登録](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 066 |
+| [CHECK-B-067 救急隊通知先を削除](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 067 |
+| [CHECK-B-068 削除済みの番号を拒否](../assurance/tests/suites/business.yaml) | action | 0 | 登録された電話番号 | verify.py / CLI 068 |
+| [CHECK-B-069 病院通知先を登録](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 069 |
+| [CHECK-B-070 病院通知先を更新](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 070 |
+| [CHECK-B-071 更新後の病院番号へ振り分け](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 071 |
+| [CHECK-B-072 病院通知先を削除](../assurance/tests/suites/business.yaml) | action | 0 | — | verify.py / CLI 072 |
+| [CHECK-B-073 削除後の病院番号には通知しない](../assurance/tests/suites/business.yaml) | action | 1 | — | verify.py / CLI 073 |
+| [CHECK-B-074 保存した値を読む: PF-01](../assurance/tests/suites/business.yaml) | entity | 1 | — | verify.py / CLI 074 |
+| [CHECK-B-075 ビューの解決: source-catalog](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 075 |
+| [CHECK-B-076 ビューの解決: fragment-catalog](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 076 |
+| [CHECK-B-077 ビューの解決: specification-catalog](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 077 |
+| [CHECK-B-078 ビューの解決: business-inventory](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 078 |
+| [CHECK-B-079 ビューの解決: conformance](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 079 |
+| [CHECK-B-080 ビューの解決: model-gaps](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 080 |
+| [CHECK-B-081 ビューの解決: decision-log](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 081 |
+| [CHECK-B-082 ビューの解決: coordinating-cases](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 082 |
+| [CHECK-B-083 ビューの解決: all-responses](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 083 |
+| [CHECK-B-084 ビューの解決: catalog-maturity](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 084 |
+| [CHECK-B-085 ビューの解決: conformance-summary](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 085 |
+| [CHECK-B-086 ビューの解決: assurance-dashboard](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 086 |
+| [CHECK-B-087 ビューの解決: pilot-metrics](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 087 |
+| [CHECK-B-088 ビューの解決: all-hospitals](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 088 |
+| [CHECK-B-089 ビューの解決: medical-area-master](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 089 |
+| [CHECK-B-090 ビューの解決: emergency-phone-master](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 090 |
+| [CHECK-B-091 ビューの解決: hospital-phone-master](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 091 |
+| [CHECK-B-092 ビューの解決: case-notifications](../assurance/tests/suites/business.yaml) | view | 0 | — | verify.py / CLI 092 |
+| [CHECK-B-093 連続操作後の検証](../assurance/tests/suites/business.yaml) | validate | 2 | — | verify.py / CLI 093 |
+| [CHECK-B-094 搬送状態と搬送先の不整合を検出: confirmed](../assurance/tests/suites/business.yaml) | validate | 2 | — | verify.py / CLI 094 |
+| [CHECK-B-095 搬送状態と搬送先の不整合を検出: coordinating](../assurance/tests/suites/business.yaml) | validate | 2 | — | verify.py / CLI 095 |
+| [CHECK-B-096 証跡なし充足・重複評価を検出](../assurance/tests/suites/business.yaml) | validate | 3 | — | verify.py / CLI 096 |
+| [CHECK-B-097 負例を復元した後の検証](../assurance/tests/suites/business.yaml) | validate | 2 | — | — |
+| [CHECK-L-001 確定・取り下げの遷移と判定](../assurance/tests/suites/lifecycle.yaml) | behavior-scenarios | 8 | — | — |
+| [CHECK-P-001 原本のスキーマ・参照・完了条件](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 01 |
+| [CHECK-P-002 目標別の集計](../assurance/tests/suites/progress.yaml) | view | 0 | — | — |
+| [CHECK-P-003 工程別の集計](../assurance/tests/suites/progress.yaml) | view | 0 | — | — |
+| [CHECK-P-004 具体作業一覧](../assurance/tests/suites/progress.yaml) | view | 0 | — | — |
+| [CHECK-P-005 階層に欠落・重複がない](../assurance/tests/suites/progress.yaml) | view | 4 | — | verify_progress.py / 02 |
+| [CHECK-P-006 上位の状態別集計が明細と一致](../assurance/tests/suites/progress.yaml) | view | 2 | — | verify_progress.py / 03 |
+| [CHECK-P-007 工程で絞り込む](../assurance/tests/suites/progress.yaml) | view | 1 | — | verify_progress.py / 04 |
+| [CHECK-P-008 工程と状態で絞り込む](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
+| [CHECK-P-009 工程の個票には直下の具体作業がある](../assurance/tests/suites/progress.yaml) | view | 1 | — | verify_progress.py / 05 |
+| [CHECK-P-010 目標の個票には直下の工程がある](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
+| [CHECK-P-011 具体作業から根拠へ辿れる](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
+| [CHECK-P-012 進捗ダッシュボードを解決](../assurance/tests/suites/progress.yaml) | view | 0 | — | — |
+| [CHECK-P-013 進捗の再生成結果と全階層の表示](../assurance/tests/suites/progress.yaml) | report | 1 | — | verify_progress.py / 06 |
+| [CHECK-P-014 状態変更は該当目標だけに反映](../assurance/tests/suites/progress.yaml) | view | 1 | — | verify_progress.py / 07 |
+| [CHECK-P-015 状態変更は該当工程だけに反映](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
+| [CHECK-P-016 未完了の子が残る親の完了を拒否](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 08 |
+| [CHECK-P-017 洗い出し途中の完了を拒否](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 09 |
+| [CHECK-P-018 根拠が空の完了を拒否](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 10 |
+| [CHECK-P-019 具体作業同士の親子を拒否](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 11 |
+| [CHECK-P-020 親がない具体作業を拒否](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 12 |
+| [CHECK-P-021 親子の循環を拒否](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 13 |
+| [CHECK-P-022 子のない工程を拒否](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 14 |
+| [CHECK-P-023 生成入力に作業管理を混ぜない](../assurance/tests/suites/progress.yaml) | generate | 1 | — | verify_progress.py / 15 |
+| [CHECK-P-024 負例の復元後の検証](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 16 |
+| [CHECK-P-025 検証管理の一覧・状態遷移・負例を解決](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
+| [CHECK-P-026 検証一覧をYAML原本から再生成](../assurance/tests/suites/progress.yaml) | report | 0 | — | — |
+
+## YDE標準の状態遷移検証
+
+原本は[状態遷移シナリオ](../assurance/behavior/care.yaml)です。各ケースを同じ初期データから独立に計画します。
+登録の入口はGAP-08として残し、業務スイートで初期状態・履歴を確認します。
+
+| ケース | 操作 | 受け手 | 前の状態 | 後の状態 | 期待判定 |
+|---|---|---|---|---|---|
+| LIFE-CONFIRM | confirm-case | PA-000001 |   - case-coordinating |   - case-confirmed | MATCHED |
+| LIFE-WITHDRAW | withdraw-case | PA-000002 |   - case-confirmed |   - case-coordinating | MATCHED |
+
+## 検証処理の負例
+
+原本は[共通ランナーの負例](../assurance/tests/runner-probes.yaml)です。全実行時に、意図した失敗が記録されることを確認します。
+
+| 負例 | 期待する失敗理由 |
+|---|---|
+| PROBE-01 期待値の不一致を失敗として記録する | 期待値と一致しません |
+| PROBE-02 比較値の欠落を成功にしない | 比較する値がありません |
+| PROBE-03 未知の比較方法をYDEスキーマが拒否する | 実行前の YDE 検証に失敗しました |
+| PROBE-04 拒否されるはずの操作の成功を失敗にする | 拒否すべき操作が成功しました |
+| PROBE-05 件数の真偽値を整数と同一視しない | 比較方法の期待値の型が不正です |

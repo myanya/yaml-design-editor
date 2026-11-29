@@ -14,5 +14,6 @@ specifications:
 initial: 原本をコピーした作業用ワークスペース。全データと電話番号は架空。
 steps: 全入力、数値違反、誕生日前・当日・翌日、閏日・生年月日未入力、医療圏の既定・空配列・未知IDを登録する。
 expected: 保存値・年齢・医療圏・初期履歴が一致する。未実装UI・入力細則は差異に残る。
-runner: scripts/verify.py
+runner: scripts/run_checks.py
 limitation: YDE CLIによるモデル検証。実認証・実送信・GUIは未検証。DEC-05/06の仮定を含む。
+verification: TEST-BUSINESS

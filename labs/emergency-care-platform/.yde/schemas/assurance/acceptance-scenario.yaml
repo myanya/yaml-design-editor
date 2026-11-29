@@ -4,17 +4,53 @@ kind: document
 match: assurance/scenarios/*.yaml
 root:
   type: object
-  entity: {type: acceptance-scenario, defines: true}
+  entity:
+    type: acceptance-scenario
+    defines: true
   fields:
-  - {key: id, label: シナリオID, type: id, pattern: 'SCEN-[0-9]{2}', required: true}
-  - {key: title, label: 名称, type: line, role: title, required: true}
+  - key: id
+    label: シナリオID
+    type: id
+    pattern: SCEN-[0-9]{2}
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    role: title
+    required: true
   - key: specifications
     label: 確認する仕様
     type: array
-    item: {type: ref, idPatterns: ['SPEC-*']}
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
     required: true
-  - {key: initial, label: 初期条件, type: text, required: true}
-  - {key: steps, label: 操作手順, type: text, required: true}
-  - {key: expected, label: 期待結果, type: text, required: true}
-  - {key: runner, label: 検証スクリプト, type: file, extensions: [py], required: true}
-  - {key: limitation, label: 確認範囲の限界, type: text, required: true}
+  - key: initial
+    label: 初期条件
+    type: text
+    required: true
+  - key: steps
+    label: 操作手順
+    type: text
+    required: true
+  - key: expected
+    label: 期待結果
+    type: text
+    required: true
+  - key: runner
+    label: 検証スクリプト
+    type: file
+    extensions:
+    - py
+    required: true
+  - key: limitation
+    label: 確認範囲の限界
+    type: text
+    required: true
+  - key: verification
+    label: 実行する検証定義
+    type: ref
+    idPatterns:
+    - TEST-*
+    required: true

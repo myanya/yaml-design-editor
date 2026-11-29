@@ -20,7 +20,7 @@ kind: phase
 parent: WP-G3
 order: 50
 breakdown: provisional
-summary: 先行43仕様の評価・差異と、目標から具体作業への進捗表示を用意済み。全対象の評価と鮮度管理は途中。
-nextAction: WP-50-03で全対象へ評価を広げ、WP-50-04で変更時の再評価を整える。
+summary: 先行43仕様の評価・差異、階層別の進捗、YAML原本による検証管理を用意済み。全対象の評価と再評価の運用は途中。
+nextAction: WP-50-03で全対象の評価を広げ、WP-50-04でYAML検証と証跡の鮮度確認を再評価の運用へつなぐ。
 evidence: []
 references: []

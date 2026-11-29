@@ -10,5 +10,6 @@ specifications:
 initial: 原本をコピーした作業用ワークスペース。全データと電話番号は架空。
 steps: 医療圏・病院・救急隊番号・病院番号を登録・更新・削除し、変更後の患者登録を行う。参照中の病院・医療圏の削除を試す。
 expected: 更新・削除後の番号が照合と通知へ反映され、参照中削除は拒否。保有要素の削除でPF-01は消えない。管理者の認可は未検証。
-runner: scripts/verify.py
+runner: scripts/run_checks.py
 limitation: YDE CLIによるモデル検証。実認証・実送信・GUIは未検証。DEC-05/06の仮定を含む。
+verification: TEST-BUSINESS

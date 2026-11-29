@@ -1,0 +1,12 @@
+id: verification-support
+name: 検証の変換・版照合定義
+kind: document
+match: assurance/projections/*.yaml
+root:
+  type: object
+  unknownFields: allow
+  fields:
+  - key: build
+    label: YDE変換の組立
+    type: any
+    required: true
