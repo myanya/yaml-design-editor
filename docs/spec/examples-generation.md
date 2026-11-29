@@ -390,6 +390,118 @@ build:
   verified: {$copy: .}
 ```
 
+## 検証にだけ、別のスコープのスキーマとビュー定義を追加する
+
+- ID: EX-generate-validate-scopes
+- 示す仕様: KW-template.$validate・KW-generator.scope
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/review.yaml`
+
+```yaml
+checked:
+  design/final/task.yaml: {id: REC-task, source: task, view: task-list}
+schemas: [record]
+```
+
+`.yde/workspace.yaml`
+
+```yaml
+scopes:
+  - {id: business, include: ['schemas/business/**', 'views/business/**']}
+  - {id: design, include: ['schemas/design/**', 'transforms/**'], uses: [business]}
+```
+
+`.yde/schemas/business/task.yaml`
+
+```yaml
+id: task
+match: 'tasks/*.yaml'
+entity: {type: task, defines: true}
+root:
+  type: object
+  fields:
+    - {key: id, type: id, required: true}
+    - {key: memo, type: string}
+```
+
+`.yde/views/business/task-list.yaml`
+
+```yaml
+id: task-list
+rows: {idPattern: 'T-*'}
+columns: [{label: メモ, path: memo}]
+```
+
+`.yde/schemas/design/record.yaml`
+
+```yaml
+id: record
+match: 'design/final/*.yaml'
+root:
+  type: object
+  fields:
+    - {key: id, type: id, required: true}
+    - {key: source, type: ref}
+    - {key: view, type: ref}
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+scope: design
+output: design/review.yaml
+input:
+  checked:
+    $validate:
+      schemas: {$each: schemas, $of: model, $build: {$copy: declared}}
+      scopes: [business]
+      documents:
+        design/final/task.yaml: {id: REC-task, source: task, view: task-list}
+  schemas: {$each: schemas, $of: model, $build: {$copy: id}}
+build: {$copy: .}
+```
+
+## 検証に追加するスコープが無ければ、生成の定義のエラーになる
+
+- ID: EX-generate-validate-scopes-unknown
+- 示す仕様: KW-template.$validate
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「スコープ「business」がありません」を含む）。
+
+`.yde/workspace.yaml`
+
+```yaml
+scopes:
+  - {id: design, include: ['schemas/design/**', 'transforms/**']}
+```
+
+`.yde/schemas/design/record.yaml`
+
+```yaml
+id: record
+match: 'design/final/*.yaml'
+root:
+  type: object
+  fields:
+    - {key: id, type: id, required: true}
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+scope: design
+output: design/review.yaml
+build:
+  $validate:
+    scopes: [design, business]
+    documents:
+      design/final/task.yaml: {id: REC-task}
+```
+
 ## each を省くと、業務モデル全体から 1 文書を作る
 
 - ID: EX-generate-whole-model

@@ -1,0 +1,59 @@
+id: EX-generate-validate-scopes
+title: "検証にだけ、別のスコープのスキーマとビュー定義を追加する"
+area: generation
+compare_with: [EX-generate-validate, EX-generate-validate-scopes-unknown]
+illustrates: [KW-template.$validate, KW-generator.scope]
+files:
+  - path: ".yde/workspace.yaml"
+    text: |-
+      scopes:
+        - {id: business, include: ['schemas/business/**', 'views/business/**']}
+        - {id: design, include: ['schemas/design/**', 'transforms/**'], uses: [business]}
+  - path: ".yde/schemas/business/task.yaml"
+    text: |-
+      id: task
+      match: 'tasks/*.yaml'
+      entity: {type: task, defines: true}
+      root:
+        type: object
+        fields:
+          - {key: id, type: id, required: true}
+          - {key: memo, type: string}
+  - path: ".yde/views/business/task-list.yaml"
+    text: |-
+      id: task-list
+      rows: {idPattern: 'T-*'}
+      columns: [{label: メモ, path: memo}]
+  - path: ".yde/schemas/design/record.yaml"
+    text: |-
+      id: record
+      match: 'design/final/*.yaml'
+      root:
+        type: object
+        fields:
+          - {key: id, type: id, required: true}
+          - {key: source, type: ref}
+          - {key: view, type: ref}
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      scope: design
+      output: design/review.yaml
+      input:
+        checked:
+          $validate:
+            schemas: {$each: schemas, $of: model, $build: {$copy: declared}}
+            scopes: [business]
+            documents:
+              design/final/task.yaml: {id: REC-task, source: task, view: task-list}
+        schemas: {$each: schemas, $of: model, $build: {$copy: id}}
+      build: {$copy: .}
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/review.yaml"
+        text: |-
+          checked:
+            design/final/task.yaml: {id: REC-task, source: task, view: task-list}
+          schemas: [record]

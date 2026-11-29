@@ -175,6 +175,9 @@ object Generators {
         // 業務モデルは、生成の定義が読むスコープごとに 1 回だけ作る。段の項は、スコープと段の組ごとに 1 回（誤りも 1 回だけ出す）
         val business = HashMap<String?, YNode?>()
         val models = HashMap<Pair<String?, String?>, YNode?>()
+        // $validate の scopes が検証に追加する、スコープのスキーマ文書とビュー定義の原文（スコープごとに 1 回だけ読む。業務モデルの項には入れない）
+        val scopeDefinitions = HashMap<String, ScopeDefinitions>()
+        val validate = { input: YNode -> SchemaModels.validate(input) { scope -> scopeDefinitions.getOrPut(scope) { BusinessModel.scopeDefinitions(session, scope) } } }
         val outputs = mutableListOf<GeneratedDocument>()
         val completed = mutableSetOf<String>()
         val snapshot = session.snapshot
@@ -228,7 +231,7 @@ object Generators {
             }
             val model = if (def.input == null) stagedModel else runCatching {
                 val place = SemanticTransform.TemplatePlace(stagedModel, null, emptyList())
-                SemanticTransform.runAt(def.input, place, views = ::viewRows, places = mapOf(MODEL to place, ELEMENT to place), schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = SchemaModels::validate).term?.let { input ->
+                SemanticTransform.runAt(def.input, place, views = ::viewRows, places = mapOf(MODEL to place, ELEMENT to place), schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate).term?.let { input ->
                     if (def.stage == null) input else Stages.term(session, input, def.stage).let { staged ->
                         errors += staged.errors
                         staged.term.takeIf { staged.errors.isEmpty() }
@@ -244,7 +247,7 @@ object Generators {
                         views = ::viewRows,
                         schemaModel = SchemaModels::resolve,
                         schemaUses = SchemaUses::prepare,
-                        validate = SchemaModels::validate,
+                        validate = validate,
                         loop = mapOf("index" to index, "position" to index + 1),
                         places = mapOf(MODEL to modelPlace, ELEMENT to SemanticTransform.TemplatePlace(node, null, path)),
                     ).term

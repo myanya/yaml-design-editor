@@ -1,5 +1,5 @@
 id: W-23
-title: 定義体のスコープ（`.yde/workspace.yaml` の `scopes`・`include` と `uses`・`DefinitionScopes`・使う向きの点検 `ScopeChecks`・生成の `scope`）
+title: 定義体のスコープ（`.yde/workspace.yaml` の `scopes`・`include` と `uses`・`DefinitionScopes`・使う向きの点検 `ScopeChecks`・生成の `scope`・`$validate` の `scopes`）
 implementation:
 - path: workspace-core/layout/DefinitionScopes.kt
   module: workspace-core
@@ -9,6 +9,8 @@ implementation:
   module: workspace-core
 tests:
 - name: DefinitionScopesTest
+- name: ValidateScopesTest
+  note: 生成の $validate の scopes（読むスコープの外の定義を検証にだけ追加）
 design:
 - label: workspace
   link: architecture/workspace.md

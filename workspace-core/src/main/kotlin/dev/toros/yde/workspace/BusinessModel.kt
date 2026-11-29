@@ -45,14 +45,31 @@ object BusinessModel {
             viewDocuments(session.snapshot, session.layout, scope),
         )
 
+    /**
+     * スコープに入るスキーマ文書とビュー定義の原文（業務モデルの項と同じ絞り方）。生成の `$validate` の `scopes` が、検証用のワークスペースに追加する。
+     * 項にはしないので、ここで読んだ定義はひな型の `$of: model` には現れない（検証にだけ使う）。
+     */
+    internal fun scopeDefinitions(session: WorkspaceSession, scope: String): ScopeDefinitions {
+        val documents = schemaDocuments(session.snapshot, session.layout)
+        fun name(id: DocumentId) = dev.toros.yde.workspace.layout.WorkspaceLayout.nameInZone(id.value)
+        return ScopeDefinitions(
+            inScope(session.schemas, session.layout, scope).mapNotNull { schema -> documents[schema.source]?.let { name(schema.source) to it } }.toMap(),
+            viewSources(session.snapshot, session.layout, scope).associate { (id, view) -> name(id) to YamlIO.fromAny(view) },
+        )
+    }
+
     /** ビューの定義の原文（ゾーンの中の場所の順。scope を渡すと、そのスコープに入るものだけ）。 */
-    @Suppress("UNCHECKED_CAST")
     private fun viewDocuments(snapshot: WorkspaceSnapshot, layout: dev.toros.yde.workspace.layout.WorkspaceLayout, scope: String?): List<Map<String, Any?>> =
+        viewSources(snapshot, layout, scope).map { it.second }
+
+    /** ビューの定義の場所と原文（[viewDocuments] と同じ絞り方と順）。 */
+    @Suppress("UNCHECKED_CAST")
+    private fun viewSources(snapshot: WorkspaceSnapshot, layout: dev.toros.yde.workspace.layout.WorkspaceLayout, scope: String?): List<Pair<DocumentId, Map<String, Any?>>> =
         snapshot.documents.entries
             .filter { layout.zoneOf(it.key.value) == dev.toros.yde.workspace.layout.WorkspaceLayout.Zone.VIEWS }
             .filter { scope == null || layout.scopeOf(it.key.value)?.id == scope }
             .sortedBy { dev.toros.yde.workspace.layout.WorkspaceLayout.nameInZone(it.key.value) }
-            .mapNotNull { (_, d) -> d.document.documents.firstOrNull()?.let { YamlIO.toAny(it) as? Map<String, Any?> } }
+            .mapNotNull { (id, d) -> d.document.documents.firstOrNull()?.let { YamlIO.toAny(it) as? Map<String, Any?> }?.let { id to it } }
 
     /** スコープ（workspace.yaml の scopes）に入るスキーマ。scope が null なら全部（スコープを書かないワークスペースと同じ）。 */
     private fun inScope(schemas: List<WorkspaceSchema>, layout: dev.toros.yde.workspace.layout.WorkspaceLayout, scope: String?): List<WorkspaceSchema> {

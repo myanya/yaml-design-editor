@@ -792,7 +792,7 @@ Core Calculus = 定義を実行する
 | 名前の書き方（`$case`）・渡す場所（`$of: model`）・条件の値の `$copy` | Construct（ひな型の指示の追加。値の項の上の決定的な変換と、場所の読み出し） |
 | まとめる（`$group`）・キーを計算するマップ（`$entries`）・ひな型の条件の `includes` | Construct（ひな型の指示の追加。配列の項を構造のキーで分ける・{key, value} の並びをマップの項にする決定的な組み替え）＋ Predicate（条件の演算子を where・check と共有） |
 | ビューを定義の索引に（`yde-view`）・ダッシュボードからたどれる範囲（業務モデルの項の `reach`） | Term（ビューの定義と業務モデルの項から、たどれるエンティティ型・操作を集める決定的な集約。新しい評価器を持たない） |
-| 定義体のスコープ（`workspace.yaml` の `scopes`・生成の `scope`） | Term（業務モデルの項を作る入力のスキーマを選ぶだけ。新しい評価器を持たない）＋ Predicate（使う向きの点検は、スキーマの参照の組の比較） |
+| 定義体のスコープ（`workspace.yaml` の `scopes`・生成の `scope`・`$validate` の `scopes`） | Term（業務モデルの項を作る入力のスキーマと、`$validate` の検証に追加する定義を選ぶだけ。新しい評価器を持たない）＋ Predicate（使う向きの点検は、スキーマの参照の組の比較） |
 | ワークスペースの初期化（テンプレートの展開） | Construct（答えを「いまの場所」として変換定義のひな型で YAML を組み立てる。書き込みは開く前の 1 回で、Rewrite も履歴も通らない） |
 | Scaffold・Import | Expression ＋ Construct（`scaffold` / `build`）＋ Rewrite（作成・追記・採番） |
 | Bulk edit / Schema Refactoring / Entity operations | Query + Rewrite |

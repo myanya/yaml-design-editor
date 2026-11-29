@@ -5,8 +5,15 @@ import dev.toros.yde.yaml.model.YNode
 import dev.toros.yde.yaml.validate.Severity
 
 /**
+ * スコープ 1 つの定義の原文（ゾーンの中の場所 → 内容）。生成の `$validate` の `scopes` が、検証用のワークスペースに追加する。
+ * 読むのは [BusinessModel.scopeDefinitions]（業務モデルの項と同じ絞り方）。
+ */
+class ScopeDefinitions(val schemas: Map<String, YNode>, val views: Map<String, YNode>)
+
+/**
  * Construct で組み立てたスキーマの項を、既存の読取・定義検査・型解決へ渡す（生成の `$schemaModel`）。
  * 外のワークスペースや以前の生成物を補わず、引数の文書と組込みの型だけで解決する。
+ * 例外は `$validate` の `scopes` で、書いたスコープのスキーマ文書とビュー定義だけを、検証用のワークスペースに追加する。
  * 設計項目とスキーマの対応付けは変換定義の責務で、ここには持ち込まない。
  */
 object SchemaModels {
@@ -18,11 +25,24 @@ object SchemaModels {
         return BusinessModel.of(load(schemas, views = viewsOf(bundle, "\$schemaModel")), "input")
     }
 
-    /** 文書の内容を変えず、渡された定義と文書だけで構造・参照・成立条件を検査する。 */
-    fun validate(input: YNode): YNode {
-        val root = input as? YNode.Map ?: error("\$validate: 入力は schemas と documents のマップです")
-        require(root.entries.keys.all { it in setOf("schemas", "views", "documents") }) { "\$validate: schemas・views・documents 以外のキーがあります" }
-        val schemas = root.entries["schemas"] ?: error("\$validate: schemas が必要です")
+    /**
+     * 文書の内容を変えず、渡された定義と文書だけで構造・参照・成立条件を検査する。
+     * `scopes` にスコープの ID を書くと、そのスコープのスキーマ文書とビュー定義の原文を [scopeDefinitions] から読んで、検証用のワークスペースに追加する
+     * （検証にだけ使い、返す値には入らない）。[scopeDefinitions] を渡さない入口では `scopes` を使えない。
+     */
+    fun validate(input: YNode, scopeDefinitions: ((String) -> ScopeDefinitions)? = null): YNode {
+        val root = input as? YNode.Map ?: error("\$validate: 入力は schemas・documents（と任意の views・scopes）のマップです")
+        require(root.entries.keys.all { it in setOf("schemas", "views", "documents", "scopes") }) { "\$validate: schemas・views・documents・scopes 以外のキーがあります" }
+        val scopes = root.entries["scopes"]?.let { node ->
+            val ids = (node as? YNode.Seq)?.items?.map { ((it as? YNode.Scalar)?.value as? String)?.takeIf(String::isNotBlank) }
+            require(ids != null && null !in ids) { "\$validate: scopes はスコープの ID の配列です" }
+            ids.filterNotNull().also { list ->
+                list.groupBy { it }.filterValues { it.size > 1 }.keys.firstOrNull()?.let { error("\$validate: scopes のスコープ「$it」が重複しています") }
+            }
+        }.orEmpty()
+        // スコープを 1 つ以上書いたときだけ、schemas を省略できる（定義がどこにも無い検証は、書き忘れとして止める）
+        val schemas = root.entries["schemas"]
+            ?: if (scopes.isNotEmpty()) YNode.Seq(mutableListOf()) else error("\$validate: schemas が必要です（scopes にスコープを書いたときだけ省略できます）")
         val documents = root.entries["documents"] as? YNode.Map ?: error("\$validate: documents は文書の場所と内容のマップです")
         val texts = documents.entries.mapValues { (path, value) ->
             require(path.endsWith(".yaml") && path.split('/').all { it.isNotEmpty() && !it.startsWith('.') } && ':' !in path && '\\' !in path) {
@@ -30,15 +50,51 @@ object SchemaModels {
             }
             YamlIO.dumpPlain(value)
         }
-        load(schemas, "\$validate", texts, viewsOf(root, "\$validate"))
+        val views = viewsOf(root, "\$validate")
+        val definitions = linkedMapOf<String, String>()
+        if (scopes.isNotEmpty()) {
+            val read = requireNotNull(scopeDefinitions) { "\$validate: この入口では scopes を使えません（ワークスペースのスコープを読める、生成の input・build で使います）" }
+            val givenSchemas = byId((schemas as? YNode.Seq)?.items.orEmpty())
+            val givenViews = byId(views)
+            for (scope in scopes) {
+                val found = runCatching { read(scope) }.getOrElse { error("\$validate: scopes: ${it.message}") }
+                definitions += added(found.schemas, givenSchemas, scope, "schemas", "スキーマ")
+                definitions += added(found.views, givenViews, scope, "views", "ビュー")
+            }
+        }
+        load(schemas, "\$validate", texts, views, definitions)
         return YamlIO.fromAny(YamlIO.toAny(documents))
     }
+
+    /** ID → 内容（ID を読めない要素は載せない。形式のエラーは [load] が位置を付けて報告する）。 */
+    private fun byId(nodes: List<YNode>): Map<String, Any?> = nodes.mapNotNull { node ->
+        val raw = YamlIO.toAny(node)
+        ((raw as? Map<*, *>)?.get("id") as? String)?.let { it to raw }
+    }.toMap()
+
+    /**
+     * スコープから追加する定義（検証用のワークスペースの中の場所 → 内容）。同じ ID の定義を schemas・views でも渡しているときは、
+     * 内容が同じなら渡したほうの 1 つにし、内容が違えばエラーにする（どちらで検証するかを黙って決めない）。
+     */
+    private fun added(found: Map<String, YNode>, given: Map<String, Any?>, scope: String, zone: String, label: String): Map<String, String> =
+        found.mapNotNull { (name, node) ->
+            val raw = YamlIO.toAny(node)
+            val id = (raw as? Map<*, *>)?.get("id") as? String
+            if (id != null && id in given) {
+                require(given[id] == raw) { "\$validate: ${label} ID「$id」が $zone とスコープ「$scope」（$name）の両方にあり、内容が違います" }
+                null
+            } else ".yde/$zone/input/scopes/$name" to YamlIO.dumpPlain(node)
+        }.toMap()
 
     private fun viewsOf(input: YNode.Map, operation: String): List<YNode> = input.entries["views"]?.let {
         (it as? YNode.Seq)?.items ?: error("$operation: views はビュー定義の配列です")
     }.orEmpty()
 
-    internal fun load(input: YNode, operation: String = "\$schemaModel", values: Map<String, String> = emptyMap(), views: List<YNode> = emptyList()): LoadedWorkspace {
+    /** definitions は、入力のほかに置く定義（検証用のワークスペースの中の場所 → 内容。`$validate` の `scopes` が追加する）。 */
+    internal fun load(
+        input: YNode, operation: String = "\$schemaModel", values: Map<String, String> = emptyMap(), views: List<YNode> = emptyList(),
+        definitions: Map<String, String> = emptyMap(),
+    ): LoadedWorkspace {
         val documents = (input as? YNode.Seq)?.items
             ?: error("$operation: 入力はスキーマ文書の配列です")
         val ids = mutableSetOf<String>()
@@ -59,7 +115,7 @@ object SchemaModels {
             require(viewIds.add(id)) { "$operation.views[$index]: ビュー ID「$id」が重複しています" }
             texts[".yde/views/input/$index.yaml"] = YamlIO.dumpPlain(node)
         }
-        val store = InMemoryDocumentStore(texts + values)
+        val store = InMemoryDocumentStore(texts + definitions + values)
         val loaded = WorkspaceReader.load(store, builtins = BuiltinSchemaResources.kernelSchemas(WorkspaceReader.detectLayout(store)))
         val errors = loaded.schemaErrors + loaded.parseErrors.map { (document, message) -> "${document.value}: $message" }
         require(errors.isEmpty()) { "$operation: スキーマを解決できません\n${errors.joinToString("\n")}" }

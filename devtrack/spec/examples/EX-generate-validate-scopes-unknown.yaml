@@ -1,0 +1,31 @@
+id: EX-generate-validate-scopes-unknown
+title: "検証に追加するスコープが無ければ、生成の定義のエラーになる"
+area: generation
+illustrates: [KW-template.$validate]
+files:
+  - path: ".yde/workspace.yaml"
+    text: |-
+      scopes:
+        - {id: design, include: ['schemas/design/**', 'transforms/**']}
+  - path: ".yde/schemas/design/record.yaml"
+    text: |-
+      id: record
+      match: 'design/final/*.yaml'
+      root:
+        type: object
+        fields:
+          - {key: id, type: id, required: true}
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      scope: design
+      output: design/review.yaml
+      build:
+        $validate:
+          scopes: [design, business]
+          documents:
+            design/final/task.yaml: {id: REC-task}
+expect:
+  result: ok
+  generate:
+    fails: "スコープ「business」がありません"
