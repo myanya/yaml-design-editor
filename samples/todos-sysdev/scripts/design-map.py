@@ -17,7 +17,8 @@
 同じ入力からは同じ HTML になる（日時を入れない）。Git の差分が、依存の変化になる。
 
 読むもの:
-    - .yde/transforms/**/*.yaml   変換定義の dependsOn と、読むビュー（$view）
+    - .yde/transforms/**/*.yaml   変換定義の dependsOn と、読むビュー（$view）。規則ライブラリ（kind: library）は変換定義に数えず、
+                                  uses で取り込んだ変換定義が、その規則の読むビューと出力先も読む・作るものとして扱う
     - .yde/views/**/*.yaml        ビューが選ぶスキーマ（schemaIds）と ID の型（rows の idPattern・match）
     - .yde/schemas/**/*.yaml      スキーマが該当するファイルの型（match。2 枚目）
     - design/**/*.yaml            いまあるファイルの ID（2 枚目。ビューが読むファイルを決める）
@@ -87,21 +88,29 @@ def top_block(text, key):
 
 def read_transforms(workspace):
     transforms = {}
+    documents = []
     for path in sorted((workspace / ".yde" / "transforms").rglob("*.yaml")):
         text = path.read_text(encoding="utf-8")
         identifier = top_value(text, "id")
-        if not identifier:
+        if identifier:
+            documents.append((path, identifier, text))
+    # 規則ライブラリ（kind: library）は、文書を作らないので変換定義に数えない。規則は、uses で取り込んだ変換定義の一部として読む
+    libraries = {identifier: text for _, identifier, text in documents if top_value(text, "kind") == "library"}
+    for path, identifier, own in documents:
+        if identifier in libraries:
             continue
+        used = [name for name in top_list(own, "uses") if name in libraries]
+        text = "\n".join([own] + [libraries[name] for name in used])
         final_paths = re.findall(r"(?:designPath:|\$format:)\s*['\"]?(design/[^\s'\"]+\.yaml)", text)
         transforms[identifier] = {
             "id": identifier,
-            "name": top_value(text, "name") or identifier,
+            "name": top_value(own, "name") or identifier,
             "file": path.relative_to(workspace).as_posix(),
-            "output": top_value(text, "output") or "",
-            "dependsOn": top_list(text, "dependsOn"),
+            "output": top_value(own, "output") or "",
+            "dependsOn": top_list(own, "dependsOn"),
             "views": sorted(set(re.findall(r"\$view:\s*([A-Za-z0-9_.-]+)", text))),
             "finalPaths": sorted(set(final_paths)),
-            "hasInput": bool(re.search(r"^input:", text, re.M)),
+            "hasInput": bool(re.search(r"^input:", own, re.M)),
         }
         output = transforms[identifier]["output"]
         if output and "{file}" not in output:

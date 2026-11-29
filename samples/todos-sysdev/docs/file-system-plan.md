@@ -372,6 +372,15 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 検証に渡すビュー定義は、業務モデルのものだけになった（5-1 では設計のものも入っていた）。検証する 4 ファイルは設計のビューを参照しないので、結果は変わらない。
   - 生成物は変更前と同じ（`review.yaml` も同じ）。テーブルへのオーバーライドの型の誤り（`notNull: maybe`）は、変更前と同じエラーで生成が止まる（作業用コピーで実行して確認）。
   - `basic-final` は変えていない（次に作り直す）。
+- 変換定義の規則を、規則ライブラリで共有し始めた（2026-11-29）。YDE 本体に、規則だけを持つ定義（`kind: library`）と、取り込む `uses` を追加したため（devtrack UX-384 の解決。ADR-0043）。
+  - Service のプログラム設計 4 本（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）に同じ文面であった入力アダプタ
+    （`process-document` ほか、ID で 12 個の規則。335 行 × 4 本）を、規則ライブラリ `process-records`（`.yde/transforms/design/detail/lib-process-records.yaml`）に移した。4 本は `uses: [process-records]` で取り込む。
+  - 移したのは、4 本で ID と本文が完全に同じ規則だけ。同じ ID で本文が違う規則（`operation`・`call`・`step`・`operation-ready`）と、ほかの定義とも共通の小さな規則（`first`・`validated`）は、各定義に残した
+    （取り込んだ規則と同じ ID の規則を定義に書くとエラーになるので、移す規則と同じ ID の規則は、4 本に残していない）。
+  - 規則ライブラリは変換定義に数えない（文書を作らない）。変換定義は 53 本のまま。4 本とライブラリの合計は 7,616 行から 6,627 行になった。
+  - `design-map.py` は、規則ライブラリを変換定義に数えず、`uses` で取り込んだ変換定義が、ライブラリの規則の読むビューと出力先も読む・作るものとして扱う。図 5 枚は変更前と同じ。
+  - 生成物（`design/**`）と `app/` は、変更前と同じ。
+  - 残りの重複（画面コンポーネント 3 本・Web のプログラム設計・詳細設計のオーバーライドの適用・`basic-type-candidates` と `basic-entity-candidates`・`first` と `validated`）は、後のステップで移す。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

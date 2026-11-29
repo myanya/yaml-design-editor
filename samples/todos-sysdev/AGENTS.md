@@ -38,13 +38,16 @@
 - `design/detail/final/table-access/<エンティティ>.yaml`（テーブルアクセス）も ID 付きレコードです。変換定義は `detail-table-access` の 1 本で、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけを読みます（業務モデルは読まない）。エンティティ型ごとのグループ `ACC-`（Mapper 1 つ）とメソッド `MTH-` に ID を振り、メソッドは作る元（`sources`。`ACT-`・`QRY-`・`SCR-`・`ENT-`）を参照し、テーブルとカラムは ID（`TBL-`・`COL-`）で参照します（名前をコピーしない）。前提・データ制約・同じ条件のメソッドも ID（`PRE-`・`RUL-`・`MTH-`）です。Mapper のプログラム設計（`application-access`）は、入口の規則（`access-document`）で ID から名前を取得して読みます。
   - プログラム設計の Mapper の ID が `MAP-` なので、詳細設計の側は `ACC-` にしています（同じ ID は使えない）。
   - ID で 1 件読むメソッド（`findDetail`）と参照の候補（`selectAll`）は、詳細画面（画面の項目の `kind: detail`）があるエンティティに作ります（画面のレコードを直接読みます）。詳細画面の無いエンティティ（明細の形によっては、1 件読む読み出しをまだ作れない）には作りません。
-  - 基本設計のレコードを参照元の形に組む規則（`item-entity`・`item-action`）は、この定義の中に持っています。変換定義の規則は定義の間で共有できないためです（devtrack UX-384）。
+  - 基本設計のレコードを参照元の形に組む規則（`item-entity`・`item-action`）は、この定義の中に持っています。同じ趣旨の規則がほかの定義にもあります。規則ライブラリ（下の処理フローの項）へ移すのは、後のステップです。
 - `design/detail/final/processes/<操作>.yaml`（処理フロー）も ID 付きレコードです。変換定義は `detail-processes` の 1 本で、入力は基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルアクセス・状態の型）だけです（業務モデルは読まない）。
   - 処理 `PRC-<操作>`（Service のメソッド 1 つ）とステップ `STP-<操作>.<連番>` に ID を振ります。ステップは、呼ぶ Mapper のメソッド `MTH-`・事前条件 `PRE-`・状態エラーのエラーケース `ERR-<操作>.state`・制約 `RUL-`・メッセージ `MSG-`・エンティティ `ENT-`・状態の定数 `ENC-` を ID で参照します。メッセージのテキストと Mapper の名前はコピーしません。業務モデルの式（`rule` など）の中は変えません。
   - 操作のレコードが ID で参照している先の解決は、この変換定義の中のルール（`resolved-action` 以下）で行います。
   - 処理のレコードは、Service が受け取る入力パラメータの定義（`inputs`。基本設計の操作の入力を、参照先を解決したもの）も持ちます。Service の入力のプログラム設計（`application-service-inputs`）は、基本設計を読まず、これを読みます。
   - オーバーライドは `decisions.yaml` に書きます（対象 `PRC-`。`serviceClass`・`serviceMethod`）。
-  - 処理フローを入力にする変換定義（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）は、入力アダプタ（`process-document` 以下のルール）で、ID から名前・テキスト・定数名を解決してから読みます。同じアダプタが 4 本にあります（ルールを変換定義の間で共有できないため。devtrack UX-384）。直すときは 4 本をそろえます。
+  - 処理フローを入力にする変換定義（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）は、入力アダプタ（`process-document` 以下のルール）で、ID から名前・テキスト・定数名を解決してから読みます。
+    入力アダプタは、規則ライブラリ `process-records`（`.yde/transforms/design/detail/lib-process-records.yaml`。`kind: library`）に 1 つだけあり、4 本は `uses: [process-records]` で取り込みます（YDE 本体の機能。[生成のマニュアル](../../docs/manual/generate.md)「規則ライブラリ（規則を定義の間で共有する）」）。
+    直すときは、ライブラリの 1 か所を直します。アダプタが読むビュー（`basic-model-messages`・`detail-model-methods`・`detail-model-status-constants`）を作る定義は、取り込む 4 本の `dependsOn` に書きます。
+    取り込んだ規則と同じ ID の規則を、4 本の `rules` に書くとエラーになります。ほかのグループの重複した規則（画面コンポーネント 3 本・Web のプログラム設計など）は、まだ定義ごとにあります。
 - `design/detail/final/error-handling.yaml`（エラーハンドリング）も ID 付きレコードです。変換定義は `detail-error-handling` の 1 本で、入力は処理フローのレコード（`PRC-`）と、基本設計の画面のレコードだけです。例外 `EXC-<種類>` に ID を振り、共通の例外ハンドラと、操作ごとに投げる例外（`operations`）は、例外と処理を ID で参照します。操作ごとの例外は、処理フローのステップから決めます（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）。オーバーライドは `decisions.yaml`（対象 `EXC-`。`class`）。エラー設計書は、ビュー `error-handling-definition`・`error-handling-definition-operations` です。
 - `design/detail/final/screen-designs/{lists,details,operations}/<画面>.yaml`（画面コンポーネントと入力）も ID 付きレコードです。変換定義は `detail-pages-lists`・`detail-pages-details`・`detail-pages-operations` の 3 本で、入力は基本設計のレコードと、同じ詳細設計のレコード（テーブルアクセス・処理フロー・Java の型対応の確定値）だけです。
   - テンプレート 1 枚が `PAGE-`（操作の画面は `PAGE-<操作>` の下に `PAGE-<操作>.input`・`.confirm`）、Form が `FRM-<操作>` です。コンポーネントツリーの中で、ほかのレコードを参照する値は ID で参照します（`ACT-`・`MTH-`・`ENT-`・`SCR-`・`MSG-`・`FRM-`。Form の項目は `param: PRM-`）。表示に使う値（ラベル・URL・書式）と、プロパティへのパス（`item`・`hidden`・`row`）は値のまま持ちます。
