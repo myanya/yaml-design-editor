@@ -336,8 +336,10 @@ class TodosSystemDocumentsTest {
         assertEquals(listOf("PRM-start-todo.version"), raw(Files.readString(sample.resolve("design/basic/final/screens/start-todo.yaml")))["hidden"])
         val startOperation = rows(raw(Files.readString(sample.resolve("design/detail/final/controllers/todo.yaml"))), "operations").single { it["operation"] == "ACT-start-todo" }
         assertEquals(mapOf("version" to mapOf("\$copy" to "version", "\$of" to "self")), map(startOperation, "input")["carried"])
-        // 業務モデルをコピーしたモデルには入らない（業務の画面の表示項目にならない）
-        assertTrue("version" !in Files.readString(sample.resolve("design/basic/composed/documents/model.yaml")).lines().filter { it.trim().startsWith("key:") }.joinToString())
+        // 業務の画面の表示項目にはならない（詳細画面の項目は、業務モデルのエンティティの側面から作る。オーバーライド適用後の業務モデルのファイルは無い）
+        val detailItems = rows(raw(Files.readString(sample.resolve("design/basic/final/screens/todo.yaml"))), "items").map { it["item"] }
+        assertTrue("FLD-todo.title" in detailItems && "FLD-todo.version" !in detailItems, detailItems.toString())
+        assertTrue(Files.notExists(sample.resolve("design/basic/composed/documents/model.yaml")))
         // 指定を外すと、項目は出ない
         val corrections = "design/basic/inputs/entities/corrections.yaml"
         val without = store()

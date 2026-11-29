@@ -6,10 +6,11 @@ description: >-
   画面・絞り込み・セクション・ボタンに設計 ID を振り、同じ段の項目（操作・入力・検索条件・エンティティ・項目・遷移・データ制約）は ID で参照する。
   参照先にある値（ボタンの名称と表示条件、セクションの名称と列、入力の制約、エラーメッセージ）はコピーしない。
   画面の規則: 絞り込みは URL のパラメータで持つ。上部の操作と、行の型を対象にする操作はボタンにする。行の ID は詳細画面へ進む。集計のセルは、その行と列で絞った一覧へ進む。
-  受け取る値がある操作は 入力画面 → 確認画面 → 確定、無い操作は 確認画面 → 確定。URL は業務の ID のまま
+  受け取る値がある操作は 入力画面 → 確認画面 → 確定、無い操作は 確認画面 → 確定。URL は業務の ID のまま。
+  ダッシュボード・たどれる範囲・エンティティの側面の項目は、業務モデルを直接読む（オーバーライド適用後の業務モデルを通さない）。
+  詳細画面の名称に使うエンティティの名称は、確定したエンティティのレコード（ENT-）から取得する（名称のオーバーライドを画面まで反映するため）
 scope: business
 dependsOn:
-  - system-model
   - basic-document-input-gate
   - basic-operations
   - basic-queries
@@ -31,9 +32,11 @@ input:
         items:
           $apply: derived-items
           $with:
-            row:
-              $view: system-model-input
-              $one: true
+            records:
+              $each:
+                $view: basic-model-entities
+              $build:
+                $copy: values.record
             operations:
               $each:
                 $view: basic-model-operations
@@ -580,15 +583,15 @@ rules:
         document: design/basic/inputs/screens/corrections.yaml
   - id: derived-items
     with:
-      - row
+      - records
       - operations
       - queries
       - rules
     build:
       $concat:
         # 一覧画面: ダッシュボードごと
-        - $each: values.model.dashboards
-          $of: row
+        - $each: dashboards
+          $of: model
           $bind: d
           $build:
             id:
@@ -753,8 +756,8 @@ rules:
                             op:
                               $copy: .
         # 詳細画面: ダッシュボードからたどれるエンティティごと（たどれる順に並べる）
-        - $each: values.model.reach.entities
-          $of: row
+        - $each: reach.entities
+          $of: model
           $flatten: true
           $build:
             $apply: detail-screens
@@ -768,8 +771,11 @@ rules:
                     $number: $position
                     $as: '00'
               entities:
-                $copy: values.model.entities
-                $of: row
+                $copy: entities
+                $of: model
+              records:
+                $copy: .
+                $of: records
               operations:
                 $copy: .
                 $of: operations
@@ -778,8 +784,8 @@ rules:
           $of: operations
           $build:
             $when:
-              - of: row
-                path: values.model.reach.operations
+              - of: model
+                path: reach.operations
                 includes:
                   $copy: source
             $then:
@@ -795,12 +801,13 @@ rules:
                 rules:
                   $copy: .
                   $of: rules
-  # 詳細画面（たどれるエンティティ 1 つ）
+  # 詳細画面（たどれるエンティティ 1 つ）。側面の項目は業務モデルのエンティティから、名称は確定したエンティティのレコードから読む
   - id: detail-screens
     with:
       - reached
       - seq
       - entities
+      - records
       - operations
     build:
       $each: .
@@ -822,6 +829,15 @@ rules:
           $of: seq
         label:
           $format: '{label}詳細'
+          $with:
+            label:
+              $apply: entity-label
+              $with:
+                entity:
+                  $copy: id
+                records:
+                  $copy: .
+                  $of: records
         entity:
           $format: ENT-{id}
         url:
@@ -1000,6 +1016,31 @@ rules:
               $format: ENT-{id}
             prefix:
               $copy: id
+  # エンティティの名称: 確定したエンティティのレコード（ENT-）のうち、作る元（source）が業務モデルのエンティティ型のもの
+  - id: entity-label
+    with:
+      - entity
+      - records
+    build:
+      $apply: first-of
+      $with:
+        list:
+          $each: .
+          $of: records
+          $build:
+            $when:
+              - path: source
+                equals:
+                  $copy: .
+                  $of: entity
+            $then:
+              $copy: label
+  - id: first-of
+    with:
+      - list
+    build:
+      $copy: '[0]'
+      $of: list
   # 操作の画面（入力画面・確認画面・確定）
   - id: operation-screen
     with:

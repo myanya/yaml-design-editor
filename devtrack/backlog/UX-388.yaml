@@ -1,0 +1,11 @@
+id: UX-388
+title: todos-sysdev の基本設計の型・区分・エンティティの変換定義（basic-types・basic-classes・basic-entities）を 1 本に統合するかを検討する
+status: todo
+kind: feature
+origin_on: 2026-11-29
+origin: todos-sysdev のステップ 5 の着手前の確認
+memo: |-
+  3 本に分けると、値を組み立てる規則（約 600 行）が重複する（UX-384）。
+  1 本にまとめると重複は無くなるが、basic-types・basic-classes の ID が無くなり、下流の変換定義 15 本の dependsOn を直すことになる。
+  オーナーの判断: いまは 3 本のままにし、統合は後で考える。
+  規則の共有（関数化）で回避できるかも合わせて検討する。

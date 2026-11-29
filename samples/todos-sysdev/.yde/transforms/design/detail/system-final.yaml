@@ -5,10 +5,10 @@ description: >-
   業務モデルのスキーマとビューを含むスキーマ一式で検証する。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
   テーブルの変換定義（detail-tables）は $validate を持たず、テーブルへのオーバーライドの set は any なので、
   型の誤りや存在しない参照先は、ここで止める。generate は作る文書も検証するが、そのエラーは --allow-errors で書ける。ここで止めたものは書けない。
-  ドキュメント形式の設計書と、文書へのオーバーライド・指定・追加の入力は無くなったので、その確定前検査は持たない
-scope: design
+  ドキュメント形式の設計書と、文書へのオーバーライド・指定・追加の入力は無くなったので、その確定前検査は持たない。
+  scope を書かないのは、検証に渡すスキーマ原文とビュー定義を、設計と業務モデルの両方について model から得るため
+  （基本設計のレコードの source は業務モデルの要素を参照するので、業務モデルのスキーマが無いと参照を解決できない。scope が design だと、設計のスキーマしか読めない）
 dependsOn:
-  - system-model
   - basic-classes
   - detail-document-input-gate
   - detail-tables
@@ -27,9 +27,6 @@ input:
             notEquals: design-coverage
         $then:
           $copy: declared
-    business:
-      $view: system-model-input
-      $one: true
 build:
   id: SYS-system-review
   status: validated
@@ -42,20 +39,14 @@ rules:
   - id: validate-system
     with:
       - schemas
-      - business
     build:
       $validate:
         schemas:
-          $concat:
-            - $copy: .
-              $of: schemas
-            - $each: values.model.schemas
-              $of: business
-              $build:
-                $copy: declared
+          $copy: .
+          $of: schemas
         views:
-          $copy: values.model.viewDefinitions
-          $of: business
+          $copy: viewDefinitions
+          $of: model
         documents:
           design/basic/final/entities.yaml:
             entities:

@@ -3,11 +3,10 @@ name: 基本設計項目一覧（操作）
 description: >-
   業務モデルの操作ごとに、抽象システムモデルの「操作」を ID 付きレコードで作る（ADR-0042）。
   操作・入力・前提・効果に設計 ID を振り、同じ段の項目（エンティティ・項目・型・状態と遷移・データ制約）は ID で参照する。条件や値の式は業務モデルのまま持つ。
-  型・項目への個別のオーバーライドが入力の制約に届くように、それらを適用した後の業務モデル（system-model）を読む。
+  オーバーライド適用後の業務モデルを通さず、業務モデルを直接読む（型の制約と項目の型は、オーバーライドではなく業務モデルを直す）。
   操作への個別のオーバーライド（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す
 scope: business
 dependsOn:
-  - system-model
   - basic-document-input-gate
   - basic-entities
   - basic-states
@@ -22,10 +21,6 @@ input:
       $with:
         items:
           $apply: derived-items
-          $with:
-            row:
-              $view: system-model-input
-              $one: true
         corrections:
           $each:
             $view: basic-operation-corrections-input
@@ -38,11 +33,9 @@ rules:
   # オーバーライド前の項目: 業務モデルの操作 1 つを、ID 付きレコードにする。方式（全体の方針指定）が追加した版の項目を対象エンティティが持つ操作には、
   # 読んだときの版を渡す入力・版が同じという前提・版を進める効果を追加する（revision-input・revision-precondition・revision-effect）
   - id: derived-items
-    with:
-      - row
     build:
-      $each: values.model.actions
-      $of: row
+      $each: actions
+      $of: model
       $build:
         $apply: item
         $with:
