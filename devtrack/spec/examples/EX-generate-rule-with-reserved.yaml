@@ -1,0 +1,31 @@
+id: EX-generate-rule-with-reserved
+title: "規則の with に予約名（key・index・position・model・element）を書くとエラーになる"
+area: generation
+illustrates: [KW-template-rule.with, KW-generator.rules]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      entity: { type: task, defines: true }
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: title, type: string, role: title }
+  - path: ".yde/transforms/summary.yaml"
+    text: |-
+      id: summary
+      output: "design/summary.yaml"
+      build:
+        title: { $apply: titled, $with: { key: 一覧 } }
+      rules:
+        # key は、繰り返しの中で使う名前（マップのキー）なので、受け取る値の名前にできない
+        - id: titled
+          with: [key]
+          build: { $copy: ., $of: key }
+expect:
+  result: error
+  message: ".yde/transforms/summary.yaml rules[0].with: 生成の定義を読み込めません: summary.yaml.rules[0].with: 規則「titled」の受け取る値の名前「key」は予約名です（予約名: key・index・position・model・element）。別の名前にします"
+  generate:
+    fails: "規則「titled」の受け取る値の名前「key」は予約名です"

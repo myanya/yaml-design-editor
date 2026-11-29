@@ -8,6 +8,8 @@ import dev.toros.yde.semantic.SemanticCheckSession
 import dev.toros.yde.semantic.SemanticDeclarations
 import dev.toros.yde.semantic.SemanticGraphIntegrity
 import dev.toros.yde.workspace.validate.CheckDelivery
+import dev.toros.yde.workspace.validate.CheckIssue
+import dev.toros.yde.yaml.validate.Severity
 import dev.toros.yde.workspace.validate.DocumentValidation
 import dev.toros.yde.workspace.validate.DocumentValidator
 import dev.toros.yde.workspace.validate.WorkspaceChecks
@@ -55,6 +57,8 @@ object WorkspaceCheckRunner {
             tree = { d -> documents[d]?.let(::rootOf) },
             files = layout.files, fileExists = fileExists, layout = layout,
         )
+        // 生成の定義・規則ライブラリの読み込みエラー（transforms ゾーンの文書。生成の読み込みと同じ結果を、文書の指摘として出す）
+        val definitionIssues by lazy { Generators.loadIssues(documents, layout) }
         val out = LinkedHashMap<DocumentId, DocumentValidation>()
         for ((id, document) in documents.entries.sortedBy { it.key.value }) {
             if (only != null && id !in only) continue
@@ -69,11 +73,22 @@ object WorkspaceCheckRunner {
                 indexed = indexedOf(id),
                 // 走査結果が手元にある文書（中身が空でない、索引に載る文書）は、走査し直さない
                 scan = scan,
-            )
+            ).let { validated ->
+                if (layout.zoneOf(id.value) == WorkspaceLayout.Zone.TRANSFORMS) withDefinitionIssues(validated, definitionIssues[id].orEmpty()) else validated
+            }
             if (result.issues.isNotEmpty() || result.withheld.isNotEmpty()) out[id] = result
         }
         return out
     }
+
+    /**
+     * 文書の検証の結果に、定義の読み込みエラーの指摘（Generators.loadIssues）を追加する。
+     * ほかのエラー（メタスキーマの必須・未知のキーなど）がある文書には追加しない: 同じ原因を 2 回出さないため。
+     * そのエラーを直しても定義を読み込めなければ、そのときに読み込みエラーが出る（読み込めない定義の文書には、必ずエラーが 1 つ以上出る）。
+     */
+    fun withDefinitionIssues(validation: DocumentValidation, extra: List<CheckIssue>): DocumentValidation =
+        if (extra.isEmpty() || validation.issues.any { it.severity == Severity.ERROR }) validation
+        else validation.copy(issues = validation.issues + extra)
 
     /** 文書のルート。中身が空の文書（0バイトのファイル）は、空のマップとして扱う（アプリの読み込みと同じ）。 */
     fun rootOf(document: WorkspaceDocument): YNode = document.document.documents.firstOrNull() ?: YNode.Map()

@@ -6,6 +6,10 @@ import dev.toros.yde.semantic.ReportRows
 import dev.toros.yde.semantic.VirtualViews
 import dev.toros.yde.semantic.schema.TransformDef
 import dev.toros.yde.workspace.layout.WorkspaceLayout
+import dev.toros.yde.workspace.validate.CheckIssue
+import dev.toros.yde.workspace.validate.CodedChecks
+import dev.toros.yde.workspace.validate.IssueDelivery
+import dev.toros.yde.yaml.validate.Severity
 import dev.toros.yde.yaml.DefaultYamlCodec
 import dev.toros.yde.yaml.YamlIO
 import dev.toros.yde.yaml.model.DocumentId
@@ -123,24 +127,26 @@ object Generators {
         val m = raw as? Map<*, *> ?: error("$where: ルートは object で書きます")
         m.keys.map { it.toString() }.firstOrNull { it !in KEYS }?.let { error("$where: 未知のキーです: $it（使えるキー: ${KEYS.joinToString(", ")}）") }
         require(kindOf(m, where) == KIND_TRANSFORM) { "$where: 規則ライブラリ（kind: $KIND_LIBRARY）は、生成の定義として読めません" }
-        val id = m["id"]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where: id が必要です")
-        val output = m["output"]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where: output（作る文書の場所）が必要です")
+        val id = text(m, "id", where)?.takeIf { it.isNotBlank() } ?: error("$where: id が必要です")
+        val output = text(m, "output", where)?.takeIf { it.isNotBlank() } ?: error("$where: output（作る文書の場所）が必要です")
         require(output.endsWith(".yaml") || output.endsWith(".yml")) { "$where: output は YAML の文書の場所（.yaml）で書きます: $output" }
-        val each = m["each"]?.toString()?.takeIf { it.isNotBlank() }
+        val each = text(m, "each", where)?.takeIf { it.isNotBlank() }
         if (each != null) require('{' in output) { "$where: each を書いたときは、output に要素ごとに変わる穴（例 {id}）を書きます: $output" }
         val uses = m["uses"]?.let { value ->
             (value as? List<*>)?.map { it as? String ?: error("$where.uses は規則ライブラリの ID の配列です") }
                 ?: error("$where.uses は規則ライブラリの ID の配列です")
         }.orEmpty()
         val rules = mergedRules(m["rules"], uses, libraries, where)
+        val name = text(m, "name", where)
+        val description = text(m, "description", where)
         val transform = withRuleSources(uses, libraries) {
             TransformDef.parse(
-                linkedMapOf("id" to id, "description" to m["description"], "build" to m["build"], "rules" to rules).filterValues { it != null },
+                linkedMapOf("id" to id, "description" to description, "build" to m["build"], "rules" to rules).filterValues { it != null },
                 where, places = setOf(MODEL, ELEMENT),
             )
         }
-        val scope = m["scope"]?.toString()?.takeIf { it.isNotBlank() }
-        val stage = m["stage"]?.toString()?.takeIf { it.isNotBlank() }
+        val scope = text(m, "scope", where)?.takeIf { it.isNotBlank() }
+        val stage = text(m, "stage", where)?.takeIf { it.isNotBlank() }
         val dependencies = m["dependsOn"]?.let { value ->
             (value as? List<*>)?.map { it as? String ?: error("$where.dependsOn は生成の定義 ID の並びです") }
                 ?: error("$where.dependsOn は生成の定義 ID の並びです")
@@ -149,7 +155,20 @@ object Generators {
             mapOf("id" to "$id-input", "build" to build, "rules" to rules).filterValues { it != null },
             "$where.input", places = setOf(MODEL, ELEMENT),
         ) } }
-        return GeneratorDef(id, m["name"]?.toString() ?: id, m["description"]?.toString(), each, scope, output, transform, source, stage, dependencies, input, uses)
+        return GeneratorDef(id, name ?: id, description, each, scope, output, transform, source, stage, dependencies, input, uses)
+    }
+
+    /**
+     * 文字で書くキー（id・name・description・output・each・scope・stage）の値。マップか配列が書かれていれば、場所つきのエラーにする
+     * （引用符の無い「: 」や「[」で、YAML が値を別の型に読んだときに、黙って別の文字にしない）。数値・真偽値は今までどおり文字として読む。
+     */
+    private fun text(m: Map<*, *>, key: String, where: String): String? = when (val value = m[key]) {
+        null -> null
+        is Map<*, *>, is List<*> -> error(
+            "$where.$key は文字列で書きます（${if (value is Map<*, *>) "マップ" else "配列"}になっています。" +
+                "値に「: 」（コロンと空白）や、先頭に「[」「{」を含めるときは、値を引用符で囲みます）",
+        )
+        else -> value.toString()
     }
 
     /**
@@ -170,14 +189,16 @@ object Generators {
                 },
             )
         }
-        val id = m["id"]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where: id が必要です")
+        val id = text(m, "id", where)?.takeIf { it.isNotBlank() } ?: error("$where: id が必要です")
+        val name = text(m, "name", where)
+        val description = text(m, "description", where)
         val rules = (m["rules"] as? List<*>)?.takeIf { it.isNotEmpty() } ?: error("$where: 規則ライブラリには rules（規則の配列）が必要です")
         // ひな型は空のマップ（何も呼ばない）にして、規則だけを変換定義と同じ読み取りと検査に通す
         val checked = TransformDef.parse(
             mapOf("id" to id, "build" to emptyMap<String, Any?>(), "rules" to rules),
             "$where（規則ライブラリ）", places = setOf(MODEL, ELEMENT),
         )
-        return RuleLibrary(id, m["name"]?.toString() ?: id, m["description"]?.toString(), checked.rules.map { it.id }.distinct(), source, rules)
+        return RuleLibrary(id, name ?: id, description, checked.rules.map { it.id }.distinct(), source, rules)
     }
 
     /** 自分の規則の後ろへ、取り込む規則ライブラリの規則を合成する。同じ名前の規則が 2 か所にあればエラー（黙って別案に混ぜない）。 */
@@ -227,26 +248,77 @@ object Generators {
         return if (notes.isEmpty()) message else "$message（${notes.joinToString("・")}）"
     }
 
-    /** transforms ゾーンの文書を読んだ結果（生成の定義・規則ライブラリ・エラー）。 */
-    private class Loaded(val definitions: List<GeneratorDef>, val libraries: Map<String, RuleLibrary>, val errors: List<String>)
+    /** 定義の読み込みエラー 1 件: 文面（文書名と原因つき）と、エラーのある文書（ID の重複は、関わる文書のすべて）。 */
+    private class LoadError(val message: String, val documents: List<DocumentId>, val yaml: Boolean = false)
+
+    /**
+     * transforms ゾーンの文書を読んだ結果（生成の定義・規則ライブラリ・エラー）。
+     * failed は、読み込めなかった生成の定義（ID → 文書名）。unidentified は、読み込めなかったが ID が分からない文書の名前。
+     * 依存先のエラーで「定義が無い」と「定義はあるが読み込めていない」を区別するのに使う。
+     */
+    private class Loaded(
+        val definitions: List<GeneratorDef>, val libraries: Map<String, RuleLibrary>, val failures: List<LoadError>,
+        val failed: Map<String, String>, val unidentified: List<String>,
+    ) {
+        val errors: List<String> get() = failures.map { it.message }
+    }
+
+    /** YAML の構文エラーの文面の中の位置（`in 'reader', line 2, column 11:`。文脈の開始位置より、最後の問題の位置を優先する）。 */
+    private val YAML_MARK = Regex("""line (\d+), column (\d+)""")
+
+    /** 読み込めなかった文書の ID（ルートの `id:` の行から読む。分からなければ null）。 */
+    private val ID_LINE = Regex("""(?m)^id:[ \t]*["']?([^"'\s#]+)""")
+
+    /**
+     * YAML として読み込めなかった transforms ゾーンの文書のエラー（文書名・行と桁・その行の文字つき）。
+     * セッションの文書の集合には、読み込めた文書しか入らない。読み込めなかった文書を黙って飛ばさないように、保存された文字から調べる。
+     */
+    private fun yamlError(id: DocumentId, text: String): LoadError? {
+        val failure = runCatching { DefaultYamlCodec.parse(id, text) }.exceptionOrNull() ?: return null
+        val where = WorkspaceLayout.nameInZone(id.value)
+        val message = failure.message ?: failure.toString()
+        val reason = message.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+        val mark = YAML_MARK.findAll(message).lastOrNull()?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+        val place = mark?.let { (line, column) ->
+            val written = text.lines().getOrNull(line - 1)?.trim()?.takeIf { it.isNotEmpty() }
+            "（$line 行目・$column 桁目" + (written?.let { "「$it」" } ?: "") + "）"
+        }.orEmpty()
+        // よくある原因: 引用符の無い値の中の「: 」
+        val hint = if ("mapping values are not allowed" in reason) "。値に「: 」（コロンと空白）を含めるときは、値を引用符で囲みます" else ""
+        return LoadError("$where: YAML の構文エラーのため、定義を読み込めません$place: $reason$hint", listOf(id), yaml = true)
+    }
 
     /**
      * transforms ゾーンの文書を 2 段で読む。先に規則ライブラリ（`kind: library`）を単体で読み、次に生成の定義を、`uses` の
      * ライブラリの規則を合成して読む。ID は生成の定義と規則ライブラリで 1 つの名前空間（重複はエラー）。
+     * texts は保存された文字（YAML として読み込めなかった文書のエラーを報告するのに使う。渡さなければ、読み込めた文書だけを見る）。
      */
-    private fun load(session: WorkspaceSession): Loaded {
-        val errors = mutableListOf<String>()
-        val documents = session.snapshot.documents.entries
-            .filter { session.layout.zoneOf(it.key.value) == WorkspaceLayout.Zone.TRANSFORMS }
+    private fun load(documentsOf: Map<DocumentId, WorkspaceDocument>, layout: WorkspaceLayout, texts: Map<DocumentId, String> = emptyMap()): Loaded {
+        val failures = mutableListOf<LoadError>()
+        val failed = LinkedHashMap<String, String>()
+        val unidentified = mutableListOf<String>()
+        texts.entries
+            .filter { (id, _) -> layout.zoneOf(id.value) == WorkspaceLayout.Zone.TRANSFORMS && id !in documentsOf && !WorkspaceReader.hiddenPath(id.value, layout) }
+            .sortedBy { WorkspaceLayout.nameInZone(it.key.value) }
+            .forEach { (id, text) ->
+                val error = yamlError(id, text) ?: return@forEach
+                failures += error
+                val where = WorkspaceLayout.nameInZone(id.value)
+                ID_LINE.find(text)?.groupValues?.get(1)?.let { failed.putIfAbsent(it, where) } ?: run { unidentified += where }
+            }
+        val documents = documentsOf.entries
+            .filter { layout.zoneOf(it.key.value) == WorkspaceLayout.Zone.TRANSFORMS }
             .sortedBy { WorkspaceLayout.nameInZone(it.key.value) }
             .mapNotNull { (id, d) -> d.document.documents.firstOrNull()?.let { id to it } }
-        fun idOf(raw: Any?) = (raw as? Map<*, *>)?.get("id")?.toString()
+        fun idOf(raw: Any?) = (raw as? Map<*, *>)?.get("id")?.takeIf { it !is Map<*, *> && it !is List<*> }?.toString()?.takeIf { it.isNotBlank() }
         // 規則ライブラリかどうかは、メタスキーマの割り当てと同じ判定（WorkspaceReader.isRuleLibrary）で決める
         val (libraryRoots, definitionRoots) = documents.partition { WorkspaceReader.isRuleLibrary(it.second) }
         val libraryDocuments = libraryRoots.map { (id, root) -> id to YamlIO.toAny(root) }
         val definitionDocuments = definitionRoots.map { (id, root) -> id to YamlIO.toAny(root) }
         val libraries = libraryDocuments.mapNotNull { (id, raw) ->
-            runCatching { parseLibrary(raw, id) }.onFailure { errors += it.message ?: "規則ライブラリを読めません" }.getOrNull()
+            runCatching { parseLibrary(raw, id) }.onFailure {
+                failures += LoadError(it.message ?: "${WorkspaceLayout.nameInZone(id.value)}: 規則ライブラリを読み込めません（${it::class.simpleName}）", listOf(id))
+            }.getOrNull()
         }
         val byId = libraries.associateBy { it.id }
         // 取り込めない ID（読めなかった規則ライブラリ・生成の定義）は「ありません」でなく、何であるかを報告する
@@ -254,6 +326,12 @@ object Generators {
         val generators = definitionDocuments.mapNotNull { (id, raw) -> idOf(raw)?.let { it to id } }.toMap()
         val defs = definitionDocuments.mapNotNull { (id, raw) ->
             val where = WorkspaceLayout.nameInZone(id.value)
+            // 読み込めなかった定義は、ID が分かれば「読み込みエラーの定義」として覚える（依存先のエラーで、定義が無い場合と区別する）
+            fun fail(message: String): GeneratorDef? {
+                failures += LoadError(message, listOf(id))
+                idOf(raw)?.let { failed.putIfAbsent(it, where) } ?: run { unidentified += where }
+                return null
+            }
             val uses = ((raw as? Map<*, *>)?.get("uses") as? List<*>).orEmpty().map { it.toString() }
             val refused = uses.firstNotNullOfOrNull { used ->
                 when {
@@ -264,8 +342,8 @@ object Generators {
                     else -> null
                 }
             }
-            if (refused != null) { errors += refused; return@mapNotNull null }
-            runCatching { parse(raw, id, byId) }.onFailure { errors += it.message ?: "生成の定義を読めません" }.getOrNull()
+            if (refused != null) return@mapNotNull fail(refused)
+            runCatching { parse(raw, id, byId) }.getOrElse { fail(it.message ?: "$where: 生成の定義を読み込めません（${it::class.simpleName}）") }
         }
         // ID は生成の定義と規則ライブラリで 1 つの名前空間。規則ライブラリが含まれる重複は、どの文書がどちらの種類かを添える
         val definition = "生成の定義"
@@ -273,10 +351,59 @@ object Generators {
         (defs.map { Triple(it.id, it.source, definition) } + libraries.map { Triple(it.id, it.source, library) }).groupBy { it.first }.filterValues { it.size > 1 }.forEach { (id, found) ->
             val kinds = found.map { it.third }.distinct()
             fun names(withKind: Boolean) = found.map { (_, source, kind) -> WorkspaceLayout.nameInZone(source.value) + if (withKind) "（$kind）" else "" }.sorted().joinToString(", ")
-            errors += if (kinds.size == 1) "${kinds.single()}ID「$id」が重複しています（${names(false)}）"
-            else "ID「$id」が、生成の定義と規則ライブラリで重複しています（${names(true)}）。生成の定義と規則ライブラリの ID は、同じ名前空間です"
+            failures += LoadError(
+                if (kinds.size == 1) "${kinds.single()}ID「$id」が重複しています（${names(false)}）"
+                else "ID「$id」が、生成の定義と規則ライブラリで重複しています（${names(true)}）。生成の定義と規則ライブラリの ID は、同じ名前空間です",
+                found.map { it.second },
+            )
         }
-        return Loaded(defs.distinctBy { it.id }, byId, errors)
+        // 読み込めた定義と同じ ID の「読み込みエラーの定義」は、依存先としては読み込めた定義を使う
+        defs.forEach { failed.remove(it.id) }
+        return Loaded(defs.distinctBy { it.id }, byId, failures, failed, unidentified)
+    }
+
+    private fun load(session: WorkspaceSession): Loaded = load(session.snapshot.documents, session.layout, session.storeBaseline())
+
+    /**
+     * 定義の読み込みエラーを、文書ごとの指摘にしたもの（文書の検証に出す。文面は生成の errors と同じで、文書名と原因つき）。
+     * YAML の構文エラーは含めない（文書の検証が「YAML パースエラー」として指摘する）。指摘の場所は、文面の場所（`文書名.rules[0].with`）
+     * のうち、文書の中にある所まで（無ければルート）。ID の重複は、関わる文書それぞれの id。
+     */
+    fun loadIssues(documents: Map<DocumentId, WorkspaceDocument>, layout: WorkspaceLayout): Map<DocumentId, List<CheckIssue>> {
+        if (documents.keys.none { layout.zoneOf(it.value) == WorkspaceLayout.Zone.TRANSFORMS }) return emptyMap()
+        val out = LinkedHashMap<DocumentId, MutableList<CheckIssue>>()
+        for (failure in load(documents, layout).failures) {
+            if (failure.yaml) continue
+            for (document in failure.documents) {
+                val root = documents[document]?.document?.documents?.firstOrNull()
+                val path = if (failure.documents.size > 1) listOf("id") else pathIn(failure.message, document, root)
+                val source = CodedChecks.source(CodedChecks.DEFINITION, "generator-load", IssueDelivery.VALUE, emptyList(), path)
+                out.getOrPut(document) { mutableListOf() } += CheckIssue(Severity.ERROR, "生成の定義を読み込めません: ${failure.message}", path, source = source)
+            }
+        }
+        return out
+    }
+
+    private val PATH_SEGMENT = Regex("""\[(\d+)\]|([^.\[\]]+)""")
+
+    /** エラーの文面の先頭の場所（`文書名.rules[0].with: …`・`文書名（規則ライブラリ）.rules[2].build: …`）を、文書の中の場所にする。 */
+    private fun pathIn(message: String, document: DocumentId, root: YNode?): YPath {
+        val name = WorkspaceLayout.nameInZone(document.value)
+        val rest = listOf("$name（規則ライブラリ）", name).firstOrNull { message.startsWith(it) }?.let { message.removePrefix(it) } ?: return emptyList()
+        if (!rest.startsWith(".")) return emptyList()
+        val written = rest.substringBefore(": ").substringBefore(" ")
+        val path = mutableListOf<Any>()
+        var node = root
+        for (segment in PATH_SEGMENT.findAll(written)) {
+            val step: Any = segment.groupValues[1].toIntOrNull() ?: segment.groupValues[2]
+            node = when {
+                node is YNode.Map && step is String -> node.entries[step]
+                node is YNode.Seq && step is Int -> node.items.getOrNull(step)
+                else -> null
+            } ?: break
+            path += step
+        }
+        return path
     }
 
     /** セッションの transforms ゾーンの生成の定義（下のフォルダも。ID の重複はエラー）。規則ライブラリは含めない（生成の対象ではない）。 */
@@ -320,29 +447,43 @@ object Generators {
         val defs = loaded.definitions
         val libraries = loaded.libraries
         val errors = loaded.errors.toMutableList()
+        // 読み込めなかった文書（ID が分からないもの）があれば、「ありません」のエラーに添える（その文書の定義かもしれない）
+        val unidentified = loaded.unidentified.takeIf { it.isNotEmpty() }
+            ?.let { "。読み込みエラーの文書があります（${it.joinToString(", ")}）。その文書の定義なら、先にそのエラーを直します" }.orEmpty()
         only.filter { name -> defs.none { it.id == name } }.forEach {
-            errors += if (it in libraries) "「$it」は規則ライブラリです（生成の対象ではありません。取り込む生成の定義を指定します）"
-            else "生成の定義「$it」がありません（ある定義: ${defs.joinToString(", ") { d -> d.id }.ifEmpty { "なし" }}）"
+            errors += when (it) {
+                in libraries -> "「$it」は規則ライブラリです（生成の対象ではありません。取り込む生成の定義を指定します）"
+                in loaded.failed -> "生成の定義「$it」は読み込みエラーのため、生成できません（${loaded.failed.getValue(it)}。その文書のエラーを直します）"
+                else -> "生成の定義「$it」がありません（ある定義: ${defs.joinToString(", ") { d -> d.id }.ifEmpty { "なし" }}）$unidentified"
+            }
         }
         val selected = mutableListOf<GeneratorDef>()
         val visiting = linkedSetOf<String>()
         val visited = mutableSetOf<String>()
         val dependencies = mutableMapOf<String, Set<String>>()
-        fun select(id: String) {
+        // 見つからない依存先（ID → 依存している定義）。定義が無い場合と、定義はあるが読み込みエラーの場合を、下で分けて報告する
+        val missing = LinkedHashMap<String, MutableSet<String>>()
+        fun select(id: String, from: String? = null) {
             if (id in visited) return
             val def = defs.firstOrNull { it.id == id } ?: run {
-                errors += if (id in libraries) "依存先「$id」は規則ライブラリです（文書を作らないので、dependsOn には書けません。規則を取り込むときは uses に書きます）"
-                else "依存先の生成の定義「$id」がありません"
+                if (id in libraries) errors += "依存先「$id」は規則ライブラリです（文書を作らないので、dependsOn には書けません。規則を取り込むときは uses に書きます）"
+                // 対象に指定した ID が読み込みエラー・無い場合は、上で報告済み
+                else if (from != null) missing.getOrPut(id) { linkedSetOf() } += from
                 return
             }
             if (!visiting.add(id)) { errors += "生成の依存が循環しています: ${(visiting + id).joinToString(" → ")}"; return }
-            def.dependsOn.forEach(::select)
+            def.dependsOn.forEach { select(it, id) }
             visiting.remove(id)
             dependencies[id] = def.dependsOn.toSet() + def.dependsOn.flatMap { dependencies[it].orEmpty() }
             if (visited.add(id)) selected += def
         }
         // 対象に指定した規則ライブラリは、上で報告済み（依存先のエラーとして重ねて報告しない）
-        (if (only.isEmpty()) defs.map { it.id } else only.toList().sorted().filter { it !in libraries }).forEach(::select)
+        (if (only.isEmpty()) defs.map { it.id } else only.toList().sorted().filter { it !in libraries }).forEach { select(it) }
+        missing.forEach { (id, dependents) ->
+            val by = "依存している定義: ${dependents.joinToString(", ")}"
+            errors += loaded.failed[id]?.let { "依存先の生成の定義「$id」は読み込みエラーです（$it。その文書のエラーを先に直します。$by）" }
+                ?: "依存先の生成の定義「$id」がありません（$by）$unidentified"
+        }
         if (errors.isNotEmpty()) return GenerationPlan(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), errors.distinct(),
             WorkspaceTransaction(session.version, ChangeIntent("生成の定義の誤り"), emptyList()))
         // 業務モデルは、生成の定義が読むスコープごとに 1 回だけ作る。段の項は、スコープと段の組ごとに 1 回（誤りも 1 回だけ出す）

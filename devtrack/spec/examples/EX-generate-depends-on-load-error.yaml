@@ -1,0 +1,36 @@
+id: EX-generate-depends-on-load-error
+title: "依存先の定義が読み込みエラーのときは、定義が無い場合と区別して報告する"
+area: generation
+illustrates: [KW-generator.dependsOn, KW-generator.name]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      entity: { type: task, defines: true }
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: title, type: string, role: title }
+  - path: ".yde/transforms/base.yaml"
+    text: |-
+      id: base
+      # 引用符の無い値の中の「: 」で、name がマップになっている（文字列で書くキー）
+      name:
+        生成入力: 一覧
+      output: "design/base.yaml"
+      build:
+        x: 1
+  - path: ".yde/transforms/summary.yaml"
+    text: |-
+      id: summary
+      dependsOn: [base]
+      output: "design/summary.yaml"
+      build:
+        x: 1
+expect:
+  result: error
+  message: "base.yaml.name は文字列で書きます（マップになっています"
+  generate:
+    fails: "依存先の生成の定義「base」は読み込みエラーです（base.yaml。その文書のエラーを先に直します。依存している定義: summary）"

@@ -356,10 +356,11 @@ class RuleLibraryTest {
         val (definitions, errors) = Generators.definitions(WorkspaceSession(store))
         assertEquals(setOf("plain", "explicit", "empty", "blank", "specs"), definitions.map { it.id }.toSet())
         assertEquals(setOf("other.yaml", "nested.yaml"), errors.map { it.substringBefore(':') }.toSet(), errors.toString())
-        // 文書の検証では、不正な kind は選択肢の検査で指摘する（スカラーでない値は、選択肢の検査の対象外。読み取りのエラーで分かる）
+        // 文書の検証では、不正な kind は選択肢の検査で指摘する。スカラーでない値は選択肢の検査の対象外なので、読み込みエラーの指摘で分かる
         val issues = validated(store)
-        assertEquals(setOf("other.yaml"), issues.keys)
+        assertEquals(setOf("other.yaml", "nested.yaml"), issues.keys)
         assertTrue(issues.getValue("other.yaml").single().let { it.first == Severity.ERROR && it.second == "kind" && "選択肢 [transform, library]" in it.third }, issues.toString())
+        assertTrue(issues.getValue("nested.yaml").single().let { it.first == Severity.ERROR && it.third.startsWith("生成の定義を読み込めません: nested.yaml: kind は ") }, issues.toString())
         // 場所だけで選ぶ処理（新しい文書の初期値など）は、生成の定義のメタスキーマ
         assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, WorkspaceReader.matchingSchema(".yde/transforms/new.yaml", loaded.schemas, loaded.layout) { null }?.id)
     }
@@ -493,7 +494,12 @@ class RuleLibraryTest {
             (forbiddenInLibrary.keys + "unknown").map { Triple(Severity.ERROR, it, "スキーマに定義されていない項目です: $it") }.toSet(),
             issues.getValue("lib/action-rules.yaml").toSet(),
         )
-        assertEquals(setOf("lib/no-rules.yaml", "lib/empty-rules.yaml", "lib/action-rules.yaml"), issues.keys)
+        // エラーのある規則ライブラリを取り込む定義には、取り込めないことを指摘する（生成の errors と同じ文面）
+        assertEquals(
+            listOf(Triple(Severity.ERROR, "uses", "生成の定義を読み込めません: specs.yaml.uses: 規則ライブラリ「action-rules」にエラーがあるため、取り込めません（規則ライブラリのエラーを先に直します）")),
+            issues.getValue("specs.yaml"),
+        )
+        assertEquals(setOf("lib/no-rules.yaml", "lib/empty-rules.yaml", "lib/action-rules.yaml", "specs.yaml"), issues.keys)
     }
 
     /** メタスキーマのルートの項目（資源の原文から。キー → 項目の定義）。 */

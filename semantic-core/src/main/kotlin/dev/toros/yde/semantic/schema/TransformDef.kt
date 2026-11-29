@@ -276,11 +276,16 @@ data class TransformDef(
                     is List<*> -> w.map { it.toString() }
                     else -> error("$where.rules[$i].with は受け取る値の名前の配列で書きます（例 [parent]）")
                 }
+                // エラーの文面に規則名を出す（番号だけでは、どの規則か分かりにくい）。ID の無い規則は、下で id のエラーにする
+                val ruleLabel = rm["id"]?.toString()?.takeIf { it.isNotBlank() }?.let { "規則「$it」の" }.orEmpty()
                 with.forEach { name ->
-                    require(PARAM_NAME.matches(name) && name !in LOOP_NAMES) { "$where.rules[$i].with: 名前は英字で始まる英数字で書きます（key・index・position は予約名です）: $name" }
-                    require(name !in places) { "$where.rules[$i].with: 「$name」は渡される場所の名前と重なります。別の名前にします" }
+                    // 予約名: 繰り返しの中で使う名前（LOOP_NAMES）と、呼び出し側が渡す場所の名前（places。生成では model・element）
+                    require(name !in LOOP_NAMES && name !in places) {
+                        "$where.rules[$i].with: ${ruleLabel}受け取る値の名前「$name」は予約名です（予約名: ${(LOOP_NAMES + places).joinToString("・")}）。別の名前にします"
+                    }
+                    require(PARAM_NAME.matches(name)) { "$where.rules[$i].with: ${ruleLabel}受け取る値の名前は、英字で始まる英数字で書きます: $name" }
                 }
-                require(with.toSet().size == with.size) { "$where.rules[$i].with: 同じ名前が 2 回あります" }
+                require(with.toSet().size == with.size) { "$where.rules[$i].with: ${ruleLabel}受け取る値の名前に、同じ名前が 2 回あります" }
                 TransformRule(
                     id = rm["id"]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where.rules[$i].id が必要です"),
                     conditions = parseConditions(rm["when"], "$where.rules[$i].when"),

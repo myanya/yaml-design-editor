@@ -394,7 +394,7 @@ class Workspace private constructor(val root: Path) {
         val doc = load(rel)
         // 走査対象（台帳＋予約領域）に載っていない文書＝台帳外のエディタ層。索引前提の判定は成立しない
         val indexed = doc.file in files
-        return Validator.validateDetailed(
+        val result = Validator.validateDetailed(
             doc.root, doc.parseError, documentOf(doc.file), doc.schema, index,
             // （このヘッドレス経路はディスク索引・ディスク loader のまま。UIは overlayIndex を渡す。architecture/index-references.md「索引の二層」）
             indexed = indexed, loader = ::treeOf, allSchemas = schemas,
@@ -403,6 +403,22 @@ class Workspace private constructor(val root: Path) {
             shareEvaluations = true,
             files = layout.files, fileExists = ::fileExists, layout = layout,
         )
+        return dev.toros.yde.workspace.WorkspaceCheckRunner.withDefinitionIssues(result, definitionIssues(documentOf(doc.file)))
+    }
+
+    /** 読み込みエラーの覚え書き（どのセッションの、どの版のものか）。 */
+    private var definitionIssueCache: Triple<WorkspaceSession, Long, Map<DocumentId, List<Issue>>>? = null
+
+    /**
+     * 生成の定義・規則ライブラリの読み込みエラー（transforms ゾーンの文書の指摘。保存された内容が基準）。判定はカーネルの
+     * Generators.loadIssues で、生成（generate）の errors と同じ文面。セッションの版ごとに 1 回だけ求める。
+     */
+    fun definitionIssues(document: DocumentId): List<Issue> {
+        if (layout.zoneOf(document.value) != WorkspaceLayout.Zone.TRANSFORMS) return emptyList()
+        val s = session ?: return emptyList()
+        val cached = definitionIssueCache?.takeIf { it.first === s && it.second == s.version }
+            ?: Triple(s, s.version, Generators.loadIssues(s.snapshot.documents, s.layout)).also { definitionIssueCache = it }
+        return cached.third[document].orEmpty()
     }
 
     /** ファイル（YAML 以外も）があるか（file 型の値の存在の検査）。相対パスはルートから、絶対パスはそのまま。 */

@@ -33,6 +33,7 @@ files:
       build:
         id: { $copy: id }
 expect:
-  result: ok
+  result: error
+  message: "生成の定義を読み込めません: actions.yaml: each を書いたときは、output に要素ごとに変わる穴"
   generate:
     fails: "穴"

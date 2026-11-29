@@ -1188,7 +1188,7 @@ class DocumentSession(private val editClock: () -> Long = System::currentTimeMil
         val overlay = overlayIndex()
         return cw.files.mapNotNull { file ->
             val cached = documentMap[file]
-            val issues = Validator.validate(
+            val validated = Validator.validateDetailed(
                 cached?.root ?: loader(file), cached?.parseError, documentOf(file),
                 cached?.schema ?: cw.schemaFor(file), overlay,
                 indexed = true, allSchemas = schemas,
@@ -1196,6 +1196,8 @@ class DocumentSession(private val editClock: () -> Long = System::currentTimeMil
                 shareEvaluations = true,  // 未保存の編集を重ねた索引と、未保存を優先する loader
                 files = filePolicy, fileExists = ::fileExists, layout = layout,
             )
+            // 生成の定義・規則ライブラリの読み込みエラー（保存された内容が基準。スキーマ文書と同じく、保存で反映する）
+            val issues = dev.toros.yde.workspace.WorkspaceCheckRunner.withDefinitionIssues(validated, cw.definitionIssues(documentOf(file))).issues
             if (issues.isEmpty()) null else file to issues
         }
     }

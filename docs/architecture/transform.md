@@ -113,6 +113,13 @@ schemas の定義と documents の値をメモリ上の同じストアに置き�
 継承した `cases` の子は現行の解決が利用箇所の指定を採用しないため、原文を保ったまま書き込み不可として返す。再帰の境界も既存の走査を共有する。
 Core Calculus では型を解釈した Term の射影と Construct の接続であり、補正や型の規則を追加せず、保存経路も持たない。
 
+- **読み込みエラー**: 定義の読み込み（`Generators` の `load`）のエラーは、文書名と原因つきの文面で、エラーのある文書と組にして持つ。
+  - `plan` の `errors` に出す。YAML として読み込めなかった文書はセッションの文書の集合に入らないので、保存された文字（`storeBaseline`）から調べて、行と桁つきで出す。
+  - 文書の検証には `Generators.loadIssues` が文書ごとの指摘にして出す（出どころは `CodedChecks.DEFINITION`）。
+    追加するのは `WorkspaceCheckRunner.withDefinitionIssues` の 1 か所で、ほかのエラーがある文書には重ねない。カーネルの `validateAll` と、app-core の `Workspace.validateDetailed`・画面の全体の検証が通す。
+  - 読み込めなかった定義の ID を覚え、依存先のエラーで「定義が無い」と「定義が読み込みエラー」を分ける。
+  - 文字列で書くキー（`id`・`name`・`output` など）にマップか配列を書いた定義は、場所つきのエラーにする（黙って別の文字にしない）。
+
 ### 規則ライブラリ
 
 規則（`rules`）を生成の定義の間で共有する仕組み（[ADR-0043](../decisions/0043-transform-rule-libraries.md)）。transforms ゾーンの `kind: library` の文書が規則ライブラリで、生成の定義が `uses` で取り込む。

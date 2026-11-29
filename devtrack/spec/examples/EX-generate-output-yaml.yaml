@@ -32,6 +32,7 @@ files:
       build:
         x: 1
 expect:
-  result: ok
+  result: error
+  message: "生成の定義を読み込めません: actions.yaml: output は YAML の文書の場所（.yaml）で書きます"
   generate:
     fails: ".yaml"

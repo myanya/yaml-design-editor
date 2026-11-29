@@ -30,6 +30,8 @@ object CodedChecks {
     /** 型の検査（オブジェクト型の要素ごとの検査。出どころの持ち主は検査を書いたスキーマ）。 */
     const val ELEMENT = "element"
     const val YAML = "yaml"
+    /** 定義の文書の読み込みエラー（生成の定義・規則ライブラリ。Generators.loadIssues）。 */
+    const val DEFINITION = "definition"
 
     fun origin(at: String): RuleOrigin = RuleOrigin(OWNER, at, 0)
 

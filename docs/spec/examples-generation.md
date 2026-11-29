@@ -6,6 +6,49 @@
 結果は repo-tests の `SpecTest` が実際に開いて確かめているので、ここに書いてあるとおりに動く。
 **原本は [devtrack/](../../devtrack/README.md) の `spec/examples/`**（1 例 1 ファイルの YAML）。足す・直すときは YAML を書き、`./gradlew devtrackDocs` で作り直す。
 
+## 依存先の定義が読み込みエラーのときは、定義が無い場合と区別して報告する
+
+- ID: EX-generate-depends-on-load-error
+- 示す仕様: KW-generator.dependsOn・KW-generator.name
+- 結果: 検証のエラーになる（文面に「base.yaml.name は文字列で書きます（マップになっています」を含む）
+
+生成は誤りになる（文面に「依存先の生成の定義「base」は読み込みエラーです（base.yaml。その文書のエラーを先に直します。依存している定義: summary）」を含む）。
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+```
+
+`.yde/transforms/base.yaml`
+
+```yaml
+id: base
+# 引用符の無い値の中の「: 」で、name がマップになっている（文字列で書くキー）
+name:
+  生成入力: 一覧
+output: "design/base.yaml"
+build:
+  x: 1
+```
+
+`.yde/transforms/summary.yaml`
+
+```yaml
+id: summary
+dependsOn: [base]
+output: "design/summary.yaml"
+build:
+  x: 1
+```
+
 ## 生成の定義は、業務モデルの並びの要素ごとに 1 文書を作る
 
 - ID: EX-generate-each-actions
@@ -69,7 +112,7 @@ build:
 
 - ID: EX-generate-each-needs-hole
 - 示す仕様: KW-generator.each・KW-generator.output
-- 結果: 通る（誤りも警告も無い）
+- 結果: 検証のエラーになる（文面に「生成の定義を読み込めません: actions.yaml: each を書いたときは、output に要素ごとに変わる穴」を含む）
 
 生成は誤りになる（文面に「穴」を含む）。
 
@@ -112,7 +155,7 @@ build:
 
 - ID: EX-generate-library-closed
 - 示す仕様: KW-rule-library.rules・KW-generator.uses
-- 結果: 通る（誤りも警告も無い）
+- 結果: 検証のエラーになる（文面に「生成の定義を読み込めません: lib/action-rules.yaml（規則ライブラリ）: 規則「method」が rules にありません」を含む）
 
 生成は誤りになる（文面に「lib/action-rules.yaml（規則ライブラリ）: 規則「method」が rules にありません」を含む）。
 
@@ -168,7 +211,7 @@ rules:
 
 - ID: EX-generate-library-duplicate-rule
 - 示す仕様: KW-generator.uses・KW-generator.rules
-- 結果: 通る（誤りも警告も無い）
+- 結果: 検証のエラーになる（文面に「生成の定義を読み込めません: actions.yaml: 規則「method」は、取り込んだ規則ライブラリ「action-rules」（lib/action-rules.yaml）にもあります」を含む）
 
 生成は誤りになる（文面に「同じ名前の規則は取り込めません」を含む）。
 
@@ -376,7 +419,7 @@ rules:
 
 - ID: EX-generate-output-yaml
 - 示す仕様: KW-generator.output
-- 結果: 通る（誤りも警告も無い）
+- 結果: 検証のエラーになる（文面に「生成の定義を読み込めません: actions.yaml: output は YAML の文書の場所（.yaml）で書きます」を含む）
 
 生成は誤りになる（文面に「.yaml」を含む）。
 
@@ -412,6 +455,41 @@ id: summary
 output: "design/summary.md"
 build:
   x: 1
+```
+
+## 規則の with に予約名（key・index・position・model・element）を書くとエラーになる
+
+- ID: EX-generate-rule-with-reserved
+- 示す仕様: KW-template-rule.with・KW-generator.rules
+- 結果: 検証のエラーになる（文面に「.yde/transforms/summary.yaml rules[0].with: 生成の定義を読み込めません: summary.yaml.rules[0].with: 規則「titled」の受け取る値の名前「key」は予約名です（予約名: key・index・position・model・element）。別の名前にします」を含む）
+
+生成は誤りになる（文面に「規則「titled」の受け取る値の名前「key」は予約名です」を含む）。
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+```
+
+`.yde/transforms/summary.yaml`
+
+```yaml
+id: summary
+output: "design/summary.yaml"
+build:
+  title: { $apply: titled, $with: { key: 一覧 } }
+rules:
+  # key は、繰り返しの中で使う名前（マップのキー）なので、受け取る値の名前にできない
+  - id: titled
+    with: [key]
+    build: { $copy: ., $of: key }
 ```
 
 ## 組み立てた共通型を解き、継承する値と項目に明記した値を生成する

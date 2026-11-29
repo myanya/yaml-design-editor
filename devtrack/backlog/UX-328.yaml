@@ -1,6 +1,6 @@
 id: UX-328
 title: 生成の定義（.yde/transforms）の YAML の書き方が誤っていると、generate はその定義を黙って飛ばす（validate では指摘が出る）
-status: todo
+status: resolved
 kind: bug
 origin_on: 2026-11-15
 origin: 'samples/todos-sysdev の画面のクラスの対応表の生成の定義に、引用符の無い [ を書いたとき'
@@ -10,3 +10,8 @@ memo: |-
   セッションに、読めなかった文書（parseErrors）を引く入口が要る
 features:
   - C-21
+closed_on: 2026-11-29
+resolutions:
+  - date: 2026-11-29
+    kind: 解決
+    note: "YAML として読み込めなかった生成の定義を、保存された文字から調べて、generate の errors に文書名・行と桁・その行の文字つきで出すようにした（Generators の load）。読み込めなかった定義に依存する定義には、「定義が無い」と区別して「依存先の定義は読み込みエラーです」と出す。規則の with の予約名など、YAML としては読めるが定義として読み込めない書き方は、validate の指摘にも同じ文面で出す"
