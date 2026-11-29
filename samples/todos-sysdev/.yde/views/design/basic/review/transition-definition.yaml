@@ -1,16 +1,12 @@
 id: transition-definition
 name: 画面遷移定義書
-description: 基本設計の画面遷移のレコードのうち、遷移先の画面が決まっている遷移（1 件を 1 行）を一覧する。画面遷移定義書にあたるビューで、画面の名称は、ID で参照した先の画面のレコードから取得する。確定して遷移元画面へ戻る遷移は transition-definition-returns に出す
+description: 基本設計の画面遷移のレコード（1 件を 1 行）を一覧する。画面遷移定義書にあたるビューで、画面の名称と完了通知のテキストは、ID で参照した先の画面・メッセージのレコードから取得する。確認画面で確定して遷移元画面（操作を始めた画面）へ戻る遷移は、遷移先が実行時に決まるので、レコードは遷移先を持たない（遷移先の列は空欄で、「遷移元画面へ戻る」が true になる）
 rows:
   match:
     - node:
         id: NAV-*
         bind: n
   rowKey: n
-  where:
-    - of: n
-      path: to
-      exists: true
 order:
   schemaId: basic-transition-list
 columns:
@@ -26,5 +22,9 @@ columns:
     path: to
   - label: 遷移先の名称
     value: { via: to, path: label }
+  - label: 遷移元画面へ戻る
+    path: toOrigin
+  - label: 完了通知
+    value: { via: notice, path: text }
   - label: 設計項目ID
     path: id

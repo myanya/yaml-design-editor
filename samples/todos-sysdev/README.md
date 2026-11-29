@@ -77,7 +77,7 @@
 | データ制約（基本設計） | 1 本（制約ごとの項目） | 基本設計の設計項目（`RUL-closed-has-result`） | 生成（ID 付きレコード。業務モデルを直接読む） | ― |
 | 状態と遷移（基本設計） | 1 本（Lifecycle ごとの項目） | 基本設計の設計項目（`LCY-todo-lifecycle`・`STA-todo-OPEN`・`TRN-todo-lifecycle.complete-todo`） | 生成（ID 付きレコード。業務モデルを直接読む） | ― |
 | エンティティ定義書（基本設計） | エンティティごと（ダッシュボードの入力で選ぶ） | 基本設計の設計項目（`ENT-todo`・`FLD-todo.title`・`OPS-todo.complete-todo`） | ビュー（オーバーライド・指定・追加を反映して検査した確定項目を読む） | ― |
-| 画面遷移（基本設計） | 1 本（遷移ごとのレコード） | 基本設計の設計項目（`NAV-todo-dashboard.overdue.link`・`NAV-register-todo.confirm.execute`） | 生成（ID 付きレコード。基本設計の画面のレコードだけを読む）。画面遷移定義書はビュー（`transition-definition`・`transition-definition-returns`） | ― |
+| 画面遷移（基本設計） | 1 本（遷移ごとのレコード） | 基本設計の設計項目（`NAV-todo-dashboard.overdue.link`・`NAV-register-todo.confirm.execute`） | 生成（ID 付きレコード。基本設計の画面のレコードだけを読む）。画面遷移定義書はビュー（`transition-definition`） | ― |
 | 画面（基本設計） | 一覧画面（ダッシュボードごと）・詳細画面（エンティティ型ごと）・操作の画面（操作ごと。入力・確認・確定をまとめる） | 基本設計の設計項目（`SCR-todo-dashboard`・`SCR-complete-todo.input`・`BTN-todo.complete-todo`） | 生成（ID 付きレコード。画面定義書はビュー） | ― |
 | 画面遷移設計（詳細設計） | Controller ごと（エンティティごと・一覧画面ごと）のレコード | 詳細設計の設計項目（`CTL-todo`・`HDL-todo.completeTodoConfirm`） | 生成（ID 付きレコード。操作・処理フロー・Form・画面・テンプレート・Mapper のメソッド・セッション属性・業務エラーのメッセージを ID で参照する）。ビューは `handler-definition`・`handler-definition-handlers` | Controller |
 | 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 詳細設計の設計項目（テンプレート 1 枚 `PAGE-todo-dashboard`・`PAGE-todo`・`PAGE-complete-todo.input`、Form `FRM-complete-todo`） | 生成。ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルアクセス・処理フローのレコードだけを読む。Form のクラス名のオーバーライドは `design/detail/inputs/decisions.yaml`。ビューは `page-definition`・`page-definition-parts`・`page-definition-forms`） | View（Thymeleaf の手前のコンポーネントツリー）・Form |
@@ -232,7 +232,7 @@
    - `design/basic/final/operations/complete-todo.yaml` の「ビュー」タブの「操作の設計書（基本から詳細まで）」: 操作の項目（アクション定義書にあたる内容）と処理設計書が 1 つの画面に並び、この操作を扱う Controller と Mapper へ移れます。
    - 台帳のビュー「操作の設計の対応」「エンティティの設計の対応」: 操作・エンティティ型ごとに、どの設計書へ降りているかを一覧できます。
 6. 画面系の生成物を読みます。
-   - `design/basic/final/transitions.yaml`（ビュー `transition-definition`・`transition-definition-returns`）: 画面の移り方（セクションの行の ID → 詳細・ボタン → 入力 → 確認 → 遷移元画面。コメントの編集と削除は、詳細画面の表「コメント一覧」の行のボタンから）。
+   - `design/basic/final/transitions.yaml`（ビュー `transition-definition`）: 画面の移り方（セクションの行の ID → 詳細・ボタン → 入力 → 確認 → 遷移元画面。コメントの編集と削除は、詳細画面の表「コメント一覧」の行のボタンから）。
    - `design/basic/final/screens/complete-todo.yaml`: 操作の画面の項目。入力画面と確認画面のリクエスト、入力する項目（`PRM-`）、画面が引き継ぐ入力、拒否する理由（遷移・前提・データ制約を ID で参照する）。名称や入力の制約はコピーしていません。
    - `design/basic/final/screens/todo-dashboard.yaml` と `todo.yaml`: 一覧画面（絞り込み・上部のボタン・セクションと行のボタン）と、詳細画面（表示する項目・表・ボタン）。ボタンは操作（`ACT-`）と行き先の画面（`SCR-`）を参照します。
    - `design/detail/final/controllers/todo.yaml` と `design/detail/final/session.yaml`: ハンドラごとの URL と、セッションに置く・読むキー。
