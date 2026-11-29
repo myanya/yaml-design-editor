@@ -1101,6 +1101,183 @@ template: example.md
 {/each}
 ```
 
+## $where の比較値の $copy に $of が無いと、読み込み時のエラーになる
+
+- ID: EX-template-where-copy-needs-of
+- 示す仕様: KW-template.$where・KW-template.$view・KW-template.$of
+- 結果: 検証のエラーになる（文面に「summary.yaml.rules[0].build.$each.$where[0]: $where の比較値の $copy には $of が必要です」を含む）
+
+生成は誤りになる（文面に「$where の比較値の $copy には $of が必要です」を含む）。
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: status, type: enum, values: [todo, doing, done] }
+    - { key: points, type: int }
+    - { key: due, type: string }
+    - key: tags
+      type: array
+      item: { type: string }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+title: "  設計  の  見直し "
+status: done
+points: 3
+due: 2026/10/5
+tags: [設計, 急ぎ]
+```
+
+`tasks/b.yaml`
+
+```yaml
+id: TASK-2
+title: 実装
+status: doing
+points: 12
+due: 2026年11月20日
+tags: [実装]
+```
+
+`tasks/c.yaml`
+
+```yaml
+id: TASK-3
+title: 試験
+status: todo
+```
+
+`.yde/views/tasks.yaml`
+
+```yaml
+id: tasks
+rows: { idPattern: "TASK-*" }
+columns:
+  - { label: 題, path: title }
+  - { label: 状態, path: status }
+  - { label: 点, path: points }
+  - { label: 期限, path: due }
+  - { label: 札, path: tags }
+```
+
+`.yde/transforms/summary.yaml`
+
+```yaml
+id: summary
+output: "design/summary.yaml"
+build:
+  first: { $apply: status-of, $with: { ref: TASK-1 } }
+rules:
+  # 正しくは { $copy: ., $of: ref }。$of が無いと、絞り込む行そのものから読むので、行の外の値（受け取った ref）と比べられない
+  - id: status-of
+    with: [ref]
+    build:
+      $each: { $view: tasks, $where: [{ path: id, equals: { $copy: ref } }] }
+      $build: { $copy: values.状態 }
+```
+
+## $where の比較値に、規則が受け取った値を {$copy: ., $of: 名前} で書く
+
+- ID: EX-template-where-copy-of
+- 示す仕様: KW-template.$where・KW-template.$view・KW-template.$of・KW-template-rule.with
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/summary.yaml`
+
+```yaml
+first: [done]
+third: [todo]
+```
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: status, type: enum, values: [todo, doing, done] }
+    - { key: points, type: int }
+    - { key: due, type: string }
+    - key: tags
+      type: array
+      item: { type: string }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+title: "  設計  の  見直し "
+status: done
+points: 3
+due: 2026/10/5
+tags: [設計, 急ぎ]
+```
+
+`tasks/b.yaml`
+
+```yaml
+id: TASK-2
+title: 実装
+status: doing
+points: 12
+due: 2026年11月20日
+tags: [実装]
+```
+
+`tasks/c.yaml`
+
+```yaml
+id: TASK-3
+title: 試験
+status: todo
+```
+
+`.yde/views/tasks.yaml`
+
+```yaml
+id: tasks
+rows: { idPattern: "TASK-*" }
+columns:
+  - { label: 題, path: title }
+  - { label: 状態, path: status }
+  - { label: 点, path: points }
+  - { label: 期限, path: due }
+  - { label: 札, path: tags }
+```
+
+`.yde/transforms/summary.yaml`
+
+```yaml
+id: summary
+output: "design/summary.yaml"
+build:
+  first: { $apply: status-of, $with: { ref: TASK-1 } }
+  third: { $apply: status-of, $with: { ref: TASK-3 } }
+rules:
+  - id: status-of
+    with: [ref]
+    build:
+      $each: { $view: tasks, $where: [{ path: id, equals: { $copy: ., $of: ref } }] }
+      $build: { $copy: values.状態 }
+```
+
 ## ひな形の XML と Java の形式は値を出力言語に合わせて逃がす
 
 - ID: EX-text-template-code-literals

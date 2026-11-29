@@ -418,9 +418,22 @@ data class TransformDef(
                             is Boolean -> o
                             else -> error("$where.$ONE は true / false で書きます")
                         }
+                        val conditions = parseConditions(m[WHERE], "$where.$WHERE")
+                        // $where の条件は、絞り込むビューの行を「いまの場所」にして調べる。比較値の {$copy: パス} も、$of が無ければその行から読むので、
+                        // 行の外の値（規則が受け取った値・繰り返しの要素）とは比べられず、条件に合う行が黙って 0 件になる。読み込みの段階で止める
+                        conditions.forEachIndexed { i, condition ->
+                            val at = "$where.$WHERE" + if (m[WHERE] is List<*>) "[$i]" else ""
+                            condition.alternatives.flatMap { it.operands }.filterIsInstance<Template.Copy>().firstOrNull { it.site.of == null }?.let {
+                                error(
+                                    "$at: $WHERE の比較値の $COPY には $OF が必要です（$OF が無いと、絞り込むビューの行そのものから読むので、行の外の値と比べられません）。" +
+                                        "どこから読むかを $OF: 名前（規則の with の名前・$BIND の名前・渡される場所の名前）で書きます（例 {$COPY: ., $OF: ref}）。" +
+                                        "同じ行の別の列と比べるときは、$EACH と $BUILD の $WHEN で絞ります",
+                                )
+                            }
+                        }
                         Template.ViewRows(
                             m[VIEW]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where.$VIEW にはビューの ID を書きます"),
-                            parseConditions(m[WHERE], "$where.$WHERE"), one,
+                            conditions, one,
                         )
                     }
                     MAP -> {

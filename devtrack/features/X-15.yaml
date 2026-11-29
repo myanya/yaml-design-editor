@@ -19,6 +19,7 @@ tests:
 - name: ReportBatchTest
 - name: ReportBatchCliTest
 - name: SemanticTransformTest
+  note: $view の行と $where の絞り込み、比較値の $copy に $of が無い書き方の定義エラー
 design:
 - label: transform
   link: architecture/transform.md

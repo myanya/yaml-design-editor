@@ -122,6 +122,7 @@ build:                                        # 文書の中身（変換のひ�
 - `build` と `rules` は変換と同じ書き方です（[schema.md](schema.md) の変換のひな型）。いまの場所は要素で、業務モデル全体は `$of: model`、いまの要素は繰り返しの中からも `$of: element` で読めます。
 - `$case` は名前の書き方をそろえます（`camel`・`pascal`・`snake`・`kebab`・`constant`）。英語の文法（複数形など）は入れません。
 - 条件の比べる値に、別の場所の値を書けます。例: エンティティ型ごとの文書で、その型を主体にする操作だけを並べる。
+  ビューの行を絞る `$where` の比較値の `$copy` には、`$of` が必要です（[reports.md](reports.md) の `$view`。`$of` が無いと読み込み時のエラーになります）。
 
   ```yaml
   handlers:
