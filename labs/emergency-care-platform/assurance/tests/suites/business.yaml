@@ -1,7 +1,7 @@
 id: TEST-BUSINESS
 title: 業務操作・入力・通知・マスタの検証
 description: 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。
-projection: assurance/projections/cli-result.yaml
+projection: assurance/projections/business-result.yaml
 steps:
 - id: CHECK-B-001
   title: 初期ワークスペースの検証

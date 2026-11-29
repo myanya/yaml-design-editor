@@ -5,7 +5,7 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 47仕様を評価し、23操作・11閲覧から要求・出典・検証・差異を辿れる。YAML検証と版照合を拡張した。全対象への評価とYDE上の再評価運用は途中。
+summary: 48仕様を評価し、26操作・13閲覧から要求・出典・検証・差異を辿れる。YAML検証と版照合を拡張した。全対象への評価とYDE上の再評価運用は途中。
 nextAction: WP-50-03で全仕様へ評価を広げ、WP-50-04で再評価の運用を整える。
 evidence: []
 references: []

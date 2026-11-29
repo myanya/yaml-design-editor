@@ -6,37 +6,46 @@ actions:
 - id: register-case
   label: 患者情報を登録する（模擬）
   params:
-  - key: team
+  - &id001
+    key: team
     label: 救急隊
     type: ref
     idPatterns:
     - TEAM-*
     required: true
-  - key: at
+  - &id002
+    key: at
     label: 登録日時
     type: datetime
     required: true
-  - key: patientName
+  - &id003
+    key: patientName
     label: 架空の氏名
     type: line
-  - key: birthDate
+  - &id004
+    key: birthDate
     label: 生年月日
     type: date
-  - key: complaint
+  - &id005
+    key: complaint
     label: 主訴・既往歴
     type: text
-  - key: smsPhone
+  - &id006
+    key: smsPhone
     label: 模擬SMS受信先
     type: line
     pattern: (\+|[0-9]+)
     required: true
-  - key: sex
+  - &id007
+    key: sex
     label: 性別
     type: line
-  - key: vitals
+  - &id008
+    key: vitals
     label: バイタルサイン
     type: care-types#バイタル
-  - key: medicalAreas
+  - &id009
+    key: medicalAreas
     label: 通知する二次医療圏
     type: array
     unique: true
@@ -86,7 +95,8 @@ actions:
               $copy: medicalArea
             $build:
               $copy: key
-  - each:
+  - &id010
+    each:
       from: p
       match:
       - node:
@@ -108,7 +118,8 @@ actions:
           value:
             $copy: vehicle
             $of: t
-  - when:
+  - &id011
+    when:
       path: birthDate
       exists: true
     set:
@@ -141,7 +152,8 @@ actions:
               - 100
             - day:
                 path: at
-  - when:
+  - &id012
+    when:
       path: birthDate
       exists: true
     set:
@@ -154,7 +166,8 @@ actions:
             path: ageBasis.registrationYear
           - of: c
             path: ageBasis.birthYear
-  - when:
+  - &id013
+    when:
     - path: birthDate
       exists: true
     - of: c
@@ -171,7 +184,8 @@ actions:
           - of: c
             path: age
           - 1
-  - each:
+  - &id014
+    each:
       from: p
       match:
       - node:
@@ -224,7 +238,8 @@ actions:
             hospital:
               $copy: id
               $of: h
-  - when:
+  - &id015
+    when:
       of: c
       path: smsPhone
       notEquals: +
@@ -261,10 +276,10 @@ actions:
             id:
               $copy: id
               $of: c
-  target:
+  target: &id016
     entity: care-platform
     bind: p
-  input:
+  input: &id017
     initial:
       medicalAreas:
         $group:
@@ -275,7 +290,8 @@ actions:
         $build:
           $copy: key
   require:
-  - id: registered-phone-or-bypass
+  - &id018
+    id: registered-phone-or-bypass
     match:
     - node:
         entity: care-platform
@@ -781,3 +797,200 @@ actions:
   - delete:
       of: c
       path: phoneAgreed
+- id: register-case-with-images
+  label: 画像付き患者情報を登録する（模擬）
+  params:
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+  - *id009
+  - key: firstImageUploadedAt
+    label: 最初の画像アップロード日時（申告）
+    type: datetime
+    required: true
+  - key: firstImage
+    label: 最初の画像ファイル（模擬）
+    type: file
+    required: true
+    extensions:
+    - png
+    - jpg
+    - jpeg
+    - svg
+  - key: additionalImages
+    label: 追加の画像ファイル（模擬）
+    type: array
+    unique: true
+    item:
+      type: file
+      extensions:
+      - png
+      - jpg
+      - jpeg
+      - svg
+  do:
+  - create:
+      schema: care-case
+      id:
+        prefix: PA-
+        digits: 6
+      bind: c
+      params:
+        title: 架空患者の搬送調整
+        team: $team
+        registeredAt: $at
+        patientName:
+          $copy: patientName
+        birthDate:
+          $copy: birthDate
+        complaint:
+          $copy: complaint
+        smsPhone: $smsPhone
+        notifications: []
+        status: coordinating
+        history:
+        - date:
+            $value:
+              extract:
+              - path: at
+              - ^\d{4}-\d{2}-\d{2}
+          action: register-case-with-images
+          to: coordinating
+        sex:
+          $copy: sex
+        vitals:
+          $copy: vitals
+        medicalAreas:
+          $first:
+          - $copy: medicalAreas
+          - $group:
+              $copy: hospitals
+              $of: p
+            $by:
+              $copy: medicalArea
+            $build:
+              $copy: key
+        firstImageUploadedAt:
+          $copy: firstImageUploadedAt
+        images:
+          $concat:
+          - - $copy: firstImage
+          - $first:
+            - $copy: additionalImages
+            - []
+  - *id010
+  - *id011
+  - *id012
+  - *id013
+  - *id014
+  - *id015
+  target: *id016
+  input: *id017
+  require:
+  - *id018
+  - id: image-deadline
+    match:
+    - node:
+        entity: care-platform
+        bind: p
+    check:
+    - gte:
+      - add:
+        - multiply:
+          - daysBetween:
+            - $firstImageUploadedAt
+            - $at
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 0
+    - lt:
+      - add:
+        - multiply:
+          - daysBetween:
+            - $firstImageUploadedAt
+            - $at
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 600
+    message: 画像の操作は最初のアップロードから10分未満で行ってください。期限切れの場合はフォームを再起動してください。開始以前の時刻も指定できません。

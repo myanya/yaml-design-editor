@@ -25,6 +25,378 @@ sections:
   label: 通知の模擬記録
   group: 搬送調整
   view: case-notifications
+- id: time-cases
+  label: 医療機関への公開範囲（48時間の模擬）
+  group: 期限を確認する
+  view: time-case-candidates
+  filter:
+    match:
+    - node:
+        entity: care-case
+        bind: c
+    - edge:
+        via: team
+    - node:
+        entity: emergency-team
+        bind: t
+    - edge:
+        contains: true
+        dir: in
+    - node:
+        entity: care-platform
+        bind: p
+    check:
+    - gte:
+      - add:
+        - multiply:
+          - daysBetween:
+            - path: registeredAt
+              of: c
+            - path: simulationAt
+              of: p
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 0
+    - lt:
+      - add:
+        - multiply:
+          - daysBetween:
+            - path: registeredAt
+              of: c
+            - path: simulationAt
+              of: p
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 172800
+- id: time-images
+  label: 画像の公開範囲（10分の模擬）
+  group: 期限を確認する
+  view: time-image-candidates
+  filter:
+    match:
+    - node:
+        entity: care-case
+        bind: c
+    - edge:
+        via: team
+    - node:
+        entity: emergency-team
+        bind: t
+    - edge:
+        contains: true
+        dir: in
+    - node:
+        entity: care-platform
+        bind: p
+    check:
+    - gte:
+      - add:
+        - multiply:
+          - daysBetween:
+            - path: registeredAt
+              of: c
+            - path: simulationAt
+              of: p
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 0
+    - lt:
+      - add:
+        - multiply:
+          - daysBetween:
+            - path: registeredAt
+              of: c
+            - path: simulationAt
+              of: p
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: registeredAt
+                    of: c
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 172800
+    - gte:
+      - add:
+        - multiply:
+          - daysBetween:
+            - path: firstImageUploadedAt
+              of: c
+            - path: simulationAt
+              of: p
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: firstImageUploadedAt
+                    of: c
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: firstImageUploadedAt
+                    of: c
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: firstImageUploadedAt
+                    of: c
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 0
+    - lt:
+      - add:
+        - multiply:
+          - daysBetween:
+            - path: firstImageUploadedAt
+              of: c
+            - path: simulationAt
+              of: p
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: simulationAt
+                    of: p
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - path: firstImageUploadedAt
+                    of: c
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - path: firstImageUploadedAt
+                    of: c
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - path: firstImageUploadedAt
+                    of: c
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 600
 - id: hospitals
   label: 医療機関の更新・削除
   group: マスタ保守

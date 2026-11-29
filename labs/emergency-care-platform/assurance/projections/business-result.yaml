@@ -1,0 +1,123 @@
+id: business-result
+build:
+  raw:
+    errors:
+      $copy: errors
+    warnings:
+      $copy: warnings
+    schemaErrors:
+      $copy: schemaErrors
+    files:
+      $copy: files
+    changes:
+      $copy: changes
+    applied:
+      $copy: applied
+    schemas:
+      $each: schemas
+      $build:
+        id:
+          $copy: id
+        document:
+          $copy: document
+  fields:
+    $entries:
+      $each: aspects
+      $build:
+        $each: fields
+        $build:
+          key:
+            $copy: key
+          value:
+            $first:
+            - $copy: value
+            - null
+      $flatten: true
+  created:
+    $each: changes
+    $build:
+      $copy: content
+  team:
+    $apply: notes-team
+    $with:
+      notes: &id001
+        $concat:
+        - $each: changes
+          $build:
+            $first:
+            - $copy: content.notifications
+            - []
+          $flatten: true
+        - $each: changes
+          $build:
+            $each: ops
+            $build:
+              $when:
+                path: op
+                equals: insert
+              $then:
+                $copy: value
+          $flatten: true
+  hospital:
+    $apply: notes-hospital
+    $with:
+      notes: *id001
+  rows:
+    $each: rows
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      values:
+        $entries:
+          $each: cells
+          $build:
+            key:
+              $copy: column
+            value:
+              $copy: value
+  ids:
+    $each: rows
+    $build:
+      $copy: id
+  entityIds:
+    $each: entities
+    $build:
+      $copy: id
+  children:
+    $each: sections
+    $build:
+      $each: rows
+      $build:
+        $each: backlinks
+        $build:
+          $copy: id
+      $flatten: true
+    $flatten: true
+rules:
+- id: notes-team
+  with:
+  - notes
+  build:
+    $each: .
+    $of: notes
+    $build:
+      $when:
+        path: audience
+        equals: team
+      $then:
+        $copy: .
+- id: notes-hospital
+  with:
+  - notes
+  build:
+    $each: .
+    $of: notes
+    $build:
+      $when:
+        path: audience
+        equals: hospital
+      $then:
+        $copy: .
+description: 業務検証の比較値を保持する。生成スキーマは所在だけを抽出し、定義全文を各手順の比較履歴へ蓄積しない。

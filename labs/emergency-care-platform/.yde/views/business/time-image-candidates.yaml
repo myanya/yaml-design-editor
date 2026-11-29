@@ -1,0 +1,18 @@
+id: time-image-candidates
+name: 期限判定前の画像参照（管理用）
+description: 生の候補一覧。公開範囲の模擬はダッシュボードの期限フィルタで確認する。アクセス制御ではない。
+rows:
+  match:
+  - node:
+      entity: care-case
+      bind: c
+  where:
+  - of: c
+    path: images
+    empty: false
+columns:
+- label: 最初の画像アップロード日時
+  path: firstImageUploadedAt
+- label: 画像ファイル
+  value:
+    path: images

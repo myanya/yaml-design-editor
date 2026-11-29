@@ -4,7 +4,7 @@ description: 全業務操作と閲覧区画を実際の定義へ照合する。�
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-T-001
-  title: 操作23件と閲覧11件を対応台帳で表示する
+  title: 操作26件と閲覧13件を対応台帳で表示する
   source: assurance/tests/suites/traceability.yaml
   command: view
   args:
@@ -15,7 +15,7 @@ steps:
     - current
     - ids
     operator: count
-    expected: 34
+    expected: 39
   - title: 対応IDの重複なし
     path:
     - current
@@ -109,14 +109,14 @@ steps:
     - current
     - rows
     operator: count
-    expected: 88
-  - title: 登録の画像期限は未充足のまま
+    expected: 117
+  - title: 画像期限は代替モデルの部分充足
     path:
     - projected
     - image
     operator: equals
     expected:
-    - unfulfilled
+    - partial
   - title: 電話合意は部分充足のまま
     path:
     - projected
@@ -189,7 +189,7 @@ steps:
   args:
   - capability-catalog
   checks:
-  - title: 実験用追加の6件
+  - title: 実験用追加の7件
     path:
     - projected
     - experimental
@@ -198,6 +198,7 @@ steps:
     - CAP-A06
     - CAP-A07
     - CAP-A08
+    - CAP-A24
     - CAP-V01
     - CAP-V05
     - CAP-V07

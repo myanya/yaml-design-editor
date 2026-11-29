@@ -14,6 +14,7 @@
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
 | TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
+| TEST-TIME 画像10分・事案48時間の時間条件 | 37 | 時計を明示して599/600/601秒、48時間境界、月・年・閏日境界を確認する。公開範囲の非表示を認証・データ削除と数えない。 |
 | TEST-TRACEABILITY ダッシュボードから要求仕様への追跡 | 13 | 全業務操作と閲覧区画を実際の定義へ照合する。未実現の条件、実験用追加、参照切れ、逆引き、YDEによる対応表の再生成を確認する。 |
 
 ## 具体的な検証
@@ -197,7 +198,7 @@
 | [CHECK-S-024 QR削除後も初期レコードが残る](../assurance/tests/suites/support.yaml) | view | 1 | — | — |
 | [CHECK-S-025 新規登録入口のPF-01を維持](../assurance/tests/suites/support.yaml) | view | 1 | — | — |
 | [CHECK-S-026 全保守操作後の参照とファイルの整合](../assurance/tests/suites/support.yaml) | validate | 2 | — | — |
-| [CHECK-T-001 操作23件と閲覧11件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
+| [CHECK-T-001 操作26件と閲覧13件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-002 実際の全業務操作と対応台帳のモデル参照が一致する](../assurance/tests/suites/traceability.yaml) | action | 1 | — | — |
 | [CHECK-T-003 業務ダッシュボードの全閲覧区画と対応台帳が一致する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-004 要求・出典・評価を結合して未実現の条件も残す](../assurance/tests/suites/traceability.yaml) | view | 3 | — | — |
@@ -210,6 +211,43 @@
 | [CHECK-T-011 原機能行を末端仕様の代わりに結ぶ誤りを拒否](../assurance/tests/suites/traceability.yaml) | validate | 2 | — | — |
 | [CHECK-T-012 負例を復元して参照・構造に誤りがないことを確認](../assurance/tests/suites/traceability.yaml) | validate | 2 | — | — |
 | [CHECK-T-013 対応表はYAMLとYDEのビューから再生成できる](../assurance/tests/suites/traceability.yaml) | report | 1 | — | — |
+| [CHECK-TM-001 時間モデルのスキーマと参照](../assurance/tests/suites/time-control.yaml) | validate | 2 | — | — |
+| [CHECK-TM-002 次へ相当は月をまたぐ599秒で成功](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-003 最初の画像時刻を確認記録に保持](../assurance/tests/suites/time-control.yaml) | view | 1 | — | — |
+| [CHECK-TM-004 次へ相当は期限・開始前を拒否: 2026-12-01T00:05:00](../assurance/tests/suites/time-control.yaml) | action | 0 | 10分 | — |
+| [CHECK-TM-005 次へ相当は期限・開始前を拒否: 2026-12-01T00:05:01](../assurance/tests/suites/time-control.yaml) | action | 0 | 10分 | — |
+| [CHECK-TM-006 次へ相当は期限・開始前を拒否: 2026-11-30T23:54:59](../assurance/tests/suites/time-control.yaml) | action | 0 | 10分 | — |
+| [CHECK-TM-007 画像付き登録は599秒で2画像を登録](../assurance/tests/suites/time-control.yaml) | action | 2 | — | — |
+| [CHECK-TM-008 登録しても最初の画像時刻をリセットしない](../assurance/tests/suites/time-control.yaml) | view | 2 | — | — |
+| [CHECK-TM-009 画像付き登録は期限・開始前を拒否: 2026-12-01T00:05:00](../assurance/tests/suites/time-control.yaml) | action | 0 | 10分 | — |
+| [CHECK-TM-010 画像付き登録は期限・開始前を拒否: 2026-12-01T00:05:01](../assurance/tests/suites/time-control.yaml) | action | 0 | 10分 | — |
+| [CHECK-TM-011 画像付き登録は期限・開始前を拒否: 2026-11-30T23:54:59](../assurance/tests/suites/time-control.yaml) | action | 0 | 10分 | — |
+| [CHECK-TM-012 観測日時を指定: 2026-12-01T00:04:59](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-013 599秒では画像と事案を公開範囲に残す](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-014 観測日時を指定: 2026-12-01T00:05:00](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-015 600秒で画像だけ公開範囲から除く](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-016 観測日時を指定: 2026-12-01T00:05:01](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-017 601秒でも画像を非表示にする](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-018 非表示後も原本と画像参照は保持される（認可の残差）](../assurance/tests/suites/time-control.yaml) | view | 1 | — | — |
+| [CHECK-TM-019 観測日時を指定: 2026-12-01T08:59:59](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-020 初期事案の登録48時間の1秒前](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-021 観測日時を指定: 2026-12-01T09:00:00](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-022 48時間ちょうどで初期事案を非表示](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-023 観測日時を指定: 2026-12-01T09:00:01](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-024 48時間の1秒後も初期事案を非表示](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-025 観測日時を指定: 2026-12-03T00:04:59](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-026 画像付き事案も登録48時間で非表示](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-027 観測日時を指定: 2026-11-29T08:59:59](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-028 登録前の観測日時では未公開](../assurance/tests/suites/time-control.yaml) | view | 3 | — | — |
+| [CHECK-TM-029 秒省略・空白区切りで閏日をまたぐ9分](../assurance/tests/suites/time-control.yaml) | action | 0 | — | — |
+| [CHECK-TM-030 年をまたぐ600秒も期限切れ](../assurance/tests/suites/time-control.yaml) | action | 0 | 10分 | — |
+| [CHECK-TM-031 無効な観測日付を拒否](../assurance/tests/suites/time-control.yaml) | action | 0 | 日時 | — |
+| [CHECK-TM-032 画像ファイル欠落を拒否](../assurance/tests/suites/time-control.yaml) | action | 0 | missing.svg | — |
+| [CHECK-TM-033 追加画像の拡張子不備を拒否](../assurance/tests/suites/time-control.yaml) | action | 0 | png / jpg / jpeg / svg | — |
+| [CHECK-TM-034 画像なし登録の既存経路は維持](../assurance/tests/suites/time-control.yaml) | action | 1 | — | — |
+| [CHECK-TM-035 画像なし経路への画像パラメータ混入を拒否](../assurance/tests/suites/time-control.yaml) | action | 0 | firstImage | — |
+| [CHECK-TM-036 登録時点で10分経過する不整合な原本を検出](../assurance/tests/suites/time-control.yaml) | validate | 1 | — | — |
+| [CHECK-TM-037 負例の復元後の検証](../assurance/tests/suites/time-control.yaml) | validate | 2 | — | — |
 
 ## YDE標準の状態遷移検証
 

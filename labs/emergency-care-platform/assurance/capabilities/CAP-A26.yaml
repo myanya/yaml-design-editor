@@ -1,0 +1,43 @@
+id: CAP-A26
+title: 画像付き患者情報を登録する（模擬）
+kind: action
+basis: requirement
+model: register-case-with-images
+entryViews:
+- operation-entry
+specifications:
+- SPEC-R01
+- SPEC-R02
+- SPEC-R03
+- SPEC-R12
+- SPEC-R13
+- SPEC-R16
+- SPEC-R17
+- SPEC-R18
+- SPEC-R22
+- SPEC-R27
+- SPEC-R28
+- SPEC-R29
+- SPEC-R33
+- SPEC-R34
+- SPEC-R35
+- SPEC-R36
+- SPEC-R37
+- SPEC-R38
+- SPEC-R39
+- SPEC-R40
+- SPEC-R46
+- SPEC-R51
+checks:
+- CHECK-TM-007
+- CHECK-TM-008
+- CHECK-TM-009
+- CHECK-TM-010
+- CHECK-TM-011
+- CHECK-TM-032
+- CHECK-TM-034
+- CHECK-TM-035
+decisions:
+- DEC-11
+scope: 申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+limitations: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。

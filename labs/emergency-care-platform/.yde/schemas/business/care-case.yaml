@@ -91,6 +91,21 @@ root:
       idPatterns:
       - AREA-*
     required: true
+  - key: firstImageUploadedAt
+    label: 最初の画像アップロード日時（申告）
+    type: datetime
+  - key: images
+    label: 画像ファイル（模擬）
+    type: array
+    required: false
+    unique: true
+    item:
+      type: file
+      extensions:
+      - png
+      - jpg
+      - jpeg
+      - svg
 constraints:
 - id: confirmed-has-destination
   match:
@@ -120,3 +135,149 @@ constraints:
   expect: absent
   level: error
   message: 搬送先調整中の事案には確定した搬送先を残せません。
+- id: case-image-time-window
+  match: &id001
+  - node:
+      entity: care-case
+      bind: c
+  where:
+  - of: c
+    path: images
+    empty: false
+  check:
+  - gte:
+    - add:
+      - multiply:
+        - daysBetween:
+          - of: c
+            path: firstImageUploadedAt
+          - of: c
+            path: registeredAt
+        - 86400
+      - subtract:
+        - add:
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: registeredAt
+                - '[T ](\d{2}):'
+            - 3600
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: registeredAt
+                - '[T ]\d{2}:(\d{2})'
+            - 60
+          - first:
+            - number:
+                extract:
+                - of: c
+                  path: registeredAt
+                - '[T ]\d{2}:\d{2}:(\d{2})$'
+            - 0
+        - add:
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: firstImageUploadedAt
+                - '[T ](\d{2}):'
+            - 3600
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: firstImageUploadedAt
+                - '[T ]\d{2}:(\d{2})'
+            - 60
+          - first:
+            - number:
+                extract:
+                - of: c
+                  path: firstImageUploadedAt
+                - '[T ]\d{2}:\d{2}:(\d{2})$'
+            - 0
+    - 0
+  - lt:
+    - add:
+      - multiply:
+        - daysBetween:
+          - of: c
+            path: firstImageUploadedAt
+          - of: c
+            path: registeredAt
+        - 86400
+      - subtract:
+        - add:
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: registeredAt
+                - '[T ](\d{2}):'
+            - 3600
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: registeredAt
+                - '[T ]\d{2}:(\d{2})'
+            - 60
+          - first:
+            - number:
+                extract:
+                - of: c
+                  path: registeredAt
+                - '[T ]\d{2}:\d{2}:(\d{2})$'
+            - 0
+        - add:
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: firstImageUploadedAt
+                - '[T ](\d{2}):'
+            - 3600
+          - multiply:
+            - number:
+                extract:
+                - of: c
+                  path: firstImageUploadedAt
+                - '[T ]\d{2}:(\d{2})'
+            - 60
+          - first:
+            - number:
+                extract:
+                - of: c
+                  path: firstImageUploadedAt
+                - '[T ]\d{2}:\d{2}:(\d{2})$'
+            - 0
+    - 600
+  level: error
+  message: 画像のある事案は最初の画像から10分未満で登録してください。
+- id: case-images-need-start
+  match: *id001
+  where:
+  - of: c
+    path: images
+    empty: false
+  - of: c
+    path: firstImageUploadedAt
+    empty: true
+  expect: absent
+  level: error
+  message: 画像がある事案には最初のアップロード日時が必要です。
+- id: case-start-needs-images
+  match: *id001
+  where:
+  - of: c
+    path: firstImageUploadedAt
+    empty: false
+  - of: c
+    path: images
+    empty: true
+  expect: absent
+  level: error
+  message: 画像のない事案には画像のアップロード日時を指定できません。

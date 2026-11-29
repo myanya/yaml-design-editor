@@ -17,9 +17,9 @@
 
 検証: CHECK-B-003 CHECK-B-025 CHECK-B-030 CHECK-B-035 CHECK-I-001 CHECK-I-002 CHECK-I-003 CHECK-I-004 CHECK-I-005
 
-患者登録、入力保持、採番、初期状態、通知予定を扱う。画像期限・GPS・画面の切替等の未実現条件も登録に関係する要求として結ぶ。
+画像なしの患者登録、入力保持、採番、初期状態、通知予定を扱う。画像付き登録はCAP-A26へ分け、同じ登録・通知手順を共有する。
 
-残る条件: 受け手はPF-01。QR・GPS・画像・実配信・未確定の入力細則は満たしていない。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。
+残る条件: 画像パラメータは受け付けない。関連する画像期限はCAP-A25/26で確認する。QR・GPS・実配信・未確定の入力細則等は残り、要求との関連だけで充足としない。
 
 ### CAP-A02 受入可否を初めて回答する
 
@@ -329,6 +329,48 @@
 
 残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
 
+### CAP-A24 期限確認用の観測日時を指定する（実験）
+
+[YAML原本](../assurance/capabilities/CAP-A24.yaml) · 操作 · 実験用追加
+
+入口: operation-entry  / 定義: set-simulation-time
+
+対応・関連仕様: [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R51](../catalog/specifications/SPEC-R51.yaml)
+
+検証: CHECK-TM-012 CHECK-TM-014 CHECK-TM-019 CHECK-TM-021 CHECK-TM-025
+
+申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+
+残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+
+### CAP-A25 画像入力を確認する（次へ相当）
+
+[YAML原本](../assurance/capabilities/CAP-A25.yaml) · 操作 · 原仕様に対応
+
+入口: operation-entry  / 定義: review-image-input
+
+対応・関連仕様: [SPEC-R16](../catalog/specifications/SPEC-R16.yaml)
+
+検証: CHECK-TM-002 CHECK-TM-003 CHECK-TM-004 CHECK-TM-005 CHECK-TM-006 CHECK-TM-029 CHECK-TM-030
+
+申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+
+残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+
+### CAP-A26 画像付き患者情報を登録する（模擬）
+
+[YAML原本](../assurance/capabilities/CAP-A26.yaml) · 操作 · 原仕様に対応
+
+入口: operation-entry  / 定義: register-case-with-images
+
+対応・関連仕様: [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) [SPEC-R03](../catalog/specifications/SPEC-R03.yaml) [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R51](../catalog/specifications/SPEC-R51.yaml)
+
+検証: CHECK-TM-007 CHECK-TM-008 CHECK-TM-009 CHECK-TM-010 CHECK-TM-011 CHECK-TM-032 CHECK-TM-034 CHECK-TM-035
+
+申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+
+残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+
 ### CAP-V01 患者・マスタの登録入口
 
 [YAML原本](../assurance/capabilities/CAP-V01.yaml) · 閲覧・入口 · 実験用追加
@@ -483,6 +525,34 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 
 残る条件: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
 
+### CAP-V12 事案の48時間公開範囲
+
+[YAML原本](../assurance/capabilities/CAP-V12.yaml) · 閲覧・入口 · 原仕様に対応
+
+入口: time-case-candidates  / 定義: time-case-candidates
+
+対応・関連仕様: [SPEC-R15](../catalog/specifications/SPEC-R15.yaml)
+
+検証: CHECK-TM-020 CHECK-TM-022 CHECK-TM-024 CHECK-TM-026 CHECK-TM-028
+
+申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+
+残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+
+### CAP-V13 画像の10分公開範囲
+
+[YAML原本](../assurance/capabilities/CAP-V13.yaml) · 閲覧・入口 · 原仕様に対応
+
+入口: time-image-candidates  / 定義: time-image-candidates
+
+対応・関連仕様: [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) [SPEC-R15](../catalog/specifications/SPEC-R15.yaml)
+
+検証: CHECK-TM-013 CHECK-TM-015 CHECK-TM-017 CHECK-TM-018
+
+申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+
+残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+
 
 ## 仕様・出典・評価への逆引き
 
@@ -493,8 +563,11 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | 機能 | 仕様 | 要求 | 出典箇所 | 判定 | 評価・差異 |
 |---|---|---|---|---|---|
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) | 登録時に一意の患者番号を自動採番する。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 充足 | [AS-R01](../assurance/assessments/AS-R01.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) | 登録時に一意の患者番号を自動採番する。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 充足 | [AS-R01](../assurance/assessments/AS-R01.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) | 登録時の状態を搬送先調整中にする。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 充足 | [AS-R02](../assurance/assessments/AS-R02.yaml) [GAP-08](../assurance/gaps/GAP-08.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) | 登録時の状態を搬送先調整中にする。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 充足 | [AS-R02](../assurance/assessments/AS-R02.yaml) [GAP-08](../assurance/gaps/GAP-08.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R03](../catalog/specifications/SPEC-R03.yaml) | 存在しない日付の入力を拒否する。 | [FR-F-1-1-2-8](../catalog/fragments/FR-F-1-1-2-8.yaml)  | 充足 | [AS-R03](../assurance/assessments/AS-R03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R03](../catalog/specifications/SPEC-R03.yaml) | 存在しない日付の入力を拒否する。 | [FR-F-1-1-2-8](../catalog/fragments/FR-F-1-1-2-8.yaml)  | 充足 | [AS-R03](../assurance/assessments/AS-R03.yaml)  |
 | [CAP-A02](../assurance/capabilities/CAP-A02.yaml) | [SPEC-R04](../catalog/specifications/SPEC-R04.yaml) | 医療機関は対象患者に自院の受入可否回答を登録する。 | [FR-F-1-2-6-1](../catalog/fragments/FR-F-1-2-6-1.yaml) [FR-F-1-2-7-1](../catalog/fragments/FR-F-1-2-7-1.yaml)  | 充足 | [AS-R04](../assurance/assessments/AS-R04.yaml)  |
 | [CAP-V04](../assurance/capabilities/CAP-V04.yaml) | [SPEC-R04](../catalog/specifications/SPEC-R04.yaml) | 医療機関は対象患者に自院の受入可否回答を登録する。 | [FR-F-1-2-6-1](../catalog/fragments/FR-F-1-2-6-1.yaml) [FR-F-1-2-7-1](../catalog/fragments/FR-F-1-2-7-1.yaml)  | 充足 | [AS-R04](../assurance/assessments/AS-R04.yaml)  |
 | [CAP-A03](../assurance/capabilities/CAP-A03.yaml) | [SPEC-R05](../catalog/specifications/SPEC-R05.yaml) | 自院の回答を受入可から不可、または不可から可へ更新する。 | [FR-F-1-2-9-1](../catalog/fragments/FR-F-1-2-9-1.yaml)  | 充足 | [AS-R05](../assurance/assessments/AS-R05.yaml)  |
@@ -511,33 +584,47 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A03](../assurance/capabilities/CAP-A03.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | SMS受信先が+の場合、救急隊への通知を送らない。 | [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 充足 | [AS-R12](../assurance/assessments/AS-R12.yaml)  |
 | [CAP-A04](../assurance/capabilities/CAP-A04.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | SMS受信先が+の場合、救急隊への通知を送らない。 | [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 充足 | [AS-R12](../assurance/assessments/AS-R12.yaml)  |
 | [CAP-A05](../assurance/capabilities/CAP-A05.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | SMS受信先が+の場合、救急隊への通知を送らない。 | [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 充足 | [AS-R12](../assurance/assessments/AS-R12.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | SMS受信先が+の場合、救急隊への通知を送らない。 | [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 充足 | [AS-R12](../assurance/assessments/AS-R12.yaml)  |
 | [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | SMS受信先が+の場合、救急隊への通知を送らない。 | [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 充足 | [AS-R12](../assurance/assessments/AS-R12.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 部分充足 | [AS-R13](../assurance/assessments/AS-R13.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-A02](../assurance/capabilities/CAP-A02.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 部分充足 | [AS-R13](../assurance/assessments/AS-R13.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-A03](../assurance/capabilities/CAP-A03.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 部分充足 | [AS-R13](../assurance/assessments/AS-R13.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-A04](../assurance/capabilities/CAP-A04.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 部分充足 | [AS-R13](../assurance/assessments/AS-R13.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-A05](../assurance/capabilities/CAP-A05.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 部分充足 | [AS-R13](../assurance/assessments/AS-R13.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 部分充足 | [AS-R13](../assurance/assessments/AS-R13.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | 登録・回答更新・確定・取り下げの結果を救急隊へSMS通知する。 | [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 部分充足 | [AS-R13](../assurance/assessments/AS-R13.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | 確定後は確定した医療機関だけが患者情報を参照できる。 | [FR-F-1-3-1-2](../catalog/fragments/FR-F-1-3-1-2.yaml)  | 部分充足 | [AS-R14](../assurance/assessments/AS-R14.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | 確定後は確定した医療機関だけが患者情報を参照できる。 | [FR-F-1-3-1-2](../catalog/fragments/FR-F-1-3-1-2.yaml)  | 部分充足 | [AS-R14](../assurance/assessments/AS-R14.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
-| [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | 登録から48時間経過した事案を医療機関へ非表示にする。 | [FR-F-1-2-5-10](../catalog/fragments/FR-F-1-2-5-10.yaml)  | 未充足 | [AS-R15](../assurance/assessments/AS-R15.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
-| [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | 登録から48時間経過した事案を医療機関へ非表示にする。 | [FR-F-1-2-5-10](../catalog/fragments/FR-F-1-2-5-10.yaml)  | 未充足 | [AS-R15](../assurance/assessments/AS-R15.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
-| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | 最初の画像のアップロード後10分を過ぎた次へ・登録操作ではフォーム再起動を求める。 | [FR-F-1-1-2-18](../catalog/fragments/FR-F-1-1-2-18.yaml)  | 未充足 | [AS-R16](../assurance/assessments/AS-R16.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-A24](../assurance/capabilities/CAP-A24.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | 登録から48時間経過した事案を医療機関へ非表示にする。 | [FR-F-1-2-5-10](../catalog/fragments/FR-F-1-2-5-10.yaml)  | 部分充足 | [AS-R15](../assurance/assessments/AS-R15.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | 登録から48時間経過した事案を医療機関へ非表示にする。 | [FR-F-1-2-5-10](../catalog/fragments/FR-F-1-2-5-10.yaml)  | 部分充足 | [AS-R15](../assurance/assessments/AS-R15.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | 登録から48時間経過した事案を医療機関へ非表示にする。 | [FR-F-1-2-5-10](../catalog/fragments/FR-F-1-2-5-10.yaml)  | 部分充足 | [AS-R15](../assurance/assessments/AS-R15.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-V12](../assurance/capabilities/CAP-V12.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | 登録から48時間経過した事案を医療機関へ非表示にする。 | [FR-F-1-2-5-10](../catalog/fragments/FR-F-1-2-5-10.yaml)  | 部分充足 | [AS-R15](../assurance/assessments/AS-R15.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-V13](../assurance/capabilities/CAP-V13.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | 登録から48時間経過した事案を医療機関へ非表示にする。 | [FR-F-1-2-5-10](../catalog/fragments/FR-F-1-2-5-10.yaml)  | 部分充足 | [AS-R15](../assurance/assessments/AS-R15.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [FR-F-1-1-2-18](../catalog/fragments/FR-F-1-1-2-18.yaml)  | 部分充足 | [AS-R16](../assurance/assessments/AS-R16.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-A24](../assurance/capabilities/CAP-A24.yaml) | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [FR-F-1-1-2-18](../catalog/fragments/FR-F-1-1-2-18.yaml)  | 部分充足 | [AS-R16](../assurance/assessments/AS-R16.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-A25](../assurance/capabilities/CAP-A25.yaml) | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [FR-F-1-1-2-18](../catalog/fragments/FR-F-1-1-2-18.yaml)  | 部分充足 | [AS-R16](../assurance/assessments/AS-R16.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [FR-F-1-1-2-18](../catalog/fragments/FR-F-1-1-2-18.yaml)  | 部分充足 | [AS-R16](../assurance/assessments/AS-R16.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 位置情報を自動取得し目安の出動場所を記録する。 | [FR-F-1-1-2-9](../catalog/fragments/FR-F-1-1-2-9.yaml)  | 未充足 | [AS-R17](../assurance/assessments/AS-R17.yaml) [GAP-05](../assurance/gaps/GAP-05.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 位置情報を自動取得し目安の出動場所を記録する。 | [FR-F-1-1-2-9](../catalog/fragments/FR-F-1-1-2-9.yaml)  | 未充足 | [AS-R17](../assurance/assessments/AS-R17.yaml) [GAP-05](../assurance/gaps/GAP-05.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 部分充足 | [AS-R18](../assurance/assessments/AS-R18.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 部分充足 | [AS-R18](../assurance/assessments/AS-R18.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 部分充足 | [AS-R18](../assurance/assessments/AS-R18.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [FR-F-1-1-2-13](../catalog/fragments/FR-F-1-1-2-13.yaml)  | 部分充足 | [AS-R18](../assurance/assessments/AS-R18.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [FR-F-1-2-4-1](../catalog/fragments/FR-F-1-2-4-1.yaml)  | 未充足 | [AS-R21](../assurance/assessments/AS-R21.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [FR-F-1-2-4-1](../catalog/fragments/FR-F-1-2-4-1.yaml)  | 未充足 | [AS-R21](../assurance/assessments/AS-R21.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) | +以外の受信電話番号は登録済みの救急隊通知先に限定する。 | [FR-F-1-1-2-5](../catalog/fragments/FR-F-1-1-2-5.yaml)  | 充足 | [AS-R22](../assurance/assessments/AS-R22.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) | +以外の受信電話番号は登録済みの救急隊通知先に限定する。 | [FR-F-1-1-2-5](../catalog/fragments/FR-F-1-1-2-5.yaml)  | 充足 | [AS-R22](../assurance/assessments/AS-R22.yaml)  |
 | [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) | 障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。 | [FR-SRC-08-02](../catalog/fragments/FR-SRC-08-02.yaml)  | 未充足 | [AS-R25](../assurance/assessments/AS-R25.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) | 障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。 | [FR-SRC-08-02](../catalog/fragments/FR-SRC-08-02.yaml)  | 未充足 | [AS-R25](../assurance/assessments/AS-R25.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-A05](../assurance/capabilities/CAP-A05.yaml) | [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) | 取り下げの確認画面から操作の意味を識別できる。 | [FR-F-1-3-3-1](../catalog/fragments/FR-F-1-3-3-1.yaml)  | 保留 | [AS-R26](../assurance/assessments/AS-R26.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) | 選択した医療圏に属する医療機関の通知受信用番号を通知先とする。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 充足 | [AS-R27](../assurance/assessments/AS-R27.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) | 選択した医療圏に属する医療機関の通知受信用番号を通知先とする。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 充足 | [AS-R27](../assurance/assessments/AS-R27.yaml)  |
 | [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) | 選択した医療圏に属する医療機関の通知受信用番号を通知先とする。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 充足 | [AS-R27](../assurance/assessments/AS-R27.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) | 患者番号・登録日時・年齢・性別・主訴等を通知本文に含める。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 充足 | [AS-R28](../assurance/assessments/AS-R28.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) | 患者番号・登録日時・年齢・性別・主訴等を通知本文に含める。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 充足 | [AS-R28](../assurance/assessments/AS-R28.yaml)  |
 | [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) | 患者番号・登録日時・年齢・性別・主訴等を通知本文に含める。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 充足 | [AS-R28](../assurance/assessments/AS-R28.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) | 患者登録を契機に医療機関の端末へSMSを送信する。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 未充足 | [AS-R29](../assurance/assessments/AS-R29.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) | 患者登録を契機に医療機関の端末へSMSを送信する。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 未充足 | [AS-R29](../assurance/assessments/AS-R29.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) | 患者登録を契機に医療機関の端末へSMSを送信する。 | [FR-F-1-2-3-1](../catalog/fragments/FR-F-1-2-3-1.yaml)  | 未充足 | [AS-R29](../assurance/assessments/AS-R29.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml)  |
 | [CAP-A04](../assurance/capabilities/CAP-A04.yaml) | [SPEC-R30](../catalog/specifications/SPEC-R30.yaml) | 受入可と回答した他院へ確定・取り下げ通知を振り分ける。 | [FR-F-1-2-6-2](../catalog/fragments/FR-F-1-2-6-2.yaml)  | 充足 | [AS-R30](../assurance/assessments/AS-R30.yaml)  |
 | [CAP-A05](../assurance/capabilities/CAP-A05.yaml) | [SPEC-R30](../catalog/specifications/SPEC-R30.yaml) | 受入可と回答した他院へ確定・取り下げ通知を振り分ける。 | [FR-F-1-2-6-2](../catalog/fragments/FR-F-1-2-6-2.yaml)  | 充足 | [AS-R30](../assurance/assessments/AS-R30.yaml)  |
@@ -549,13 +636,21 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A05](../assurance/capabilities/CAP-A05.yaml) | [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) | 他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。 | [FR-F-1-2-6-2](../catalog/fragments/FR-F-1-2-6-2.yaml)  | 未充足 | [AS-R32](../assurance/assessments/AS-R32.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) | 他院への通知をSMSとサイト内通知で送信し、サイトのヘッダーから参照できる。 | [FR-F-1-2-6-2](../catalog/fragments/FR-F-1-2-6-2.yaml)  | 未充足 | [AS-R32](../assurance/assessments/AS-R32.yaml) [GAP-02](../assurance/gaps/GAP-02.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) | 氏名、日付型の生年月日、長文の主訴・既往歴を入力する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 充足 | [AS-R33](../assurance/assessments/AS-R33.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) | 氏名、日付型の生年月日、長文の主訴・既往歴を入力する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 充足 | [AS-R33](../assurance/assessments/AS-R33.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) | 性別を単一選択として入力する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 部分充足 | [AS-R34](../assurance/assessments/AS-R34.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) | 性別を単一選択として入力する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 部分充足 | [AS-R34](../assurance/assessments/AS-R34.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) | 呼吸・脈拍・血圧の収縮期と拡張期・体温・SpO2を数値で保持する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 充足 | [AS-R35](../assurance/assessments/AS-R35.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) | 呼吸・脈拍・血圧の収縮期と拡張期・体温・SpO2を数値で保持する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 充足 | [AS-R35](../assurance/assessments/AS-R35.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) | JCSの単一選択とGCSのEVM入力規則を備える。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 部分充足 | [AS-R36](../assurance/assessments/AS-R36.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) | JCSの単一選択とGCSのEVM入力規則を備える。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 部分充足 | [AS-R36](../assurance/assessments/AS-R36.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) | バイタル入力を初期状態で非表示とし、表示とJCS/GCS方式を切り替える。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 未充足 | [AS-R37](../assurance/assessments/AS-R37.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) | バイタル入力を初期状態で非表示とし、表示とJCS/GCS方式を切り替える。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 未充足 | [AS-R37](../assurance/assessments/AS-R37.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) | 生年月日は和暦・西暦を選択して入力する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 未充足 | [AS-R38](../assurance/assessments/AS-R38.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) | 生年月日は和暦・西暦を選択して入力する。 | [FR-F-1-1-2-2](../catalog/fragments/FR-F-1-1-2-2.yaml)  | 未充足 | [AS-R38](../assurance/assessments/AS-R38.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) | 実証参加医療機関が属する全二次医療圏を初期選択する。 | [FR-F-1-1-2-6](../catalog/fragments/FR-F-1-1-2-6.yaml)  | 充足 | [AS-R39](../assurance/assessments/AS-R39.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) | 実証参加医療機関が属する全二次医療圏を初期選択する。 | [FR-F-1-1-2-6](../catalog/fragments/FR-F-1-1-2-6.yaml)  | 充足 | [AS-R39](../assurance/assessments/AS-R39.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [FR-F-1-1-2-1](../catalog/fragments/FR-F-1-1-2-1.yaml)  | 部分充足 | [AS-R40](../assurance/assessments/AS-R40.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [FR-F-1-1-2-1](../catalog/fragments/FR-F-1-1-2-1.yaml)  | 部分充足 | [AS-R40](../assurance/assessments/AS-R40.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
 | [CAP-V11](../assurance/capabilities/CAP-V11.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [FR-F-1-1-2-1](../catalog/fragments/FR-F-1-1-2-1.yaml)  | 部分充足 | [AS-R40](../assurance/assessments/AS-R40.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
 | [CAP-A12](../assurance/capabilities/CAP-A12.yaml) | [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) | 管理者が救急隊通知受信用電話番号を登録する。 | [FR-F-2-3-1-1](../catalog/fragments/FR-F-2-3-1-1.yaml)  | 部分充足 | [AS-R41](../assurance/assessments/AS-R41.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-A13](../assurance/capabilities/CAP-A13.yaml) | [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) | 管理者が通知先を参照・更新・削除する。 | [FR-F-2-3-2-1](../catalog/fragments/FR-F-2-3-2-1.yaml)  | 部分充足 | [AS-R42](../assurance/assessments/AS-R42.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
@@ -570,6 +665,7 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A11](../assurance/capabilities/CAP-A11.yaml) | [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | 管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml)  | 部分充足 | [AS-R45](../assurance/assessments/AS-R45.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml)  |
 | [CAP-V06](../assurance/capabilities/CAP-V06.yaml) | [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | 管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml)  | 部分充足 | [AS-R45](../assurance/assessments/AS-R45.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) | 参加医療機関の属する二次医療圏から複数を選ぶ。 | [FR-F-1-1-2-6](../catalog/fragments/FR-F-1-1-2-6.yaml)  | 部分充足 | [AS-R46](../assurance/assessments/AS-R46.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) | 参加医療機関の属する二次医療圏から複数を選ぶ。 | [FR-F-1-1-2-6](../catalog/fragments/FR-F-1-1-2-6.yaml)  | 部分充足 | [AS-R46](../assurance/assessments/AS-R46.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A18](../assurance/capabilities/CAP-A18.yaml) | [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R47](../assurance/assessments/AS-R47.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
 | [CAP-V10](../assurance/capabilities/CAP-V10.yaml) | [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [FR-F-2-1-1-1](../catalog/fragments/FR-F-2-1-1-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R47](../assurance/assessments/AS-R47.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
 | [CAP-A19](../assurance/capabilities/CAP-A19.yaml) | [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [FR-F-2-1-2-1](../catalog/fragments/FR-F-2-1-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R48](../assurance/assessments/AS-R48.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml)  |
@@ -580,3 +676,6 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A22](../assurance/capabilities/CAP-A22.yaml) | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [FR-F-2-2-2-1](../catalog/fragments/FR-F-2-2-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R50](../assurance/assessments/AS-R50.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
 | [CAP-A23](../assurance/capabilities/CAP-A23.yaml) | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [FR-F-2-2-2-1](../catalog/fragments/FR-F-2-2-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R50](../assurance/assessments/AS-R50.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
 | [CAP-V11](../assurance/capabilities/CAP-V11.yaml) | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [FR-F-2-2-2-1](../catalog/fragments/FR-F-2-2-2-1.yaml) [FR-SRC-05-02](../catalog/fragments/FR-SRC-05-02.yaml)  | 部分充足 | [AS-R50](../assurance/assessments/AS-R50.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml)  |
+| [CAP-A24](../assurance/capabilities/CAP-A24.yaml) | [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | 画像は最初の画像がアップロードされてから10分間を有効期間とし、10分経過時点で非公開にする。 | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml)  | 部分充足 | [AS-R51](../assurance/assessments/AS-R51.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | 画像は最初の画像がアップロードされてから10分間を有効期間とし、10分経過時点で非公開にする。 | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml)  | 部分充足 | [AS-R51](../assurance/assessments/AS-R51.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |
+| [CAP-V13](../assurance/capabilities/CAP-V13.yaml) | [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | 画像は最初の画像がアップロードされてから10分間を有効期間とし、10分経過時点で非公開にする。 | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml)  | 部分充足 | [AS-R51](../assurance/assessments/AS-R51.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml)  |

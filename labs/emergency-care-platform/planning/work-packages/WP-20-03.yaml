@@ -6,7 +6,7 @@ order: 2003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 運用支援のユーザー登録・保守、QRレコード登録・保守を4仕様へ分解した。原機能55行の全条件の分解は途中。
+summary: ユーザー・QRの4仕様に続き、画像非公開の時間条件を分解し計48仕様へ拡張した。原機能55行の全条件の分解は途中。
 nextAction: 他の原機能行にも子仕様と未分解条件を対応づけ、取り込み漏れを確認する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml

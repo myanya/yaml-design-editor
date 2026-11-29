@@ -2,10 +2,13 @@ id: AS-R15
 title: 48時間後の非表示
 specification: SPEC-R15
 baseline: DEC-01
-result: unfulfilled
-executed: false
-model: []
-evidence: []
+result: partial
+executed: true
+model:
+- time-case-candidates
+- set-simulation-time
+evidence:
+- RUN-YAML-05
 gaps:
 - GAP-04
-rationale: 代表モデルに未実装。YDEでの表現不能とは断定せず、差異の確認先・再評価条件に従って追加する。
+rationale: RUN-YAML-05のTEST-TIMEで期限境界の操作拒否と公開範囲の除外を確認した。原本・直接参照は残り、実時計・アップロード時刻の保証・専用フォーム・全経路の認可が未実現のため部分充足。

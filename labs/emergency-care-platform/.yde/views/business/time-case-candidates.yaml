@@ -1,0 +1,16 @@
+id: time-case-candidates
+name: 期限判定前の事案（管理用）
+description: 生の候補一覧。公開範囲の模擬はダッシュボードの期限フィルタで確認する。アクセス制御ではない。
+rows:
+  match:
+  - node:
+      entity: care-case
+      bind: c
+  where: []
+columns:
+- label: 登録日時
+  path: registeredAt
+- label: 状態
+  path: status
+- label: 救急隊
+  path: team

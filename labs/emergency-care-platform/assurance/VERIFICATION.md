@@ -15,6 +15,9 @@
 | [input-rules.yaml](tests/suites/input-rules.yaml) | 入力規則の資料照合に伴う日付・文字形式の境界と、未制限の選択肢・EVM各桁を区別した検証 |
 | [support.yaml](tests/suites/support.yaml) | 医療機関ユーザー台帳・QRレコードの保守、所属中の病院削除拒否、参照先・画像の不備を拒否した際の無変更 |
 | [cli-result.yaml](projections/cli-result.yaml) | CLIの結果から通知・保存値・ビュー行を取り出すYDE変換 |
+| [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
+| [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
+| [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
@@ -82,8 +85,8 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ## 現在の実行記録
 
-[RUN-YAML-04](runs/RUN-YAML-04.yaml)と[実行証跡](evidence/yaml-tests-04.json)に、190手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+[RUN-YAML-05](runs/RUN-YAML-05.yaml)と[実行証跡](evidence/yaml-tests-05.json)に、227手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
-既存43件の判定値は維持し、再実行した32件と新規4件の計36件を今回の証跡へ対応づけました。新規4件は台帳操作を確認した一方、実認証・QR生成読取・管理者権限が残るため部分充足です。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)と旧証跡も当時の記録として保持しています。
+既存47件のうち時間条件2件を不充足から部分充足へ更新し、画像非公開の1件を部分充足として追加しました。他の45件の判定値は維持しています。再実行した39件を今回の証跡へ対応づけました。時刻指定による代替の検証であり、実時計・認可・専用フォームの充足とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)と旧証跡も当時の記録として保持しています。

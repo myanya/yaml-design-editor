@@ -46,3 +46,4 @@ emergencyQrCodes:
   vehicle: 架空車両001
   qrUrl: https://example.invalid/patient?team=TEAM-01&vehicle=001
   qrImage: data/assets/qr-placeholder.svg
+simulationAt: '2026-11-29T09:00:00'

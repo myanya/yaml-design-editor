@@ -102,3 +102,31 @@ root:
           path: id
           prefix: QRC-
           digits: 3
+  - key: simulationAt
+    label: 期限確認用の観測日時（手動）
+    type: datetime
+    required: true
+  - key: lastImageReview
+    label: 直近の画像入力確認（模擬）
+    type: object
+    fields:
+    - key: firstImageUploadedAt
+      label: 最初の画像アップロード日時（申告）
+      type: datetime
+      required: true
+    - key: at
+      label: 確認日時
+      type: datetime
+      required: true
+    - key: images
+      label: 画像ファイル（模擬）
+      type: array
+      required: true
+      unique: true
+      item:
+        type: file
+        extensions:
+        - png
+        - jpg
+        - jpeg
+        - svg

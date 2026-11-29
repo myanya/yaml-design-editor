@@ -100,7 +100,7 @@ steps:
   command: action
   args: []
   checks:
-  - title: 23操作の受け手
+  - title: 26操作の受け手
     path:
     - projected
     - 対象付き操作
@@ -152,6 +152,12 @@ steps:
       target: 'entity: emergency-qr'
     - name: delete-emergency-qr
       target: 'entity: emergency-qr'
+    - name: set-simulation-time
+      target: 'entity: care-platform'
+    - name: review-image-input
+      target: 'entity: care-platform'
+    - name: register-case-with-images
+      target: 'entity: care-platform'
   project:
     対象付き操作:
       $each: current.raw.actions

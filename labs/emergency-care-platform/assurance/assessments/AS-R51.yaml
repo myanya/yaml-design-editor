@@ -1,0 +1,14 @@
+id: AS-R51
+title: 最初の画像から10分後の非公開
+specification: SPEC-R51
+baseline: DEC-01
+result: partial
+executed: true
+model:
+- time-image-candidates
+- care-case.firstImageUploadedAt
+evidence:
+- RUN-YAML-05
+gaps:
+- GAP-04
+rationale: RUN-YAML-05のTEST-TIMEで期限境界の操作拒否と公開範囲の除外を確認した。原本・直接参照は残り、実時計・アップロード時刻の保証・専用フォーム・全経路の認可が未実現のため部分充足。

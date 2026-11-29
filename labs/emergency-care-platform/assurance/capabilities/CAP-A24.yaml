@@ -1,0 +1,21 @@
+id: CAP-A24
+title: 期限確認用の観測日時を指定する（実験）
+kind: action
+basis: experimental
+model: set-simulation-time
+entryViews:
+- operation-entry
+specifications:
+- SPEC-R15
+- SPEC-R16
+- SPEC-R51
+checks:
+- CHECK-TM-012
+- CHECK-TM-014
+- CHECK-TM-019
+- CHECK-TM-021
+- CHECK-TM-025
+decisions:
+- DEC-11
+scope: 申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+limitations: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。

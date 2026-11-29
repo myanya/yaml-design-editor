@@ -1,0 +1,19 @@
+id: CAP-V12
+title: 事案の48時間公開範囲
+kind: view
+basis: requirement
+model: time-case-candidates
+entryViews:
+- time-case-candidates
+specifications:
+- SPEC-R15
+checks:
+- CHECK-TM-020
+- CHECK-TM-022
+- CHECK-TM-024
+- CHECK-TM-026
+- CHECK-TM-028
+decisions:
+- DEC-11
+scope: 申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
+limitations: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。

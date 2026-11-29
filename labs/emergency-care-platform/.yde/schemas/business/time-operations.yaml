@@ -1,0 +1,179 @@
+id: time-operations
+name: 時間条件の模擬実行
+kind: library
+actions:
+- id: set-simulation-time
+  label: 期限確認用の観測日時を指定する（実験）
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: at
+    label: 観測日時（手動）
+    type: datetime
+    required: true
+  input:
+    initial:
+      at:
+        $copy: simulationAt
+        $of: p
+  do:
+  - set:
+      of: p
+      path: simulationAt
+      value: $at
+- id: review-image-input
+  label: 画像入力を確認する（次へ相当）
+  description: 最初のアップロード日時を申告し、確認時刻で期限を検査する。専用フォームの再起動・実アップロードは未接続。
+  target:
+    entity: care-platform
+    bind: p
+  params:
+  - key: at
+    label: 確認日時
+    type: datetime
+    required: true
+  - key: firstImageUploadedAt
+    label: 最初の画像アップロード日時（申告）
+    type: datetime
+    required: true
+  - key: firstImage
+    label: 最初の画像ファイル（模擬）
+    type: file
+    required: true
+    extensions:
+    - png
+    - jpg
+    - jpeg
+    - svg
+  - key: additionalImages
+    label: 追加の画像ファイル（模擬）
+    type: array
+    unique: true
+    item:
+      type: file
+      extensions:
+      - png
+      - jpg
+      - jpeg
+      - svg
+  input:
+    initial:
+      at:
+        $copy: simulationAt
+        $of: p
+  require:
+  - id: image-deadline
+    match:
+    - node:
+        entity: care-platform
+        bind: p
+    check:
+    - gte:
+      - add:
+        - multiply:
+          - daysBetween:
+            - $firstImageUploadedAt
+            - $at
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 0
+    - lt:
+      - add:
+        - multiply:
+          - daysBetween:
+            - $firstImageUploadedAt
+            - $at
+          - 86400
+        - subtract:
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $at
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+          - add:
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ](\d{2}):'
+              - 3600
+            - multiply:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:(\d{2})'
+              - 60
+            - first:
+              - number:
+                  extract:
+                  - $firstImageUploadedAt
+                  - '[T ]\d{2}:\d{2}:(\d{2})$'
+              - 0
+      - 600
+    message: 画像の操作は最初のアップロードから10分未満で行ってください。期限切れの場合はフォームを再起動してください。開始以前の時刻も指定できません。
+  do:
+  - set:
+      of: p
+      path: lastImageReview
+      value:
+        firstImageUploadedAt: $firstImageUploadedAt
+        at: $at
+        images:
+          $concat:
+          - - $copy: firstImage
+          - $first:
+            - $copy: additionalImages
+            - []
