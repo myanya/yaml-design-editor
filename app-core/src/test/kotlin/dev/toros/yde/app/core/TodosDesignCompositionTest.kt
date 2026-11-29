@@ -59,7 +59,7 @@ class TodosDesignCompositionTest {
     }
 
     @Test
-    fun `共通型を二百に補正しても 項目に明記した百は残り 未指定の項目だけが二百を継承する`() {
+    fun `共通型を二百にオーバーライドしても 項目に明記した百は残り 未指定の項目だけが二百を継承する`() {
         val common = shared()
         val inherited = title()
         assertTrue("maxLength" !in inherited.value.entries)
@@ -72,7 +72,7 @@ class TodosDesignCompositionTest {
         val tree = ws.schemas.single { it.id == "consumer" }.tree
         assertEquals(200, tree.resolve(tree.root.fields.single { it.key == "title" })!!.maxLength)
         assertEquals(100, tree.resolve(tree.root.fields.single { it.key == "explicit" })!!.maxLength)
-        assertEquals(100, YamlIO.toAny(common.value.entries.getValue("maxLength")), "導出記録は補正で書き換えない")
+        assertEquals(100, YamlIO.toAny(common.value.entries.getValue("maxLength")), "導出記録はオーバーライドで書き換えない")
         assertEquals("COR-001", result.decisions.single().selected.single().source.id)
     }
 

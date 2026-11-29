@@ -1,5 +1,5 @@
 id: basic-field-changes
-name: 個別項目の補正候補
+name: 個別項目のオーバーライド候補
 kind: document
 match: design/basic/composed/field-changes.yaml
 root:

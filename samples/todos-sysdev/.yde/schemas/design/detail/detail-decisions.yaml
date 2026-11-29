@@ -1,11 +1,11 @@
 id: detail-decisions
-name: 詳細設計の項目への個別の判断
+name: 詳細設計のレコードへの個別のオーバーライド
 kind: document
 description: >-
-  詳細設計（具体システムモデル）の項目への個別の判断（ADR-0042）。項目を ID で指して、値を置き換える。
-  基本設計の操作・画面への判断と同じ書き方（対象の ID と set）。詳細設計の項目を項目の形にするたびに、対象と、置き換えられる値を足す。
-  いまの対象は、状態の型（ENM-）と判定（ENG-）、テーブルへの読み書きのまとまり（ACC-）とメソッド（MTH-）、処理（PRC-）、例外（EXC-）、画面のクラス（CSS-）、Form（FRM-）で、変更できるのは名前（enum・method・mapper・name・serviceClass・serviceMethod・class）。
-  状態の遷移・名称・対応する基本設計の項目は変えられない（業務の事実と、基本設計から運ぶ値なので、上流を直す）。
+  詳細設計（具体システムモデル）の項目への個別のオーバーライド（ADR-0042）。項目を ID で参照して、値を置き換える。
+  基本設計の操作・画面へのオーバーライドと同じ書き方（対象の ID と set）。詳細設計のレコードを ID 付きレコードにするたびに、対象と、置き換えられる値を追加する。
+  いまの対象は、状態の型（ENM-）と判定（ENG-）、テーブルアクセスのグループ（ACC-）とメソッド（MTH-）、処理（PRC-）、例外（EXC-）、画面のクラス（CSS-）、Form（FRM-）で、変更できるのは名前（enum・method・mapper・name・serviceClass・serviceMethod・class）。
+  状態の遷移・名称・対応する基本設計のレコードは変えられない（業務の事実と、基本設計から渡す値なので、上流を直す）。
   定数（ENC-）の名前も変えられない（enum の定数の名前が、そのままテーブルに保存する値になるため）。人が書く。
 match: design/detail/inputs/decisions.yaml
 root:
@@ -15,13 +15,13 @@ root:
       type: id
       required: true
     - key: decisions
-      label: 個別の判断
+      label: 個別のオーバーライド
       type: array
       item:
         type: object
         fields:
           - key: id
-            label: 判断の ID
+            label: オーバーライドの ID
             type: id
             required: true
             pattern: ^DDEC-\S+$
@@ -30,7 +30,7 @@ root:
             type: string
             required: true
             pattern: ^(ENM|ENG|ACC|MTH|PRC|EXC|CSS|FRM)-\S+$
-            description: 詳細設計の項目の ID
+            description: 詳細設計のレコードの ID
           - key: set
             label: 置き換える値
             type: object
@@ -52,12 +52,12 @@ root:
                 label: Mapper の名前
                 type: string
                 pattern: ^[A-Z][A-Za-z0-9]*$
-                description: テーブルへの読み書きのまとまり（ACC-）の、Mapper の名前
+                description: テーブルアクセスのグループ（ACC-）の、Mapper の名前
               - key: name
                 label: メソッドの名前
                 type: string
                 pattern: ^[a-z][A-Za-z0-9]*$
-                description: テーブルへの読み書きのメソッド（MTH-）の名前。メソッドの ID は変わらない
+                description: テーブルアクセスのメソッド（MTH-）の名前。メソッドの ID は変わらない
               - key: class
                 label: クラス名
                 type: string

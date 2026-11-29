@@ -25,11 +25,11 @@ sections:
         - confirm
         - execute
         - decisions
-  - label: 部品の木とフォーム（操作の画面の画面設計書）
+  - label: コンポーネントツリーとフォーム（操作の画面の画面設計書）
     grid:
       view: screen-design-related
       params:
         source:
           path: source
-  - label: この画面を指している項目
+  - label: この画面を参照している項目
     backlinks: {}

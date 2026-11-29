@@ -2,9 +2,9 @@ id: basic-transitions
 name: 基本設計項目一覧（画面遷移）
 description: >-
   抽象システムモデルの「画面遷移」をレコードの形で作る（ADR-0042）。画面から画面への遷移 1 件を 1 レコード（NAV-）にし、
-  遷移元と遷移先の画面（SCR-）・きっかけの部品（区画 SEC-・ボタン BTN-・項目 FLD-）・完了通知のメッセージ（MSG-）を ID で参照する。
+  遷移元と遷移先の画面（SCR-）・トリガーのコンポーネント（セクション SEC-・ボタン BTN-・項目 FLD-）・完了通知のメッセージ（MSG-）を ID で参照する。
   画面の名前・URL・ボタンの名称はコピーしない（画面遷移定義書のビューが、参照先のレコードから取得する）。
-  入力は基本設計の画面のレコード（SCR-）だけで、業務モデルも中間ファイルも読まない。補正前のファイルは作らない
+  入力は基本設計の画面のレコード（SCR-）だけで、業務モデルも中間ファイルも読まない。オーバーライド前のファイルは作らない
 scope: business
 dependsOn:
   - basic-screens
@@ -25,7 +25,7 @@ build:
   documentId: SYS-basic-transitions
   triggers:
     - id: row-link
-      label: 区画の行の ID
+      label: セクションの行の ID
     - id: cell
       label: 集計のセル
       note: その行と列で絞る（URL のパラメータ）
@@ -41,14 +41,14 @@ build:
       label: ボタン「入力へ戻る」
     - id: execute
       label: ボタン「確定」
-      note: 起点の画面へ戻り、完了通知を出す
+      note: 遷移元画面へ戻り、完了通知を出す
   transitions:
     $each: screens
     $bind: s
     $flatten: true
     $build:
       $concat:
-        # 一覧画面: 区画の行の ID → 詳細画面、集計のセル → 同じ一覧画面（行と列で絞る）
+        # 一覧画面: セクションの行の ID → 詳細画面、集計のセル → 同じ一覧画面（行と列で絞る）
         - $each: sections
           $flatten: true
           $build:
@@ -120,7 +120,7 @@ build:
                 $copy: id
                 $of: s
               trigger: button
-        # 区画・表の行のボタン → 操作の最初の画面
+        # セクション・表の行のボタン → 操作の最初の画面
         - $each: sections
           $flatten: true
           $build:
@@ -143,7 +143,7 @@ build:
                   $copy: id
                   $of: s
                 trigger: row-button
-        # 操作の画面: 入力 → 確認 → 確定 → 起点の画面（確認から入力へ戻れる）
+        # 操作の画面: 入力 → 確認 → 確定 → 遷移元画面（確認から入力へ戻れる）
         - $when:
             - path: input
               exists: true
@@ -181,7 +181,7 @@ build:
               notice:
                 $format: MSG-{execute.notice}
 rules:
-  # 部品の ID（SEC-・BTN-）から、接頭辞を除いた部分
+  # コンポーネントの ID（SEC-・BTN-）から、接頭辞を除いた部分
   - id: suffix
     build:
       $value:

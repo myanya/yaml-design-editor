@@ -3,8 +3,8 @@ name: 詳細設計項目一覧（テーブル）
 kind: document
 description: >-
   詳細設計の原本のうち、テーブル・カラム・索引・外部キーの設計項目。持つのは、詳細設計にだけ出てくるもの（テーブル名・カラム名・主キーの順と名前・型対応への参照・
-  親のキーと並び順・索引・外部キー）と、次の段（行モデルのプログラム設計）が要るので運ぶもの（基底の種類・最大の長さ・初期値）。名称・必須・論理型・選択肢は、テーブル設計書のビューが導出元（基本設計項目一覧）を参照でたどって読む。 そのため、ここだけを見ると日本語名・NOT NULL・初期値が空の行がある。全部を重ねた形は、ビュー（ダッシュボード「テーブル設計書」）で見る。
-  業務モデルに詳細設計のルールを当てて作る生成物で、手で直さない。個別に直すときは補正一覧（詳細設計）に、業務モデルから導けない索引は詳細設計項目台帳に書く
+  親のキーと並び順・索引・外部キー）と、次の段（行モデルのプログラム設計）が要るので渡すもの（基底の種類・最大の長さ・初期値）。名称・必須・論理型・選択肢は、テーブル設計書のビューが導出元（基本設計項目一覧）を参照でたどって読む。 そのため、ここだけを見ると日本語名・NOT NULL・初期値が空の行がある。全部を重ねた形は、ビュー（ダッシュボード「テーブル設計書」）で見る。
+  業務モデルに詳細設計のルールを適用して作る生成物で、手で直さない。個別に直すときはオーバーライド一覧（詳細設計）に、業務モデルから導けない索引は詳細設計項目台帳に書く
 match: design/detail/final/tables.yaml
 definitions:
   テーブル参照:
@@ -32,16 +32,16 @@ definitions:
           - value: desc
             label: 降順
         description: 書かなければ昇順
-  消したときの動き:
+  削除したときの動き:
     type: enum
-    description: 参照先の行を消したときの、参照する行の扱い（SQL の ON DELETE）。書かなければ指定しない（NO ACTION）
+    description: 参照先の行を削除したときの、参照する行の扱い（SQL の ON DELETE）。書かなければ指定しない（NO ACTION）
     values:
       - value: cascade
-        label: 一緒に消す（CASCADE）
+        label: 一緒に削除する（CASCADE）
       - value: set-null
         label: 空にする（SET NULL）
       - value: restrict
-        label: 消させない（RESTRICT）
+        label: 削除させない（RESTRICT）
       - value: no-action
         label: 指定しない（NO ACTION）
 root:
@@ -86,7 +86,7 @@ root:
           - key: parent
             label: 親テーブル
             type: テーブル参照
-            description: 入れ子のエンティティ・明細のとき、親のキーが指すテーブル
+            description: 子エンティティ・明細のとき、親のキーが参照するテーブル
           - key: primaryKeyName
             label: 主キーの制約名
             type: string
@@ -94,7 +94,7 @@ root:
           - key: entity
             label: エンティティ型
             type: string
-            description: 主のテーブルの、業務のエンティティ型の名前（導出元のエンティティから運ぶ）。Service のプログラム設計が、基本設計を読まずにここを読む
+            description: 主のテーブルの、業務のエンティティ型の名前（導出元のエンティティから渡す）。Service のプログラム設計が、基本設計を読まずにここを読む
           - key: columns
             label: カラム一覧
             type: array
@@ -115,7 +115,7 @@ root:
                   type: string
                   required: true
                 - key: role
-                  label: 役割（詳細設計で足したカラム）
+                  label: 役割（詳細設計で追加したカラム）
                   type: enum
                   values:
                     - parent
@@ -123,20 +123,20 @@ root:
                     - key
                     - element
                     - deleted
-                  description: 基本設計の項目をそのまま写したカラムには無い。parent＝親のキー（親のテーブルの主キーを指す）・seq＝並び順・key＝マップのキー・element＝配列・マップの要素（参照・スカラー）・deleted＝削除の印（論理削除の方式が足す）
+                  description: 基本設計のレコードをそのままコピーしたカラムには無い。parent＝親のキー（親のテーブルの主キーを参照する）・seq＝並び順・key＝マップのキー・element＝配列・マップの要素（参照・スカラー）・deleted＝削除の印（論理削除の方式が追加する）
                 - key: label
-                  label: カラム日本語名（足したカラム・埋め込みだけ）
+                  label: カラム日本語名（追加したカラム・埋め込みだけ）
                   type: string
                   description: 基本設計に同じ名前が無いカラムだけ（親のキー・並び順・キーと、埋め込みの object の中の項目＝期間の開始日）。ほかは導出元の名称
                 - key: description
-                  label: 説明（詳細設計で足したカラム）
+                  label: 説明（詳細設計で追加したカラム）
                   type: text
                 - key: source
                   label: 導出元
                   type: ref
                   idPatterns:
                     - FLD-*
-                  description: 基本設計の項目（エンティティの項目・行の型の項目・入れ子の項目。配列・マップの要素のカラムは配列・マップの項目）
+                  description: 基本設計のレコード（エンティティの項目・行の型の項目・ネストした項目。配列・マップの要素のカラムは配列・マップの項目）
                 - key: sqlType
                   label: 型対応
                   type: ref
@@ -144,7 +144,7 @@ root:
                     - SQL-*
                   description: 型対応表の行（SQL-論理型）。SQL の型そのものは型対応表に書き、テーブル設計書で埋めた形を見る
                 - key: notNull
-                  label: NOT NULL（足したカラム・埋め込みの例外だけ）
+                  label: NOT NULL（追加したカラム・埋め込みの例外だけ）
                   type: boolean
                   description: 親のキー・並び順・キー・要素は true。埋め込みの object の中の必須の項目で、親の項目が必須でないものは false（親が無ければ空になる）。ほかは導出元の必須（必須なら NOT NULL）で、ここには書かない
                 - key: primaryKey
@@ -154,7 +154,7 @@ root:
                 - key: referencesTable
                   label: 参照先テーブル
                   type: テーブル参照
-                  description: 外部キー（外部キーの一覧）が指すテーブル
+                  description: 外部キー（外部キーの一覧）が参照するテーブル
                 - key: referencesColumn
                   label: 参照先カラム
                   type: カラム参照
@@ -165,16 +165,16 @@ root:
                 - key: base
                   label: 基底の種類
                   type: string
-                  description: 値の基底の種類（string・int・date・enum・id・ref など）。導出元の項目（配列・マップは要素）から運ぶ。足したカラムは、並び順が int、キーが string、ほかは型対応が指す論理型の基底。次の段（行モデル）は、基本設計を読まずにここを読む
+                  description: 値の基底の種類（string・int・date・enum・id・ref など）。導出元の項目（配列・マップは要素）から渡す。追加したカラムは、並び順が int、キーが string、ほかは型対応が参照する論理型の基底。次の段（行モデル）は、基本設計を読まずにここを読む
                 - key: maxLength
                   label: 最大の長さ
                   type: number
-                  description: 導出元の項目の最大の長さ（あるときだけ）。SQL の型の穴（VARCHAR({maxLength})）を埋める
+                  description: 導出元の項目の最大の長さ（あるときだけ）。SQL の型のプレースホルダ（VARCHAR({maxLength})）を埋める
                 - key: addedBy
-                  label: 足した方式の指定
+                  label: 追加した方式の指定
                   type: string
                   pattern: ^DSPC-\S+$
-                  description: 詳細設計の方式の指定（design/detail/inputs/specifications.yaml）が足したカラムなら、その指定の ID
+                  description: 詳細設計の方式の指定（design/detail/inputs/specifications.yaml）が追加したカラムなら、その指定の ID
                 - key: default
                   label: 初期値
                   type: any
@@ -183,7 +183,7 @@ root:
             label: 索引
             type: array
             display: table
-            description: 業務モデルから導ける索引。人が足す索引は詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）に、同じ形で書く
+            description: 業務モデルから導ける索引。人が追加する索引は詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）に、同じ形で書く
             item:
               type: object
               fields:
@@ -204,7 +204,7 @@ root:
                   label: テーブル
                   type: テーブル参照
                   required: true
-                  description: 索引を張るテーブル（台帳の索引と同じ形にするため、入れ子でも書く）
+                  description: 索引を張るテーブル（台帳の索引と同じ形にするため、ネストしても書く）
                 - key: unique
                   label: 一意
                   type: boolean
@@ -217,7 +217,7 @@ root:
                 - key: source
                   label: 導出元
                   type: ref
-                  description: 張る理由（一意の索引は基本設計の配列・入れ子のエンティティの項目・外部キーの索引は外部キー）
+                  description: 張る理由（一意の索引は基本設計の配列・子エンティティの項目・外部キーの索引は外部キー）
                 - key: reason
                   type: text
           - key: foreignKeys
@@ -239,7 +239,7 @@ root:
                   label: 制約名
                   type: string
                   required: true
-                  description: fk_テーブル名_親テーブル名（入れ子で持つ親へ）か fk_テーブル名_カラム名（参照）
+                  description: fk_テーブル名_親テーブル名（親エンティティへ）か fk_テーブル名_カラム名（参照）
                 - key: columns
                   label: カラム
                   type: array
@@ -253,9 +253,9 @@ root:
                   required: true
                   description: 参照先のテーブル（カラムごとの参照先と同じテーブル）
                 - key: onDelete
-                  label: 消したときの動き
-                  type: 消したときの動き
-                  description: 入れ子で持つ親へは cascade（親の行を消したら一緒に消す）。参照へは書かない
+                  label: 削除したときの動き
+                  type: 削除したときの動き
+                  description: 親エンティティへは cascade（親の行を削除したら一緒に削除する）。参照へは書かない
                 - key: table
                   type: detail-table-list#テーブル参照
           - key: originalName
@@ -283,7 +283,7 @@ root:
             label: SQL の型
             type: string
             required: true
-            description: SQL の型の書き方。穴 {maxLength} などは論理型の値で埋まる（例 VARCHAR({maxLength})）
+            description: SQL の型の書き方。プレースホルダ {maxLength} などは論理型の値で埋まる（例 VARCHAR({maxLength})）
           - key: literal
             label: 初期値の出力方法
             type: enum
@@ -297,7 +297,7 @@ root:
                 label: 真偽値（TRUE・FALSE）
               - value: date
                 label: 日付（DATE と引用符）
-            description: 初期値の値を SQL に写す方法。文字列内の引用符は二重にする。auto の値は Service が設定するので DEFAULT にはしない
+            description: 初期値の値を SQL に変換する方法。文字列内の引用符は二重にする。auto の値は Service が設定するので DEFAULT にはしない
           - key: description
             label: 説明
             type: text

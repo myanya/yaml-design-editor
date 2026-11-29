@@ -1,11 +1,11 @@
 id: detail-table-access
-name: 詳細設計項目一覧（テーブルへの読み書き）
+name: 詳細設計項目一覧（テーブルアクセス）
 kind: document
 description: >-
-  具体システムモデルの「テーブルへの読み書き」。エンティティ型ごとに 1 ファイルで、Mapper 1 つ（読み書きのまとまり ACC-）と、
+  具体システムモデルの「テーブルアクセス」。エンティティ型ごとに 1 ファイルで、Mapper 1 つ（テーブルアクセスのグループ ACC-）と、
   そのテーブル（主のテーブルと明細テーブル）を読み書きするメソッド（MTH-）。メソッドは操作をまたいで 1 つにまとめる。
-  メソッドは作る元（sources。操作 ACT-・一覧の検索条件 QRY-・詳細画面 SCR-・エンティティ ENT-）を指し、テーブルとカラムは ID（TBL-・COL-）で指す（名前を写さない）。
-  個別の判断で置き換えられるのは、Mapper の名前（mapper）とメソッドの名前（name）。メソッドの ID は、判断で名前を替えても変わらない。
+  メソッドは作る元（sources。操作 ACT-・一覧の検索条件 QRY-・詳細画面 SCR-・エンティティ ENT-）を参照し、テーブルとカラムは ID（TBL-・COL-）で参照する（名前をコピーしない）。
+  個別のオーバーライドで置き換えられるのは、Mapper の名前（mapper）とメソッドの名前（name）。メソッドの ID は、オーバーライドで名前を替えても変わらない。
   生成物（.yde/transforms/design/detail/detail-table-access.yaml）で、手で直さない
 match: design/detail/final/table-access/*.yaml
 entity:
@@ -72,11 +72,11 @@ root:
               - value: select
                 label: 読む
               - value: insert
-                label: 足す
+                label: 追加する
               - value: update
                 label: 書き換える
               - value: delete
-                label: 消す
+                label: 削除する
               - value: max
                 label: 最大の値
               - value: count
@@ -116,7 +116,7 @@ root:
             label: 条件
             type: any
           - key: numbering
-            label: 採番の決まり
+            label: 採番ルール
             type: any
           - key: precondition
             label: 操作の前提
@@ -124,7 +124,7 @@ root:
             idPatterns:
               - PRE-*
           - key: constraint
-            label: データの決まり
+            label: データ制約
             type: ref
             idPatterns:
               - RUL-*
@@ -185,15 +185,15 @@ root:
           - key: softDelete
             label: 論理削除
             type: boolean
-            description: 操作の効果は「消す」だが、テーブルに削除の印のカラムがあるので、印を立てる update にしたメソッド
+            description: 操作の効果は「削除する」だが、テーブルに削除の印のカラムがあるので、印を立てる update にしたメソッド
           - key: whereFrom
             label: 同じ条件を読むメソッド
             type: ref
             idPatterns:
               - MTH-*
-            description: 件数を数えるメソッドが、条件を持つメソッドを指す
+            description: 件数を数えるメソッドが、条件を持つメソッドを参照する
         unknownFields: error
     - key: decisions
-      label: 当てた判断
+      label: 適用したオーバーライド
       type: any
   unknownFields: error

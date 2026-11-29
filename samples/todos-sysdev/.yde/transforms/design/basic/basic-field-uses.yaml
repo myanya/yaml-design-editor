@@ -1,5 +1,5 @@
 id: basic-field-uses
-name: 個別補正を書く利用箇所
+name: 個別オーバーライドを書く利用箇所
 scope: business
 dependsOn: [basic-type-model]
 output: design/basic/composed/field-uses.yaml

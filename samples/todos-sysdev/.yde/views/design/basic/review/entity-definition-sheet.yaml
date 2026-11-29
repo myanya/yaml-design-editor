@@ -1,5 +1,5 @@
 # エンティティの個票（ダッシュボード「エンティティ定義書」のエンティティ一覧で ID を押すと出る 1 枚）
-# 根は ENT-* の要素。概要 → 項目 → 操作 → 項目 × 操作 → 子要素（並びの項目）ごとの表 の順に読む
+# 根は ENT-* の要素。概要 → 項目 → 操作 → 項目 × 操作 → 子要素（配列の項目）ごとの表 の順に読む
 id: entity-definition-sheet
 name: エンティティ定義書（個票）
 kind: document
@@ -14,15 +14,15 @@ sections:
     grid: { view: entity-definition-review-operations, params: { entity: { path: id } } }
   - label: 項目 × 操作
     grid: { view: entity-definition-crud, params: { entity: { path: id } } }
-  - label: 子要素 × 操作（C＝足す・U＝変える・D＝消す）
+  - label: 子要素 × 操作（C＝追加する・U＝変える・D＝削除する）
     grid: { view: entity-definition-children, params: { entity: { path: id } } }
-  # 並びの中に項目を持つ子要素（コメント一覧・状態の履歴 など）: 子要素ごとに、項目の表と 項目 × 操作 を並べる
+  # 配列の中に項目を持つ子要素（コメント一覧・状態の履歴 など）: 子要素ごとに、項目の表と 項目 × 操作 を並べる
   - label: "子要素: {label}"
     each: { path: "items[*]", where: [ { path: item.fields, exists: true } ] }
     sections:
       - label: 項目
         grid: { view: entity-definition-child-items, params: { field: { path: id } } }
-      - label: 項目 × 操作（C＝足す・U＝変える・D＝消す）
+      - label: 項目 × 操作（C＝追加する・U＝変える・D＝削除する）
         grid: { view: entity-definition-child-crud, params: { field: { path: id } } }
   # 子がエンティティの子要素（作業項目 など）: そのエンティティの項目と 項目 × 操作 を並べる（詳しくは、そのエンティティの個票）
   - label: "子要素: {label}"

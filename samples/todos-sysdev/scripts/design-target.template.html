@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 配置: 上に見方、中央に「目指す形の段」を帯にした図と選択中のまとまりの詳細、下に外れている流れの表・数えたこと・メモ */
+/* 配置: 上に見方、中央に「目指す形の段」を帯にした図と選択中のグループの詳細、下に外れている流れの表・数えたこと・メモ */
 :root {
   --k-input: #fbeed3; --k-main: #dfeafb; --k-check: #e6e9ef; --k-view: #e6f2ea; --off: #c2372f; --view-line: #3f8a5c;
   --bg: #f5f6f8; --surface: #ffffff; --band: #eceff4; --ink: #1b2330; --muted: #5b6676; --line: #d3d9e2;
@@ -149,7 +149,7 @@ table.off details summary { cursor: pointer; } table.off .pair { font-family: va
     <h2>箱と線の種類</h2>
     <div class="kinds">
       <span><i style="background:var(--k-input)"></i>人の入力</span>
-      <span><i style="background:var(--surface)"></i>途中経過</span>
+      <span><i style="background:var(--surface)"></i>中間結果</span>
       <span><i style="background:var(--k-main);border-color:var(--ink)"></i>その段の情報そのもの</span>
       <span><i style="background:var(--k-check)"></i>検査</span>
       <span><i style="background:var(--k-view)"></i>ビュー（定義書・設計書）</span>
@@ -159,8 +159,8 @@ table.off details summary { cursor: pointer; } table.off .pair { font-family: va
     <div class="legend-grid">
       <div><label class="legend"><input type="checkbox" id="f-off" checked><span class="sw off"></span>後ろの段を読む ／ <span class="sw offskip"></span>段を飛ばして読む</label><span class="desc">目指す形から外れている流れ</span></div>
       <div><label class="legend"><input type="checkbox" id="f-ok" checked><span class="sw ok"></span>目指す形どおり</label><span class="desc">同じ段の中か、1 つ前の段を読む</span></div>
-      <div><label class="legend"><input type="checkbox" id="f-view" checked><span class="sw view"></span>ビューが読む</label><span class="desc">定義書・設計書として見せる</span></div>
-      <div><label class="legend"><input type="checkbox" id="f-check"><span class="sw check"></span>検査が読む</label><span class="desc">検査は確かめる相手をすべて読むので、外れに数えない</span></div>
+      <div><label class="legend"><input type="checkbox" id="f-view" checked><span class="sw view"></span>ビューが読む</label><span class="desc">定義書・設計書として表示する</span></div>
+      <div><label class="legend"><input type="checkbox" id="f-check"><span class="sw check"></span>検査が読む</label><span class="desc">検査はチェックする相手をすべて読むので、外れに数えない</span></div>
     </div>
   </section>
 
@@ -168,8 +168,8 @@ table.off details summary { cursor: pointer; } table.off .pair { font-family: va
     <h2>目指す形の段に置いた図</h2>
     <div class="stage">
       <figure>
-        <div class="scroll"><svg id="map" role="img" aria-label="目指す形の段ごとに、いまのファイルのまとまりを置き、まとまりの間の流れと、目指す形から外れている流れを示す図"></svg></div>
-        <figcaption>矢印は「読まれる側 → 読む側」です。上から下へ向かうのが目指す形で、赤い線は下から上へ戻るか、段を飛ばしています（業務モデルを写して持つものを、基本設計より後ろが読む場合を含みます）。箱の下の字は、ファイルの種類の数と状態です。</figcaption>
+        <div class="scroll"><svg id="map" role="img" aria-label="目指す形の段ごとに、いまのファイルのグループを置き、グループの間の流れと、目指す形から外れている流れを示す図"></svg></div>
+        <figcaption>矢印は「参照先 → 参照元」です。上から下へ向かうのが目指す形で、赤い線は下から上へ戻るか、段を飛ばしています（業務モデルをコピーして持つものを、基本設計より後ろが読む場合を含みます）。箱の下の字は、ファイルの種類の数と状態です。</figcaption>
       </figure>
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </div>
@@ -188,7 +188,7 @@ table.off details summary { cursor: pointer; } table.off .pair { font-family: va
   <section id="notes-section">
     <h2>読み取ったこと（手書きのメモ）</h2>
     <ol class="findings" id="notes"></ol>
-    <p class="note">段とまとまりの置き方、このメモは <code>scripts/design-map.json</code> の <code>target</code> に人が書いたものです。流れと、外れているかどうかは計算しています。</p>
+    <p class="note">段とグループの置き方、このメモは <code>scripts/design-map.json</code> の <code>target</code> に人が書いたものです。流れと、外れているかどうかは計算しています。</p>
   </section>
 
   <section id="warnings-section" hidden>
@@ -205,7 +205,7 @@ const LAYERS = DATA.layers, GROUPS = DATA.groups, byId = Object.fromEntries(GROU
 const FLOWS = DATA.flows.map(f => ({ ...f, type: f.status }));
 for (const g of GROUPS) for (const s of g.reads) FLOWS.push({ s, t: g.id, type: 'view', status: 'view', pairs: [] });
 const STATUS = { ok: '目指す形どおり', back: '後ろの段を読む', skip: '段を飛ばして読む', check: '検査が読む', view: 'ビューが読む' };
-const KIND = { input: '人の入力', work: '途中経過', main: 'その段の情報そのもの', check: '検査', view: 'ビュー' };
+const KIND = { input: '人の入力', work: '中間結果', main: 'その段の情報そのもの', check: '検査', view: 'ビュー' };
 const text = (id, value) => { document.getElementById(id).textContent = value; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const label = g => g.label.join('');
@@ -213,9 +213,9 @@ const layerName = id => LAYERS.find(l => l.id === id).label.join('');
 const off = FLOWS.filter(f => f.status === 'back' || f.status === 'skip');
 for (const g of GROUPS) g.off = off.some(f => f.t === g.id);
 text('title', DATA.title);
-text('lede', `まとまりは ${GROUPS.length}、目指す形から外れている流れは ${off.length} 本です。箱を押すと、そのまとまりのファイルと前後の流れが出ます。`);
+text('lede', `グループは ${GROUPS.length}、目指す形から外れている流れは ${off.length} 本です。箱を押すと、そのグループのファイルと前後の流れが出ます。`);
 
-// ---- 配置: 段を帯にして上から下へ。列 0〜3 が情報とその途中経過、列 4 がビュー ----
+// ---- 配置: 段を帯にして上から下へ。列 0〜3 が情報とその中間結果、列 4 がビュー ----
 const NS = 'http://www.w3.org/2000/svg';
 const el = (name, attrs = {}, value) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (value != null) e.textContent = value; return e; };
 const NW = 178, NH = 58, COLW = 192, ROWH = 84, X0 = 144, PAD = 16, GAP = 26, TOP = 34;
@@ -230,7 +230,7 @@ svg.setAttribute('viewBox', `0 0 ${W} ${y - GAP + 8}`);
 const defs = el('defs');
 for (const t of ['ok', 'check', 'off', 'view']) { const m = el('marker', { id: 'mk-' + t, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto' }); m.appendChild(el('path', { d: 'M0,0.6 L8,4 L0,7.4 Z', class: 'mk-' + t })); defs.appendChild(m); }
 svg.appendChild(defs);
-svg.appendChild(el('text', { x: X0, y: 18, class: 'head' }, '情報と、その途中経過'));
+svg.appendChild(el('text', { x: X0, y: 18, class: 'head' }, '情報と、その中間結果'));
 svg.appendChild(el('text', { x: X0 + COLW * 4, y: 18, class: 'head' }, 'ビュー'));
 LAYERS.forEach((l, i) => {
   svg.appendChild(el('rect', { x: 0, y: bandTop[l.id], width: W, height: bandH[l.id], rx: 6, class: 'band' }));
@@ -264,7 +264,7 @@ for (const g of GROUPS) {
   n.appendChild(el('rect', { x: g.x, y: g.y, width: NW, height: NH, rx: g.kind === 'view' ? 14 : 4 }));
   g.label.forEach((line, k) => n.appendChild(el('text', { x: g.x + 10, y: g.y + (g.label.length === 1 ? 24 : 17) + k * 15, class: 'name' }, line)));
   const count = g.kind === 'view' ? `${g.views.length} ビュー` : `${g.files.length} 種`;
-  const marks = [g.shape === 'documents' ? '文書の形' : '', g.shape === 'items' ? '項目の形' : '', g.asIs ? 'そのまま表示' : '', g.gone ? `理想に無い ${g.gone}` : ''].filter(Boolean);
+  const marks = [g.shape === 'documents' ? 'ドキュメント形式' : '', g.shape === 'items' ? 'ID 付きレコード' : '', g.asIs ? 'そのまま表示' : '', g.gone ? `理想に無い ${g.gone}` : ''].filter(Boolean);
   n.appendChild(el('text', { x: g.x + 10, y: g.y + NH - 8, class: 'meta' }, [count, ...marks].join(' · ')));
   if (g.off) n.appendChild(el('text', { x: g.x + NW - 8, y: g.y + NH - 8, 'text-anchor': 'end', class: 'meta warn' }, '外れあり'));
   n.addEventListener('click', () => select(g.id));
@@ -281,12 +281,12 @@ function select(id) {
   current = !id || id === current ? null : id;
   for (const g of GROUPS) g.el.classList.remove('sel', 'dim');
   for (const f of FLOWS) f.el.classList.remove('dim', 'hot');
-  if (!current) { panel.innerHTML = '<h3>箱を選んでください</h3><p class="none">図の箱を押すと、そのまとまりのファイルと、前後の流れが出ます。</p>'; return; }
+  if (!current) { panel.innerHTML = '<h3>箱を選んでください</h3><p class="none">図の箱を押すと、そのグループのファイルと、前後の流れが出ます。</p>'; return; }
   const g = byId[current], near = new Set([current]);
   for (const f of FLOWS) { const hit = f.s === current || f.t === current; f.el.classList.add(hit ? 'hot' : 'dim'); if (hit) { near.add(f.s); near.add(f.t); } }
   for (const m of GROUPS) { if (m.id === current) m.el.classList.add('sel'); else if (!near.has(m.id)) m.el.classList.add('dim'); }
   const ins = FLOWS.filter(f => f.t === current), outs = FLOWS.filter(f => f.s === current);
-  const tags = [KIND[g.kind], g.shape === 'documents' ? '情報が文書の形（ビューと未分離）' : '', g.shape === 'items' ? '情報が項目の形' : '', g.asIs ? '保存した文書をそのまま表示' : '', g.gone ? `理想では無くなるファイルが ${g.gone} 種` : '', g.carries ? '中身は業務モデル' : ''].filter(Boolean);
+  const tags = [KIND[g.kind], g.shape === 'documents' ? '情報がドキュメント形式（ビューと未分離）' : '', g.shape === 'items' ? '情報が ID 付きレコード' : '', g.asIs ? '保存した文書をそのまま表示' : '', g.gone ? `理想では無くなるファイルが ${g.gone} 種` : '', g.carries ? '中身は業務モデル' : ''].filter(Boolean);
   panel.innerHTML = `
     <div><div class="stage-name">${esc(layerName(g.layer))}</div><h3 style="font-size:15px">${esc(label(g))}</h3></div>
     <div>${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${g.off ? '<span class="tag off">外れた流れを受けている</span>' : ''}</div>
@@ -301,14 +301,14 @@ panel.addEventListener('click', ev => { const b = ev.target.closest('button'); i
 for (const t of ['off', 'ok', 'view', 'check']) document.getElementById('f-' + t).addEventListener('change', ev => svg.classList.toggle('hide-' + t, !ev.target.checked));
 
 // ---- 外れている流れの表・数えたこと・メモ・注意 ----
-document.getElementById('off').innerHTML = '<thead><tr><th>種類</th><th>読む側</th><th>読まれる側</th><th>ファイルの組（読まれる側 → 読む側）</th></tr></thead><tbody>' + off.map(f =>
+document.getElementById('off').innerHTML = '<thead><tr><th>種類</th><th>参照元</th><th>参照先</th><th>ファイルの組（参照先 → 参照元）</th></tr></thead><tbody>' + off.map(f =>
   `<tr><td class="kind">${STATUS[f.status]}</td><td>${esc(label(byId[f.t]))}<br><span class="none">${esc(layerName(byId[f.t].layer))}</span></td><td>${esc(label(byId[f.s]))}<br><span class="none">${esc(layerName(byId[f.s].layer))}</span></td><td><details${f.pairs.length <= 3 ? ' open' : ''}><summary>${f.pairs.length} 組</summary>${f.pairs.map(([a, b]) => `<span class="pair">${esc(a)} → ${esc(b)}</span>`).join('')}</details></td></tr>`).join('') + '</tbody>';
 document.getElementById('stats').innerHTML = DATA.stats.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 document.getElementById('notes').innerHTML = DATA.notes.map(n => `<li>${esc(n)}</li>`).join('');
 document.getElementById('notes-section').hidden = !DATA.notes.length;
 document.getElementById('warnings').innerHTML = DATA.warnings.map(n => `<li>${esc(n)}</li>`).join('');
 document.getElementById('warnings-section').hidden = !DATA.warnings.length;
-document.getElementById('footer').innerHTML = [`流れは、ファイル単位の生成グラフ（design-file-graph.html）の「読む」線を、まとまりごとに集めたものです。`, `${esc(DATA.workspace)} の変換定義から <code>scripts/design-map.py</code> が作りました。`].map(x => `<span>${x}</span>`).join('');
+document.getElementById('footer').innerHTML = [`流れは、ファイル単位の生成グラフ（design-file-graph.html）の「読む」線を、グループごとに集めたものです。`, `${esc(DATA.workspace)} の変換定義から <code>scripts/design-map.py</code> が作りました。`].map(x => `<span>${x}</span>`).join('');
 
 select(DATA.select);
 </script>

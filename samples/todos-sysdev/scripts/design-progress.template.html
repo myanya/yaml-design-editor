@@ -172,7 +172,7 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
   <section>
     <h2>歩ごとの進み具合</h2>
     <div class="steps" id="steps"></div>
-    <p class="note">系統ごとに、基本設計の項目からソースコードまでを通します。通し終えたら、その系統の古い仕組みを消します。</p>
+    <p class="note">系統ごとに、基本設計のレコードからソースコードまでを通します。通し終えたら、その系統の古い仕組みを削除します。</p>
   </section>
 
   <section>
@@ -181,18 +181,18 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
       <span><i style="background:var(--done-fill);border-color:var(--done)"></i>目標の形（残りなし）</span>
       <span><i style="background:var(--formed-fill)"></i>形は目標どおり（読む元か置き場所が残る）</span>
       <span><i style="background:var(--doing-fill);border-color:var(--doing)"></i>作業の途中</span>
-      <span><i style="border-style:dashed;border-color:var(--muted)"></i>まだ（文書の形・未作成）</span>
+      <span><i style="border-style:dashed;border-color:var(--muted)"></i>まだ（ドキュメント形式・未作成）</span>
       <span><i style="background:var(--band)"></i>変えないもの</span>
     </div>
     <div class="legend">
       <label><input type="checkbox" id="f-from" checked><span class="sw from"></span>作る元<span class="desc">（1 つ上の段を読んで作る）</span></label>
-      <label><input type="checkbox" id="f-ref" checked><span class="sw ref"></span>同じ段を指す<span class="desc">（ID で指す。値は写さない）</span></label>
-      <label><input type="checkbox" id="f-view"><span class="sw view"></span>ビューが読む<span class="desc">（定義書・設計書として見せる）</span></label>
+      <label><input type="checkbox" id="f-ref" checked><span class="sw ref"></span>同じ段を参照する<span class="desc">（ID で参照する。値はコピーしない）</span></label>
+      <label><input type="checkbox" id="f-view"><span class="sw view"></span>ビューが読む<span class="desc">（定義書・設計書として表示する）</span></label>
     </div>
     <div class="stage">
       <figure>
         <div class="scroll"><svg id="map" role="img" aria-label="業務モデルからソースコードまでの段ごとに、目標のファイルを系統の列に置き、ファイルの間の依存関係と、いまの進み具合を示す図"></svg></div>
-        <figcaption>行は段、列は系統です。矢印は「読まれる側 → 読む側」で、上の段から下の段へ作ります。段をまたぐ線は、列の間と段の間を通します。箱を押すと、その箱が読むもの・その箱を読むものだけが残り（ビューの線も出ます）、下に残っている「やること」が出ます。人が書く判断は、その段の全体に効くので、線は引いていません。</figcaption>
+        <figcaption>行は段、列は系統です。矢印は「参照先 → 参照元」で、上の段から下の段へ作ります。段をまたぐ線は、列の間と段の間を通します。箱を押すと、その箱が読むもの・その箱を読むものだけが残り（ビューの線も出ます）、下に残っている「やること」が出ます。人が書く入力は、その段の全体に効くので、線は引いていません。</figcaption>
       </figure>
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </div>
@@ -201,13 +201,13 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
   <section>
     <h2>ファイルごとの依存関係</h2>
     <div class="table-scroll"><table class="deps" id="deps"></table></div>
-    <p class="note">図の線を表にしたものです。印は相手の状態（✓ 目標の形、◐ 形は目標どおり、○ まだ）。「作る元がそろっている」は、作る元と、同じ段で指す相手が、どれも ✓ か ◐ になっていることです。そろっていれば、その箱を目標の形で作り始められます。</p>
+    <p class="note">図の線を表にしたものです。印は相手の状態（✓ 目標の形、◐ 形は目標どおり、○ まだ）。「作る元がそろっている」は、作る元と、同じ段で参照する相手が、どれも ✓ か ◐ になっていることです。そろっていれば、その箱を目標の形で作り始められます。</p>
   </section>
 
   <section>
     <h2>無くすもの</h2>
     <div class="removals" id="removals"></div>
-    <p class="note">目標のファイル体系には無いものです。項目の形にするための足場と、古い仕組みです。</p>
+    <p class="note">目標のファイル体系には無いものです。ID 付きレコードにするための移行用の暫定処理と、古い仕組みです。</p>
   </section>
 
   <section>
@@ -260,7 +260,7 @@ const el = (name, attrs = {}, value) => { const e = document.createElementNS(NS,
 const NW = 156, NH = 40, ROW = 50, COLW = 200, X0 = 112, PAD = 14, GAP = 46, TOP = 30;
 const NODES = DATA.targets, LANES = DATA.lanes, LAYERS = DATA.layers;
 const EDGES = DATA.edges.map(([s, t, type]) => ({ s, t, type }));
-const TYPE = { from: '作る元', ref: '同じ段を指す', view: 'ビューが読む' };
+const TYPE = { from: '作る元', ref: '同じ段を参照する', view: 'ビューが読む' };
 const svg = document.getElementById('map');
 const W = X0 + COLW * LANES.length + 6;
 let y = TOP; const bandTop = {}, bandH = {};
@@ -335,7 +335,7 @@ for (const t of Object.keys(TYPE)) { const box = document.getElementById('f-' + 
 
 // ---- 無くすもの ----
 document.getElementById('removals').innerHTML = DATA.removals.map(r =>
-  `<button type="button" class="removal${r.done === r.total ? ' st-done' : ''}" data-id="${esc(r.id)}"><span class="label">${esc(r.label)}</span>${bar(r.done, r.total)}<span class="count">${r.done} / ${r.total} を消した${r.done < r.total ? `（${esc(stepName(r.next))}）` : ''}</span><span class="note">${esc(r.note)}</span></button>`).join('');
+  `<button type="button" class="removal${r.done === r.total ? ' st-done' : ''}" data-id="${esc(r.id)}"><span class="label">${esc(r.label)}</span>${bar(r.done, r.total)}<span class="count">${r.done} / ${r.total} を削除した${r.done < r.total ? `（${esc(stepName(r.next))}）` : ''}</span><span class="note">${esc(r.note)}</span></button>`).join('');
 
 // ---- 選択と詳細 ----
 const panel = document.getElementById('panel');
@@ -379,7 +379,7 @@ document.querySelector('.wrap').addEventListener('click', ev => {
 {
   const item = id => `<span class="item">${markOf(nodeById[id])}${esc(nodeById[id].label)}</span>`;
   const ok = id => ['done', 'formed', 'fixed'].includes(nodeById[id].state);
-  let rows = '<thead><tr><th>ファイル</th><th>状態</th><th>作る元（1 つ上の段）</th><th>同じ段で指す</th><th>作る元がそろっているか</th></tr></thead><tbody>';
+  let rows = '<thead><tr><th>ファイル</th><th>状態</th><th>作る元（1 つ上の段）</th><th>同じ段で参照する</th><th>作る元がそろっているか</th></tr></thead><tbody>';
   for (const layer of LAYERS) {
     if (layer.id === 'bm') continue;
     const boxes = NODES.filter(n => n.layer === layer.id && EDGES.some(e => e.t === n.id));

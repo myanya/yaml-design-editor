@@ -7,4 +7,4 @@ indexes:
     columns:
       - column: COL-todo.status
       - column: COL-todo.due_on
-    reason: ダッシュボードの「期限超過」の区画で、TODO を状態（未着手・対応中）と期限（今日より前）で絞るため
+    reason: ダッシュボードの「期限超過」のセクションで、TODO を状態（未着手・対応中）と期限（今日より前）で絞るため

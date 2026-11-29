@@ -58,7 +58,7 @@ class WebOperationIntegrationTest {
         form.setTitle("仕事"); form.setSummary("概要");
         return form;
     }
-    /** 読んだときの版を Form に入れる（画面では、受け手から読んだ値を隠し項目が運ぶ）。対象が無い・未指定のときは 0。 */
+    /** 読んだときの版を Form に入れる（画面では、対象エンティティから読んだ値を隠し項目が渡す）。対象が無い・未指定のときは 0。 */
     <T> T ver(T form, String id) {
         if (form == null) return null;
         var found = jdbc.queryForList("SELECT version FROM todo WHERE id = ?", Long.class, id);
@@ -101,7 +101,7 @@ class WebOperationIntegrationTest {
         assertEquals(1, count("todo_tags"));
     }
 
-    @Test void 並びとクリア指定を別の型へ写し省略と空とfalseを区別する() {
+    @Test void 並びとクリア指定を別の型へ変換し省略と空とfalseを区別する() {
         var form = new EditTodoForm();
         var omitted = edit.toInput("TODO-001", ver(form, "TODO-001"));
         assertNull(omitted.getTags()); assertNull(omitted.getClear());
@@ -114,14 +114,14 @@ class WebOperationIntegrationTest {
         assertEquals("  空白を残す  ", input.getDetails());
         assertEquals(false, input.getClear().getDueOn()); assertEquals(true, input.getClear().getTags());
         assertNull(input.getClear().getCategory());
-        // 写した後に Form を変えても、Service の入力は変わらない
+        // コピーした後に Form を変えても、Service の入力は変わらない
         tags.clear(); clear.setTags(false);
         assertEquals(List.of("TAG-001"), input.getTags()); assertEquals(true, input.getClear().getTags());
         var empty = edit.toInput("TODO-001", ver(form, "TODO-001"));
         assertTrue(empty.getTags().isEmpty());
     }
 
-    @Test void コメントの編集は番号と変えた値を写し空の本文は省略になる() {
+    @Test void コメントの編集は番号と変えた値をコピーし空の本文は省略になる() {
         var form = new EditTodoCommentForm(); form.setRow(2L); form.setBody("  空白を残す  ");
         var input = editComment.toInput("TODO-001", ver(form, "TODO-001"));
         assertEquals("TODO-001", input.getId()); assertEquals(2L, input.getRow());
@@ -132,7 +132,7 @@ class WebOperationIntegrationTest {
         assertEquals(3L, deleteComment.toInput("TODO-001", ver(remove, "TODO-001")).getRow());
     }
 
-    @Test void 確認でDBを書かず実行時にも入力と業務の規則を確かめる() {
+    @Test void 確認でDBを書かず実行時にも入力と業務の規則をチェックする() {
         var form = form();
         assertTrue(register.check(form).isEmpty()); assertEquals(0, count("todo"));
         form.setDue(today.minusDays(1));
@@ -165,7 +165,7 @@ class WebOperationIntegrationTest {
     List<String> bodies(String id) { return jdbc.queryForList("SELECT body FROM todo_comments WHERE todo_id = ? ORDER BY seq", String.class, id); }
     List<Long> seqs(String id) { return jdbc.queryForList("SELECT seq FROM todo_comments WHERE todo_id = ? ORDER BY seq", Long.class, id); }
 
-    @Test void コメントは番号の一件だけを直し消し無い番号は何も変えずに断る() {
+    @Test void コメントは番号の一件だけを直し削除し無い番号は何も変えずに拒否する() {
         var id = register.execute(form());
         var other = register.execute(form());
         for (var body : List.of("一つ目", "二つ目", "三つ目")) {
@@ -183,12 +183,12 @@ class WebOperationIntegrationTest {
         assertEquals(id, deleteComment.execute(id, ver(remove, id)));
         assertEquals(List.of(2L, 3L), seqs(id));
         assertEquals(3, bodies(other).size());
-        // 消した番号・無い番号は、何も変えずに断る
+        // 削除した番号・無い番号は、何も変えずに拒否する
         assertThrows(NotFoundException.class, () -> deleteComment.execute(id, ver(remove, id)));
         var missing = new EditTodoCommentForm(); missing.setRow(9L); missing.setBody("無い行");
         assertThrows(NotFoundException.class, () -> editComment.execute(id, ver(missing, id)));
         assertEquals(List.of("直した", "三つ目"), bodies(id));
-        // 追加は、消した後も最大の番号の次
+        // 追加は、削除した後も最大の番号の次
         var add = new AddTodoCommentForm(); add.setDate(today); add.setBody("四つ目");
         comment.execute(id, ver(add, id));
         assertEquals(List.of(2L, 3L, 4L), seqs(id));

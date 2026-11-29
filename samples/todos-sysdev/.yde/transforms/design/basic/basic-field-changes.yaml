@@ -1,5 +1,5 @@
 id: basic-field-changes
-name: 個別項目の補正候補の合成
+name: 個別項目のオーバーライド候補の合成
 scope: business
 dependsOn: [basic-field-uses, basic-descriptions]
 output: design/basic/composed/field-changes.yaml

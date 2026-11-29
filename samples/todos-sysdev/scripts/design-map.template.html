@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 配置: 上に結論と凡例、中央に「工程 × 系統」の格子の図と選択中の設計書の詳細、下に表（読む側 × 読まれる側）と読み取れること */
+/* 配置: 上に結論と凡例、中央に「工程 × 系統」の格子の図と選択中の設計書の詳細、下に表（参照元 × 参照先）と読み取れること */
 :root {
   --bg: #f5f6f8; --surface: #ffffff; --band: #eceff4; --ink: #1b2330; --muted: #5b6676; --line: #d3d9e2;
   --c-content: #0a66c2; --c-model: #7d889b; --c-rename: #b3741a; --c-order: #a9b1bf; --sel: #0a66c2; --sel-fill: #e3effb;
@@ -115,8 +115,8 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
     <h2>線の種類</h2>
     <div class="legend-grid">
       <div><label class="legend"><input type="checkbox" id="f-c" checked><span class="sw c"></span>内容を読む</label><span class="desc">確定した設計書の中身を読んで計算に使う</span></div>
-      <div><label class="legend"><input type="checkbox" id="f-m" checked><span class="sw m"></span>補正後の業務モデル経由</label><span class="desc">system-actions-model.yaml の中の該当部分を読む</span></div>
-      <div><label class="legend"><input type="checkbox" id="f-r" checked><span class="sw r"></span>名前の付け替えだけ</label><span class="desc">URL や呼び名を変えたときの新旧の対応表だけを受け取る</span></div>
+      <div><label class="legend"><input type="checkbox" id="f-m" checked><span class="sw m"></span>オーバーライド後の業務モデル経由</label><span class="desc">system-actions-model.yaml の中の該当部分を読む</span></div>
+      <div><label class="legend"><input type="checkbox" id="f-r" checked><span class="sw r"></span>リネームだけ</label><span class="desc">URL や名前を変えたときの新旧の対応表だけを受け取る</span></div>
       <div><label class="legend"><input type="checkbox" id="f-o" checked><span class="sw o"></span>順序だけ</label><span class="desc">依存は宣言しているが、値は読んでいない</span></div>
     </div>
   </section>
@@ -126,17 +126,17 @@ footer.note { display: flex; flex-direction: column; gap: 4px; }
     <div class="stage">
       <figure>
         <div class="scroll"><svg id="map" role="img" aria-label="業務モデルから基本設計・詳細設計・プログラム設計へ、設計書の種類ごとの依存関係を工程と系統の格子に並べた図"></svg></div>
-        <figcaption>矢印は「読まれる側 → 読む側」です。同じ工程の中の線は、箱の右側を回ります。「人」の印は、人が書く入力が入る設計書です。</figcaption>
+        <figcaption>矢印は「参照先 → 参照元」です。同じ工程の中の線は、箱の右側を回ります。「人」の印は、人が書く入力が入る設計書です。</figcaption>
       </figure>
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </div>
   </section>
 
   <section>
-    <h2 id="matrix-title">読む側 × 読まれる側の表</h2>
-    <div class="keys"><span><b class="t-c">●</b> 内容を読む</span><span><b class="t-m">○</b> 補正後の業務モデル経由</span><span><b class="t-r">△</b> 名前の付け替えだけ</span><span><b class="t-o">・</b> 順序だけ</span><span>枠付きは、作る順で後ろにある設計書を読んでいる所</span></div>
+    <h2 id="matrix-title">参照元 × 参照先の表</h2>
+    <div class="keys"><span><b class="t-c">●</b> 内容を読む</span><span><b class="t-m">○</b> オーバーライド後の業務モデル経由</span><span><b class="t-r">△</b> リネームだけ</span><span><b class="t-o">・</b> 順序だけ</span><span>枠付きは、作る順で後ろにある設計書を読んでいる所</span></div>
     <div class="matrix-scroll"><table class="matrix" id="matrix"></table></div>
-    <p class="note">行が読む側、列が読まれる側です。行と列は作る順に並べているので、印は対角線の左下に集まります。</p>
+    <p class="note">行が参照元、列が参照先です。行と列は作る順に並べているので、印は対角線の左下に集まります。</p>
   </section>
 
   <section>
@@ -252,8 +252,8 @@ const ORDER = DATA.matrix.rows, COLIDS = DATA.matrix.cols;
 const SYM = { c: '●', m: '○', r: '△', o: '・' };
 const typeOf = (t, s) => { for (const [k] of TYPES) if (((READS[t] || {})[k] || []).includes(s)) return k; return null; };
 const groups = ids => { const out = []; for (const id of ids) { const c = byId[id].col; if (out.length && out[out.length - 1].col === c) out[out.length - 1].n++; else out.push({ col: c, n: 1 }); } return out; };
-text('matrix-title', '読む側 × 読まれる側の表（' + groups(ORDER).map(g => COLS[g.col].label).join('と') + '）');
-let html = '<thead><tr class="grp"><th rowspan="2">読む側 ＼ 読まれる側</th>' + groups(COLIDS).map(g => `<th colspan="${g.n}">${esc(COLS[g.col].label)}</th>`).join('') + '</tr><tr class="cols">' + COLIDS.map(id => `<th scope="col">${esc(byId[id].name)}</th>`).join('') + '</tr></thead><tbody>';
+text('matrix-title', '参照元 × 参照先の表（' + groups(ORDER).map(g => COLS[g.col].label).join('と') + '）');
+let html = '<thead><tr class="grp"><th rowspan="2">参照元 ＼ 参照先</th>' + groups(COLIDS).map(g => `<th colspan="${g.n}">${esc(COLS[g.col].label)}</th>`).join('') + '</tr><tr class="cols">' + COLIDS.map(id => `<th scope="col">${esc(byId[id].name)}</th>`).join('') + '</tr></thead><tbody>';
 ORDER.forEach((t, i) => {
   if (i === 0 || byId[ORDER[i - 1]].col !== byId[t].col) html += `<tr><th class="grp" colspan="${COLIDS.length + 1}">${esc(COLS[byId[t].col].label)}</th></tr>`;
   html += `<tr><th scope="row">${esc(byId[t].name)}</th>` + COLIDS.map(s => {

@@ -43,8 +43,8 @@ build:
             operations:
               $copy: operations
 rules:
-  # ---- 処理の手順のレコード（PRC-・STP-）を読む入力アダプタ。ID で参照している先（Mapper のメソッド・メッセージ・状態の定数）を解決して、
-  #      下のルールが読む形にする。同じアダプタが、処理の手順を読む変換定義それぞれにある（ルールを定義の間で共有できないため。UX-384）
+  # ---- 処理フローのレコード（PRC-・STP-）を読む入力アダプタ。ID で参照している先（Mapper のメソッド・メッセージ・状態の定数）を解決して、
+  #      下のルールが読む形にする。同じアダプタが、処理フローを読む変換定義それぞれにある（ルールを定義の間で共有できないため。UX-384）
   - id: process-document
     build:
       id:
@@ -300,7 +300,7 @@ rules:
     build:
       $copy: values.record.constant
       $of: row
-  # 入れ子の中も歩いて、呼ぶメソッドの ID（call: MTH-）を、呼び名（Mapper 名.メソッド名）にする
+  # ネストの中も歩いて、呼ぶメソッドの ID（call: MTH-）を、名前（Mapper 名.メソッド名）にする
   - id: process-calls
     with:
       - node
@@ -409,7 +409,7 @@ rules:
           $copy: .
           $of: process
         fields:
-          # 入力パラメータの定義は、処理の手順のレコードが運んでいる（基本設計も中間ファイルも読まない）
+          # 入力パラメータの定義は、処理フローのレコードが渡している（基本設計も中間ファイルも読まない）
           $each: inputs
           $of: process
           $build:

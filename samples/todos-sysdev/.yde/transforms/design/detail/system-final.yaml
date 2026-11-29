@@ -379,7 +379,7 @@ rules:
                   $with:
                     handler:
                       $copy: .
-                    # 画面の部品と入力は ID 付きレコード。Form（FRM-操作）のクラス名を、ID で引く
+                    # 画面コンポーネントと入力は ID 付きレコード。Form（FRM-操作）のクラス名を、ID で取得する
                     design:
                       $apply: form-design
                       $with:

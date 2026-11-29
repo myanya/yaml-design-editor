@@ -44,7 +44,7 @@ input:
                         row:
                           $view: messages-input
                           $one: true
-        # 入力の検査のメッセージ（キーと文）。キーは、Form の名前・項目の名前・検査の実装の名前から、ここで組み立てる
+        # 入力バリデーションのメッセージ（キーとテキスト）。キーは、Form の名前・項目の名前・検査の実装の名前から、ここで組み立てる
         validationMessages:
           $apply: validation-messages
           $with:
@@ -66,7 +66,7 @@ build:
       $build:
         - $copy: .
 rules:
-  # ---- 入力アダプタ（画面の部品と入力のレコード → このファイルのルールが読む Form の形）----
+  # ---- 入力アダプタ（画面コンポーネントと入力のレコード → このファイルのルールが読む Form の形）----
   # 操作の画面は ID 付きレコード（PAGE-）で、Form（FRM-）を持つ。Form の項目は、操作の入力パラメータ（PRM-）を参照している。
   # ここで、下のルールが読む形（id＝操作の名前・designId＝Form の ID・form）にする。本体のルールは、この形だけを読む。
   - id: form-record
@@ -96,7 +96,7 @@ rules:
               $copy: validations
         classes:
           $copy: form.classes
-  # Form（FRM-）のクラス名を、ID で引く
+  # Form（FRM-）のクラス名を、ID で取得する
   - id: form-class-of
     with:
       - ref
@@ -115,8 +115,8 @@ rules:
             $then:
               $copy: values.record.class
   # ---- 入力アダプタ ここまで ----
-  # 基本設計のメッセージの項目（入力の検査。どの操作のどの入力の、どの検査か）を、Form の項目ごとのキーと文に組む。
-  # Form の名前は、画面の部品と入力のレコードの Form（FRM-操作）のクラス名、項目の名前は入力のキー、検査の名前は Bean Validation の誤りのコード
+  # 基本設計のメッセージの項目（入力バリデーション。どの操作のどの入力の、どの検査か）を、Form の項目ごとのキーとテキストに組む。
+  # Form の名前は、画面コンポーネントと入力のレコードの Form（FRM-操作）のクラス名、項目の名前は入力のキー、検査の名前は Bean Validation の誤りのコード
   - id: validation-catalogue
     with:
       - record
@@ -648,7 +648,7 @@ rules:
     build:
       - valid: false
         raw: UNSUPPORTED
-        error: 対応する入力検査か確定メッセージがありません
+        error: 対応する入力バリデーションか確定メッセージがありません
   - id: message-key
     with:
       - messages

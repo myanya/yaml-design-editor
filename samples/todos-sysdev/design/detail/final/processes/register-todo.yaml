@@ -120,7 +120,7 @@ confirm:
       - follows
       - due
       - details
-    does: 受け手を読み（あれば）、入力の値で書いた後の値を計算し、次の決まりを確かめる（書かない）。違反は欄の名前とメッセージのキーの並びで返す
+    does: 対象エンティティを読み（あれば）、入力の値で書いた後の値を計算し、次の制約をチェックする（書かない）。違反は欄の名前とメッセージのキーの並びで返す
     constraints:
       - constraint: RUL-due-not-before-created
         field: due
@@ -194,7 +194,7 @@ steps:
     by: Java（参照の先をたどる）
     follow: follows
     call: MTH-todo.findById
-    how: 書く参照の先から、同じ項目の参照を findById でたどり、受け手（作る操作は作る要素）に戻れば断る
+    how: 書く参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（作る操作は作る要素）に戻れば拒否する
     field: follows
     message: MSG-check.follow-up-of.acyclic
     checkMode: cycle

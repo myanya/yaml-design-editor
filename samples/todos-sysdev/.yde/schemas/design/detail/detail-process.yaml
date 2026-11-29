@@ -1,8 +1,8 @@
 id: detail-process
-name: 詳細設計項目一覧（処理の手順）
+name: 詳細設計項目一覧（処理フロー）
 kind: document
 description: >-
-  具体システムモデルの「処理の手順」。操作 1 つを 1 ファイルにし、処理（PRC-。Service のメソッド 1 つ）と、1 トランザクションの中のステップ（STP-）を持つ。
+  具体システムモデルの「処理フロー」。操作 1 つを 1 ファイルにし、処理（PRC-。Service のメソッド 1 つ）と、1 トランザクションの中のステップ（STP-）を持つ。
   ステップは、呼ぶ Mapper のメソッド（MTH-）・事前条件（PRE-）・状態エラーのエラーケース（ERR-）・制約（RUL-）・メッセージ（MSG-）・
   エンティティ（ENT-）・状態の定数（ENC-）を ID で参照する（名前とメッセージのテキストはコピーしない）。
   オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、Service のクラス名（serviceClass）とメソッド名（serviceMethod）。
@@ -26,7 +26,7 @@ root:
     - key: inputs
       label: 入力パラメータ
       type: array
-      description: Service が受け取る入力パラメータの定義（基本設計の操作の入力 PRM- を、型などの参照先を解決して運ぶ）。Service の入力のプログラム設計が、基本設計を読まずにここを読む
+      description: Service が受け取る入力パラメータの定義（基本設計の操作の入力 PRM- を、型などの参照先を解決して渡す）。Service の入力のプログラム設計が、基本設計を読まずにここを読む
       item:
         type: any
     - key: service

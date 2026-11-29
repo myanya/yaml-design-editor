@@ -79,7 +79,7 @@ definitions:
           - key: danger
             type: string
             required: true
-            label: 入力の誤り
+            label: 入力エラー
             pattern: ^#[0-9A-Fa-f]{6}$
           - key: ink
             type: string

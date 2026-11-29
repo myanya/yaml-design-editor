@@ -6,7 +6,7 @@ screens:
   - screen: todo
     handler: show
     request: GET /todo/{id}
-    does: 受け手を読んで詳細画面を出す（無ければ「見つかりません」）
+    does: 対象エンティティを読んで詳細画面を出す（無ければ「見つかりません」）
     service: TodoService.findDetail
     reads:
       - TodoMapper.findDetail
@@ -18,7 +18,7 @@ handlers:
     name: TODOを登録する
     form: RegisterTodoForm
     service: TodoService.registerTodo
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: registerTodoInput
         request: GET /todo/register-todo
@@ -31,7 +31,7 @@ handlers:
       - handler: registerTodoConfirm
         request: POST /todo/register-todo/confirm
         screen: register-todo/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads: []
         calls:
@@ -45,7 +45,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: registerTodo
         request: POST /todo/register-todo
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -62,18 +62,18 @@ handlers:
     name: TODOにコメントを追加する
     form: AddTodoCommentForm
     service: TodoService.addTodoComment
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: addTodoCommentInput
         request: GET /todo/{id}/add-todo-comment
         screen: add-todo-comment/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
       - handler: addTodoCommentConfirm
         request: POST /todo/{id}/add-todo-comment/confirm
         screen: add-todo-comment/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -87,7 +87,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: addTodoComment
         request: POST /todo/{id}/add-todo-comment
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -102,18 +102,18 @@ handlers:
     name: コメントを編集する
     form: EditTodoCommentForm
     service: TodoService.editTodoComment
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: editTodoCommentInput
         request: GET /todo/{id}/edit-todo-comment
         screen: edit-todo-comment/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
       - handler: editTodoCommentConfirm
         request: POST /todo/{id}/edit-todo-comment/confirm
         screen: edit-todo-comment/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -127,7 +127,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: editTodoComment
         request: POST /todo/{id}/edit-todo-comment
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -142,12 +142,12 @@ handlers:
     name: コメントを削除する
     form: DeleteTodoCommentForm
     service: TodoService.deleteTodoComment
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: deleteTodoCommentConfirm
         request: GET /todo/{id}/delete-todo-comment/confirm
         screen: delete-todo-comment/confirm
-        does: 受け手を読み、行のボタンが運んだ番号をフォームに受けて検査し（@Validated）、確認画面を出す（番号は hidden 項目）
+        does: 対象エンティティを読み、行のボタンが渡した番号をフォームに受けて検査し（@Validated）、確認画面を出す（番号は hidden 項目）
         reads:
           - TodoMapper.findById
         calls: []
@@ -156,7 +156,7 @@ handlers:
             - token
       - handler: deleteTodoComment
         request: POST /todo/{id}/delete-todo-comment
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -171,18 +171,18 @@ handlers:
     name: 作業項目を追加する
     form: AddTodoTaskForm
     service: TodoService.addTodoTask
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: addTodoTaskInput
         request: GET /todo/{id}/add-todo-task
         screen: add-todo-task/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
       - handler: addTodoTaskConfirm
         request: POST /todo/{id}/add-todo-task/confirm
         screen: add-todo-task/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -196,7 +196,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: addTodoTask
         request: POST /todo/{id}/add-todo-task
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -213,12 +213,12 @@ handlers:
     name: 作業項目を削除する
     form: DeleteTodoTaskForm
     service: TodoService.deleteTodoTask
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: deleteTodoTaskConfirm
         request: GET /todo/{id}/delete-todo-task/confirm
         screen: delete-todo-task/confirm
-        does: 受け手を読み、行のボタンが運んだ番号をフォームに受けて検査し（@Validated）、確認画面を出す（番号は hidden 項目）
+        does: 対象エンティティを読み、行のボタンが渡した番号をフォームに受けて検査し（@Validated）、確認画面を出す（番号は hidden 項目）
         reads:
           - TodoMapper.findById
         calls: []
@@ -227,7 +227,7 @@ handlers:
             - token
       - handler: deleteTodoTask
         request: POST /todo/{id}/delete-todo-task
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -244,12 +244,12 @@ handlers:
     name: TODOを編集する
     form: EditTodoForm
     service: TodoService.editTodo
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: editTodoInput
         request: GET /todo/{id}/edit-todo
         screen: edit-todo/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
           - CategoryMapper.selectAll
@@ -257,7 +257,7 @@ handlers:
       - handler: editTodoConfirm
         request: POST /todo/{id}/edit-todo/confirm
         screen: edit-todo/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -272,7 +272,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: editTodo
         request: POST /todo/{id}/edit-todo
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -290,12 +290,12 @@ handlers:
     name: TODOに着手する
     form: StartTodoForm
     service: TodoService.startTodo
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: startTodoConfirm
         request: GET /todo/{id}/start-todo/confirm
         screen: start-todo/confirm
-        does: 受け手を読んで確認画面を出す
+        does: 対象エンティティを読んで確認画面を出す
         reads:
           - TodoMapper.findById
         calls: []
@@ -304,7 +304,7 @@ handlers:
             - token
       - handler: startTodo
         request: POST /todo/{id}/start-todo
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -321,18 +321,18 @@ handlers:
     name: TODOを中断する
     form: SuspendTodoForm
     service: TodoService.suspendTodo
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: suspendTodoInput
         request: GET /todo/{id}/suspend-todo
         screen: suspend-todo/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
       - handler: suspendTodoConfirm
         request: POST /todo/{id}/suspend-todo/confirm
         screen: suspend-todo/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -347,7 +347,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: suspendTodo
         request: POST /todo/{id}/suspend-todo
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -365,18 +365,18 @@ handlers:
     name: TODOを再開する
     form: ResumeTodoForm
     service: TodoService.resumeTodo
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: resumeTodoInput
         request: GET /todo/{id}/resume-todo
         screen: resume-todo/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
       - handler: resumeTodoConfirm
         request: POST /todo/{id}/resume-todo/confirm
         screen: resume-todo/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -390,7 +390,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: resumeTodo
         request: POST /todo/{id}/resume-todo
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -407,18 +407,18 @@ handlers:
     name: TODOを完了する
     form: CompleteTodoForm
     service: TodoService.completeTodo
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: completeTodoInput
         request: GET /todo/{id}/complete-todo
         screen: complete-todo/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
       - handler: completeTodoConfirm
         request: POST /todo/{id}/complete-todo/confirm
         screen: complete-todo/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -433,7 +433,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: completeTodo
         request: POST /todo/{id}/complete-todo
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token
@@ -454,18 +454,18 @@ handlers:
     name: TODOを中止する
     form: CancelTodoForm
     service: TodoService.cancelTodo
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: cancelTodoInput
         request: GET /todo/{id}/cancel-todo
         screen: cancel-todo/input
-        does: 受け手を読み、初期値でフォームを作って入力画面を出す
+        does: 対象エンティティを読み、初期値でフォームを作って入力画面を出す
         reads:
           - TodoMapper.findById
       - handler: cancelTodoConfirm
         request: POST /todo/{id}/cancel-todo/confirm
         screen: cancel-todo/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads:
           - TodoMapper.findById
@@ -479,7 +479,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: cancelTodo
         request: POST /todo/{id}/cancel-todo
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token

@@ -1,5 +1,5 @@
 id: app-web-form
-name: 入力検査付き Form
+name: 入力バリデーション付き Form
 params:
   - form
 build:

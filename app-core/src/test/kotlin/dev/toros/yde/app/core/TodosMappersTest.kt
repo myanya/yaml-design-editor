@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Mapper の材料は確定設計から作り、補正を反映し、未解決の条件を SQL にしない。 */
+/** Mapper の材料は確定設計から作り、オーバーライドを反映し、未解決の条件を SQL にしない。 */
 class TodosMappersTest {
     private val sample = Path.of("samples/todos-sysdev")
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
@@ -30,7 +30,7 @@ class TodosMappersTest {
         }.toSet()
         assertEquals(expected, mappers.flatMap { m -> rows(m, "methods").map { m["name"].toString() + "." + it["name"] } }.toSet())
         assertEquals(53, expected.size)
-        // 並びの番号で指す操作は、明細テーブルの 1 行を、親のキーと並び順（seq）で指す update・delete になる
+        // 配列のインデックスで指定する操作は、明細テーブルの 1 行を、親のキーと並び順（seq）で参照する update・delete になる
         val table = rows(raw(Files.readString(sample.resolve("design/detail/final/table-access/todo.yaml"))), "methods").associateBy { it["name"] }
         val editRow = table.getValue("editTodoCommentCommentsRow")
         assertEquals(listOf("update", "TBL-todo_comments"), listOf(editRow["kind"], editRow["table"]))
@@ -39,7 +39,7 @@ class TodosMappersTest {
         val deleteRow = table.getValue("deleteTodoCommentCommentsRow")
         assertEquals(listOf("delete", "TBL-todo_comments"), listOf(deleteRow["kind"], deleteRow["table"]))
         assertEquals(listOf("todo_id" to "id", "seq" to "row"), rows(deleteRow, "where").map { it["item"] to it["param"] })
-        // 番号の無い入れ替え（タグ）の全件削除は、親のキーだけで消す（番号つきの効果では作らない）
+        // 番号の無い入れ替え（タグ）の全件削除は、親のキーだけで削除する（番号つきの効果では作らない）
         assertEquals(listOf("todo_id" to "id"), rows(table.getValue("deleteTodoTags"), "where").map { it["item"] to it["param"] })
         assertTrue("deleteTodoComments" !in table, "コメントの丸ごとの入れ替えは無くなった")
         val methods = rows(mappers.single { it["name"] == "TodoMapper" }, "methods").associateBy { it["name"] }
@@ -53,13 +53,13 @@ class TodosMappersTest {
     }
 
     @Test
-    fun `物理名とメソッド名の補正を確定したMapperへ伝える`() {
+    fun `物理名とメソッド名のオーバーライドを確定したMapperへ伝える`() {
         val input = store()
         write(input, "design/detail/inputs/tables/corrections.yaml", """
             corrections:
               - {id: DCOR-mapper-title, target: COL-todo.title, set: {name: subject}, reason: 検証}
         """)
-        // 名前の判断は、テーブルへの読み書きの項目（まとまり ACC-・メソッド MTH-）を ID で指す
+        // 名前のオーバーライドは、テーブルアクセスの項目（グループ ACC-・メソッド MTH-）を ID で参照する
         write(input, "design/detail/inputs/decisions.yaml", """
             inputId: INPUT-detail-decisions
             decisions:
@@ -78,7 +78,7 @@ class TodosMappersTest {
     }
 
     @Test
-    fun `無い対象と置き換えられない値への判断は確定前に拒否して元の出力を保つ`() {
+    fun `無い対象と置き換えられない値へのオーバーライドは確定前に拒否して元の出力を保つ`() {
         val original = Files.readString(sample.resolve("design/detail/final/application-access.yaml"))
         val cases = listOf(
             "{id: DDEC-x, target: MTH-todo.missingMethod, set: {name: other}, reason: 検証}",
@@ -97,7 +97,7 @@ class TodosMappersTest {
     }
 
     @Test
-    fun `論理削除は方式の指定で切り替わり 指定を外すと行を消し 無い対象は止まる`() {
+    fun `論理削除は方式の指定で切り替わり 指定を外すと行を削除し 無い対象は止まる`() {
         fun plan(specifications: String): dev.toros.yde.workspace.GenerationPlan {
             val input = store()
             write(input, "design/detail/inputs/specifications.yaml", "inputId: INPUT-detail-specifications\nspecifications: $specifications\n")
@@ -107,7 +107,7 @@ class TodosMappersTest {
         fun taskColumns(plan: dev.toros.yde.workspace.GenerationPlan) = rows(rows(doc(plan, "design/detail/final/tables.yaml"), "tables").single { it["id"] == "TBL-todo_task" }, "columns")
         fun taskMethods(plan: dev.toros.yde.workspace.GenerationPlan) = rows(doc(plan, "design/detail/final/table-access/todo-task.yaml"), "methods").associateBy { it["id"].toString().substringAfter(".") }
         fun flagged(method: Map<*, *>) = (method["where"] as? List<*>).orEmpty().any { (it as Map<*, *>)["column"] == "COL-todo_task.deleted" && it["equals"] == false }
-        // 指定あり（サンプルの状態）: 印のカラムが足され、消すメソッドは印を立て、読む・数えるメソッドは印の無い行だけを見る
+        // 指定あり（サンプルの状態）: 印のカラムが追加され、削除するメソッドは印を立て、読む・数えるメソッドは印の無い行だけを見る
         val on = plan("[{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}]")
         assertEquals(emptyList(), on.errors)
         val flag = taskColumns(on).last()
@@ -116,12 +116,12 @@ class TodosMappersTest {
         val softDelete = soft.getValue("deleteTodoTaskTasksRow")
         assertEquals(listOf("update", true), listOf(softDelete["kind"], softDelete["softDelete"]))
         assertEquals(listOf("COL-todo_task.deleted" to true), rows(softDelete, "set").map { it["column"] to it["value"] })
-        assertEquals(listOf("ACT-delete-todo-task"), softDelete["sources"], "操作の項目（効果は消す）は変わらない")
+        assertEquals(listOf("ACT-delete-todo-task"), softDelete["sources"], "操作の項目（効果は削除する）は変わらない")
         assertTrue(listOf("findById", "countCompleteTodoNoOpenTask", "countClosedHasNoOpenTask", "deleteTodoTaskTasksRow").all { flagged(soft.getValue(it)) })
-        assertTrue(listOf("maxId", "maxSeq", "insert", "todoTaskFinish").none { flagged(soft.getValue(it)) }, "採番は消した行も数える（番号を使い回さない）")
+        assertTrue(listOf("maxId", "maxSeq", "insert", "todoTaskFinish").none { flagged(soft.getValue(it)) }, "採番は削除した行も数える（番号を使い回さない）")
         val detail = rows(doc(on, "design/detail/final/table-access/todo.yaml"), "methods").single { it["name"] == "findDetail" }
-        assertEquals(listOf(mapOf("item" to "deleted", "equals" to false, "column" to "COL-todo_task.deleted")), rows(detail, "includes").single { it["item"] == "tasks" }["where"], "一緒に読む明細も、消していない行だけ")
-        // 指定を外す: カラムも条件も無くなり、行を消す
+        assertEquals(listOf(mapOf("item" to "deleted", "equals" to false, "column" to "COL-todo_task.deleted")), rows(detail, "includes").single { it["item"] == "tasks" }["where"], "一緒に読む明細も、削除していない行だけ")
+        // 指定を外す: カラムも条件も無くなり、行を削除する
         val off = plan("[]")
         assertEquals(emptyList(), off.errors)
         assertTrue(taskColumns(off).none { it["name"] == "deleted" })

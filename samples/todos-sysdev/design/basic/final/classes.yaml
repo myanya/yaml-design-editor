@@ -19,7 +19,7 @@ classes:
     seq: '02'
     name: transaction
     label: トランザクション
-    description: 業務の出来事（登録・着手・完了など）ごとに増え、状態が変わるデータ。中に入れ子で持つデータも同じ区分
+    description: 業務の出来事（登録・着手・完了など）ごとに増え、状態が変わるデータ。中にネストして持つデータも同じ区分
     origins:
       - kind: rule
         source: SPC-optimistic-lock
@@ -34,5 +34,5 @@ classes:
           seq: '02'
           name: transaction
           label: トランザクション
-          description: 業務の出来事（登録・着手・完了など）ごとに増え、状態が変わるデータ。中に入れ子で持つデータも同じ区分
+          description: 業務の出来事（登録・着手・完了など）ごとに増え、状態が変わるデータ。中にネストして持つデータも同じ区分
         reason: 業務モデルからは導けないエンティティ区分を定義する

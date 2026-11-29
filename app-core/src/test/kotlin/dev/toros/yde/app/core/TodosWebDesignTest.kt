@@ -13,7 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** デザインと Form の確定値を共有し、未確定の台帳や補正を画面へ混ぜない。 */
+/** デザインと Form の確定値を共有し、未確定の台帳やオーバーライドを画面へ混ぜない。 */
 class TodosWebDesignTest {
     private val sample = Path.of("samples/todos-sysdev")
     private val themeInput = "design/detail/inputs/appearance/theme.yaml"
@@ -49,7 +49,7 @@ class TodosWebDesignTest {
     }
 
     /**
-     * 画面のクラスは ID 付きレコード（CSS-）。画面の部品に無いクラスは、全体の指定（inputs/appearance/classes.yaml）で足し、足した指定の ID が addedBy に残る。
+     * 画面のクラスは ID 付きレコード（CSS-）。画面コンポーネントに無いクラスは、全体の指定（inputs/appearance/classes.yaml）で追加し、追加した指定の ID が addedBy に残る。
      * 宣言のオーバーライド（inputs/decisions.yaml）は CSS まで届く。同じクラスの二重の追加・存在しない対象・変更できない属性では、生成が止まる。
      */
     @Test
@@ -130,7 +130,7 @@ class TodosWebDesignTest {
     }
 
     /**
-     * Form は ID 付きレコード（FRM-）。クラス名のオーバーライド（inputs/decisions.yaml）は、画面の部品と入力のレコードに適用され、
+     * Form は ID 付きレコード（FRM-）。クラス名のオーバーライド（inputs/decisions.yaml）は、画面コンポーネントと入力のレコードに適用され、
      * Form のプログラム設計（クラス名とバリデーションメッセージのキー）・Controller の設計・Web のプログラム設計まで届く。
      * 存在しない対象と、変更できない属性では、生成が止まる。
      */
@@ -168,11 +168,11 @@ class TodosWebDesignTest {
     }
 
     @Test
-    fun `入力を持つ全操作と入れ子を生成し未知の検査やメッセージ不足を拒否する`() {
+    fun `入力を持つ全操作とネストを生成し未知の検査やメッセージ不足を拒否する`() {
         val saved = raw(Files.readString(sample.resolve(formsOutput)))
         val forms = rows(saved, "forms")
         assertEquals(15, forms.size)
-        // 編集の入力の入れ子は「値を消す」だけ（コメント一覧の行は、追加・編集・削除の操作へ移った）
+        // 編集の入力のネストは「値を削除する」だけ（コメント一覧の行は、追加・編集・削除の操作へ移った）
         assertEquals(listOf("EditTodoClear"), rows(forms.single { it["className"] == "EditTodoForm" }, "classes").map { it["name"] })
         val sources = originals().mapValues { (file, text) -> if ("/final/" in file) YamlIO.dumpPlain(YamlIO.fromAny(raw(text))) else text }
         for (change in listOf("valid", "unknown", "message", "type", "limit")) {
@@ -186,7 +186,7 @@ class TodosWebDesignTest {
             val document = raw(sources.getValue(file)).toMutableMap()
             val form = (document["form"] as Map<*, *>).toMutableMap()
             form["fields"] = rows(form, "fields").map { field -> field.toMutableMap().also {
-                // メッセージ定義に無い検査（詳細の形式の検査）を足すと、バリデーションメッセージが不足する
+                // メッセージ定義に無い検査（詳細の形式の検査）を追加すると、バリデーションメッセージが不足する
                 if (change == "message" && it["name"] == "details") it["validations"] = listOf(mapOf("name" to "Pattern", "regexp" to "^a$"))
                 if (it["name"] == "title") {
                     if (change == "unknown") it["validations"] = listOf(mapOf("name" to "UnknownCheck"))

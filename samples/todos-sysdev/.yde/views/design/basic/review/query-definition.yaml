@@ -4,7 +4,7 @@ description: 基本設計の「一覧の検索条件」の項目一覧を並べ�
 rows: { idPattern: "QRY-*", schemaIds: [basic-query-list] }
 order: { schemaId: basic-query-list }
 columns:
-  - label: 区画
+  - label: セクション
     path: label
   - label: 読み出しの形
     path: kind

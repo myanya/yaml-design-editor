@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.json.JsonMapper;
 
-/** 保存した確定設計を表示用に読む。業務モデルや補正をここで再計算しない。 */
+/** 保存した確定設計を表示用に読む。業務モデルやオーバーライドをここで再計算しない。 */
 @Component
 public class WebCatalog {{
     final Map<String,Object> data;

@@ -22,13 +22,13 @@ class TodosServiceBindingsTest {
     private fun put(input: InMemoryDocumentStore, file: String, value: Any) = input.write(DocumentId(file), YamlIO.dumpPlain(YamlIO.fromAny(value)))
 
     @Test
-    fun `全操作の引数と入れ子の型と親のキーを保持する`() {
+    fun `全操作の引数と子エンティティの型と親のキーを保持する`() {
         val inputs = rows(document("design/detail/final/application-service-inputs.yaml"), "operations")
         assertEquals(15, inputs.size)
         val edit = inputs.single { it["action"] == "edit-todo" }
         assertEquals("java.time.LocalDate", rows(edit, "arguments").single { it["name"] == "createdOn" }["type"])
         assertTrue(rows(edit, "arguments").none { it["name"] == "comments" }, "コメントは編集の入力に無い")
-        // 並びの番号（row）は整数の入力で、明細テーブルの並び順（seq）の引数へ渡る
+        // 配列のインデックス（row）は整数の入力で、明細テーブルの並び順（seq）の引数へ渡る
         val editComment = inputs.single { it["action"] == "edit-todo-comment" }
         assertEquals("java.lang.Long", rows(editComment, "arguments").single { it["name"] == "row" }["type"])
         val clear = rows(edit, "classes").single { it["name"] == "EditTodoClear" }
@@ -48,14 +48,14 @@ class TodosServiceBindingsTest {
     }
 
     @Test
-    fun `物理名と呼出名の補正がServiceの本体まで届き 状態は状態の型の項目から読む`() {
+    fun `物理名と呼出名のオーバーライドがServiceの本体まで届き 状態は状態の型の項目から読む`() {
         val input = store()
         put(input, "design/detail/inputs/tables/corrections.yaml", raw("""
             corrections:
               - {id: DCOR-service-title, target: COL-todo.title, set: {name: subject}, reason: 検証}
         """.trimIndent()))
-        // 状態の遷移（どの状態のときに操作できるか）は、詳細設計では変えられない（業務の事実。基本設計の「状態と遷移」から運ぶ）
-        // Mapper の名前は、テーブルへの読み書きの項目（ACC-）への個別の判断で替える
+        // 状態の遷移（どの状態のときに操作できるか）は、詳細設計では変えられない（業務の事実。基本設計の「状態と遷移」から渡す）
+        // Mapper の名前は、テーブルアクセスの項目（ACC-）への個別のオーバーライドで替える
         put(input, "design/detail/inputs/decisions.yaml", mapOf(
             "inputId" to "INPUT-detail-decisions", "decisions" to listOf(
                 mapOf("id" to "DDEC-store", "target" to "ACC-todo", "set" to mapOf("mapper" to "TodoStore"), "reason" to "検証"),
@@ -69,7 +69,7 @@ class TodosServiceBindingsTest {
         assertTrue(rows(start, "steps").any { it["call"] == "TodoStore.startTodo" })
         val process = raw(plan.outputs.single { it.document.value == "design/detail/final/processes/start-todo.yaml" }.text)
         val check = rows(process, "steps").single { it["checkMode"] == "state" }
-        assertEquals(listOf("ENC-todo-OPEN"), check["allowed"], "実行できる状態は、状態の型の定数を ID で参照する（定数の名前は、読む側が解決する）")
+        assertEquals(listOf("ENC-todo-OPEN"), check["allowed"], "実行できる状態は、状態の型の定数を ID で参照する（定数の名前は、参照元が解決する）")
         assertEquals("status", check["stateField"])
         val program = plan.outputs.single { it.generator == "application-service-programs" }.text
         assertTrue("getSubject()" in program)
@@ -77,7 +77,7 @@ class TodosServiceBindingsTest {
     }
 
     private fun probe(input: InMemoryDocumentStore, generator: String) {
-        // 依存生成を省く検査では、確定値を生成物の印のない入力として用意する（操作の入力は、基本設計の操作の項目を解いた形から読む）。
+        // 依存生成を省く検査では、確定値を生成物の印のない入力として用意する（操作の入力は、基本設計の操作の参照解決済みのレコードから読む）。
         TodosSysdevFiles.inputs(sample).filter {
             val path = it.toString().replace('\\', '/')
             path.endsWith(".yaml") && ("/final/" in path || path.endsWith("/composed/operations-resolved.yaml"))
@@ -93,7 +93,7 @@ class TodosServiceBindingsTest {
     }
 
     @Test
-    fun `存在しない入力と受け手を勝手に追加せず拒否する`() {
+    fun `存在しない入力と対象エンティティを勝手に追加せず拒否する`() {
         for (argument in listOf("missing", "id", "class")) {
             val input = store()
             probe(input, "application-service-inputs")

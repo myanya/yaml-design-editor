@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Form と行モデルの共通型、物理名の補正、生成できない入力の停止を確認する。 */
+/** Form と行モデルの共通型、物理名のオーバーライド、生成できない入力の停止を確認する。 */
 class TodosJavaModelsTest {
     private val sample = Path.of("samples/todos-sysdev")
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
@@ -61,11 +61,11 @@ class TodosJavaModelsTest {
     }
 
     @Test
-    fun `物理名の補正は行モデルへ伝わり SQLとJavaの不一致と名前衝突は停止する`() {
+    fun `物理名のオーバーライドは行モデルへ伝わり SQLとJavaの不一致と名前衝突は停止する`() {
         val input = store()
         val correctionFile = "design/detail/inputs/tables/corrections.yaml"
         val correction = raw(input.read(DocumentId(correctionFile))!!.text).toMutableMap()
-        correction["corrections"] = listOf(mapOf("id" to "DCOR-java", "target" to "COL-todo.title", "set" to mapOf("name" to "subject"), "reason" to "物理名の補正の検証"))
+        correction["corrections"] = listOf(mapOf("id" to "DCOR-java", "target" to "COL-todo.title", "set" to mapOf("name" to "subject"), "reason" to "物理名のオーバーライドの検証"))
         write(input, correctionFile, correction)
         val changed = Generators.plan(WorkspaceSession(input), setOf("application-data-model"))
         assertEquals(emptyList(), changed.errors)

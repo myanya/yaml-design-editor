@@ -1,5 +1,5 @@
 id: basic-type-changes-input
-name: 共通型の補正候補（生成の入力）
+name: 共通型のオーバーライド候補（生成の入力）
 rows:
   schemaIds:
     - basic-type-changes

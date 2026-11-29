@@ -32,14 +32,14 @@ input:
           row:
             $view: detail-document-additions
             $one: true
-      # 詳細設計の項目への個別の判断（対象の ID と set）
+      # 詳細設計のレコードへの個別のオーバーライド（対象の ID と set）
       design/detail/inputs/decisions.yaml:
         $apply: input-document
         $with:
           row:
             $view: detail-decisions
             $one: true
-      # 詳細設計の方式の指定（全体の判断）
+      # 詳細設計の方式の指定（全体の方針指定）
       design/detail/inputs/specifications.yaml:
         $apply: input-document
         $with:

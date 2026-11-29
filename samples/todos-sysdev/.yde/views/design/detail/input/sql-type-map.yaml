@@ -1,6 +1,6 @@
 id: sql-type-map
 name: 型対応表（論理型 → SQL）
-description: 型対応表（design/detail/inputs/tables/sql-types.yaml）を、論理型の値（基本設計項目一覧（論理型））と並べて見せる。「埋めた形」は穴を論理型の値で埋めた SQL の型 補正と台帳の追加は保存済みの確定値に含む。
+description: 型対応表（design/detail/inputs/tables/sql-types.yaml）を、論理型の値（基本設計項目一覧（論理型））と並べて表示する。「埋めた形」はプレースホルダを論理型の値で埋めた SQL の型 オーバーライドと台帳の追加は保存済みの確定値に含む。
 rows:
   idPattern: SQL-*
 order:
@@ -32,7 +32,7 @@ columns:
         - path: sql
   - label: 説明
     path: description
-  - label: 補正
+  - label: オーバーライド
     backlinks:
       schemaIds:
         - detail-corrections

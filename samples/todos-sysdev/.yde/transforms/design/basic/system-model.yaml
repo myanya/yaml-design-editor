@@ -1,5 +1,5 @@
 id: system-model
-name: 設計書で共有する補正後の業務モデル
+name: 設計書で共有するオーバーライド後の業務モデル
 scope: business
 dependsOn:
   - basic-entities

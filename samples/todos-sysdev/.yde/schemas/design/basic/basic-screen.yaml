@@ -2,10 +2,10 @@ id: basic-screen
 name: 基本設計項目一覧（画面）
 kind: document
 description: >-
-  抽象システムモデルの「画面」。1 画面を 1 ファイルにし、画面・絞り込み・区画・ボタンを項目の形で持つ（ADR-0042）。
+  抽象システムモデルの「画面」。1 画面を 1 ファイルにし、画面・絞り込み・セクション・ボタンを ID 付きレコードで持つ（ADR-0042）。
   操作の画面は、入力画面・確認画面・確定を操作ごとの 1 ファイルにまとめる（入力画面と確認画面は、それぞれ画面の ID を持つ）。
-  同じ段の項目（操作・入力・一覧の検索条件・エンティティ・項目・型・遷移・データの決まり）は ID で指し、
-  指した先にある値（ボタンの名称と表示条件、区画の名称と列、入力の決まり、断りの文）は写さない。
+  同じ段の項目（操作・入力・一覧の検索条件・エンティティ・項目・型・遷移・データ制約）は ID で参照し、
+  参照先にある値（ボタンの名称と表示条件、セクションの名称と列、入力の制約、エラーメッセージ）はコピーしない。
   画面の項目があるエンティティと操作が、ダッシュボードからたどれる範囲になる。source は導出元（業務モデル）の識別子。生成物で、手で直さない。
 match: design/basic/final/screens/*.yaml
 entity:
@@ -20,11 +20,11 @@ definitions:
         label: 設計項目ID
         type: id
         required: true
-        description: BTN-画面.操作（区画や表の行のボタンは BTN-画面.区画.操作）
+        description: BTN-画面.操作（セクションや表の行のボタンは BTN-画面.セクション.操作）
       - key: label
         label: 名称
         type: string
-        description: この画面でだけ名称を変えるとき（個別の判断）。書かなければ、操作の名称
+        description: この画面でだけ名称を変えるとき（個別のオーバーライド）。書かなければ、操作の名称
       - key: operation
         label: 操作
         type: ref
@@ -65,7 +65,7 @@ root:
     - key: seq
       label: 並び順
       type: string
-      description: 一覧画面・詳細画面・操作の画面の順で、それぞれ業務モデルでの並び順。読む側が画面を並べるのに使う
+      description: 一覧画面・詳細画面・操作の画面の順で、それぞれ業務モデルでの並び順。参照元が画面を並べるのに使う
     - key: label
       label: 名称
       type: string
@@ -74,7 +74,7 @@ root:
       label: 説明
       type: string
     - key: start
-      label: 起点の画面
+      label: 遷移元画面
       type: boolean
     - key: url
       label: URL
@@ -85,7 +85,7 @@ root:
       type: ref
       idPatterns:
         - ENT-*
-      description: 詳細画面が見せる要素のエンティティ
+      description: 詳細画面が表示する要素のエンティティ
     - key: operation
       label: 操作
       type: ref
@@ -124,13 +124,13 @@ root:
     - key: buttons
       label: 画面のボタン
       type: array
-      description: 一覧画面では上部の操作、詳細画面では見せている要素を受け手にする操作
+      description: 一覧画面では上部の操作、詳細画面では表示している要素を対象にする操作
       item:
         type: ボタン
     - key: sections
-      label: 区画
+      label: セクション
       type: array
-      description: 一覧画面の区画。名称・行・列・条件は、指した検索条件が持つ
+      description: 一覧画面のセクション。名称・行・列・条件は、参照した検索条件が持つ
       item:
         type: object
         fields:
@@ -138,11 +138,11 @@ root:
             label: 設計項目ID
             type: id
             required: true
-            description: SEC-画面.区画
+            description: SEC-画面.セクション
           - key: label
             label: 名称
             type: string
-            description: この画面でだけ名称を変えるとき（個別の判断）。書かなければ、検索条件の名称
+            description: この画面でだけ名称を変えるとき（個別のオーバーライド）。書かなければ、検索条件の名称
           - key: query
             label: 一覧の検索条件
             type: ref
@@ -161,7 +161,7 @@ root:
           - key: cell
             label: セルの行き先
             type: object
-            description: 集計の区画のセルを選ぶと、その行と列で絞った一覧へ進む
+            description: 集計のセクションのセルを選ぶと、その行と列で絞った一覧へ進む
             fields:
               - key: to
                 label: 行き先
@@ -174,9 +174,9 @@ root:
             item:
               type: ボタン
     - key: items
-      label: 見せる項目
+      label: 表示する項目
       type: array
-      description: 詳細画面に並べる値の項目。名称と型は、指した項目が持つ
+      description: 詳細画面に並べる値の項目。名称と型は、参照した項目が持つ
       item:
         type: object
         fields:
@@ -195,7 +195,7 @@ root:
     - key: tables
       label: 表
       type: array
-      description: 詳細画面の表（繰り返しの項目と、入れ子で持つ要素）。名称と列は、指した項目とエンティティが持つ
+      description: 詳細画面の表（繰り返しの項目と、子エンティティ）。名称と列は、参照した項目とエンティティが持つ
       item:
         type: object
         fields:
@@ -207,7 +207,7 @@ root:
           - key: label
             label: 名称
             type: string
-            description: この画面でだけ名称を変えるとき（個別の判断）。書かなければ、項目の名称
+            description: この画面でだけ名称を変えるとき（個別のオーバーライド）。書かなければ、項目の名称
           - key: item
             label: 項目
             type: ref
@@ -215,7 +215,7 @@ root:
               - FLD-*
             required: true
           - key: entity
-            label: 入れ子で持つ要素
+            label: 子エンティティ
             type: ref
             idPatterns:
               - ENT-*
@@ -225,9 +225,9 @@ root:
             item:
               type: ボタン
     - key: hidden
-      label: 画面が持ち回す入力
+      label: 画面が引き継ぐ入力
       type: array
-      description: 人は入力せず、hidden 項目で持ち回す入力（行のボタンが運ぶ並びの番号と、画面が受け手から読む値）
+      description: 人は入力せず、hidden 項目で引き継ぐ入力（行のボタンが渡す配列のインデックスと、画面が対象エンティティから読む値）
       item:
         type: ref
         idPatterns:
@@ -273,7 +273,7 @@ root:
           label: リクエスト
           type: string
         - key: shows
-          label: 見せる入力
+          label: 表示する入力
           type: array
           item:
             type: ref
@@ -299,11 +299,11 @@ root:
           label: リクエスト
           type: string
         - key: notice
-          label: 完了の知らせ
+          label: 完了通知
           type: string
           description: メッセージのキー
         - key: refusals
-          label: 断る理由
+          label: 拒否する理由
           type: array
           item:
             type: object
@@ -321,7 +321,7 @@ root:
                   - value: precondition
                     label: 前提が合わない
                   - value: rule
-                    label: データの決まりに合わない
+                    label: データ制約に合わない
               - key: transition
                 label: 遷移
                 type: ref
@@ -333,14 +333,14 @@ root:
                 idPatterns:
                   - PRE-*
               - key: rule
-                label: データの決まり
+                label: データ制約
                 type: ref
                 idPatterns:
                   - RUL-*
     - key: decisions
-      label: 当てた個別の判断
+      label: 適用した個別のオーバーライド
       type: array
-      description: この画面の項目に当てた個別の判断（どの場所を、どの値に、どの判断で置き換えたか）。判断が無ければ書かない
+      description: この画面の項目に適用した個別のオーバーライド（どの場所を、どの値に、どのオーバーライドで置き換えたか）。オーバーライドが無ければ書かない
       item:
         type: any
   unknownFields: error

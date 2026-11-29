@@ -41,7 +41,7 @@ class BusinessWebIntegrationTest {
         return String.join("&",pairs);
     }
     String fields(String... kv){var p=new ArrayList<String>();for(int i=0;i<kv.length;i+=2)p.add(enc(kv[i])+"="+enc(kv[i+1]));return String.join("&",p);}
-    /** 入力画面が運ぶ隠し項目（読んだときの版など）。戻り先（from）は、呼ぶ側が決める。 */
+    /** 入力画面が引き継ぐ隠し項目（読んだときの版など）。戻り先（from）は、呼ぶ側が決める。 */
     String carried(String html) {
         var pairs=new ArrayList<String>();for(String pair:hidden(html).split("&"))if(!pair.isEmpty()&&!pair.startsWith("from="))pairs.add(pair);
         return pairs.isEmpty()?"":"&"+String.join("&",pairs);
@@ -98,17 +98,17 @@ class BusinessWebIntegrationTest {
         String id=jdbc.queryForObject("select id from todo where title='同時更新の対象'",String.class);
         assertEquals(0L,jdbc.queryForObject("select version from todo where id=?",Long.class,id));
         String base="/todo/"+id+"/add-todo-comment";
-        // A さんが入力画面を開く（読んだときの版 0 を、隠し項目が運ぶ）
+        // A さんが入力画面を開く（読んだときの版 0 を、隠し項目が渡す）
         String opened=get(base);assertTrue(carried(opened).contains("version=0"),carried(opened));
         // B さんが先に更新する（版が 1 に進む）
         execute("/todo/"+id+"/add-todo-task",fields("title","B さんの作業"));
         assertEquals(1L,jdbc.queryForObject("select version from todo where id=?",Long.class,id));
-        // A さんの古い画面からは、確認か確定のどちらかで断られ、何も書かれない（確認の検査を持たない操作は、確定で確かめる）
+        // A さんの古い画面からは、確認か確定のどちらかで拒否され、何も書かれない（確認の検査を持たない操作は、確定でチェックする）
         String attempt=post(base+"/confirm",fields("date",today,"body","A さんのコメント")+carried(opened)+"&from=todo-dashboard");
         if(attempt.contains("name=\"token\""))attempt=post(base,hidden(attempt));
         assertTrue(attempt.contains("ほかの人が先に更新しました"),attempt);
         assertEquals(0L,jdbc.queryForObject("select count(*) from todo_comments where todo_id=?",Long.class,id));
-        // 確認画面を出した後に更新が入った場合も、確定で断られる
+        // 確認画面を出した後に更新が入った場合も、確定で拒否される
         String confirm=post(base+"/confirm",fields("date",today,"body","A さんのコメント")+carried(get(base))+"&from=todo-dashboard");
         assertTrue(confirm.contains("name=\"token\""),confirm);
         executeNoForm("/todo/"+id+"/start-todo");
@@ -140,7 +140,7 @@ class BusinessWebIntegrationTest {
         String id=jdbc.queryForObject("select id from todo where title='コメントの対象'",String.class);
         execute("/todo/"+id+"/add-todo-comment",fields("date",today,"body","一つ目"));
         execute("/todo/"+id+"/add-todo-comment",fields("date",today,"body","二つ目"));
-        // 詳細画面のコメントの行に、番号（並び順）を運ぶボタンが出る。一覧の行には出ない
+        // 詳細画面のコメントの行に、番号（並び順）を渡すボタンが出る。一覧の行には出ない
         String detail=decode(get("/todo/"+id));
         for(String row:List.of("1","2")) {
             assertTrue(Pattern.compile("/todo/"+id+"/edit-todo-comment\\?[^\"]*\\brow="+row+"\\b").matcher(detail).find(),detail);
@@ -148,12 +148,12 @@ class BusinessWebIntegrationTest {
         }
         String dashboard=get("/");assertFalse(dashboard.contains("edit-todo-comment")||dashboard.contains("delete-todo-comment"),dashboard);
         String origin="&from=todo&origin="+id;
-        // 編集: 入力画面に選んだ行の今の値が入り、番号は hidden で持ち回す
+        // 編集: 入力画面に選んだ行の今の値が入り、番号は hidden で引き継ぐ
         String base="/todo/"+id+"/edit-todo-comment";
         String input=get(base+"?row=2"+origin);
         assertTrue(input.contains("二つ目")&&!input.contains("一つ目"),input);
         assertTrue(hidden(input).contains("row=2"),hidden(input));
-        // 入力画面が運ぶ版（hidden）も、番号と一緒に持ち回す
+        // 入力画面が引き継ぐ版（hidden）も、番号と一緒に引き継ぐ
         String version=java.util.Arrays.stream(hidden(input).split("&")).filter(pair->pair.startsWith("version=")).findFirst().map(pair->"&"+pair).orElseThrow();
         String unchanged=post(base+"/confirm",fields("row","2","date",today,"body","二つ目")+version+origin);
         assertTrue(unchanged.contains("変更はありません。"),unchanged);
@@ -162,7 +162,7 @@ class BusinessWebIntegrationTest {
         assertEquals(List.of("一つ目","二つ目"),commentBodies(id));
         assertEquals(302,request(base,hidden(confirm)).statusCode());
         assertEquals(List.of("一つ目","直した <&>"),commentBodies(id));
-        // 削除: 確認画面から始まり、対象の行を見せて、その 1 件だけを消す
+        // 削除: 確認画面から始まり、対象の行を表示して、その 1 件だけを削除する
         String remove="/todo/"+id+"/delete-todo-comment";
         String removing=get(remove+"/confirm?row=1"+origin);
         assertTrue(removing.contains("一つ目")&&removing.contains("name=\"token\""),removing);

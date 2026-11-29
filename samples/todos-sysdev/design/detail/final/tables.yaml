@@ -217,7 +217,7 @@ tables:
         columns:
           - column: COL-todo.status
           - column: COL-todo.due_on
-        reason: ダッシュボードの「期限超過」の区画で、TODO を状態（未着手・対応中）と期限（今日より前）で絞るため
+        reason: ダッシュボードの「期限超過」のセクションで、TODO を状態（未着手・対応中）と期限（今日より前）で絞るため
   - seq: '04'
     id: TBL-todo_task
     name: todo_task
@@ -242,7 +242,7 @@ tables:
         name: todo_id
         role: parent
         label: TODOのID
-        description: 入れ子で持つ外側のエンティティの行の ID（親のテーブルの主キーを指す）
+        description: ネストして持つ外側のエンティティの行の ID（親のテーブルの主キーを参照する）
         sqlType: SQL-common.TODO番号
         notNull: true
         referencesTable: TBL-todo
@@ -284,7 +284,7 @@ tables:
         name: deleted
         role: deleted
         label: 削除の印
-        description: 消した行に true を立てる（論理削除）。読む・数える読み書きは、false の行だけを対象にする
+        description: 削除した行に true を立てる（論理削除）。読み取りと件数取得のテーブルアクセスは、false の行だけを対象にする
         sqlType: SQL-boolean
         notNull: true
         default: false
@@ -324,7 +324,7 @@ tables:
         name: todo_id
         role: parent
         label: TODOのID
-        description: 配列・マップを持つエンティティの行の ID（親のテーブルの主キーを指す）
+        description: 配列・マップを持つエンティティの行の ID（親のテーブルの主キーを参照する）
         sqlType: SQL-common.TODO番号
         notNull: true
         primaryKey: 1
@@ -405,7 +405,7 @@ tables:
         name: todo_id
         role: parent
         label: TODOのID
-        description: 配列・マップを持つエンティティの行の ID（親のテーブルの主キーを指す）
+        description: 配列・マップを持つエンティティの行の ID（親のテーブルの主キーを参照する）
         sqlType: SQL-common.TODO番号
         notNull: true
         primaryKey: 1
@@ -467,7 +467,7 @@ tables:
         name: todo_id
         role: parent
         label: TODOのID
-        description: 配列・マップを持つエンティティの行の ID（親のテーブルの主キーを指す）
+        description: 配列・マップを持つエンティティの行の ID（親のテーブルの主キーを参照する）
         sqlType: SQL-common.TODO番号
         notNull: true
         primaryKey: 1
@@ -630,16 +630,16 @@ mappings:
     id: SQL-seq
     literal: number
     sql: INTEGER
-    description: 詳細設計だけの型。明細と入れ子のテーブルの並び順（1 から）
+    description: 詳細設計だけの型。明細とネストのテーブルの並び順（1 から）
   - seq: '16'
     id: SQL-key
     literal: string
     sql: VARCHAR
-    description: 詳細設計だけの型。マップの項目を写した明細テーブルのキー（業務モデルのマップのキー）
+    description: 詳細設計だけの型。マップの項目をコピーした明細テーブルのキー（業務モデルのマップのキー）
   - seq: '17'
     id: SQL-int
     literal: number
     sql: INTEGER
-    description: 組込みの整数（型の名前を持たない整数の項目）。方式が足す項目（同時更新を検出する版など）が使う
+    description: 組込みの整数（型の名前を持たない整数の項目）。方式が追加する項目（同時更新を検出する版など）が使う
 decisions: []
 documentId: SYS-physical-final

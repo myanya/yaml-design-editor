@@ -12,7 +12,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * samples/todos-sysdev（todos を業務モデルにしたシステム開発の設計書体系）: 設計書の生成物が業務モデルの写しから作り直した
+ * samples/todos-sysdev（todos を業務モデルにしたシステム開発の設計書体系）: 設計書の生成物が業務モデルのコピーから作り直した
  * 内容と同じ（最新）で、ワークスペース全体の検証にエラーが無い（設計の対応の検査を含む）。業務モデルや生成の定義を直したら、
  * `./gradlew runCli -q --args="generate samples/todos-sysdev --apply"` で作り直す。
  */
@@ -23,11 +23,11 @@ class TodosSysdevTest {
     fun `生成物は最新`() {
         val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(root)))
         assertEquals(emptyList(), plan.errors)
-        assertTrue(plan.upToDate, "生成物が最新ではありません（作る ${plan.created} ・作り直す ${plan.updated} ・消す ${plan.deleted}）。generate samples/todos-sysdev --apply で作り直します")
+        assertTrue(plan.upToDate, "生成物が最新ではありません（作る ${plan.created} ・作り直す ${plan.updated} ・削除する ${plan.deleted}）。generate samples/todos-sysdev --apply で作り直します")
     }
 
     /**
-     * データ系（エンティティ定義書・テーブル設計書・テーブルアクセス設計書）の決め打ちの規則が、業務モデルから計算で効いていること:
+     * データ系（エンティティ定義書・テーブル設計書・テーブルアクセス設計書）の固定の規則が、業務モデルから計算で効いていること:
      * 一覧の行と個票は 1 テーブル・明細テーブル・予約語の末尾の _・同じテーブルへの値は 1 つの update・前提の件数・CRUD 表。
      */
     @Test
@@ -41,14 +41,14 @@ class TodosSysdevTest {
         val historyColumns = list(tables.getValue("todo_history"), "columns").map { (it as Map<*, *>)["name"] }
         assertEquals(listOf("todo_id", "seq", "date", "action", "from_", "to_", "note", "resume_on"), historyColumns, "予約語は末尾に _")
         val taskColumns = list(tables.getValue("todo_task"), "columns").map { (it as Map<*, *>)["name"] }
-        assertEquals(listOf("id", "todo_id", "seq", "title", "done", "deleted"), taskColumns, "入れ子の型は親の ID と並び順を足す。最後の deleted は、詳細設計の方式の指定（論理削除）が足す")
+        assertEquals(listOf("id", "todo_id", "seq", "title", "done", "deleted"), taskColumns, "子エンティティの型は親の ID と並び順を追加する。最後の deleted は、詳細設計の方式の指定（論理削除）が追加する")
         val methods = list(doc("design/detail/final/table-access/todo.yaml"), "methods").map { it as Map<*, *> }
         val complete = methods.single { it["name"] == "completeTodo" }
-        assertEquals(listOf("completed_on", "result", "status", "updated_on", "version"), list(complete, "set").map { (it as Map<*, *>)["item"] }, "同じテーブルへの値は 1 つの update（最後の version は、同時更新を版で検出する方式が足す）")
+        assertEquals(listOf("completed_on", "result", "status", "updated_on", "version"), list(complete, "set").map { (it as Map<*, *>)["item"] }, "同じテーブルへの値は 1 つの update（最後の version は、同時更新を版で検出する方式が追加する）")
         val count = list(doc("design/detail/final/table-access/todo-task.yaml"), "methods").map { it as Map<*, *> }.single { it["precondition"] == "PRE-complete-todo.no-open-task" }
-        assertEquals(listOf("ACT-complete-todo"), count["sources"], "メソッドは、作る元（基本設計の操作）と、前提の項目を ID で指す")
+        assertEquals(listOf("ACT-complete-todo"), count["sources"], "メソッドは、作る元（基本設計の操作）と、前提の項目を ID で参照する")
         val conditions = list(count, "where").map { (it as Map<*, *>).filterKeys { key -> key != "column" && key != "columnId" } }
-        assertEquals<List<*>>(listOf(mapOf("item" to "todo_id", "param" to "id"), mapOf("item" to "done", "equals" to false), mapOf("item" to "deleted", "equals" to false)), conditions, "最後の条件は、論理削除の方式が足す（消した作業項目は数えない）")
+        assertEquals<List<*>>(listOf(mapOf("item" to "todo_id", "param" to "id"), mapOf("item" to "done", "equals" to false), mapOf("item" to "deleted", "equals" to false)), conditions, "最後の条件は、論理削除の方式が追加する（削除した作業項目は数えない）")
         val todo = list(doc("design/basic/final/entities.yaml"), "entities").map { it as Map<*, *> }.single { it["id"] == "ENT-todo" }
         val operations = list(todo, "operations").map { it as Map<*, *> }
         fun status(action: String) = list(operations.single { it["action"] == action }, "writes")
@@ -60,8 +60,8 @@ class TodosSysdevTest {
 
     /**
      * 画面系（画面遷移定義書・画面定義書・Controller・セッション情報設計）は、ダッシュボードを起点に業務モデルから計算で作る:
-     * 一覧画面 1・詳細画面 3（入れ子の作業項目は画面にしない）・入力画面 11・確認画面 14 の 29 画面。
-     * 並びの 1 件を番号で指す操作（コメントの編集・削除）は、詳細画面のその並びの表の行のボタンから始まり、番号は行が運ぶ。ビューは定義の索引の yde-view。
+     * 一覧画面 1・詳細画面 3（ネストの作業項目は画面にしない）・入力画面 11・確認画面 14 の 29 画面。
+     * 配列要素をインデックスで指定する操作（コメントの編集・削除）は、詳細画面のその配列の表の行のボタンから始まり、番号は行が渡す。ビューは定義の索引の yde-view。
      */
     @Test
     fun `画面系の設計書はダッシュボードを起点に計算で作る`() {
@@ -72,7 +72,7 @@ class TodosSysdevTest {
         val kinds = screenRecords.groupingBy { it["kind"].toString() }.eachCount() +
             mapOf("input" to screenRecords.count { it["input"] != null }, "confirm" to screenRecords.count { it["confirm"] != null })
         assertEquals(mapOf("list" to 1, "detail" to 3, "operation" to 15, "input" to 11, "confirm" to 15), kinds)
-        // 画面遷移は ID 付きレコード（NAV-）。遷移元・遷移先の画面と、きっかけの部品（区画・ボタン・項目）を ID で参照し、名称と URL はコピーしない
+        // 画面遷移は ID 付きレコード（NAV-）。遷移元・遷移先の画面と、トリガーのコンポーネント（セクション・ボタン・項目）を ID で参照し、名称と URL はコピーしない
         val transitions = list(doc("design/basic/final/transitions.yaml"), "transitions")
         assertEquals(mapOf("row-link" to 4, "cell" to 2, "button" to 11, "row-button" to 20, "item-link" to 3, "submit" to 11, "back" to 11, "execute" to 15),
             transitions.groupingBy { it["trigger"].toString() }.eachCount())
@@ -81,17 +81,17 @@ class TodosSysdevTest {
         assertEquals(mapOf("id" to "NAV-start-todo.confirm.execute", "from" to "SCR-start-todo.confirm", "trigger" to "execute", "toOrigin" to true, "notice" to "MSG-start-todo.done"),
             transitions.single { it["id"] == "NAV-start-todo.confirm.execute" })
         assertTrue(transitions.none { it["id"].toString().startsWith("NAV-start-todo.input") }, "入力画面の無い操作には、入力 → 確認の遷移が無い")
-        assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/transitions")), "文書の形の画面遷移定義書は作らない")
-        // 画面は項目の形（1 画面 1 ファイル）。操作・入力・行き先の画面は ID で指し、指した先にある値（名称・出す条件）は写さない
-        assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/todo-task.yaml")), "入れ子の型は詳細画面にしない")
-        // 読む側が使う形（画面を解いた形）では、指した先の値に置き換わっている
+        assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/transitions")), "ドキュメント形式の画面遷移定義書は作らない")
+        // 画面は ID 付きレコード（1 画面 1 ファイル）。操作・入力・行き先の画面は ID で参照し、参照先にある値（名称・出す条件）はコピーしない
+        assertTrue(java.nio.file.Files.notExists(root.resolve("design/basic/final/screens/todo-task.yaml")), "子エンティティの型は詳細画面にしない")
+        // 参照元が使う形（参照解決済みの画面）では、参照先の値に置き換わっている
         val resolved = doc("design/basic/composed/screens-resolved.yaml")
         fun resolved(kind: String, id: String) = list(resolved, kind).map { it["record"] as Map<*, *> }.single { it["id"] == id }
         val start = doc("design/basic/final/screens/start-todo.yaml")
         kotlin.test.assertNull(start["input"], "受け取る値が無い操作は、入力画面を作らない")
         assertEquals("GET /todo/{id}/start-todo/confirm", (start["confirm"] as Map<*, *>)["request"])
         assertEquals(listOf(mapOf("value" to "OPEN", "label" to "未着手")), resolved("operations", "start-todo")["shownWhen"], "ボタンは Lifecycle の状態で出す")
-        // 並びの 1 件を番号で指す操作: 起点は詳細画面のその並びの表の行だけ。番号は入力の項目に出さず、画面が持ち回す入力にする
+        // 配列要素をインデックスで指定する操作: 起点は詳細画面のその配列の表の行だけ。番号は入力の項目に出さず、画面が引き継ぐ入力にする
         val editComment = doc("design/basic/final/screens/edit-todo-comment.yaml")
         assertEquals(listOf("PRM-edit-todo-comment.date", "PRM-edit-todo-comment.body"), (editComment["input"] as Map<*, *>)["items"], "番号は人が入れない")
         assertTrue("PRM-edit-todo-comment.row" in (editComment["hidden"] as List<*>))
@@ -105,14 +105,14 @@ class TodosSysdevTest {
         val commentsTable = list(todoDetail, "tables").single { it["id"] == "SEC-todo.comments" }
         assertEquals(listOf("ACT-edit-todo-comment" to "SCR-edit-todo-comment.input", "ACT-delete-todo-comment" to "SCR-delete-todo-comment.confirm"),
             list(commentsTable, "rowButtons").map { it["operation"] to it["to"] })
-        kotlin.test.assertNull(list(todoDetail, "tables").single { it["id"] == "SEC-todo.history" }["rowButtons"], "行を指す操作の無い並びには、行のボタンを書かない")
+        kotlin.test.assertNull(list(todoDetail, "tables").single { it["id"] == "SEC-todo.history" }["rowButtons"], "行を参照する操作の無い並びには、行のボタンを書かない")
         assertTrue(list(todoDetail, "buttons").none { "todo-comment" in it["operation"].toString() && it["operation"] != "ACT-add-todo-comment" }, "画面のボタンには出さない")
-        assertTrue(list(todoDetail, "buttons").none { it.containsKey("label") }, "ボタンの名称は写さない（操作の名称）")
+        assertTrue(list(todoDetail, "buttons").none { it.containsKey("label") }, "ボタンの名称はコピーしない（操作の名称）")
         val list = doc("design/basic/final/screens/todo-dashboard.yaml")
         assertTrue("edit-todo-comment" !in list.toString() && "delete-todo-comment" !in list.toString(), "一覧の行のボタンにも出さない")
         assertEquals(listOf("ACT-register-todo", "ACT-add-category", "ACT-add-tag"), list(list, "buttons").map { it["operation"] }, "上部のボタンはダッシュボードに書いた順")
-        assertEquals(listOf("QRY-todo-dashboard.overdue", "SCR-todo"), list(list, "sections").first().let { listOf(it["query"], (it["link"] as Map<*, *>)["to"]) }, "区画は検索条件を、行の ID は詳細画面を指す")
-        // 解いた形では、ボタンの名称と行き先が読む側の書き方になる
+        assertEquals(listOf("QRY-todo-dashboard.overdue", "SCR-todo"), list(list, "sections").first().let { listOf(it["query"], (it["link"] as Map<*, *>)["to"]) }, "セクションは検索条件を、行の ID は詳細画面を参照する")
+        // 参照解決済みの形では、ボタンの名称と行き先が参照元の書き方になる
         assertEquals(listOf("TODOを登録する" to "register-todo/input"), list(resolved("lists", "todo-dashboard"), "buttons").take(1).map { it["label"] to it["to"] })
         // 画面の項目があるエンティティと操作が、ダッシュボードからたどれる範囲
         val reach = resolved["reach"] as Map<*, *>
@@ -127,8 +127,8 @@ class TodosSysdevTest {
     }
 
     /**
-     * 画面設計書（部品の木とフォームのクラス）と一覧の読み出し（Mapper の select）は、業務モデルから計算で作る:
-     * 入力検査は業務の型から・値を消すは効果から・区画の条件と計算の列は写す規則から（「手で書く」は無い）。
+     * 画面設計書（コンポーネントツリーとフォームのクラス）と一覧の読み出し（Mapper の select）は、業務モデルから計算で作る:
+     * 入力バリデーションは業務の型から・値を削除するは効果から・セクションの条件と計算の列はコピーする規則から（「手で書く」は無い）。
      */
     @Test
     fun `画面設計書と一覧の読み出しは計算で作る`() {
@@ -140,77 +140,77 @@ class TodosSysdevTest {
         val result = list(form, "fields").single { it["name"] == "result" }
         assertEquals(listOf(mapOf("name" to "NotNull"), mapOf("name" to "Size", "min" to 1)), result["validations"])
         // 操作の画面は ID 付きレコード: テンプレート（PAGE-）は基本設計の入力画面・確認画面（SCR-）を、Form（FRM-）の項目は入力パラメータ（PRM-）を、
-        // レコードは処理の手順（PRC-。Form の入力パラメータの定義を読む先）を ID で参照する
+        // レコードは処理フロー（PRC-。Form の入力パラメータの定義を読む先）を ID で参照する
         assertEquals(listOf("PAGE-complete-todo", "SCR-complete-todo", "operation", "PRC-complete-todo", "FRM-complete-todo"),
             listOf(complete["id"], complete["source"], complete["kind"], complete["process"], form["id"]))
         assertEquals("PRM-complete-todo.result", result["param"])
         assertEquals(listOf("PAGE-complete-todo.input" to "SCR-complete-todo.input", "PAGE-complete-todo.confirm" to "SCR-complete-todo.confirm"),
             listOf("input", "confirm").map { (complete[it] as Map<*, *>).let { page -> page["id"] to page["screen"] } })
-        assertTrue(listOf("designId", "designKind", "origins", "screens").none { it in complete }, "文書の形のメタデータは持たない")
+        assertTrue(listOf("designId", "designKind", "origins", "screens").none { it in complete }, "ドキュメント形式のメタデータは持たない")
         val edit = doc("design/detail/final/screen-designs/operations/edit-todo.yaml").toString()
-        assertTrue("flag=clear.category" in edit, "値を消すのチェック")
+        assertTrue("flag=clear.category" in edit, "値を削除するのチェック")
         assertTrue("comments" !in edit, "コメント一覧は編集の入力に無い（追加・編集・削除の操作で変える）")
-        // 番号で指す操作の画面設計: 番号は Form の項目だが入力欄にせず hidden で持ち回す。行のボタンは、行の並び順（seq）を運ぶ
+        // インデックスで指定する操作の画面設計: 番号は Form の項目だが入力欄にせず hidden で引き継ぐ。行のボタンは、行の並び順（seq）を渡す
         val editCommentDesign = doc("design/detail/final/screen-designs/operations/edit-todo-comment.yaml")
         assertTrue(list(editCommentDesign["form"] as Map<*, *>, "fields").any { it["item"] == "row" })
         val inputForm = ((((editCommentDesign["input"] as Map<*, *>)["page"] as Map<*, *>)["body"] as List<*>).map { it as Map<*, *> }.single { "form" in it })["form"] as Map<*, *>
         assertEquals("FRM-edit-todo-comment", inputForm["object"], "入力画面のフォームは、Form を ID で参照する")
-        assertEquals(listOf("row", "version", "from"), inputForm["hidden"], "番号（行のボタンが運ぶ）と、読んだときの版（画面が受け手から読んで運ぶ）")
-        assertEquals(mapOf("table" to "comments", "param" to "row", "item" to "seq"), inputForm["row"], "初期値は、番号の指す行から読む")
+        assertEquals(listOf("row", "version", "from"), inputForm["hidden"], "番号（行のボタンが渡す）と、読んだときの版（画面が対象エンティティから読んで渡す）")
+        assertEquals(mapOf("table" to "comments", "param" to "row", "item" to "seq"), inputForm["row"], "初期値は、インデックスで指定する行から読む")
         assertTrue((inputForm["body"] as List<*>).none { ((it as Map<*, *>)["field"] as? Map<*, *>)?.get("item") == "row" }, "番号の入力欄は無い")
         val deleteCommentDesign = doc("design/detail/final/screen-designs/operations/delete-todo-comment.yaml")
         assertEquals(listOf(null, "PAGE-delete-todo-comment.confirm"), listOf(deleteCommentDesign["input"], (deleteCommentDesign["confirm"] as Map<*, *>)["id"]), "入力画面の無い操作は、確認画面のテンプレートだけを持つ")
-        assertTrue("対象の行（コメント一覧）" in deleteCommentDesign.toString(), "確認画面に、番号の指す行の今の値を見せる")
+        assertTrue("対象の行（コメント一覧）" in deleteCommentDesign.toString(), "確認画面に、インデックスで指定する行の今の値を表示する")
         val detailDesign = doc("design/detail/final/screen-designs/details/todo.yaml").toString()
         assertTrue("operation=ACT-delete-todo-comment, label=コメントを削除する, kind=link, to=GET /todo/{id}/delete-todo-comment/confirm, row={param=row, item=seq}, from=SCR-todo" in detailDesign, detailDesign.substringAfter("コメント一覧").take(600))
         val access = list(doc("design/detail/final/table-access/todo.yaml"), "methods")
         val overdue = access.single { it["name"] == "selectTodoDashboardOverdue" }
-        assertTrue((overdue["where"] as List<*>).any { (it as Map<*, *>).let { row -> row["item"] == "status" && row["op"] == "in" && row["values"] == listOf("OPEN", "IN_PROGRESS") } }, "区画の条件の State は値の条件")
+        assertTrue((overdue["where"] as List<*>).any { (it as Map<*, *>).let { row -> row["item"] == "status" && row["op"] == "in" && row["values"] == listOf("OPEN", "IN_PROGRESS") } }, "セクションの条件の State は値の条件")
         assertTrue(access.any { it["name"] == "findDetail" } && access.any { it["name"] == "selectAll" })
         val matrix = list(doc("design/detail/final/table-access/category.yaml"), "methods").single { it["name"] == "selectTodoDashboardCategories" }
         assertEquals("aggregate", matrix["kind"])
         val all = TodosSysdevFiles.documents(root)
-        assertTrue(all.none { "手で書く" in java.nio.file.Files.readString(it) }, "todos の業務モデルは、どれも写す規則で作れる")
+        assertTrue(all.none { "手で書く" in java.nio.file.Files.readString(it) }, "todos の業務モデルは、どれもコピーする規則で作れる")
     }
 
     /**
-     * エラーとメッセージ系（エラー定義書・メッセージ定義書・エラー設計書と、処理設計書のデータの決まりの手順）は、業務モデルから計算で作る:
-     * 確かめるのは操作が書くと破れうるデータの決まりだけ（中断の行の決まりは再開予定日を書く操作だけ）・確かめない決まりには理由・
-     * 受け取る値が原因の決まりは確認へでも確かめる・入れ子の要素の決まりは書いた後に件数で・使うメッセージのキーはどれもメッセージ定義書にある。
+     * エラーとメッセージ系（エラー定義書・メッセージ定義書・エラー設計書と、処理設計書のデータ制約のステップ）は、業務モデルから計算で作る:
+     * チェックするのは操作が書くと違反しうるデータ制約だけ（中断の行の制約は再開予定日を書く操作だけ）・チェックしない制約には理由・
+     * 受け取る値が原因の制約は確認へでもチェックする・子エンティティの制約は書いた後に件数で・使うメッセージのキーはどれもメッセージ定義書にある。
      */
     @Test
     fun `エラーとメッセージ系の設計書は業務モデルから計算で作る`() {
         fun doc(path: String) = dev.toros.yde.yaml.YamlIO.toAny(dev.toros.yde.yaml.YamlIO.parseFirst(java.nio.file.Files.readString(root.resolve(path)))!!) as Map<*, *>
         fun list(m: Map<*, *>, key: String) = (m[key] as List<*>).map { it as Map<*, *> }
-        // エラー（基本設計）は項目の形: 操作が断るとき 1 件を 1 項目にし、種類・操作・原因・出すメッセージを ID で指す。
-        // どう確かめるか（Java か SQL か）は持たない（詳細設計の処理の手順が持つ）
+        // エラー（基本設計）は ID 付きレコード: 操作が拒否するとき 1 件を 1 項目にし、種類・操作・原因・出すメッセージを ID で参照する。
+        // どうチェックするか（Java か SQL か）は持たない（詳細設計の処理フローが持つ）
         val errors = doc("design/basic/final/errors.yaml")
         val refusals = list(errors, "errors")
         fun operationsOf(rule: String) = refusals.filter { it["cause"] == "RUL-$rule" }.map { it["operation"] }
-        assertEquals(listOf<Any?>("ACT-suspend-todo"), operationsOf("resume-not-before-suspend"), "中断の行の決まりは、再開予定日を書く操作だけが確かめる")
-        assertEquals(listOf<Any?>("ACT-complete-todo"), operationsOf("closed-has-completed-on"), "状態を完了以外に書く操作は、完了の決まりを確かめない")
-        assertEquals(emptyList<Any?>(), operationsOf("has-detail") + operationsOf("in-category.outMax"), "書かれた場所の決まりと、警告の決まりは断らない")
+        assertEquals(listOf<Any?>("ACT-suspend-todo"), operationsOf("resume-not-before-suspend"), "中断の行の制約は、再開予定日を書く操作だけがチェックする")
+        assertEquals(listOf<Any?>("ACT-complete-todo"), operationsOf("closed-has-completed-on"), "状態を完了以外に書く操作は、完了の制約をチェックしない")
+        assertEquals(emptyList<Any?>(), operationsOf("has-detail") + operationsOf("in-category.outMax"), "書かれた場所の制約と、警告の制約は拒否しない")
         val completeResult = refusals.single { it["id"] == "ERR-complete-todo.check.closed-has-result" }
-        assertEquals(listOf("ERK-input-rule", listOf("PRM-complete-todo.result"), "MSG-check.closed-has-result"), listOf(completeResult["kind"], completeResult["inputs"], completeResult["message"]), "受け取る値が原因の決まりは、その入力の欄の横にも出す")
+        assertEquals(listOf("ERK-input-rule", listOf("PRM-complete-todo.result"), "MSG-check.closed-has-result"), listOf(completeResult["kind"], completeResult["inputs"], completeResult["message"]), "受け取る値が原因の制約は、その入力の欄の横にも出す")
         assertEquals(listOf("ERK-state", "TRN-todo-lifecycle.complete-todo"), refusals.single { it["id"] == "ERR-complete-todo.state" }.let { listOf(it["kind"], it["cause"]) })
-        assertTrue(listOf("constraints", "operations").none { it in errors.keys } && refusals.none { "by" in it.keys }, "確かめ方と、入力の検査の写しは持たない")
+        assertTrue(listOf("constraints", "operations").none { it in errors.keys } && refusals.none { "by" in it.keys }, "チェック方法と、入力バリデーションのコピーは持たない")
         val complete = doc("design/detail/final/processes/complete-todo.yaml")
         val confirm = list(complete, "confirm").single()
         assertEquals("checkCompleteTodo", confirm["method"])
         assertEquals(
             listOf("RUL-completed-not-before-created" to "date", "RUL-closed-has-completed-on" to "date", "RUL-closed-has-result" to "result"),
-            list(confirm, "constraints").map { it["constraint"] to it["field"] }, "受け取る値が原因で破れうる決まりは、確認へでも確かめる",
+            list(confirm, "constraints").map { it["constraint"] to it["field"] }, "受け取る値が原因で違反しうる制約は、確認へでもチェックする",
         )
         val steps = list(complete, "steps")
-        assertTrue(steps.indexOfLast { it["step"] == "write" } < steps.indexOfFirst { it["constraint"] == "RUL-closed-has-no-open-task" }, "入れ子の要素の決まりは書いた後に数える")
-        assertTrue(steps.single { it["constraint"] == "RUL-closed-has-no-open-task" }["by"].toString().startsWith("SQL"), "確かめ方は、詳細設計の処理の手順が持つ")
+        assertTrue(steps.indexOfLast { it["step"] == "write" } < steps.indexOfFirst { it["constraint"] == "RUL-closed-has-no-open-task" }, "子エンティティの制約は書いた後に数える")
+        assertTrue(steps.single { it["constraint"] == "RUL-closed-has-no-open-task" }["by"].toString().startsWith("SQL"), "チェック方法は、詳細設計の処理フローが持つ")
         // 使うメッセージのキー（処理設計書・エラー定義書・一覧の 0 件・フォームの検査）は、どれもメッセージ定義書にある
-        // 断りと知らせのキーは、基本設計のメッセージの項目が持つ。入力の検査のキー（Form と検査の名前を含む）は、Form のプログラム設計が組み立てる
+        // 業務エラーと通知のキーは、基本設計のメッセージの項目が持つ。入力バリデーションのキー（Form と検査の名前を含む）は、Form のプログラム設計が組み立てる
         val messages = doc("design/basic/final/messages.yaml")
         val items = list(messages, "messages")
-        assertTrue(items.filter { "check" in it.keys }.all { "key" !in it.keys && it["input"].toString().startsWith("PRM-") }, "入力の検査の文は、キーを持たず、入力と検査で持つ")
+        assertTrue(items.filter { "check" in it.keys }.all { "key" !in it.keys && it["input"].toString().startsWith("PRM-") }, "バリデーションメッセージは、キーを持たず、入力と検査で持つ")
         val keys = (items.mapNotNull { it["key"]?.toString() } + list(doc("design/detail/final/application-web-forms.yaml"), "validationMessages").map { it["key"].toString() }).toSet()
-        assertEquals(emptyList(), refusals.map { it["message"] }.distinct().filter { id -> items.none { it["id"] == id } }, "断りが指すメッセージは、どれもメッセージの項目にある")
+        assertEquals(emptyList(), refusals.map { it["message"] }.distinct().filter { id -> items.none { it["id"] == id } }, "業務エラーが参照するメッセージは、どれもメッセージの項目にある")
         fun collect(x: Any?, out: MutableList<String>, names: Set<String>) {
             when (x) {
                 is Map<*, *> -> x.forEach { (k, v) -> if (k in names && v is String && "." in v && " " !in v) out += v else collect(v, out, names) }
@@ -218,11 +218,11 @@ class TodosSysdevTest {
             }
         }
         val used = mutableListOf<String>()
-        // 処理の手順は、メッセージを ID（MSG-）で参照する。参照先がメッセージ定義にあることを確かめる
+        // 処理フローは、メッセージを ID（MSG-）で参照する。参照先がメッセージ定義にあることを確認する
         val referenced = mutableListOf<String>()
         java.nio.file.Files.list(root.resolve("design/detail/final/processes")).use { s -> s.toList() }.forEach { collect(doc("design/detail/final/processes/${it.fileName}"), referenced, setOf("message")) }
-        assertTrue(referenced.size > 40 && referenced.all { it.startsWith("MSG-") }, "処理の手順のメッセージの参照: ${referenced.take(3)}")
-        assertEquals(emptyList(), referenced.distinct().filter { id -> items.none { it["id"] == id } }, "処理の手順が参照するメッセージは、どれもメッセージ定義にある")
+        assertTrue(referenced.size > 40 && referenced.all { it.startsWith("MSG-") }, "処理フローのメッセージの参照: ${referenced.take(3)}")
+        assertEquals(emptyList(), referenced.distinct().filter { id -> items.none { it["id"] == id } }, "処理フローが参照するメッセージは、どれもメッセージ定義にある")
         // 一覧画面のテンプレートのレコードも、0 件のときのメッセージを ID（MSG-）で参照する
         val listMessages = mutableListOf<String>()
         collect(doc("design/detail/final/screen-designs/lists/todo-dashboard.yaml"), listMessages, setOf("empty"))
@@ -247,25 +247,25 @@ class TodosSysdevTest {
         assertEquals(emptyList(), used.distinct().filter { it !in keys }, "メッセージ定義書に無いキー")
         val handling = doc("design/detail/final/error-handling.yaml")
         assertEquals(listOf("EXC-refused" to "RefusedException", "EXC-notFound" to "NotFoundException", "EXC-invalidToken" to "InvalidTokenException"), list(handling, "exceptions").take(3).map { it["id"] to it["class"] })
-        // 操作ごとの例外は、処理の手順のレコードと例外を ID で参照する（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）
+        // 操作ごとの例外は、処理フローのレコードと例外を ID で参照する（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）
         val thrown = list(handling, "operations").associate { it["process"] to it["throws"] }
         assertEquals(listOf("EXC-notFound", "EXC-refused"), thrown["PRC-complete-todo"])
-        assertEquals(listOf("EXC-refused"), thrown["PRC-register-todo"], "受け手の無い操作は、対象なしを投げない")
+        assertEquals(listOf("EXC-refused"), thrown["PRC-register-todo"], "対象エンティティの無い操作は、対象なしを投げない")
         assertEquals(emptyList<Any?>(), thrown["PRC-add-tag"] ?: emptyList<Any?>())
     }
 
     /**
      * ドメイン定義書とドメイン関連定義書は、ファイルを持たない（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）。
-     * 基本設計の項目（エンティティ・状態と遷移・操作・データの決まり）を読むビューを、ダッシュボード「ドメイン定義書」に並べる。
+     * 基本設計のレコード（エンティティ・状態と遷移・操作・データ制約）を読むビューを、ダッシュボード「ドメイン定義書」に並べる。
      */
     @Test
-    fun `ドメイン定義書はファイルを持たず 基本設計の項目を読むビューで見る`() {
+    fun `ドメイン定義書はファイルを持たず 基本設計のレコードを読むビューで見る`() {
         val ws = Workspace.open(root)
         val views = Views.load(ws.root, ws.schemas)
         assertEquals(emptyList(), views.errors)
         fun shown(name: String) = Views.resolve(assertNotNull(views.view(name)), ws.index, ws::treeOf, ws::schemaFor, emptyMap())
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) = row.cells.single { it.column.label == label }.value?.let(dev.toros.yde.yaml.YamlIO::toAny)
-        // 関連（参照）は、エンティティの項目のうち、ほかのエンティティを指す項目から読む
+        // 関連（参照）は、エンティティの項目のうち、ほかのエンティティを参照する項目から読む
         val relations = shown("domain-definition-relations")
         assertEquals(listOf("in-category" to "1 つまで", "tagged" to "いくつでも", "follow-up-of" to "1 つまで"), relations.map { cell(it, "関連の名前") to cell(it, "いくつ") })
         assertEquals(listOf<Any?>("TODO"), relations.map { cell(it, "持つ側") }.distinct())
@@ -307,7 +307,7 @@ class TodosSysdevTest {
             listOf("FLD-todo.tasks" to "U", "FLD-todo.updated_on" to "U"), list(finish, "writes").map { it["item"] to it["crud"] },
             "作業項目を済にすると、TODO から見て作業項目（子要素）と個票の更新日が変わる",
         )
-        // 段: ルールが無くても段の項は作れ、頭に当てた段の一覧が付く
+        // 段: ルールが無くても段の項は作れ、頭に適用した段の一覧が付く
         val session = WorkspaceSession(FileSystemDocumentStore(root))
         val detail = dev.toros.yde.workspace.Stages.term(session, dev.toros.yde.workspace.BusinessModel.of(session, "business"), "detail")
         assertEquals(emptyList(), detail.errors)
@@ -333,10 +333,10 @@ class TodosSysdevTest {
         assertEquals("TYP-common.年月日", list(types.getValue("TYP-common.コメント"), "fields").first()["type"], "行の型の項目も論理型を参照する")
         val tables = list(doc("design/detail/final/tables.yaml"), "tables").associateBy { it["name"] }
         val title = list(tables.getValue("todo"), "columns").single { it["name"] == "title" }
-        assertEquals(setOf("seq", "id", "name", "source", "sqlType", "item", "table", "base", "maxLength"), title.keys.map { it.toString() }.toSet(), "名称・必須は持たず、次の段（行モデル）が要る基底の種類と文字数は運ぶ（ADR-0042）")
+        assertEquals(setOf("seq", "id", "name", "source", "sqlType", "item", "table", "base", "maxLength"), title.keys.map { it.toString() }.toSet(), "名称・必須は持たず、次の段（行モデル）が要る基底の種類と文字数は渡す（ADR-0042）")
         assertEquals(listOf("string", 100), listOf(title["base"], title["maxLength"]))
         val defaults = list(doc("design/detail/final/tables.yaml"), "tables").flatMap { list(it, "columns") }.filter { "default" in it.keys }.associate { it["id"] to it["default"] }
-        assertEquals<Map<*, *>>(mapOf("COL-todo.status" to "OPEN", "COL-todo.version" to 0, "COL-todo_task.done" to false, "COL-todo_task.deleted" to false), defaults, "初期値も運ぶ（false・0 も値）。削除の印の初期値は、方式が足す")
+        assertEquals<Map<*, *>>(mapOf("COL-todo.status" to "OPEN", "COL-todo.version" to 0, "COL-todo_task.done" to false, "COL-todo_task.deleted" to false), defaults, "初期値も渡す（false・0 も値）。削除の印の初期値は、方式が追加する")
         assertEquals("SQL-common.一行の文", title["sqlType"])
         val tags = tables.getValue("todo_tags")
         assertEquals("TODOのタグ", tags["label"], "明細テーブルの日本語名は詳細設計だけのもの")
@@ -344,10 +344,10 @@ class TodosSysdevTest {
         assertEquals(listOf("TODOのID", "並び順"), list(tags, "columns").take(2).map { it["label"] })
         assertEquals(listOf("ux_todo_tags_tag_id" to listOf("COL-todo_tags.todo_id", "COL-todo_tags.tag_id"), "ix_todo_tags_tag_id" to listOf("COL-todo_tags.tag_id")),
             list(tags, "indexes").map { it["name"] to list(it, "columns").map { c -> c["column"] } }, "配列の unique は一意の索引・外部キーのカラムに索引（主キーの先頭のカラムは除く）")
-        assertEquals(listOf("TBL-todo_tags"), list(tags, "indexes").map { it["table"] }.distinct(), "索引は台帳の索引と同じ形でテーブルを指す")
+        assertEquals(listOf("TBL-todo_tags"), list(tags, "indexes").map { it["table"] }.distinct(), "索引は台帳の索引と同じ形でテーブルを参照する")
         assertEquals(
             listOf(Triple("fk_todo_tags_todo", listOf("COL-todo_tags.todo_id"), "cascade"), Triple("fk_todo_tags_tag_id", listOf("COL-todo_tags.tag_id"), null)),
-            list(tags, "foreignKeys").map { Triple(it["name"], it["columns"], it["onDelete"]) }, "入れ子で持つ親へは一緒に消す・参照へは指定しない",
+            list(tags, "foreignKeys").map { Triple(it["name"], it["columns"], it["onDelete"]) }, "親エンティティへは一緒に削除する・参照へは指定しない",
         )
         assertEquals("pk_todo_tags", tags["primaryKeyName"])
         val classes = list(doc("design/basic/final/classes.yaml"), "classes").associate { it["id"] to it["name"] }
@@ -358,7 +358,7 @@ class TodosSysdevTest {
         assertEquals(emptyList(), Reports.load(root).errors)
         val loaded = assertNotNull(Reports.load(root).report("ddl"))
         val ddl = Reports.run(loaded, emptyMap(), Views.load(root, ws.schemas), ws.index, ws::treeOf, ws::schemaFor).text
-        assertTrue("  title VARCHAR(100) NOT NULL," in ddl, "型対応表の穴を論理型の最大文字数で埋める: $ddl")
+        assertTrue("  title VARCHAR(100) NOT NULL," in ddl, "型対応表のプレースホルダを論理型の最大文字数で埋める: $ddl")
         assertTrue("status VARCHAR DEFAULT 'OPEN' NOT NULL CHECK (status IN ('OPEN', 'IN_PROGRESS', 'SUSPENDED', 'CLOSED', 'CANCELED'))" in ddl)
         assertTrue("  done BOOLEAN DEFAULT FALSE NOT NULL," in ddl, "真偽値は型対応表の方法で出す")
         assertTrue("-- TODOのタグ（トランザクション）\nCREATE TABLE todo_tags (" in ddl, "明細テーブルの日本語名と、配列を持つエンティティの区分: $ddl")
@@ -366,10 +366,10 @@ class TodosSysdevTest {
         assertTrue("CREATE UNIQUE INDEX ux_todo_tags_tag_id ON todo_tags (todo_id, tag_id);" in ddl, "配列の unique は一意の索引")
         assertTrue("CREATE INDEX ix_todo_category ON todo (category);" in ddl)
         assertTrue("CREATE INDEX ix_todo_status_due_on ON todo (status, due_on);" in ddl, "人が書く詳細設計項目台帳の索引も")
-        assertTrue("ALTER TABLE todo ADD CONSTRAINT fk_todo_category FOREIGN KEY (category) REFERENCES category (id);" in ddl, "外部キーはテーブルを作った後に足す")
+        assertTrue("ALTER TABLE todo ADD CONSTRAINT fk_todo_category FOREIGN KEY (category) REFERENCES category (id);" in ddl, "外部キーはテーブルを作った後に追加する")
         assertTrue("ALTER TABLE todo_tags ADD CONSTRAINT fk_todo_tags_todo FOREIGN KEY (todo_id) REFERENCES todo (id) ON DELETE CASCADE;" in ddl)
         assertEquals(java.nio.file.Files.readString(root.resolve("design/detail/reports/ddl/schema.sql")), ddl, "サンプルの DDL は最新（report samples/todos-sysdev ddl で作り直す）")
-        // 実際に流す（③のアプリと同じ H2）。初期値が入り、TODO を消すと入れ子で持つ明細も消える
+        // 実際に流す（③のアプリと同じ H2）。初期値が入り、TODO を削除するとネストして持つ明細も消える
         H2.run(ddl) { db ->
             db.exec("INSERT INTO tag (id, name) VALUES ('TAG-001', 'a')")
             db.exec("INSERT INTO todo (id, title, summary, created_on, updated_on) VALUES ('TODO-001', 't', 's', DATE '2026-11-16', DATE '2026-11-16')")
@@ -378,15 +378,15 @@ class TodosSysdevTest {
             assertEquals(1, db.count("SELECT COUNT(*) FROM todo WHERE status = 'OPEN'"), "初期値 OPEN")
             assertEquals(1, db.count("SELECT COUNT(*) FROM todo_task WHERE done = FALSE"), "初期値 false")
             db.exec("DELETE FROM todo WHERE id = 'TODO-001'")
-            assertEquals(0, db.count("SELECT COUNT(*) FROM todo_tags") + db.count("SELECT COUNT(*) FROM todo_task"), "入れ子で持つ明細も消える")
+            assertEquals(0, db.count("SELECT COUNT(*) FROM todo_tags") + db.count("SELECT COUNT(*) FROM todo_task"), "ネストして持つ明細も消える")
         }
     }
 
     /**
-     * テーブル設計書の体系は、業務モデルの形をどの深さでも写せる（todos に無い形は、test-fixtures/workspaces/todos-sysdev-shapes の形の見本を
-     * 写しに足して確かめる）: 埋め込みの object（親の項目が必須でなければ NOT NULL にしない）・入れ子のエンティティ 1 件（親の ID の一意の索引）・
+     * テーブル設計書の体系は、業務モデルの形をどの深さでもコピーできる（todos に無い形は、test-fixtures/workspaces/todos-sysdev-shapes の形の見本を
+     * コピーしに追加してチェックする）: 埋め込みの object（親の項目が必須でなければ NOT NULL にしない）・子エンティティ 1 件（親の ID の一意の索引）・
      * スカラーの配列・キーの組で重ならない行の配列・行の配列の中の配列（複合の主キーと、親への複合の外部キー）・マップ（キーが主キー）。
-     * DDL は H2 で通り、親の行を消すと 3 段下の明細まで消える。テーブルにできない形（配列の配列）は対応の検査が指摘する。
+     * DDL は H2 で通り、親の行を削除すると 3 段下の明細まで消える。テーブルにできない形（配列の配列）は対応の検査が指摘する。
      */
     @Test
     fun `テーブル設計書は業務モデルのどの形からも作れて DDL が H2 で通る`() {
@@ -402,7 +402,7 @@ class TodosSysdevTest {
                   - {id: SPC-shape-spec, target: ENT-shape-spec, rule: entity-class, settings: {entityClass: CLS-transaction}, reason: 見本の区分}
             """.trimIndent() + "\n")
             edit("design/detail/inputs/tables/sql-types.yaml") {
-                // 組込みの整数（SQL-int）は、サンプルの型対応表にある（方式が足す項目「版」が使う）
+                // 組込みの整数（SQL-int）は、サンプルの型対応表にある（方式が追加する項目「版」が使う）
                 it + "  - { seq: '92', id: SQL-shape-list.見本番号, type: TYP-shape-list.見本番号, sql: VARCHAR, literal: string }\n" +
                     "  - { seq: '93', id: SQL-shape-list.仕様番号, type: TYP-shape-list.仕様番号, sql: VARCHAR, literal: string }\n" +
                     "  - { seq: '94', id: SQL-number, type: TYP-number, sql: 'DECIMAL(10, 2)', literal: number }\n"
@@ -435,15 +435,15 @@ class TodosSysdevTest {
             columns("shape").let {
                 assertEquals(listOf("id", "name", "period_from", "period_to", "size_width", "size_height",
                     "empty_text", "spaces_text", "quoted_text", "unset_text", "numeric_text", "zero_count", "rate", "enabled", "fixed_date", "created_on", "owner_tag", "version"),
-                    it.keys.toList(), "object は埋め込み（名前の有無によらない）・初期値のある項目も落とさない。最後の version は、区分への方式の指定（同時更新を版で検出する）が足す")
-                assertEquals("FLD-shape.version", it.getValue("version")["source"], "方式が足す項目は、別の業務モデルのトランザクションのエンティティにも当たる")
-                assertTrue("version" !in columns("shape_spec").keys, "入れ子で持つ要素には足さない（親で守る）")
+                    it.keys.toList(), "object は埋め込み（名前の有無によらない）・初期値のある項目も落とさない。最後の version は、区分への方式の指定（同時更新を版で検出する）が追加する")
+                assertEquals("FLD-shape.version", it.getValue("version")["source"], "方式が追加する項目は、別の業務モデルのトランザクションのエンティティにも該当する")
+                assertTrue("version" !in columns("shape_spec").keys, "子エンティティには追加しない（親で守る）")
                 assertEquals(false, it.getValue("period_from")["notNull"], "必須の開始日でも、期間が必須でなければ NOT NULL にしない")
                 assertEquals("期間の開始日", it.getValue("period_from")["label"])
-                assertEquals("FLD-shape.period.from", it.getValue("period_from")["source"], "名前の無い object の中の項目は、入れ子の項目")
+                assertEquals("FLD-shape.period.from", it.getValue("period_from")["source"], "名前の無い object の中の項目は、ネストした項目")
                 assertEquals("FLD-shape.size.width", it.getValue("size_width")["source"], "名前付きの型も利用箇所の確定項目を参照する")
             }
-            assertEquals(listOf("ux_shape_spec_shape_id"), list(tables.getValue("shape_spec"), "indexes").map { it["name"] }, "入れ子のエンティティ 1 件は、親の ID が一意（親の ID の索引を兼ねる）")
+            assertEquals(listOf("ux_shape_spec_shape_id"), list(tables.getValue("shape_spec"), "indexes").map { it["name"] }, "子エンティティ 1 件は、親の ID が一意（親の ID の索引を兼ねる）")
             assertEquals(listOf("shape_id", "seq", "labels"), columns("shape_labels").keys.toList(), "スカラーの配列は値のカラム")
             val partIndexes = list(tables.getValue("shape_parts"), "indexes")
             assertEquals(2, partIndexes.size, "導出した一意索引と台帳の索引を同じ確定一覧へ保存する")
@@ -455,7 +455,7 @@ class TodosSysdevTest {
                 assertEquals(listOf("TBL-shape_parts_notes", "cascade"), listOf(it["referencesTable"], it["onDelete"]))
             }
             assertEquals(listOf("COL-shape_parts_notes.shape_id", "COL-shape_parts_notes.parts_seq", "COL-shape_parts_notes.seq"),
-                list(tags, "columns").take(3).map { it["referencesColumn"] }, "どのカラムがどのカラムを指すかは、カラムの側に")
+                list(tags, "columns").take(3).map { it["referencesColumn"] }, "どのカラムがどのカラムを参照するかは、カラムの側に")
             assertEquals(listOf("shape_id", "attrs_key", "attrs"), columns("shape_attrs").keys.toList(), "マップはキーが主キー")
             assertEquals(2, columns("shape_attrs").getValue("attrs_key")["primaryKey"])
             val rowModels = list(doc("design/detail/final/application-data-model.yaml"), "models").associateBy { it["table"] }
@@ -472,7 +472,7 @@ class TodosSysdevTest {
             val ddl = Reports.run(assertNotNull(Reports.load(dir).report("ddl")), emptyMap(), Views.load(dir, ws.schemas), ws.index, ws::treeOf, ws::schemaFor).text
             assertTrue("ALTER TABLE shape_parts_notes_tags ADD CONSTRAINT fk_shape_parts_notes_tags_shape_parts_notes FOREIGN KEY (shape_id, parts_seq, notes_seq) REFERENCES shape_parts_notes (shape_id, parts_seq, seq) ON DELETE CASCADE;" in ddl, ddl)
             assertTrue("CREATE INDEX ix_shape_parts_qty ON shape_parts (code, qty DESC);" in ddl, "台帳の索引の降順")
-            assertTrue("  labels VARCHAR(100) NOT NULL," in ddl, "配列の要素のカラムも、論理型の値で型の穴を埋める")
+            assertTrue("  labels VARCHAR(100) NOT NULL," in ddl, "配列の要素のカラムも、論理型の値で型のプレースホルダを埋める")
             assertTrue("  qty INTEGER DEFAULT 1 NOT NULL," in ddl, "数値に引用符を付けない")
             assertTrue("  empty_text VARCHAR DEFAULT ''," in ddl, "空文字の初期値: $ddl")
             assertTrue("  spaces_text VARCHAR DEFAULT '   '," in ddl, "空白を保つ")
@@ -495,7 +495,7 @@ class TodosSysdevTest {
                 assertTrue(runCatching { db.exec("INSERT INTO shape_parts_notes (shape_id, parts_seq, seq, body) VALUES ('SHP-001', 9, 1, 'b')") }.isFailure, "親の無い明細は入らない（複合の外部キー）")
                 assertTrue(runCatching { db.exec("INSERT INTO shape_parts (shape_id, seq, code) VALUES ('SHP-001', 2, 'A')") }.isFailure, "部品コードは重ならない")
                 db.exec("DELETE FROM shape WHERE id = 'SHP-001'")
-                assertEquals(0, db.count("SELECT COUNT(*) FROM shape_parts_notes_tags"), "親の行を消すと 3 段下まで消える")
+                assertEquals(0, db.count("SELECT COUNT(*) FROM shape_parts_notes_tags"), "親の行を削除すると 3 段下まで消える")
             }
             // テーブルにできない形（要素が配列の配列）は、対応の検査が指摘する
             edit(".yde/schemas/business/shape-list.yaml") {
@@ -549,40 +549,40 @@ class TodosSysdevTest {
         @Suppress("UNCHECKED_CAST")
         val lineage = Generators.lineage(WorkspaceSession(FileSystemDocumentStore(root))).associateBy { it["id"] }
         fun concepts(id: String) = lineage[id]?.get("concepts") as List<*>
-        // データの決まりは、業務モデル（constraints）ではなく、基本設計の「データの決まり」（designRules）から読む（ADR-0042）
+        // データ制約は、業務モデル（constraints）ではなく、基本設計の「データ制約」（designRules）から読む（ADR-0042）
         // 操作は、業務モデル（actions）ではなく、基本設計の「操作」の項目一覧を解いたもの（designActions）から読む
-        assertTrue(listOf("designActions.effects", "designActions.checks", "designActions.require", "designRules.rule").all { it in concepts("detail-processes") }, "処理の手順: ${concepts("detail-processes")}")
-        assertTrue(concepts("detail-processes").all { c -> listOf("designActions", "designRules", "designDecisions").any { c.toString().startsWith(it) } }, "処理の手順は、基本設計と詳細設計のレコードだけを読む: ${concepts("detail-processes")}")
+        assertTrue(listOf("designActions.effects", "designActions.checks", "designActions.require", "designRules.rule").all { it in concepts("detail-processes") }, "処理フロー: ${concepts("detail-processes")}")
+        assertTrue(concepts("detail-processes").all { c -> listOf("designActions", "designRules", "designDecisions").any { c.toString().startsWith(it) } }, "処理フローは、基本設計と詳細設計のレコードだけを読む: ${concepts("detail-processes")}")
         val processDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-processes" }
-        assertEquals(setOf("basic-operations", "basic-entities", "basic-types", "basic-states", "basic-rules", "detail-table-access", "detail-status", "detail-document-input-gate"), processDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（操作を解いた形）・名前のマッピングテーブルに依存しない")
-        // 操作の画面の部品と入力は、入口で組んだ基本設計と詳細設計のレコード（画面に操作と処理の手順を添えたもの・Mapper のメソッド・オーバーライド）だけを読む
+        assertEquals(setOf("basic-operations", "basic-entities", "basic-types", "basic-states", "basic-rules", "detail-table-access", "detail-status", "detail-document-input-gate"), processDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（参照解決済みの操作）・名前のマッピングテーブルに依存しない")
+        // 操作の画面コンポーネントと入力は、入口で組んだ基本設計と詳細設計のレコード（画面に操作と処理フローを添えたもの・Mapper のメソッド・オーバーライド）だけを読む
         assertTrue(concepts("detail-pages-operations").all { c -> listOf("designOperations", "designMethods", "designDecisions").any { c.toString().startsWith(it) } }, "操作の画面: ${concepts("detail-pages-operations")}")
         val pagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-operations" }
         assertEquals(setOf("basic-screens", "basic-operations", "basic-entities", "basic-states", "detail-processes", "detail-table-access", "application-java-types", "detail-document-input-gate"),
-            pagesDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（操作を解いた形・画面を解いた形）・名前のマッピングテーブルに依存しない")
+            pagesDefinition.dependsOn.toSet(), "業務モデル・中間ファイル（参照解決済みの操作・参照解決済みの画面）・名前のマッピングテーブルに依存しない")
         listOf("screen-flows", "session-design").forEach { id ->
             assertTrue(concepts("$id-derived").none { it.toString().startsWith("actions") }, "$id の導出は、業務モデルの操作を直接読まない: ${concepts("$id-derived")}")
-            assertTrue(concepts("$id-derived").any { it.toString().startsWith("designActions") }, "$id の導出は、操作を基本設計の項目から読む: ${concepts("$id-derived")}")
+            assertTrue(concepts("$id-derived").any { it.toString().startsWith("designActions") }, "$id の導出は、操作を基本設計のレコードから読む: ${concepts("$id-derived")}")
         }
-        // 一覧画面の「画面の部品と入力」は、基本設計のレコードと、同じ詳細設計のテーブルへの読み書きのレコードだけを入口で組んで読む。業務モデルも、中間ファイルも読まない
+        // 一覧画面の「画面コンポーネントと入力」は、基本設計のレコードと、同じ詳細設計のテーブルアクセスのレコードだけを入口で組んで読む。業務モデルも、中間ファイルも読まない
         val listPages = concepts("detail-pages-lists").map { it.toString().substringBefore(".") }.toSet()
         assertEquals(setOf("designLists", "designScreens", "designQueries", "designActions", "designLifecycles", "designEntities", "designTypes", "designMethods"), listPages, "一覧画面: ${concepts("detail-pages-lists")}")
         val listPagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-lists" }
         assertEquals(setOf("basic-screens", "basic-queries", "basic-entities", "basic-types", "basic-operations", "basic-states", "basic-messages", "detail-table-access", "detail-document-input-gate"),
             listPagesDefinition.dependsOn.toSet(), "作る元は基本設計のレコードと、同じ詳細設計のレコード")
-        // 詳細画面も同じ。業務モデル（エンティティの項目の並び）も、中間ファイル（操作を解いた形・画面を解いた形）も読まない
+        // 詳細画面も同じ。業務モデル（エンティティの項目の並び）も、中間ファイル（参照解決済みの操作・参照解決済みの画面）も読まない
         val detailPages = concepts("detail-pages-details").map { it.toString().substringBefore(".") }.toSet()
         assertEquals(setOf("designDetails", "designScreens", "designActions", "designLifecycles", "designEntities", "designMethods"), detailPages, "詳細画面: ${concepts("detail-pages-details")}")
         val detailPagesDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-pages-details" }
         assertEquals(setOf("basic-screens", "basic-entities", "basic-operations", "basic-states", "detail-table-access", "detail-document-input-gate"),
             detailPagesDefinition.dependsOn.toSet(), "作る元は基本設計のレコードと、同じ詳細設計のレコード")
-        // 操作を解いた形は、基本設計の項目（操作・エンティティ・型・状態と遷移・データの決まり）だけから作る
-        assertTrue(concepts("basic-operations-resolved").all { c -> listOf("operations", "entities", "lifecycles", "rules", "types").any { c.toString() == it || c.toString().startsWith("$it.") } }, "操作を解いた形: ${concepts("basic-operations-resolved")}")
-        // テーブルへの読み書きは、基本設計の項目（エンティティ・操作・データの決まり・一覧の検索条件・画面）だけを入口で組んで読む。業務モデルも、解いた形も読まない
+        // 参照解決済みの操作は、基本設計のレコード（操作・エンティティ・型・状態と遷移・データ制約）だけから作る
+        assertTrue(concepts("basic-operations-resolved").all { c -> listOf("operations", "entities", "lifecycles", "rules", "types").any { c.toString() == it || c.toString().startsWith("$it.") } }, "参照解決済みの操作: ${concepts("basic-operations-resolved")}")
+        // テーブルアクセスは、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）だけを入口で組んで読む。業務モデルも、参照解決済みの形も読まない
         val access = concepts("detail-table-access").map { it.toString().substringBefore(".") }.toSet()
-        assertEquals(setOf("entities", "designActions", "designRules", "designQueries", "designReach", "designDetails", "designSoftDeleted", "designDecisions"), access, "テーブルへの読み書き: ${concepts("detail-table-access")}")
+        assertEquals(setOf("entities", "designActions", "designRules", "designQueries", "designReach", "designDetails", "designSoftDeleted", "designDecisions"), access, "テーブルアクセス: ${concepts("detail-table-access")}")
         val accessDefinition = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "detail-table-access" }
-        assertEquals(setOf("basic-entities", "basic-operations", "basic-rules", "basic-queries", "basic-screens", "detail-tables", "detail-document-input-gate"), accessDefinition.dependsOn.toSet(), "作る元は基本設計の項目と、同じ詳細設計のテーブルの項目")
+        assertEquals(setOf("basic-entities", "basic-operations", "basic-rules", "basic-queries", "basic-screens", "detail-tables", "detail-document-input-gate"), accessDefinition.dependsOn.toSet(), "作る元は基本設計のレコードと、同じ詳細設計のテーブルの項目")
         assertEquals(listOf("documents"), concepts("detail-status"), "状態の型は、基本設計の「状態と遷移」の項目（入力のビュー）だけを読み、業務モデルの概念を読まない")
         assertEquals(emptyList<Any>(), concepts("detail-screen-styles"), "クラスの対応表は業務モデルを読まない（決まった表と、クラスの追加の指定）")
         assertEquals(null, lineage["basic-entities"]?.get("stage"), "確定項目への移行後は段を再適用しない")

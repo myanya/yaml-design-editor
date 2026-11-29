@@ -60,7 +60,7 @@ root:
                         - path: valid
                         - true
                   level: error
-                  message: 対応していない画面部品です
+                  message: 対応していない画面コンポーネントです
           - key: routeMatches
             type: array
             required: true

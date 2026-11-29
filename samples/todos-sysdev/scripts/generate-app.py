@@ -32,7 +32,7 @@ ASSET_GROUPS = ("gradle-wrapper", "web")
 
 
 class Stop(Exception):
-    """利用者に伝えて止める誤り。"""
+    """利用者に伝えて停止するエラー。"""
 
 
 def sha256(data):
@@ -95,7 +95,7 @@ class Yde:
 
 
 def render(workspace, stage):
-    """設計だけを一時領域へ写し、検証・確定項目の最新性を確かめてから、アプリの出力を全部作る。"""
+    """設計だけを一時領域へコピーし、検証・確定項目の最新性をチェックしてから、アプリの出力を全部作る。"""
     hashes = {}
     for relative in design_inputs(workspace):
         data = read_bytes(os.path.join(workspace, relative))
@@ -107,12 +107,12 @@ def render(workspace, stage):
     yde = Yde(stage)
     validation = yde.result("validate", stage)
     if validation.get("errors") != 0 or validation.get("schemaErrors"):
-        raise Stop("設計の検証で誤りが見つかりました。先に設計を修正してください")
+        raise Stop("設計の検証でエラーが見つかりました。先に設計を修正してください")
     if not yde.result("generate", stage, "--check").get("upToDate"):
         raise Stop("設計の確定項目を再生成してから実行してください（generate samples/todos-sysdev --apply）")
     reports = yde.result("report", stage)
     if reports.get("errors"):
-        raise Stop("レポート定義に誤りがあります: " + " / ".join(reports["errors"]))
+        raise Stop("レポート定義にエラーがあります: " + " / ".join(reports["errors"]))
     application_reports = [report for report in reports["reports"] if report["id"].startswith("app-")]
     if not application_reports:
         raise Stop("アプリの出力定義がありません")
@@ -144,7 +144,7 @@ def render(workspace, stage):
         if relative in files:
             raise Stop(f"生成先が重複しています: {relative}")
         files[relative] = read_bytes(target)
-    # 固定資源（Gradle Wrapper・画面の JavaScript）は、ワークスペースの assets/ から写す
+    # 固定資源（Gradle Wrapper・画面の JavaScript）は、ワークスペースの assets/ からコピーする
     for group in ASSET_GROUPS:
         directory = os.path.join(workspace, "assets", group)
         with open(os.path.join(directory, "files.json"), encoding="utf-8") as stream:

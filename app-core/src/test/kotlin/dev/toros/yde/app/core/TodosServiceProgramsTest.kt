@@ -51,7 +51,7 @@ class TodosServiceProgramsTest {
         assertTrue("LocalDate.parse(null)" !in text)
         val edit = operations.single { it["method"] == "editTodo" }
         assertTrue(rows(edit, "arguments").none { it["name"] == "comments" }, "コメントは編集の入力に無い")
-        // 並びの番号で指す操作: 1 行の update・delete を呼び、0 件なら見つからない（黙って成功にしない）
+        // 配列のインデックスで指定する操作: 1 行の update・delete を呼び、0 件なら見つからない（黙って成功にしない）
         assertTrue("p.setRow(input.getRow()); p.setDate(input.getDate()); p.setBody(input.getBody()); }, todoMapper::editTodoCommentCommentsRow) == 0) throw new" in text)
         assertTrue("p.setRow(input.getRow()); }, todoMapper::deleteTodoCommentCommentsRow) == 0) throw new" in text)
         // 例外のクラス名は別の字句（errorClass）なので、つないだ文字には出ない

@@ -12,14 +12,14 @@ record:
     attributes:
       - key: csrf
         contents: CSRF トークン
-        purpose: セキュリティ（よそのサイトからの POST を断る）
+        purpose: セキュリティ（よそのサイトからの POST を拒否する）
         puts: Spring Security（入れるときに議論する）
         reads: すべての POST
         status: 将来
         role: csrf
       - key: token
         contents: 二重確定を防ぐトークン（流れの ID → トークン。流れの ID は確認画面の hidden 項目で持つので、タブごとに別）
-        purpose: セキュリティ（同じ確定を 2 回通さない・確認画面を経ない確定を断る）
+        purpose: セキュリティ（同じ確定を 2 回通さない・確認画面を経ない確定を拒否する）
         puts:
           - CategoryController.addCategoryConfirm
           - TodoController.registerTodoConfirm
@@ -55,7 +55,7 @@ record:
         removes: 確定で照合したとき（使った・違った）と、セッションの期限
         role: token
       - key: notice
-        contents: 完了の知らせ（「TODO-006 を登録しました」。メッセージのキーは 操作ID.done）と、二重の確定・時間切れの知らせ（error.token）
+        contents: 完了通知（「TODO-006 を登録しました」。メッセージのキーは 操作ID.done）と、二重の確定・時間切れの通知（error.token）
         purpose: 利便（確定の後のリダイレクト（PRG）の先で 1 回だけ出す）
         puts:
           - CategoryController.addCategory
@@ -83,10 +83,10 @@ record:
         role: notice
     notKept:
       - what: 入力の値
-        where: 確認画面の hidden 項目（確定で入力検査・状態・前提を確かめ直す）
+        where: 確認画面の hidden 項目（確定で入力バリデーション・状態・前提を再チェックする）
       - what: 絞り込み
         where: URL のパラメータ（タブごとに独立）
-      - what: 起点の画面
+      - what: 遷移元画面
         where: 画面の ID（パラメータ from。URL は受け取らない）
   source:
     id: rule-session-design

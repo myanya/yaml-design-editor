@@ -2,7 +2,7 @@
 id: ACC-tag
 source: ENT-tag
 entity: tag
-label: タグの読み書き
+label: タグのテーブルアクセス
 mapper: TagMapper
 tables:
   - TBL-tag

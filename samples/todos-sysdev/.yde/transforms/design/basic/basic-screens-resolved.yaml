@@ -1,11 +1,11 @@
 id: basic-screens-resolved
-name: 画面を解いた形（読む側の生成入力）
+name: 参照解決済みの画面（参照元の生成入力）
 description: >-
   基本設計の「画面」の項目一覧（design/basic/final/screens/）を、画面遷移・詳細設計・プログラム設計の導出が読む形に解く（ADR-0042）。
-  画面の項目が ID で指しているもの（操作・入力・一覧の検索条件・項目・エンティティ・型・遷移・データの決まり・行き先の画面）を、指した先の値に置き換える。
-  入力は基本設計の項目と、操作を解いた形（basic-operations-resolved）だけで、業務モデルを読まない。
-  originalRoutes は、個別の判断を当てる前の URL（読む側が規則で組み立てる URL と同じもの）で、読む側はこれと確定した URL の対応で URL を置き換える。
-  同じ解き方を、読む側の定義それぞれに書かないための途中経過で、読む側が項目を直接読むようになったら（移行計画の段階 4）なくす
+  画面の項目が ID で参照しているもの（操作・入力・一覧の検索条件・項目・エンティティ・型・遷移・データ制約・行き先の画面）を、参照先の値に置き換える。
+  入力は基本設計のレコードと、参照解決済みの操作（basic-operations-resolved）だけで、業務モデルを読まない。
+  originalRoutes は、個別のオーバーライドを適用する前の URL（参照元が規則で組み立てる URL と同じもの）で、参照元はこれと確定した URL の対応で URL を置き換える。
+  同じ参照解決を、参照元の定義それぞれに書かないための中間結果で、参照元がレコードを直接読むようになったら（移行計画の段階 4）なくす
 scope: business
 output: design/basic/composed/screens-resolved.yaml
 dependsOn:
@@ -72,7 +72,7 @@ build:
             equals: detail
         $then:
           $copy: source
-    # 詳細画面の表として見せる、入れ子で持つ要素
+    # 詳細画面の表として表示する、子エンティティ
     nested:
       $each: screens
       $flatten: true
@@ -437,7 +437,7 @@ rules:
               $of: table
       columns:
         $first:
-          # 入れ子で持つ要素の表: その要素の項目（方式が足した項目は見せない）
+          # 子エンティティの表: その要素の項目（方式が追加した項目は表示しない）
           - $when:
               - of: table
                 path: entity
@@ -484,7 +484,7 @@ rules:
       target:
         $copy: target.entity
         $of: op
-      # 起点の画面: この操作のボタンがある画面と場所（画面の項目のボタンから逆に引く）
+      # 遷移元画面: この操作のボタンがある画面と場所（画面の項目のボタンから逆に取得する）
       starts:
         $concat:
           - $each: screens
@@ -528,7 +528,7 @@ rules:
                       $copy: operation
                       $of: screen
                     place:
-                      $format: 区画「{l}」の行のボタン
+                      $format: セクション「{l}」の行のボタン
                       $with:
                         l:
                           $first:
@@ -593,7 +593,7 @@ rules:
           op:
             $copy: .
             $of: op
-      # 行から受け取る値: 並びの番号は行のボタンが運び、人は入力しない（入力・確認の画面では hidden 項目で持ち回す）
+      # 行から受け取る値: 配列のインデックスは行のボタンが渡し、人は入力しない（入力・確認の画面では hidden 項目で引き継ぐ）
       row:
         $when:
           - of: op
@@ -612,8 +612,8 @@ rules:
           tableLabel:
             $copy: rowOf.label
             $of: op
-          carried: 行のボタンが運ぶ（URL のパラメータ）。入力・確認の画面では hidden 項目で持ち回す
-      # 画面が運ぶ値: 人は入力せず、画面を出すときに受け手から読んで、hidden 項目で持ち回す（読んだときの版など）
+          carried: 行のボタンが渡す（URL のパラメータ）。入力・確認の画面では hidden 項目で引き継ぐ
+      # 画面が引き継ぐ値: 人は入力せず、画面を出すときに対象エンティティから読んで、hidden 項目で引き継ぐ（読んだときの版など）
       carried:
         $copy: carriedValues
         $of: op
@@ -672,7 +672,7 @@ rules:
       execute:
         request:
           $copy: execute.request
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice:
           $copy: execute.notice
         refusals:
@@ -707,7 +707,7 @@ rules:
                     $with:
                       ref:
                         $copy: rule
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         $apply: operation-routes
         $with:
@@ -722,7 +722,7 @@ rules:
                 $of: op
       designId:
         $copy: id
-  # 個別の判断を当てる前の URL（操作の画面の規則）
+  # 個別のオーバーライドを適用する前の URL（操作の画面の規則）
   - id: operation-url
     with:
       - op
@@ -802,7 +802,7 @@ rules:
           u:
             $copy: .
             $of: u
-  # ボタンの並びのうち、この操作のもの（起点の画面と場所にする）
+  # ボタンの並びのうち、この操作のもの（遷移元画面と場所にする）
   - id: button-starts
     with:
       - buttons
@@ -894,7 +894,7 @@ rules:
     with:
       - op
     build: いつも
-  # 画面の ID を、読む側の書き方（画面は業務モデルの ID、入力画面と確認画面は 操作/input・操作/confirm）にする
+  # 画面の ID を、参照元の書き方（画面は業務モデルの ID、入力画面と確認画面は 操作/input・操作/confirm）にする
   - id: screen-path
     with:
       - ref
@@ -928,7 +928,7 @@ rules:
                       $of: ref
                 $then:
                   - $format: '{source}/confirm'
-  # 解いた操作を、操作の項目の ID（ACT-）で引く
+  # 解いた操作を、操作の項目の ID（ACT-）で取得する
   - id: operation
     with:
       - ref
@@ -1092,7 +1092,7 @@ rules:
                   $of: ref
             $then:
               $copy: name
-  # 前提が合わないときの文（前提の ID は PRE-操作.前提）
+  # 前提が合わないときのメッセージ（前提の ID は PRE-操作.前提）
   - id: precondition-message
     with:
       - refusal
@@ -1119,7 +1119,7 @@ rules:
               ref:
                 $copy: precondition
                 $of: refusal
-  # データの決まりに合わないときの文
+  # データ制約に合わないときのメッセージ
   - id: rule-message
     with:
       - ref

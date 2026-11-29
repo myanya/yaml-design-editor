@@ -10,7 +10,7 @@ import org.springframework.web.util.UriUtils;
 import {#each config.package}{.}{#if more}.{/if}{/each}.service.error.NotFoundException;
 import static {#each config.package}{.}{#if more}.{/if}{/each}.web.WebCatalog.*;
 
-/** Thymeleaf の共通部品に渡す表示値。項目の対応は確定した Form と Mapper から読む。 */
+/** Thymeleaf の共通コンポーネントに渡す表示値。項目の対応は確定した Form と Mapper から読む。 */
 public class WebPage {{
     private final WebCatalog catalog;
     private final WebReads reads;
@@ -87,7 +87,7 @@ public class WebPage {{
     }}
     public String originId(String supplied) {{
         if(from.equals(s(input,"target")))return receiverId;
-        // 入れ子の操作の起点は、読んだ行の親参照から取り出す。
+        // 子エンティティの操作の遷移元の ID は、読んだ行の親参照から取り出す。
         if(catalog.destinations.getOrDefault(from,"").contains("{{id}}")&&catalog.pages.containsKey(from)){{String table=s(catalog.methods.get(detailRead(from)),"tableId");Object parent=map(self.get("_parents")).get(table);if(parent!=null)return parent.toString();}}
         return supplied==null?"":supplied;
     }}
@@ -97,11 +97,11 @@ public class WebPage {{
         return request.getContextPath()+destination.replace("{{id}}",enc(originId));
     }}
     public String actionUrl(Map<String,Object> button,Map<String,Object> row) {{
-        if(s(button,"to").contains("起点"))return returnUrl();
+        if(s(button,"to").contains("遷移元画面"))return returnUrl();
         String value=s(button,"url");if(value.isEmpty())value=s(button,"action");if(value.isEmpty())value=s(button,"to");
         if(!value.contains("/"))value=catalog.destinations.getOrDefault(value,"/");
-        // 行を番号で指定する操作（row を持つ行ボタン）は、画面の対象（親）の ID と、行の並び順の値で指定する。
-        // 行が自分の ID を持つ表（入れ子のエンティティ）でも、URL の ID は行の ID ではなく、画面の対象の ID にする。
+        // 行をインデックスで指定する操作（row を持つ行ボタン）は、画面の対象（親）の ID と、行の並び順の値で指定する。
+        // 行が自分の ID を持つ表（子エンティティ）でも、URL の ID は行の ID ではなく、画面の対象の ID にする。
         var carry=map(button.get("row"));
         String id=Objects.toString(carry.isEmpty()?row.getOrDefault("id",receiverId):receiverId,"");
         String result=url(value.replace("{{id}}",enc(id)));
@@ -144,19 +144,19 @@ public class WebPage {{
         var def=catalog.forms.getOrDefault(s(catalog.operations.getOrDefault(operation,Map.of()),"formClass"),Map.of());
         return maps(def.get("fields")).stream().filter(f->s(f,"item").equals(item)).map(f->s(f,"name")).findFirst().orElse(item);
     }}
-    /** 番号で指す行の決まり（どの並びの、どの受け取る値で、行のどの項目と突き合わせるか）。いまの画面の定義から読む。 */
+    /** インデックスで指定する行の制約（どの配列の、どの受け取る値で、行のどの項目と突き合わせるか）。いまの画面の定義から読む。 */
     private Map<String,Object> rowSpec() {{
         for(var node:maps(map(screen.get("page")).get("body")))for(var v:node.values()){{var r=map(map(v).get("row"));if(r.containsKey("table"))return r;}}
         return Map.of();
     }}
-    /** 番号で指す行: 受け手の並びのうち、並び順の項目が受け取った番号と一致する 1 件。無ければ見つからない扱い（データの層と同じ断り）。 */
+    /** インデックスで指定する行: 対象エンティティの配列のうち、並び順の項目が受け取った番号と一致する 1 件。無ければ見つからない扱い（データの層と同じ業務エラー）。 */
     public Map<String,Object> selectedRow() {{
         var spec=rowSpec();if(spec.isEmpty())return Map.of();
         String wanted=request.getParameter(fieldName(s(spec,"param")));
         if(wanted!=null)for(var r:maps(self.get(s(spec,"table"))))if(Objects.toString(r.get(s(spec,"item")),"").equals(wanted.trim()))return r;
         throw new NotFoundException(s(input,"target")+"."+s(spec,"table"),receiverId);
     }}
-    /** 受け手を入れ子で持つ親の行。受け手の行が持つ親のキー（_parents）から、親の詳細の読出しで読む。 */
+    /** 対象エンティティの親エンティティの行。対象エンティティの行が持つ親のキー（_parents）から、親の詳細の読出しで読む。 */
     private Map<String,Object> ownerRow() {{
         var parents=map(self.get("_parents"));
         for(var page:catalog.pages.values()) {{
@@ -171,11 +171,11 @@ public class WebPage {{
         var logical=new LinkedHashMap<String,Object>();
         var rowSpec=rowSpec();
         if(!rowSpec.isEmpty()){{selectedRow();logical.put(s(rowSpec,"param"),request.getParameter(fieldName(s(rowSpec,"param"))));}}
-        // 人が入れる入力のはじめの値と、画面が運ぶ値（読んだときの版など）を、同じ読み方で入れる。
+        // 人が入れる入力のはじめの値と、画面が引き継ぐ値（読んだときの版など）を、同じ読み方で入れる。
         var sources=new LinkedHashMap<String,Object>(map(map(input.get("input")).get("initial")));sources.putAll(map(map(input.get("input")).get("carried")));
         for(var entry:sources.entrySet()) {{
             var exp=map(entry.getValue());String source=s(exp,"$of"),path=s(exp,"$copy");
-            // 並びの番号で指す読み出し（comments[$row].date）は、番号の指す行から読む。
+            // 配列のインデックスで指定する読み出し（comments[$row].date）は、インデックスで指定する行から読む。
             int open=path.indexOf("[$");
             if(source.equals("self")&&open>=0){{String rest=path.substring(path.indexOf(']',open)+1);logical.put(entry.getKey(),at(selectedRow(),rest.startsWith(".")?rest.substring(1):rest));}}
             else if(source.equals("self"))logical.put(entry.getKey(),at(self,path));
@@ -207,7 +207,7 @@ public class WebPage {{
     public List<Map<String,String>> hidden(Map<String,Object> node) {{
         var out=new ArrayList<Map<String,String>>();
         if(form!=null)for(var f:maps(formDef.get("fields")))if(s(f,"type").startsWith("List<")&&!nested(f).isEmpty()&&new BeanWrapperImpl(form).getPropertyValue(s(f,"name"))!=null)addHidden(out,"_present."+s(f,"name"),"true");
-        // 入力画面: 画面の定義が hidden と書いた Form の項目（行のボタンが運んだ番号）を持ち回す。
+        // 入力画面: 画面の定義が hidden と書いた Form の項目（行のボタンが渡した番号）を引き継ぐ。
         if(!screenKey.endsWith("/confirm")&&form!=null)for(Object h:list(node.get("hidden"))){{String item=h.toString();if(maps(formDef.get("fields")).stream().anyMatch(f->s(f,"item").equals(item)))addHidden(out,fieldName(item),value(item));}}
         if(screenKey.endsWith("/confirm")&&form!=null) {{
             for(String field:allowedFields()) {{
@@ -263,7 +263,7 @@ public class WebPage {{
     }}
     public List<Map<String,Object>> facts(Map<String,Object> node) {{
         var result=new ArrayList<Map<String,Object>>();boolean change=s(node,"kind").equals("changes");
-        // 番号で指す行の表示と比較は、受け手ではなく、その行の値を今の値にする。
+        // インデックスで指定する行の表示と比較は、対象エンティティではなく、その行の値を今の値にする。
         var base=node.containsKey("row")?selectedRow():self;
         for(var f:maps(node.get("items"))) {{
             String item=s(f,"item");Object current=base.get(item);Object next=s(node,"of").equals("form")||change?logicalValue(item,base):current;

@@ -1,6 +1,6 @@
 id: detail-appearance-classes
 name: 詳細設計の入力（画面のクラスの追加のファイル）
-description: 画面のクラスの追加のファイルを 1 件で読む（入力検査に渡す）
+description: 画面のクラスの追加のファイルを 1 件で読む（入力バリデーションに渡す）
 rows:
   idPattern: INPUT-detail-appearance-classes
   schemaIds:

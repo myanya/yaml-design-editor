@@ -39,7 +39,7 @@ class TodosTypeCorrectionsTest {
             val path = TodosSysdevFiles.definition(sample, "views", name)
             files[path] = Files.readString(sample.resolve(path))
         }
-        files[".yde/schemas/design/basic/basic-corrections.yaml"] = "id: basic-corrections\nmatch: design/basic/inputs/entities/corrections.yaml\nroot: {type: basic-design-contract#補正と指定一覧}\n"
+        files[".yde/schemas/design/basic/basic-corrections.yaml"] = "id: basic-corrections\nmatch: design/basic/inputs/entities/corrections.yaml\nroot: {type: basic-design-contract#オーバーライドと指定一覧}\n"
         files[".yde/workspace.yaml"] = "ledger: [design]\nscopes: [{id: business, include: ['schemas/business/**']}]\n"
         files["design/basic/inputs/entities/corrections.yaml"] = "corrections: $corrections\n"
         if (extra != null) files[".yde/schemas/business/extra.yaml"] = extra
@@ -53,7 +53,7 @@ class TodosTypeCorrectionsTest {
     }
 
     @Test
-    fun `共通型を設計IDで二百に補正すると未指定の全側面へ届き 明記した百は残る`() {
+    fun `共通型を設計IDで二百にオーバーライドすると未指定の全側面へ届き 明記した百は残る`() {
         for (explicit in listOf(false, true)) {
             val input = store("[{id: COR-200, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 共通の上限}]", explicit)
             val result = resolved(input)
@@ -86,7 +86,7 @@ class TodosTypeCorrectionsTest {
     }
 
     @Test
-    fun `補正がなければ操作や関係と原文を含む全モデルが仮の文書座標以外は一致する`() {
+    fun `オーバーライドがなければ操作や関係と原文を含む全モデルが仮の文書座標以外は一致する`() {
         val input = store()
         val original = YamlIO.toAny(BusinessModel.of(WorkspaceReader.load(input), "business")) as Map<*, *>
         val documents = rows(original, "schemas").mapIndexed { i, s -> s["document"].toString() to ".yde/schemas/input/$i.yaml" }.toMap()
@@ -94,7 +94,7 @@ class TodosTypeCorrectionsTest {
     }
 
     @Test
-    fun `別の型を継承する型への補正はその宣言だけを変え 継承元を緩めない`() {
+    fun `別の型を継承する型へのオーバーライドはその宣言だけを変え 継承元を緩めない`() {
         val extra = """
             id: extra
             kind: library
@@ -112,7 +112,7 @@ class TodosTypeCorrectionsTest {
     }
 
     @Test
-    fun `異なる補正と存在しない対象は前回の生成物に頼らず停止する`() {
+    fun `異なるオーバーライドと存在しない対象は前回の生成物に頼らず停止する`() {
         val conflicting = store("[{id: COR-200, target: TYP-common.一行の文, set: {maxLength: 200}, reason: A}, {id: COR-201, target: TYP-common.一行の文, set: {maxLength: 300}, reason: B}]")
         val missing = store("[{id: COR-200, target: TYP-missing.type, set: {maxLength: 200}, reason: 消えた対象}]")
         val previous = Generators.plan(WorkspaceSession(store()))
@@ -126,7 +126,7 @@ class TodosTypeCorrectionsTest {
     }
 
     @Test
-    fun `初期値の偽と零と空文字と空配列を補正から型解決まで保持する`() {
+    fun `初期値の偽と零と空文字と空配列をオーバーライドから型解決まで保持する`() {
         val extra = """
             id: extra
             kind: library
@@ -145,7 +145,7 @@ class TodosTypeCorrectionsTest {
     }
 
     @Test
-    fun `利用箇所や組込み型の未接続の補正を適用済みとして隠さない`() {
+    fun `利用箇所や組込み型の未接続のオーバーライドを適用済みとして隠さない`() {
         val result = resolved(store("[{id: COR-200, target: FLD-todo.title, set: {maxLength: 60}, reason: 個別}, {id: COR-201, target: TYP-common.一行の文, set: {type: TYP-common.文章}, reason: 型}, {id: COR-202, target: TYP-boolean, set: {default: false}, reason: 組込み}]"))
         assertEquals(setOf("FLD-todo.title"), rows(result, "pending").map { it["target"] }.toSet())
         assertEquals(false, rows(result, "builtinPending").single()["value"])

@@ -2,7 +2,7 @@ id: screen-flow
 name: 画面遷移設計（Controller）
 kind: document
 description: >-
-  詳細設計。エンティティ型ごとの Controller と、詳細画面のハンドラと、操作のハンドラ（入力・確認・入力へ戻る・確定。URL・受け取るフォームのクラス・ Service・セッションのキー・断りの種類・戻り先）。Thymeleaf の画面遷移（SPA
+  詳細設計。エンティティ型ごとの Controller と、詳細画面のハンドラと、操作のハンドラ（入力・確認・入力へ戻る・確定。URL・受け取るフォームのクラス・ Service・セッションのキー・エラー種別・戻り先）。Thymeleaf の画面遷移（SPA
   ではない）。生成物（.yde/transforms/design/detail/screen-flows.yaml）で、手で直さない
 match: design/detail/final/controllers/*.yaml
 entity:

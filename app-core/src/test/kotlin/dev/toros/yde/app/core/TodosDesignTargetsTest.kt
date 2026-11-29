@@ -13,14 +13,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** 実際の変換定義で、設計 ID と宣言の対応・説明の食い違いと個別補正を確認する。 */
+/** 実際の変換定義で、設計 ID と宣言の対応・説明の食い違いと個別オーバーライドを確認する。 */
 class TodosDesignTargetsTest {
     private val sample = Path.of("samples/todos-sysdev")
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
     private fun rows(m: Map<*, *>, key: String) = (m[key] as List<*>).map { it as Map<*, *> }
     private val accepted = "TODO を識別する番号。一覧と個票で共通に使い、個票のファイル名にも使います（例：TODO-001）。"
-    // サンプルの業務モデルは説明をそろえ、代表の説明の補正（COR-001）を無くした（ADR-0042）。
-    // 食い違いの検出と、補正での採用は、この試験の入力で元の食い違いを作って確かめる。
+    // サンプルの業務モデルは説明をそろえ、代表の説明のオーバーライド（COR-001）を無くした（ADR-0042）。
+    // 食い違いの検出と、オーバーライドでの採用は、この試験の入力で元の食い違いを作ってチェックする。
     private val listDescription = "一覧内で一意のID。例：TODO-001。個票のIDとファイル名にも使用します。"
     private val detailDescription = "一覧のIDと一致させ、todos/details/<ID>.yaml に保存します。"
     private val corrections = """
@@ -51,7 +51,7 @@ class TodosDesignTargetsTest {
             files[path] = Files.readString(sample.resolve(path))
         }
         // 生成中の対象は通常の索引に頼らない。旧設計書を置かない環境でも新形式の入力を読める。
-        files[".yde/schemas/design/basic/basic-corrections.yaml"] = "id: basic-corrections\nmatch: design/basic/inputs/entities/corrections.yaml\nroot: {type: basic-design-contract#補正と指定一覧}\n"
+        files[".yde/schemas/design/basic/basic-corrections.yaml"] = "id: basic-corrections\nmatch: design/basic/inputs/entities/corrections.yaml\nroot: {type: basic-design-contract#オーバーライドと指定一覧}\n"
         files[".yde/workspace.yaml"] = "ledger: [design]\nscopes: [{id: business, include: ['schemas/business/**']}]\n"
         files["design/basic/inputs/entities/corrections.yaml"] = correctionText
         if (extra != null) files[".yde/schemas/business/extra.yaml"] = extra
@@ -73,7 +73,7 @@ class TodosDesignTargetsTest {
         assertTrue(paths.any { "TODO一覧の行" in it.toString() } && paths.any { "TODO個票" in it.toString() }, paths.toString())
         val legacyFields = rows(raw(Files.readString(sample.resolve("design/basic/final/entities.yaml"))), "entities")
             .flatMap { rows(it, "items") }.filter { it["addedBy"] == null }.map { it["id"] }.toSet()
-        assertTrue(targets.map { it["designId"] }.containsAll(legacyFields), "既存の全項目 ID を維持する（方式が足した項目は、業務モデルの宣言に無いので除く）")
+        assertTrue(targets.map { it["designId"] }.containsAll(legacyFields), "既存の全項目 ID を維持する（方式が追加した項目は、業務モデルの宣言に無いので除く）")
         val legacyTypes = rows(raw(Files.readString(sample.resolve("design/basic/final/types.yaml"))), "types").map { it["id"] }
         assertTrue(targets.map { it["designId"] }.containsAll(legacyTypes), "組込みの型を含め、既存の論理型 ID を維持する")
         val type = targets.single { it["designId"] == "TYP-common.一行の文" }
@@ -83,7 +83,7 @@ class TodosDesignTargetsTest {
     }
 
     @Test
-    fun `個別補正で説明を採用し 元の説明と全候補を残して再生成できる`() {
+    fun `個別オーバーライドで説明を採用し 元の説明と全候補を残して再生成できる`() {
         val store = store()
         val plan = Generators.plan(WorkspaceSession(store))
         assertEquals(emptyList(), plan.errors)
@@ -125,7 +125,7 @@ class TodosDesignTargetsTest {
                 type: map
                 value:
                   type: object
-                  fields: [{key: note, type: string, description: 入れ子の注記}]
+                  fields: [{key: note, type: string, description: ネストの注記}]
             - key: choice
               type: enum
               values: [a, b]
@@ -135,7 +135,7 @@ class TodosDesignTargetsTest {
     """.trimIndent()
 
     @Test
-    fun `異なる個別補正同士は 後の文を採用せず競合として止める`() {
+    fun `異なる個別オーバーライド同士は 後の文を採用せず競合として止める`() {
         val conflict = corrections + "\n  - {id: COR-002, target: FLD-todo.id, set: {description: 別の代表文}, reason: 別の指定}\n"
         val plan = Generators.plan(WorkspaceSession(store(conflict)))
         assertTrue(plan.errors.any { "FLD-todo.id" in it && "異なる個別指定" in it }, plan.errors.toString())
@@ -168,7 +168,7 @@ class TodosDesignTargetsTest {
     }
 
     @Test
-    fun `前回の出力に対象が残っていても 今回消えた項目への補正は止める`() {
+    fun `前回の出力に対象が残っていても 今回消えた項目へのオーバーライドは止める`() {
         val text = corrections + "\n  - {id: COR-002, target: FLD-extra.right.note, set: {description: 右側の注記}, reason: 用途を説明する}\n"
         val store = store(text, extra)
         val first = Generators.plan(WorkspaceSession(store))

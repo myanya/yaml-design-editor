@@ -1,15 +1,15 @@
 id: detail-table-access
-name: 詳細設計項目一覧（テーブルへの読み書き）
+name: 詳細設計項目一覧（テーブルアクセス）
 description: >-
-  具体システムモデルの「テーブルへの読み書き」を項目の形で作る（ADR-0042）。エンティティ型ごとに 1 ファイルにし、読み書きのまとまり（ACC-。Mapper 1 つ）と、
+  具体システムモデルの「テーブルアクセス」を ID 付きレコードで作る（ADR-0042）。エンティティ型ごとに 1 ファイルにし、テーブルアクセスのグループ（ACC-。Mapper 1 つ）と、
   そのテーブル（主のテーブルと明細テーブル）を読み書きするメソッド（MTH-）に設計 ID を振る。
-  入力は基本設計の項目（エンティティ・操作・データの決まり・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけで、業務モデルも解いた形も読まない。
-  メソッドは作る元（sources。操作 ACT-・検索条件 QRY-・詳細画面 SCR-・エンティティ ENT-）を指し、テーブルとカラムは ID（TBL-・COL-）で指す（名前を写さない）。
-  決め打ちの規則: 受け手は findById で読む・作る要素は insert（番号は maxId、明細の並び順は maxSeq）・値を書く操作は操作ごとの update（書く列だけ）・
-  配列を置き換える操作は明細を消して入れ直す・前提のうち「受け手の中の要素の条件」と、要素をまたぐデータの決まりは件数を数える count。
+  入力は基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけで、業務モデルも参照解決済みの形も読まない。
+  メソッドは作る元（sources。操作 ACT-・検索条件 QRY-・詳細画面 SCR-・エンティティ ENT-）を参照し、テーブルとカラムは ID（TBL-・COL-）で参照する（名前をコピーしない）。
+  固定の規則: 対象エンティティは findById で読む・作る要素は insert（番号は maxId、明細の並び順は maxSeq）・値を書く操作は操作ごとの update（書く列だけ）・
+  配列を置き換える操作は明細を削除して入れ直す・前提のうち「対象エンティティの中の要素の条件」と、要素をまたぐデータ制約は件数を数える count。
   ID で 1 件読むメソッド（findDetail）と参照の候補（selectAll）は、詳細画面（画面の項目の kind: detail）があるエンティティに作る。
-  詳細設計の個別の判断（design/detail/inputs/decisions.yaml）は、項目の ID を対象にして、ここで項目へ直接当てる（Mapper とメソッドの名前）。
-  補正前のファイルは作らない
+  詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する（Mapper とメソッドの名前）。
+  オーバーライド前のファイルは作らない
 scope: business
 each: entities
 output: design/detail/final/table-access/{id}.yaml
@@ -70,7 +70,7 @@ build:
           entity:
             $copy: id
           label:
-            $format: '{label}の読み書き'
+            $format: '{label}のテーブルアクセス'
           mapper:
             $format: '{n}Mapper'
             $with:
@@ -184,7 +184,7 @@ build:
                   $copy: .
                 $build:
                   $copy: key
-              # 同じ条件で数えるメソッドは、条件を持つメソッドを ID で指す
+              # 同じ条件で数えるメソッドは、条件を持つメソッドを ID で参照する
               whereFrom:
                 $when:
                   - path: items[0].whereFrom
@@ -821,7 +821,7 @@ rules:
                       operation:
                         $copy: id
                         $of: a
-                # 並びの番号で指す効果（row）: 明細テーブルの 1 行を、親のキーと並び順（seq）で指す update・delete。
+                # 配列のインデックスで指定する効果（row）: 明細テーブルの 1 行を、親のキーと並び順（seq）で指定する update・delete。
                 # メソッドは操作ごと（操作の名前＋項目＋Row）。書く列は操作が書く子の項目だけ
                 - $when:
                     - path: entity
@@ -935,7 +935,7 @@ rules:
                       operation:
                         $copy: id
                         $of: a
-                # 並びの番号で指す削除のうち、要素がエンティティ（作業項目など）のもの: その型のテーブルの 1 行を、親のキーと並び順で消す
+                # 配列のインデックスで指定する削除のうち、要素がエンティティ（作業項目など）のもの: その型のテーブルの 1 行を、親のキーと並び順で削除する
                 - $when:
                     - path: op
                       equals: delete
@@ -1110,7 +1110,7 @@ rules:
                   equals:
                     $copy: id
                     $of: element
-                # 親の値を条件にする前提（同時更新の検出の、親の版）は、読んだ親の行で確かめるので、件数の検査にしない
+                # 親の値を条件にする前提（同時更新の検出の、親の版）は、読んだ親の行でチェックするので、件数の検査にしない
                 - not:
                     path: rule.where[0].of
                     equals:
@@ -1461,14 +1461,14 @@ rules:
       - path: count.path
         exists: true
     build:
-      count: 入れ子の要素
+      count: 子エンティティ
       item:
         $value:
           extract:
             - path: count.path
             - ^[^\[]+
       parent: 行の ID
-      # 入れ子の要素が論理削除の型なら、削除されていない行だけを数える
+      # 子エンティティが論理削除の型なら、削除されていない行だけを数える
       where:
         $apply: nested-soft-conditions
         $with:
@@ -1502,9 +1502,9 @@ rules:
           $as: snake
         k:
           $copy: field.key
-  # データの決まりは、業務モデルではなく、基本設計の「データの決まり」（design/basic/final/rules.yaml）から読む（ADR-0042）。
-  # 確定した決まりを designRules として重ね、この定義の中では designRules を読む
-  # 入力は基本設計の項目だけ（エンティティ・操作・データの決まり・一覧の検索条件）。業務モデルも、解いた形も読まない（ADR-0042）。
+  # データ制約は、業務モデルではなく、基本設計の「データ制約」（design/basic/final/rules.yaml）から読む（ADR-0042）。
+  # 確定した制約を designRules として重ね、この定義の中では designRules を読む
+  # 入力は基本設計のレコードだけ（エンティティ・操作・データ制約・一覧の検索条件）。業務モデルも、参照解決済みの形も読まない（ADR-0042）。
   # 下の規則（methods など）が読む形に、入口で 1 度だけ組む
   - id: model-input
     with:
@@ -1518,7 +1518,7 @@ rules:
       entities:
         $copy: .
         $of: entities
-      # 個別の判断のうち、読み書きのまとまり（ACC-）とメソッド（MTH-）を対象にするもの。対象の ID から、どのエンティティの項目かを取り出しておく
+      # 個別のオーバーライドのうち、テーブルアクセスのグループ（ACC-）とメソッド（MTH-）を対象にするもの。対象の ID から、どのエンティティの項目かを取り出しておく
       designDecisions:
         $each: .
         $of: decisions
@@ -1818,7 +1818,7 @@ rules:
                   $of: ref
             $then:
               - $copy: values.record.source
-  # 操作の項目（ACT-・EFF-・PRE-）を、下の規則が読む形にする。効果が指す項目（FLD-）は ID で引く
+  # 操作の項目（ACT-・EFF-・PRE-）を、下の規則が読む形にする。効果が参照する項目（FLD-）は ID で取得する
   - id: item-action
     build:
       $apply: item-action-body
@@ -2151,7 +2151,7 @@ rules:
                         $then:
                           $copy: id
                           $of: table
-                      # 数える要素のテーブル（counts）と、条件が通る明細テーブル（via）も、テーブルの ID で指す
+                      # 数える要素のテーブル（counts）と、条件が通る明細テーブル（via）も、テーブルの ID で参照する
                       - $when:
                           - path: $key
                             oneOf:
@@ -2259,8 +2259,8 @@ rules:
                               $of: node
                         $then:
                           $copy: id
-  # 個別の判断を当てる。対象は読み書きのまとまり（ACC-。Mapper の名前 mapper）とメソッド（MTH-。名前 name）。
-  # このエンティティの項目への判断だけを当てる。どのエンティティにも無い対象と、その対象では置き換えられない値は、
+  # 個別のオーバーライドを適用する。対象はテーブルアクセスのグループ（ACC-。Mapper の名前 mapper）とメソッド（MTH-。名前 name）。
+  # このエンティティの項目へのオーバーライドだけを適用する。どのエンティティにも無い対象と、その対象では置き換えられない値は、
   # 対象の無い変更として合成に渡し、エラーで止める
   - id: decided-item
     with:
@@ -2489,7 +2489,7 @@ rules:
                   $copy: id
                   $of: decision
                 document: design/detail/inputs/decisions.yaml
-  # 当てた判断を、項目の decisions に残す（どの場所を、どの値に、どの判断で）
+  # 適用したオーバーライドを、項目の decisions に残す（どの場所を、どの値に、どのオーバーライドで）
   - id: decided
     with:
       - composed
@@ -2535,9 +2535,9 @@ rules:
       $copy: records[0].value
       $of: composed
   # ---- 論理削除（詳細設計の方式の指定 soft-delete）。テーブルに削除の印のカラムがあるとき:
-  #   消すメソッド → 印を立てる update（まだ消していない行だけ）
-  #   読む・数える・集計のメソッド → 「削除されていない」の条件を足す
-  #   最大の値（番号・並び順の採番）と足すメソッドは変えない（消した行の番号を使い回さない）
+  #   削除するメソッド → 印を立てる update（まだ削除していない行だけ）
+  #   読む・数える・集計のメソッド → 「削除されていない」の条件を追加する
+  #   最大の値（番号・並び順の採番）と追加するメソッドは変えない（削除した行の番号を使い回さない）
   - id: soft-deleted-entity
     with:
       - flags

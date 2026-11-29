@@ -1,6 +1,6 @@
 id: transition-definition
 name: 画面遷移定義書
-description: 基本設計の画面遷移のレコードのうち、遷移先の画面が決まっている遷移（1 件を 1 行）を一覧する。画面遷移定義書にあたるビューで、画面の名称は、ID で参照した先の画面のレコードから取得する。確定して起点の画面へ戻る遷移は transition-definition-returns に出す
+description: 基本設計の画面遷移のレコードのうち、遷移先の画面が決まっている遷移（1 件を 1 行）を一覧する。画面遷移定義書にあたるビューで、画面の名称は、ID で参照した先の画面のレコードから取得する。確定して遷移元画面へ戻る遷移は transition-definition-returns に出す
 rows:
   match:
     - node:
@@ -18,9 +18,9 @@ columns:
     path: from
   - label: 遷移元の名称
     value: { via: from, path: label }
-  - label: きっかけの種類
+  - label: トリガーの種類
     path: trigger
-  - label: きっかけの部品
+  - label: トリガーのコンポーネント
     path: by
   - label: 遷移先
     path: to

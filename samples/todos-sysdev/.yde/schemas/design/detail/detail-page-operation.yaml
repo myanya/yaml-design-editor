@@ -1,10 +1,10 @@
 id: detail-page-operation
-name: 詳細設計項目一覧（画面の部品と入力。操作の画面）
+name: 詳細設計項目一覧（画面コンポーネントと入力。操作の画面）
 kind: document
 description: >-
-  具体システムモデルの「画面の部品と入力」のうち、操作の画面。操作の画面 1 つを 1 ファイルにし、テンプレート 1 枚（入力画面・確認画面）を 1 レコード（PAGE-）、Form を 1 レコード（FRM-）にする。
-  部品の木（page・notice・facts・form・field・rows・actions）は HTML の手前の形で、プログラム設計が Thymeleaf のテンプレートに機械的に写す。
-  部品の木の中で、ほかのレコードを指す値は ID で参照する（Mapper のメソッド MTH-・エンティティ ENT-・Form FRM-）。Form の項目は、操作の入力パラメータ（PRM-）を参照する。
+  具体システムモデルの「画面コンポーネントと入力」のうち、操作の画面。操作の画面 1 つを 1 ファイルにし、テンプレート 1 枚（入力画面・確認画面）を 1 レコード（PAGE-）、Form を 1 レコード（FRM-）にする。
+  コンポーネントツリー（page・notice・facts・form・field・rows・actions）は HTML の手前の形で、プログラム設計が Thymeleaf のテンプレートに機械的に変換する。
+  コンポーネントツリーの中で、ほかのレコードを参照する値は ID で参照する（Mapper のメソッド MTH-・エンティティ ENT-・Form FRM-）。Form の項目は、操作の入力パラメータ（PRM-）を参照する。
   表示に使う値（ラベル・リクエストの URL・書式・区分値のラベル）と、Form と行モデルのプロパティへのパス（item・hidden・行の番号の param）は、値のまま持つ。
   オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、Form のクラス名（class）。適用したオーバーライドは decisions に残る。
   画面設計書は、このレコードを読むビュー。生成物（.yde/transforms/design/detail/detail-pages-operations.yaml）で、手で直さない
@@ -25,14 +25,14 @@ definitions:
         description: 基本設計の入力画面か確認画面のレコード
       - { key: template, label: テンプレート, type: string, required: true, description: Thymeleaf のテンプレートの名前 }
       - key: page
-        label: ページ（部品の木）
+        label: ページ（コンポーネントツリー）
         type: object
         required: true
         fields:
           - { key: title, label: タイトル, type: string, required: true }
           - { key: width, label: 幅, type: enum, values: [s, m, l] }
           - key: body
-            label: 部品
+            label: コンポーネント
             type: array
             display: list
             item:
@@ -48,7 +48,7 @@ definitions:
         label: 入力パラメータ
         type: ref
         idPatterns: [PRM-*]
-        description: 基本設計の操作の入力パラメータ。入れ子のクラスの項目は持たない
+        description: 基本設計の操作の入力パラメータ。ネストしたクラスの項目は持たない
       - { key: type, label: Java の型, type: string, required: true }
       - key: validations
         label: 検査
@@ -76,7 +76,7 @@ root:
       type: ref
       required: true
       idPatterns: [PRC-*]
-      description: 同じ詳細設計の処理の手順。Form の入力パラメータの定義は、このレコードの inputs から読む
+      description: 同じ詳細設計の処理フロー。Form の入力パラメータの定義は、このレコードの inputs から読む
     - key: form
       label: Form
       type: object
@@ -91,7 +91,7 @@ root:
           item:
             type: 項目
         - key: classes
-          label: 入れ子のクラス
+          label: ネストしたクラス
           type: array
           item:
             type: object

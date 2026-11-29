@@ -19,10 +19,10 @@ record:
           - key: date
             label: 基準日
           - key: categories.cell
-            label: 区画「カテゴリ別の状況」のセル（行と列）
+            label: セクション「カテゴリ別の状況」のセル（行と列）
           - key: tags.cell
-            label: 区画「タグ別の状況」のセル（行と列）
-        does: 絞り込みで区画の一覧と集計を読んで、一覧画面を出す
+            label: セクション「タグ別の状況」のセル（行と列）
+        does: 絞り込みでセクションの一覧と集計を読んで、一覧画面を出す
         service: TodoDashboardService.show
         reads:
           - section: overdue

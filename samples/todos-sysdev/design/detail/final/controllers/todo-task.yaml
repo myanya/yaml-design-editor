@@ -7,12 +7,12 @@ handlers:
     name: 作業項目を済にする
     form: TodoTaskFinishForm
     service: TodoTaskService.todoTaskFinish
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: todoTaskFinishConfirm
         request: GET /todo-task/{id}/todo-task.finish/confirm
         screen: todo-task.finish/confirm
-        does: 受け手を読んで確認画面を出す
+        does: 対象エンティティを読んで確認画面を出す
         reads:
           - TodoTaskMapper.findById
         calls: []
@@ -21,7 +21,7 @@ handlers:
             - token
       - handler: todoTaskFinish
         request: POST /todo-task/{id}/todo-task.finish
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token

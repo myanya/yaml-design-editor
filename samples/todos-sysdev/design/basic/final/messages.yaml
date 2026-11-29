@@ -2,13 +2,13 @@
 documentId: SYS-basic-messages
 holes:
   - name: id
-    means: 受け手の ID（作る操作は作った要素の ID。データの決まりは、決まりの起点の要素の ID）
+    means: 対象エンティティの ID（作る操作は作った要素の ID。データ制約は、制約の起点の要素の ID）
   - name: state
-    means: 受け手の今の状態の名前
+    means: 対象エンティティの今の状態の名前
   - name: left
-    means: データの決まりの check の左の値（画面の表示の形）
+    means: データ制約の check の左の値（画面の表示の形）
   - name: right
-    means: データの決まりの check の右の値（画面の表示の形）
+    means: データ制約の check の右の値（画面の表示の形）
   - name: 'no'
     means: 受付番号（ログと突き合わせる）
 messages:

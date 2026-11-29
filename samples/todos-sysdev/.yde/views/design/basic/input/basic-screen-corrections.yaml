@@ -1,5 +1,5 @@
 id: basic-screen-corrections
-name: 基本設計の画面への個別の判断の入力
+name: 基本設計の画面への個別のオーバーライドの入力
 rows:
   idPattern: INPUT-basic-screen-corrections
 columns:

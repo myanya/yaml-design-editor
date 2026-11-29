@@ -18,7 +18,7 @@ class TodosWebPagesTest {
     private fun sources() = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
         .associate {
             val file = sample.relativize(it).toString().replace('\\', '/')
-            // この検査は再導出せず、保存済みの確定値を入力として差し替える（画面を解いた形も、保存済みの値を読む）。
+            // この検査は再導出せず、保存済みの確定値を入力として差し替える（参照解決済みの画面も、保存済みの値を読む）。
             file to Files.readString(it).let { text -> if ("/final/" in file || file.endsWith("/composed/screens-resolved.yaml")) dump(raw(text)) else text }
         }
 
@@ -46,14 +46,14 @@ class TodosWebPagesTest {
         assertEquals(1, rows(model, "readServices").count { it["standalone"] == true })
     }
 
-    @Test fun `画面の補正後の題と列順を生成入力へ保持する`() {
+    @Test fun `画面のオーバーライド後の題と列順を生成入力へ保持する`() {
         val file = "design/detail/final/screen-designs/details/todo.yaml"
         // 詳細画面はテンプレートのレコード（PAGE-）。題と項目の並びを変えたレコードを渡すと、入力アダプタを通った画面の形に、そのまま届く
         val original = raw(Files.readString(sample.resolve(file)))
         fun facts(page: Map<*, *>) = ((page["body"] as List<*>)[1] as Map<*, *>)["facts"] as Map<*, *>
         val changed = original.toMutableMap().also { record ->
             val page = (original["page"] as Map<*, *>).toMutableMap()
-            page["title"] = "補正した詳細の題"
+            page["title"] = "オーバーライドした詳細の題"
             val body = (page["body"] as List<*>).toMutableList()
             body[1] = mapOf("facts" to facts(page).toMutableMap().also { it["items"] = (facts(page)["items"] as List<*>).reversed() })
             page["body"] = body
@@ -64,12 +64,12 @@ class TodosWebPagesTest {
         val screen = rows(raw(plan.outputs.single().text), "pages").single { it["key"] == "todo" }["screen"] as Map<*, *>
         assertEquals(listOf("todo", "todo/detail", "TodoMapper.findDetail"), listOf(screen["id"], screen["template"], screen["read"]), "ID は名前に解決して渡す")
         val shown = screen["page"] as Map<*, *>
-        assertEquals("補正した詳細の題", shown["title"])
+        assertEquals("オーバーライドした詳細の題", shown["title"])
         assertEquals("todo", facts(shown)["of"], "エンティティの ID も名前に解決する")
         assertEquals(rows(facts(original["page"] as Map<*, *>), "items").map { it["item"] }.reversed(), rows(facts(shown), "items").map { it["item"] })
     }
 
-    @Test fun `未対応の画面部品と存在しない遷移先は確定前に拒否する`() {
+    @Test fun `未対応の画面コンポーネントと存在しない遷移先は確定前に拒否する`() {
         val screenFile = "design/detail/final/screen-designs/details/todo.yaml"
         val screen = raw(Files.readString(sample.resolve(screenFile))).toMutableMap()
         screen["page"] = (screen["page"] as Map<*, *>).toMutableMap().also { page -> page["body"] = listOf(mapOf("unsupported" to mapOf("text" to "未対応"))) }

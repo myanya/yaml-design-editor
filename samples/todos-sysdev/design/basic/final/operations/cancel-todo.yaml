@@ -29,7 +29,7 @@ inputs:
     label: 版
     builtin: int
     base: int
-    description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+    description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
     required: true
     carried: true
     addedBy: SPC-optimistic-lock

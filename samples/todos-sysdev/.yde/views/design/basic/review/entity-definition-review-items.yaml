@@ -1,7 +1,7 @@
 # レビュー用: 中身を読むための列だけ。経路・属性の状態・根拠・導出元は entity-definition-items（確認用）にある
 id: entity-definition-review-items
 name: エンティティ定義書（レビュー・項目）
-description: 確定項目一覧を、人が中身を読むための列だけにして見せる。値は確定項目のままで、ビューでは再計算しない
+description: 確定項目一覧を、人が中身を読むための列だけにして表示する。値は確定項目のままで、ビューでは再計算しない
 params: [entity]
 rows:
   match:

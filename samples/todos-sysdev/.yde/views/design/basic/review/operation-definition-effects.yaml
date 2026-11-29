@@ -26,5 +26,5 @@ columns:
     path: path
   - label: 行の番号
     path: row
-  - label: 足す先の並び
+  - label: 追加する先の並び
     path: collection.key

@@ -5195,7 +5195,7 @@ mappers:
                           op: equals
                           value: false
                     all:
-                      count: 入れ子の要素
+                      count: 子エンティティ
                       item: tasks
                       parent: 行の ID
                       where:

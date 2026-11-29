@@ -1,10 +1,10 @@
 id: basic-operations
 name: 基本設計項目一覧（操作）
 description: >-
-  業務モデルの操作ごとに、抽象システムモデルの「操作」を項目の形で作る（ADR-0042）。
-  操作・入力・前提・効果に設計 ID を振り、同じ段の項目（エンティティ・項目・型・状態と遷移・データの決まり）は ID で指す。条件や値の式は業務モデルのまま持つ。
-  型・項目への個別の判断が入力の決まりに届くように、それらを当てた後の業務モデル（system-model）を読む。
-  操作への個別の判断（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここで項目へ直接当てる。当てた判断は、項目の decisions に残す
+  業務モデルの操作ごとに、抽象システムモデルの「操作」を ID 付きレコードで作る（ADR-0042）。
+  操作・入力・前提・効果に設計 ID を振り、同じ段の項目（エンティティ・項目・型・状態と遷移・データ制約）は ID で参照する。条件や値の式は業務モデルのまま持つ。
+  型・項目への個別のオーバーライドが入力の制約に届くように、それらを適用した後の業務モデル（system-model）を読む。
+  操作への個別のオーバーライド（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す
 scope: business
 dependsOn:
   - system-model
@@ -34,9 +34,9 @@ input:
 build:
   $copy: document
 rules:
-  # 補正前の項目: 業務モデルの操作 1 つを、項目の形にする
-  # 補正前の項目: 業務モデルの操作 1 つを、項目の形にする。方式（全体の判断）が足した版の項目を受け手が持つ操作には、
-  # 読んだときの版を運ぶ入力・版が同じという前提・版を進める効果を足す（revision-input・revision-precondition・revision-effect）
+  # オーバーライド前の項目: 業務モデルの操作 1 つを、ID 付きレコードにする
+  # オーバーライド前の項目: 業務モデルの操作 1 つを、ID 付きレコードにする。方式（全体の方針指定）が追加した版の項目を対象エンティティが持つ操作には、
+  # 読んだときの版を渡す入力・版が同じという前提・版を進める効果を追加する（revision-input・revision-precondition・revision-effect）
   - id: derived-items
     with:
       - row
@@ -69,7 +69,7 @@ rules:
         $format: ACT-{id}
       source:
         $copy: id
-      # 業務モデルでの並び順（読む側が、操作を業務モデルと同じ順に並べるのに使う）
+      # 業務モデルでの並び順（参照元が、操作を業務モデルと同じ順に並べるのに使う）
       seq:
         $copy: .
         $of: seq
@@ -83,7 +83,7 @@ rules:
         $copy: subject
       entity:
         $format: ENT-{subject}
-      # 受け手（選んだ 1 件に対する操作のとき）
+      # 対象エンティティ（選んだ 1 件に対する操作のとき）
       receiver:
         $when:
           - path: target.entity
@@ -98,7 +98,7 @@ rules:
           $with:
             e:
               $copy: .
-      # 状態と遷移（states.yaml の項目を指す。状態の名称と値は写さない）
+      # 状態と遷移（states.yaml の項目を参照する。状態の名称と値はコピーしない）
       lifecycle:
         $when:
           - path: lifecycle.id
@@ -124,7 +124,7 @@ rules:
       # 入力の受け方（変えたものだけを送る など）
       submit:
         $copy: input.submit
-      # 並びの 1 件を番号で指す操作: どの並びの行を、どの入力で指すか
+      # 配列要素をインデックスで指定する操作: どの配列の行を、どの入力で指定するか
       row:
         $apply: first
         $with:
@@ -202,7 +202,7 @@ rules:
             $with:
               action:
                 $copy: id
-      # この操作で確かめるデータの決まり（決まりの形・厳しさ・条件は rules.yaml を指す）
+      # この操作でチェックするデータ制約（制約の形・厳しさ・条件は rules.yaml を参照する）
       checks:
         $each: checks
         $build:
@@ -246,7 +246,7 @@ rules:
               $each: writes
               $build:
                 $copy: id
-  # 方式が足すものを、業務モデルから来た並びの後ろにつなぐ。足すものが無ければ、並びはそのまま（無い並びは無いまま）
+  # 方式が追加するものを、業務モデルから来た並びの後ろにつなぐ。追加するものが無ければ、並びはそのまま（無い並びは無いまま）
   - id: with-added
     with:
       - list
@@ -268,8 +268,8 @@ rules:
     build:
       $copy: .
       $of: list
-  # 受け手が守られている版の項目（方式が足した、自動で入る値が revision の項目）。
-  # 受け手そのものが持つ場合と、受け手が入れ子の要素で親が持つ場合（nested）がある。無ければ、何も足さない
+  # 対象エンティティが守られている版の項目（方式が追加した、自動で入る値が revision の項目）。
+  # 対象エンティティそのものが持つ場合と、対象エンティティが子エンティティで親が持つ場合（nested）がある。無ければ、何も追加しない
   - id: revision-items
     with:
       - receiver
@@ -348,7 +348,7 @@ rules:
                         $copy: values.record.source
                         $of: parent
                       nested: true
-  # 読んだときの版を運ぶ入力。人は入力せず、画面が受け手から読んで運ぶ（carried）
+  # 読んだときの版を渡す入力。人は入力せず、画面が対象エンティティから読んで渡す（carried）
   - id: revision-input
     with:
       - act
@@ -375,7 +375,7 @@ rules:
         $of: revision
       builtin: int
       base: int
-      description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+      description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
       required: true
       carried: true
       addedBy:
@@ -396,7 +396,7 @@ rules:
                       equals: true
                   $then: owner
                 - self
-  # 版が、読んだときと同じという前提（受け手が、入力と同じ版で在ること）
+  # 版が、読んだときと同じという前提（対象エンティティが、入力と同じ版で在ること）
   - id: revision-precondition
     with:
       - act
@@ -567,7 +567,7 @@ rules:
           $copy: schema
         path:
           $copy: path
-        # 書く項目（エンティティの項目のとき。エンティティの並びそのものへ足す効果には無い）
+        # 書く項目（エンティティの項目のとき。エンティティの並びそのものへ追加する効果には無い）
         item:
           $when:
             - path: field.key
@@ -581,7 +581,7 @@ rules:
                       $copy: entity
           $then:
             $format: FLD-{entity}.{field.key}
-        # エンティティの並びへ足す効果: 並びのキーと、足す要素のエンティティ
+        # エンティティの並びへ追加する効果: 配列のキーと、追加する要素のエンティティ
         collection:
           $when:
             - path: field.item.entity
@@ -616,7 +616,7 @@ rules:
           $copy: id
         numbering:
           $copy: numbering
-        # 足す要素・作る文書に書く項目（業務モデルのキーと値の式）
+        # 追加する要素・作る文書に書く項目（業務モデルのキーと値の式）
         written:
           $when:
             - path: written
@@ -632,7 +632,7 @@ rules:
                 $copy: base
               item:
                 $copy: item
-  # 入力 1 つ: 設計 ID・キー・名称に、値の決まりを並べ（エンティティの項目と同じ並び）、はじめの値を添える
+  # 入力 1 つ: 設計 ID・キー・名称に、値の制約を並べ（エンティティの項目と同じ並び）、はじめの値を添える
   - id: input
     with:
       - action
@@ -740,7 +740,7 @@ rules:
           initials:
             $copy: .
             $of: initials
-  # はじめの値（業務モデルの input.initial を、入力のキーで引く）
+  # はじめの値（業務モデルの input.initial を、入力のキーで取得する）
   - id: initial
     with:
       - inputKey
@@ -760,7 +760,7 @@ rules:
                   $of: inputKey
             $then:
               - $copy: .
-  # 値の決まり: 名前の付いた型は ID で指し、この入力で効く決まりを持つ。並びの要素と、まとまりの項目（キーと名称を持つ）にも同じ規則を当てる
+  # 値の制約: 名前の付いた型は ID で参照し、この入力で有効な制約を持つ。配列要素と、グループの項目（キーと名称を持つ）にも同じ規則を適用する
   - id: definition
     build:
       key:
@@ -871,8 +871,8 @@ rules:
     build:
       $copy: '[0]'
       $of: items
-  # 個別の判断を当てる: 操作の項目はそのまま、入力の項目は、持ち主の操作と場所（並びの番号）に直して当てる。
-  # 対象が見つからない判断は、対象の無い変更として渡し、合成の誤りで止める
+  # 個別のオーバーライドを適用する: 操作の項目はそのまま、入力の項目は、持ち主の操作と場所（配列のインデックス）に直して適用する。
+  # 対象が見つからないオーバーライドは、対象の無い変更として渡し、合成のエラーで止める
   - id: composed-items
     with:
       - items
@@ -995,7 +995,7 @@ rules:
               $copy: id
               $of: correction
             document: design/basic/inputs/operations/corrections.yaml
-  # 確定した項目を 1 ファイルずつにする。当てた判断があれば、項目に残す
+  # 確定した項目を 1 ファイルずつにする。適用したオーバーライドがあれば、レコードに残す
   - id: documents
     with:
       - composed

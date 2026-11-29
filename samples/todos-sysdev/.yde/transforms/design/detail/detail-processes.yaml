@@ -1,17 +1,17 @@
 id: detail-processes
-name: 詳細設計項目一覧（処理の手順）
+name: 詳細設計項目一覧（処理フロー）
 description: >-
-  具体システムモデルの「処理の手順」を、ID 付きレコードで作る（ADR-0042）。操作 1 つを 1 ファイルにし、処理（PRC-。Service のメソッド 1 つ）と
+  具体システムモデルの「処理フロー」を、ID 付きレコードで作る（ADR-0042）。操作 1 つを 1 ファイルにし、処理（PRC-。Service のメソッド 1 つ）と
   ステップ（STP-）に設計 ID を振る。ステップは、呼ぶ Mapper のメソッド（MTH-）・事前条件（PRE-）・制約（RUL-）・メッセージ（MSG-）・
   エンティティ（ENT-）・状態の定数（ENC-）を ID で参照する（名前とメッセージのテキストはコピーしない）。
-  入力は、基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルへの読み書き・状態の型）だけで、
-  業務モデル・中間ファイル（操作を解いた形）・名前のマッピングテーブルは読まない。
-  手順の決まり: 1 操作 1 トランザクション・受け手を先に読む（findById）・状態の事前条件は読んだ行の状態で判定・
-  受け手の中の要素の条件は件数（count）で、受け手の値の条件は読んだ行で判定・採番は使われている番号の次（maxId）・
-  制約は、要素ごとの制約と循環は書く前に、入れ子の要素の制約は書いた後に同じトランザクションで件数を数えて判定する。
+  入力は、基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルアクセス・状態の型）だけで、
+  業務モデル・中間ファイル（参照解決済みの操作）・名前のマッピングテーブルは読まない。
+  ステップのルール: 1 操作 1 トランザクション・対象エンティティを先に読む（findById）・状態の事前条件は読んだ行の状態で判定・
+  対象エンティティの中の要素の条件は件数（count）で、対象エンティティの値の条件は読んだ行で判定・採番は使われている番号の次（maxId）・
+  制約は、要素ごとの制約と循環は書く前に、子エンティティの制約は書いた後に同じトランザクションで件数を数えて判定する。
   型・桁・形式の入力バリデーションは Controller で行い、ここには書かない。
   詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、レコードの ID を対象にして、ここで直接適用する（Service のクラス名とメソッド名）。
-  補正前のファイルは作らない
+  オーバーライド前のファイルは作らない
 scope: business
 each: designActions
 output: design/detail/final/processes/{id}.yaml
@@ -64,7 +64,7 @@ build:
             $copy: id
           label:
             $copy: label
-          # Service が受け取る入力パラメータの定義（基本設計の操作の入力を、参照先を解決して運ぶ。次の段の Service の入力のプログラム設計が読む）
+          # Service が受け取る入力パラメータの定義（基本設計の操作の入力を、参照先を解決して渡す。次の段の Service の入力のプログラム設計が読む）
           inputs:
             $copy: params
           service:
@@ -131,7 +131,7 @@ build:
                       $case:
                         $copy: key
                       $as: camel
-              does: 受け手を読み（あれば）、入力の値で書いた後の値を計算し、次の決まりを確かめる（書かない）。違反は欄の名前とメッセージのキーの並びで返す
+              does: 対象エンティティを読み（あれば）、入力の値で書いた後の値を計算し、次の制約をチェックする（書かない）。違反は欄の名前とメッセージのキーの並びで返す
               constraints:
                 $each: items
                 $build:
@@ -170,7 +170,7 @@ build:
                           $copy: target.entity
                     entity:
                       $copy: target.entity
-              # 受け手を入れ子で持つ親の値を条件にする前提（同時更新の検出の、親の版）があれば、親の行を読む
+              # 対象エンティティの親エンティティの値を条件にする前提（同時更新の検出の、親の版）があれば、親の行を読む
               - $each: require
                 $build:
                   $when:
@@ -314,7 +314,7 @@ build:
                                   $case:
                                     $copy: entity
                                   $as: pascal
-                            how: 書く参照の先から、同じ項目の参照を findById でたどり、受け手（作る操作は作る要素）に戻れば断る
+                            how: 書く参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（作る操作は作る要素）に戻れば拒否する
                             field:
                               $case:
                                 $copy: params[0]
@@ -487,7 +487,7 @@ build:
           subject:
             $copy: subject
           transactionMode: atomic
-        # 呼ぶ Mapper のメソッドは ID（MTH-）で指す。既定の呼び名（エンティティ型の名前 + Mapper . 既定のメソッド名）から ID を引く
+        # 呼ぶ Mapper のメソッドは ID（MTH-）で参照する。既定の名前（エンティティ型の名前 + Mapper . 既定のメソッド名）から ID を取得する
         bindings:
           $each:
             $view: detail-model-table-access
@@ -514,7 +514,7 @@ build:
               roles:
                 - call
 rules:
-  # ---- 操作のレコードの解決（ID で参照している先を引く）
+  # ---- 操作のレコードの解決（ID で参照している先を取得する）
   - id: resolved-action
     build:
       $apply: resolved-action-body
@@ -555,7 +555,7 @@ rules:
       params:
         $each: inputs
         $apply: flat
-      # 人が入れる入力: 並びの番号（行が運ぶ値）と、画面が運ぶ入力（carried）を除いたもの
+      # 人が入れる入力: 配列のインデックス（行が渡す値）と、画面が引き継ぐ入力（carried）を除いたもの
       inputParams:
         $each: inputs
         $build:
@@ -576,7 +576,7 @@ rules:
                       $of: act
           $then:
             $apply: flat
-      # 画面が運ぶ入力の読み元（入力のキー → 受け手から読む式）。入力画面の無い操作でも、確認画面を出すときに読む
+      # 画面が引き継ぐ入力の読み元（入力のキー → 対象エンティティから読む式）。入力画面の無い操作でも、確認画面を出すときに読む
       carriedValues:
         $apply: non-empty-map
         $with:
@@ -593,7 +593,7 @@ rules:
                   $copy: key
                 value:
                   $copy: initial
-      # 画面が運ぶ入力のキー（入力画面と確認画面で隠し項目にする）
+      # 画面が引き継ぐ入力のキー（入力画面と確認画面で隠し項目にする）
       carried:
         $apply: non-empty-list
         $with:
@@ -605,7 +605,7 @@ rules:
                   equals: true
               $then:
                 $copy: key
-      # 並びの 1 件を番号で指す操作: 並びの項目と、番号を受け取る入力
+      # 配列要素をインデックスで指定する操作: 配列の項目と、番号を受け取る入力
       rowOf:
         $when:
           - path: row
@@ -759,7 +759,7 @@ rules:
                     $of: act
           when:
             $copy: when
-          # 自動で入る版（revision）は、値を「その項目の、次の値」として渡す。受け手の項目なら next、受け手を入れ子で持つ親の項目なら ownerNext
+          # 自動で入る版（revision）は、値を「その項目の、次の値」として渡す。対象エンティティの項目なら next、対象エンティティの親エンティティの項目なら ownerNext
           value:
             $first:
               - $when:
@@ -822,8 +822,8 @@ rules:
                       $of: act
       provides:
         $copy: provides
-  # 入力・並びの要素・まとまりの項目: 項目の決まりを、読む側の形（型は業務モデルの型の名前、参照先はエンティティ型）に戻す。
-  # 入力を丸ごと写す読み手があるので、キーは業務モデルと同じ順に並べる
+  # 入力・配列要素・グループの項目: 項目の制約を、参照元の形（型は業務モデルの型の名前、参照先はエンティティ型）に戻す。
+  # 入力を丸ごとコピーする参照元があるので、キーは業務モデルと同じ順に並べる
   - id: flat
     build:
       key:
@@ -923,7 +923,7 @@ rules:
         $copy: clearedBy
       carried:
         $copy: carried
-  # 並びの行の指定: 並びの項目（エンティティの項目）から、キー・名称・要素の項目を引く
+  # 配列の行の指定: 配列の項目（エンティティの項目）から、キー・名称・要素の項目を取得する
   - id: row-of
     with:
       - field
@@ -976,7 +976,7 @@ rules:
                 $copy: item.base
               format:
                 $copy: item.format
-  # 効果が書く項目: キー・基底の種類・並びの要素
+  # 効果が書く項目: キー・基底の種類・配列要素
   - id: effect-field
     with:
       - field
@@ -1007,7 +1007,7 @@ rules:
                 ref:
                   $copy: item.entity
                   $of: field
-  # 確かめるデータの決まり: 形・種類・厳しさは、指した決まりから引く
+  # チェックするデータ制約: 形・種類・厳しさは、参照した制約から取得する
   - id: check
     with:
       - rule
@@ -1036,7 +1036,7 @@ rules:
       params:
         $copy: .
         $of: params
-  # 遷移: 前の状態と後の状態を、指した状態から引く
+  # 遷移: 前の状態と後の状態を、参照した状態から取得する
   - id: transition
     with:
       - record
@@ -1055,7 +1055,7 @@ rules:
           ref:
             $copy: to
             $of: record
-  # ここから下は、ID から項目を引く規則
+  # ここから下は、ID から項目を取得する規則
   - id: entity-source
     with:
       - ref
@@ -1278,8 +1278,8 @@ rules:
     build:
       $copy: '[0]'
       $of: items
-  # ---- 処理の手順
-  # 受け手を入れ子で持つ親の値を条件にする前提: 読んだ親の行で確かめる
+  # ---- 処理フロー
+  # 対象エンティティの親エンティティの値を条件にする前提: 読んだ親の行でチェックする
   - id: precondition
     when:
       - path: rule.match[1].edge.contains
@@ -1426,7 +1426,7 @@ rules:
             $of: element
           r:
             $copy: id
-      by: 手で書く（前提の形から写す規則が無い）
+      by: 手で書く（前提の形からコピーする規則が無い）
       rule:
         $copy: rule
       message:
@@ -1767,7 +1767,7 @@ rules:
                             $copy: key
                           value:
                             $copy: value
-          # 並びの番号で指す効果（row）: 明細テーブルの並び順の列 seq で 1 行を指す。操作が受け取る番号（row）は、アプリでは seq の値。
+          # 配列のインデックスで指定する効果（row）: 明細テーブルの並び順の列 seq で 1 行を指定する。操作が受け取る番号（row）は、アプリでは seq の値。
           # 書き換えは、その 1 行の update（書くのは written の列だけ）。同じ行への書き換えは 1 つの update にまとめる
           - $when:
               - path: op
@@ -1859,7 +1859,7 @@ rules:
                     f:
                       $copy: field.key
                       $of: e
-          # 番号で指した 1 行の削除。並びの要素がエンティティ（作業項目など）なら、その型の Mapper が消す
+          # インデックスで指定した 1 行の削除。配列要素がエンティティ（作業項目など）なら、その型の Mapper が削除する
           - $when:
               - path: op
                 equals: delete
@@ -2136,8 +2136,8 @@ rules:
           $as: snake
         k:
           $copy: field.key
-  # データの決まりは、業務モデルではなく、基本設計の「データの決まり」（design/basic/final/rules.yaml）から読む（ADR-0042）。
-  # 確定した決まりを designRules として重ね、この定義の中では designRules を読む
+  # データ制約は、業務モデルではなく、基本設計の「データ制約」（design/basic/final/rules.yaml）から読む（ADR-0042）。
+  # 確定した制約を designRules として重ね、この定義の中では designRules を読む
   - id: design-rule
     build:
       id:
@@ -2167,7 +2167,7 @@ rules:
               $copy: key
             multiple:
               $copy: multiple
-  # 呼ぶメソッドの既定の呼び名を ID（MTH-）に置き換え、ステップに ID（STP-）を振る
+  # 呼ぶメソッドの既定の名前を ID（MTH-）に置き換え、ステップに ID（STP-）を振る
   - id: linked-document
     with:
       - document
@@ -2183,7 +2183,7 @@ rules:
               $copy: .
               $of: bindings
             role: document
-  # ステップの頭に ID を足し、参照を ID にする（メッセージ MSG-・事前条件 PRE-・制約 RUL-・エンティティ ENT-）。
+  # ステップの頭に ID を追加し、参照を ID にする（メッセージ MSG-・事前条件 PRE-・制約 RUL-・エンティティ ENT-）。
   # メッセージのテキストはコピーしない（メッセージのレコードが持つ）。業務モデルの式（rule など）の中は変えない
   - id: numbered-steps
     with:
@@ -2431,7 +2431,7 @@ rules:
     build:
       $copy: '[0]'
       $of: items
-  # ---- オーバーライド（個別の判断）を適用する。対象は処理（PRC-）で、変更できるのは Service のクラス名（serviceClass）とメソッド名（serviceMethod）。
+  # ---- オーバーライド（個別のオーバーライド）を適用する。対象は処理（PRC-）で、変更できるのは Service のクラス名（serviceClass）とメソッド名（serviceMethod）。
   # この操作の処理へのオーバーライドだけを適用する。どの操作にも無い対象と、変更できない属性は、対象の無い変更として合成に渡し、エラーで止める
   - id: decided-item
     with:

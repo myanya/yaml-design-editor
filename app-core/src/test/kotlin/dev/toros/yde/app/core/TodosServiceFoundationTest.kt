@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** 処理の呼び先・検査対象・状態型を確定項目から引き、未解決の指定を生成へ通さない。 */
+/** 処理の呼び先・検査対象・状態型を確定項目から取得し、未解決の指定を生成へ通さない。 */
 class TodosServiceFoundationTest {
     private val sample = Path.of("samples/todos-sysdev")
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
@@ -34,7 +34,7 @@ class TodosServiceFoundationTest {
         assertEquals(listOf(mapOf("path" to "title", "exists" to true)), title["when"])
         assertTrue(steps.any { it["kind"] == "delete" && it["call"] == "MTH-todo.deleteTodoTags" &&
             it["when"] == listOf(mapOf("path" to "clear.tags", "equals" to true)) })
-        // 並びの番号で指す操作: 明細の 1 行を並び順（seq）で指し、行の鍵と「行が無いとき」を手順に残す。全件の削除や入れ直しにはしない
+        // 配列のインデックスで指定する操作: 明細の 1 行を並び順（seq）で参照し、行の鍵と「行が無いとき」を手順に残す。全件の削除や入れ直しにはしない
         val editComment = rows(document("design/detail/final/processes/edit-todo-comment.yaml"), "steps")
         val rowUpdate = editComment.single { it["call"] == "MTH-todo.editTodoCommentCommentsRow" }
         assertEquals("update", rowUpdate["kind"])
@@ -43,7 +43,7 @@ class TodosServiceFoundationTest {
         assertEquals(listOf(mapOf("path" to "body", "exists" to true)), rows(rowUpdate, "set").single { it["item"] == "body" }["when"])
         assertEquals(listOf("todo_id" to "id", "seq" to "row"), rows(rowUpdate, "where").map { it["item"] to it["param"] })
         assertEquals("todo.comments", rowUpdate["missingEntity"])
-        assertTrue(editComment.none { it["kind"] == "insert" || it["kind"] == "delete" }, "1 行の書き換えは、消して入れ直さない")
+        assertTrue(editComment.none { it["kind"] == "insert" || it["kind"] == "delete" }, "1 行の書き換えは、削除して入れ直さない")
         val deleteComment = rows(document("design/detail/final/processes/delete-todo-comment.yaml"), "steps")
         val rowDelete = deleteComment.single { it["kind"] == "delete" }
         assertEquals("MTH-todo.deleteTodoCommentCommentsRow", rowDelete["call"], "呼ぶ Mapper のメソッドは ID で参照する")
@@ -59,9 +59,9 @@ class TodosServiceFoundationTest {
     }
 
     @Test
-    fun `状態型と例外と並び順の呼出名への補正が生成値に届く`() {
+    fun `状態型と例外と並び順の呼出名へのオーバーライドが生成値に届く`() {
         val input = store()
-        // 状態の型への個別の判断は、項目の ID（型 ENM-・判定 ENG-）を対象にして、項目へ直接当てる
+        // 状態の型への個別のオーバーライドは、項目の ID（型 ENM-・判定 ENG-）を対象にして、レコードへ直接適用する
         put(input, "design/detail/inputs/decisions.yaml", raw("""
             inputId: INPUT-detail-decisions
             decisions:
@@ -76,8 +76,8 @@ class TodosServiceFoundationTest {
         assertEquals("TaskState", rows(runtime, "states").single()["name"])
         assertEquals(listOf("isOpenTask"), rows(rows(runtime, "states").single(), "groups").map { it["method"] })
         val statusItem = raw(plan.outputs.single { it.document.value == "design/detail/final/status/todo-lifecycle.yaml" }.text)
-        assertEquals(setOf(listOf("DDEC-901"), listOf("DDEC-902")), rows(statusItem, "decisions").map { it["by"] }.toSet(), "当てた判断は項目に残る")
-        assertEquals("ENC-todo-CLOSED", rows(statusItem, "transitions").single { it["action"] == "complete-todo" }["to"], "同じ項目の中の定数は ID で指す")
+        assertEquals(setOf(listOf("DDEC-901"), listOf("DDEC-902")), rows(statusItem, "decisions").map { it["by"] }.toSet(), "適用したオーバーライドはレコードに残る")
+        assertEquals("ENC-todo-CLOSED", rows(statusItem, "transitions").single { it["action"] == "complete-todo" }["to"], "同じ項目の中の定数は ID で参照する")
         assertEquals("OperationRefused", rows(runtime, "errors").single { it["kind"] == "refused" }["name"])
         val process = raw(plan.outputs.single { it.document.value == "design/detail/final/processes/add-todo-task.yaml" }.text)
         val insert = rows(process, "steps").single { it["kind"] == "insert" }
@@ -91,7 +91,7 @@ class TodosServiceFoundationTest {
         val files = if (generator == "application-runtime-model") {
             listOf("design/detail/final/status/todo-lifecycle.yaml", "design/detail/final/error-handling.yaml")
         } else {
-            // 処理の手順は、Mapper のメソッド・メッセージ・状態の定数を ID で参照するので、参照先のレコードも入力にする
+            // 処理フローは、Mapper のメソッド・メッセージ・状態の定数を ID で参照するので、参照先のレコードも入力にする
             listOf("processes", "table-access", "status").flatMap { directory ->
                 Files.list(sample.resolve("design/detail/final/$directory")).use { paths ->
                     paths.map { "design/detail/final/$directory/${it.fileName}" }.toList()
@@ -136,7 +136,7 @@ class TodosServiceFoundationTest {
     }
 
     @Test
-    fun `標準型と同名に補正しても状態型と業務例外をコンパイルできる`() {
+    fun `標準型と同名にオーバーライドしても状態型と業務例外をコンパイルできる`() {
         val copy = Files.createTempDirectory("sysdev-runtime-names")
         try {
             TodosSysdevFiles.copy(sample, copy)

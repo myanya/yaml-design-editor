@@ -2,10 +2,10 @@ id: design-coverage
 name: 設計の対応の検査
 kind: library
 description: >-
-  業務モデルの定義（定義の索引の操作・エンティティ型・Lifecycle）が、どれも設計書に降りていることを確かめる。 操作は基本設計の「操作」の項目・処理設計書・エラー定義書・Controller のハンドラ・Mapper
+  業務モデルの定義（定義の索引の操作・エンティティ型・Lifecycle）が、どれも設計書に降りていることを確認する。 操作は基本設計の「操作」の項目・処理設計書・エラー定義書・Controller のハンドラ・Mapper
   のメソッドへ、エンティティ型はエンティティ定義書・ テーブル設計書・テーブルアクセス設計書へ降りる。ダッシュボードは画面遷移定義書・一覧画面の画面定義書・Controller へ降り、
   操作はダッシュボードからたどれれば画面定義書（入力画面と確認画面）へ降りる（たどれない操作は、業務モデルのダッシュボードの不足）。
-  業務モデルを写し直したのに作り直していない・生成の定義が要素を落とした、のどちらも指摘になる（指摘は業務モデルの定義の場所に出る）
+  業務モデルをコピーし直したのに作り直していない・生成の定義が要素を落とした、のどちらも指摘になる（指摘は業務モデルの定義の場所に出る）
 constraints:
   - id: action-has-spec
     description: どの操作にも、基本設計の「操作」の項目がある
@@ -71,7 +71,7 @@ constraints:
     level: warning
     message: 操作「{id}」を扱う Controller のハンドラがありません（ダッシュボードからたどれない操作か、主体のエンティティ型が決まらない操作です）
   - id: action-has-access
-    description: どの操作にも Mapper の読み書きがある
+    description: どの操作にも Mapper のテーブルアクセスがある
     match:
       - node:
           entity: yde-action
@@ -99,9 +99,9 @@ constraints:
                 of: design
           - 1
     level: error
-    message: 操作「{id}」の読み書きが、テーブルへの読み書きの項目にありません（基本設計の「操作」の項目を、作る元に持つメソッドが無い）
+    message: 操作「{id}」のテーブルアクセスが、テーブルアクセスの項目にありません（基本設計の「操作」の項目を、作る元に持つメソッドが無い）
   - id: action-has-error-definition
-    description: どの操作にも、基本設計の「エラー」の項目（断り）がある
+    description: どの操作にも、基本設計の「エラー」のレコード（エラーケース）がある
     match:
       - node:
           entity: yde-action
@@ -129,9 +129,9 @@ constraints:
                 of: design
           - 1
     level: error
-    message: 操作「{id}」の断りが、基本設計の「エラー」の項目にありません（generate で作り直します）
+    message: 操作「{id}」のエラーケースが、基本設計の「エラー」の項目にありません（generate で作り直します）
   - id: lifecycle-has-status-rule
-    description: どの Lifecycle にも状態の判定がある
+    description: どの Lifecycle にも状態チェックがある
     match:
       - node:
           entity: yde-lifecycle
@@ -155,7 +155,7 @@ constraints:
     level: error
     message: Lifecycle「{id}」に状態の型（enum と遷移）がありません（generate で作り直します）
   - id: entity-has-spec
-    description: どのエンティティ型にも基本設計項目一覧のエンティティがある（導出元 source で業務のエンティティ型を指す）
+    description: どのエンティティ型にも基本設計項目一覧のエンティティがある（導出元 source で業務のエンティティ型を参照する）
     match:
       - node:
           entity: yde-entity
@@ -218,7 +218,7 @@ constraints:
               via: entityClass
           - 1
     level: error
-    message: エンティティ「{id}」の区分を補正・指定一覧に指定してください
+    message: エンティティ「{id}」の区分をオーバーライド・指定一覧に指定してください
   - id: item-element-is-tableable
     description: 配列・マップの要素が名前の無い配列・マップの項目（配列の配列など）は、テーブルにできない（要素の行を表す名前が無い）
     match:
@@ -387,7 +387,7 @@ constraints:
     level: error
     message: ダッシュボード「{id}」の画面の設計書がそろっていません（generate で作り直します）
   - id: action-has-screen
-    description: どの操作にも、画面定義のレコード（入力画面と確認画面）と、画面の部品と入力のレコードがある＝ダッシュボードからたどれる
+    description: どの操作にも、画面定義のレコード（入力画面と確認画面）と、画面コンポーネントと入力のレコードがある＝ダッシュボードからたどれる
     match:
       - node:
           entity: yde-action
@@ -430,4 +430,4 @@ constraints:
                 of: design
           - 1
     level: warning
-    message: 操作「{id}」はダッシュボードからたどれず、画面がありません（業務モデルのダッシュボードに、操作のボタンか、受け手の型の一覧を足します）
+    message: 操作「{id}」はダッシュボードからたどれず、画面がありません（業務モデルのダッシュボードに、操作のボタンか、対象エンティティの型の一覧を追加します）

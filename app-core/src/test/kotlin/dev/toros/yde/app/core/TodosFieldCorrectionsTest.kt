@@ -35,7 +35,7 @@ class TodosFieldCorrectionsTest {
             val path = TodosSysdevFiles.definition(sample, "views", name)
             files[path] = Files.readString(sample.resolve(path))
         }
-        files[".yde/schemas/design/basic/basic-corrections.yaml"] = "id: basic-corrections\nmatch: design/basic/inputs/entities/corrections*.yaml\nroot: {type: basic-design-contract#補正と指定一覧}\n"
+        files[".yde/schemas/design/basic/basic-corrections.yaml"] = "id: basic-corrections\nmatch: design/basic/inputs/entities/corrections*.yaml\nroot: {type: basic-design-contract#オーバーライドと指定一覧}\n"
         files[".yde/workspace.yaml"] = "ledger: [design]\nscopes: [{id: business, include: ['schemas/business/**']}]\n"
         files["design/basic/inputs/entities/corrections.yaml"] = Files.readString(sample.resolve("design/basic/inputs/entities/corrections.yaml"))
         files["design/basic/inputs/entities/corrections-test.yaml"] = "corrections: $changes\n"
@@ -70,7 +70,7 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
-    fun `共通型の補正と明記と個別補正を全側面へ反映し 承認済みの説明もそろえる`() {
+    fun `共通型のオーバーライドと明記と個別オーバーライドを全側面へ反映し 承認済みの説明もそろえる`() {
         val store = store("[{id: COR-200, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 共通}, {id: COR-201, target: FLD-todo.title, set: {maxLength: 150}, reason: 個別}]", explicit = true)
         val result = result(store)
         val model = result["model"] as Map<*, *>
@@ -91,8 +91,8 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
-    fun `共有型の片方と配列マップと直書きの選択肢の子だけを補正できる`() {
-        val model = result(store("[{id: COR-200, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 共通}, {id: COR-201, target: FLD-extra.left.note, set: {maxLength: 60}, reason: 左}, {id: COR-202, target: FLD-extra.nested.item.value.note, set: {maxLength: 50}, reason: 入れ子}, {id: COR-203, target: FLD-extra.inline.cases.a.note, set: {maxLength: 70}, reason: 選択肢}]", extra = true))["model"] as Map<*, *>
+    fun `共有型の片方と配列マップと直書きの選択肢の子だけをオーバーライドできる`() {
+        val model = result(store("[{id: COR-200, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 共通}, {id: COR-201, target: FLD-extra.left.note, set: {maxLength: 60}, reason: 左}, {id: COR-202, target: FLD-extra.nested.item.value.note, set: {maxLength: 50}, reason: ネスト}, {id: COR-203, target: FLD-extra.inline.cases.a.note, set: {maxLength: 70}, reason: 選択肢}]", extra = true))["model"] as Map<*, *>
         assertEquals(60, rows(field(model, "extra", "left"), "fields").first { it["key"] == "note" }["maxLength"])
         assertEquals(200, rows(field(model, "extra", "right"), "fields").first { it["key"] == "note" }["maxLength"])
         assertEquals(200, rows(rows(model, "types").single { it["name"] == "extra#part" }, "fields").first()["maxLength"])
@@ -103,7 +103,7 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
-    fun `型に所属する項目の補正は各利用箇所へ伝わり 個別の狭め方は残る`() {
+    fun `型に所属する項目のオーバーライドは各利用箇所へ伝わり 個別の狭め方は残る`() {
         val model = result(store("[{id: COR-200, target: FLD-extra.part.note, set: {maxLength: 80}, reason: 部品共通}, {id: COR-201, target: FLD-extra.left.note, set: {maxLength: 60}, reason: 左のみ}]", extra = true))["model"] as Map<*, *>
         assertEquals(60, rows(field(model, "extra", "left"), "fields").first()["maxLength"])
         assertEquals(80, rows(field(model, "extra", "right"), "fields").first()["maxLength"])
@@ -116,7 +116,7 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
-    fun `型を緩める指定と競合と消えた補正先では書き込まない`() {
+    fun `型を緩める指定と競合と消えたオーバーライド先では書き込まない`() {
         val inputs = listOf(
             "[{id: COR-200, target: FLD-extra.left.note, set: {maxLength: 150}, reason: 型より広い}]" to "schemaModel",
             "[{id: COR-200, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-201, target: FLD-todo.title, set: {maxLength: 80}, reason: B}]" to "FLD-todo.title",

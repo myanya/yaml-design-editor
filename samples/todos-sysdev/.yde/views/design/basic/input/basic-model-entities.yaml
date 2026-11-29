@@ -1,6 +1,6 @@
 id: basic-model-entities
 name: 基本設計の生成入力（エンティティ）
-description: 確定項目一覧を読む。補正や型継承は生成時に解決し、ビューでは再計算しない
+description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
 rows: { idPattern: "ENT-*", schemaIds: [basic-entity-list] }
 order: { schemaId: basic-entity-list }
 columns:

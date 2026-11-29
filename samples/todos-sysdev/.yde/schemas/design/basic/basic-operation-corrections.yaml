@@ -1,10 +1,10 @@
 id: basic-operation-corrections
-name: 基本設計の操作への個別の判断
+name: 基本設計の操作への個別のオーバーライド
 kind: document
 description: >-
-  基本設計の「操作」の項目への個別の判断（ADR-0042）。操作 ACT- と入力 PRM- を ID で指して、値を置き換える。
-  エンティティの項目への補正と同じ書き方（対象の ID と set）。置き換えられるのは、操作の名称・説明・入力の送り方と、入力の名称・決まり・はじめの値。
-  項目を識別する値（id・key・source・seq）と、操作の振る舞い（対象・状態と遷移・前提・効果・確かめる決まり）は変えられない。振る舞いは業務の事実なので、業務モデルを直す。人が書く。
+  基本設計の「操作」の項目への個別のオーバーライド（ADR-0042）。操作 ACT- と入力 PRM- を ID で参照して、値を置き換える。
+  エンティティの項目へのオーバーライドと同じ書き方（対象の ID と set）。置き換えられるのは、操作の名称・説明・入力の送り方と、入力の名称・制約・はじめの値。
+  項目を識別する値（id・key・source・seq）と、操作の振る舞い（対象・状態と遷移・前提・効果・チェックする制約）は変えられない。振る舞いは業務の事実なので、業務モデルを直す。人が書く。
 match: design/basic/inputs/operations/corrections.yaml
 root:
   type: object
@@ -13,13 +13,13 @@ root:
       type: id
       required: true
     - key: corrections
-      label: 個別の判断
+      label: 個別のオーバーライド
       type: array
       item:
         type: object
         fields:
           - key: id
-            label: 判断の ID
+            label: オーバーライドの ID
             type: id
             required: true
             pattern: ^COR-\S+$
@@ -136,7 +136,7 @@ root:
                     exists: true
             expect: absent
             level: error
-            message: 操作の振る舞い（対象・状態と遷移・前提・効果・確かめる決まり）は置き換えられません（業務の事実なので、業務モデルを直します）
+            message: 操作の振る舞い（対象・状態と遷移・前提・効果・チェックする制約）は置き換えられません（業務の事実なので、業務モデルを直します）
           - id: correction-fits-operation
             where:
               - path: target
@@ -164,7 +164,7 @@ root:
                     exists: true
             expect: absent
             level: error
-            message: 操作（ACT-）で置き換えられるのは、名称・説明・入力の送り方です（入力の決まりは、入力 PRM- を対象にします）
+            message: 操作（ACT-）で置き換えられるのは、名称・説明・入力の送り方です（入力の制約は、入力 PRM- を対象にします）
           - id: correction-fits-input
             where:
               - path: target

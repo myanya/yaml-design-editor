@@ -2,7 +2,7 @@
 documentId: SYS-basic-transitions
 triggers:
   - id: row-link
-    label: 区画の行の ID
+    label: セクションの行の ID
   - id: cell
     label: 集計のセル
     note: その行と列で絞る（URL のパラメータ）
@@ -18,7 +18,7 @@ triggers:
     label: ボタン「入力へ戻る」
   - id: execute
     label: ボタン「確定」
-    note: 起点の画面へ戻り、完了通知を出す
+    note: 遷移元画面へ戻り、完了通知を出す
 transitions:
   - id: NAV-todo-dashboard.overdue.link
     from: SCR-todo-dashboard

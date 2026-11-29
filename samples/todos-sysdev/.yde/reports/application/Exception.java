@@ -1,7 +1,7 @@
 package {#each config.package}{.}{#if more}.{/if}{/each}.service.error;
 
 {#if record.refused}
-/** 業務の断り。実行中ならトランザクション全体を取り消す。 */
+/** 業務エラー。実行中ならトランザクション全体を取り消す。 */
 public class {record.name} extends java.lang.RuntimeException {{
     private final BusinessViolation violation;
 

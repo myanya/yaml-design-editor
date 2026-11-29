@@ -460,7 +460,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -1105,7 +1105,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -2005,7 +2005,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -3027,7 +3027,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -4418,7 +4418,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -5036,7 +5036,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -6174,7 +6174,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -7979,7 +7979,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -9720,7 +9720,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -10666,7 +10666,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -11640,7 +11640,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int
@@ -12750,7 +12750,7 @@ services:
                 label: 版
                 type: int
                 base: int
-                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+                description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
                 required: true
                 builtinType:
                   name: int

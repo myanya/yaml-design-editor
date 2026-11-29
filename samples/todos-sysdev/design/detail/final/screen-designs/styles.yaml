@@ -1,8 +1,8 @@
 # 生成物（detail-screen-styles）: 手で直さず、業務モデルか生成の定義（design/detail/detail-screen-styles.yaml）を直して作り直します（CLI generate）。
 documentId: SYS-detail-screen-styles
 naming:
-  - part: 部品
-    rule: 部品の名前をそのままクラスにする（page・notice・filters・section・facts・table・form・field・choices・rows・actions・matrix）
+  - part: コンポーネント
+    rule: コンポーネントの名前をそのままクラスにする（page・notice・filters・section・facts・table・form・field・choices・rows・actions・matrix）
   - part: width（画面）
     rule: w-{s|m|l}
   - part: width（欄）
@@ -17,7 +17,7 @@ naming:
     rule: gap-{s|m|l}
   - part: notice の種類
     rule: notice-{done|errors|refusal}
-  - part: field の部品
+  - part: field のコンポーネント
     rule: control-{text|textarea|date|select|checkbox|number}
 classes:
   - id: CSS-page

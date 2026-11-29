@@ -1,8 +1,8 @@
 id: basic-type-changes
-name: 共通型の補正候補の合成
+name: 共通型のオーバーライド候補の合成
 description: >-
-  型の設計 ID で補正を合成し、名前付きの型の宣言へ渡せる属性を分ける。
-  利用箇所の補正や未対応の属性を適用済みとは扱わない。元の補正と理由も保存する
+  型の設計 ID でオーバーライドを合成し、名前付きの型の宣言へ渡せる属性を分ける。
+  利用箇所のオーバーライドや未対応の属性を適用済みとは扱わない。元のオーバーライドと理由も保存する
 scope: business
 dependsOn: [basic-targets]
 output: design/basic/composed/type-changes.yaml

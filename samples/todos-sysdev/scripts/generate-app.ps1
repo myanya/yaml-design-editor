@@ -57,11 +57,11 @@ try {
         Get-Content -LiteralPath $outputFile -Encoding UTF8 -Raw | ConvertFrom-Json
     }
     $validation = Invoke-YdeResult @('validate', $stage)
-    if ($validation.errors -ne 0 -or $validation.schemaErrors.Count -ne 0) { throw '設計の検証で誤りが見つかりました。先に設計を修正してください' }
+    if ($validation.errors -ne 0 -or $validation.schemaErrors.Count -ne 0) { throw '設計の検証でエラーが見つかりました。先に設計を修正してください' }
     $generation = Invoke-YdeResult @('generate', $stage, '--check')
     if (-not $generation.upToDate) { throw '設計の確定項目を再生成してから実行してください' }
     $reports = Invoke-YdeResult @('report', $stage)
-    if ($reports.errors.Count -ne 0) { throw "レポート定義に誤りがあります: $($reports.errors -join ' / ')" }
+    if ($reports.errors.Count -ne 0) { throw "レポート定義にエラーがあります: $($reports.errors -join ' / ')" }
     $files = @{}
     $applicationReports = @($reports.reports | Where-Object { $_.id.StartsWith('app-') })
     if ($applicationReports.Count -eq 0) { throw 'アプリの出力定義がありません' }

@@ -2,10 +2,10 @@ id: detail-screen-styles
 name: 詳細設計項目一覧（画面のクラスと CSS の対応表）
 description: >-
   具体システムモデルの「画面のクラスと CSS の対応表」を、ID 付きレコードで作る（ADR-0042）。CSS クラス 1 つを 1 レコード（CSS-）にする。
-  画面部品に対応するクラスの宣言は、この変換定義が持つ。見た目の値（配色・文字・余白）は、画面デザイン台帳の CSS 変数を参照する。
-  画面の部品に無いクラスの追加（design/detail/inputs/appearance/classes.yaml。全体の指定）は、ここで直接足し、足した指定の ID を addedBy に残す。
+  画面コンポーネントに対応するクラスの宣言は、この変換定義が持つ。見た目の値（配色・文字・余白）は、画面デザイン台帳の CSS 変数を参照する。
+  画面コンポーネントに無いクラスの追加（design/detail/inputs/appearance/classes.yaml。全体の指定）は、ここで直接追加し、追加した指定の ID を addedBy に残す。
   詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、クラスの ID を対象にして、ここで直接適用する（変更できるのは CSS の宣言 applies）。
-  同じクラスの二重の追加・存在しない対象・変更できない属性は、合成がエラーで止める。補正前のファイルは作らない
+  同じクラスの二重の追加・存在しない対象・変更できない属性は、合成がエラーで止める。オーバーライド前のファイルは作らない
 scope: business
 dependsOn:
   - application-theme-input-gate
@@ -150,8 +150,8 @@ rules:
         value:
           documentId: SYS-detail-screen-styles
           naming:
-            - part: 部品
-              rule: 部品の名前をそのままクラスにする（page・notice・filters・section・facts・table・form・field・choices・rows・actions・matrix）
+            - part: コンポーネント
+              rule: コンポーネントの名前をそのままクラスにする（page・notice・filters・section・facts・table・form・field・choices・rows・actions・matrix）
             - part: width（画面）
               rule: w-{s|m|l}
             - part: width（欄）
@@ -166,7 +166,7 @@ rules:
               rule: gap-{s|m|l}
             - part: notice の種類
               rule: notice-{done|errors|refusal}
-            - part: field の部品
+            - part: field のコンポーネント
               rule: control-{text|textarea|date|select|checkbox|number}
           classes:
             $each: records

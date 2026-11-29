@@ -16,7 +16,7 @@ build:
         - - before:
               $format: '{c}.{m}'
               $with:
-                # 既定の呼び名: エンティティ型の名前 + Service . 操作の名前
+                # 既定の名前: エンティティ型の名前 + Service . 操作の名前
                 c:
                   $format: '{name}Service'
                   $with:

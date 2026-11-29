@@ -1,5 +1,5 @@
 id: detail-document-corrections
-name: 詳細設計の設計書の補正と指定
+name: 詳細設計の設計書のオーバーライドと指定
 kind: document
 match: design/detail/inputs/documents/corrections.yaml
 root:
@@ -11,7 +11,7 @@ root:
     - key: corrections
       type: array
       item:
-        type: system-inputs#詳細設計の補正
+        type: system-inputs#詳細設計のオーバーライド
     - key: specifications
       type: array
       item:

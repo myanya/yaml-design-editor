@@ -2,9 +2,9 @@ id: basic-design-contract
 name: 基本設計の入力と確定項目の保存形式
 kind: library
 description: >-
-  合成処理へ渡す候補・補正と指定・追加と、合成後の確定項目の構造。
+  合成処理へ渡す候補・オーバーライドと指定・追加と、合成後の確定項目の構造。
   候補の designId や対象は文字であり、前回の確定結果へ参照解決しない。
-  確定項目の id と参照だけを通常の索引に載せる。対応する補正・追加・指定は生成処理の文書にまとめる
+  確定項目の id と参照だけを通常の索引に載せる。対応するオーバーライド・追加・指定は生成処理の文書にまとめる
 definitions:
   生成対象:
     type: string
@@ -24,7 +24,7 @@ definitions:
     type: basic-design-values#属性
     fields:
       - { key: type, label: 論理型, type: 生成対象, pattern: '^TYP-\S+$' }
-      - { key: entity, label: 入れ子のエンティティ, type: 生成対象, pattern: '^ENT-\S+$' }
+      - { key: entity, label: 子エンティティ, type: 生成対象, pattern: '^ENT-\S+$' }
       - { key: reference, label: 参照の条件, type: 候補の参照条件 }
       - { key: declarations, label: 導出した宣言, type: array, item: { type: basic-design-values#宣言 } }
       - { key: item, label: 配列の要素, type: 候補の値 }
@@ -51,7 +51,7 @@ definitions:
       - { key: base, type: basic-design-values#基底, required: true }
       - { key: required, type: boolean, required: true }
       - { key: type, label: 論理型, type: ref, idPatterns: [TYP-*] }
-      - { key: entity, label: 入れ子のエンティティ, type: ref, idPatterns: [ENT-*] }
+      - { key: entity, label: 子エンティティ, type: ref, idPatterns: [ENT-*] }
       - { key: reference, label: 参照の条件, type: 確定した参照条件 }
       - { key: item, label: 配列の要素, type: 確定した値 }
       - { key: value, label: マップの値, type: 確定した値 }
@@ -66,7 +66,7 @@ definitions:
       - { key: owner, label: 所属先, type: ref, idPatterns: [ENT-*, TYP-*, FLD-*] }
       - { key: path, label: 項目の場所, type: basic-design-values#場所 }
       - { key: source, label: 業務モデルの項目, type: ref }
-      - { key: addedBy, label: 足した方式の指定, type: string, pattern: '^SPC-\S+$', description: 業務モデルに無く、方式（全体の判断）が足した項目のとき、その指定の ID }
+      - { key: addedBy, label: 追加した方式の指定, type: string, pattern: '^SPC-\S+$', description: 業務モデルに無く、方式（全体の方針指定）が追加した項目のとき、その指定の ID }
   確定した型:
     type: 確定した値
     fields:
@@ -105,7 +105,7 @@ definitions:
       - key: element
         label: 子要素への作用
         type: array
-        description: 並びの項目に書くとき、並びの要素（子要素）に何をするか。C＝足す・U＝変える・D＝消す。丸ごと入れ替える操作は C・U・D。
+        description: 配列の項目に書くとき、配列要素（子要素）に何をするか。C＝追加する・U＝変える・D＝削除する。丸ごと入れ替える操作は C・U・D。
         item: { type: enum, values: [C, U, D] }
       - { key: origins, label: 根拠, type: array, item: { type: basic-design-values#根拠 } }
   候補の書込:
@@ -126,7 +126,7 @@ definitions:
       - key: elementItems
         label: 書く子の項目
         type: array
-        description: 子要素を足すときに書く子の項目。無ければ、子要素の全体（すべての項目）への作用。
+        description: 子要素を追加するときに書く子の項目。無ければ、子要素の全体（すべての項目）への作用。
         item: { type: ref, idPatterns: [FLD-*] }
   名称と根拠:
     type: object
@@ -223,7 +223,7 @@ definitions:
         type: ref
         idPatterns:
           - FLD-*
-        description: 一覧や参照の候補で、この要素の名前として見せる項目
+        description: 一覧や参照の候補で、この要素の名前として表示する項目
       - key: items
         label: 項目
         type: array
@@ -250,11 +250,11 @@ definitions:
     type: 区分の属性
     fields:
       - { key: id, label: 設計項目ID, type: id, pattern: '^CLS-\S+$', required: true }
-  補正:
+  オーバーライド:
     type: object
     unknownFields: error
     fields:
-      - { key: id, label: 補正ID, type: id, pattern: '^COR-\S+$', required: true }
+      - { key: id, label: オーバーライドID, type: id, pattern: '^COR-\S+$', required: true }
       - { key: target, label: 生成中の対象, type: 生成対象, required: true }
       - { key: set, label: 置き換える属性, type: map, value: { type: any }, required: true }
       - { key: reason, label: 理由, type: text, required: true }
@@ -268,11 +268,11 @@ definitions:
       - { key: settings, label: 方式の設定, type: map, value: { type: any } }
       - { key: uses, label: 使用する既存項目, type: map, value: { type: 生成対象 } }
       - { key: reason, label: 理由, type: text, required: true }
-  補正と指定一覧:
+  オーバーライドと指定一覧:
     type: object
     unknownFields: error
     fields:
-      - { key: corrections, label: 補正, type: array, item: { type: 補正 } }
+      - { key: corrections, label: オーバーライド, type: array, item: { type: オーバーライド } }
       - { key: specifications, label: 方式と対象の指定, type: array, item: { type: 指定 } }
   単独で追加する項目:
     type: 候補の項目
@@ -323,7 +323,7 @@ definitions:
     fields:
       - { key: rule, label: 規則, type: string, required: true }
       - { key: target, label: 生成中の対象, type: 生成対象, required: true }
-      - { key: check, label: 満たす条件, type: array, item: { type: any }, required: true, description: YDE の check の書き方を保持し、個別補正で免除しない }
+      - { key: check, label: 満たす条件, type: array, item: { type: any }, required: true, description: YDE の check の書き方を保持し、個別オーバーライドで免除しない }
       - { key: message, label: 満たせないときの説明, type: text, required: true }
   展開した候補:
     type: object

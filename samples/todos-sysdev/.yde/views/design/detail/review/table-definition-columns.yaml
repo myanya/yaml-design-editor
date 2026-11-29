@@ -1,6 +1,6 @@
 id: table-definition-columns
 name: テーブル設計書（カラム一覧）
-description: カラムと確定した基本設計項目を読む。SQL の型の穴には利用箇所の確定値を渡す。型の継承と基本設計の補正をビューで計算し直さない。 補正と台帳の追加は保存済みの確定値に含む。
+description: カラムと確定した基本設計項目を読む。SQL の型のプレースホルダには利用箇所の確定値を渡す。型の継承と基本設計のオーバーライドをビューで計算し直さない。 オーバーライドと台帳の追加は保存済みの確定値に含む。
 params:
   - table
 rows:
@@ -74,7 +74,7 @@ columns:
         - map:
             path: notNull
           using:
-            'true': 詳細設計（足したカラム）
+            'true': 詳細設計（追加したカラム）
             'false': 詳細設計（埋め込みの親の項目が必須でない）
         - map:
             via: source
@@ -132,13 +132,13 @@ columns:
     path: referencesColumn
   - label: 役割
     path: role
-  - label: 説明（足したカラム）
+  - label: 説明（追加したカラム）
     path: description
   - label: 型対応表の行
     path: sqlType
   - label: 導出元
     path: source
-  - label: 補正
+  - label: オーバーライド
     backlinks:
       schemaIds:
         - detail-corrections

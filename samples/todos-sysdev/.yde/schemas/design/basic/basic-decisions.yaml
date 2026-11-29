@@ -1,10 +1,10 @@
 id: basic-decisions
-name: 基本設計の項目への個別の判断
+name: 基本設計のレコードへの個別のオーバーライド
 kind: document
 description: >-
-  基本設計（抽象システムモデル）の項目への個別の判断（ADR-0042）。項目を ID で指して、値を置き換える（対象の ID と set）。
-  基本設計の種類を項目の形にするたびに、対象と、置き換えられる値を足す。いまの対象は、メッセージ（MSG-）で、置き換えられるのはテキスト（text）。
-  操作と画面への判断は、いまは別のファイル（inputs/operations/・inputs/screens/）にあり、あとでここへ移す。人が書く。
+  基本設計（抽象システムモデル）の項目への個別のオーバーライド（ADR-0042）。項目を ID で参照して、値を置き換える（対象の ID と set）。
+  基本設計の種類を ID 付きレコードにするたびに、対象と、置き換えられる値を追加する。いまの対象は、メッセージ（MSG-）で、置き換えられるのはテキスト（text）。
+  操作と画面へのオーバーライドは、いまは別のファイル（inputs/operations/・inputs/screens/）にあり、あとでここへ移す。人が書く。
 match: design/basic/inputs/decisions.yaml
 root:
   type: object
@@ -13,13 +13,13 @@ root:
       type: id
       required: true
     - key: decisions
-      label: 個別の判断
+      label: 個別のオーバーライド
       type: array
       item:
         type: object
         fields:
           - key: id
-            label: 判断の ID
+            label: オーバーライドの ID
             type: id
             required: true
             pattern: ^BDEC-\S+$
@@ -28,7 +28,7 @@ root:
             type: string
             required: true
             pattern: ^MSG-\S+$
-            description: 基本設計の項目の ID
+            description: 基本設計のレコードの ID
           - key: set
             label: 置き換える値
             type: object

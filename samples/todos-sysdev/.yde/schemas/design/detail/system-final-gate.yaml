@@ -35,7 +35,7 @@ root:
                   - path: expected
                   - path: actual
             level: error
-            message: 導出元の ID は補正では変更できません
+            message: 導出元の ID はオーバーライドでは変更できません
     - key: pending
       type: array
       item:

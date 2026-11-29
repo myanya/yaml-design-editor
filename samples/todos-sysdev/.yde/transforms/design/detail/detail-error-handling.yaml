@@ -3,11 +3,11 @@ name: 詳細設計項目一覧（エラーハンドリング）
 description: >-
   具体システムモデルの「エラーハンドリング」を、ID 付きレコードで作る（ADR-0042）。例外（EXC-）に ID を振り、
   共通の例外ハンドラ（@ControllerAdvice）のハンドラと、操作ごとの「どの例外を投げるか」は、例外を ID で参照する。
-  操作ごとの例外は、同じ詳細設計の処理の手順のレコード（PRC-）から決める（読むステップがあれば「対象なし」、チェックのステップがあれば「業務エラー」）。
+  操作ごとの例外は、同じ詳細設計の処理フローのレコード（PRC-）から決める（読むステップがあれば「対象なし」、チェックのステップがあれば「業務エラー」）。
   Controller のハンドラの有無は、基本設計の画面のレコード（操作の画面があるか）から決める。
-  入力は、処理の手順と画面のレコードだけで、業務モデル・中間ファイル・名前のマッピングテーブルは読まない。
+  入力は、処理フローと画面のレコードだけで、業務モデル・中間ファイル・名前のマッピングテーブルは読まない。
   詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、例外の ID を対象にして、ここで直接適用する（例外のクラス名）。
-  補正前のファイルは作らない
+  オーバーライド前のファイルは作らない
 scope: business
 dependsOn:
   - detail-processes
@@ -30,12 +30,12 @@ input:
             kind: refused
             class: RefusedException
             extends: RuntimeException
-            holds: メッセージのキー・穴の値（id・state・left・right）・欄の名前（受け取る値が原因のとき）
-            means: 業務の断り（状態・前提・データの決まり）
-            thrownBy: Service（処理設計書の check の手順で断るとき）
-            caughtBy: 各 Controller の確定のハンドラ（確認画面に断りの文を出す。HTTP 200）
+            holds: メッセージのキー・プレースホルダの値（id・state・left・right）・欄の名前（受け取る値が原因のとき）
+            means: 業務エラー（状態・前提・データ制約）
+            thrownBy: Service（処理設計書の check のステップで拒否するとき）
+            caughtBy: 各 Controller の確定のハンドラ（確認画面にエラーメッセージを出す。HTTP 200）
             transaction: 取り消す（RuntimeException なので、@Transactional が書いたものを取り消す）
-            log: 出さない（業務の断りは正常な応答）
+            log: 出さない（業務エラーは正常な応答）
           - id: EXC-notFound
             kind: notFound
             class: NotFoundException
@@ -50,16 +50,16 @@ input:
             kind: invalidToken
             class: InvalidTokenException
             extends: RuntimeException
-            holds: 起点の画面の ID
+            holds: 遷移元画面の ID
             means: 確定のトークンが無い・違う（確定済み・時間切れ・確認画面を経ない確定）
             thrownBy: Controller（確定のハンドラがトークンを照合するとき）
-            caughtBy: GlobalExceptionHandler（起点の画面へリダイレクトし、知らせ error.token を置く）
+            caughtBy: GlobalExceptionHandler（遷移元画面へリダイレクトし、通知 error.token を置く）
             transaction: 始めない（照合は Service を呼ぶ前）
-            log: INFO（起点の画面の ID）
+            log: INFO（遷移元画面の ID）
           - id: EXC-unexpected
             kind: unexpected
             class: そのほかの例外（Exception）
-            means: 想定外（DB の誤り・外部キーで書けない参照の値・プログラムの誤り）
+            means: 想定外（DB のエラー・外部キーで書けない参照の値・プログラムの不具合）
             caughtBy: GlobalExceptionHandler（エラー画面。HTTP 500）
             transaction: 取り消す
             log: ERROR（受付番号・例外・スタックトレース）
@@ -88,7 +88,7 @@ input:
                       $of: process
                 $then:
                   - $copy: id
-        # 投げる例外: 受け手を読むステップがあれば「対象なし」、チェックのステップがあれば「業務エラー」
+        # 投げる例外: 対象エンティティを読むステップがあれば「対象なし」、チェックのステップがあれば「業務エラー」
         throws:
           $concat:
             - $apply: when-any
@@ -186,7 +186,7 @@ rules:
                 - message
               - exception: EXC-invalidToken
                 status: 302
-                redirect: 起点の画面（画面の ID から URL を引く。無い・知らない ID なら最初の画面）
+                redirect: 遷移元画面（画面の ID から URL を取得する。無い・知らない ID なら最初の画面）
                 notice: error.token
               - exception: EXC-unexpected
                 status: 500
@@ -233,19 +233,19 @@ rules:
               why: スタックトレースを画面に出さない
             - key: server.error.include-message
               value: never
-              why: 例外の文を画面に出さない
+              why: 例外のメッセージを画面に出さない
             - key: server.error.include-exception
               value: 'false'
               why: 例外のクラス名を画面に出さない
             - key: server.error.include-binding-errors
               value: never
-              why: 入力の誤りの中身をエラー画面に出さない（入力画面で出す）
+              why: 入力エラーの中身をエラー画面に出さない（入力画面で出す）
             - key: server.error.whitelabel.enabled
               value: 'false'
-              why: 既定の誤りの画面を出さない（GlobalExceptionHandler の画面を出す）
+              why: 既定のエラー画面を出さない（GlobalExceptionHandler の画面を出す）
             - key: spring.messages.basename
               value: messages
-              why: メッセージ定義書の文（messages.properties）を読む
+              why: メッセージ定義書のテキスト（messages.properties）を読む
         decisions:
           $each: decisions
           $of: composed

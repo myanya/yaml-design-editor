@@ -1,6 +1,6 @@
 id: basic-derived-targets
 name: 導出項目と説明の候補
-description: 確定前の導出記録。説明の候補が二つ以上ある項目は、補正で代表の説明を指定する
+description: 確定前の導出記録。説明の候補が二つ以上ある項目は、オーバーライドで代表の説明を指定する
 rows:
   schemaIds:
     - basic-targets

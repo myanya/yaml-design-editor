@@ -144,7 +144,7 @@ input:
                   empty: 未選択を選べる
                 clearable:
                   flag: clear.category
-                  label: 値を消す
+                  label: 値を削除する
             - choices:
                 item: tags
                 label: タグ
@@ -156,7 +156,7 @@ input:
                   empty: 未選択を選べる
                 clearable:
                   flag: clear.tags
-                  label: 値を消す
+                  label: 値を削除する
             - field:
                 item: created_on
                 label: 作成日
@@ -169,7 +169,7 @@ input:
                 width: 10ch
                 clearable:
                   flag: clear.due_on
-                  label: 値を消す
+                  label: 値を削除する
             - field:
                 item: details
                 label: 詳細
@@ -177,7 +177,7 @@ input:
                 rows: 5
                 clearable:
                   flag: clear.details
-                  label: 値を消す
+                  label: 値を削除する
             - field:
                 item: result
                 label: 結果・中止理由
@@ -185,14 +185,14 @@ input:
                 rows: 5
                 clearable:
                   flag: clear.result
-                  label: 値を消す
+                  label: 値を削除する
             - actions:
                 - label: 確認へ
                   kind: submit
                   emphasis: primary
                 - label: やめる
                   kind: link
-                  to: 起点の画面
+                  to: 遷移元画面
                   emphasis: secondary
 confirm:
   id: PAGE-edit-todo.confirm

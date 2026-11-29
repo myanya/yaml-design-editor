@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** 合成処理に先立ち、候補と確定値の保存形式・索引・入れ子・未解決の境界を確認する。 */
+/** 合成処理に先立ち、候補と確定値の保存形式・索引・ネスト・未解決の境界を確認する。 */
 class TodosDesignContractTest {
     private val root = Path.of("samples/todos-sysdev")
     private val libraries = listOf("basic-design-values", "basic-derived-model", "basic-design-contract")
@@ -65,10 +65,10 @@ class TodosDesignContractTest {
     """.trimIndent()
 
     @Test
-    fun `新しい候補への補正と利用指定は 前回の確定結果が無くても記録できる`() {
+    fun `新しい候補へのオーバーライドと利用指定は 前回の確定結果が無くても記録できる`() {
         val ws = load(
             contract("additions", "追加一覧", addition),
-            contract("corrections", "補正と指定一覧", """
+            contract("corrections", "オーバーライドと指定一覧", """
                 corrections:
                   - {id: COR-001, target: FLD-todo.version, set: {label: 版}, reason: 用語をそろえる}
                 specifications:
@@ -86,7 +86,7 @@ class TodosDesignContractTest {
     }
 
     @Test
-    fun `規則の追加と既定値の候補と成立条件を 出どころ付きで別々に保持できる`() {
+    fun `規則の追加と既定値の候補と成立条件を 生成元付きで別々に保持できる`() {
         val expanded = """
             additions:
               - id: ADD-001
@@ -179,7 +179,7 @@ class TodosDesignContractTest {
     }
 
     @Test
-    fun `深い入れ子と再帰する型を参照で保存でき 参照切れは検出する`() {
+    fun `深いネストと再帰する型を参照で保存でき 参照切れは検出する`() {
         var value: Map<String, Any?> = mapOf("base" to "string", "required" to false, "maxLength" to 100)
         repeat(16) { value = mapOf("base" to "array", "required" to false, "item" to value) }
         val text = YamlIO.dumpPlain(YamlIO.fromAny(mapOf("types" to listOf(value + mapOf("id" to "TYP-grid", "name" to "sample#Grid")))))
@@ -269,7 +269,7 @@ class TodosDesignContractTest {
     }
 
     @Test
-    fun `実際の導出記録を検査し 入れ子の誤った型を見逃さない`() {
+    fun `実際の導出記録を検査し ネストの誤った型を見逃さない`() {
         val raw = Files.readString(root.resolve("design/basic/derived/model.yaml"))
         val doc = Triple("model", "basic-derived-model#モデル", YamlIO.dumpPlain((YamlIO.parseFirst(raw) as YNode.Map).entries.getValue("model")))
         val ws = load(doc)

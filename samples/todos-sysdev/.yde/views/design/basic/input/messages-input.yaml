@@ -1,6 +1,6 @@
 id: messages-input
 name: 基本設計の生成入力（メッセージ）
-description: メッセージ定義のレコード（MSG-）を、1 ファイルまとめて読む。エラーと通知のメッセージは key で引き、バリデーションメッセージは operation・input・check で引く
+description: メッセージ定義のレコード（MSG-）を、1 ファイルまとめて読む。エラーと通知のメッセージは key で取得し、バリデーションメッセージは operation・input・check で取得する
 rows:
   idPattern: SYS-basic-messages
   schemaIds:

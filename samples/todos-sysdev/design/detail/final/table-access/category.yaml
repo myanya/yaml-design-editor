@@ -2,7 +2,7 @@
 id: ACC-category
 source: ENT-category
 entity: category
-label: カテゴリの読み書き
+label: カテゴリのテーブルアクセス
 mapper: CategoryMapper
 tables:
   - TBL-category

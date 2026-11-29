@@ -482,10 +482,10 @@ operations:
           to: add-category/input
       execute:
         request: POST /category/add-category
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: add-category.done
         refusals: []
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /category/add-category
         confirm: POST /category/add-category/confirm
@@ -617,7 +617,7 @@ operations:
           to: register-todo/input
       execute:
         request: POST /todo/register-todo
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: register-todo.done
         refusals:
           - key: check.due-not-before-created
@@ -628,7 +628,7 @@ operations:
             message: TODO「{id}」の元のTODOに、自分自身は選べません
           - key: check.follow-up-of.acyclic
             message: 「元のTODO」をたどると、自分（{id}）に戻ります（循環はできません）
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/register-todo
         confirm: POST /todo/register-todo/confirm
@@ -644,9 +644,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen: いつも
@@ -688,14 +688,14 @@ operations:
           to: add-todo-comment/input
       execute:
         request: POST /todo/{id}/add-todo-comment
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: add-todo-comment.done
         refusals:
           - key: add-todo-comment.version-unchanged
             message: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
           - key: check.updated-not-before-created
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/add-todo-comment
         confirm: POST /todo/{id}/add-todo-comment/confirm
@@ -718,7 +718,7 @@ operations:
         label: コメントの番号
         table: comments
         tableLabel: コメント一覧
-        carried: 行のボタンが運ぶ（URL のパラメータ）。入力・確認の画面では hidden 項目で持ち回す
+        carried: 行のボタンが渡す（URL のパラメータ）。入力・確認の画面では hidden 項目で引き継ぐ
       carried:
         version:
           $copy: version
@@ -763,14 +763,14 @@ operations:
           to: edit-todo-comment/input
       execute:
         request: POST /todo/{id}/edit-todo-comment
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: edit-todo-comment.done
         refusals:
           - key: edit-todo-comment.version-unchanged
             message: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
           - key: check.updated-not-before-created
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/edit-todo-comment
         confirm: POST /todo/{id}/edit-todo-comment/confirm
@@ -793,7 +793,7 @@ operations:
         label: コメントの番号
         table: comments
         tableLabel: コメント一覧
-        carried: 行のボタンが運ぶ（URL のパラメータ）。入力・確認の画面では hidden 項目で持ち回す
+        carried: 行のボタンが渡す（URL のパラメータ）。入力・確認の画面では hidden 項目で引き継ぐ
       carried:
         version:
           $copy: version
@@ -804,14 +804,14 @@ operations:
         shows: []
       execute:
         request: POST /todo/{id}/delete-todo-comment
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: delete-todo-comment.done
         refusals:
           - key: delete-todo-comment.version-unchanged
             message: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
           - key: check.updated-not-before-created
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         confirm: GET /todo/{id}/delete-todo-comment/confirm
         execute: POST /todo/{id}/delete-todo-comment
@@ -825,9 +825,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen: いつも
@@ -859,7 +859,7 @@ operations:
           to: add-todo-task/input
       execute:
         request: POST /todo/{id}/add-todo-task
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: add-todo-task.done
         refusals:
           - key: add-todo-task.active
@@ -870,7 +870,7 @@ operations:
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
           - key: check.closed-has-no-open-task
             message: 完了したTODO「{id}」に、済んでいない作業項目があります
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/add-todo-task
         confirm: POST /todo/{id}/add-todo-task/confirm
@@ -893,7 +893,7 @@ operations:
         label: 作業項目の番号
         table: tasks
         tableLabel: 作業項目
-        carried: 行のボタンが運ぶ（URL のパラメータ）。入力・確認の画面では hidden 項目で持ち回す
+        carried: 行のボタンが渡す（URL のパラメータ）。入力・確認の画面では hidden 項目で引き継ぐ
       carried:
         version:
           $copy: version
@@ -904,7 +904,7 @@ operations:
         shows: []
       execute:
         request: POST /todo/{id}/delete-todo-task
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: delete-todo-task.done
         refusals:
           - key: delete-todo-task.active
@@ -915,7 +915,7 @@ operations:
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
           - key: check.closed-has-no-open-task
             message: 完了したTODO「{id}」に、済んでいない作業項目があります
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         confirm: GET /todo/{id}/delete-todo-task/confirm
         execute: POST /todo/{id}/delete-todo-task
@@ -929,9 +929,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen: いつも
@@ -1144,7 +1144,7 @@ operations:
           to: edit-todo/input
       execute:
         request: POST /todo/{id}/edit-todo
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: edit-todo.done
         refusals:
           - key: edit-todo.version-unchanged
@@ -1157,7 +1157,7 @@ operations:
             message: TODO「{id}」の完了日（{left}）が、作成日（{right}）より前です
           - key: check.closed-has-result
             message: 完了した TODO「{id}」に結果がありません
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/edit-todo
         confirm: POST /todo/{id}/edit-todo/confirm
@@ -1173,9 +1173,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen:
@@ -1195,7 +1195,7 @@ operations:
             to: 対応中
       execute:
         request: POST /todo/{id}/start-todo
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: start-todo.done
         refusals:
           - key: start-todo.state
@@ -1206,7 +1206,7 @@ operations:
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
           - key: check.unfinished-has-no-completed-on
             message: 完了していない TODO「{id}」に完了日が残っています
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         confirm: GET /todo/{id}/start-todo/confirm
         execute: POST /todo/{id}/start-todo
@@ -1220,9 +1220,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen:
@@ -1277,7 +1277,7 @@ operations:
           to: suspend-todo/input
       execute:
         request: POST /todo/{id}/suspend-todo
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: suspend-todo.done
         refusals:
           - key: suspend-todo.state
@@ -1290,7 +1290,7 @@ operations:
             message: 完了していない TODO「{id}」に完了日が残っています
           - key: check.resume-not-before-suspend
             message: 再開予定日（{left}）は、中断した日（{right}）より前にできません
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/suspend-todo
         confirm: POST /todo/{id}/suspend-todo/confirm
@@ -1306,9 +1306,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen:
@@ -1353,7 +1353,7 @@ operations:
           to: resume-todo/input
       execute:
         request: POST /todo/{id}/resume-todo
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: resume-todo.done
         refusals:
           - key: resume-todo.state
@@ -1364,7 +1364,7 @@ operations:
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
           - key: check.unfinished-has-no-completed-on
             message: 完了していない TODO「{id}」に完了日が残っています
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/resume-todo
         confirm: POST /todo/{id}/resume-todo/confirm
@@ -1380,9 +1380,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen:
@@ -1430,7 +1430,7 @@ operations:
           to: complete-todo/input
       execute:
         request: POST /todo/{id}/complete-todo
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: complete-todo.done
         refusals:
           - key: complete-todo.state
@@ -1449,7 +1449,7 @@ operations:
             message: 完了した TODO「{id}」に結果がありません
           - key: check.closed-has-no-open-task
             message: 完了したTODO「{id}」に、済んでいない作業項目があります
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/complete-todo
         confirm: POST /todo/{id}/complete-todo/confirm
@@ -1465,9 +1465,9 @@ operations:
       target: todo
       starts:
         - screen: todo-dashboard
-          place: 区画「期限超過」の行のボタン
+          place: セクション「期限超過」の行のボタン
         - screen: todo-dashboard
-          place: 区画「すべてのTODO」の行のボタン
+          place: セクション「すべてのTODO」の行のボタン
         - screen: todo
           place: 画面のボタン
       shownWhen:
@@ -1509,7 +1509,7 @@ operations:
           to: cancel-todo/input
       execute:
         request: POST /todo/{id}/cancel-todo
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: cancel-todo.done
         refusals:
           - key: cancel-todo.state
@@ -1520,7 +1520,7 @@ operations:
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
           - key: check.unfinished-has-no-completed-on
             message: 完了していない TODO「{id}」に完了日が残っています
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /todo/{id}/cancel-todo
         confirm: POST /todo/{id}/cancel-todo/confirm
@@ -1561,10 +1561,10 @@ operations:
           to: add-tag/input
       execute:
         request: POST /tag/add-tag
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: add-tag.done
         refusals: []
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         input: GET /tag/add-tag
         confirm: POST /tag/add-tag/confirm
@@ -1592,7 +1592,7 @@ operations:
         shows: []
       execute:
         request: POST /todo-task/{id}/todo-task.finish
-        returns: 起点の画面（starts の画面。画面の ID で受け取る）
+        returns: 遷移元画面（starts の画面。画面の ID で受け取る）
         notice: todo-task.finish.done
         refusals:
           - key: todo-task.finish.version-unchanged
@@ -1601,7 +1601,7 @@ operations:
             message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
           - key: check.closed-has-no-open-task
             message: 完了したTODO「{id}」に、済んでいない作業項目があります
-        onRefusal: 確認画面に断りの文を出す（受け取る値が原因のデータの決まりは、確認へで入力画面の欄の横にも。エラー定義書）
+        onRefusal: 確認画面にエラーメッセージを出す（受け取る値が原因のデータ制約は、確認へで入力画面の欄の横にも。エラー定義書）
       originalRoutes:
         confirm: GET /todo-task/{id}/todo-task.finish/confirm
         execute: POST /todo-task/{id}/todo-task.finish

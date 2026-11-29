@@ -1,6 +1,6 @@
 id: operation-definition
 name: 操作（一覧）
-description: 基本設計の「操作」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。対象・受け手・遷移は、同じ段の項目への参照
+description: 基本設計の「操作」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。対象・対象エンティティ・遷移は、同じ段の項目への参照
 rows: { idPattern: "ACT-*", schemaIds: [basic-operation] }
 order: { path: seq }
 columns:
@@ -12,7 +12,7 @@ columns:
     path: kind
   - label: 対象
     path: entity
-  - label: 受け手
+  - label: 対象エンティティ
     path: receiver
   - label: 作る要素
     value:
@@ -27,6 +27,6 @@ columns:
   - label: 前提
     value:
       path: preconditions[*].source
-  - label: 確かめる決まり
+  - label: チェックする制約
     value:
       path: checks[*].rule

@@ -15,7 +15,7 @@ input:
       $with:
         input:
           $copy: values.record
-        # 処理の手順のレコードを、生成元の ID（PRC-）で 1 件引く
+        # 処理フローのレコードを、生成元の ID（PRC-）で 1 件取得する
         process:
           values:
             record:
@@ -55,8 +55,8 @@ build:
             operations:
               $copy: operations
 rules:
-  # ---- 処理の手順のレコード（PRC-・STP-）を読む入力アダプタ。ID で参照している先（Mapper のメソッド・メッセージ・状態の定数）を解決して、
-  #      下のルールが読む形にする。同じアダプタが、処理の手順を読む変換定義それぞれにある（ルールを定義の間で共有できないため。UX-384）
+  # ---- 処理フローのレコード（PRC-・STP-）を読む入力アダプタ。ID で参照している先（Mapper のメソッド・メッセージ・状態の定数）を解決して、
+  #      下のルールが読む形にする。同じアダプタが、処理フローを読む変換定義それぞれにある（ルールを定義の間で共有できないため。UX-384）
   - id: process-document
     build:
       id:
@@ -312,7 +312,7 @@ rules:
     build:
       $copy: values.record.constant
       $of: row
-  # 入れ子の中も歩いて、呼ぶメソッドの ID（call: MTH-）を、呼び名（Mapper 名.メソッド名）にする
+  # ネストの中も歩いて、呼ぶメソッドの ID（call: MTH-）を、名前（Mapper 名.メソッド名）にする
   - id: process-calls
     with:
       - node
@@ -513,7 +513,7 @@ rules:
                   columns:
                     $copy: values.record.row.columns
                     $of: primary
-            # 整数の列には「次の値」の場所（next）も用意する。自動で入る版（revision）の値が、これを指す
+            # 整数の列には「次の値」の場所（next）も用意する。自動で入る版（revision）の値が、これを参照する
             - $each: values.record.raw.columnBindings
               $of: primary
               $build:
@@ -527,7 +527,7 @@ rules:
                       columns:
                         $copy: values.record.row.columns
                         $of: primary
-            # 親の行を読む操作（受け手が入れ子の要素で、親の値を確かめる・進める）: 親の行の値と、整数の列の次の値
+            # 親の行を読む操作（対象エンティティが子エンティティで、親の値をチェックする・進める）: 親の行の値と、整数の列の次の値
             - $each: steps
               $of: process
               $bind: ownerStep

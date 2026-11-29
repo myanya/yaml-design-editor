@@ -1,5 +1,5 @@
 id: application-input-check
-name: アプリ方式の入力検査記録
+name: アプリ方式の入力検証結果
 kind: document
 match: design/detail/composed/application/*-check.yaml
 root:

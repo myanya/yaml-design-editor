@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.io.path.listDirectoryEntries
 
-/** 新しい保存形式から、実際の生成計画で候補を合成し型を解く。確定設計書への切り替えとは分けて確かめる。 */
+/** 新しい保存形式から、実際の生成計画で候補を合成し型を解く。確定設計書への切り替えとは分けてチェックする。 */
 class TodosDesignGenerationTest {
     private val sample = Path.of("samples/todos-sysdev")
     private fun yaml(raw: Any?) = YamlIO.dumpPlain(YamlIO.fromAny(raw))
@@ -136,7 +136,7 @@ class TodosDesignGenerationTest {
             ".yde/workspace.yaml" to "ledger: [design]\nscopes: [{id: business, include: ['schemas/business/**']}]\n",
             ".yde/schemas/business/source.yaml" to "id: source\nkind: library\ndefinitions: {note: {type: string}}\n",
             ".yde/schemas/derived.yaml" to "id: derived\nmatch: design/derived.yaml\nroot: {type: object, fields: [{key: id, type: id}, {key: records, type: any}]}\n",
-            ".yde/schemas/corrections.yaml" to "id: corrections\nmatch: design/corrections.yaml\nroot: {type: basic-design-contract#補正と指定一覧}\n",
+            ".yde/schemas/corrections.yaml" to "id: corrections\nmatch: design/corrections.yaml\nroot: {type: basic-design-contract#オーバーライドと指定一覧}\n",
             ".yde/schemas/additions.yaml" to "id: additions\nmatch: design/additions.yaml\nroot: {type: basic-design-contract#追加一覧}\n",
             ".yde/schemas/expanded.yaml" to "id: expanded\nmatch: design/expanded.yaml\nroot: {type: basic-design-contract#展開した候補}\n",
             ".yde/schemas/composed.yaml" to "id: composed\nmatch: design/composed.yaml\nroot: {type: object, fields: [{key: id, type: id}, {key: records, type: any}, {key: decisions, type: any}]}\n",
@@ -164,7 +164,7 @@ class TodosDesignGenerationTest {
     }
 
     @Test
-    fun `新形式の補正と追加を生成で合成し 共通型の二百と項目に明記した百を既存の型解決へ渡す`() {
+    fun `新形式のオーバーライドと追加を生成で合成し 共通型の二百と項目に明記した百を既存の型解決へ渡す`() {
         val store = store(listOf(correction("COR-length", "TYP-common.一行の文", mapOf("maxLength" to 200)),
             correction("COR-version", "FLD-todo.version", mapOf("default" to 1))))
         val plan = Generators.plan(WorkspaceSession(store))
@@ -176,7 +176,7 @@ class TodosDesignGenerationTest {
         assertEquals(100, types.getValue("common#explicit")["maxLength"])
         assertEquals(1, types.getValue("common#version")["default"])
         plan.outputs.forEach { store.write(it.document, it.text) }
-        assertTrue(Generators.plan(WorkspaceSession(store)).upToDate, "再生成しても補正を重ね掛けしない")
+        assertTrue(Generators.plan(WorkspaceSession(store)).upToDate, "再生成してもオーバーライドを重ね掛けしない")
     }
 
     @Test
@@ -224,7 +224,7 @@ class TodosDesignGenerationTest {
     }
 
     @Test
-    fun `前回の合成結果に対象が残っていても 消えた対象への補正で今回の生成を止める`() {
+    fun `前回の合成結果に対象が残っていても 消えた対象へのオーバーライドで今回の生成を止める`() {
         val store = store(listOf(correction("COR-title", "FLD-todo.title", mapOf("label" to "見出し"))))
         val first = Generators.plan(WorkspaceSession(store))
         assertEquals(emptyList(), first.errors)

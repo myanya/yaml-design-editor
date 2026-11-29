@@ -179,4 +179,4 @@ root:
                 path: errors
             - 2
       level: error
-      message: 業務の断りと見つからない場合の例外が必要です
+      message: 業務エラーと見つからない場合の例外が必要です

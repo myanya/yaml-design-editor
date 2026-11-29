@@ -1,6 +1,6 @@
 id: basic-type-model
-name: 共通型の制約を補正した業務モデル
-description: 共通型の宣言に制約の補正を当て、全スキーマを既存の型解決へ渡す。 項目に明記した制約を保持する。まだ確定項目ではなく、未接続の補正は pending に残す
+name: 共通型の制約をオーバーライドした業務モデル
+description: 共通型の宣言に制約のオーバーライドを適用し、全スキーマを既存の型解決へ渡す。 項目に明記した制約を保持する。まだ確定項目ではなく、未接続のオーバーライドは pending に残す
 scope: business
 dependsOn:
   - basic-type-changes
@@ -153,7 +153,7 @@ build:
               attribute: $key
               value:
                 $copy: .
-              reason: 組込み型の補正は未接続
+              reason: 組込み型のオーバーライドは未接続
 rules:
   - id: type-name
     with:

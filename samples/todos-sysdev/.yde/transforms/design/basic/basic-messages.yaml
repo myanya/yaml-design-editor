@@ -1,12 +1,12 @@
 id: basic-messages
 name: 基本設計項目一覧（メッセージ）
 description: >-
-  抽象システムモデルの「メッセージ」を項目の形で作る（ADR-0042）。メッセージ 1 件を 1 レコード（MSG-）にし、作る元（状態の遷移 TRN-・前提 PRE-・データの決まり RUL-・操作 ACT-・
-  エンティティ ENT-・項目 FLD-）を source で指す。バリデーションメッセージは、どの操作のどの入力（PRM-）の、どの検査かで持つ
-  （画面の部品の名前や検査の実装の名前は持たない。メッセージのキーは、読む側が組み立てる）。
-  入力は基本設計の項目（操作・データの決まり・一覧の検索条件・エンティティ・画面）だけで、業務モデルも解いた形も読まない。
-  基本設計の項目への個別の判断（design/basic/inputs/decisions.yaml）は、項目の ID を対象にして、ここで項目へ直接当てる（文 text）。
-  補正前のファイルは作らない
+  抽象システムモデルの「メッセージ」を ID 付きレコードで作る（ADR-0042）。メッセージ 1 件を 1 レコード（MSG-）にし、作る元（状態の遷移 TRN-・前提 PRE-・データ制約 RUL-・操作 ACT-・
+  エンティティ ENT-・項目 FLD-）を source で参照する。バリデーションメッセージは、どの操作のどの入力（PRM-）の、どの検査かで持つ
+  （画面コンポーネントの名前や検査の実装の名前は持たない。メッセージのキーは、参照元が組み立てる）。
+  入力は基本設計のレコード（操作・データ制約・一覧の検索条件・エンティティ・画面）だけで、業務モデルも参照解決済みの形も読まない。
+  基本設計のレコードへの個別のオーバーライド（design/basic/inputs/decisions.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する（テキスト text）。
+  オーバーライド前のファイルは作らない
 scope: business
 dependsOn:
   - basic-operations
@@ -58,7 +58,7 @@ input:
 build:
   $copy: .
 rules:
-  # 補正前の項目: エラーケース・知らせ・バリデーションメッセージ
+  # オーバーライド前の項目: エラーケース・通知・バリデーションメッセージ
   - id: messages
     with:
       - actions
@@ -123,7 +123,7 @@ rules:
                         $copy: source
               source:
                 $copy: id
-        # データの決まりの違反（守らないと断る決まりのうち、操作のときに確かめられるもの）
+        # データ制約の違反（守らないと拒否する制約のうち、操作のときにチェックできるもの）
         - $each: .
           $of: rules
           $build:
@@ -157,7 +157,7 @@ rules:
                 - $copy: label
             source:
               $copy: id
-        # 完了の知らせ
+        # 完了通知
         - $each: .
           $of: actions
           $build:
@@ -205,7 +205,7 @@ rules:
                     $of: entities
               prefix: list.empty
               kind: 検索結果 0 件
-        # ID を指定して見つからない（詳細画面のあるエンティティと、操作の受け手）
+        # ID を指定して見つからない（詳細画面のあるエンティティと、操作の対象エンティティ）
         - $group:
             $concat:
               - $each: .
@@ -242,7 +242,7 @@ rules:
                     $of: entities
               prefix: error.notFound
               kind: 対象なし
-        # 並びの 1 件を番号で指す操作: その行が無いとき
+        # 配列要素をインデックスで指定する操作: その行が無いとき
         - $group:
             $each: .
             $of: actions
@@ -383,7 +383,7 @@ rules:
           $copy: .
           $of: label
         id: '{id}'
-  # 項目（FLD-）を ID で 1 件引く
+  # 項目（FLD-）を ID で 1 件取得する
   - id: field-of
     with:
       - ref
@@ -460,7 +460,7 @@ rules:
       source:
         $copy: id
         $of: field
-  # バリデーションメッセージ: 画面のある操作だけ。まとまり（object）の入力そのものには無い
+  # バリデーションメッセージ: 画面のある操作だけ。グループ（object）の入力そのものには無い
   - id: operation-input-messages
     with:
       - action
@@ -512,7 +512,7 @@ rules:
                 check: required
                 text:
                   $first:
-                    # 画面が運ぶ入力（人は入力しない）が届かなかったとき
+                    # 画面が引き継ぐ入力（人は入力しない）が届かなかったとき
                     - $when:
                         - path: carried
                           equals: true
@@ -632,7 +632,7 @@ rules:
     build:
       $copy: '[0]'
       $of: items
-  # 文書の形: 当てた判断を decisions に残す
+  # ドキュメント形式: 適用したオーバーライドを decisions に残す
   - id: document
     with:
       - composed
@@ -643,13 +643,13 @@ rules:
           documentId: SYS-basic-messages
           holes:
             - name: id
-              means: 受け手の ID（作る操作は作った要素の ID。データの決まりは、決まりの起点の要素の ID）
+              means: 対象エンティティの ID（作る操作は作った要素の ID。データ制約は、制約の起点の要素の ID）
             - name: state
-              means: 受け手の今の状態の名前
+              means: 対象エンティティの今の状態の名前
             - name: left
-              means: データの決まりの check の左の値（画面の表示の形）
+              means: データ制約の check の左の値（画面の表示の形）
             - name: right
-              means: データの決まりの check の右の値（画面の表示の形）
+              means: データ制約の check の右の値（画面の表示の形）
             - name: 'no'
               means: 受付番号（ログと突き合わせる）
           messages:
@@ -714,8 +714,8 @@ rules:
     build:
       $copy: records[0].value
       $of: combined
-  # 個別の判断を当てる。対象はメッセージ（MSG-）で、置き換えられるのはテキスト（text）。
-  # 対象が見つからない判断と、その対象では置き換えられない値は、合成がエラーで止める
+  # 個別のオーバーライドを適用する。対象はメッセージ（MSG-）で、置き換えられるのはテキスト（text）。
+  # 対象が見つからないオーバーライドと、その対象では置き換えられない値は、合成がエラーで止める
   - id: composed-items
     with:
       - items

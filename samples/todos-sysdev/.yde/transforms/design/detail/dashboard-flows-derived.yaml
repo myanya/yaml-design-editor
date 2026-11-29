@@ -1,6 +1,6 @@
 id: dashboard-flows-derived
 name: 画面遷移設計（一覧画面の Controller）
-description: 詳細設計。ダッシュボードごとに、一覧画面の Controller を 1 つ作る。絞り込み（ダッシュボードの共有の入力）と、集計のセルから来たときの 行と列の絞り込みは URL のパラメータで受け取る（タブごとに独立。セッションには置かない）。完了の知らせ（flash）を読む
+description: 詳細設計。ダッシュボードごとに、一覧画面の Controller を 1 つ作る。絞り込み（ダッシュボードの共有の入力）と、集計のセルから来たときの 行と列の絞り込みは URL のパラメータで受け取る（タブごとに独立。セッションには置かない）。完了通知（flash）を読む
 scope: business
 each: dashboards
 output: design/detail/derived/documents/dashboard-flows/{id}.yaml
@@ -78,12 +78,12 @@ build:
                               $copy: id
                               $of: sec
                         label:
-                          $format: 区画「{l}」のセル（行と列）
+                          $format: セクション「{l}」のセル（行と列）
                           $with:
                             l:
                               $copy: label
                               $of: sec
-              does: 絞り込みで区画の一覧と集計を読んで、一覧画面を出す
+              does: 絞り込みでセクションの一覧と集計を読んで、一覧画面を出す
               service:
                 $format: '{n}Service.show'
                 $with:
@@ -365,7 +365,7 @@ rules:
             d:
               $copy: .
               $of: dashboard
-  # 一覧画面のテンプレートのレコード（PAGE-）を、画面のレコードの ID（SCR-ダッシュボード）で引く
+  # 一覧画面のテンプレートのレコード（PAGE-）を、画面のレコードの ID（SCR-ダッシュボード）で取得する
   - id: final-filter-params-of
     with:
       - screen

@@ -2,9 +2,9 @@ id: basic-state-list
 name: 基本設計項目一覧（状態と遷移）
 kind: document
 description: >-
-  抽象システムモデルの「状態と遷移」。業務モデルの Lifecycle ごとに、状態・状態のまとまり・はじまり・遷移を項目の形で持つ（ADR-0042）。
-  同じ段の項目（エンティティ・項目・操作・状態）は ID で指し、名称や値を写さない。source・subject・action・path は、導出元（業務モデル）の識別子。
-  詳細設計の「状態の判定」は、業務モデルではなくこの一覧を読む。生成物で、手で直さない。
+  抽象システムモデルの「状態と遷移」。業務モデルの Lifecycle ごとに、状態・状態のグループ・はじまり・遷移を ID 付きレコードで持つ（ADR-0042）。
+  同じ段の項目（エンティティ・項目・操作・状態）は ID で参照し、名称や値をコピーしない。source・subject・action・path は、導出元（業務モデル）の識別子。
+  詳細設計の「状態チェック」は、業務モデルではなくこの一覧を読む。生成物で、手で直さない。
 match: design/basic/final/states.yaml
 definitions:
   状態参照:
@@ -77,7 +77,7 @@ root:
                   idPatterns:
                     - FLD-*
           - key: groups
-            label: 状態のまとまり
+            label: 状態のグループ
             type: array
             item:
               type: object

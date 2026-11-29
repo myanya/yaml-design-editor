@@ -1,11 +1,11 @@
 id: basic-screen-corrections
-name: 基本設計の画面への個別の判断
+name: 基本設計の画面への個別のオーバーライド
 kind: document
 description: >-
-  基本設計の「画面」の項目への個別の判断（ADR-0042）。画面 SCR-（入力画面・確認画面を含む）・絞り込み FLT-・区画と表 SEC-・ボタン BTN- を ID で指して、値を置き換える。
-  エンティティの項目・操作への補正と同じ書き方（対象の ID と set）。置き換えられるのは、名称・説明・URL・リクエスト。
-  入力の決まり（最大の長さなど）は、画面では変えない。画面と処理で検査がずれないように、操作の入力（PRM-）への判断に書く。
-  ボタンが始める操作・区画の検索条件・見せる項目は、業務モデルから決まるので変えられない。人が書く。
+  基本設計の「画面」の項目への個別のオーバーライド（ADR-0042）。画面 SCR-（入力画面・確認画面を含む）・絞り込み FLT-・セクションと表 SEC-・ボタン BTN- を ID で参照して、値を置き換える。
+  エンティティの項目・操作へのオーバーライドと同じ書き方（対象の ID と set）。置き換えられるのは、名称・説明・URL・リクエスト。
+  入力の制約（最大の長さなど）は、画面では変えない。画面と処理で検査がずれないように、操作の入力（PRM-）へのオーバーライドに書く。
+  ボタンが始める操作・セクションの検索条件・表示する項目は、業務モデルから決まるので変えられない。人が書く。
 match: design/basic/inputs/screens/corrections.yaml
 root:
   type: object
@@ -14,13 +14,13 @@ root:
       type: id
       required: true
     - key: corrections
-      label: 個別の判断
+      label: 個別のオーバーライド
       type: array
       item:
         type: object
         fields:
           - key: id
-            label: 判断の ID
+            label: オーバーライドの ID
             type: id
             required: true
             pattern: ^COR-\S+$
@@ -40,7 +40,7 @@ root:
               - key: label
                 label: 名称
                 type: string
-                description: 画面・絞り込み・区画と表・ボタンの名称
+                description: 画面・絞り込み・セクションと表・ボタンの名称
               - key: description
                 label: 説明
                 type: string
@@ -89,5 +89,5 @@ root:
                     exists: true
             expect: absent
             level: error
-            message: 絞り込み（FLT-）・区画と表（SEC-）・ボタン（BTN-）で置き換えられるのは、名称だけです
+            message: 絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）で置き換えられるのは、名称だけです
   unknownFields: error

@@ -1,6 +1,6 @@
 id: basic-field-model
-name: 個別補正を反映した業務モデル
-description: 共通型を補正してから、エンティティや型の項目を利用箇所で補正し、既存の型解決へ渡す。 同じ共通型を使う別の項目の制約は変えない。未接続の属性と利用箇所は pending に残す
+name: 個別オーバーライドを反映した業務モデル
+description: 共通型をオーバーライドしてから、エンティティや型の項目を利用箇所でオーバーライドし、既存の型解決へ渡す。 同じ共通型を使う別の項目の制約は変えない。未接続の属性と利用箇所は pending に残す
 scope: business
 dependsOn:
   - basic-field-changes

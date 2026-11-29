@@ -23,7 +23,7 @@ inputs:
     label: 版
     type: int
     base: int
-    description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が運びます）。
+    description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
     required: true
     builtinType:
       name: int
@@ -45,7 +45,7 @@ confirm:
       - date
       - result
       - version
-    does: 受け手を読み（あれば）、入力の値で書いた後の値を計算し、次の決まりを確かめる（書かない）。違反は欄の名前とメッセージのキーの並びで返す
+    does: 対象エンティティを読み（あれば）、入力の値で書いた後の値を計算し、次の制約をチェックする（書かない）。違反は欄の名前とメッセージのキーの並びで返す
     constraints:
       - constraint: RUL-completed-not-before-created
         field: date

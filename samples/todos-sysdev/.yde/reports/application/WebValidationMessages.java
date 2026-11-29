@@ -7,7 +7,7 @@ import java.util.Map;
 import org.springframework.context.support.AbstractMessageSource;
 import org.springframework.stereotype.Component;
 
-/** 入力の誤りの確定メッセージ。業務の断りは後続の画面遷移で接続する。 */
+/** 入力エラーの確定メッセージ。業務エラーは後続の画面遷移で接続する。 */
 @Component("messageSource")
 public class WebValidationMessages extends AbstractMessageSource {{
     private final Map<String, String> messages = new LinkedHashMap<>();

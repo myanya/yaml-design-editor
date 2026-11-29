@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 配置: 上に見方、中央に「段」を帯にした理想のファイルの図と選択中の箱の詳細、下に「いまあって理想に無いファイル」・数えたこと・決まり */
+/* 配置: 上に見方、中央に「段」を帯にした理想のファイルの図と選択中の箱の詳細、下に「いまあって理想に無いファイル」・数えたこと・ルール */
 :root {
   --s-reshape: #dfeafb; --s-new: #d9f0df; --s-move: #ece3f7; --s-merge: #fbeed3; --s-role: #e6e9ef; --view-line: #3f8a5c; --in-line: #b3741a;
   --bg: #f5f6f8; --surface: #ffffff; --band: #eceff4; --ink: #1b2330; --muted: #5b6676; --line: #d3d9e2;
@@ -145,9 +145,9 @@ table.gone th { background: var(--band); font-weight: 700; white-space: nowrap; 
     <div class="kinds" id="statuses"></div>
     <div class="legend-grid">
       <div><label class="legend"><input type="checkbox" id="f-from" checked><span class="sw from"></span>作る元</label><span class="desc">1 つ前の段のモデルを読んで作る（ソースコードは、詳細設計かプログラム設計）</span></div>
-      <div><label class="legend"><input type="checkbox" id="f-ref" checked><span class="sw ref"></span>同じ段を指す</label><span class="desc">同じ段の項目を ID で指す（値は写さない）</span></div>
-      <div><label class="legend"><input type="checkbox" id="f-view" checked><span class="sw view"></span>ビューが読む</label><span class="desc">定義書・設計書として見せる</span></div>
-      <div><span class="legend"><span class="sw input"></span>判断が効く</span><span class="desc">その段のモデル全体に効く</span></div>
+      <div><label class="legend"><input type="checkbox" id="f-ref" checked><span class="sw ref"></span>同じ段を参照する</label><span class="desc">同じ段の項目を ID で参照する（値はコピーしない）</span></div>
+      <div><label class="legend"><input type="checkbox" id="f-view" checked><span class="sw view"></span>ビューが読む</label><span class="desc">定義書・設計書として表示する</span></div>
+      <div><span class="legend"><span class="sw input"></span>人が書く入力が効く</span><span class="desc">その段のモデル全体に効く</span></div>
     </div>
   </section>
 
@@ -156,7 +156,7 @@ table.gone th { background: var(--band); font-weight: 700; white-space: nowrap; 
     <div class="stage">
       <figure>
         <div class="scroll"><svg id="map" role="img" aria-label="業務モデル、抽象システムモデル、具体システムモデル、プログラム設計、ソースコードの段ごとに、理想のファイルの種類と依存関係を示す図"></svg></div>
-        <figcaption>矢印は「読まれる側 → 読む側」です。左の列が人の書く判断、中央の破線の枠がその段のモデル、右の列がビューです。帯の間の字は、その段を作る変換の名前です。</figcaption>
+        <figcaption>矢印は「参照先 → 参照元」です。左の列が人の書く入力、中央の破線の枠がその段のモデル、右の列がビューです。帯の間の字は、その段を作る変換の名前です。</figcaption>
       </figure>
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </div>
@@ -165,7 +165,7 @@ table.gone th { background: var(--band); font-weight: 700; white-space: nowrap; 
   <section>
     <h2>いまあって、理想に無いファイル</h2>
     <div class="table-scroll"><table class="gone" id="gone"></table></div>
-    <p class="note">いまのファイル（ファイル単位の生成グラフの箱）のうち、理想のどの箱にも当てていないものです。計算で出しています。</p>
+    <p class="note">いまのファイル（ファイル単位の生成グラフの箱）のうち、理想のどの箱にも適用していないものです。計算で出しています。</p>
   </section>
 
   <section>
@@ -174,9 +174,9 @@ table.gone th { background: var(--band); font-weight: 700; white-space: nowrap; 
   </section>
 
   <section id="notes-section">
-    <h2>この体系の決まり</h2>
+    <h2>この体系のルール</h2>
     <ol class="findings" id="notes"></ol>
-    <p class="note">箱・線・決まりは <code>scripts/design-map.json</code> の <code>ideal</code> に人が書いたものです。線が決まり（作る元は決めた段だけ、指すのは同じ段だけ）を守っているかは、スクリプトが確かめます。</p>
+    <p class="note">箱・線・ルールは <code>scripts/design-map.json</code> の <code>ideal</code> に人が書いたものです。線がルール（作る元は決めた段だけ、参照するのは同じ段だけ）を守っているかは、スクリプトがチェックします。</p>
   </section>
 
   <section id="warnings-section" hidden>
@@ -191,18 +191,18 @@ table.gone th { background: var(--band); font-weight: 700; white-space: nowrap; 
 const DATA = __DATA__;
 const LAYERS = DATA.layers, NODES = DATA.nodes, byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 const EDGES = DATA.edges.map(([s, t, type]) => ({ s, t, type }));
-const SHORT = { same: 'いまと同じ', reshape: '項目の形へ', new: '新しく足す', move: '移す', merge: 'まとめ直す', viewonly: 'ビューだけに', role: '位置づけ変更' };
-const KIND = { bm: '業務モデル', input: '人が書く判断', model: 'モデル（項目の形）', aux: '比較・記録', view: 'ビュー', source: 'ソースコード' };
-const TYPE = { from: '作る元', ref: '同じ段を指す', view: 'ビューが読む' };
+const SHORT = { same: 'いまと同じ', reshape: 'ID 付きレコードへ', new: '新しく追加する', move: '移す', merge: 'まとめ直す', viewonly: 'ビューだけに', role: '位置づけ変更' };
+const KIND = { bm: '業務モデル', input: '人が書く入力', model: 'モデル（ID 付きレコード）', aux: '比較・記録', view: 'ビュー', source: 'ソースコード' };
+const TYPE = { from: '作る元', ref: '同じ段を参照する', view: 'ビューが読む' };
 const text = (id, value) => { document.getElementById(id).textContent = value; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const label = n => n.label[0];
 const layerName = id => LAYERS.find(l => l.id === id).label.join('');
 text('title', DATA.title);
-text('lede', `箱は ${NODES.length}、線は ${EDGES.length} 本です。箱の色は、いまのファイルとの差を表します。箱を押すと、いまのどのファイルに当たるかと、前後の線が出ます。`);
+text('lede', `箱は ${NODES.length}、線は ${EDGES.length} 本です。箱の色は、いまのファイルとの差を表します。箱を押すと、いまのどのファイルに該当するかと、前後の線が出ます。`);
 document.getElementById('statuses').innerHTML = Object.entries(DATA.statuses).map(([k, v]) => `<span><i style="background:var(--${k === 'same' ? 'surface' : k === 'viewonly' ? 's-role' : 's-' + k});${k === 'viewonly' ? 'border:1px dashed var(--ink)' : ''}"></i>${esc(v)}</span>`).join('');
 
-// ---- 配置: 段を帯にして上から下へ。列 0 が判断、列 1〜4 がモデル、列 5 がビュー ----
+// ---- 配置: 段を帯にして上から下へ。列 0 が人が書く入力、列 1〜4 がモデル、列 5 がビュー ----
 const NS = 'http://www.w3.org/2000/svg';
 const el = (name, attrs = {}, value) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (value != null) e.textContent = value; return e; };
 const NW = 150, NH = 46, COLW = 162, ROWH = 66, VH = 30, VROW = 37, X0 = 130, PAD = 18, GAP = 34, TOP = 30;
@@ -218,7 +218,7 @@ svg.setAttribute('viewBox', `0 0 ${W} ${y - GAP + 8}`);
 const defs = el('defs');
 for (const t of ['from', 'ref', 'view', 'input']) { const m = el('marker', { id: 'mk-' + t, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, markerUnits: 'userSpaceOnUse', orient: 'auto' }); m.appendChild(el('path', { d: 'M0,0.6 L8,4 L0,7.4 Z', class: 'mk-' + t })); defs.appendChild(m); }
 svg.appendChild(defs);
-svg.appendChild(el('text', { x: X0, y: 16, class: 'head' }, '人が書く判断'));
+svg.appendChild(el('text', { x: X0, y: 16, class: 'head' }, '人が書く入力'));
 svg.appendChild(el('text', { x: X0 + COLW, y: 16, class: 'head' }, 'モデル（保存するファイル）'));
 svg.appendChild(el('text', { x: X0 + COLW * 5, y: 16, class: 'head' }, 'ビュー（ファイルを持たない）'));
 const edgeLayer = el('g'), nodeLayer = el('g');
@@ -235,7 +235,7 @@ for (const n of NODES) {
   n.y = bandTop[n.layer] + PAD + (n.kind === 'view' ? n.row * VROW : n.row * ROWH);
 }
 svg.appendChild(edgeLayer); svg.appendChild(nodeLayer);
-for (const n of NODES.filter(n => n.kind === 'input')) {  // 判断は、その段のモデル全体（破線の枠）に効く
+for (const n of NODES.filter(n => n.kind === 'input')) {  // 人が書く入力は、その段のモデル全体（破線の枠）に効く
   const x1 = n.x + NW, cy = n.y + n.h / 2, x2 = X0 + COLW - 9;
   edgeLayer.appendChild(el('path', { d: `M${x1},${cy} L${x2},${cy}`, class: 'edge input', 'marker-end': 'url(#mk-input)' }));
 }
@@ -278,7 +278,7 @@ function select(id) {
   current = !id || id === current ? null : id;
   for (const n of NODES) n.el.classList.remove('sel', 'dim');
   for (const e of EDGES) e.el.classList.remove('dim', 'hot');
-  if (!current) { panel.innerHTML = '<h3>箱を選んでください</h3><p class="none">図の箱を押すと、いまのどのファイルに当たるかと、前後の線が出ます。</p>'; return; }
+  if (!current) { panel.innerHTML = '<h3>箱を選んでください</h3><p class="none">図の箱を押すと、いまのどのファイルに該当するかと、前後の線が出ます。</p>'; return; }
   const n = byId[current], near = new Set([current]);
   for (const e of EDGES) { const hit = e.s === current || e.t === current; e.el.classList.add(hit ? 'hot' : 'dim'); if (hit) { near.add(e.s); near.add(e.t); } }
   for (const m of NODES) { if (m.id === current) m.el.classList.add('sel'); else if (!near.has(m.id)) m.el.classList.add('dim'); }
@@ -296,7 +296,7 @@ function select(id) {
 panel.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'clear') select(null); else if (b.dataset.id && b.dataset.id !== current) select(b.dataset.id); });
 for (const t of ['from', 'ref', 'view']) document.getElementById('f-' + t).addEventListener('change', ev => svg.classList.toggle('hide-' + t, !ev.target.checked));
 
-// ---- 表・数えたこと・決まり・注意 ----
+// ---- 表・数えたこと・ルール・注意 ----
 document.getElementById('gone').innerHTML = '<thead><tr><th>ファイル</th><th>作る変換定義</th><th>いまの役割</th></tr></thead><tbody>' + DATA.gone.map(g => `<tr><td class="path">${esc(g.path)}</td><td class="path">${esc(g.by)}</td><td>${esc(g.name)}</td></tr>`).join('') + '</tbody>';
 document.getElementById('stats').innerHTML = DATA.stats.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 document.getElementById('notes').innerHTML = DATA.notes.map(n => `<li>${esc(n)}</li>`).join('');

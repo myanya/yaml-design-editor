@@ -38,7 +38,7 @@ definitions:
             - {key: id, label: 説明の候補ID, type: id, required: true, pattern: '^DRV-DESC-\S+$'}
             - {key: designId, label: 設計項目, type: string, required: true}
             - {key: value, label: 説明, type: text, required: true}
-            - {key: occurrences, label: この説明の出どころ, type: array, item: {type: 出現}, required: true}
+            - {key: occurrences, label: この説明の生成元, type: array, item: {type: 出現}, required: true}
 root:
   type: object
   unknownFields: error

@@ -3,7 +3,7 @@ name: 詳細設計項目一覧（エラーハンドリング）
 kind: document
 description: >-
   具体システムモデルの「エラーハンドリング」。例外（EXC-）・共通の例外ハンドラ（@ControllerAdvice）・操作ごとに投げる例外・エラー画面・設定を持つ。
-  ハンドラと、操作ごとの例外は、例外を ID で参照する。操作は、処理の手順のレコード（PRC-）を ID で参照する（Service の名前はコピーしない）。
+  ハンドラと、操作ごとの例外は、例外を ID で参照する。操作は、処理フローのレコード（PRC-）を ID で参照する（Service の名前はコピーしない）。
   オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、例外のクラス名（class）。
   エラー設計書は、このレコードを読むビュー。生成物（.yde/transforms/design/detail/detail-error-handling.yaml）で、手で直さない
 match: design/detail/final/error-handling.yaml

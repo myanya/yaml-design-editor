@@ -1,21 +1,21 @@
 id: detail-pages-operations
-name: 詳細設計項目一覧（画面の部品と入力。操作の画面）
+name: 詳細設計項目一覧（画面コンポーネントと入力。操作の画面）
 description: >-
-  具体システムモデルの「画面の部品と入力」のうち、操作の画面を ID 付きレコードで作る（ADR-0042）。操作の画面 1 つを 1 ファイルにし、
-  テンプレート 1 枚（入力画面・確認画面。PAGE-）と Form（FRM-）に設計 ID を振る。部品の木（page・notice・facts・form・field・rows・actions）は
-  HTML の手前の形で、プログラム設計が Thymeleaf のテンプレートに機械的に写す。Form は、項目の Java の型と Bean Validation を持つ。
-  部品の木の中で、ほかのレコードを指す値は ID で参照する: Mapper のメソッド（MTH-）・エンティティ（ENT-）・Form（FRM-）。Form の項目は、操作の入力パラメータ（PRM-）を参照する。
+  具体システムモデルの「画面コンポーネントと入力」のうち、操作の画面を ID 付きレコードで作る（ADR-0042）。操作の画面 1 つを 1 ファイルにし、
+  テンプレート 1 枚（入力画面・確認画面。PAGE-）と Form（FRM-）に設計 ID を振る。コンポーネントツリー（page・notice・facts・form・field・rows・actions）は
+  HTML の手前の形で、プログラム設計が Thymeleaf のテンプレートに機械的に変換する。Form は、項目の Java の型と Bean Validation を持つ。
+  コンポーネントツリーの中で、ほかのレコードを参照する値は ID で参照する: Mapper のメソッド（MTH-）・エンティティ（ENT-）・Form（FRM-）。Form の項目は、操作の入力パラメータ（PRM-）を参照する。
   表示に使う値（ラベル・リクエストの URL・書式・区分値のラベル）と、Form と行モデルのプロパティへのパス（item・hidden・行の番号の param）は、値のまま持つ
-  （次の段が要る情報は、この段が運ぶ）。
-  入力は、基本設計のレコード（画面・操作・エンティティと項目・状態と遷移）と、同じ詳細設計のレコード（処理の手順・テーブルへの読み書き・Java の型対応の確定値）だけ。
-  Form の入力パラメータの定義（型・必須・長さ・書式など、参照先を解決した値）は、処理の手順のレコード（PRC- の inputs）から読む。
-  画面の構成（入力する項目・画面が持ち回す項目・リクエスト）は画面のレコード（SCR-）、受け手・番号で指す行・変わった項目だけを送るか・状態の遷移は操作のレコード（ACT-）から読む。
-  業務モデル・中間ファイル（操作を解いた形・画面を解いた形）・URL と Mapper の名前のマッピングテーブルは読まない。
-  決め打ちの規則: 入力欄は型から（一行＝text・複数行＝textarea・日付＝date・参照＝select・参照の配列＝choices・object の配列＝rows・真偽値＝checkbox）・
+  （次の段が要る情報は、この段が渡す）。
+  入力は、基本設計のレコード（画面・操作・エンティティと項目・状態と遷移）と、同じ詳細設計のレコード（処理フロー・テーブルアクセス・Java の型対応の確定値）だけ。
+  Form の入力パラメータの定義（型・必須・長さ・書式など、参照先を解決した値）は、処理フローのレコード（PRC- の inputs）から読む。
+  画面の構成（入力する項目・画面が引き継ぐ項目・リクエスト）は画面のレコード（SCR-）、対象エンティティ・インデックスで指定する行・変わった項目だけを送るか・状態の遷移は操作のレコード（ACT-）から読む。
+  業務モデル・中間ファイル（参照解決済みの操作・参照解決済みの画面）・URL と Mapper の名前のマッピングテーブルは読まない。
+  固定の規則: 入力欄は型から（一行＝text・複数行＝textarea・日付＝date・参照＝select・参照の配列＝choices・object の配列＝rows・真偽値＝checkbox）・
   検査は 必須＝NotNull・文字数＝Size・形式＝Pattern・重なり不可＝UniqueElements・空の欄は未入力（null。前後の空白は落とさない）・
   変わった項目だけを送る操作は、確認画面に変わる項目だけを出す（今の値は DB から）。
   詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、Form の ID を対象にして、ここで直接適用する（変更できるのは Form のクラス名 class）。
-  存在しない対象と、変更できない属性は、合成がエラーで止める。補正前のファイルは作らない
+  存在しない対象と、変更できない属性は、合成がエラーで止める。オーバーライド前のファイルは作らない
 scope: business
 each: designOperations
 output: design/detail/final/screen-designs/operations/{source}.yaml
@@ -29,7 +29,7 @@ dependsOn:
   - application-java-types
   - detail-document-input-gate
 input:
-  # 操作の画面のレコード（SCR-。kind が operation）に、操作（ACT-）と処理の手順（PRC-）を ID で引いて添えたもの。1 件が 1 ファイルになる
+  # 操作の画面のレコード（SCR-。kind が operation）に、操作（ACT-）と処理フロー（PRC-）を ID で取得して添えたもの。1 件が 1 ファイルになる
   designOperations:
     $each:
       $view: basic-model-screens
@@ -43,7 +43,7 @@ input:
           $with:
             screen:
               $copy: values.record
-  # 同じ詳細設計の、テーブルへの読み書きのメソッド（MTH-）。参照の選択肢を読むメソッドを引く
+  # 同じ詳細設計の、テーブルアクセスのメソッド（MTH-）。参照の選択肢を読むメソッドを取得する
   designMethods:
     $each:
       $view: detail-model-table-access
@@ -151,10 +151,10 @@ build:
                         $copy: requests.confirm
                       object:
                         $format: FRM-{source}
-                      # 並びの 1 件を番号で指す操作: 初期値は、番号の指す行（並び順 seq が一致する 1 件）から読む
+                      # 配列要素をインデックスで指定する操作: 初期値は、インデックスで指定する行（並び順 seq が一致する 1 件）から読む
                       row:
                         $apply: row-key
-                      # 画面が持ち回す入力（行の番号・読んだときの版など）と、起点の画面
+                      # 画面が引き継ぐ入力（行の番号・読んだときの版など）と、遷移元画面
                       hidden:
                         $concat:
                           - $copy: hiddenKeys
@@ -179,7 +179,7 @@ build:
                                   emphasis: primary
                                 - label: やめる
                                   kind: link
-                                  to: 起点の画面
+                                  to: 遷移元画面
                                   emphasis: secondary
       confirm:
         id:
@@ -206,7 +206,7 @@ build:
                       title: 対象
                       items:
                         $apply: receiver-items
-              # 並びの 1 件を番号で指す操作: 対象の行（番号の指す 1 件）の今の値を見せる
+              # 配列要素をインデックスで指定する操作: 対象の行（インデックスで指定する 1 件）の今の値を表示する
               - $when:
                   - path: rowOf
                     exists: true
@@ -309,7 +309,7 @@ build:
                               $then:
                                 - label: やめる
                                   kind: link
-                                  to: 起点の画面
+                                  to: 遷移元画面
                                   emphasis: secondary
 rules:
   - id: first
@@ -318,7 +318,7 @@ rules:
     build:
       $copy: '[0]'
       $of: matches
-  # 操作の画面のレコード（SCR-）に、操作（ACT-）と処理の手順（PRC-）を ID で引いて添える
+  # 操作の画面のレコード（SCR-）に、操作（ACT-）と処理フロー（PRC-）を ID で取得して添える
   - id: operation-element
     with:
       - screen
@@ -405,7 +405,7 @@ rules:
         execute:
           $copy: execute.request
           $of: screen
-      # 人が入力する項目と、画面が持ち回す項目（入力パラメータの ID の末尾＝Form の項目のキー）
+      # 人が入力する項目と、画面が引き継ぐ項目（入力パラメータの ID の末尾＝Form の項目のキー）
       inputKeys:
         $each: input.items
         $of: screen
@@ -416,7 +416,7 @@ rules:
         $of: screen
         $build:
           $apply: last-segment
-      # 受け手のエンティティの、タイトルの項目のキー
+      # 対象エンティティの、タイトルの項目のキー
       receiverTitle:
         $apply: first
         $with:
@@ -436,7 +436,7 @@ rules:
                   extract:
                     - path: values.record.title
                     - '[^.]+$'
-      # 番号で指す行: どの並びの項目（FLD-）の、どの入力パラメータ（PRM-）で指すか。並びの要素の項目は、項目のレコードが持つ
+      # インデックスで指定する行: どの配列の項目（FLD-）の、どの入力パラメータ（PRM-）で指定するか。配列要素の項目は、項目のレコードが持つ
       rowOf:
         $apply: first
         $with:
@@ -457,8 +457,8 @@ rules:
                 param:
                   $apply: row-param
                   $of: action
-                # 並びの要素の項目。オブジェクトの並びは、項目のレコードが要素の項目（item.fields）を持つ。
-                # 入れ子のエンティティの並びは、要素のエンティティ（item.entity）の項目を引く
+                # 配列要素の項目。オブジェクトの配列は、項目のレコードが要素の項目（item.fields）を持つ。
+                # 子エンティティの並びは、要素のエンティティ（item.entity）の項目を取得する
                 fields:
                   $concat:
                     - $each: values.record.item.fields
@@ -528,7 +528,7 @@ rules:
         extract:
           - path: row.param
           - '[^.]+$'
-  # 番号で指す行: どの並びの、どの受け取る値で、行のどの項目（並び順 seq）と突き合わせるか
+  # インデックスで指定する行: どの配列の、どの受け取る値で、行のどの項目（並び順 seq）と突き合わせるか
   - id: row-key
     when:
       - path: rowOf
@@ -566,10 +566,10 @@ rules:
           $each: item.fields
           $apply: field
         actions:
-          - label: 行を足す
+          - label: 行を追加する
             kind: submit
             emphasis: secondary
-          - label: この行を消す
+          - label: この行を削除する
             kind: submit
             emphasis: secondary
             per: row
@@ -581,7 +581,7 @@ rules:
           $then:
             flag:
               $copy: clearedBy
-            label: 値を消す
+            label: 値を削除する
   - id: field
     when:
       - path: base
@@ -605,7 +605,7 @@ rules:
           $then:
             flag:
               $copy: clearedBy
-            label: 値を消す
+            label: 値を削除する
   - id: field
     build:
       field:
@@ -650,7 +650,7 @@ rules:
           $then:
             flag:
               $copy: clearedBy
-            label: 値を消す
+            label: 値を削除する
   - id: control
     when:
       - path: base
@@ -744,7 +744,7 @@ rules:
                   $of: entity
             $then:
               $copy: id
-  # 番号で指す行の項目 1 つ（確認画面の「対象の行」に出す）
+  # インデックスで指定する行の項目 1 つ（確認画面の「対象の行」に出す）
   - id: row-field
     build:
       key:
@@ -765,7 +765,7 @@ rules:
         $copy: reference.title
       item:
         $copy: item
-  # 入れ子のエンティティの項目（エンティティのレコードを ID で引く。エンティティで無ければ空）
+  # 子エンティティの項目（エンティティのレコードを ID で取得する。エンティティで無ければ空）
   - id: entity-row-fields
     with:
       - ref
@@ -851,7 +851,7 @@ rules:
         $apply: java-type
       validations:
         $apply: validations
-  # 入れ子のクラスの項目（入力パラメータの中の項目）
+  # ネストしたクラスの項目（入力パラメータの中の項目）
   - id: java-field
     build:
       name:

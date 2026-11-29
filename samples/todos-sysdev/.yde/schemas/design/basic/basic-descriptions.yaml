@@ -19,6 +19,6 @@ root:
           - {key: owner, label: 所属, type: string}
           - {key: path, label: 場所, type: array, item: {type: string}, required: true}
           - {key: description, label: 採用した説明, type: text}
-          - {key: descriptions, label: 元の説明と出どころ, type: array, item: {type: any}, required: true}
+          - {key: descriptions, label: 元の説明と生成元, type: array, item: {type: any}, required: true}
     - {key: decisions, label: 採用の記録, type: array, item: {type: any}, required: true}
-    - {key: corrections, label: 適用した補正と理由, type: array, item: {type: any}, required: true}
+    - {key: corrections, label: 適用したオーバーライドと理由, type: array, item: {type: any}, required: true}

@@ -2,8 +2,8 @@ id: detail-sql-types
 name: 型対応表（論理型 → SQL）
 kind: document
 description: >-
-  人が書く。基本設計の論理型ごとに、SQL の型の書き方と初期値の出力方法（literal）を決める。穴 {maxLength} などは論理型の値で埋まる。 詳細設計項目一覧（テーブル）のカラムは、SQL-論理型 の ID
-  でここを指す（無ければ参照切れで分かる）。詳細設計にだけ出てくる型（並び順）もここに書く
+  人が書く。基本設計の論理型ごとに、SQL の型の書き方と初期値の出力方法（literal）を決める。プレースホルダ {maxLength} などは論理型の値で埋まる。 詳細設計項目一覧（テーブル）のカラムは、SQL-論理型 の ID
+  でここを参照する（無ければ参照切れで分かる）。詳細設計にだけ出てくる型（並び順）もここに書く
 match: design/detail/inputs/tables/sql-types.yaml
 root:
   type: object
@@ -34,7 +34,7 @@ root:
             label: SQL の型
             type: string
             required: true
-            description: SQL の型の書き方。穴 {maxLength} などは論理型の値で埋まる（例 VARCHAR({maxLength})）
+            description: SQL の型の書き方。プレースホルダ {maxLength} などは論理型の値で埋まる（例 VARCHAR({maxLength})）
           - key: literal
             label: 初期値の出力方法
             type: enum
@@ -48,7 +48,7 @@ root:
                 label: 真偽値（TRUE・FALSE）
               - value: date
                 label: 日付（DATE と引用符）
-            description: 初期値の値を SQL に写す方法。文字列内の引用符は二重にする。auto の値は Service が設定するので DEFAULT にはしない
+            description: 初期値の値を SQL に変換する方法。文字列内の引用符は二重にする。auto の値は Service が設定するので DEFAULT にはしない
           - key: description
             label: 説明
             type: text

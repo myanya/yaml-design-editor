@@ -97,10 +97,10 @@ definitions:
         label: 状態のエンティティ
         type: string
       - key: entity
-        label: 入れ子のエンティティ
+        label: 子エンティティ
         type: string
       - key: entityLabel
-        label: 入れ子の名称
+        label: ネストの名称
         type: string
       - key: item
         label: 配列の要素

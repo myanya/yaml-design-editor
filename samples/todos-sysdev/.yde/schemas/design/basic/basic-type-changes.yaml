@@ -1,5 +1,5 @@
 id: basic-type-changes
-name: 共通型の補正候補
+name: 共通型のオーバーライド候補
 kind: document
 match: design/basic/composed/type-changes.yaml
 root:

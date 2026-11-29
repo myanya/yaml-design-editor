@@ -1,5 +1,5 @@
 id: system-inputs
-name: 設計書の補正・指定・追加の形式
+name: 設計書のオーバーライド・指定・追加の形式
 kind: library
 definitions:
   対象:
@@ -11,7 +11,7 @@ definitions:
       - value: dashboard-flows
       - value: screen-flows
       - value: session-design
-  補正:
+  オーバーライド:
     type: object
     fields:
       - key: id
@@ -64,7 +64,7 @@ definitions:
             empty: true
         expect: absent
         level: error
-        message: 補正する set または changes が必要です
+        message: オーバーライドする set または changes が必要です
   指定:
     type: object
     fields:
@@ -159,8 +159,8 @@ definitions:
   詳細設計の種類:
     type: 種類
     values: [dashboard-flows, screen-flows, session-design]
-  詳細設計の補正:
-    type: 補正
+  詳細設計のオーバーライド:
+    type: オーバーライド
     fields:
       - {key: kind, type: 詳細設計の種類}
   詳細設計の指定:

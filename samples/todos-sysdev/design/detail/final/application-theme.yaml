@@ -38,6 +38,6 @@ theme:
     reducedMotion: true
   preview:
     title: デザイン確認
-    subtitle: 配色・部品・入力検査を確認するための画面です。業務データは更新しません。
+    subtitle: 配色・コンポーネント・入力バリデーションを確認するための画面です。業務データは更新しません。
 source: INPUT-application-theme
 reason: オーナー指定のゲーム風サイバーパンク。外部フォントや Node の工程に依存せず、YDE の確定項目から通常の CSS と確認画面を生成する。

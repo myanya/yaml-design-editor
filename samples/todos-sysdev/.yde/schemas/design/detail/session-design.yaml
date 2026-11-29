@@ -1,7 +1,7 @@
 id: session-design
 name: セッション情報設計
 kind: document
-description: 詳細設計。セッションに置くもの（キー・中身・目的・置くハンドラ・読むハンドラ・消すとき）と、置かないものの置き場。Controller はここにあるキーだけを使う。 生成物（.yde/transforms/design/detail/session-design.yaml）で、手で直さない
+description: 詳細設計。セッションに置くもの（キー・中身・目的・置くハンドラ・読むハンドラ・削除するとき）と、置かないものの置き場。Controller はここにあるキーだけを使う。 生成物（.yde/transforms/design/detail/session-design.yaml）で、手で直さない
 match: design/detail/final/session.yaml
 root:
   type: object
@@ -20,7 +20,7 @@ root:
       type: string
       role: title
     - key: policy
-      label: 決まり
+      label: 制約
       type: array
       item:
         type: string
@@ -49,7 +49,7 @@ root:
             label: 読むハンドラ
             type: any
           - key: removes
-            label: 消すとき
+            label: 削除するとき
             type: string
           - key: status
             label: 状態

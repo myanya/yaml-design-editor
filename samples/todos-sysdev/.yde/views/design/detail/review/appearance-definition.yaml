@@ -6,5 +6,5 @@ sections:
     label: 配色・文字・余白
     view: application-theme-values
   - id: classes
-    label: 部品のクラス
+    label: コンポーネントのクラス
     view: screen-style-definition

@@ -2,10 +2,10 @@ id: basic-operation
 name: 基本設計項目一覧（操作）
 kind: document
 description: >-
-  抽象システムモデルの「操作」。業務モデルの操作 1 つを 1 ファイルにし、操作・入力・前提・効果を項目の形で持つ（ADR-0042）。
-  同じ段の項目（エンティティ・項目・型・状態と遷移・データの決まり）は ID で指し、指した先にある値（状態の名称と値・決まりの形と厳しさ・項目の型）は写さない。
+  抽象システムモデルの「操作」。業務モデルの操作 1 つを 1 ファイルにし、操作・入力・前提・効果を ID 付きレコードで持つ（ADR-0042）。
+  同じ段の項目（エンティティ・項目・型・状態と遷移・データ制約）は ID で参照し、参照先にある値（状態の名称と値・制約の形と厳しさ・項目の型）はコピーしない。
   source・subject・key・path・schema は導出元（業務モデル）の識別子で、条件と値の式は業務モデルのまま持つ。
-  入力の値の定義は、この入力で効く決まり（型の決まりに、入力に書いた上書きを重ねたもの）を持つ。生成物で、手で直さない。
+  入力の値の定義は、この入力で有効な制約（型の制約に、入力に書いた上書きを重ねたもの）を持つ。生成物で、手で直さない。
 match: design/basic/final/operations/*.yaml
 entity:
   type: sysdev-operation
@@ -14,8 +14,8 @@ definitions:
   入力の定義:
     type: object
     description: >-
-      入力・並びの要素・まとまりの項目の決まり。名前の付いた型は ID で指し、この入力で効く値を持つ（型の決まりを入力が上書きできるので、型だけからは決まらない）。
-      エンティティの項目（FLD-）と同じ並びで、個別の判断は「対象の ID と set」で当てる
+      入力・配列要素・グループの項目の制約。名前の付いた型は ID で参照し、この入力で効く値を持つ（型の制約を入力が上書きできるので、型だけからは決まらない）。
+      エンティティの項目（FLD-）と同じ並びで、個別のオーバーライドは「対象の ID と set」で適用する
     fields:
       - key: id
         label: 設計項目ID
@@ -52,7 +52,7 @@ definitions:
       - key: clearedBy
         label: 消去の指定
         type: any
-        description: この入力の値を消す指定（消去のチェックを受け取る入力の場所）
+        description: この入力の値を削除する指定（消去のチェックを受け取る入力の場所）
       - key: minLength
         label: 最小の長さ
         type: number
@@ -83,7 +83,7 @@ definitions:
       - key: overrides
         label: 入力に書いた上書き
         type: any
-        description: 型の決まりに対して、業務モデルがこの入力に書いた決まり
+        description: 型の制約に対して、業務モデルがこの入力に書いた制約
       - key: reference
         label: 参照先
         type: object
@@ -136,22 +136,22 @@ definitions:
             item:
               type: string
       - key: item
-        label: 並びの要素
+        label: 配列要素
         type: 入力の定義
       - key: fields
-        label: まとまりの項目
+        label: グループの項目
         type: array
         item:
           type: 入力の定義
       - key: carried
-        label: 画面が運ぶ
+        label: 画面が引き継ぐ
         type: boolean
-        description: 人は入力せず、画面が受け手から読んで運ぶ入力（入力画面と確認画面では隠し項目にし、確認の表示と入力の誤りの文には出さない）
+        description: 人は入力せず、画面が対象エンティティから読んで渡す入力（入力画面と確認画面では隠し項目にし、確認の表示と入力エラーのメッセージには出さない）
       - key: addedBy
-        label: 足した方式の指定
+        label: 追加した方式の指定
         type: string
         pattern: ^SPC-\S+$
-        description: 業務モデルに無く、方式（全体の判断）が足した入力のとき、その指定の ID
+        description: 業務モデルに無く、方式（全体の方針指定）が追加した入力のとき、その指定の ID
       - key: initial
         label: はじめの値
         type: any
@@ -168,11 +168,11 @@ root:
       label: 導出元
       type: ref
       required: true
-      description: 業務モデルの操作の ID（定義の索引の操作を指す。設計の対応の検査は、この参照で操作が項目に降りていることを確かめる）
+      description: 業務モデルの操作の ID（定義の索引の操作を参照する。設計の対応の検査は、この参照で操作が項目に降りていることを確認する）
     - key: seq
       label: 並び順
       type: string
-      description: 業務モデルでの並び順。読む側が、操作を業務モデルと同じ順に並べるのに使う
+      description: 業務モデルでの並び順。参照元が、操作を業務モデルと同じ順に並べるのに使う
     - key: kind
       label: 操作の種類
       type: enum
@@ -199,7 +199,7 @@ root:
         - ENT-*
       required: true
     - key: receiver
-      label: 受け手
+      label: 対象エンティティ
       type: ref
       idPatterns:
         - ENT-*
@@ -227,9 +227,9 @@ root:
       type: ref
       idPatterns:
         - TRN-*
-      description: 状態を進める操作のとき。前と後の状態は、指した遷移が持つ
+      description: 状態を進める操作のとき。前と後の状態は、参照した遷移が持つ
     - key: refusal
-      label: 状態が合わないときの文
+      label: 状態が合わないときのメッセージ
       type: string
     - key: history
       label: 状態の記録に書く値
@@ -240,9 +240,9 @@ root:
       type: string
       description: changed＝変えた入力だけを送る
     - key: row
-      label: 並びの行の指定
+      label: 配列の行の指定
       type: object
-      description: 並びの 1 件を番号で指す操作のとき、どの並びの行を、どの入力で指すか
+      description: 配列要素をインデックスで指定する操作のとき、どの配列の行を、どの入力で指定するか
       fields:
         - key: param
           label: 番号を受け取る入力
@@ -250,7 +250,7 @@ root:
           idPatterns:
             - PRM-*
         - key: item
-          label: 並びの項目
+          label: 配列の項目
           type: ref
           idPatterns:
             - FLD-*
@@ -274,10 +274,10 @@ root:
             label: 導出元
             type: string
           - key: message
-            label: 合わないときの文
+            label: 合わないときのメッセージ
             type: string
           - key: addedBy
-            label: 足した方式の指定
+            label: 追加した方式の指定
             type: string
             pattern: ^SPC-\S+$
           - key: rule
@@ -302,11 +302,11 @@ root:
               - value: create
                 label: 文書を作る
               - value: insert
-                label: 並びへ足す
+                label: 並びへ追加する
               - value: set
                 label: 値を入れる
               - value: delete
-                label: 消す
+                label: 削除する
           - key: cause
             label: 起こり
             type: enum
@@ -322,7 +322,7 @@ root:
             type: string
             description: created・updated（日付）、revision（版。値は前の値の次）
           - key: addedBy
-            label: 足した方式の指定
+            label: 追加した方式の指定
             type: string
             pattern: ^SPC-\S+$
           - key: 'on'
@@ -331,11 +331,11 @@ root:
           - key: of
             label: 書く相手
             type: string
-            description: self＝受け手
+            description: self＝対象エンティティ
           - key: within
             label: 書く範囲
             type: string
-            description: 型の操作のとき、受け手の部分木の型
+            description: 型の操作のとき、対象エンティティの部分木の型
           - key: bind
             label: 作った要素の名前
             type: string
@@ -360,15 +360,15 @@ root:
             idPatterns:
               - FLD-*
           - key: collection
-            label: 足す先の並び
+            label: 追加する先の並び
             type: object
-            description: エンティティの並びそのものへ要素を足すとき
+            description: エンティティの並びそのものへ要素を追加するとき
             fields:
               - key: key
-                label: 並びのキー
+                label: 配列のキー
                 type: string
               - key: element
-                label: 足す要素
+                label: 追加する要素
                 type: ref
                 idPatterns:
                   - ENT-*
@@ -388,7 +388,7 @@ root:
             label: 作る文書に書く値
             type: any
           - key: params
-            label: 足す要素に渡す値
+            label: 追加する要素に渡す値
             type: any
           - key: identifier
             label: 作る文書の ID の形
@@ -412,16 +412,16 @@ root:
                   label: 基底の種類
                   type: string
                 - key: item
-                  label: 並びの要素
+                  label: 配列要素
                   type: any
     - key: checks
-      label: 確かめるデータの決まり
+      label: チェックするデータ制約
       type: array
       item:
         type: object
         fields:
           - key: rule
-            label: データの決まり
+            label: データ制約
             type: ref
             idPatterns:
               - RUL-*
@@ -445,9 +445,9 @@ root:
       label: 渡す値
       type: any
     - key: decisions
-      label: 当てた個別の判断
+      label: 適用した個別のオーバーライド
       type: array
-      description: この操作の項目に当てた個別の判断（どの場所を、どの値に、どの判断で置き換えたか）。判断が無ければ書かない
+      description: この操作の項目に適用した個別のオーバーライド（どの場所を、どの値に、どのオーバーライドで置き換えたか）。オーバーライドが無ければ書かない
       item:
         type: any
     - key: writes

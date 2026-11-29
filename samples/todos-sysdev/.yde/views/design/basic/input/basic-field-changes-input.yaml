@@ -1,5 +1,5 @@
 id: basic-field-changes-input
-name: 個別項目の補正候補（生成の入力）
+name: 個別項目のオーバーライド候補（生成の入力）
 rows:
   schemaIds:
     - basic-field-changes

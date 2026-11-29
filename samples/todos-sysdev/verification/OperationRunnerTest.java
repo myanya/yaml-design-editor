@@ -103,7 +103,7 @@ class OperationRunnerTest {
             return null;
         });
         runner.execute(() -> {
-            assertThrows(IllegalStateException.class, () -> runner.preview(() -> fail("入れ子を実行しない")));
+            assertThrows(IllegalStateException.class, () -> runner.preview(() -> fail("ネストを実行しない")));
             insert("CAT-001");
             return null;
         });

@@ -1,5 +1,5 @@
 id: app-validation-messages
-name: 入力の誤りの確定メッセージ
+name: 入力エラーの確定メッセージ
 build:
   config:
     $apply: config

@@ -3,7 +3,7 @@ name: 基本設計項目一覧（画面遷移）
 kind: document
 description: >-
   抽象システムモデルの「画面遷移」。画面から画面への遷移 1 件を 1 レコード（NAV-）にし、遷移元と遷移先の画面（SCR-）・
-  きっかけの部品（区画 SEC-・ボタン BTN-・項目 FLD-）・完了通知のメッセージ（MSG-）を ID で参照する。
+  トリガーのコンポーネント（セクション SEC-・ボタン BTN-・項目 FLD-）・完了通知のメッセージ（MSG-）を ID で参照する。
   画面の名前・URL・ボタンの名称は持たない（参照先のレコードが持つ）。
   画面遷移定義書は、このレコードを読むビュー。生成物（.yde/transforms/design/basic/basic-transitions.yaml）で、手で直さない
 match: design/basic/final/transitions.yaml
@@ -17,7 +17,7 @@ root:
       type: id
       required: true
     - key: triggers
-      label: きっかけの種類
+      label: トリガーの種類
       type: array
       display: table
       item:
@@ -34,30 +34,30 @@ root:
       item:
         type: object
         fields:
-          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^NAV-\S+$', description: NAV-部品の名前（ボタン・区画・項目）か、NAV-操作.画面.きっかけ }
+          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^NAV-\S+$', description: NAV-コンポーネントの名前（ボタン・セクション・項目）か、NAV-操作.画面.トリガー }
           - key: from
             label: 遷移元
             type: ref
             required: true
             idPatterns: [SCR-*]
           - key: trigger
-            label: きっかけの種類
+            label: トリガーの種類
             type: enum
             required: true
             values: [row-link, cell, button, row-button, item-link, submit, back, execute]
           - key: by
-            label: きっかけの部品
+            label: トリガーのコンポーネント
             type: ref
             idPatterns: [SEC-*, BTN-*, FLD-*]
-            description: 区画の行の ID と集計のセルは区画・ボタンはボタン・参照の項目は項目。確認へ・入力へ戻る・確定は、操作の画面が必ず持つボタンなので書かない
+            description: セクションの行の ID と集計のセルはセクション・ボタンはボタン・参照の項目は項目。確認へ・入力へ戻る・確定は、操作の画面が必ず持つボタンなので書かない
           - key: to
             label: 遷移先
             type: ref
             idPatterns: [SCR-*]
           - key: toOrigin
-            label: 起点の画面へ戻る
+            label: 操作を開始した画面（遷移元画面）へ戻る
             type: boolean
-            description: 確定の後は、操作を始めた画面（起点の画面）へ戻る。遷移先は実行時に決まるので to は書かない
+            description: 確定の後は、操作を始めた画面（遷移元画面）へ戻る。遷移先は実行時に決まるので to は書かない
           - key: notice
             label: 完了通知
             type: ref

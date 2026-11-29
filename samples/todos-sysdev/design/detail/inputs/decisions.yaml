@@ -1,9 +1,9 @@
-# 詳細設計の項目への個別の判断（対象の ID と set）。人が書く。
+# 詳細設計のレコードへの個別のオーバーライド（対象の ID と set）。人が書く。
 # 対象と、置き換えられる値:
 #   状態の型 ENM-…: enum（Java の enum の名前）
 #   判定     ENG-…: method（判定のメソッドの名前）
-#   テーブルへの読み書きのまとまり ACC-…: mapper（Mapper の名前）
-#   テーブルへの読み書きのメソッド MTH-…: name（メソッドの名前。ID は変わらない）
+#   テーブルアクセスのグループ ACC-…: mapper（Mapper の名前）
+#   テーブルアクセスのメソッド MTH-…: name（メソッドの名前。ID は変わらない）
 #   処理 PRC-…: serviceClass（Service のクラス名）・serviceMethod（Service のメソッド名）
 #   例外 EXC-…: class（例外のクラス名）
 #   画面のクラス CSS-…: applies（CSS の宣言）

@@ -1,7 +1,7 @@
 id: basic-entity-list
 name: 基本設計項目一覧（エンティティ）
 kind: document
-description: 導出・補正・追加を合成して検査した確定項目。個別ビュー・横断ビュー・詳細生成の共通入力
+description: 導出・オーバーライド・追加を合成して検査した確定項目。個別ビュー・横断ビュー・詳細生成の共通入力
 match: "design/basic/final/entities.yaml"
 definitions:
   エンティティ参照:

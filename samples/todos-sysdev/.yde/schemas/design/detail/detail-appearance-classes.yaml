@@ -2,8 +2,8 @@ id: detail-appearance-classes
 name: 画面のクラスの追加
 kind: document
 description: >-
-  詳細設計の全体の指定。画面の部品に無い CSS クラス（共通ヘッダー・状態表示・デザイン確認用の部品など）を足す。
-  足したクラスは、画面のクラスのレコード（CSS-クラス名）になり、addedBy にこの指定の ID が残る。人が書く。
+  詳細設計の全体の指定。画面コンポーネントに無い CSS クラス（共通ヘッダー・状態表示・デザイン確認用のコンポーネントなど）を追加する。
+  追加したクラスは、画面のクラスのレコード（CSS-クラス名）になり、addedBy にこの指定の ID が残る。人が書く。
 match: design/detail/inputs/appearance/classes.yaml
 root:
   type: object
@@ -27,7 +27,7 @@ root:
             type: text
             required: true
           - key: classes
-            label: 足すクラス
+            label: 追加するクラス
             type: array
             required: true
             display: table

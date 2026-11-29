@@ -1,5 +1,5 @@
 id: app-web-binding
-name: 入力検査のメッセージコード
+name: 入力バリデーションのメッセージコード
 build:
   config:
     $apply: config

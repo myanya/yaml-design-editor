@@ -96,7 +96,7 @@ class WebDesignIntegrationTest {
         var form = new EditTodoCommentForm();
         assertTrue(validator.validate(form).stream().anyMatch(v -> v.getPropertyPath().toString().equals("row")));
         form.setRow(1L); form.setDate(LocalDate.of(2026, 11, 21)); form.setBody("確認する");
-        // 読んだときの版（画面が運ぶ hidden 項目）も必須
+        // 読んだときの版（画面が引き継ぐ hidden 項目）も必須
         assertTrue(validator.validate(form).stream().anyMatch(v -> v.getPropertyPath().toString().equals("version")));
         form.setVersion(0L);
         assertTrue(validator.validate(form).isEmpty());

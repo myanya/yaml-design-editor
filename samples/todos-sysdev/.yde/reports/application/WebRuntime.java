@@ -17,7 +17,7 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import {#each config.package}{.}{#if more}.{/if}{/each}.service.error.*;
 import static {#each config.package}{.}{#if more}.{/if}{/each}.web.WebCatalog.*;
 
-/** HTTP の入力保持・検査・トークン・PRG。業務の判断と更新は Service が行う。 */
+/** HTTP の入力保持・検査・トークン・PRG。業務の判定と更新は Service が行う。 */
 @Component
 public class WebRuntime {{
     private final WebCatalog catalog;
@@ -69,7 +69,7 @@ public class WebRuntime {{
             binder.registerCustomEditor(LocalDate.class,new PropertyEditorSupport(){{@Override public void setAsText(String text){{setValue(text==null||text.isEmpty()?null:LocalDate.parse(text));}}}});
             if(stage.equals("input")) binder.bind(new MutablePropertyValues(page.initialValues()));
             else binder.bind(request);
-            // 入力画面の無い操作は確認画面から始まる。画面が運ぶ値（読んだときの版）は、確認画面を出すときに受け手から読む。
+            // 入力画面の無い操作は確認画面から始まる。画面が引き継ぐ値（読んだときの版）は、確認画面を出すときに対象エンティティから読む。
             if(stage.equals("confirm")&&!catalog.pages.containsKey(action+"/input")) binder.bind(new MutablePropertyValues(page.initialValues()));
             page.restoreCollections();
             if(!stage.equals("input")&&!stage.equals("back")&&request.getParameter("_rows")==null) {{binder.setValidator(validator);binder.validate();}}
@@ -80,9 +80,9 @@ public class WebRuntime {{
             request.getSession().setAttribute(catalog.sessionKey("notice"),catalog.message("error.token",Map.of()));
             return "redirect:"+page.returnUrl();
         }}
-        // 入力画面の無い操作（行のボタンが番号だけを運ぶ操作）は、入力へ戻さない。
+        // 入力画面の無い操作（行のボタンが番号だけを渡す操作）は、入力へ戻さない。
         boolean hasInput=catalog.pages.containsKey(action+"/input");
-        // 番号で指す行は、画面を出す前に確かめる（無ければ見つからない扱い）。
+        // インデックスで指定する行は、画面を出す前にチェックする（無ければ見つからない扱い）。
         if(!stage.equals("input"))page.selectedRow();
         if(request.getParameter("_rows")!=null&&form!=null&&!stage.equals("execute")) {{
             page.editRows(request.getParameter("_rows"));page.setScreen(action+"/input");

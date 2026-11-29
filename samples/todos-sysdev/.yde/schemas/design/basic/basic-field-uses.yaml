@@ -1,5 +1,5 @@
 id: basic-field-uses
-name: 個別補正の利用箇所
+name: 個別オーバーライドの利用箇所
 kind: document
 match: design/basic/composed/field-uses.yaml
 root:

@@ -1,10 +1,10 @@
 id: basic-operations-resolved
-name: 操作を解いた形（詳細設計の生成入力）
+name: 参照解決済みの操作（詳細設計の生成入力）
 description: >-
   基本設計の「操作」の項目一覧（design/basic/final/operations/）を、詳細設計の導出が読む形に解く（ADR-0042）。
-  操作の項目が ID で指しているもの（エンティティ・項目・遷移と状態・データの決まり・入力）を、指した先の値に置き換えて 1 つの並びにする。
-  入力は基本設計の項目だけで、業務モデルを読まない。同じ解き方を、読む側の定義それぞれに書かないための途中経過で、
-  詳細設計が項目を直接読むようになったら（移行計画の段階 4）なくす
+  操作の項目が ID で参照しているもの（エンティティ・項目・遷移と状態・データ制約・入力）を、参照先の値に置き換えて 1 つの並びにする。
+  入力は基本設計のレコードだけで、業務モデルを読まない。同じ参照解決を、参照元の定義それぞれに書かないための中間結果で、
+  詳細設計がレコードを直接読むようになったら（移行計画の段階 4）なくす
 scope: business
 output: design/basic/composed/operations-resolved.yaml
 dependsOn:
@@ -75,7 +75,7 @@ build:
       params:
         $each: inputs
         $apply: flat
-      # 人が入れる入力: 並びの番号（行が運ぶ値）と、画面が運ぶ入力（carried）を除いたもの
+      # 人が入れる入力: 配列のインデックス（行が渡す値）と、画面が引き継ぐ入力（carried）を除いたもの
       inputParams:
         $each: inputs
         $build:
@@ -96,7 +96,7 @@ build:
                       $of: op
           $then:
             $apply: flat
-      # 画面が運ぶ入力の読み元（入力のキー → 受け手から読む式）。入力画面の無い操作でも、確認画面を出すときに読む
+      # 画面が引き継ぐ入力の読み元（入力のキー → 対象エンティティから読む式）。入力画面の無い操作でも、確認画面を出すときに読む
       carriedValues:
         $apply: non-empty-map
         $with:
@@ -113,7 +113,7 @@ build:
                   $copy: key
                 value:
                   $copy: initial
-      # 画面が運ぶ入力のキー（入力画面と確認画面で隠し項目にする）
+      # 画面が引き継ぐ入力のキー（入力画面と確認画面で隠し項目にする）
       carried:
         $apply: non-empty-list
         $with:
@@ -125,7 +125,7 @@ build:
                   equals: true
               $then:
                 $copy: key
-      # 並びの 1 件を番号で指す操作: 並びの項目と、番号を受け取る入力
+      # 配列要素をインデックスで指定する操作: 配列の項目と、番号を受け取る入力
       rowOf:
         $when:
           - path: row
@@ -279,7 +279,7 @@ build:
                     $of: op
           when:
             $copy: when
-          # 自動で入る版（revision）は、値を「その項目の、次の値」として渡す。受け手の項目なら next、受け手を入れ子で持つ親の項目なら ownerNext
+          # 自動で入る版（revision）は、値を「その項目の、次の値」として渡す。対象エンティティの項目なら next、対象エンティティの親エンティティの項目なら ownerNext
           value:
             $first:
               - $when:
@@ -343,8 +343,8 @@ build:
       provides:
         $copy: provides
 rules:
-  # 入力・並びの要素・まとまりの項目: 項目の決まりを、読む側の形（型は業務モデルの型の名前、参照先はエンティティ型）に戻す。
-  # 入力を丸ごと写す読み手があるので、キーは業務モデルと同じ順に並べる
+  # 入力・配列要素・グループの項目: 項目の制約を、参照元の形（型は業務モデルの型の名前、参照先はエンティティ型）に戻す。
+  # 入力を丸ごとコピーする参照元があるので、キーは業務モデルと同じ順に並べる
   - id: flat
     build:
       key:
@@ -444,7 +444,7 @@ rules:
         $copy: clearedBy
       carried:
         $copy: carried
-  # 並びの行の指定: 並びの項目（エンティティの項目）から、キー・名称・要素の項目を引く
+  # 配列の行の指定: 配列の項目（エンティティの項目）から、キー・名称・要素の項目を取得する
   - id: row-of
     with:
       - field
@@ -497,7 +497,7 @@ rules:
                 $copy: item.base
               format:
                 $copy: item.format
-  # 効果が書く項目: キー・基底の種類・並びの要素
+  # 効果が書く項目: キー・基底の種類・配列要素
   - id: effect-field
     with:
       - field
@@ -528,7 +528,7 @@ rules:
                 ref:
                   $copy: item.entity
                   $of: field
-  # 確かめるデータの決まり: 形・種類・厳しさは、指した決まりから引く
+  # チェックするデータ制約: 形・種類・厳しさは、参照した制約から取得する
   - id: check
     with:
       - rule
@@ -557,7 +557,7 @@ rules:
       params:
         $copy: .
         $of: params
-  # 遷移: 前の状態と後の状態を、指した状態から引く
+  # 遷移: 前の状態と後の状態を、参照した状態から取得する
   - id: transition
     with:
       - record
@@ -576,7 +576,7 @@ rules:
           ref:
             $copy: to
             $of: record
-  # ここから下は、ID から項目を引く規則
+  # ここから下は、ID から項目を取得する規則
   - id: entity-source
     with:
       - ref

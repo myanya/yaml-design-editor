@@ -92,16 +92,16 @@ class ServiceIntegrationTest {
         assertEquals(0L, v(id), "登録した直後の版は 0");
         todos.startTodo(id, 0L);
         assertEquals(1L, v(id), "更新のたびに 1 進む");
-        // 古い画面（版 0）からの更新は断り、何も書かない
+        // 古い画面（版 0）からの更新は業務エラー、何も書かない
         refusal("add-todo-comment.version-unchanged", () -> todos.addTodoComment(id, today, "古い画面から", 0L));
         assertEquals(0, count("todo_comments"));
         assertEquals(1L, v(id));
-        // 確認（書かない検査）でも同じ断りを返す
+        // 確認（書かない検査）でも同じ業務エラーを返す
         assertTrue(todos.checkSuspendTodo(id, today, "待機", today.plusDays(1), 0L).stream().anyMatch(v -> v.key().equals("suspend-todo.version-unchanged")));
         todos.addTodoComment(id, today, "最新の画面から", 1L);
         assertEquals(2L, v(id));
         assertEquals(1, count("todo_comments"));
-        // 入れ子の要素（作業項目）の操作も、親の TODO の版を確かめて進める
+        // 子エンティティ（作業項目）の操作も、親の TODO の版をチェックして進める
         var child = todos.addTodoTask(id, "準備", 2L);
         assertEquals(3L, v(id));
         refusal("todo-task.finish.version-unchanged", () -> tasks.todoTaskFinish(child, 2L));
@@ -156,7 +156,7 @@ class ServiceIntegrationTest {
         assertEquals("一つ目", jdbc.queryForObject("SELECT body FROM todo_comments WHERE todo_id = ? AND seq = 1", String.class, id));
         todos.deleteTodoComment(id, 1L, v(id));
         assertEquals(1, count("todo_comments"));
-        // 無い行は、親の更新日も含めて何も書かずに断る
+        // 無い行は、親の更新日も含めて何も書かずに拒否する
         jdbc.update("UPDATE todo SET updated_on = ? WHERE id = ?", today.minusDays(3), id);
         assertThrows(NotFoundException.class, () -> todos.deleteTodoComment(id, 1L, v(id)));
         assertThrows(NotFoundException.class, () -> todos.editTodoComment(id, 7L, null, "無い行", v(id)));
@@ -170,19 +170,19 @@ class ServiceIntegrationTest {
         var first = todos.addTodoTask(id, "一つ目", v(id));
         var second = todos.addTodoTask(id, "二つ目", v(id));
         todos.deleteTodoTask(id, 1L, v(id));
-        assertEquals(2, count("todo_task"), "行は消さない");
+        assertEquals(2, count("todo_task"), "行は削除しない");
         assertEquals(List.of(first), jdbc.queryForList("SELECT id FROM todo_task WHERE todo_id = ? AND deleted = TRUE", String.class, id));
-        // 消した作業項目は、もう無いものとして扱う（済にできない・もう一度は消せない）。無い行と同じく、親の更新日も含めて何も書かずに断る
+        // 削除した作業項目は、もう無いものとして扱う（済にできない・もう一度は削除できない）。無い行と同じく、親の更新日も含めて何も書かずに拒否する
         jdbc.update("UPDATE todo SET updated_on = ? WHERE id = ?", today.minusDays(3), id);
         assertThrows(NotFoundException.class, () -> tasks.todoTaskFinish(first, v(id)));
         assertThrows(NotFoundException.class, () -> todos.deleteTodoTask(id, 1L, v(id)));
         assertThrows(NotFoundException.class, () -> todos.deleteTodoTask(id, 9L, v(id)));
         assertEquals(today.minusDays(3), jdbc.queryForObject("SELECT updated_on FROM todo WHERE id = ?", LocalDate.class, id));
-        // 消した行の番号と並び順は使い回さない
+        // 削除した行の番号と並び順は使い回さない
         var third = todos.addTodoTask(id, "三つ目", v(id));
         assertEquals(id + "-S03", third);
         assertEquals(3L, jdbc.queryForObject("SELECT seq FROM todo_task WHERE id = ?", Long.class, third));
-        // 済んでいない作業項目も、消してあれば完了を妨げない
+        // 済んでいない作業項目も、削除してあれば完了を妨げない
         todos.startTodo(id, v(id));
         refusal("complete-todo.no-open-task", () -> todos.completeTodo(id, today, "完了", v(id)));
         todos.deleteTodoTask(id, 2L, v(id));
@@ -190,7 +190,7 @@ class ServiceIntegrationTest {
         todos.completeTodo(id, today, "完了", v(id));
         assertEquals("CLOSED", status(id));
         assertEquals(List.of(second), jdbc.queryForList("SELECT id FROM todo_task WHERE todo_id = ? AND deleted = TRUE AND seq = 2", String.class, id));
-        // 完了・中止した TODO の作業項目は消せない
+        // 完了・中止した TODO の作業項目は削除できない
         refusal("delete-todo-task.active", () -> todos.deleteTodoTask(id, 3L, v(id)));
     }
 

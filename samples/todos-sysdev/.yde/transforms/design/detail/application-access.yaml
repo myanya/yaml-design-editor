@@ -37,8 +37,8 @@ build:
             mappers:
               $copy: mappers
 rules:
-  # テーブルへの読み書きの項目（ACC-・MTH-）を、下の規則が読む形に入口で 1 度だけ組む。
-  # 項目は、テーブルとカラムを ID で指している。名前は、同じ詳細設計のテーブルの項目から ID で引く
+  # テーブルアクセスの項目（ACC-・MTH-）を、下の規則が読む形に入口で 1 度だけ組む。
+  # 項目は、テーブルとカラムを ID で参照している。名前は、同じ詳細設計のテーブルの項目から ID で取得する
   - id: access-document
     build:
       id:
@@ -163,7 +163,7 @@ rules:
               value:
                 $copy: id
                 $of: table
-  # 入れ子の中も同じ決まりで歩く: table・counts・via は名前に、column は ID と名前の 2 つに
+  # ネストの中も同じルールでたどる: table・counts・via は名前に、column は ID と名前の 2 つに
   - id: access-walk
     with:
       - node

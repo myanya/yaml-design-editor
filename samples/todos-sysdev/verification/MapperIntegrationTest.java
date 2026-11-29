@@ -157,7 +157,7 @@ class MapperIntegrationTest {
         assertThat(todo("deleteTodoComment", input("TODO-999"))).isEqualTo(1);
         assertThat(list(property(todo("findDetail", id("TODO-999")), "comments"))).hasSize(1);
         assertThat(todo("maxSeqTodoComments", id("TODO-999"))).isEqualTo(2L);
-        // 作業項目の 1 行の削除は論理削除: 親のキーと並び順（seq）で 1 行に印を立てる。消した行・無い行は 0 件。読む側には出ず、採番は消した行も数える
+        // 作業項目の 1 行の削除は論理削除: 親のキーと並び順（seq）で 1 行に印を立てる。削除した行・無い行は 0 件。参照元には出ず、採番は削除した行も数える
         assertThat(list(property(todo("findDetail", id("TODO-999")), "tasks"))).hasSize(2);
         assertThat(task("deleteTodoTaskTasksRow", Map.of("id", "TODO-999", "row", 2L))).isEqualTo(1);
         assertThat(task("deleteTodoTaskTasksRow", Map.of("id", "TODO-999", "row", 2L))).isEqualTo(0);

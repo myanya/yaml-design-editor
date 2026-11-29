@@ -92,8 +92,8 @@ input:
                   - name
         changes: []
 rules:
-  # 方式（全体の判断）が足す項目。区分を対象にした指定「optimistic-lock」（同時更新を版で検出する）を、その区分のエンティティに当てる。
-  # 入れ子で持つ要素（親のあるエンティティ）には足さない（親の版で守る）。足した項目は addedBy に指定の ID を持ち、根拠（origins）に残る
+  # 方式（全体の方針指定）が追加する項目。区分を対象にした指定「optimistic-lock」（同時更新を版で検出する）を、その区分のエンティティに適用する。
+  # 子エンティティ（親のあるエンティティ）には追加しない（親の版で守る）。追加した項目は addedBy に指定の ID を持ち、根拠（origins）に残る
   - id: policy-entities
     with:
       - entities
@@ -156,7 +156,7 @@ rules:
                     label:
                       $copy: values.record.settings.label
                       $of: policy
-                    description: 更新のたびに 1 進む番号です。読んだときの版と保存するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が足す項目で、業務モデルにはありません）。
+                    description: 更新のたびに 1 進む番号です。読んだときの版と保存するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が追加する項目で、業務モデルにはありません）。
                     base: int
                     required: true
                     default: 0
@@ -179,7 +179,7 @@ rules:
                       unique: not-applicable
                       multiline: not-applicable
                       format: not-applicable
-  # 足す項目の項番: いまの項目の数の次
+  # 追加する項目の項番: いまの項目の数の次
   - id: next-seq
     build:
       $number:
@@ -603,7 +603,7 @@ rules:
                           $copy: values.record.settings
                         reason:
                           $copy: values.record.reason
-                  # 入れ子で持つ要素（親のあるエンティティ）には、版を足さない。足さなかった理由を根拠に残す
+                  # 子エンティティ（親のあるエンティティ）には、版を追加しない。追加しなかった理由を根拠に残す
                   - $each:
                       $view: basic-specifications-input
                     $bind: policy
@@ -639,7 +639,7 @@ rules:
                               heldBy:
                                 $copy: parent
                                 $of: node
-                            reason: 版は、ひとまとまりの中心（親を持たないエンティティ）に持ちます。入れ子で持つ要素には足しません
+                            reason: 版は、集約のルート（親を持たないエンティティ）に持ちます。子エンティティには追加しません
                   - $each:
                       $view: basic-specifications-input
                     $build:

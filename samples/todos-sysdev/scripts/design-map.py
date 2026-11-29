@@ -2,16 +2,16 @@
 """設計書の依存マップ・ファイル単位の生成グラフ・目指す形への対応・理想のファイル体系・移行の進み具合（HTML）を作り直す。
 
 1 枚目（docs/design-dependency-map.html）: 設計書の種類ごとに、ほかのどの設計書から作られているか。
-    線は 4 種類: 内容を読む・補正後の業務モデル経由・名前の付け替えだけ・順序だけ。
+    線は 4 種類: 内容を読む・オーバーライド後の業務モデル経由・リネームだけ・順序だけ。
 2 枚目（docs/design-file-graph.html）: 変換定義 1 本の出力と人の入力を箱にして、どのファイルを読んで、どの順に作られるか。
-3 枚目（docs/design-target-map.html）: 目指す形の段に、いまのファイルのまとまりを置き、外れている流れを出す。
+3 枚目（docs/design-target-map.html）: 目指す形の段に、いまのファイルのグループを置き、外れている流れを出す。
 4 枚目（docs/design-ideal-graph.html）: 理想のファイルの種類と依存関係（設定に人が描く）。いまあって理想に無いファイルを出す。
 5 枚目（docs/design-progress.html）: 目標のファイル体系を「段 × 系統」に置き、箱ごとに済んだこと・残っていることを出す。
     やること（設定の plan.tasks）が済んだかは、変換定義・ファイルがあるか、何を読んでいるかから計算する。
 
 使い方（リポジトリのどこからでも。Windows は py -3）:
     python3 samples/todos-sysdev/scripts/design-map.py            # 5 枚とも作り直す（Git に入れる）
-    python3 samples/todos-sysdev/scripts/design-map.py --check    # 作り直した結果が、いまのファイルと同じかを確かめる（違えば 1）
+    python3 samples/todos-sysdev/scripts/design-map.py --check    # 作り直した結果が、いまのファイルと同じかを確認する（違えば 1）
     python3 samples/todos-sysdev/scripts/design-map.py --workspace 作業用コピー --out 場所.html --files-out 場所.html --target-out 場所.html
 
 同じ入力からは同じ HTML になる（日時を入れない）。Git の差分が、依存の変化になる。
@@ -19,7 +19,7 @@
 読むもの:
     - .yde/transforms/**/*.yaml   変換定義の dependsOn と、読むビュー（$view）
     - .yde/views/**/*.yaml        ビューが選ぶスキーマ（schemaIds）と ID の型（rows の idPattern・match）
-    - .yde/schemas/**/*.yaml      スキーマが当たるファイルの型（match。2 枚目）
+    - .yde/schemas/**/*.yaml      スキーマが該当するファイルの型（match。2 枚目）
     - design/**/*.yaml            いまあるファイルの ID（2 枚目。ビューが読むファイルを決める）
     - YDE CLI の generate --lineage  変換定義が業務モデルのどの部分を読むか（--lineage でファイルを渡せば CLI を呼ばない）
     - scripts/design-map.json     箱の並べ方と、どの変換定義がどの箱を作るか（人が書く）
@@ -139,7 +139,7 @@ VIEW_SCHEMAS = {}  # ビューが選ぶスキーマ（rows の schemaIds）
 
 
 def read_schemas(workspace):
-    """スキーマの ID と、当たるファイルの型（match）。"""
+    """スキーマの ID と、該当するファイルの型（match）。"""
     schemas = {}
     for path in sorted((workspace / ".yde" / "schemas").rglob("*.yaml")):
         text = path.read_text(encoding="utf-8")
@@ -198,7 +198,7 @@ def run_lineage(workspace, target):
     print("YDE CLI で系譜を出します（初回はビルドに時間がかかります）…", file=sys.stderr)
     done = subprocess.run(command, cwd=REPO)
     if done.returncode != 0 or not target.exists():
-        raise SystemExit("系譜を出せませんでした（generate --lineage）。CLI のエラーを確かめてください")
+        raise SystemExit("系譜を出せませんでした（generate --lineage）。CLI のエラーをチェックしてください")
     return target.read_text(encoding="utf-8")
 
 
@@ -232,7 +232,7 @@ def build(workspace, config, lineage_text):
     intermediates = {item["transform"] for item in list(models.values()) + list(renames.values())}
     ignored = set(config.get("ignore", []))
     for identifier in sorted(set(transforms) - set(owner_of_transform) - intermediates - ignored):
-        warnings.append(f"変換定義「{identifier}」は、どの箱にも入っていません（design-map.json の nodes か ignore に足します）")
+        warnings.append(f"変換定義「{identifier}」は、どの箱にも入っていません（design-map.json の nodes か ignore に追加します）")
     for identifier in sorted((intermediates | ignored) - set(transforms)):
         warnings.append(f"設定の変換定義「{identifier}」がワークスペースにありません")
 
@@ -361,7 +361,7 @@ def build_files(workspace, config, lineage_text):
                 closure(dependency, seen)
         return seen
 
-    # いまあるファイルを、作る変換定義・当たるスキーマ・中の ID で引けるようにする
+    # いまあるファイルを、作る変換定義・該当するスキーマ・中の ID で取得できるようにする
     producers = [(glob_regex(pattern), identifier) for identifier, t in transforms.items() for pattern in t["produces"]]
     files = []
     for path in sorted((workspace / "design").rglob("*.yaml")):
@@ -442,7 +442,7 @@ def build_files(workspace, config, lineage_text):
                 edges[(f"t:{dependency}", f"t:{identifier}")] = "o"
 
     nodes["bm"] = {"id": "bm", "label": "業務モデル", "tag": ".yde/…/business", "kind": "bm",
-                   "path": ".yde/schemas/business/、.yde/views/business/", "by": "", "name": "人が書く（samples/todos の写し）"}
+                   "path": ".yde/schemas/business/、.yde/views/business/", "by": "", "name": "人が書く（samples/todos のコピー）"}
     for f in files:
         if f["input"]:
             parts = f["path"].split("/")
@@ -492,7 +492,7 @@ def build_files(workspace, config, lineage_text):
 
 
 def build_target(workspace, config, files):
-    """目指す形への対応: 段（layers）の中に、ファイルのまとまり（groups）を置く。まとまりの間の流れは、ファイル単位のグラフから集める。"""
+    """目指す形への対応: 段（layers）の中に、ファイルのグループ（groups）を置く。グループの間の流れは、ファイル単位のグラフから集める。"""
     settings = config["target"]
     warnings = []
     layer_index = {layer["id"]: index for index, layer in enumerate(settings["layers"])}
@@ -508,17 +508,17 @@ def build_target(workspace, config, files):
         for pattern in raw.get("members", []):
             hits = [i for i in file_nodes if i == pattern or (pattern.startswith("in:") and i.startswith("in:") and glob_regex(pattern[3:]).match(i[3:]))]
             if not hits:
-                warnings.append(f"まとまり「{''.join(raw['label'])}」の「{pattern}」に当たるファイルがありません")
+                warnings.append(f"グループ「{''.join(raw['label'])}」の「{pattern}」に該当するファイルがありません")
             for hit in hits:
                 if hit in group_of:
-                    warnings.append(f"「{file_nodes[hit]['path']}」が 2 つのまとまりに入っています")
+                    warnings.append(f"「{file_nodes[hit]['path']}」が 2 つのグループに入っています")
                 group_of[hit] = raw["id"]
                 members.append(hit)
         views = []
         for pattern in raw.get("views", []):
             found = sorted(path.relative_to(view_root).as_posix() for path in view_root.glob(pattern))
             if not found:
-                warnings.append(f"まとまり「{''.join(raw['label'])}」のビュー「{pattern}」がありません")
+                warnings.append(f"グループ「{''.join(raw['label'])}」のビュー「{pattern}」がありません")
             views.extend(found)
         seen_views.update(views)
         groups.append({
@@ -531,11 +531,11 @@ def build_target(workspace, config, files):
         })
     for identifier, node in sorted(file_nodes.items()):
         if identifier not in group_of:
-            warnings.append(f"「{node['path']}」が、どのまとまりにも入っていません（design-map.json の target.groups に足します）")
+            warnings.append(f"「{node['path']}」が、どのグループにも入っていません（design-map.json の target.groups に追加します）")
     for path in sorted(view_root.glob("*/review/*.yaml")):
         relative = path.relative_to(view_root).as_posix()
         if relative not in seen_views:
-            warnings.append(f"ビュー「{relative}」が、どのまとまりにも入っていません")
+            warnings.append(f"ビュー「{relative}」が、どのグループにも入っていません")
 
     by_id = {group["id"]: group for group in groups}
     name = lambda identifier: "".join(by_id[identifier]["label"])
@@ -552,13 +552,13 @@ def build_target(workspace, config, files):
         source_layer, target_layer = by_id[a]["layer"], by_id[b]["layer"]
         status = "ok"
         if by_id[b]["kind"] == "check":
-            status = "check"  # 検査は、確かめる相手をすべて読む
+            status = "check"  # 検査は、チェックする相手をすべて読む
         elif layer_index[source_layer] > layer_index[target_layer]:
             status = "back"
         elif source_layer not in allowed[target_layer]:
             status = "skip"
         elif by_id[a]["carries"] and by_id[a]["carries"] not in allowed[target_layer]:
-            status = "skip"  # 前の段を写して持つものを読むのは、その段を読むのと同じ
+            status = "skip"  # 前の段をコピーして持つものを読むのは、その段を読むのと同じ
         out_flows.append({"s": a, "t": b, "status": status, "pairs": sorted(pairs)})
 
     off = [flow for flow in out_flows if flow["status"] in ("back", "skip")]
@@ -566,9 +566,9 @@ def build_target(workspace, config, files):
         ["目指す形から外れている流れ", f"{len(off)} 本（後ろの段を読む {sum(1 for f in off if f['status'] == 'back')} 本、"
                                        f"段を飛ばして読む {sum(1 for f in off if f['status'] == 'skip')} 本）。ファイルの組では {sum(len(f['pairs']) for f in off)} 組"],
         ["目指す形どおりの流れ", f"{sum(1 for f in out_flows if f['status'] == 'ok')} 本"],
-        ["情報が文書の形のまとまり", "、".join(name(g["id"]) for g in groups if g["shape"] == "documents") or "ありません"],
-        ["情報が項目の形のまとまり", "、".join(name(g["id"]) for g in groups if g["shape"] == "items") or "ありません"],
-        ["理想では無くなるファイルを含むまとまり", "、".join(f"{name(g['id'])}（{g['gone']} 種）" for g in groups if g["gone"]) or "ありません"],
+        ["情報がドキュメント形式のグループ", "、".join(name(g["id"]) for g in groups if g["shape"] == "documents") or "ありません"],
+        ["情報が ID 付きレコードのグループ", "、".join(name(g["id"]) for g in groups if g["shape"] == "items") or "ありません"],
+        ["理想では無くなるファイルを含むグループ", "、".join(f"{name(g['id'])}（{g['gone']} 種）" for g in groups if g["gone"]) or "ありません"],
     ]
     return {"title": settings["title"], "select": settings.get("select") if settings.get("select") in by_id else None,
             "layers": settings["layers"], "groups": groups, "flows": out_flows, "stats": stats,
@@ -576,12 +576,12 @@ def build_target(workspace, config, files):
 
 
 def ideal_hits(pattern, file_nodes):
-    """理想の箱の current（t: は変換定義の出力、in: は人の入力の型）に当たる、いまのファイルの箱。"""
+    """理想の箱の current（t: は変換定義の出力、in: は人の入力の型）に該当する、いまのファイルの箱。"""
     return [i for i in file_nodes if i == pattern or (pattern.startswith("in:") and i.startswith("in:") and glob_regex(pattern[3:]).match(i[3:]))]
 
 
 def files_outside_ideal(config, file_nodes):
-    """いまあって、理想のどの箱にも当てていないファイルの箱。"""
+    """いまあって、理想のどの箱にも適用していないファイルの箱。"""
     used = set()
     for node in config.get("ideal", {}).get("nodes", []):
         for pattern in node.get("current", []):
@@ -590,7 +590,7 @@ def files_outside_ideal(config, file_nodes):
 
 
 def build_ideal(workspace, config, files):
-    """理想のファイル体系: 箱と線は設定に書く。決まりを守っているかと、いまあって理想に無いファイルを計算する。"""
+    """理想のファイル体系: 箱と線は設定に書く。ルールを守っているかと、いまあって理想に無いファイルを計算する。"""
     settings = config["ideal"]
     warnings = []
     layer_index = {layer["id"]: index for index, layer in enumerate(settings["layers"])}
@@ -611,9 +611,9 @@ def build_ideal(workspace, config, files):
                 gap = layer_index[node["layer"]] - layer_index[by_id[source]["layer"]]
                 if kind == "from" and by_id[source]["layer"] not in readable[node["layer"]]:
                     allowed = "・".join(layer_label[i] for i in sorted(readable[node["layer"]], key=layer_index.get)) or "なし"
-                    warnings.append(f"決まりに反する線: 「{name(node['id'])}」が「{name(source)}」を読みます（作る元にしてよい段は {allowed}）")
+                    warnings.append(f"ルールに反する線: 「{name(node['id'])}」が「{name(source)}」を読みます（作る元にしてよい段は {allowed}）")
                 if kind in ("ref", "view") and gap != 0:
-                    warnings.append(f"決まりに反する線: 「{name(node['id'])}」が「{name(source)}」を指します（指すのは同じ段だけ）")
+                    warnings.append(f"ルールに反する線: 「{name(node['id'])}」が「{name(source)}」を参照します（参照するのは同じ段だけ）")
                 edges.append([source, node["id"], kind])
 
     used, out_nodes = set(), []
@@ -622,7 +622,7 @@ def build_ideal(workspace, config, files):
         for pattern in node.get("current", []):
             hits = ideal_hits(pattern, file_nodes)
             if not hits:
-                warnings.append(f"「{name(node['id'])}」の current「{pattern}」に当たるファイルが、いまはありません")
+                warnings.append(f"「{name(node['id'])}」の current「{pattern}」に該当するファイルが、いまはありません")
             for hit in sorted(hits, key=lambda i: (file_nodes[i]["level"], i)):
                 used.add(hit)
                 current.append(file_nodes[hit]["path"])
@@ -642,7 +642,7 @@ def build_ideal(workspace, config, files):
         if hits:
             stats.append([label, f"{len(hits)}（{'、'.join(''.join(n['label'][:1]) for n in hits)}）"])
     stats.append(["いまあって、理想に無いファイル", f"{len(gone)} 種（いまは全部で {len(file_nodes)} 種）"])
-    stats.append(["線の数", f"作る元 {sum(1 for e in edges if e[2] == 'from')} 本、同じ段を指す {sum(1 for e in edges if e[2] == 'ref')} 本、"
+    stats.append(["線の数", f"作る元 {sum(1 for e in edges if e[2] == 'from')} 本、同じ段を参照する {sum(1 for e in edges if e[2] == 'ref')} 本、"
                           f"ビューが読む {sum(1 for e in edges if e[2] == 'view')} 本"])
     return {"title": settings["title"], "select": settings.get("select") if settings.get("select") in by_id else None,
             "layers": settings["layers"], "statuses": labels, "nodes": out_nodes, "edges": edges, "gone": gone,
@@ -661,7 +661,7 @@ def build_plan(workspace, config, files, target, ideal):
         if "gone" in condition:
             for identifier in condition["gone"]:
                 if identifier not in known:
-                    warnings.append(f"「{subject}」の条件にある変換定義「{identifier}」は、計画を立てた時点にありません（名前を確かめます）")
+                    warnings.append(f"「{subject}」の条件にある変換定義「{identifier}」は、計画を立てた時点にありません（名前をチェックします）")
             return all(f"t:{identifier}" not in node_ids for identifier in condition["gone"])
         if "notReads" in condition:
             reader, sources = condition["notReads"]
@@ -702,7 +702,7 @@ def build_plan(workspace, config, files, target, ideal):
         mine = [t for t in tasks if t["target"] == group["id"]]
         removals.append({**group, "total": len(mine), "done": sum(t["done"] for t in mine), "layer": None, "lane": None, "files": "", "count": 1,
                          "next": min((t["step"] for t in mine if not t["done"]), default=None)})
-    # 箱の間の線: 作る元は 1 つ上の段（ソースコードは詳細設計かプログラム設計）、指すのとビューは同じ段
+    # 箱の間の線: 作る元は 1 つ上の段（ソースコードは詳細設計かプログラム設計）、参照するのとビューは同じ段
     order = [layer["id"] for layer in settings["layers"]]
     by_box = {t["id"]: t for t in targets}
     edges = []
@@ -713,7 +713,7 @@ def build_plan(workspace, config, files, target, ideal):
         a, b = order.index(by_box[source]["layer"]), order.index(by_box[sink]["layer"])
         fine = (b - a == 1 or (by_box[sink]["layer"] == "source" and 0 < b - a <= 2)) if kind == "from" else a == b
         if not fine:
-            warnings.append(f"線「{by_box[source]['label']} → {by_box[sink]['label']}」（{kind}）が、段の決まりに合いません")
+            warnings.append(f"線「{by_box[source]['label']} → {by_box[sink]['label']}」（{kind}）が、段のルールに合いません")
         edges.append([source, sink, kind])
     steps = [{**step, "total": sum(1 for t in tasks if t["step"] == step["id"]), "done": sum(1 for t in tasks if t["step"] == step["id"] and t["done"])}
              for step in settings["steps"]]
@@ -753,7 +753,7 @@ def build_plan(workspace, config, files, target, ideal):
         entry[0] += task["done"]
         entry[1] += 1
     stats.append(["やることの内訳", "、".join(f"{kind} {a} / {b}" for kind, (a, b) in kinds.items())])
-    stats.append(["箱の間の線", f"作る元 {sum(1 for e in edges if e[2] == 'from')} 本、同じ段を指す {sum(1 for e in edges if e[2] == 'ref')} 本、"
+    stats.append(["箱の間の線", f"作る元 {sum(1 for e in edges if e[2] == 'from')} 本、同じ段を参照する {sum(1 for e in edges if e[2] == 'ref')} 本、"
                   f"ビューが読む {sum(1 for e in edges if e[2] == 'view')} 本"])
     stats.append(["無くすもの", "、".join(f"{r['label']} {r['done']} / {r['total']}" for r in removals)])
     return {"title": settings["title"], "summary": summary, "current": current, "steps": steps, "lanes": settings["lanes"],
@@ -802,7 +802,7 @@ def statistics(workspace, config, transforms, nodes, reads, matrix_rows, ignored
     inside = [e for e in edges if e[0] in design and e[1] in design]
     counts = {kind: sum(1 for e in inside if e[2] == kind) for kind in TYPES}
     stats.append(["基本設計と詳細設計の間の線",
-                  f"内容を読む {counts['c']} 本、補正後の業務モデル経由 {counts['m']} 本、名前の付け替えだけ {counts['r']} 本、順序だけ {counts['o']} 本"])
+                  f"内容を読む {counts['c']} 本、オーバーライド後の業務モデル経由 {counts['m']} 本、リネームだけ {counts['r']} 本、順序だけ {counts['o']} 本"])
 
     readers = {}
     for source, target, kind in inside:
@@ -832,13 +832,13 @@ def statistics(workspace, config, transforms, nodes, reads, matrix_rows, ignored
         text = path.read_text(encoding="utf-8")
         pairs = re.findall(r"^\s*- before:[ \t]*(.*)\n\s+after:[ \t]*(.*)$", text, re.M)
         changed = sum(1 for before, after in pairs if unquote(before) != unquote(after))
-        tables.append(f"{rename.get('label', rename['transform'])}（{len(pairs)} 件のうち付け替え {changed} 件）")
+        tables.append(f"{rename.get('label', rename['transform'])}（{len(pairs)} 件のうちリネーム {changed} 件）")
     if tables:
-        stats.append([f"名前の付け替え表（{len(tables)} 枚）", "、".join(tables)])
+        stats.append([f"名前のマッピングテーブル（{len(tables)} 枚）", "、".join(tables)])
 
     order_only = sum(1 for e in edges if e[2] == "o")
     stats.append(["順序だけの線（全体）", f"{order_only} 本"])
-    stats.append(["図に入れていない変換定義", f"{len(ignored)} 本（入力の検査・全体の検査・出力の計画: {'、'.join(sorted(ignored))}）"])
+    stats.append(["図に入れていない変換定義", f"{len(ignored)} 本（入力バリデーション・全体の検査・出力の計画: {'、'.join(sorted(ignored))}）"])
     return stats
 
 
@@ -866,14 +866,14 @@ def main():
     parser.add_argument("--ideal-out", type=Path, help="理想のファイル体系（既定はワークスペースの docs/design-ideal-graph.html）")
     parser.add_argument("--progress-out", type=Path, help="移行の進み具合（既定はワークスペースの docs/design-progress.html）")
     parser.add_argument("--progress-template", type=Path, default=HERE / "design-progress.template.html", help="移行の進み具合のひな形")
-    parser.add_argument("--check", action="store_true", help="書かずに、作り直した結果がいまのファイルと同じかを確かめる（違えば終了コード 1）")
+    parser.add_argument("--check", action="store_true", help="書かずに、作り直した結果がいまのファイルと同じかを確認する（違えば終了コード 1）")
     parser.add_argument("--lineage", type=Path, help="generate --lineage の出力ファイル（渡すと CLI を呼ばない）")
     parser.add_argument("--config", type=Path, default=HERE / "design-map.json", help="箱の並べ方の設定")
     parser.add_argument("--template", type=Path, default=HERE / "design-map.template.html", help="設計書の依存マップのひな形")
     parser.add_argument("--files-template", type=Path, default=HERE / "design-files.template.html", help="ファイル単位のグラフのひな形")
     parser.add_argument("--target-template", type=Path, default=HERE / "design-target.template.html", help="目指す形への対応のひな形")
     parser.add_argument("--ideal-template", type=Path, default=HERE / "design-ideal.template.html", help="理想のファイル体系のひな形")
-    parser.add_argument("--fragment", action="store_true", help="html・head・body の枠を付けずに書く（枠を足す側へ渡すとき）")
+    parser.add_argument("--fragment", action="store_true", help="html・head・body の枠を付けずに書く（枠を追加する側へ渡すとき）")
     arguments = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):  # 端末の文字コードで表せない字があっても、止まらずに出す
         if hasattr(stream, "reconfigure"):
@@ -905,7 +905,7 @@ def main():
         data = target = build_target(workspace, config, files)
         data["workspace"] = place
         pages.append((arguments.target_out or workspace / "docs" / "design-target-map.html", arguments.target_template, data,
-                      f"まとまり {len(data['groups'])}、流れ {len(data['flows'])}"))
+                      f"グループ {len(data['groups'])}、流れ {len(data['flows'])}"))
     if "ideal" in config:
         data = ideal = build_ideal(workspace, config, files)
         data["workspace"] = place

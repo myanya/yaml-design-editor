@@ -75,7 +75,7 @@ input:
                   emphasis: primary
                 - label: やめる
                   kind: link
-                  to: 起点の画面
+                  to: 遷移元画面
                   emphasis: secondary
 confirm:
   id: PAGE-add-todo-comment.confirm

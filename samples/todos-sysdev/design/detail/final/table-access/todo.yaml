@@ -2,7 +2,7 @@
 id: ACC-todo
 source: ENT-todo
 entity: todo
-label: TODOの読み書き
+label: TODOのテーブルアクセス
 mapper: TodoMapper
 tables:
   - TBL-todo
@@ -161,7 +161,7 @@ methods:
                     op: equals
                     value: false
               all:
-                count: 入れ子の要素
+                count: 子エンティティ
                 item: tasks
                 parent: 行の ID
                 where:

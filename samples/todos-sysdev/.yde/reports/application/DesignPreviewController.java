@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
-/** 画面部品と入力検査の確認用。Service と DB は呼ばない。 */
+/** 画面コンポーネントと入力バリデーションの確認用。Service と DB は呼ばない。 */
 @Controller
 public class DesignPreviewController {{
     @GetMapping("/design-preview")

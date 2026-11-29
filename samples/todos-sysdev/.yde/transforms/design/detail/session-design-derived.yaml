@@ -1,8 +1,8 @@
 id: session-design-derived
 name: セッション情報設計
 description: >-
-  詳細設計。セッションに置くもの（キー・中身・置くハンドラ・読むハンドラ・消すとき）と、置かないものの置き場を 1 本にする。 決め打ちの規則（画面系の議論で決めたもの）: セキュリティに要るものを先に、次にタブをまたいでよいものだけを置く。 入力の値は hidden
-  項目で持ち回り（確定で確かめ直す）、絞り込みは URL のパラメータ、起点の画面は画面の ID で持つ。 Controller はここにあるキーだけを使う
+  詳細設計。セッションに置くもの（キー・中身・置くハンドラ・読むハンドラ・削除するとき）と、置かないものの置き場を 1 本にする。 固定の規則（画面系の議論で決めたもの）: セキュリティに要るものを先に、次にタブをまたいでよいものだけを置く。 入力の値は hidden
+  項目で引き継ぎ（確定で再チェックする）、絞り込みは URL のパラメータ、遷移元画面は画面の ID で持つ。 Controller はここにあるキーだけを使う
 scope: business
 output: design/detail/derived/documents/session-design/session-design.yaml
 dependsOn:
@@ -38,14 +38,14 @@ build:
       attributes:
         - key: csrf
           contents: CSRF トークン
-          purpose: セキュリティ（よそのサイトからの POST を断る）
+          purpose: セキュリティ（よそのサイトからの POST を拒否する）
           puts: Spring Security（入れるときに議論する）
           reads: すべての POST
           status: 将来
           role: csrf
         - key: token
           contents: 二重確定を防ぐトークン（流れの ID → トークン。流れの ID は確認画面の hidden 項目で持つので、タブごとに別）
-          purpose: セキュリティ（同じ確定を 2 回通さない・確認画面を経ない確定を断る）
+          purpose: セキュリティ（同じ確定を 2 回通さない・確認画面を経ない確定を拒否する）
           puts:
             $each: designActions
             $of: model
@@ -89,7 +89,7 @@ build:
           removes: 確定で照合したとき（使った・違った）と、セッションの期限
           role: token
         - key: notice
-          contents: 完了の知らせ（「TODO-006 を登録しました」。メッセージのキーは 操作ID.done）と、二重の確定・時間切れの知らせ（error.token）
+          contents: 完了通知（「TODO-006 を登録しました」。メッセージのキーは 操作ID.done）と、二重の確定・時間切れの通知（error.token）
           purpose: 利便（確定の後のリダイレクト（PRG）の先で 1 回だけ出す）
           puts:
             $concat:
@@ -137,10 +137,10 @@ build:
           role: notice
       notKept:
         - what: 入力の値
-          where: 確認画面の hidden 項目（確定で入力検査・状態・前提を確かめ直す）
+          where: 確認画面の hidden 項目（確定で入力バリデーション・状態・前提を再チェックする）
         - what: 絞り込み
           where: URL のパラメータ（タブごとに独立）
-        - what: 起点の画面
+        - what: 遷移元画面
           where: 画面の ID（パラメータ from。URL は受け取らない）
     source:
       id: rule-session-design
@@ -171,7 +171,7 @@ rules:
                   designActions:
                     $copy: values.actions
                     $of: operations
-                  # ダッシュボードからたどれる範囲は、業務モデルではなく、画面の項目（解いた形）から読む
+                  # ダッシュボードからたどれる範囲は、業務モデルではなく、画面の項目（参照解決済みの形）から読む
                   designReach:
                     $copy: values.reach
                     $of: screens

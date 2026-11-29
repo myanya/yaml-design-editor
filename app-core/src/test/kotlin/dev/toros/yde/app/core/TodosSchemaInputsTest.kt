@@ -23,7 +23,7 @@ class TodosSchemaInputsTest {
         val files = sample.resolve(".yde/schemas/business").listDirectoryEntries("*.yaml").sorted()
         val schemas = files.associate { file ->
             val text = Files.readString(file)
-            // 検証用の写しで、共通型と同じ 100 の明記を追加する。
+            // 検証用のコピーで、共通型と同じ 100 の明記を追加する。
             val amended = if (explicit && file.fileName.toString() == "common.yaml")
                 text.replace("        type: 一行の文\n        role: title", "        type: 一行の文\n        maxLength: 100\n        role: title") else text
             ".yde/schemas/business/${file.fileName}" to amended
@@ -36,7 +36,7 @@ class TodosSchemaInputsTest {
             ".yde/views/composed.yaml" to "id: composed\nrows: {schemaIds: [composed], idPattern: COMPOSED}\ncolumns: [{label: records, schemaId: composed, path: records}]\n",
             ".yde/transforms/derived.yaml" to Files.readString(sample.resolve(".yde/transforms/design/basic/basic-derived.yaml")),
         ).toMutableMap()
-        // スキーマの原文を $compose の記録へ写し、宣言の座標へ補正する。YAML で組み立て、型を Kotlin で組み直さない。
+        // スキーマの原文を $compose の記録へ変換し、宣言の座標へオーバーライドする。YAML で組み立て、型を Kotlin で組み直さない。
         inputs[".yde/transforms/compose.yaml"] = """
             id: compose
             scope: business
@@ -82,7 +82,7 @@ class TodosSchemaInputsTest {
     }
 
     @Test
-    fun `実際の導出定義から全スキーマを合成して解き直しても 側面と入れ子と操作を失わない`() {
+    fun `実際の導出定義から全スキーマを合成して解き直しても 側面とネストと操作を失わない`() {
         val store = store()
         val original = YamlIO.toAny(BusinessModel.of(WorkspaceReader.load(store), "business")) as Map<*, *>
         val sources = rows(original, "schemas")
@@ -97,7 +97,7 @@ class TodosSchemaInputsTest {
     }
 
     @Test
-    fun `全スキーマへの共通型の補正が各エンティティへ届き 個別の百の明記は残る`() {
+    fun `全スキーマへの共通型のオーバーライドが各エンティティへ届き 個別の百の明記は残る`() {
         val change = mapOf("target" to "common", "path" to listOf("definitions", "一行の文", "maxLength"),
             "value" to 200, "priority" to "individual", "source" to mapOf("id" to "COR-length"))
         for (explicit in listOf(false, true)) {

@@ -1,6 +1,6 @@
 id: basic-screens-resolved-details
-name: 基本設計の生成入力（画面を解いた形の詳細画面）
-description: 画面の項目一覧を解いたものを、画面 1 つずつ読む。読む側は、業務モデルや文書の形の画面定義書ではなく、ここから読む
+name: 基本設計の生成入力（参照解決済みの画面の詳細画面）
+description: 画面の項目一覧を解いたものを、画面 1 つずつ読む。参照元は、業務モデルやドキュメント形式の画面定義書ではなく、ここから読む
 rows:
   idPattern: RSV-detail.*
   schemaIds:

@@ -10,7 +10,7 @@
   <a class="skip-link" href="#main">本文へ移動</a>
   <header class="shell-header">
     <a class="brand" href="#main">{record.theme.name:xml}</a>
-    <nav class="actions" aria-label="確認する部品"><a href="#components">入力と通知</a><a href="#palette">配色</a></nav>
+    <nav class="actions" aria-label="確認するコンポーネント"><a href="#components">入力と通知</a><a href="#palette">配色</a></nav>
   </header>
   <main id="main" class="page w-l">
     <div class="hero">
@@ -21,7 +21,7 @@
     <div class="panel-grid" id="components">
       <section class="section" aria-labelledby="input-heading">
         <div class="panel-title"><h2 id="input-heading">入力フィールド</h2><span class="eyebrow">01 / Input</span></div>
-        <p class="help">登録フォームの入力検査を試せます。値の保存や業務処理は行いません。</p>
+        <p class="help">登録フォームの入力バリデーションを試せます。値の保存や業務処理は行いません。</p>
         <div class="notice-done" th:if="${{accepted}" role="status">入力の形式を確認しました。データは保存していません。</div>
         <form class="form" method="post" th:action="@{{/design-preview}" th:object="${{{previewForm.beanName}}">
           <div class="notice-errors" th:if="${{#fields.hasAnyErrors()}" role="alert">入力内容を確認してください。</div>
@@ -38,7 +38,7 @@
           </div>
           <div class="field"><label for="{previewFields.due}">期限</label><input class="control-date" type="date" id="{previewFields.due}" th:field="*{{{previewFields.due}}" aria-describedby="due-error"><p class="field-error" id="due-error" th:errors="*{{{previewFields.due}}"></p></div>
           <div class="field"><label for="{previewFields.details}">詳細</label><textarea class="control-textarea" id="{previewFields.details}" rows="3" th:field="*{{{previewFields.details}}"></textarea></div>
-          <div class="actions"><button class="button-primary" type="submit">入力検査を試す</button><a class="button-secondary" th:href="@{{/design-preview}">入力を戻す</a></div>
+          <div class="actions"><button class="button-primary" type="submit">入力バリデーションを試す</button><a class="button-secondary" th:href="@{{/design-preview}">入力を戻す</a></div>
         </form>
       </section>
       <div class="form">

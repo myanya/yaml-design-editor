@@ -6,7 +6,7 @@ screens:
   - screen: tag
     handler: show
     request: GET /tag/{id}
-    does: 受け手を読んで詳細画面を出す（無ければ「見つかりません」）
+    does: 対象エンティティを読んで詳細画面を出す（無ければ「見つかりません」）
     service: TagService.findDetail
     reads:
       - TagMapper.findDetail
@@ -18,7 +18,7 @@ handlers:
     name: タグを追加する
     form: AddTagForm
     service: TagService.addTag
-    returnTo: 起点の画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
+    returnTo: 遷移元画面（パラメータ from の画面の ID。画面遷移定義書にある画面だけを受け取る）
     steps:
       - handler: addTagInput
         request: GET /tag/add-tag
@@ -28,7 +28,7 @@ handlers:
       - handler: addTagConfirm
         request: POST /tag/add-tag/confirm
         screen: add-tag/confirm
-        does: フォームを検査し（@Validated）、誤りなら入力画面に誤りを添えて戻す。通れば、受け取る値が原因で破れうるデータの決まりを Service で確かめ（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
+        does: フォームを検査し（@Validated）、エラーなら入力画面にエラーを添えて戻す。通れば、受け取る値が原因で違反しうるデータ制約を Service でチェックし（calls。あれば）、違反なら入力画面の欄に添えて戻す。通れば確認画面を出す（入力の値は
           hidden 項目）
         reads: []
         calls: []
@@ -41,7 +41,7 @@ handlers:
         does: hidden 項目の値で入力画面を出す
       - handler: addTag
         request: POST /tag/add-tag
-        does: トークンを照合して消す（無い・違うなら InvalidTokenException）→ Service で入力検査・状態・前提・データの決まりを確かめ直して書く → 断れば（RefusedException）確認画面に断りの文を出す。書けたら完了の知らせを置き、起点の画面へリダイレクトする
+        does: トークンを照合して削除する（無い・違うなら InvalidTokenException）→ Service で入力バリデーション・状態・前提・データ制約を再チェックして書く → 拒否すれば（RefusedException）確認画面にエラーメッセージを出す。書けたら完了通知を置き、遷移元画面へリダイレクトする
         session:
           reads:
             - token

@@ -25,7 +25,7 @@ input:
           row:
             $view: basic-operation-corrections
             $one: true
-      # 基本設計の項目への個別の判断（対象の ID と set）
+      # 基本設計のレコードへの個別のオーバーライド（対象の ID と set）
       design/basic/inputs/decisions.yaml:
         $apply: input-document
         $with:

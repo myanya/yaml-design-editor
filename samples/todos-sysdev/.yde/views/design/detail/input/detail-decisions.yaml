@@ -1,5 +1,5 @@
 id: detail-decisions
-name: 詳細設計の項目への個別の判断の入力
+name: 詳細設計のレコードへの個別のオーバーライドの入力
 rows:
   idPattern: INPUT-detail-decisions
 columns:

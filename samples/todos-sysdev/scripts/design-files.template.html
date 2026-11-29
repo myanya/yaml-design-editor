@@ -129,7 +129,7 @@ svg#map { min-width: 900px; }
   <header class="lede">
     <h1 id="title"></h1>
     <p id="lede"></p>
-    <p class="sub">上から下へ、作る順に並べています。箱を押すと、その箱が読むものと、その箱を読むものだけが残ります。「上流をすべて」にすると、何が確定してからその箱が作られるかを確かめられます。</p>
+    <p class="sub">上から下へ、作る順に並べています。箱を押すと、その箱が読むものと、その箱を読むものだけが残ります。「上流をすべて」にすると、何が確定してからその箱が作られるかを確認できます。</p>
   </header>
 
   <section>
@@ -143,7 +143,7 @@ svg#map { min-width: 900px; }
     </div>
     <div class="legend-grid">
       <div><label class="legend"><input type="checkbox" id="f-c" checked><span class="sw c"></span>読む</label><span class="desc">変換定義が、ビューを通してそのファイルを読む</span></div>
-      <div><label class="legend"><input type="checkbox" id="f-i" checked><span class="sw i"></span>人の入力を読む</label><span class="desc">人が書いた補正・追加・設定を読む</span></div>
+      <div><label class="legend"><input type="checkbox" id="f-i" checked><span class="sw i"></span>人の入力を読む</label><span class="desc">人が書いたオーバーライド・追加・設定を読む</span></div>
       <div><label class="legend"><input type="checkbox" id="f-o" checked><span class="sw o"></span>順序だけ</label><span class="desc">依存は宣言しているが、値は読んでいない</span></div>
     </div>
   </section>
@@ -158,7 +158,7 @@ svg#map { min-width: 900px; }
     <div class="stage">
       <figure>
         <div class="scroll"><svg id="map" role="img" aria-label="業務モデルと人の入力から、変換定義ごとの出力ファイルが作られる順と、どのファイルを読むかを示す図"></svg></div>
-        <figcaption>矢印は「読まれる側 → 読む側」です。左の数字は作る順の段で、同じ段の箱は互いを読みません。箱の上の小さな字は置き場所（段／役割）です。</figcaption>
+        <figcaption>矢印は「参照先 → 参照元」です。左の数字は作る順の段で、同じ段の箱は互いを読みません。箱の上の小さな字は置き場所（段／役割）です。</figcaption>
       </figure>
       <aside class="panel" id="panel" aria-live="polite"></aside>
     </div>

@@ -5,7 +5,7 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.InitBinder;
 
-/** 確定メッセージの validation. 接頭辞と Spring の入力検査を接続する。 */
+/** 確定メッセージの validation. 接頭辞と Spring の入力バリデーションを接続する。 */
 @ControllerAdvice
 public class WebBinding {{
     @InitBinder

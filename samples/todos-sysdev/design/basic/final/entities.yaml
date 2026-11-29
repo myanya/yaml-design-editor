@@ -1912,7 +1912,7 @@ entities:
         seq: '17'
         owner: ENT-todo
         label: 版
-        description: 更新のたびに 1 進む番号です。読んだときの版と保存するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が足す項目で、業務モデルにはありません）。
+        description: 更新のたびに 1 進む番号です。読んだときの版と保存するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が追加する項目で、業務モデルにはありません）。
         base: int
         required: true
         default: 0
@@ -2814,4 +2814,4 @@ entities:
         source: SPC-optimistic-lock
         value:
           heldBy: ENT-todo
-        reason: 版は、ひとまとまりの中心（親を持たないエンティティ）に持ちます。入れ子で持つ要素には足しません
+        reason: 版は、集約のルート（親を持たないエンティティ）に持ちます。子エンティティには追加しません

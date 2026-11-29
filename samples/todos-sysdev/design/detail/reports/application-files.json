@@ -31,7 +31,7 @@
     },
     {
       "path": "app/README.md",
-      "sha256": "78b94b915bbdb2989ef956f84cc8d49ebc4acc65ee6ae56fce66650ee2f1a44f"
+      "sha256": "745bd544485f23df19f85b4247b8b06fe0c9e6b51510e00e1a9dfaf4ed1edd29"
     },
     {
       "path": "app/settings.gradle.kts",
@@ -95,7 +95,7 @@
     },
     {
       "path": "app/src/main/java/example/todos/service/error/RefusedException.java",
-      "sha256": "a15bd07afd789b5dd81a65ffc1481d03ec1ed72dfc3d6c4e2b3e03205cc27d6d"
+      "sha256": "f7140a364eb97f6baaede413061cbb6e349fdd1afa8f570f01a62b01d7b66a4a"
     },
     {
       "path": "app/src/main/java/example/todos/service/input/AddCategoryInput.java",
@@ -203,7 +203,7 @@
     },
     {
       "path": "app/src/main/java/example/todos/web/DesignPreviewController.java",
-      "sha256": "b1226f65d7e6f80ff10088332e104bc8c15c8413d2b33a227c0643bca0472a8e"
+      "sha256": "91a3eecc68d12cf9780fc57f16af56c3db8587e0a87061225583472b5586648b"
     },
     {
       "path": "app/src/main/java/example/todos/web/form/AddCategoryForm.java",
@@ -347,11 +347,11 @@
     },
     {
       "path": "app/src/main/java/example/todos/web/WebBinding.java",
-      "sha256": "4fd1fbbbf852b4ccf52e911e816cc68e47ec2bf9317b93a69c60369d9022d95d"
+      "sha256": "56cd7d6978ed24d92d48434e1803a2a5791f5c9a0cee822edc8d7c4f734a7b65"
     },
     {
       "path": "app/src/main/java/example/todos/web/WebCatalog.java",
-      "sha256": "58864f6743716f3be5dee0e11fd9297f0fa621f536d230eb9aa3dfafb7a815b7"
+      "sha256": "34caacb8fb59ccafaa6b4fed6de2a008584441554c2ccb0a1bfd6035e60ac8ef"
     },
     {
       "path": "app/src/main/java/example/todos/web/WebErrors.java",
@@ -359,7 +359,7 @@
     },
     {
       "path": "app/src/main/java/example/todos/web/WebPage.java",
-      "sha256": "8b3b3b746664f4773f7c184b8f043fe1411912537291f59d970bfbe21018ec1b"
+      "sha256": "0c219a0dbb8dad2e1393d285c2bc63c0a5017288f91b13cea7113090fc16a24b"
     },
     {
       "path": "app/src/main/java/example/todos/web/WebReads.java",
@@ -367,11 +367,11 @@
     },
     {
       "path": "app/src/main/java/example/todos/web/WebRuntime.java",
-      "sha256": "685e166c12489b24c2de5eab2de78e05eb5562b52f64ad12f5db9e76690a8754"
+      "sha256": "ad9206edb7ed98448a9bded5f23af4dc41d790f8bff26e71838fbe92eaecb1c1"
     },
     {
       "path": "app/src/main/java/example/todos/web/WebValidationMessages.java",
-      "sha256": "ab3470567dcfbf88d7475b5100f567a0a6ccc966a173baaa5290adebdb091cc5"
+      "sha256": "752e96244ead0f6c8e786e7f3bec41f1101c874232743ddcdfd5ba632502e175"
     },
     {
       "path": "app/src/main/resources/application.properties",
@@ -403,7 +403,7 @@
     },
     {
       "path": "app/src/main/resources/static/css/theme.css",
-      "sha256": "a2a701b66a3bc7b45c48246211f9804286c2ec134053081ee31f119268d42136"
+      "sha256": "8d16f9ea0f67892e9f533462aadfc72c9f3eb27d95887e1a5ab34e0379541a6e"
     },
     {
       "path": "app/src/main/resources/static/js/htmx.min.js",
@@ -423,7 +423,7 @@
     },
     {
       "path": "app/src/main/resources/templates/design-preview.html",
-      "sha256": "a68f4956225d7de18e24a1314f8ca676b8294183bb76ff1b378b4fdde3f5c105"
+      "sha256": "748f7c034d62ae5755c9f2bbe8be2c0b417cd7fb93b58cb3e51ff4cd673a908d"
     },
     {
       "path": "app/src/main/resources/templates/error.html",
@@ -431,7 +431,7 @@
     },
     {
       "path": "app/src/main/resources/templates/fragments/business.html",
-      "sha256": "b6332ac66c2c41f3fb6e86ed29ac2f5da5279bab8a651095e8d5dd75db7e9876"
+      "sha256": "0911a3abe067f73db0e719ef404b8287aefd6a1f02d2757e050deefca6ca4c42"
     },
     {
       "path": "app/src/main/resources/templates/tag/add-tag/confirm.html",
@@ -543,7 +543,7 @@
     },
     {
       "path": "app/src/main/resources/web-model.json",
-      "sha256": "d960fd655145bc44cb67703aa18ce0b53e08a209e6da6503f662bc438a24d1e2"
+      "sha256": "e2f79cab0f7c9475d946cbab19732bfe8dfff9ed8ba3b30d66fe1d738823f949"
     },
     {
       "path": "app/src/test/java/example/todos/TodoApplicationTest.java",

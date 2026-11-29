@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** 保存した確定値を使い、Form の名前・型・入れ子と処理の呼出先の境界を確かめる。 */
+/** 保存した確定値を使い、Form の名前・型・ネストと処理の呼出先の境界をチェックする。 */
 class TodosWebBindingsTest {
     private val sample = Path.of("samples/todos-sysdev")
     private val formsFile = "design/detail/final/application-web-forms.yaml"
@@ -52,20 +52,20 @@ class TodosWebBindingsTest {
         val generated = raw(requireNotNull(probe(sources(), expectValid = true)))
         val operations = rows(generated, "operations")
         assertEquals(15, operations.size)
-        assertEquals(15, operations.count { it["formClass"] != null }, "入力の無い操作（着手・作業項目を済にする）も、読んだときのバージョンを運ぶ Form を持つ")
+        assertEquals(15, operations.count { it["formClass"] != null }, "入力の無い操作（着手・作業項目を済にする）も、読んだときのバージョンを渡す Form を持つ")
         assertEquals(4, operations.count { rows(it, "confirm").isNotEmpty() })
         assertEquals(raw(Files.readString(sample.resolve(bindingsFile))), generated)
         val edit = operations.single { it["action"] == "edit-todo" }
         val assignments = rows(edit["fields"] as Map<*, *>, "assignments")
         assertTrue(assignments.none { it["item"] == "comments" }, "コメント一覧は編集の入力に無い")
         assertTrue(dump(edit).contains("valueClear.setDueOn(form.getClear().getDueOn())"))
-        // 並びの番号（row）は、Form から Service の入力へそのまま渡る
+        // 配列のインデックス（row）は、Form から Service の入力へそのまま渡る
         val editComment = operations.single { it["action"] == "edit-todo-comment" }
         assertTrue(rows(editComment["fields"] as Map<*, *>, "assignments").any { it["item"] == "row" })
     }
 
     @Test
-    fun `入力名と明細クラス名の補正は項目キーで接続し直す`() {
+    fun `入力名と明細クラス名のオーバーライドは項目キーで接続し直す`() {
         val sources = sources()
         val renamed = forms(sources) { form ->
             if (form["className"] != "EditTodoForm") form else fields(form) { field -> field.toMutableMap().also {

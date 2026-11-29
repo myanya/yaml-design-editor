@@ -2,10 +2,10 @@ id: basic-message-list
 name: 基本設計項目一覧（メッセージ）
 kind: document
 description: >-
-  抽象システムモデルの「メッセージ」。画面にメッセージ 1 件を 1 レコード（MSG-）にし、テキストの生成元（状態の遷移・前提・データの決まり・操作・エンティティ・項目）を source で指す。
-  バリデーションメッセージは、どの操作のどの入力（PRM-）の、どの検査（check）かで持つ（キーは持たない。画面の部品の名前を含むキーは、読む側が組み立てる）。
-  個別の判断（design/basic/inputs/decisions.yaml）で置き換えられるのは、テキスト（text）。当てた判断は decisions に残る。
-  メッセージ定義書は、この項目を読むビュー。生成物（.yde/transforms/design/basic/basic-messages.yaml）で、手で直さない
+  抽象システムモデルの「メッセージ」。画面にメッセージ 1 件を 1 レコード（MSG-）にし、テキストの生成元（状態の遷移・前提・データ制約・操作・エンティティ・項目）を source で参照する。
+  バリデーションメッセージは、どの操作のどの入力（PRM-）の、どの検査（check）かで持つ（キーは持たない。画面コンポーネントの名前を含むキーは、参照元が組み立てる）。
+  個別のオーバーライド（design/basic/inputs/decisions.yaml）で置き換えられるのは、テキスト（text）。適用したオーバーライドは decisions に残る。
+  メッセージ定義書は、このレコードを読むビュー。生成物（.yde/transforms/design/basic/basic-messages.yaml）で、手で直さない
 match: design/basic/final/messages.yaml
 entity:
   type: sysdev-message-list
@@ -17,7 +17,7 @@ root:
       type: id
       required: true
     - key: holes
-      label: 文の穴
+      label: プレースホルダ
       type: array
       display: table
       item:
@@ -33,7 +33,7 @@ root:
         type: object
         fields:
           - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^MSG-\S+$' }
-          - { key: key, label: キー, type: string, description: エラーと通知のキー（操作.名前・check.決まり・error.種類 など）。バリデーションメッセージには無い }
+          - { key: key, label: キー, type: string, description: エラーと通知のキー（操作.名前・check.制約・error.種類 など）。バリデーションメッセージには無い }
           - { key: kind, label: 種類, type: string, required: true }
           - { key: text, label: テキスト, type: string, required: true, role: title }
           - key: source
@@ -59,6 +59,6 @@ root:
               - { value: unique, label: 重なり不可 }
         unknownFields: error
     - key: decisions
-      label: 当てた判断
+      label: 適用したオーバーライド
       type: any
   unknownFields: error

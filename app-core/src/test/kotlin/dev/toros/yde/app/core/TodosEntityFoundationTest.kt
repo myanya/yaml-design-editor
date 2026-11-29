@@ -13,7 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** エンティティ定義書は、生成物が最新なだけでなく、業務の値・項目固有の制限・補正を出力まで保持する。 */
+/** エンティティ定義書は、生成物が最新なだけでなく、業務の値・項目固有の制限・オーバーライドを出力まで保持する。 */
 class TodosEntityFoundationTest {
     private val root = Path.of("samples/todos-sysdev")
     private fun doc(dir: Path, name: String) = YamlIO.toAny(YamlIO.parseFirst(Files.readString(dir.resolve(name)))!!) as Map<*, *>
@@ -84,13 +84,13 @@ class TodosEntityFoundationTest {
         val entities = list(doc(root, "design/basic/final/entities.yaml"), "entities")
         for (entity in entities) {
             val id = entity["id"].toString()
-            // 当たるのは確定項目のエンティティ（ENT-*）で、根は entities.yaml の中のその要素
+            // 該当するのは確定項目のエンティティ（ENT-*）で、根は entities.yaml の中のその要素
             val (sheet, occurrence) = assertNotNull(catalog.elementViewFor(id, ws.index.occurrences(id)), id)
             assertEquals("entity-definition-sheet", sheet.id)
             assertEquals("design/basic/final/entities.yaml", occurrence.document.value)
             val sections = Views.resolveDocument(sheet, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = occurrence.path)
             assertEquals(
-                listOf("概要", "項目", "操作と、書く項目", "項目 × 操作", "子要素 × 操作（C＝足す・U＝変える・D＝消す）", "子要素: {label}", "子要素: {label}"),
+                listOf("概要", "項目", "操作と、書く項目", "項目 × 操作", "子要素 × 操作（C＝追加する・U＝変える・D＝削除する）", "子要素: {label}", "子要素: {label}"),
                 sections.map { it.section.label },
             )
             sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }
@@ -100,8 +100,8 @@ class TodosEntityFoundationTest {
             assertEquals(items.map { it["id"] }, assertNotNull(sections[1].gridRows).map { it.id }, "項目は確定項目の順")
             assertEquals(list(entity, "operations").map { it["id"] }, assertNotNull(sections[2].gridRows).map { it.id })
             assertEquals(items.map { it["id"] }, assertNotNull(sections[3].gridRows).map { it.id })
-            assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, assertNotNull(sections[4].gridRows).map { it.id }, "子要素は並びの項目")
-            // 子要素ごとのまとまり: 並びの中に項目を持つ子要素と、子がエンティティの子要素に分かれ、その子要素を根にして表を解く
+            assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, assertNotNull(sections[4].gridRows).map { it.id }, "子要素は配列の項目")
+            // 子要素ごとのグループ: 配列の中に項目を持つ子要素と、子がエンティティの子要素に分かれ、その子要素を根にして表を解く
             val inline = items.filter { (it["item"] as? Map<*, *>)?.get("fields") != null }
             val nested = items.filter { (it["item"] as? Map<*, *>)?.get("entity") != null }
             val inlineGroups = assertNotNull(sections[5].groups)
@@ -121,7 +121,7 @@ class TodosEntityFoundationTest {
                 g.sections.forEach { assertEquals(fields, assertNotNull(it.gridRows).map { r -> r.id }, "${g.id} ${it.section.label}") }
             }
         }
-        // TODO の個票には、コメント一覧・状態の履歴（並びの中の項目）と、作業項目（子のエンティティ）のまとまりが出る
+        // TODO の個票には、コメント一覧・状態の履歴（配列の中の項目）と、作業項目（子のエンティティ）のグループが出る
         val todoSheet = assertNotNull(catalog.elementViewFor("ENT-todo", ws.index.occurrences("ENT-todo")))
         val todoSections = Views.resolveDocument(todoSheet.first, todoSheet.second.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = todoSheet.second.path)
         assertEquals(listOf("子要素: コメント一覧", "子要素: 状態の履歴"), todoSections[5].groups?.map { it.label })
@@ -143,39 +143,39 @@ class TodosEntityFoundationTest {
     }
 
     @Test
-    fun `子要素への作用は 業務モデルの足す 入れ替える 消すから導き 子要素ごとの表は確定項目と一致する`() {
+    fun `子要素への作用は 業務モデルの追加する 入れ替える 削除するから導き 子要素ごとの表は確定項目と一致する`() {
         val ws = Workspace.open(root)
         val entities = list(doc(root, "design/basic/final/entities.yaml"), "entities")
         val todo = entities.single { it["id"] == "ENT-todo" }
         fun write(action: String, item: String) = list(list(todo, "operations").single { it["action"] == action }, "writes").single { it["item"] == "FLD-todo.$item" }
-        // 足す（insert）＝C と、そのとき書く子の項目
+        // 追加する（insert）＝C と、そのとき書く子の項目
         assertEquals(listOf("C"), write("add-todo-comment", "comments")["element"])
         assertEquals(listOf("FLD-todo.comments.item.date", "FLD-todo.comments.item.body"), write("add-todo-comment", "comments")["elementItems"])
         // 状態の履歴は操作ごとに書く項目が違う（中断だけが再開予定日を書く）
         assertEquals(listOf("date", "action", "to"), (write("register-todo", "history")["elementItems"] as List<*>).map { it.toString().substringAfterLast('.') })
         assertTrue("FLD-todo.history.item.resume_on" in write("suspend-todo", "history")["elementItems"] as List<*>)
         assertTrue("FLD-todo.history.item.resume_on" !in write("resume-todo", "history")["elementItems"] as List<*>)
-        // 番号で指した 1 件の書き換え＝U（書く項目だけ）、1 件の削除＝D（子要素のすべての項目）
+        // インデックスで指定した 1 件の書き換え＝U（書く項目だけ）、1 件の削除＝D（子要素のすべての項目）
         assertEquals(listOf("U"), write("edit-todo-comment", "comments")["element"])
         assertEquals(listOf("FLD-todo.comments.item.date", "FLD-todo.comments.item.body"), write("edit-todo-comment", "comments")["elementItems"])
         assertEquals(listOf("D"), write("delete-todo-comment", "comments")["element"])
         assertEquals(listOf("FLD-todo.comments.item.date", "FLD-todo.comments.item.body"), write("delete-todo-comment", "comments")["elementItems"])
         // 「TODOを編集する」はコメントを書かない（コメントは追加・編集・削除の操作で変える）
         assertEquals(emptyList(), list(list(todo, "operations").single { it["action"] == "edit-todo" }, "writes").filter { it["item"] == "FLD-todo.comments" })
-        // 丸ごと入れ替える（set）と消す（delete）＝C・U・D。子に項目の無い並び（タグ）は項目を持たない
+        // 丸ごと入れ替える（set）と削除する（delete）＝C・U・D。子に項目の無い並び（タグ）は項目を持たない
         assertEquals(listOf("C", "U", "D"), write("edit-todo", "tags")["element"])
         assertEquals(null, write("edit-todo", "tags")["elementItems"])
         // 作るときに値を入れる並び（タグ）は C。空で作る並び（コメント一覧）と、並びでない項目には付かない
         assertEquals(listOf("C"), write("register-todo", "tags")["element"])
         assertEquals(null, write("register-todo", "comments")["element"])
         assertEquals(null, write("register-todo", "title")["element"])
-        // 子のエンティティ: 足すのは親の並びへの C、子の中への作用（済にする）は親から見て U
+        // 子のエンティティ: 追加するのは親の並びへの C、子の中への作用（済にする）は親から見て U
         assertEquals(listOf("C") to listOf("FLD-todo-task.id", "FLD-todo-task.title", "FLD-todo-task.done"),
             write("add-todo-task", "tasks").let { it["element"] to it["elementItems"] })
         assertEquals(listOf("U") to listOf("FLD-todo-task.done"), write("todo-task.finish", "tasks").let { it["element"] to it["elementItems"] })
         assertEquals("U", write("todo-task.finish", "tasks")["crud"])
 
-        // 子要素 × 操作: 行は並びの項目、セルは確定項目の element のまま
+        // 子要素 × 操作: 行は配列の項目、セルは確定項目の element のまま
         val children = rows(ws, "entity-definition-children", "ENT-todo")
         assertEquals(listOf("FLD-todo.tags", "FLD-todo.tasks", "FLD-todo.comments", "FLD-todo.history"), children.map { it.id })
         for (operation in list(todo, "operations")) for (row in children) {
@@ -241,7 +241,7 @@ class TodosEntityFoundationTest {
     }
 
     @Test
-    fun `項目固有の制限と共通型を分けて保持し 補正は参照と詳細生成にも届く`() = copy { dir ->
+    fun `項目固有の制限と共通型を分けて保持し オーバーライドは参照と詳細生成にも届く`() = copy { dir ->
         val common = dir.resolve(".yde/schemas/business/common.yaml")
         val title = "      - key: title\n        label: タイトル\n        type: 一行の文\n"
         val original = Files.readString(common)
@@ -254,7 +254,7 @@ class TodosEntityFoundationTest {
         assertEquals(true, types.getValue("TYP-text")["multiline"])
         assertEquals(55, list(types.getValue("TYP-common.コメント"), "fields").single { it["key"] == "body" }["maxLength"])
         assertEquals("40", value(rows(Workspace.open(dir), "entity-definition-items", "ENT-todo").single { it.id == "FLD-todo.title" }, "最大文字数").toString())
-        // サンプルで了承済みの代表の説明は残し、この試験の補正を別文書で追加する。
+        // サンプルで了承済みの代表の説明は残し、この試験のオーバーライドを別文書で追加する。
         Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), """
             corrections:
               - { id: COR-101, target: TYP-common.一行の文, set: { maxLength: 200 }, reason: 共通の文字数 }
@@ -287,7 +287,7 @@ class TodosEntityFoundationTest {
         assertTrue("details DATE" in ddl, ddl)
         assertTrue("-- 改訂TODO（トランザクション）" in ddl, ddl)
         val rawTitle = list(list(doc(dir, "design/basic/final/entities.yaml"), "entities").single { it["id"] == "ENT-todo" }, "items").single { it["key"] == "title" }
-        assertEquals(60, rawTitle["maxLength"], "保存する確定項目とビューは同じ補正後の値")
+        assertEquals(60, rawTitle["maxLength"], "保存する確定項目とビューは同じオーバーライド後の値")
         assertTrue("maxLength: 40" in Files.readString(common), "業務モデルの原文は変更しない")
         val cross = rows(ws, "entity-definition-items").single { it.id == titleRow.id }
         assertEquals(value(titleRow, "最大文字数"), value(cross, "最大文字数"))
@@ -295,7 +295,7 @@ class TodosEntityFoundationTest {
     }
 
     @Test
-    fun `区分の追加と指定と補正を確定して 既存ビューと詳細生成で共有する`() = copy { dir ->
+    fun `区分の追加と指定とオーバーライドを確定して 既存ビューと詳細生成で共有する`() = copy { dir ->
         Files.writeString(dir.resolve("design/basic/inputs/entities/additions-test.yaml"), """
             additions:
               - id: ADD-900

@@ -1,7 +1,7 @@
 id: system-review
 name: 設計書の全体レビュー
 kind: dashboard
-description: 導出・補正・指定・追加から確定した設計書を一覧し、原本と根拠を確認する。基本・詳細の個別ビューも同じ保存値を読む。
+description: 導出・オーバーライド・指定・追加から確定した設計書を一覧し、原本と根拠を確認する。基本・詳細の個別ビューも同じ保存値を読む。
 inputs:
   - key: document
     label: 設計書

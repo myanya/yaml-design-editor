@@ -1,13 +1,13 @@
 id: screen-definition-sections
-name: 画面（区画と表）
-description: 基本設計の「画面」の区画（一覧画面）と表（詳細画面）を並べる。名称・行・列は、指した検索条件・項目・エンティティが持つ
+name: 画面（セクションと表）
+description: 基本設計の「画面」のセクション（一覧画面）と表（詳細画面）を並べる。名称・行・列は、参照した検索条件・項目・エンティティが持つ
 rows: { idPattern: "SEC-*", schemaIds: [basic-screen] }
 columns:
   - label: 検索条件
     path: query
   - label: 項目
     path: item
-  - label: 入れ子で持つ要素
+  - label: 子エンティティ
     path: entity
   - label: 行の ID の行き先
     path: link.to

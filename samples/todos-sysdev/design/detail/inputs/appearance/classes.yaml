@@ -1,12 +1,12 @@
 # 画面のクラスの追加（詳細設計の全体の指定）。人が書く。
-# 画面の部品に対応するクラスは、変換定義（.yde/transforms/design/detail/detail-screen-styles.yaml）が作る。
-# ここには、画面の部品に無いクラス（共通ヘッダー・状態表示・デザイン確認用の部品など）を足す。
-# 足したクラスは、画面のクラスのレコード（CSS-クラス名）になり、addedBy にこの指定の ID が残る。
-# すでにあるクラスと同じ名前は足せない（宣言を変えるのは design/detail/inputs/decisions.yaml）。
+# 画面コンポーネントに対応するクラスは、変換定義（.yde/transforms/design/detail/detail-screen-styles.yaml）が作る。
+# ここには、画面コンポーネントに無いクラス（共通ヘッダー・状態表示・デザイン確認用のコンポーネントなど）を追加する。
+# 追加したクラスは、画面のクラスのレコード（CSS-クラス名）になり、addedBy にこの指定の ID が残る。
+# すでにあるクラスと同じ名前は追加できない（宣言を変えるのは design/detail/inputs/decisions.yaml）。
 inputId: INPUT-detail-appearance-classes
 additions:
   - id: DCSS-001
-    reason: ゲーム風のサイバーパンクの共通ヘッダー、情報パネル、状態表示とデザイン確認用の部品を追加する。値は画面デザイン台帳の CSS 変数で共有する。
+    reason: ゲーム風のサイバーパンクの共通ヘッダー、情報パネル、状態表示とデザイン確認用のコンポーネントを追加する。値は画面デザイン台帳の CSS 変数で共有する。
     classes:
       - class: shell-header
         applies: 'display: flex; align-items: center; justify-content: space-between; gap: var(--space-medium); flex-wrap: wrap; padding: var(--space-medium) var(--space-large); border-bottom: 1px solid var(--line); background: var(--surface)'

@@ -23,7 +23,7 @@ sections:
         - effects
         - checks
         - decisions
-  - label: 内部の手順（処理設計書）
+  - label: 内部のステップ（処理設計書）
     grid:
       view: action-design-related
       params:

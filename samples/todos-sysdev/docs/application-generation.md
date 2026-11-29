@@ -1,13 +1,13 @@
 # アプリの生成と独立ビルド
 
 独立した Spring Boot プロジェクトの基本構造、物理テーブルの Java 行モデル、Mapper と XML、共通 DDL、状態型・業務例外・全操作の Service、業務の Controller と画面を生成する。
-H2 で実際の保存・検索・更新・削除と業務処理を確認できる。30 画面・15 操作、入力検査、確認・実行・通知を接続した。
+H2 で実際の保存・検索・更新・削除と業務処理を確認できる。30 画面・15 操作、入力バリデーション、確認・実行・通知を接続した。
 設計書の内容と画面のオーナーレビューは継続する。対応範囲は [作業計画](application-generation-plan.md) と [業務画面の生成と確認](web-generation.md) にまとめる。
 
 ## 入力と出力
 
 業務モデルから導けないアプリ名・パッケージ・依存版・起動ポートは、方式による追加設定として持つ。
-人が書くのは `design/detail/inputs/application/settings.yaml`。入力検査を通した値だけを `design/detail/final/application.yaml` に保存する。
+人が書くのは `design/detail/inputs/application/settings.yaml`。入力バリデーションを通した値だけを `design/detail/final/application.yaml` に保存する。
 `.yde/reports/application/` は、その確定値を生成用ビューから読み、文字のひな形で出力する。未確定の入力は直接読まない。
 
 | 対象 | 現在の出力 |
@@ -20,16 +20,16 @@ H2 で実際の保存・検索・更新・削除と業務処理を確認でき�
 | 状態と例外 | `service/state/` の状態型と、`service/error/` の違反・業務例外 |
 | 業務処理 | `service/` の 4 Service・15 操作、入力型・確認処理・共通実行部 |
 | 画面入力 | `web/form/` の入力型と、`web/operation/` の Service 呼出し |
-| 業務画面 | `web/` の 5 Controller と共通処理、29 の Thymeleaf、共通部品、表示用 JSON |
+| 業務画面 | `web/` の 5 Controller と共通処理、29 の Thymeleaf、共通コンポーネント、表示用 JSON |
 | 読出し | 既存の Service の詳細取得と、一覧の `TodoDashboardService` |
 | デザインと部分更新 | 共通 CSS・デザイン確認画面・固定版 htmx |
-| 検証 | Spring の起動、DB 初期化、Mapper の読込みを確かめるテスト |
+| 検証 | Spring の起動、DB 初期化、Mapper の読込みを確認するテスト |
 | 利用 | README・.gitignore |
 
 基本構造に、テーブルの行モデル、Mapper と対応する XML、DDL、状態型と業務例外を加える。
 Wrapper の JAR とスクリプトは、公式タスクで準備した固定資源をコピーする。
 デザイン台帳から CSS・確認用の Controller と Thymeleaf、画面設計から入力 Form とエラーメッセージを生成する。
-業務画面の読出しは Service と Mapper、更新は入力検査付きの操作を経由する。Mapper の直接呼出しは、業務の前提や状態の検査を代行しない。
+業務画面の読出しは Service と Mapper、更新は入力バリデーション付きの操作を経由する。Mapper の直接呼出しは、業務の前提や状態の検査を代行しない。
 空の DB には起動時に DDL を適用し、必要なテーブルがそろっている既存 DB はそのまま使う。必要なテーブルが欠けていれば起動を止める。
 Flyway は使わない。既存の列・制約の比較や変更・データ移行は未対応なので、設計変更の検証には別の DB 名を使う。
 
@@ -41,9 +41,9 @@ Form の設計と行モデルはこの同じ対応を読む。文字・ID・参�
 未知の基底型や対応表の不足を `String` で補わず、生成前の検査で止める。
 
 `final/application-data-model.yaml` は、確定した物理列と基本設計の値から、クラス・プロパティ・Java 型・SQL 型を導く。
-親のキーは元の型を引き継ぐ。複合の親キーには整数の並び順や文字のマップキーも含まれる。列名の補正もここへ届く。
+親のキーは元の型を引き継ぐ。複合の親キーには整数の並び順や文字のマップキーも含まれる。列名のオーバーライドもここへ届く。
 Java 名の衝突・予約語、未対応の SQL と Java の組合せを検査する。SQL の対応範囲は VARCHAR・BOOLEAN・INTEGER・BIGINT・DECIMAL・NUMERIC・DATE。
-行モデルは入れ子を組み立てるドメインオブジェクトではなく、物理テーブルの一行を表す。
+行モデルはネストを組み立てるドメインオブジェクトではなく、物理テーブルの一行を表す。
 
 初期値は `{value, literal}` として保持し、空文字・`false`・`0` と未設定を分ける。
 行モデルのフィールド初期化には使わない。挿入時に値が無く、DB の初期値がある列には `DEFAULT` を出す。`false`・`0`・空文字の入力はそのまま渡す。
@@ -51,7 +51,7 @@ Java 名の衝突・予約語、未対応の SQL と Java の組合せを検査�
 SQL・XML・Java の文字列のエスケープはレポートの出力形式を使う。Service も同じ既定値とクリアの優先順位を使って更新後の行を組み立てる。
 
 `final/application-output-plan.yaml` は、実行するレポートと引数を列挙する。
-レポート `application-outputs` が実行用の一覧に写し、スクリプトはその一覧を YDE の `report --batch` で実行する。
+レポート `application-outputs` が実行用の一覧に変換し、スクリプトはその一覧を YDE の `report --batch` で実行する。
 出力ごとの Java 起動とワークスペースの読込みをまとめ、レポート・ビュー定義を共有する。全出力の検査後に一時領域へ保存し、既存の生成記録と競合検査を通して適用する。
 Java クラス名・型・対象数を PowerShell で計算しない。行モデルの増減も、既存の生成記録・競合検査・削除の経路で適用する。
 レビュー用ビュー `application-row-models` で、物理名・Java 名・両方の型・初期値を照合できる。
@@ -78,9 +78,9 @@ Java クラス名・型・対象数を PowerShell で計算しない。行モデ
 `checkMode` は状態・現在値・更新後の値・循環・件数を区別し、`entity` と `at` が検査対象、`phase` が書込み前後を示す。
 採番した値は `{generated: numberedId}`、既存行を読むキーは `{param: id}`、親のキーは `{self: todo_id}` のように保持する。
 明細の並び順は `{mode: position, start: 1}` または `{mode: next, call, key}`、値の中の採番は `{sequence: {call, key}}`。
-説明文の中から呼出名や値の意味を取り出さない。並び順の呼び先にも Mapper の補正を適用する。
-並びの 1 件を番号で指す操作（業務モデルの `comments[$row]`）は、明細テーブルの 1 行を、親のキーと並び順（`seq`）で指す update・delete にする。
-手順は行の鍵 `rowKey: {item: seq, param: row}` を持ち、書いた件数が 0 なら `NotFoundException`（`error.notFound.型.項目`）で断る。
+説明文の中から呼出名や値の意味を取り出さない。並び順の呼び先にも Mapper のオーバーライドを適用する。
+配列要素をインデックスで指定する操作（業務モデルの `comments[$row]`）は、明細テーブルの 1 行を、親のキーと並び順（`seq`）で参照する update・delete にする。
+手順は行の鍵 `rowKey: {item: seq, param: row}` を持ち、書いた件数が 0 なら `NotFoundException`（`error.notFound.型.項目`）で拒否する。
 操作が受け取る番号は、アプリでは `seq` の値として扱う（削除で欠番ができるので、業務モデルの 0 から数える番号とは一致しない）。
 
 `composed/application/process-contract.yaml` は、確定した処理設計のトランザクション指定・検査区分・呼出先を照合する記録。
@@ -94,21 +94,21 @@ Java クラス名・型・対象数を PowerShell で計算しない。行モデ
 Service は同じ状態設計の許可値と表示名を使い、違反の内容を確認時の戻り値と実行時の例外に渡す。
 
 `final/application-service-inputs.yaml` は、確定したアクションの入力と処理の引数を対応付ける。
-日付・参照・配列・入れ子の型を共通の Java 型対応から引き、`service/input/` に入力クラスを生成する。未知の引数・型・使えない Java 名は拒否する。
-型や桁数などの入力検査は `web.form` の Form の担当で、Service の入力クラスには Bean Validation を付けない。
+日付・参照・配列・子エンティティの型を共通の Java 型対応から取得し、`service/input/` に入力クラスを生成する。未知の引数・型・使えない Java 名は拒否する。
+型や桁数などの入力バリデーションは `web.form` の Form の担当で、Service の入力クラスには Bean Validation を付けない。
 `final/application-service-bindings.yaml` は、入力・現在値・基準日・採番値と Mapper の引数の対応を保持する。
 親のキーや明細の所有者は処理設計に参照元を明記する。処理と Mapper の更新値・条件・更新対象が異なるとき、値の参照元や引数の型を解決できないときは生成を止める。
-状態の対象項目と許可される遷移は確定した状態設計を読む。遷移を補正するときは、基本設計のメッセージも内容をそろえる。
+状態の対象項目と許可される遷移は確定した状態設計を読む。遷移をオーバーライドするときは、基本設計のメッセージも内容をそろえる。
 
 `final/application-service-programs.yaml` は、その対応から Java の実行手順を確定する。
 書込先は物理列の ID、条件と値は型付きの入力・現在値・基準日・採番値から解決する。文字列定数は出力時にエスケープする。
-読み出す受け手と採番はそれぞれ一つまで。確認と実行の引数は同じ項目・順序を必要とする。
+読み出す対象エンティティと採番はそれぞれ一つまで。確認と実行の引数は同じ項目・順序を必要とする。
 値の参照・定数・明細の採番、条件の exists・empty・equals・oneOf・not・or、項目間の gte・ne、状態・件数・参照の循環を扱う。
 未対応の式や解決できない列・検査対象を残して Java を出力せず、確定時に停止する。任意の YDE 式を扱う実行時の評価器は生成しない。
 
-操作は、受け手と必要な親の読出し → 更新後の行の組立て → 書込み前の検査 → 書込み → 書込み後の件数検査の順で実行する。
+操作は、対象エンティティと必要な親の読出し → 更新後の行の組立て → 書込み前の検査 → 書込み → 書込み後の件数検査の順で実行する。
 配列の検査は追加・置換する行を対象とし、変更しない既存の明細は再検査しない。入力の省略は null として扱い、未知の比較結果を違反へ変えない。
-現在値の前提は満たした場合だけ通す。型・必須・桁などの入力検査は Form と、下記の Service 呼出しで行う。入力に対応する違反は Controller から欄の横へ表示する。
+現在値の前提は満たした場合だけ通す。型・必須・桁などの入力バリデーションは Form と、下記の Service 呼出しで行う。入力に対応する違反は Controller から欄の横へ表示する。
 
 ## 操作の実行と同時更新
 
@@ -123,12 +123,12 @@ Service は同じ状態設計の許可値と表示名を使い、違反の内容
 共通実行部について、同時採番・確定と取り消しの完了までの待機・拒否後の再実行・確認時の非確定を H2 で検証する。
 全操作がこの実行部を使う。親子の一方を書いた後に件数検査で拒否された場合も、操作全体を取り消す。
 古い画面からの更新（A が画面を開いている間に B が保存し、そのあと A が保存する）は、直列の実行だけでは防げない。
-これは楽観ロックで検出する。方式の指定 `optimistic-lock`（`design/basic/inputs/entities/corrections.yaml`）が、TODO にバージョン（`version`）を足す。
+これは楽観ロックで検出する。方式の指定 `optimistic-lock`（`design/basic/inputs/entities/corrections.yaml`）が、TODO にバージョン（`version`）を追加する。
 
-- 画面を表示するときに `version` を読み、hidden フィールドで持ち回す（入力画面の無い操作は、確認画面を表示するときに読む）。
+- 画面を表示するときに `version` を読み、hidden フィールドで引き継ぐ（入力画面の無い操作は、確認画面を表示するときに読む）。
 - Service が、読んだ行の `version` と、受け取った `version` を比較する。不一致なら `<操作>.version-unchanged` で拒否する。
 - 一致すれば、`version + 1` で UPDATE する。
-- 受け手が作業項目の操作（作業項目を済にする）は、親の TODO の行を読んで、同じ比較とインクリメントを行う。
+- 対象エンティティが作業項目の操作（作業項目を済にする）は、親の TODO の行を読んで、同じ比較とインクリメントを行う。
 
 検査の範囲は、操作の画面を開いてから確定するまで。確認用メソッドを持たない操作（コメントの追加など）は、確認を通り、確定で拒否する。
 比較と UPDATE はアトミックではないので、操作を直列に実行する現在の構成が前提になる。
@@ -141,7 +141,7 @@ YDE 本体に業務固有の評価器や書込経路を追加しない。
 ## 画面入力と Service の接続
 
 `final/application-web-bindings.yaml` は、確定した Controller の呼出先・生成用 Form・Service の入力と確認用メソッドを照合する。
-`application-web-bindings` が `$validate` で対応を確かめ、`app-web-operation` が `web/operation/` のクラスを操作ごとに出す。
+`application-web-bindings` が `$validate` で対応を確認し、`app-web-operation` が `web/operation/` のクラスを操作ごとに出す。
 生成規則は業務モデルから入力を作り直さず、保存した確定項目だけを使う。
 
 Form の `item` と Service 入力の `key` で対応付け、Java の項目名や明細クラス名が異なっていても同じ入力を渡す。
@@ -150,7 +150,7 @@ Form の `item` と Service 入力の `key` で対応付け、Java の項目名�
 
 呼出しは `execute` と、処理設計に確認がある場合の `check`。両方が同じ `toInput` を通り、Form の Bean Validation を実行してから Service を呼ぶ。
 対象の ID は Form の値に混ぜず、呼出しの引数で受け取る。Form のない操作も同じ経路で実行できる。
-クリア指定（と、入力に行の並びを持つ操作の明細）は Service の型へ写す。省略・空の配列・`false` を区別し、配列と入れ子の可変オブジェクトを Form と共有しない。
+クリア指定（と、入力に行の並びを持つ操作の明細）は Service の型へ変換する。省略・空の配列・`false` を区別し、配列とネストの可変オブジェクトを Form と共有しない。
 確認後に入力が変わった場合も実行時に検査し直す。Service の確認処理は書き込まず、操作本体が業務の規則を再確認して更新する。
 
 この接続を業務の Controller が使い、確認では非更新の検査、確定では再検査と更新を行う。
@@ -168,7 +168,7 @@ Windows の PowerShell 7 で、YDE リポジトリのルートから実行する
 ./samples/todos-sysdev/scripts/generate-app.ps1
 # 予定を検査して適用する
 ./samples/todos-sysdev/scripts/generate-app.ps1 -Apply
-# 同じ入力で差分がないことを確かめる（差分があれば失敗）
+# 同じ入力で差分がないことを確認する（差分があれば失敗）
 ./samples/todos-sysdev/scripts/generate-app.ps1 -Check
 ```
 
@@ -190,7 +190,7 @@ python3 samples/todos-sysdev/scripts/generate-app.py --check
 GitHub Actions の `todos-application` が、Windows のジョブで `generate-app.ps1 -Check` を、Linux のジョブで `generate-app.py --check` を実行する。片方を変えたら、もう片方も合わせる。
 
 スクリプトは YDE CLI を一度ビルドしてから、設計だけを一時領域へコピーする。
-検証・確定項目の最新性・全レポート・固定資源を確かめ、生成先の重複と埋まらない穴も検出する。
+検証・確定項目の最新性・全レポート・固定資源を確認し、生成先の重複と未解決のプレースホルダも検出する。
 `-Workspace <場所>` で作業用コピーを指定できる。コピーには `.yde/`・`design/`・`assets/`・生成済みの `app/` を含める。固定資源も指定先から読む。
 CLI が最新の検証では `-SkipCliBuild` でそのビルドを省ける。
 
@@ -200,7 +200,7 @@ CLI が最新の検証では `-SkipCliBuild` でそのビルドを省ける。
 適用中に書込が失敗した場合は、今回の変更を戻す。別の処理による変更や復元自体の失敗は、該当ファイルを報告する。
 電源断からの自動復旧は、この手順では扱わない。
 
-## ビルド・起動して確かめる
+## ビルド・起動して確認する
 
 Java 21 を用意し、`app/` を作業場所にする。初回は依存関係の取得にネットワークが必要。
 
@@ -212,7 +212,7 @@ java -jar build/libs/todos-generated.jar
 
 `projects` に `todos-generated` だけが出ることと、テストの成功を確認する。
 起動時は 8085 番ポートを使う。`http://localhost:8085/` で業務の一覧を開き、登録から完了まで操作できる。
-`/design-preview` ではデザインと入力検査を確認できる。詳しくは [業務画面の生成と確認](web-generation.md) と [画面デザインの台帳と生成](appearance-generation.md) を参照する。終了は起動した端末で Ctrl+C。
+`/design-preview` ではデザインと入力バリデーションを確認できる。詳しくは [業務画面の生成と確認](web-generation.md) と [画面デザインの台帳と生成](appearance-generation.md) を参照する。終了は起動した端末で Ctrl+C。
 DB・ビルド成果物はアプリ内の `data/`・`build/`・`.gradle/` に置かれ、設計の入力にも Git にも入らない。
 `app/.gitignore` の `/data/` は `app/` 直下の保存先だけを除外する。Java パッケージの `src/main/java/.../data/` は生成ソースとして Git に登録する。
 保存データは生成記録に含めず、再生成でも更新・削除しない。別の作業場所から起動すると DB の保存先も変わるため、上の起動手順では `app/` へ移動する。
@@ -230,10 +230,10 @@ PowerShell の無い環境（Linux・macOS・Git Bash）では、同じ手順の
 samples/todos-sysdev/scripts/verify-app.sh
 ```
 
-この検証は `./gradlew test` には入れていない（毎回の待ちが長くなるので、意図して外に出している。GitHub Actions の `todos-application` が push ごとに回す）。業務モデル・生成の定義・ひな形を変えてアプリの型や操作が変わったら、`verification/` のテストも合わせて直す。手元で確かめるなら上のスクリプトを使い、GitHub 上で失敗が見つかったら、そのとき直す。
+この検証は `./gradlew test` には入れていない（毎回の待ちが長くなるので、意図して外に出している。GitHub Actions の `todos-application` が push ごとに回す）。業務モデル・生成の定義・ひな形を変えてアプリの型や操作が変わったら、`verification/` のテストも合わせて直す。手元でチェックするなら上のスクリプトを使い、GitHub 上で失敗が見つかったら、そのとき直す。
 
 アプリだけを `scratchpad/application-verification/<作業ID>/` にコピーし、`verification/` の Mapper・状態型・例外・共通実行部・Service・画面入力・実 HTTP の結合テストを検証用コピーへ追加して実行する。
-この検証用データは標準の `example.todos` と現在の業務項目を対象とする。生成したアプリ自体のテストは、パッケージやテーブルを補正した場合も確定項目から作る。
+この検証用データは標準の `example.todos` と現在の業務項目を対象とする。生成したアプリ自体のテストは、パッケージやテーブルをオーバーライドした場合も確定項目から作る。
 検証結果はコピー内の `build/reports/tests/test/index.html` に残す。元のアプリとその DB には書かない。
 
 ## Git に登録する内容の検証
@@ -249,20 +249,20 @@ samples/todos-sysdev/scripts/verify-app.sh
 
 最初の処理は Git のインデックスから設計とアプリを取り出し、生成記録にあるファイルの登録漏れと内容の不一致を検出する。
 手元の未登録ファイルや、ステージしていない変更はコピーしない。保存データが登録されている場合は、取り出す前に停止する。
-取り出した除外規則を Git で検査し、保存データは除外され、生成物は除外されていないことも確かめる。
+取り出した除外規則を Git で検査し、保存データは除外され、生成物は除外されていないことも確認する。
 続く再生成とビルドは取り出した内容を使う。CI も同じ手順を使い、登録漏れの検査を YDE のビルドより先に行う。
 
 ## 検証の分担と固定資源
 
 - `TodosApplicationTest`: 確定設定と生成物の一致、未確定値を読まないこと、方式の変更と不正な入力の拒否。
-- `TodosJavaModelsTest`: Form の要素型、物理列の網羅、補正の伝達、型の不足・SQL の不一致・Java 名の衝突による停止。
-- `TodosMappersTest`: 全メソッドの網羅、検索と件数の一致、補正の伝達、未解決の条件・列・演算子による停止。
-- `TodosServiceFoundationTest`: 処理の個別条件・明細の削除・親の検査対象、状態型・例外・採番の呼出名の補正、未解決の状態と呼び先による停止。標準型と同名に補正した Java のコンパイルも確認する。
-- `TodosServiceBindingsTest`: 入れ子の入力型、親のキー、状態・物理名・呼出名の補正、未知の引数と更新内容の食い違いによる停止。
+- `TodosJavaModelsTest`: Form の要素型、物理列の網羅、オーバーライドの伝達、型の不足・SQL の不一致・Java 名の衝突による停止。
+- `TodosMappersTest`: 全メソッドの網羅、検索と件数の一致、オーバーライドの伝達、未解決の条件・列・演算子による停止。
+- `TodosServiceFoundationTest`: 処理の個別条件・明細の削除・親の検査対象、状態型・例外・採番の呼出名のオーバーライド、未解決の状態と呼び先による停止。標準型と同名にオーバーライドした Java のコンパイルも確認する。
+- `TodosServiceBindingsTest`: ネストの入力型、親のキー、状態・物理名・呼出名のオーバーライド、未知の引数と更新内容の食い違いによる停止。
 - `TodosServiceProgramsTest`: 全操作の実行手順、未対応の比較・参照・検査対象による停止。
 - `TodosWebDesignTest`: デザインの確定値と Form の制約・メッセージの一致、未対応の入力による停止。
-- `TodosWebBindingsTest`: 全操作の Form と Service の照合、補正された項目名と明細・呼出名の接続、余分な項目・重複・型の不一致による停止。
-- `TodosWebPagesTest`: 保存した確定値と画面・入口・読出しの一致、題と列順の補正、未対応部品と遷移先の不足による停止。
+- `TodosWebBindingsTest`: 全操作の Form と Service の照合、オーバーライドされた項目名と明細・呼出名の接続、余分な項目・重複・型の不一致による停止。
+- `TodosWebPagesTest`: 保存した確定値と画面・入口・読出しの一致、題と列順のオーバーライド、未対応コンポーネントと遷移先の不足による停止。
 - `scripts/verify-app.ps1`（`verify-app.sh`）: 全 Mapper と全操作、画面入力からの更新と再検査、クリアの優先、確認時の非更新、親子の取り消し、同時採番、コメントの 1 行の編集と削除（番号の 1 件だけ・無い番号の拒否）、実 HTTP での全画面・二重送信・別タブ・入力の保持・行のボタンからの編集と削除、独立ビルド。
 - `scripts/test-application-files.ps1`: 再生成の一致、空ファイル、競合、書込失敗時の復元、名前変更・削除の範囲。
 - `scripts/test-application-index.ps1`: Git の登録漏れ・誤った除外規則・未登録ファイルの分離・保存データの保護・バッチの改行・生成記録の一致。
