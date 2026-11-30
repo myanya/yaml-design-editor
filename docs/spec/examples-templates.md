@@ -1101,13 +1101,13 @@ template: example.md
 {/each}
 ```
 
-## $where の比較値の $copy に $of が無いと、読み込み時のエラーになる
+## $where の比較値の $copy で、$of を書かずに行に無い名前を読むと、読み込み時のエラーになる
 
 - ID: EX-template-where-copy-needs-of
 - 示す仕様: KW-template.$where・KW-template.$view・KW-template.$of
-- 結果: 検証のエラーになる（文面に「summary.yaml.rules[0].build.$each.$where[0]: $where の比較値の $copy には $of が必要です」を含む）
+- 結果: 検証のエラーになる（文面に「summary.yaml.rules[0].build.$each.$where[0]: $where の比較値の {$copy: ref} は、絞り込むビューの行（id・title・key・cells・values）の中のパスではありません。行の外の値と比べるには $of が必要です」を含む）
 
-生成は誤りになる（文面に「$where の比較値の $copy には $of が必要です」を含む）。
+生成は誤りになる（文面に「行の外の値と比べるには $of が必要です」を含む）。
 
 `.yde/schemas/task.yaml`
 
@@ -1179,7 +1179,7 @@ output: "design/summary.yaml"
 build:
   first: { $apply: status-of, $with: { ref: TASK-1 } }
 rules:
-  # 正しくは { $copy: ., $of: ref }。$of が無いと、絞り込む行そのものから読むので、行の外の値（受け取った ref）と比べられない
+  # 正しくは { $copy: ., $of: ref }。$of が無いと、絞り込む行から読む。ref は行のキー（id・title・key・cells・values）に無いので、行の外の値（受け取った ref）を読むつもりの書き方としてエラーにする
   - id: status-of
     with: [ref]
     build:
@@ -1276,6 +1276,86 @@ rules:
     build:
       $each: { $view: tasks, $where: [{ path: id, equals: { $copy: ., $of: ref } }] }
       $build: { $copy: values.状態 }
+```
+
+## $where の比較値に、同じ行の列を {$copy: values.列の見出し} で書く
+
+- ID: EX-template-where-copy-same-row
+- 示す仕様: KW-template.$where・KW-template.$view・KW-template.$copy
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/summary.yaml`
+
+```yaml
+selfReviewed: [TASK-2]
+reviewedByOther: [TASK-1]
+```
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: owner, type: string }
+    - { key: reviewer, type: string }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+title: 設計の見直し
+owner: 佐藤
+reviewer: 鈴木
+```
+
+`tasks/b.yaml`
+
+```yaml
+id: TASK-2
+title: 実装
+owner: 鈴木
+reviewer: 鈴木
+```
+
+`tasks/c.yaml`
+
+```yaml
+id: TASK-3
+title: 試験
+owner: 田中
+```
+
+`.yde/views/tasks.yaml`
+
+```yaml
+id: tasks
+rows: { idPattern: "TASK-*" }
+columns:
+  - { label: 題, path: title }
+  - { label: 担当, path: owner }
+  - { label: 確認者, path: reviewer }
+```
+
+`.yde/transforms/summary.yaml`
+
+```yaml
+id: summary
+output: "design/summary.yaml"
+build:
+  # $of が無い $copy は、絞り込む行から読む。行の中のパス（values.列の見出し・id など）なら、同じ行の列との比較になる
+  selfReviewed:
+    $each: { $view: tasks, $where: [{ path: values.担当, equals: { $copy: values.確認者 } }] }
+    $build: { $copy: id }
+  reviewedByOther:
+    $each: { $view: tasks, $where: [{ path: values.担当, notEquals: { $copy: values.確認者 } }] }
+    $build: { $copy: id }
 ```
 
 ## ひな形の XML と Java の形式は値を出力言語に合わせて逃がす

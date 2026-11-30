@@ -58,7 +58,7 @@ class SemanticTransformTest {
     }
 
     @Test
-    fun `where の比較値の copy は of で読む場所を書く 書かなければ定義エラー`() {
+    fun `where の比較値の copy は 行の中のパスか of で読む場所を書く 行の外を読むつもりの書き方は定義エラー`() {
         val d = "${'$'}"
         val rows = YamlIO.parse("- { id: T-1, values: { 名前: 一覧, 別名: T-1 } }\n- { id: T-2, values: { 名前: 詳細, 別名: 詳細 } }")
         fun run(transform: TransformDef) = plain(SemanticTransform.run(transform, YamlIO.parse("{ items: [{ ref: T-2 }, { ref: T-9 }] }"), views = { id -> rows.takeIf { id == "tables" } }).term)
@@ -93,24 +93,48 @@ class SemanticTransformTest {
             ),
             run(correct),
         )
-        // $of を付け忘れると、絞り込むビューの行そのものから読むので、条件に合う行が黙って 0 件になっていた。読み込みの段階で止める
+        // 行に無い名前（{$copy: ref}）と行そのもの（{$copy: .}）は、行の外の値を読むつもりの書き方で、条件に合う行が黙って 0 件になっていた。読み込みの段階で止める
         fun message(where: String) = assertFailsWith<IllegalStateException> {
             def("id: t\nbuild: { found: { ${d}each: items, ${d}build: { rows: { ${d}view: tables, ${d}where: $where } } } }")
         }.message
-        val tail = "${d}where の比較値の ${d}copy には ${d}of が必要です（${d}of が無いと、絞り込むビューの行そのものから読むので、行の外の値と比べられません）。" +
-            "どこから読むかを ${d}of: 名前（規則の with の名前・${d}bind の名前・渡される場所の名前）で書きます（例 {${d}copy: ., ${d}of: ref}）。" +
-            "同じ行の別の列と比べるときは、${d}each と ${d}build の ${d}when で絞ります"
-        assertEquals("transform.build.found.${d}build.rows.${d}where[0]: $tail", message("[{ path: id, equals: { ${d}copy: ref } }]"))
-        assertEquals("transform.build.found.${d}build.rows.${d}where: $tail", message("{ path: id, notEquals: { ${d}copy: . } }"))
-        assertEquals("transform.build.found.${d}build.rows.${d}where[1]: $tail", message("[{ path: id, exists: true }, { or: [{ path: id, equals: a }, { path: id, oneOf: [b, { ${d}copy: ref }] }] }]"))
+        fun tail(written: String) = "${d}where の比較値の {${d}copy: $written} は、絞り込むビューの行（id・title・key・cells・values）の中のパスではありません。" +
+            "行の外の値と比べるには ${d}of が必要です。どこから読むかを ${d}of: 名前（規則の with の名前・${d}bind の名前・渡される場所の名前）で書きます（例 {${d}copy: ., ${d}of: ref}）。" +
+            "同じ行の列と比べるなら、values.列名 のように行の中のパスを書きます（例 {${d}copy: values.列名}）"
+        assertEquals("transform.build.found.${d}build.rows.${d}where[0]: ${tail("ref")}", message("[{ path: id, equals: { ${d}copy: ref } }]"))
+        assertEquals("transform.build.found.${d}build.rows.${d}where: ${tail(".")}", message("{ path: id, notEquals: { ${d}copy: . } }"))
+        assertEquals("transform.build.found.${d}build.rows.${d}where[1]: ${tail("ref.id")}", message("[{ path: id, exists: true }, { or: [{ path: id, equals: a }, { path: id, oneOf: [b, { ${d}copy: ref.id }] }] }]"))
+        // 行は配列ではないので、番号から始まるパスも行の中のパスではない
+        assertEquals("transform.build.found.${d}build.rows.${d}where[0]: ${tail("[0]")}", message("[{ path: id, equals: { ${d}copy: \"[0]\" } }]"))
         // 規則の中と、繰り返しの源（$each: {$view, $where}）でも同じ
         val inRule = assertFailsWith<IllegalStateException> {
             def("id: t\nbuild: { x: 1 }\nrules:\n  - id: r\n    with: [ref]\n    build: { ${d}each: { ${d}view: tables, ${d}where: [{ path: id, equals: { ${d}copy: ref } }] }, ${d}build: { ${d}copy: id } }")
         }.message
-        assertEquals("transform.rules[0].build.${d}each.${d}where[0]: $tail", inRule)
-        // 同じ行の別の列と比べるときは、$each と $build の $when で絞る（いまの場所が行になる）
-        val sameRow = def("id: t\nbuild: { same: { ${d}each: { ${d}view: tables }, ${d}build: { ${d}when: [{ path: id, equals: { ${d}copy: values.別名 } }], ${d}then: { ${d}copy: id } } } }")
-        assertEquals(expected("same: [T-1]"), run(sameRow))
+        assertEquals("transform.rules[0].build.${d}each.${d}where[0]: ${tail("ref")}", inRule)
+        // 同じ行の列と比べる: 比較値の $copy に行の中のパス（id・title・key・cells・values から始まる）を書く。$of は要らない
+        val sameRow = def(
+            """
+            id: t
+            build:
+              same: { ${d}view: tables, ${d}where: [{ path: id, equals: { ${d}copy: values.別名 } }] }
+              differs: { ${d}each: { ${d}view: tables, ${d}where: { path: values.名前, notEquals: { ${d}copy: values.別名 } } }, ${d}build: { ${d}copy: id } }
+              byId: { ${d}each: { ${d}view: tables, ${d}where: [{ path: values.別名, equals: { ${d}copy: id } }] }, ${d}build: { ${d}copy: id } }
+              byCell: { ${d}each: { ${d}view: tables, ${d}where: [{ path: id, equals: { ${d}copy: "cells[1].value" } }] }, ${d}build: { ${d}copy: id } }
+            """
+        )
+        assertEquals(
+            expected(
+                """
+                same: [{ id: T-1, values: { 名前: 一覧, 別名: T-1 } }]
+                differs: [T-1]
+                byId: [T-1]
+                byCell: []
+                """
+            ),
+            run(sameRow),
+        )
+        // $each と $build の $when でも絞れる（$build の中では行がいまの場所）
+        val sameRowWhen = def("id: t\nbuild: { same: { ${d}each: { ${d}view: tables }, ${d}build: { ${d}when: [{ path: id, equals: { ${d}copy: values.別名 } }], ${d}then: { ${d}copy: id } } } }")
+        assertEquals(expected("same: [T-1]"), run(sameRowWhen))
         // 比較値に書ける形は、決まった値・受け取った値（$名前）・{$copy, $of} だけ（$format などは今までどおり定義エラー）
         assertFailsWith<IllegalArgumentException> { def("id: t\nbuild: { rows: { ${d}view: tables, ${d}where: [{ path: id, equals: { ${d}format: \"T-{n}\" } }] } }") }
     }

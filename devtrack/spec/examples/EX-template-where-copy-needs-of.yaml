@@ -1,5 +1,5 @@
 id: EX-template-where-copy-needs-of
-title: "$where の比較値の $copy に $of が無いと、読み込み時のエラーになる"
+title: "$where の比較値の $copy で、$of を書かずに行に無い名前を読むと、読み込み時のエラーになる"
 area: templates
 illustrates: [KW-template.$where, KW-template.$view, KW-template.$of]
 files:
@@ -57,7 +57,7 @@ files:
       build:
         first: { $apply: status-of, $with: { ref: TASK-1 } }
       rules:
-        # 正しくは { $copy: ., $of: ref }。$of が無いと、絞り込む行そのものから読むので、行の外の値（受け取った ref）と比べられない
+        # 正しくは { $copy: ., $of: ref }。$of が無いと、絞り込む行から読む。ref は行のキー（id・title・key・cells・values）に無いので、行の外の値（受け取った ref）を読むつもりの書き方としてエラーにする
         - id: status-of
           with: [ref]
           build:
@@ -65,6 +65,6 @@ files:
             $build: { $copy: values.状態 }
 expect:
   result: error
-  message: "summary.yaml.rules[0].build.$each.$where[0]: $where の比較値の $copy には $of が必要です"
+  message: "summary.yaml.rules[0].build.$each.$where[0]: $where の比較値の {$copy: ref} は、絞り込むビューの行（id・title・key・cells・values）の中のパスではありません。行の外の値と比べるには $of が必要です"
   generate:
-    fails: "$where の比較値の $copy には $of が必要です"
+    fails: "行の外の値と比べるには $of が必要です"

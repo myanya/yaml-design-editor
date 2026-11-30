@@ -176,7 +176,7 @@ Core Calculus では Construct が組み立てた Term の候補を、Rewrite �
 
 | 部品 | ファイル | 責務 |
 |---|---|---|
-| `Template.ViewRows` | semantic-core/schema/TransformDef.kt | `{$view: ID, $where, $one}`。行は呼び出し側が渡し、条件は行の上で `holds`（比較値の `$copy` も行から読むので、`$of` の無い `$copy` は読み込みでエラーにする）。`$each` の源にもなる（行ごとに組み立てる。出どころの無い場所なので、フローの編集の経路にはならない） |
+| `Template.ViewRows` | semantic-core/schema/TransformDef.kt | `{$view: ID, $where, $one}`。行は呼び出し側が渡し、条件は行の上で `holds`（比較値の `$copy` も、`$of` が無ければ行から読む。`$of` が無く、パスが行のキー `ROW_KEYS` から始まらない `$copy` は、行の外を読むつもりの書き方なので読み込みでエラーにする）。`$each` の源にもなる（行ごとに組み立てる。出どころの無い場所なので、フローの編集の経路にはならない） |
 | `ReportRows` | semantic-core/semantic/ReportRows.kt | 解決した行 → 項（`{id, title, key, cells: [{column, value}], values}`） |
 | `TextTemplate` | semantic-core/semantic/TextTemplate.kt | 文字のひな形（穴 `{パス}` / `{パス:形}`・表のセル `{パス:cell}`・`{#each}`〔`index`・`position`・並びの区切りの `more`〕・`{#if}`・`{{`）。タグだけの行は消す。埋まらない穴は名前を返す |
 | `ReportDef` / `ReportDefinitions` | workspace-core/workspace/ReportDefinitions.kt | 定義のパース（`params` と `build` と `rules` は `TransformDef`。`template` は同じ場所の相対パス、`output` はワークスペース相対で YAML 不可） |

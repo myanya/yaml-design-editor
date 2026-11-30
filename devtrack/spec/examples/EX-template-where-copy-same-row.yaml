@@ -1,0 +1,62 @@
+id: EX-template-where-copy-same-row
+title: "$where の比較値に、同じ行の列を {$copy: values.列の見出し} で書く"
+area: templates
+illustrates: [KW-template.$where, KW-template.$view, KW-template.$copy]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      entity: { type: task, defines: true }
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: title, type: string, role: title }
+          - { key: owner, type: string }
+          - { key: reviewer, type: string }
+  - path: "tasks/a.yaml"
+    text: |-
+      id: TASK-1
+      title: 設計の見直し
+      owner: 佐藤
+      reviewer: 鈴木
+  - path: "tasks/b.yaml"
+    text: |-
+      id: TASK-2
+      title: 実装
+      owner: 鈴木
+      reviewer: 鈴木
+  - path: "tasks/c.yaml"
+    text: |-
+      id: TASK-3
+      title: 試験
+      owner: 田中
+  - path: ".yde/views/tasks.yaml"
+    text: |-
+      id: tasks
+      rows: { idPattern: "TASK-*" }
+      columns:
+        - { label: 題, path: title }
+        - { label: 担当, path: owner }
+        - { label: 確認者, path: reviewer }
+  - path: ".yde/transforms/summary.yaml"
+    text: |-
+      id: summary
+      output: "design/summary.yaml"
+      build:
+        # $of が無い $copy は、絞り込む行から読む。行の中のパス（values.列の見出し・id など）なら、同じ行の列との比較になる
+        selfReviewed:
+          $each: { $view: tasks, $where: [{ path: values.担当, equals: { $copy: values.確認者 } }] }
+          $build: { $copy: id }
+        reviewedByOther:
+          $each: { $view: tasks, $where: [{ path: values.担当, notEquals: { $copy: values.確認者 } }] }
+          $build: { $copy: id }
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/summary.yaml"
+        text: |-
+          selfReviewed: [TASK-2]
+          reviewedByOther: [TASK-1]

@@ -122,7 +122,6 @@ build:                                        # 文書の中身（変換のひ�
 - `build` と `rules` は変換と同じ書き方です（[schema.md](schema.md) の変換のひな型）。いまの場所は要素で、業務モデル全体は `$of: model`、いまの要素は繰り返しの中からも `$of: element` で読めます。
 - `$case` は名前の書き方をそろえます（`camel`・`pascal`・`snake`・`kebab`・`constant`）。英語の文法（複数形など）は入れません。
 - 条件の比べる値に、別の場所の値を書けます。例: エンティティ型ごとの文書で、その型を主体にする操作だけを並べる。
-  ビューの行を絞る `$where` の比較値の `$copy` には、`$of` が必要です（[reports.md](reports.md) の `$view`。`$of` が無いと読み込み時のエラーになります）。
 
   ```yaml
   handlers:
@@ -132,6 +131,9 @@ build:                                        # 文書の中身（変換のひ�
       $when: [{ path: subject, equals: { $copy: id, $of: element } }]
       action: { $copy: id }
   ```
+
+- ビューの行を絞る `$where` の比較値の `$copy` は、`$of` が無ければ絞り込む行の中のパス（`values.列名` など）を読みます。行の外の値と比べるには `$of` が必要です（[reports.md](reports.md) の `$view`）。
+  `$of` が無く、行の中のパスでもない書き方（`{$copy: ref}`・`{$copy: .}`）は、読み込み時のエラーになります。
 
 - 同じ値ごとにまとめるのは `$group`、キーを計算で決めるマップは `$entries` です（[schema.md](schema.md) の変換のひな型）。例: 操作の効果のうち、同じテーブルへの値の書き込みを 1 つの update にまとめる・CRUD 表の行（列が操作の ID）を作る。
 
