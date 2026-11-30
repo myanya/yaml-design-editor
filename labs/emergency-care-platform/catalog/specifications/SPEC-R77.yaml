@@ -1,0 +1,12 @@
+id: SPEC-R77
+title: 重要なポリシー変更の1週間前までの告知
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N05
+sources:
+- FR-PR-77
+statement: ポリシーに重要な変更がある場合、変更の少なくとも1週間前までに、サイトでの公表等の所定の方法で知らせる。
+acceptance: 重要な変更の識別、改定版、変更日、告知日時・方法・公開記録を対応づける。1週間前を満たす境界と満たさない場合を、合意した時刻・日付の数え方で確認する。
+notes: 1週間は原資料にある条件。時刻・日付の精度、時差、重要性の判定基準、所定の方法は追加確認が必要。既存の10分・48時間の業務モデルをこの告知の実装とは扱わない。

@@ -1,0 +1,13 @@
+id: UX-388
+title: 出力前のYDE検証とSDKの呼び出し元を結ぶ診断がほしい
+status: todo
+kind: dev
+origin_on: '2026-11-30'
+origin: 救急医療ラボのYAML原本作成と、YDE用共通SDKの要望収集
+body: 'validateが終了コード0でもschemaErrorsを返す例があり、終了コードだけで成功にできない。例: actions[0].lifecycleのエラーから、その操作を組み立てたSDKの呼び出し箇所へ戻りたい。'
+memo: SDKによる構築→YDEで読込・検証→成功時だけ公開する流れ。schemaErrors・errors・保留・ビューerrors・レポートmissingを区別して返す。YAML内のパスと生成元のファイル/行のsource mapを保持する。台帳の検証成功を業務要求の充足にしない。
+  具体例と現物へのリンクはテーマT-05を参照。API表記は提案であり未実装。
+theme: T-05
+features:
+- C-01
+- OP-03

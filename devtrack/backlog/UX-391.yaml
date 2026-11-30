@@ -1,0 +1,12 @@
+id: UX-391
+title: ビューとレポートの出力形を確かめる補助と例がほしい
+status: todo
+kind: dev
+origin_on: '2026-11-30'
+origin: 救急医療ラボのYAML原本作成と、YDE用共通SDKの要望収集
+body: 'matrixの日本語labelとvalue、未分類列、booleanのCLI表示、eachの区切り空白などを出力後に調整した。例: enumのlabelを見出しにし、unclassified:falseを明示して4列だけ出す例がほしい。'
+memo: ビュー結果の種類と列を型として扱い、レポートの未解決項目・空リスト・区切り・日本語・特殊文字を小さなfixtureで確認する。文字の集計や穴埋めをSDK独自実装へ移さず、YDEのビュー→変換→TextTemplateを利用する。
+  具体例と現物へのリンクはテーマT-05を参照。API表記は提案であり未実装。
+theme: T-05
+features:
+- C-15

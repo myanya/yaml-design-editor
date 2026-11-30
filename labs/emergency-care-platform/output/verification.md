@@ -141,7 +141,7 @@
 | [CHECK-D-020 仕様・差異のダッシュボードも引き続き開ける](../assurance/tests/suites/dashboard.yaml) | view | 1 | — | — |
 | [CHECK-D-021 ダッシュボード経由の対象で操作した結果を検証する](../assurance/tests/suites/dashboard.yaml) | validate | 2 | — | — |
 | [CHECK-G-001 差異の分類・根拠・仕様参照を検証](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
-| [CHECK-G-002 全19差異の対応方針を一覧で確認](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
+| [CHECK-G-002 全20差異の対応方針を一覧で確認](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-003 未分解の親仕様も含めて要求から差異を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-004 対応方針ごとの件数を日本語の見出しで集計](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-005 差異の確認計画をYAMLから生成](../assurance/tests/suites/gap-management.yaml) | report | 1 | — | — |

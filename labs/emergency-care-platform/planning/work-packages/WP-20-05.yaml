@@ -6,13 +6,16 @@ order: 2005
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 規模・監視・監査・暗号化・停止運用・物理/障害対策等の19仕様を分解し、確認条件と差異を記録した。情報保護の全条項・導入支援などは途中。
-nextAction: SPEC-N01/N05の残条件と、外部基準の参照版・適用範囲を確認して分解する。
+summary: 非機能等の19仕様に続き、情報保護ポリシーの3ページから7仕様を分解した。既存の保持・管理者閲覧と合わせ、利用目的・第三者提供・開示訂正・窓口・改定・告知を整理した。
+nextAction: SPEC-N01のユーザビリティ・導入支援を分解し、外部基準の参照版・適用範囲を確認する。
 evidence:
 - assurance/decisions/DEC-12.yaml
 - catalog/specifications/SPEC-R52.yaml
 - catalog/specifications/SPEC-R70.yaml
 - output/gap-response-plan.md
+- assurance/decisions/DEC-13.yaml
+- catalog/specifications/SPEC-R71.yaml
+- catalog/specifications/SPEC-R77.yaml
 references:
 - SPEC-N01
 - SPEC-N02
@@ -21,6 +24,7 @@ references:
 - SPEC-N05
 - GAP-07
 - GAP-17
+- GAP-20
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 情報保護・非機能・運用要求を分解する

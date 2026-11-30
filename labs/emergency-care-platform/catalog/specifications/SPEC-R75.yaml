@@ -1,0 +1,12 @@
+id: SPEC-R75
+title: 患者情報の取扱いに関する問合せ窓口
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N05
+sources:
+- FR-PR-75
+statement: 搬送患者情報の取扱いに関する問合せ窓口を公開する。原資料の窓口はモデル事業の委託事業者である。
+acceptance: 後続システムの窓口組織・連絡方法を決め、利用者が案内を確認して開示訂正・取扱い質問の受付へ到達できることを確認する。
+notes: 原資料のメールアドレスは実証時の連絡先であり、本ラボの運用先・送信先として再利用しない。受付時間等は資料にない。

@@ -1,0 +1,13 @@
+id: UX-387
+title: 値の式・クエリ・変換・操作を区別して組み立てるDSLがほしい
+status: todo
+kind: dev
+origin_on: '2026-11-30'
+origin: 救急医療ラボのYAML原本作成と、YDE用共通SDKの要望収集
+body: '同じof/pathやeachでも文脈で意味が違い、操作パラメータをクエリwhereへ書く、保有を辿るrelationを省く等の誤りを実行時に発見した。例: query、value、transform、actionの型を分け、受け手と束縛を検査したい。'
+memo: 既存YAMLへ降ろす補助に徹し、SDKに別の実行エンジンを実装しない。リテラル$文字列・パラメータ・値の式の区別、束縛の寿命、保有の関係、targetとLifecycleの制約を正常/負例で確認する。 具体例と現物へのリンクはテーマT-05を参照。API表記は提案であり未実装。
+theme: T-05
+features:
+- C-15
+- OP-02
+- OP-03

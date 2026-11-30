@@ -24,7 +24,7 @@ steps:
     operator: equals
     expected: 0
 - id: CHECK-G-002
-  title: 全19差異の対応方針を一覧で確認
+  title: 全20差異の対応方針を一覧で確認
   source: assurance/tests/suites/gap-management.yaml
   command: view
   args:
@@ -55,6 +55,7 @@ steps:
     - GAP-17
     - GAP-18
     - GAP-19
+    - GAP-20
 - id: CHECK-G-003
   title: 未分解の親仕様も含めて要求から差異を逆引き
   source: assurance/tests/suites/gap-management.yaml
@@ -146,8 +147,6 @@ steps:
       spec: SPEC-F-2-1-2-1
     - gap: GAP-06
       spec: SPEC-N01
-    - gap: GAP-06
-      spec: SPEC-N05
     - gap: GAP-07
       spec: SPEC-R24
     - gap: GAP-08
@@ -212,6 +211,20 @@ steps:
       spec: SPEC-R67
     - gap: GAP-19
       spec: SPEC-R68
+    - gap: GAP-20
+      spec: SPEC-R71
+    - gap: GAP-20
+      spec: SPEC-R72
+    - gap: GAP-20
+      spec: SPEC-R73
+    - gap: GAP-20
+      spec: SPEC-R74
+    - gap: GAP-20
+      spec: SPEC-R75
+    - gap: GAP-20
+      spec: SPEC-R76
+    - gap: GAP-20
+      spec: SPEC-R77
   project:
     pairs:
       $each: current.rows
@@ -234,7 +247,7 @@ steps:
     operator: equals
     expected:
     - 代替モデルあり: '8'
-      確認計画を記録: '7'
+      確認計画を記録: '8'
       仕様・判断の確認待ち: '3'
       詳細化未着手: '1'
   project:
@@ -267,12 +280,12 @@ steps:
   args:
   - conformance
   checks:
-  - title: 全67評価
+  - title: 全74評価
     path:
     - current
     - ids
     operator: count
-    expected: 67
+    expected: 74
   - title: 未実行の対象を維持
     path:
     - projected
@@ -307,6 +320,13 @@ steps:
     - AS-R68
     - AS-R69
     - AS-R70
+    - AS-R71
+    - AS-R72
+    - AS-R73
+    - AS-R74
+    - AS-R75
+    - AS-R76
+    - AS-R77
   - title: 既存判定を維持し新規は未充足か保留
     path:
     - projected
@@ -446,6 +466,20 @@ steps:
     - id: AS-R69
       result: unfulfilled
     - id: AS-R70
+      result: unfulfilled
+    - id: AS-R71
+      result: unfulfilled
+    - id: AS-R72
+      result: unfulfilled
+    - id: AS-R73
+      result: withheld
+    - id: AS-R74
+      result: withheld
+    - id: AS-R75
+      result: unfulfilled
+    - id: AS-R76
+      result: withheld
+    - id: AS-R77
       result: unfulfilled
   project:
     unexecuted:

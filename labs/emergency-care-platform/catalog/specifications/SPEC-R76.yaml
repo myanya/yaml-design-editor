@@ -1,0 +1,12 @@
+id: SPEC-R76
+title: 利用目的に反しない合理的なポリシー改定
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N05
+sources:
+- FR-PR-76
+statement: 患者情報の管理等の目的に反せず、変更の必要性、変更後の内容の相当性、その他の事情に照らして合理的な場合にポリシーを改定する。
+acceptance: 改定前後の目的と条項、必要性・相当性の判断根拠、判断者、版と適用日を記録する運用を確認する。
+notes: 合理性や重要性の判断者・基準は未確定。条項の自動承認や、ポリシー編集ができるだけで充足とする判断は行わない。

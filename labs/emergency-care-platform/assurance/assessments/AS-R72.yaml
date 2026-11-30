@@ -1,0 +1,11 @@
+id: AS-R72
+title: 患者情報の不正アクセス・紛失・破壊・改ざん・漏えい対策
+specification: SPEC-R72
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-20
+rationale: 原資料の条項を照合し、運用の確認計画へ対応づけた。要求自体の実行・運用試験は未実施。必要な運用・認可・公開機能が未実装のため未充足。

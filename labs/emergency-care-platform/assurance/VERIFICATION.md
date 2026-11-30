@@ -87,8 +87,8 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ## 現在の実行記録
 
-[RUN-YAML-06](runs/RUN-YAML-06.yaml)と[実行証跡](evidence/yaml-tests-06.json)に、243手順と検証処理の負例5ケースの成功を記録しました。
+[RUN-YAML-07](runs/RUN-YAML-07.yaml)と[実行証跡](evidence/yaml-tests-07.json)に、243手順と検証処理の負例5ケースの成功を記録しました。
 内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理16手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
-既存48件の判定値を維持し、再実行した39件を今回の証跡へ対応づけました。外部基盤・非機能等の新規19件は未充足16・保留3で、実行済みにはしていません。19差異の分類と再評価計画の検証を、外部要求の試験や準拠実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)と旧証跡も当時の記録として保持しています。
+既存67件の判定値を維持し、再実行した39件を今回の証跡へ対応づけました。情報保護の新規7件は未充足4・保留3で、実行済みにはしていません。20差異と74評価の台帳検証を、外部要求の試験や情報保護の運用・準拠実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)と旧証跡も当時の記録として保持しています。

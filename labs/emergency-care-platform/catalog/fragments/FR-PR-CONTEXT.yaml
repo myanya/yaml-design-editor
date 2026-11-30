@@ -1,0 +1,10 @@
+id: FR-PR-CONTEXT
+title: ポリシーの基本方針と適用範囲
+source: SRC-08
+pdfPage: 1
+printedPage: 記載なし
+location: 最終更新表記・基本方針・本プライバシーポリシーの適用範囲
+disposition: reference
+review: reviewed
+reason: 実証時の管理主体とサイトドメインに限定した文書であることを基準条件として保持する。法令・業界ガイドラインの遵守方針はGAP-17で具体的な適用対象を確認する。
+notes: 後続システムへ同じ管理主体・ドメイン・連絡先をそのまま適用しない。DEC-13。

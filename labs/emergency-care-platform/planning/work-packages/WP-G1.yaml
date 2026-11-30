@@ -5,7 +5,7 @@ order: 1
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 機能・時間条件の48仕様に外部基盤・非機能の19仕様を加え、67末端仕様を管理する。図注・入力項目・情報保護の全条件の分解は途中。
+summary: 既存67仕様に情報保護7仕様を加え、74末端仕様を管理する。情報保護ポリシーの条項を対応づけ、図注・入力項目・ユーザビリティ等の残条件を洗い出している。
 nextAction: WP-20-03/04/05で未分解条件を整理し、対象範囲と取り込み漏れを確認する。
 evidence: []
 references: []

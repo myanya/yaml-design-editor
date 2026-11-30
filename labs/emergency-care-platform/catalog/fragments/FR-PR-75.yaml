@@ -1,0 +1,10 @@
+id: FR-PR-75
+title: 患者情報の取扱いに関する問合せ窓口
+source: SRC-08
+pdfPage: 3
+printedPage: 記載なし
+location: 当サイトに登録される搬送患者情報の取扱いに関する連絡先
+disposition: adopt
+review: reviewed
+reason: WP-20-05で保存済みの本文とページ描画を読み合わせ、受入条件と差異へ分解した。
+notes: DEC-13。2025年1月14日更新の実証時ポリシー。

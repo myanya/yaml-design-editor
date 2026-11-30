@@ -6,7 +6,7 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 67仕様へ評価を拡張し、新しい外部基盤・非機能19仕様は未充足16・保留3で記録した。台帳検証を要求の実行に数えず既存48判定を維持した。
+summary: 74仕様へ評価を拡張した。新規の情報保護7仕様は未充足4・保留3で未実行とし、既存67判定を維持した。
 nextAction: WP-20の残条件の分解に合わせ、モデル・外部確認・未着手を区別して評価する。
 evidence:
 - assurance/assessments/AS-R15.yaml

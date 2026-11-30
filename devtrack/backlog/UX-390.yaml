@@ -1,0 +1,13 @@
+id: UX-390
+title: 仕様・評価・差異などを再利用可能な構成部品として組み立てたい
+status: todo
+kind: dev
+origin_on: '2026-11-30'
+origin: 救急医療ラボのYAML原本作成と、YDE用共通SDKの要望収集
+body: '7仕様を追加するだけでも出典、親、評価、差異、WP、検証の参照を揃える必要がある。例: requirementBundleでspecificationと未実行のassessmentを作り、gapの逆参照もまとめて点検したい。'
+memo: 汎用SDKには参照・組立・検証の土台を置き、救急医療や適合評価の規則は利用者の部品へ分ける。部品を合成してもIDが衝突せず、出力はSDKなしでYDEから編集・実行できる通常のYAMLとする。未知の業務要件を自動で充足にしない。
+  具体例と現物へのリンクはテーマT-05を参照。API表記は提案であり未実装。
+theme: T-05
+features:
+- C-15
+- C-21

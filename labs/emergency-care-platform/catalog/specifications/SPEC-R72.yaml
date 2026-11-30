@@ -1,0 +1,12 @@
+id: SPEC-R72
+title: 患者情報の不正アクセス・紛失・破壊・改ざん・漏えい対策
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N05
+sources:
+- FR-PR-72
+statement: 搬送患者情報の取扱いに注意を払い、不正アクセス、紛失、破壊、改ざん、漏えいを防ぐ適切な管理を行う。
+acceptance: 5種類のリスクについて管理策・責任者・試験または運用証跡を揃え、既存の認証、監査、暗号化、保全、端末の各差異と重ねて確認する。
+notes: ポリシーとしての包括的な管理要求。対策ごとの技術仕様はSPEC-R54〜70等で別に評価し、この条項を登録しただけでそれらを充足にしない。

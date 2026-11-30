@@ -1,0 +1,11 @@
+id: RUN-YAML-07
+title: 情報保護の条項分解後の業務モデル全件検証
+recordedAt: '2026-11-30T11:17:34'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-07.json
+command: scratchpad/emergency-care-privacy/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-privacy/final.json
+scope: 差異管理16、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計243手順と検証器の負例5ケース。74評価・20差異・78組の対応、WPの親子と集計、レポート再生成を確認。既存67評価の判定と実行状態を維持し、39評価の実行証跡を更新。新規の情報保護7仕様は未充足4・保留3の未実行で、台帳検証を情報保護運用や外部要求の充足として扱わない。業務10エンティティ・26操作・13閲覧と要求117組は維持。実SMS/GPS/認証、第三者提供、開示訂正、ポリシー改定告知、外部基盤・端末試験、追加一覧の個別クリックは未検証。SDK要望はdevtrackのバックログであり、この業務実行証跡の検証対象外。

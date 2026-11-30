@@ -19,17 +19,17 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: {impact}
 
-対象仕様: {#each specifications}[{value}](../catalog/specifications/{value}.yaml) {/each}
+対象仕様:{#each specifications} [{value}](../catalog/specifications/{value}.yaml){/each}
 
 分類の根拠: {rationale}
 
 今回の代替: {alternative}
 
-実行定義: {#each models}{value} {/each}
+実行定義:{#each models} {value}{/each}
 
 残る差異: {remaining}
 
-根拠・再現手順: {#each basis}[{value}](../{value}) {/each}
+根拠・再現手順:{#each basis} [{value}](../{value}){/each}
 
 確認先: {owner}
 

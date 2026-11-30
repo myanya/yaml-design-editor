@@ -21,7 +21,7 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 代表業務・運用支援・時間条件を実行でき、19差異に代替と確認先を記録した。実接続と未分解条件は残る。
+summary: 代表業務・運用支援・時間条件を実行でき、20差異に代替と確認先を記録した。実接続と未分解条件は残る。 情報保護の追加7仕様はGAP-20へ対応づけた。
 nextAction: WP-20の残条件を分解し、WP-40-06で追加分の実行範囲を再点検する。
 evidence: []
 references: []

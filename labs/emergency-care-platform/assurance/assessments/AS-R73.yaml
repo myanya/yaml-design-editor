@@ -1,0 +1,11 @@
+id: AS-R73
+title: 第三者提供の原則と5つの例外
+specification: SPEC-R73
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-20
+rationale: 原資料の条項を照合し、運用の確認計画へ対応づけた。要求自体の実行・運用試験は未実施。判断基準・手順が未確定のため保留する。

@@ -1,0 +1,139 @@
+id: T-05
+title: YDE用YAMLを組み立てる共通SDK
+status: concept
+status_note: 構想・実例から要望を収集（実装未着手）
+body: |
+  依頼者の構想は「コードで組み立て、通常のYDE用YAMLへ出力する共通SDK」。SDKは作成時の補助、出力したYAMLはYDEで読む・編集する・実行する成果物とする。SDKの実装言語、配布方法、再生成時の所有方針は未決定で、ここでは要望を収集する。
+
+  以下のAPIはすべて**提案用の疑似コード**であり、現在使えるAPIや決定済みの設計ではない。出力例は既存のYDE文書構造に合わせた抜粋で、必要な全フィールドを省略したものはその旨を示す。
+
+  | 指摘 | 作業で困ったこと | 欲しい結果 |
+  |---|---|---|
+  | UX-384 | 辞書の綴り・型・未指定の取り違え | スキーマを基に出力前に指摘 |
+  | UX-385 | 同じIDを複数ファイルへ転記 | 参照ハンドルと安定したID |
+  | UX-386 | 追記スクリプトの再実行と手編集の衝突 | 同じ入力は同じ出力、競合は差分で確認 |
+  | UX-387 | 式・クエリ・変換・操作の文脈を混同 | 文脈ごとの型と束縛の検査 |
+  | UX-388 | 終了コードだけで検証成功と誤認 | YDEの診断と生成元の場所を対応づける |
+  | UX-389 | 定義変更後の一覧・期待値・証跡の更新漏れ | 依存と版をmanifestで追跡 |
+  | UX-390 | 仕様、評価、差異等の一括作成が案件専用 | 汎用の土台と利用者の構成部品 |
+  | UX-391 | ビュー・レポートの細部を生成後に発見 | 小さな入力で出力形まで検証 |
+
+  #### 1. 型と参照を保って文書を作る（UX-384・385）
+
+  救急医療ラボでは、仕様・評価・差異を別ファイルに作り、同じIDを複数箇所へ書く。
+
+  ```python
+  # 提案: スキーマはワークスペースから読む。SDKに項目一覧を手で複製しない。
+  ws = WorkspaceSchema.load("labs/emergency-care-platform")
+  spec = ws.documents("specification").define(id="SPEC-R71", title="利用目的", ...)
+  assessment = ws.documents("assessment").define(
+      id="AS-R71", specification=spec.ref(), result="unfulfilled",
+      executed=False, model=[], evidence=[], ...)
+  # specification="SPEC-R999" / executed="false" / confirmaton=... は出力前に診断。
+  ```
+
+  出力の抜粋（他の必須項目は省略）:
+
+  ```yaml
+  id: AS-R71
+  specification: SPEC-R71
+  result: unfulfilled
+  executed: false
+  model: []
+  evidence: []
+  ```
+
+  空配列、未指定、null、文字列の`"false"`、真偽値の`false`、日付として見える文字列を区別する。複数行の説明やコード例は、改行をエスケープした長い1行へ潰さず、YAML原本でも読める表記を選べること。参照先を後で宣言する場合も、出力計画全体で解決し、重複IDや未定義参照を止める。
+  実例: [評価スキーマ](../labs/emergency-care-platform/.yde/schemas/assurance/assessment.yaml)、[仕様と評価の対応](../labs/emergency-care-platform/assurance/assessments/AS-R71.yaml)。
+
+  #### 2. 再実行と手編集を両立する（UX-386）
+
+  ```text
+  1回目: SPEC-R71を追加、GAP-20.specificationsへ1回だけ参照を追加
+  2回目: 同じ入力 → 追加0・更新0・削除0、同じ内容ハッシュ
+  手編集後: rationaleを利用者が修正 → 競合を表示し、無条件に上書きしない
+  失敗時: 3ファイル目の検証失敗 → 最初の2ファイルだけ残さない
+  ```
+
+  生成専用ファイルを所有する方式と、YDEで編集する原本へ変更セットを適用する方式を分けて選ぶ。出力先の逸脱、未知の既存ファイルの上書き、入力から消えたファイルの自動削除も検査する。並び順の意味がある操作・状態遷移を、単純なキー順ソートで変えない。
+
+  #### 3. 値の式と変換は別の型で組み立てる（UX-387）
+
+  ```python
+  # 提案: 同じ「値を読む」でも異なるYDE構文へ降ろす。
+  Value.read(binding="case", path="status")
+  Transform.copy(path="status")
+  ```
+
+  ```yaml
+  # 値の式
+  of: case
+  path: status
+  ---
+  # 変換の読み取り
+  $copy: status
+  ```
+
+  操作の`$hospital`をクエリの`where`へそのまま渡せると仮定しない。保有を辿る`each.match`では`relation`、受け手には`target`を使うといった既存の規律を、APIの型・診断・例へ結び付ける。
+  実例: [業務操作](../labs/emergency-care-platform/.yde/schemas/business/care-operations.yaml)、[登録入口の制約と代替](../labs/emergency-care-platform/assurance/gaps/GAP-08.yaml)。
+
+  #### 4. 診断を生成元へ戻す（UX-388）
+
+  ```text
+  入力: Action(..., lifecycle="care-lifecycle")  # 受け手なし
+  YDE診断: actions:register-case.lifecycle / 受け手を持たない操作
+  SDK表示（案）: authoring/care.py:42 の Action に戻る
+  結果: YAMLを公開せず、診断と未適用の差分を返す
+  ```
+
+  YDEの`validate`は終了コード0でも`schemaErrors`を返す場合がある。ビューの`errors`、レポートの`missing`も結果の一部として扱う。正常な検証を「期待した拒否」と誤認しない負例が必要。
+  実例: [再現手順CHECK-G-014](../labs/emergency-care-platform/assurance/tests/suites/gap-management.yaml)、[検証器の負例](../labs/emergency-care-platform/assurance/tests/runner-probes.yaml)。
+
+  #### 5. 定義・一覧・検証・証跡の依存を見えるようにする（UX-389）
+
+  ```text
+  仕様追加 → 参照の整合 → 評価・差異一覧 → 進捗と一覧の再生成
+                           └→ 影響する検証を列挙 → 実行 → 証跡の版照合
+  ```
+
+  manifestにはSDK/YDE/入力スキーマの版、入力・出力ファイル、内容ハッシュ、生成元を残す。SDKで構築できたこと、YDEで検証できたこと、業務要件を満たしたことは別の結果とする。
+  実例: [現在の版照合範囲](../labs/emergency-care-platform/assurance/tests/policy.yaml)。期待値を生成処理と同じコードから作るだけでは、同じ誤りを見逃すため、独立した受入例を残す。
+
+  #### 6. 汎用SDKと案件の部品を分ける（UX-390）
+
+  ```python
+  # 提案: requirement_bundleは案件側または追加パッケージの部品。
+  bundle = requirement_bundle(source=fragment, statement="...", gap=gap)
+  workspace.add(bundle.documents)
+  plan = workspace.synthesize()
+  # 共通SDK: 文書・参照・配置・検証・差分
+  # 部品: SPEC/AS/GAPの形、初期判定、出典の取り方
+  ```
+
+  SDKへ救急医療固有の業務や、すべての案件に不要な評価台帳を固定しない。出力はSDKランタイムがなくてもYDEで開ける通常のYAMLとする。SDKの版が変わっても既存のYAMLを読む経路を残す。
+
+  #### 7. 出力例を小さく確認する（UX-391）
+
+  ```yaml
+  # 既存matrix定義の抜粋
+  cells:
+    # matchとofは省略
+    columns:
+      path: handling
+      values:
+      - value: alternative-model
+        label: 代替モデルあり
+  unclassified: false
+  ```
+
+  `columns`はmatrixの`cells`内、`unclassified`はビュー直下に置く。疑似ビルダーならこの置き場所も補助してほしい。期待は「内部値ではなく日本語見出し」「意図しない未分類列がない」。
+  実例: [差異の集計](../labs/emergency-care-platform/.yde/views/assurance/gap-handling-summary.yaml)。文字の一覧はYDEのレポートを使い、空リスト・区切り・末尾空白・未解決項目を確認する。SDK独自のMarkdown生成でYAML原本との別管理に戻さない。
+
+  #### 次に設計するときの判断点
+
+  - 言語と配布単位、対応するYDE版、未知の拡張語彙の扱い。
+  - 一度だけ原本を作るモードと、継続して再生成するモードの所有範囲。
+  - 既存の変換定義、テンプレート、CLI、変更セットで担える部分とSDKに足す部分。
+  - 最初の受入例は小さな型・参照・操作・ビュー・文書束とし、実例は読み取り専用またはコピーで使う。
+
+  要望追加時は、現物、困った入力、期待する出力または診断、完了条件を記録する。SDKの開発計画と実装への着手は別途行う。
