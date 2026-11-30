@@ -35,3 +35,23 @@ sections:
       path: checks
     - label: 残る条件
       path: limitations
+- label: 人による確認計画（未実施）
+  backlinks:
+    relation: review-specification
+    schemaIds:
+    - manual-review
+    columns:
+    - label: 確認する人
+      path: reviewer
+    - label: 対象環境と実施前の合意
+      path: environment
+    - label: 初期条件
+      path: initial
+    - label: 操作・確認手順
+      path: steps
+    - label: 期待結果
+      path: expected
+    - label: 残す証跡
+      path: recording
+    - label: 確認範囲の限界
+      path: limitation

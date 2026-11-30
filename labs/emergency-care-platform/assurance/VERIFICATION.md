@@ -18,9 +18,11 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
-| [gap-management.yaml](tests/suites/gap-management.yaml) | 19差異・要求72組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う16手順 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求92組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
+
+`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全15計画を`verification-catalog`へ生成し、版照合にも含めます。
 
 `assurance/scenarios/`は仕様に結び付いた受入シナリオの概要です。`verification`参照から実行スイートへ辿れます。
 具体的な入力と期待値はスイートの`steps`に置き、旧Pythonの何番目から移したかを`legacy`に残しています。
@@ -87,8 +89,8 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ## 現在の実行記録
 
-[RUN-YAML-07](runs/RUN-YAML-07.yaml)と[実行証跡](evidence/yaml-tests-07.json)に、243手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理16手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+[RUN-YAML-08](runs/RUN-YAML-08.yaml)と[実行証跡](evidence/yaml-tests-08.json)に、249手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理22手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
-既存67件の判定値を維持し、再実行した39件を今回の証跡へ対応づけました。情報保護の新規7件は未充足4・保留3で、実行済みにはしていません。20差異と74評価の台帳検証を、外部要求の試験や情報保護の運用・準拠実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)と旧証跡も当時の記録として保持しています。
+既存74件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。新規15件は人による確認計画を持つ未評価・未実行です。89件の内訳は充足18・部分充足21・未充足27・保留8・未評価15です。22差異・89評価・15確認計画の構造検証を、実端末・利用者の操作確認、教材の配布・練習環境の提供・実演・動画公開・訓練、外部要求の試験や運用の実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)と旧証跡も当時の記録として保持しています。

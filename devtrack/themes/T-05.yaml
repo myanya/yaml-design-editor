@@ -129,6 +129,35 @@ body: |
   `columns`はmatrixの`cells`内、`unclassified`はビュー直下に置く。疑似ビルダーならこの置き場所も補助してほしい。期待は「内部値ではなく日本語見出し」「意図しない未分類列がない」。
   実例: [差異の集計](../labs/emergency-care-platform/.yde/views/assurance/gap-handling-summary.yaml)。文字の一覧はYDEのレポートを使い、空リスト・区切り・末尾空白・未解決項目を確認する。SDK独自のMarkdown生成でYAML原本との別管理に戻さない。
 
+  #### 8. 確認計画を作っても実施済みにしない（UX-390）
+
+  2026-12-01の表4-1の分解では、15仕様それぞれに担当・対象環境・手順・期待結果・残す証跡を作った。共通部品で参照を揃えつつ、計画と実施結果の境界を守りたい。
+
+  ```python
+  # 提案。manual_reviewは案件側の部品で、SDKの組込み業務ではない。
+  review = manual_review(specification=spec84, gap=gap21,
+                         reviewer="代表利用者・画面設計担当",
+                         recording="画面・課題条件・選択結果・誤操作の記録")
+  bundle.add(review)  # 既存assessmentの判定と実行状態は変更しない
+  ```
+
+  出力例（参照と初期判定だけの抜粋。手順等の必須項目は省略）:
+
+  ```yaml
+  # assurance/reviews/REVIEW-84.yaml
+  id: REVIEW-84
+  specification: SPEC-R84
+  gap: GAP-21
+  # assurance/assessments/AS-R84.yaml
+  result: unassessed
+  executed: false
+  evidence: []
+  ```
+
+  期待する診断: `gap22`に`SPEC-R84`が含まれない場合は、生成元の部品と不一致の参照を示す。証跡欄の欠落も診断する。YDEの制約へ委譲し、SDKに案件専用の再検証器を作らない。
+  完了条件: 正常例で仕様から確認計画へ逆引きでき、参照不一致・証跡欄欠落の負例で診断が出る。再生成と構造検証だけで`executed`・`result`・`evidence`が変わらず、既存の実施結果を保持する。
+  現物: [確認計画](../labs/emergency-care-platform/assurance/reviews/REVIEW-84.yaml)、[スキーマと参照制約](../labs/emergency-care-platform/.yde/schemas/assurance/manual-review.yaml)、[CHECK-G-017〜022](../labs/emergency-care-platform/assurance/tests/suites/gap-management.yaml)。
+
   #### 次に設計するときの判断点
 
   - 言語と配布単位、対応するYDE版、未知の拡張語彙の扱い。

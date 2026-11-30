@@ -1,0 +1,12 @@
+id: SPEC-R84
+title: 誤操作を防ぐ配置・デザイン・タイミング案内
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-84
+statement: ユーザーが操作を間違えないデザインや案内を表示する。原資料の例では受入可否と受入確定の色・配置を分け、押下タイミングを案内する。
+acceptance: 回答と確定の違いを利用者が見分け、電話合意の前後で意図した操作を選べるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-84。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。 別紙5 PDF4にも回答と確定の色分け・タイミング案内がある。既存モデルの状態制約だけで表示の充足としない。

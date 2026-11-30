@@ -1,6 +1,6 @@
 id: TEST-GAPS
 title: 差異の理由・代替・再評価計画
-description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。
+description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-G-001
@@ -24,7 +24,7 @@ steps:
     operator: equals
     expected: 0
 - id: CHECK-G-002
-  title: 全20差異の対応方針を一覧で確認
+  title: 全22差異の対応方針を一覧で確認
   source: assurance/tests/suites/gap-management.yaml
   command: view
   args:
@@ -56,6 +56,8 @@ steps:
     - GAP-18
     - GAP-19
     - GAP-20
+    - GAP-21
+    - GAP-22
 - id: CHECK-G-003
   title: 未分解の親仕様も含めて要求から差異を逆引き
   source: assurance/tests/suites/gap-management.yaml
@@ -145,8 +147,6 @@ steps:
       spec: SPEC-F-2-1-1-1
     - gap: GAP-06
       spec: SPEC-F-2-1-2-1
-    - gap: GAP-06
-      spec: SPEC-N01
     - gap: GAP-07
       spec: SPEC-R24
     - gap: GAP-08
@@ -225,6 +225,36 @@ steps:
       spec: SPEC-R76
     - gap: GAP-20
       spec: SPEC-R77
+    - gap: GAP-21
+      spec: SPEC-R78
+    - gap: GAP-21
+      spec: SPEC-R79
+    - gap: GAP-21
+      spec: SPEC-R80
+    - gap: GAP-21
+      spec: SPEC-R81
+    - gap: GAP-21
+      spec: SPEC-R82
+    - gap: GAP-21
+      spec: SPEC-R83
+    - gap: GAP-21
+      spec: SPEC-R84
+    - gap: GAP-21
+      spec: SPEC-R85
+    - gap: GAP-21
+      spec: SPEC-R86
+    - gap: GAP-21
+      spec: SPEC-R87
+    - gap: GAP-22
+      spec: SPEC-R88
+    - gap: GAP-22
+      spec: SPEC-R89
+    - gap: GAP-22
+      spec: SPEC-R90
+    - gap: GAP-22
+      spec: SPEC-R91
+    - gap: GAP-22
+      spec: SPEC-R92
   project:
     pairs:
       $each: current.rows
@@ -247,7 +277,7 @@ steps:
     operator: equals
     expected:
     - 代替モデルあり: '8'
-      確認計画を記録: '8'
+      確認計画を記録: '10'
       仕様・判断の確認待ち: '3'
       詳細化未着手: '1'
   project:
@@ -280,12 +310,12 @@ steps:
   args:
   - conformance
   checks:
-  - title: 全74評価
+  - title: 全89評価
     path:
     - current
     - ids
     operator: count
-    expected: 74
+    expected: 89
   - title: 未実行の対象を維持
     path:
     - projected
@@ -327,7 +357,22 @@ steps:
     - AS-R75
     - AS-R76
     - AS-R77
-  - title: 既存判定を維持し新規は未充足か保留
+    - AS-R78
+    - AS-R79
+    - AS-R80
+    - AS-R81
+    - AS-R82
+    - AS-R83
+    - AS-R84
+    - AS-R85
+    - AS-R86
+    - AS-R87
+    - AS-R88
+    - AS-R89
+    - AS-R90
+    - AS-R91
+    - AS-R92
+  - title: 既存74判定を維持し新規15件は未評価
     path:
     - projected
     - results
@@ -481,6 +526,36 @@ steps:
       result: withheld
     - id: AS-R77
       result: unfulfilled
+    - id: AS-R78
+      result: unassessed
+    - id: AS-R79
+      result: unassessed
+    - id: AS-R80
+      result: unassessed
+    - id: AS-R81
+      result: unassessed
+    - id: AS-R82
+      result: unassessed
+    - id: AS-R83
+      result: unassessed
+    - id: AS-R84
+      result: unassessed
+    - id: AS-R85
+      result: unassessed
+    - id: AS-R86
+      result: unassessed
+    - id: AS-R87
+      result: unassessed
+    - id: AS-R88
+      result: unassessed
+    - id: AS-R89
+      result: unassessed
+    - id: AS-R90
+      result: unassessed
+    - id: AS-R91
+      result: unassessed
+    - id: AS-R92
+      result: unassessed
   project:
     unexecuted:
       $each: current.rows
@@ -734,3 +809,135 @@ steps:
     - errors
     operator: equals
     expected: []
+- id: CHECK-G-017
+  title: 15仕様の人による確認計画を表示
+  source: assurance/tests/suites/gap-management.yaml
+  command: view
+  args:
+  - manual-review-plans
+  checks:
+  - title: 計画の欠落と重複なし
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - REVIEW-78
+    - REVIEW-79
+    - REVIEW-80
+    - REVIEW-81
+    - REVIEW-82
+    - REVIEW-83
+    - REVIEW-84
+    - REVIEW-85
+    - REVIEW-86
+    - REVIEW-87
+    - REVIEW-88
+    - REVIEW-89
+    - REVIEW-90
+    - REVIEW-91
+    - REVIEW-92
+- id: CHECK-G-018
+  title: 仕様から人による確認計画を逆引き
+  source: assurance/tests/suites/gap-management.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R84
+  checks:
+  - title: 確認計画へのリンク
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - REVIEW-84
+- id: CHECK-G-019
+  title: 残す証跡が欠落した確認計画を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  prepare:
+  - file: assurance/reviews/REVIEW-84.yaml
+    ops:
+    - op: set
+      path: recording
+      value: null
+- id: CHECK-G-020
+  title: 確認計画と差異の対象不一致を拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 不一致の理由
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 確認計画の対象仕様を、参照する差異の対象仕様に含めてください。
+  restore:
+  - assurance/reviews/REVIEW-84.yaml
+  prepare:
+  - file: assurance/reviews/REVIEW-84.yaml
+    ops:
+    - op: set
+      path: gap
+      value: GAP-22
+- id: CHECK-G-021
+  title: 確認計画への実行済み偽装を未知項目として拒否
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - assurance/reviews/REVIEW-84.yaml
+  prepare:
+  - file: assurance/reviews/REVIEW-84.yaml
+    ops:
+    - op: set
+      path: executed
+      value: true
+- id: CHECK-G-022
+  title: 確認計画の負例を復元して整合を確認
+  source: assurance/tests/suites/gap-management.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - assurance/reviews/REVIEW-84.yaml

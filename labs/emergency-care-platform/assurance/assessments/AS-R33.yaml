@@ -8,6 +8,6 @@ model:
 - register-case
 - care-case
 evidence:
-- RUN-YAML-07
+- RUN-YAML-08
 gaps: []
-rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-07で確認した。 証跡の患者登録結果で氏名・生年月日・主訴の一致も照合した。
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-08で確認した。 証跡の患者登録結果で氏名・生年月日・主訴の一致も照合した。

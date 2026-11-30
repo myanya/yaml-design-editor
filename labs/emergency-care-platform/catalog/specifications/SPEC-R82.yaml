@@ -1,0 +1,12 @@
+id: SPEC-R82
+title: 指示・説明・メニューの正確で分かりやすい用語
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-82
+statement: 操作の指示・説明・メニュー等では、ユーザーが正確に内容を理解して利用できる用語を使用する。
+acceptance: 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-82。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

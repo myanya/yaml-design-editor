@@ -1,0 +1,26 @@
+id: GAP-22
+title: 導入支援の教材・練習・実演・動画・訓練
+kind: nonfunctional
+impact: 操作に迷ったときの支援と、開始前の練習環境・実演・動画・同席訓練を用意する必要がある。
+alternative: 原要求を保持し、YDEの確認計画と仕様からの逆引きで実施準備を管理する。原要求を代行する実行モデルはまだない。
+remaining: 対象版の教材・練習環境の提供、実演・動画公開・利用者訓練の実施証跡が未取得。実施者・対象者・開始日・公開先は未確定。
+owner: 依頼者・導入担当・操作を熟知した管理者
+revisit: 対象環境・担当・実施日と確認条件を合意し、確認記録が揃ったとき
+specifications:
+- SPEC-R88
+- SPEC-R89
+- SPEC-R90
+- SPEC-R91
+- SPEC-R92
+causes:
+- not-started
+- undecided
+- external-platform
+handling: confirmation-plan
+rationale: 資料と計画の存在は要求を実施した証拠ではない。YDEで表現不能と再現したわけではないため、未着手・未確定と外部の実施条件を区別して残す。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+- assurance/decisions/DEC-14.yaml
+confirmation: REVIEW-88〜92で教材/環境の版、提供日・開始日、対象役割、到達/再生/体験、質問回答と残課題を残す。
+nextAction: 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。

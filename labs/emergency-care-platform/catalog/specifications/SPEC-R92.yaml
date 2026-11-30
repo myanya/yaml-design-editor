@@ -1,0 +1,12 @@
+id: SPEC-R92
+title: 管理者同席での利用者の操作訓練
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-92
+statement: 実証開始前に、操作方法を熟知した管理者が同席し、ユーザーが操作して必要に応じ不明点を解消するトレーニングを開催する。
+acceptance: 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-92。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

@@ -1,0 +1,31 @@
+id: GAP-21
+title: ユーザビリティの実端末・利用者による確認
+kind: nonfunctional
+impact: 画面構成、視認性・拡大、手順・用語・強調、誤操作防止とエラー処理を利用者に確認する必要がある。
+alternative: 原要求を保持し、YDEの確認計画と仕様からの逆引きで実施準備を管理する。原要求を代行する実行モデルはまだない。
+remaining: 対象端末・利用者群・合否基準・重要操作の範囲が未確定で、実端末と利用者による確認は未実施。
+owner: 依頼者・代表利用者・画面設計担当
+revisit: 対象環境・担当・実施日と確認条件を合意し、確認記録が揃ったとき
+specifications:
+- SPEC-R78
+- SPEC-R79
+- SPEC-R80
+- SPEC-R81
+- SPEC-R82
+- SPEC-R83
+- SPEC-R84
+- SPEC-R85
+- SPEC-R86
+- SPEC-R87
+causes:
+- not-started
+- undecided
+- external-platform
+handling: confirmation-plan
+rationale: 資料と計画の存在は要求を実施した証拠ではない。YDEで表現不能と再現したわけではないため、未着手・未確定と外部の実施条件を区別して残す。
+models: []
+basis:
+- sources/originals/02-platform-specification.pdf
+- assurance/decisions/DEC-14.yaml
+confirmation: REVIEW-78〜87で対象端末、課題条件、画面と操作記録、誤操作・修正・復帰結果を残す。
+nextAction: 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。

@@ -1,0 +1,12 @@
+id: SPEC-R80
+title: 利用者による画面と文字の大きさの変更
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-80
+statement: ピンチ操作やブラウザの表示サイズ変更等により、画面・文字の大きさをユーザー自身で変更可能にする。
+acceptance: 対象端末の利用可能な拡大方法を明示し、利用者が変更でき、変更後も必要な情報・操作へ到達できるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-80。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

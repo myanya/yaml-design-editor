@@ -1,0 +1,12 @@
+id: SPEC-R90
+title: 熟知した管理者によるデモ実演
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-90
+statement: 実証開始前に、操作方法を熟知したシステム管理者がデモ操作を実演する。
+acceptance: 役割別の操作を説明できる管理者、実演内容、対象者、開始前の実施記録を確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-90。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

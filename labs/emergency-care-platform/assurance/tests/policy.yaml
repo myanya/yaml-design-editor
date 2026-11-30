@@ -23,6 +23,7 @@ hashes:
   - assurance/scenarios/**/*
   - assurance/capabilities/**/*
   - assurance/gaps/**/*
+  - assurance/reviews/**/*
   planning:
   - .yde/workspace.yaml
   - planning/work-packages/**/*

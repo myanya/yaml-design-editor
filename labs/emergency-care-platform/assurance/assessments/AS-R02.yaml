@@ -8,7 +8,7 @@ model:
 - care-lifecycle
 - case-coordinating
 evidence:
-- RUN-YAML-07
+- RUN-YAML-08
 gaps:
 - GAP-08
 rationale: SCEN-07で登録時のcoordinatingと初期履歴を確認。業務結果は満たす。Lifecycle入口との直接結合はGAP-08に残り、YAML内の明示初期化を代替として使う。

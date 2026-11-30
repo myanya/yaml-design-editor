@@ -1,0 +1,12 @@
+id: SPEC-R88
+title: 迷ったときに参照できるガイド・操作説明
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-88
+statement: 操作に迷った際に方法を参照できる簡易ガイドや詳細な操作説明書・マニュアルを用意する。実証では表裏1枚のラミネート加工ガイドを提供した。
+acceptance: 役割別に必要な手順・注意・困ったときの対応へ到達でき、対象版の操作と説明が一致するか確認する。実証時の紙面形態も出典として保持する。
+notes: 確認手順・未確定条件・証跡はREVIEW-88。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。 保存済み別紙5は実証当時の説明であり、現在のYDEモデル向け手順書の完成を意味しない。

@@ -1,0 +1,12 @@
+id: SPEC-R83
+title: 文字とボタンによる留意点・重要度の伝達
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-83
+statement: 各操作の留意点や重要度をユーザーが認識できる文字やボタンの色・サイズを用いる。
+acceptance: 留意点・重要操作を先に列挙し、対象画面の文字・ボタンの色とサイズが利用者の認識に結び付くか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-83。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

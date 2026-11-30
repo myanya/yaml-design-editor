@@ -1,0 +1,12 @@
+id: SPEC-R86
+title: 重要な処理の前の注意喚起
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-86
+statement: 重要な処理を行う前に注意喚起する画面・メッセージを表示する。
+acceptance: 重要な処理の対象を合意し、処理が確定する前に注意喚起へ到達し、内容を理解できるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-86。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

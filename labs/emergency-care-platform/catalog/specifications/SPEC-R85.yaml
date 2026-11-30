@@ -1,0 +1,12 @@
+id: SPEC-R85
+title: 問題のある入力箇所の強調と修正案内
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-85
+statement: 入力形式に問題がある場合、対象項目を容易に見つけられる強調表示を行う。必須項目未入力では該当項目の入力を促す。
+acceptance: 必須未入力と形式不正の入力で、問題項目・修正方法を特定でき、修正後に処理を再開できるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-85。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

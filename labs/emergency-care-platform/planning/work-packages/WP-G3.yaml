@@ -5,7 +5,7 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 74仕様を評価し、26操作・13閲覧と要求117組、差異20件と仕様78組を追跡できる。全対象への評価とYDE上の証跡鮮度管理は途中。
+summary: 89仕様の判定、26操作・13閲覧と要求117組、差異22件と仕様92組を追跡できる。追加15件は未評価で確認計画を持つ。全対象への評価とYDE上の証跡鮮度管理は途中。
 nextAction: WP-50-03で追加仕様を評価し、WP-50-04で再評価待ちへの移行を整える。
 evidence: []
 references: []

@@ -1,0 +1,10 @@
+id: FR-UX-90
+title: 熟知した管理者によるデモ実演
+source: SRC-02
+pdfPage: 14
+printedPage: '12'
+location: 表4-1 4 ヘルプ・サポート・第2項の第2施策前半
+disposition: adopt
+review: reviewed
+reason: 保存済みPDFの本文とページ描画を読み合わせ、確認可能な仕様と人による確認計画へ分解した。
+notes: DEC-14。原資料の例示と要求本文を区別する。

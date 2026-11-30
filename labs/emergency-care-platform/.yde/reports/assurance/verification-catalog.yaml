@@ -7,17 +7,30 @@ build:
     $each:
       $view: verification-steps
     $build:
-      id: {$copy: id}
-      title: {$copy: title}
+      id:
+        $copy: id
+      title:
+        $copy: title
       values:
-        原本: {$copy: values.原本}
-        YDE命令: {$copy: values.YDE命令}
-        期待値数: {$copy: values.期待値数}
-        拒否理由: {$first: [{$copy: values.拒否理由}, '—']}
-        移行元: {$first: [{$copy: values.移行元}, '—']}
+        原本:
+          $copy: values.原本
+        YDE命令:
+          $copy: values.YDE命令
+        期待値数:
+          $copy: values.期待値数
+        拒否理由:
+          $first:
+          - $copy: values.拒否理由
+          - —
+        移行元:
+          $first:
+          - $copy: values.移行元
+          - —
   probes:
     $view: verification-probe-cases
   lifecycles:
     $view: lifecycle-scenarios
+  reviews:
+    $view: manual-review-plans
 template: verification-catalog.md
 output: output/verification.md

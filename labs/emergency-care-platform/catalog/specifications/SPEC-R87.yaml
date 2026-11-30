@@ -1,0 +1,12 @@
+id: SPEC-R87
+title: 問題解決に役立つエラーメッセージ
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-87
+statement: エラー時は、ユーザーが容易に問題を解決できるエラーメッセージを表示する。
+acceptance: 入力不備・画面遷移失敗等の想定条件を決め、メッセージから次の対応を選び、復帰又は代替手段へ移れるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-87。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

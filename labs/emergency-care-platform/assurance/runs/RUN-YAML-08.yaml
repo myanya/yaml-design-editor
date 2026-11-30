@@ -1,0 +1,11 @@
+id: RUN-YAML-08
+title: ユーザビリティ・導入支援の確認計画追加後の業務モデル全件検証
+recordedAt: '2026-12-01T01:17:56'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-08.json
+command: scratchpad/emergency-care-usability/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-usability/final.json
+scope: 差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計249手順と検証器の負例5ケース。89評価・22差異・92組、人による確認計画15件の構造と参照、仕様からの逆引き、WPの親子と集計、レポート再生成を確認。既存74判定と39件の実行状態を保持し、39評価の実行証跡を更新。追加15件は未評価・未実行。業務10エンティティ・26操作・13閲覧と要求117組は維持。台帳検証をユーザビリティ、導入支援、情報保護・外部要求の実施や充足と扱わない。実SMS/GPS/認証、実端末・利用者の操作確認、ガイド配布・練習提供・実演・動画公開・訓練、追加一覧の個別クリックは未検証。SDK要望はdevtrackのバックログであり、この業務実行証跡の検証対象外。

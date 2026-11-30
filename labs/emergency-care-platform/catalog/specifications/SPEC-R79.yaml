@@ -1,0 +1,12 @@
+id: SPEC-R79
+title: フォントと文字サイズの視認性
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-79
+statement: 十分な視認性のあるフォント及び文字サイズを用いる。
+acceptance: 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-79。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

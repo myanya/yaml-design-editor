@@ -1,0 +1,82 @@
+id: manual-review
+name: 人による確認計画（未実施）
+kind: document
+match: assurance/reviews/*.yaml
+filePattern: assurance/reviews/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: manual-review
+    defines: true
+  fields:
+  - key: id
+    label: 確認計画ID
+    type: id
+    pattern: REVIEW-[0-9]{2}
+    required: true
+  - key: title
+    label: 確認する内容
+    type: line
+    role: title
+    required: true
+  - key: specification
+    label: 対象仕様
+    type: ref
+    idPatterns:
+    - SPEC-*
+    relation: review-specification
+    required: true
+  - key: gap
+    label: 差異と確認先
+    type: ref
+    idPatterns:
+    - GAP-*
+    required: true
+  - key: reviewer
+    label: 確認する人
+    type: text
+    required: true
+  - key: environment
+    label: 対象環境と実施前の合意
+    type: text
+    required: true
+  - key: initial
+    label: 初期条件
+    type: text
+    required: true
+  - key: steps
+    label: 操作・確認手順
+    type: text
+    required: true
+  - key: expected
+    label: 期待結果
+    type: text
+    required: true
+  - key: recording
+    label: 残す証跡
+    type: text
+    required: true
+  - key: limitation
+    label: 確認範囲の限界
+    type: text
+    required: true
+constraints:
+- id: review-gap-target
+  match:
+  - node:
+      entity: manual-review
+      bind: r
+  - edge:
+      via: gap
+  - node:
+      entity: model-gap
+      bind: g
+  check:
+  - includes:
+    - of: g
+      path: specifications
+    - of: r
+      path: specification
+  level: error
+  message: 確認計画の対象仕様を、参照する差異の対象仕様に含めてください。

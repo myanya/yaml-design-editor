@@ -1,0 +1,12 @@
+id: SPEC-R89
+title: 実証開始前の練習環境
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-89
+statement: 実証開始前にユーザーがプラットフォームの操作を体験するための練習環境を提供する。
+acceptance: 対象利用者が開始前に練習環境へ到達でき、架空データで役割別の操作を体験できるか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-89。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

@@ -28,6 +28,8 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [GAP-18 国内保管・複製・冗長化](../assurance/gaps/GAP-18.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 基盤担当・運用責任者・情報管理責任者 | 対象基盤と復旧目標を決め、保全範囲・保持削除との整合を確認する。 |
 | [GAP-19 端末の離席・盗難・紛失対策](../assurance/gaps/GAP-19.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 端末管理担当・運用責任者 | 対象端末、管理方式、盗難・紛失時の連絡と削除承認を決める。 |
 | [GAP-20 情報保護の利用・提供・受付・改定の運用](../assurance/gaps/GAP-20.yaml) | 非機能・運用 | 詳細化・実装が未着手 仕様・判断が未確定 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・情報管理責任者・後続の運用/認証担当 | 運用担当と目的・承認・受付・告知の手順を決め、架空データで模擬する範囲と外部で検証する範囲を分ける。 |
+| [GAP-21 ユーザビリティの実端末・利用者による確認](../assurance/gaps/GAP-21.yaml) | 非機能・運用 | 詳細化・実装が未着手 仕様・判断が未確定 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・代表利用者・画面設計担当 | 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [GAP-22 導入支援の教材・練習・実演・動画・訓練](../assurance/gaps/GAP-22.yaml) | 非機能・運用 | 詳細化・実装が未着手 仕様・判断が未確定 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・導入担当・操作を熟知した管理者 | 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
 
 ## 個別の根拠と再評価
 
@@ -153,9 +155,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 ### GAP-06 業務モデルの未実装範囲
 
-要求: 運用支援・ユーザビリティ/導入支援に未分解の条件が残る。
+要求: 運用支援の親機能行に未分解の条件が残る。
 
-対象仕様: [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-F-2-2-1-1](../catalog/specifications/SPEC-F-2-2-1-1.yaml) [SPEC-F-2-2-2-1](../catalog/specifications/SPEC-F-2-2-2-1.yaml) [SPEC-F-2-1-1-1](../catalog/specifications/SPEC-F-2-1-1-1.yaml) [SPEC-F-2-1-2-1](../catalog/specifications/SPEC-F-2-1-2-1.yaml) [SPEC-N01](../catalog/specifications/SPEC-N01.yaml)
+対象仕様: [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-F-2-2-1-1](../catalog/specifications/SPEC-F-2-2-1-1.yaml) [SPEC-F-2-2-2-1](../catalog/specifications/SPEC-F-2-2-2-1.yaml) [SPEC-F-2-1-1-1](../catalog/specifications/SPEC-F-2-1-1-1.yaml) [SPEC-F-2-1-2-1](../catalog/specifications/SPEC-F-2-1-2-1.yaml)
 
 分類の根拠: 親機能行に未分解条件が残るため、実現可否そのものが未判定。
 
@@ -163,7 +165,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義:
 
-残る差異: 運用支援の未分解条件はWP-20へ残す。QR・ユーザーの残差はGAP-10/11、管理者権限はGAP-01、ユーザビリティ・導入訓練はWP-20-04/05で追跡する。情報保護ポリシーの追加7仕様はGAP-20へ分離した。
+残る差異: 運用支援の未分解条件はWP-20へ残す。QR・ユーザーの残差はGAP-10/11、管理者権限はGAP-01へ分離した。情報保護の7仕様はGAP-20、表4-1のユーザビリティ・導入支援15仕様はGAP-21/22へ分離した。
 
 根拠・再現手順: [planning/work-packages/WP-20-03.yaml](../planning/work-packages/WP-20-03.yaml)
 
@@ -511,6 +513,54 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 次の作業: 運用担当と目的・承認・受付・告知の手順を決め、架空データで模擬する範囲と外部で検証する範囲を分ける。
 
+### GAP-21 ユーザビリティの実端末・利用者による確認
+
+要求: 画面構成、視認性・拡大、手順・用語・強調、誤操作防止とエラー処理を利用者に確認する必要がある。
+
+対象仕様: [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) [SPEC-R80](../catalog/specifications/SPEC-R80.yaml) [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) [SPEC-R83](../catalog/specifications/SPEC-R83.yaml) [SPEC-R84](../catalog/specifications/SPEC-R84.yaml) [SPEC-R85](../catalog/specifications/SPEC-R85.yaml) [SPEC-R86](../catalog/specifications/SPEC-R86.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
+
+分類の根拠: 資料と計画の存在は要求を実施した証拠ではない。YDEで表現不能と再現したわけではないため、未着手・未確定と外部の実施条件を区別して残す。
+
+今回の代替: 原要求を保持し、YDEの確認計画と仕様からの逆引きで実施準備を管理する。原要求を代行する実行モデルはまだない。
+
+実行定義:
+
+残る差異: 対象端末・利用者群・合否基準・重要操作の範囲が未確定で、実端末と利用者による確認は未実施。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [assurance/decisions/DEC-14.yaml](../assurance/decisions/DEC-14.yaml)
+
+確認先: 依頼者・代表利用者・画面設計担当
+
+再評価を始める条件: 対象環境・担当・実施日と確認条件を合意し、確認記録が揃ったとき
+
+確認する内容と証跡: REVIEW-78〜87で対象端末、課題条件、画面と操作記録、誤操作・修正・復帰結果を残す。
+
+次の作業: 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。
+
+### GAP-22 導入支援の教材・練習・実演・動画・訓練
+
+要求: 操作に迷ったときの支援と、開始前の練習環境・実演・動画・同席訓練を用意する必要がある。
+
+対象仕様: [SPEC-R88](../catalog/specifications/SPEC-R88.yaml) [SPEC-R89](../catalog/specifications/SPEC-R89.yaml) [SPEC-R90](../catalog/specifications/SPEC-R90.yaml) [SPEC-R91](../catalog/specifications/SPEC-R91.yaml) [SPEC-R92](../catalog/specifications/SPEC-R92.yaml)
+
+分類の根拠: 資料と計画の存在は要求を実施した証拠ではない。YDEで表現不能と再現したわけではないため、未着手・未確定と外部の実施条件を区別して残す。
+
+今回の代替: 原要求を保持し、YDEの確認計画と仕様からの逆引きで実施準備を管理する。原要求を代行する実行モデルはまだない。
+
+実行定義:
+
+残る差異: 対象版の教材・練習環境の提供、実演・動画公開・利用者訓練の実施証跡が未取得。実施者・対象者・開始日・公開先は未確定。
+
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [assurance/decisions/DEC-14.yaml](../assurance/decisions/DEC-14.yaml)
+
+確認先: 依頼者・導入担当・操作を熟知した管理者
+
+再評価を始める条件: 対象環境・担当・実施日と確認条件を合意し、確認記録が揃ったとき
+
+確認する内容と証跡: REVIEW-88〜92で教材/環境の版、提供日・開始日、対象役割、到達/再生/体験、質問回答と残課題を残す。
+
+次の作業: 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。
+
 
 ## 要求からの逆引き
 
@@ -555,7 +605,6 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-F-2-1-2-1](../catalog/specifications/SPEC-F-2-1-2-1.yaml) | false | 医療機関レコードと医療機関ユーザーを、システム管理者が参照・更新・削除する | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
 | [SPEC-F-2-2-1-1](../catalog/specifications/SPEC-F-2-2-1-1.yaml) | false | 救急医療情報連携プラットフォーム上に救急隊QRコードレコードを保持する救急隊QRコードレコードは、以下の情報を保持し、システム管理者が登録する・消防本部/消防署・救急車車両番号・QRコード画像 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
 | [SPEC-F-2-2-2-1](../catalog/specifications/SPEC-F-2-2-2-1.yaml) | false | 救急隊QRコードレコードを、システム管理者が参照・更新・削除する | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | false | 簡潔な画面、文字の視認性・拡大、少ない操作、入力エラー・重要操作の案内、簡易ガイド・練習環境・デモ・訓練を提供する。 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | true | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R24](../catalog/specifications/SPEC-R24.yaml) | true | 必要最低限の保管期間を定め、その経過後に遅滞なく削除する。 | [GAP-07](../assurance/gaps/GAP-07.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) | true | 登録時の状態を搬送先調整中にする。 | [GAP-08](../assurance/gaps/GAP-08.yaml) | 依頼者・YDE拡張の判断担当 |
@@ -596,3 +645,18 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R75](../catalog/specifications/SPEC-R75.yaml) | true | 搬送患者情報の取扱いに関する問合せ窓口を公開する。原資料の窓口はモデル事業の委託事業者である。 | [GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当 |
 | [SPEC-R76](../catalog/specifications/SPEC-R76.yaml) | true | 患者情報の管理等の目的に反せず、変更の必要性、変更後の内容の相当性、その他の事情に照らして合理的な場合にポリシーを改定する。 | [GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当 |
 | [SPEC-R77](../catalog/specifications/SPEC-R77.yaml) | true | ポリシーに重要な変更がある場合、変更の少なくとも1週間前までに、サイトでの公表等の所定の方法で知らせる。 | [GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当 |
+| [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | true | 無駄な情報・デザイン・機能を極力排除し、簡潔で分かりやすい画面とする。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | true | 十分な視認性のあるフォント及び文字サイズを用いる。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R80](../catalog/specifications/SPEC-R80.yaml) | true | ピンチ操作やブラウザの表示サイズ変更等により、画面・文字の大きさをユーザー自身で変更可能にする。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | true | 無駄な手順を極力排除し、最小限の操作でユーザーが使用できるようにする。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | true | 操作の指示・説明・メニュー等では、ユーザーが正確に内容を理解して利用できる用語を使用する。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R83](../catalog/specifications/SPEC-R83.yaml) | true | 各操作の留意点や重要度をユーザーが認識できる文字やボタンの色・サイズを用いる。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R84](../catalog/specifications/SPEC-R84.yaml) | true | ユーザーが操作を間違えないデザインや案内を表示する。原資料の例では受入可否と受入確定の色・配置を分け、押下タイミングを案内する。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R85](../catalog/specifications/SPEC-R85.yaml) | true | 入力形式に問題がある場合、対象項目を容易に見つけられる強調表示を行う。必須項目未入力では該当項目の入力を促す。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R86](../catalog/specifications/SPEC-R86.yaml) | true | 重要な処理を行う前に注意喚起する画面・メッセージを表示する。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R87](../catalog/specifications/SPEC-R87.yaml) | true | エラー時は、ユーザーが容易に問題を解決できるエラーメッセージを表示する。 | [GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当 |
+| [SPEC-R88](../catalog/specifications/SPEC-R88.yaml) | true | 操作に迷った際に方法を参照できる簡易ガイドや詳細な操作説明書・マニュアルを用意する。実証では表裏1枚のラミネート加工ガイドを提供した。 | [GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者 |
+| [SPEC-R89](../catalog/specifications/SPEC-R89.yaml) | true | 実証開始前にユーザーがプラットフォームの操作を体験するための練習環境を提供する。 | [GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者 |
+| [SPEC-R90](../catalog/specifications/SPEC-R90.yaml) | true | 実証開始前に、操作方法を熟知したシステム管理者がデモ操作を実演する。 | [GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者 |
+| [SPEC-R91](../catalog/specifications/SPEC-R91.yaml) | true | 実演内容をいつでも参照できるような動画を実証開始前に公開する。 | [GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者 |
+| [SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | true | 実証開始前に、操作方法を熟知した管理者が同席し、ユーザーが操作して必要に応じ不明点を解消するトレーニングを開催する。 | [GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者 |

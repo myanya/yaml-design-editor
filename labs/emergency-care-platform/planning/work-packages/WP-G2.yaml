@@ -5,7 +5,7 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、外部依存・未着手・再現済み制約を20差異へ整理した。未分解仕様の追加分を再点検する作業が残る。 情報保護の追加7仕様はGAP-20へ対応づけた。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、外部依存・未着手・再現済み制約を22差異へ整理した。追加15仕様は人による確認計画へ対応づけ、実行モデルの範囲は維持した。
 nextAction: WP-20の分解後にWP-40-06で追加仕様とモデル・差異を再点検する。
 evidence: []
 references: []

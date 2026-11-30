@@ -6,15 +6,20 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 情報保護の追加7仕様を再点検し、未実装の運用と未確定の判断をGAP-20へ対応づけた。残る機能・画面・ユーザビリティの追加分は継続する。
+summary: 追加15仕様をGAP-21/22と人による確認計画へ対応づけた。実端末・利用者による確認と導入施策の実施は未着手。残る機能・画面等の追加分も継続する。
 nextAction: WP-20-03/04/05の次の追加分も、実行モデルまたは根拠・確認先付きの差異へ対応づける。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
+- assurance/decisions/DEC-14.yaml
+- assurance/reviews/REVIEW-84.yaml
+- output/verification.md
 references:
 - GAP-03
 - GAP-06
 - GAP-17
+- GAP-21
+- GAP-22
 dependsOn:
 - WP-20-03
 - WP-20-04

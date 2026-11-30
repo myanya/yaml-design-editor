@@ -1,0 +1,11 @@
+id: AS-R83
+title: 文字とボタンによる留意点・重要度の伝達
+specification: SPEC-R83
+baseline: DEC-01
+result: unassessed
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-21
+rationale: 確認計画REVIEW-83を作成したが、利用者・端末での確認又は導入施策の実施証跡は未取得。台帳の構造検証と原資料の読解を、この要求の評価・実行済みとは扱わない。

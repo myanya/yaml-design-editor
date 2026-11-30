@@ -6,14 +6,19 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 74仕様へ評価を拡張した。新規の情報保護7仕様は未充足4・保留3で未実行とし、既存67判定を維持した。
+summary: 89仕様の判定を管理する。既存74判定・39件の実行状態を維持し、追加15件は確認計画だけの未評価・未実行として区別した。
 nextAction: WP-20の残条件の分解に合わせ、モデル・外部確認・未着手を区別して評価する。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml
 - assurance/assessments/AS-R51.yaml
 - assurance/VERIFICATION.md
-references: []
+- assurance/decisions/DEC-14.yaml
+- assurance/reviews/REVIEW-84.yaml
+- output/verification.md
+references:
+- GAP-21
+- GAP-22
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 全対象仕様へ評価を広げる

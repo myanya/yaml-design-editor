@@ -40,3 +40,22 @@
 {#each probes}
 | {id} {title} | {values.期待する失敗理由} |
 {/each}
+
+## 人による確認計画（未実施）
+
+自動テストは計画の構造と参照を検証します。以下の操作や訓練を実施した記録ではありません。
+
+{#each reviews}
+
+### {id} {title}
+
+[確認計画の原本](../assurance/reviews/{id}.yaml) / [対象仕様](../catalog/specifications/{values.対象仕様}.yaml) / [差異と確認先](../assurance/gaps/{values.差異と確認先}.yaml)
+
+- 確認する人: {values.確認する人}
+- 実施前の合意: {values.対象環境と実施前の合意}
+- 初期条件: {values.初期条件}
+- 操作・確認手順: {values.操作・確認手順}
+- 期待結果: {values.期待結果}
+- 残す証跡: {values.残す証跡}
+- 限界: {values.確認範囲の限界}
+{/each}

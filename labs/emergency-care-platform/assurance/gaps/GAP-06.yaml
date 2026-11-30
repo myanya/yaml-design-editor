@@ -1,9 +1,9 @@
 id: GAP-06
 title: 業務モデルの未実装範囲
 kind: unimplemented
-impact: 運用支援・ユーザビリティ/導入支援に未分解の条件が残る。
+impact: 運用支援の親機能行に未分解の条件が残る。
 alternative: ユーザー台帳とQRレコードを追加し、YDEの登録・更新・削除で保守する。QRの生成読取はGAP-10、認証ユーザーの発行失効はGAP-11へ分離した。
-remaining: 運用支援の未分解条件はWP-20へ残す。QR・ユーザーの残差はGAP-10/11、管理者権限はGAP-01、ユーザビリティ・導入訓練はWP-20-04/05で追跡する。情報保護ポリシーの追加7仕様はGAP-20へ分離した。
+remaining: 運用支援の未分解条件はWP-20へ残す。QR・ユーザーの残差はGAP-10/11、管理者権限はGAP-01へ分離した。情報保護の7仕様はGAP-20、表4-1のユーザビリティ・導入支援15仕様はGAP-21/22へ分離した。
 owner: 依頼者・後続設計担当
 revisit: 代表モデルのレビュー後に詳細仕様を追加するとき
 specifications:
@@ -12,7 +12,6 @@ specifications:
 - SPEC-F-2-2-2-1
 - SPEC-F-2-1-1-1
 - SPEC-F-2-1-2-1
-- SPEC-N01
 causes:
 - not-started
 handling: not-started

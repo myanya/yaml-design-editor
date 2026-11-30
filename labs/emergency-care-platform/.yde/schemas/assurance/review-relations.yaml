@@ -1,0 +1,10 @@
+id: review-relations
+kind: relations
+relations:
+- name: review-specification
+  label: 確認する要求仕様
+  inverseLabel: 人による確認計画
+  source:
+  - manual-review
+  target:
+  - specification

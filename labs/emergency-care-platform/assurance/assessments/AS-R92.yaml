@@ -1,0 +1,11 @@
+id: AS-R92
+title: 管理者同席での利用者の操作訓練
+specification: SPEC-R92
+baseline: DEC-01
+result: unassessed
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-22
+rationale: 確認計画REVIEW-92を作成したが、利用者・端末での確認又は導入施策の実施証跡は未取得。台帳の構造検証と原資料の読解を、この要求の評価・実行済みとは扱わない。

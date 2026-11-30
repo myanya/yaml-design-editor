@@ -1,0 +1,12 @@
+id: SPEC-R81
+title: 不要な手順の排除と少ない操作
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-81
+statement: 無駄な手順を極力排除し、最小限の操作でユーザーが使用できるようにする。
+acceptance: 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-81。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

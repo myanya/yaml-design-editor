@@ -5,5 +5,5 @@ pdfPage: 14
 printedPage: '12'
 location: SRC-02 PDF 14ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: 表4-1と前文を本文・ページ描画で照合し、FR-UX-78〜92及びSPEC-R78〜92へ分解した。DEC-14。

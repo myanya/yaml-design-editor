@@ -31,3 +31,6 @@ sections:
 - id: cases
   label: 搬送先調整中
   view: coordinating-cases
+- id: manual-reviews
+  label: 人による確認計画（未実施）
+  view: manual-review-plans

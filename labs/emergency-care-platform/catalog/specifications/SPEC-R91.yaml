@@ -1,0 +1,12 @@
+id: SPEC-R91
+title: いつでも参照できるデモ動画
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-91
+statement: 実演内容をいつでも参照できるような動画を実証開始前に公開する。
+acceptance: 対象利用者が必要な時に対象版の実演動画へ到達・再生でき、開始前に公開されているか確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-91。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。

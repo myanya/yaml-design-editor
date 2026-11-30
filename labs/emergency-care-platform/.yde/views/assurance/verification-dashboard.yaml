@@ -16,3 +16,6 @@ sections:
 - id: probes
   label: 検証処理の負例
   view: verification-probe-cases
+- id: manual-reviews
+  label: 人による確認計画（未実施）
+  view: manual-review-plans

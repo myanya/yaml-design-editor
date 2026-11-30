@@ -1,0 +1,12 @@
+id: SPEC-R78
+title: 簡潔で分かりやすい画面
+kind: nonfunctional
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-N01
+sources:
+- FR-UX-78
+statement: 無駄な情報・デザイン・機能を極力排除し、簡潔で分かりやすい画面とする。
+acceptance: 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。
+notes: 確認手順・未確定条件・証跡はREVIEW-78。基準値、端末、利用者群、重要操作の範囲は資料だけでは確定しない。
