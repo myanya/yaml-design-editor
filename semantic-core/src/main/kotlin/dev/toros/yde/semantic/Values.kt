@@ -103,8 +103,11 @@ object SemanticValues {
      * 評価の結果: 値（得られなければ null）と、埋まらなかった穴・読めなかった項目の名前（初出順）と、
      * 得られなかった理由（集計が値を読めなかった場所など。表示に添える文。無ければ null）。
      * unwritten は、値が得られなかったのが「読み出す参照か値が書かれていないから」だけのとき true（任意の参照が空・参照先の項目に値が無い）。
-     * 参照切れ・参照が 1 つに決まらない・型が合わない・ひな型のプレースホルダが埋まらない、のような誤りでは false。
-     * ビューのセルは、これを理由の無い空欄にする（検査の判定には使わない。検査は今までどおり reason と missing を見る）。
+     * 読み出しを包む式（first・map・単項・extract・四則演算・集計と each の引数・format のひな型）が、その読み出しだけが原因で得られないときも true。
+     * 参照切れ・参照が 1 つに決まらない・読む出現が決まらない・型が合わない・数や日付として読めない・ひな型のプレースホルダが埋まらない、のような誤りが
+     * 式のどこかで 1 つでも起きていれば false（first の別の選択肢で起きたものも含む。誤りを空欄に隠さない）。
+     * ビューのセルは、これを理由の無い空欄にする。検査は値（side）だけ、スキャフォールドは missing を見るので、どちらも影響を受けない。
+     * reason を読むのはビューのセルで、書かれていない参照のあとに誤りが起きた式では、誤りの理由になる。
      */
     class Result(val side: SemanticCheckSide?, val missing: List<String>, val reason: String? = null, val unwritten: Boolean = false)
 
@@ -209,7 +212,7 @@ object SemanticValues {
                 ?: fail("参照先「$id」の出現がありません" + (ref.inDoc?.let { "（in の指定に合う文書）" } ?: ""))
         }
 
-        /** 誤り（参照切れ・参照が 1 つに決まらない・型が合わない・ひな型のプレースホルダが埋まらないなど）で値が得られなかったか。 */
+        /** 誤り（参照切れ・参照が 1 つに決まらない・読む出現が決まらない・型が合わない・ひな型のプレースホルダが埋まらないなど）で値が得られなかったか。 */
         var failed = false
             private set
 
@@ -228,10 +231,21 @@ object SemanticValues {
             return null
         }
 
-        /** 読み出す参照か値が書かれていない（誤りではない）。理由は残す（検査の保留の文面は今までどおり）。 */
+        /** 読み出す参照か値が書かれていない（誤りではない）。理由は残す（あとで誤りが起きたら、fail が誤りの理由に置き換える）。 */
         private fun unwritten(text: String? = null): Nothing? {
             if (reason == null && text != null) { reason = text; reasonUnwritten = true }
             unwrittenRead = true
+            return null
+        }
+
+        /**
+         * 理由の文面を持たない誤り（読む出現が決まらない・値が数や日付として読めない・0 で割る計算など）。文面は足さず
+         * （表示は今までどおり、読めなかった項目の名前か式）、「書かれていないだけ」とは区別する。
+         * 値が得られない場所は、fail・unwritten・これのどれかを通す（どれも通さずに null を返すと、first の別の選択肢の
+         * 「書かれていない」だけが残り、誤りが空欄に隠れる）。null のリテラルと、引数の null をそのまま返す場所は除く。
+         */
+        private fun undetermined(): Nothing? {
+            failed = true
             return null
         }
 
@@ -252,7 +266,8 @@ object SemanticValues {
                 when {
                     !input.isScalar && expr.fn == ValueExpr.UnaryFn.LENGTH -> fail("length は文字数です（配列の件数は count で数えます）: ${input.text}")
                     !input.isScalar -> fail("${expr.fn.id} はスカラーだけを受け取ります: ${input.text}")
-                    else -> SemanticExpression.unary(expr.fn, input.text)?.let { text ->
+                    // 値が数や日付として読めないときは、理由の文面を持たない誤り
+                    else -> (SemanticExpression.unary(expr.fn, input.text) ?: undetermined())?.let { text ->
                         // 文字数・数の読み・年月日の数は数値、週の初めは日付、大文字と小文字・年月（2026-10）はそのまま文字（順序の種類は決まらない＝文字の順）
                         val kind = when (expr.fn) {
                             ValueExpr.UnaryFn.LENGTH, ValueExpr.UnaryFn.NUMBER,
@@ -273,8 +288,8 @@ object SemanticValues {
             }
             // 参照の本数（SP-03）: グラフの隣接から数える。出ていく参照は相手が見つからないものも数え（CALC-20）、
             // 入ってくる参照はエンティティへの参照を数える。値の読み出しではないため、出現は選ばない
-            is ValueExpr.RefCount -> node(expr.of)?.takeIf { it.kind == QueryNodeKind.ENTITY }?.let { node ->
-                val graph = env.graph ?: return@let null
+            is ValueExpr.RefCount -> (node(expr.of)?.takeIf { it.kind == QueryNodeKind.ENTITY } ?: undetermined())?.let { node ->
+                val graph = env.graph ?: return@let undetermined()
                 val refs = when (expr.dir) {
                     QueryDir.OUT -> graph.ownRefs(node.id)
                     QueryDir.IN -> env.refsInto(node.id)
@@ -296,8 +311,8 @@ object SemanticValues {
             }
             // 書かれた場所の数（SP-05）: その ID が書かれている場所のうち、指定（スキーマ・ファイル・役割）に合うものを数える。
             // distinct: type は、合う場所で宣言されているエンティティ型の種類を数える（元の値に、型の並びを添える）
-            is ValueExpr.OccurrenceCount -> node(expr.of)?.takeIf { it.kind == QueryNodeKind.ENTITY }?.let { node ->
-                val graph = env.graph ?: return@let null
+            is ValueExpr.OccurrenceCount -> (node(expr.of)?.takeIf { it.kind == QueryNodeKind.ENTITY } ?: undetermined())?.let { node ->
+                val graph = env.graph ?: return@let undetermined()
                 val occurrences = graph.entities[node.id]?.occurrences.orEmpty()
                     .filter { expr.matches(it.schemaId, env.rel(it.document), it.role) }
                 if (expr.distinct == null) {
@@ -317,7 +332,8 @@ object SemanticValues {
         private fun arithOf(expr: ValueExpr.Arith): SemanticCheckSide? {
             val operands = expr.operands.map { eval(it) ?: return null }
             if (operands.any { !it.isScalar }) return fail(if (expr.op == ValueExpr.ArithOp.DAYS_BETWEEN) "日付の差はスカラーだけを受け取ります" else "四則演算はスカラーだけを受け取ります")
-            val text = SemanticExpression.arith(expr.op, operands.map { it.text }) ?: return null
+            // 数や日付として読めない値・0 で割る計算は、理由の文面を持たない誤り
+            val text = SemanticExpression.arith(expr.op, operands.map { it.text }) ?: return undetermined()
             // 計算結果は特定の1か所に書かれた値ではない——式（3 + 12）を元の値として示し、移動先は最初の値の場所
             val first = operands.firstOrNull { it.sourceDocument != null }
             return SemanticCheckSide(
@@ -335,14 +351,19 @@ object SemanticValues {
          */
         private fun get(expr: ValueExpr.Get): SemanticCheckSide? {
             val pretty = PathPattern.pretty(expr.path)
-            val occ = occurrence(ValueExpr.ScopeRef(expr.of, expr.inDoc, expr.via)) ?: run {
+            val scope = ValueExpr.ScopeRef(expr.of, expr.inDoc, expr.via)
+            val occ = occurrence(scope) ?: run {
                 missing += pretty
+                // 参照を辿る読み出しは、辿る中で「書かれていない」か誤りかを決めている。それ以外で読む出現が決まらない
+                // （束縛が無い・in の指定に合う出現が無い・決めた出現の候補が無い）のは、値が書かれていないのとは別
+                if (expr.via.isEmpty() || scope in env.assignment) undetermined()
                 return fallbackSide()
             }
             val id = node(expr.of)?.id
             if (expr.spreads) {
                 val element = SemanticExpression.nodeAt(env.tree, occ, emptyList()) ?: run {
                     missing += pretty
+                    undetermined()
                     return fallbackSide()
                 }
                 val elements = spreadElements(element, expr.path, occ, prefix = null) ?: return fallbackSide()
@@ -353,7 +374,8 @@ object SemanticValues {
             return when (node) {
                 null -> {
                     missing += pretty
-                    unwritten()
+                    // 要素は読めて、その中のパスに値が無い＝書かれていない。要素そのものが読めない（文書を読めない）のは別
+                    if (SemanticExpression.nodeAt(env.tree, occ, emptyList()) != null) unwritten() else undetermined()
                     fallbackSide()
                 }
                 is YNode.Scalar -> {

@@ -970,6 +970,52 @@ class ViewsTest {
     }
 
     @Test
+    fun `書かれていない読み出しを包む式のセルも空欄になり first の別の選択肢の誤りは空欄に隠れない`() {
+        writeDerivedFixtures()
+        write(
+            "attrs.yaml",
+            """
+            attrs:
+              - id: FLD-TITLE
+                vtype: VT-TITLE
+              - id: FLD-FREE
+              - id: FLD-NOTE
+                vtype: VT-NOTE
+            """,
+        )
+        write(
+            "_views/fld-lengths.yaml",
+            """
+            id: fld-lengths
+            rows: { idPattern: "FLD-*" }
+            order: { schemaId: attr }
+            columns:
+              - { label: 倍, schemaId: attr, value: { multiply: [{ via: vtype, in: { schemaId: vt }, path: maxLength }, 2] } }
+              - { label: 大文字, schemaId: attr, value: { upper: { via: vtype, in: { schemaId: vt }, path: name } } }
+              - label: 最大長か年
+                schemaId: attr
+                value: { first: [{ via: vtype, in: { schemaId: vt }, path: maxLength }, { year: { via: vtype, in: { schemaId: vt }, path: name } }] }
+            """,
+        )
+        val workspace = Workspace.open(ws)
+        val loaded = Views.load(ws, workspace.schemas)
+        assertTrue(loaded.errors.isEmpty(), loaded.errors.toString())
+        val rows = Views.resolve(loaded.view("fld-lengths")!!, workspace.index, workspace::treeOf)
+        fun cells(id: String) = rows.first { it.id == id }.cells
+        fun text(id: String) = cells(id).map { (it.value as? YNode.Scalar)?.value?.toString() }
+
+        assertEquals(listOf("200", "タイトル", "100"), text("FLD-TITLE"))
+        // 参照が書かれていない行: 四則演算・単項・first で包んだ読み出しも、理由の無い空欄
+        assertEquals(listOf(null, null, null), text("FLD-FREE"))
+        assertEquals(listOf(null, null, null), cells("FLD-FREE").map { it.trace })
+        // 参照先に最大長が無い行: 四則演算の引数が書かれていないだけなので空欄。名前は読める
+        assertEquals(listOf(null, "メモ", null), text("FLD-NOTE"))
+        assertNull(cells("FLD-NOTE")[0].trace)
+        // first の 1 つ目は書かれていないだけ、2 つ目は名前（メモ）が日付として読めない誤り: 空欄にせず、今までどおり値なしの理由を残す
+        assertEquals("埋まらない穴: {maxLength}", cells("FLD-NOTE")[2].trace?.raw)
+    }
+
+    @Test
     fun `computed column is rejected with a hint that shows the equivalent value column`() {
         writeDerivedFixtures()
         write(

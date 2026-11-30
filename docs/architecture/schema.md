@@ -147,6 +147,8 @@
 - **順序の種類**（`ValueExpr.OrderKind`＝number / date / time / datetime）: `min` / `max`・順序の比較（`lt` / `lte` / `gt` / `gte`）・行の並びの比べ方。式に `type` を書かなければ、値を読んだ項目の型（`OrderKind.ofType`。環境の `fieldAt` が引く定義）で決め、決まらなければ数値。表記から意味を決めない。
   読んだ値は `SemanticCheckSide.kind` に種類を持ち（読み出しは項目の型・集計は決めた種類・計算は数値・決まった値は null）、比較は `term.kind ?: left.kind ?: right.kind`。日付などの読みと順序は `ValueSemantics` の 1 か所。
 - **集計の規則**: 値が書かれていない・種類として読めない要素が 1 つでもあれば得られない（理由は `Result.reason`）。最小・最大の出どころは選ばれた要素、来歴は全ての要素。計算は `SemanticExpression.aggregateDetailed` の 1 実装で、検査とビューが共有する。
+- **得られない値の 3 つの区別**: 評価器（`SemanticValues` の `Eval`）の中で値が得られない場所は、`fail`（理由の文面つきの誤り）・`undetermined`（文面を持たない誤り）・`unwritten`（読み出す参照か値が書かれていないだけ）のどれかを通す。
+  `Result.unwritten` は、書かれていない読み出しだけが原因のとき true で、読み出しを引数にした式（`first`・`map`・単項・`extract`・四則演算・集計）にも伝わる。誤りが 1 つでもあれば false。使うのはビューの値の式の列（[transform.md「計算列と決定論的射影」](transform.md)）。
 - **使う側**: 新しい文書のファイル名（`filePattern`）・ひな型の中身（`scaffold`）・ビューの列 `value`（[views.md](views.md)）。
 - 印を読むのは読み取り・評価・「式として読めるか」の検証だけで、走査・検査は式を評価しない。置き場は semantic-core（印・読み取り・評価・文面）と workspace-core（ファイル名の決まり）。
 

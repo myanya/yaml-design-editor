@@ -203,6 +203,82 @@ class SemanticViaTest {
     }
 
     @Test
+    fun `書かれていない読み出しを包む式は 書かれていないだけになる`() {
+        // FLD-FREE は vtype（参照）も nothing（値）も書いていない
+        fun result(raw: Any?) = SemanticValues.evaluateDetailed(ValueExpr.parseValue(raw, "x"), env("FLD-FREE", 1))
+        val noRef = mapOf("via" to "vtype", "path" to "name")
+        val noValue = mapOf("path" to "nothing")
+        val wrapped = listOf(
+            noRef, noValue,
+            mapOf("first" to listOf(noRef, noValue)),
+            mapOf("map" to noValue, "using" to mapOf("a" to "b")),
+            mapOf("upper" to noRef), mapOf("year" to noValue), mapOf("length" to noValue),
+            mapOf("extract" to listOf(noValue, "[0-9]+")),
+            mapOf("add" to listOf(noValue, 1)), mapOf("multiply" to listOf(2, noRef)),
+            mapOf("sum" to noValue), mapOf("count" to noValue), mapOf("max" to noRef),
+            mapOf("each" to noValue, "value" to mapOf("path" to "note")),
+            mapOf("format" to noValue),
+            mapOf("first" to listOf(mapOf("upper" to noRef), mapOf("add" to listOf(noValue, 1)))),
+        )
+        for (raw in wrapped) {
+            val r = result(raw)
+            assertNull(r.side, raw.toString())
+            assertTrue(r.unwritten, "書かれていないだけのはず: $raw（理由: ${r.reason}）")
+        }
+    }
+
+    @Test
+    fun `誤りが 1 つでもあれば first の別の選択肢が書かれていないだけでも 書かれていないだけにならない`() {
+        fun result(raw: Any?, id: String = "FLD-TITLE", index: Int = 0) = SemanticValues.evaluateDetailed(ValueExpr.parseValue(raw, "x"), env(id, index))
+        // FLD-TITLE: nothing は書かれていない（誤りではない）。vtype の参照先の name は「タイトル」（数でも日付でもない）
+        val noValue = mapOf("path" to "nothing")
+        val name = mapOf("via" to "vtype", "in" to mapOf("schemaId" to "vt"), "path" to "name")
+        val errors = mapOf(
+            // 理由の文面を持たない誤り（今までは、first の中で書かれていない読み出しと並ぶと、空欄に隠れた）
+            "日付として読めない" to mapOf("year" to name),
+            "数として読めない" to mapOf("number" to name),
+            "計算できない" to mapOf("add" to listOf(name, 1)),
+            "0 で割る" to mapOf("divide" to listOf(mapOf("via" to "vtype", "in" to mapOf("schemaId" to "vt"), "path" to "maxLength"), 0)),
+            "束縛が無い" to mapOf("path" to "name", "of" to "nobody"),
+            "in の指定に合う出現が無い" to mapOf("path" to "name", "in" to mapOf("schemaId" to "grp")),
+            "束縛が無い参照の本数" to mapOf("refCount" to mapOf("of" to "nobody", "dir" to "out")),
+            // 理由の文面を持つ誤り
+            "参照が複数" to mapOf("via" to "tags", "path" to "name"),
+            "参照切れ" to mapOf("via" to "vtype", "in" to mapOf("schemaId" to "grp"), "path" to "label"),
+            "合う部分が無い" to mapOf("extract" to listOf(name, "[0-9]+")),
+            "プレースホルダが埋まらない" to "{nothing}/{id}",
+            "配列の要素に値が無い" to mapOf("path" to "links[*].nothing"),
+            "要素ごとの値が得られない" to mapOf("each" to mapOf("path" to "links"), "value" to mapOf("path" to "nothing")),
+            "配列でない引数の集計" to mapOf("sum" to mapOf("path" to "id")),
+        )
+        for ((label, error) in errors) {
+            val alone = result(error)
+            assertNull(alone.side, "$label: ${alone.side?.text}")
+            assertEquals(false, alone.unwritten, label)
+            // first の中で、書かれていない読み出しの前でも後ろでも、誤りは隠れない
+            for (options in listOf(listOf(noValue, error), listOf(error, noValue), listOf(mapOf("upper" to noValue), error))) {
+                val r = result(mapOf("first" to options))
+                assertNull(r.side, "$label: ${r.side?.text}")
+                assertEquals(false, r.unwritten, "$label が空欄に隠れます: $options")
+            }
+            // 誤りの式を包んでも同じ
+            assertEquals(false, result(mapOf("first" to listOf(noValue, mapOf("upper" to error)))).unwritten, "$label（upper で包む）")
+        }
+        // 理由の文面: 書かれていない参照のあとに誤りが起きたら誤りの理由。文面を持たない誤りでは、先に入った理由のまま
+        val noRef = mapOf("via" to "vtype", "path" to "name")
+        val dangling = mapOf("via" to "vtype", "in" to mapOf("schemaId" to "grp"), "path" to "label")
+        assertEquals("vtype に参照が書かれていません", result(mapOf("first" to listOf(noRef, mapOf("path" to "nothing"))), "FLD-FREE", 1).reason)
+        assertEquals("vtype に参照が書かれていません", result(mapOf("first" to listOf(noRef, mapOf("year" to mapOf("path" to "id")))), "FLD-FREE", 1).reason)
+        val noGroup = mapOf("via" to listOf("vtype", "group"), "path" to "label")
+        assertEquals("group に参照が書かれていません", result(noGroup, "FLD-NOTE", 2).reason)
+        assertEquals("参照先「VT-NOTE」の出現がありません（in の指定に合う文書）", result(mapOf("first" to listOf(noGroup, dangling)), "FLD-NOTE", 2).reason)
+        // 値が得られれば、途中の選択肢が何であっても、書かれていないだけではない
+        val fallback = result(mapOf("first" to listOf(noValue, mapOf("year" to name), "既定")))
+        assertEquals("既定", fallback.side?.text)
+        assertEquals(false, fallback.unwritten)
+    }
+
+    @Test
     fun `入れ物を書いてもいまの要素が末尾に続く`() {
         // 穴 {vtype} は写像行にも値型の定義にも無く、行の要素（いまの要素）で埋まる
         val expr = ValueExpr.parseValue(
