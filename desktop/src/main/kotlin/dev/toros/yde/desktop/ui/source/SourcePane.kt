@@ -53,7 +53,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import dev.toros.yde.app.schema.fieldAt
 import dev.toros.yde.app.validate.Issue
-import dev.toros.yde.app.validate.Validator
 import dev.toros.yde.semantic.schema.FieldType
 import dev.toros.yde.yaml.SourcePositions
 import dev.toros.yde.yaml.YamlPositions
@@ -194,13 +193,8 @@ fun SourcePane(state: AppState, doc: OpenDocument) {
 
     // この文書の検証の指摘（右パネルと同じ材料。パスのある指摘だけ）
     val issues = remember(doc, doc.version, state.indexVersion, state.editVersion) {
-        val root = doc.root ?: return@remember emptyList<Issue>()
-        Validator.validate(
-            root, doc.parseError, state.documentOf(doc.file), doc.schema, state.overlayIndex(),
-            indexed = state.isIndexed(doc.file), allSchemas = state.schemas,
-            loader = state.unsavedFirstTree(), relations = state.relations, enforcement = state.enforcement,
-            files = state.filePolicy, fileExists = state::fileExists, layout = state.layout,
-        ).filter { it.path.isNotEmpty() && it.severity != Severity.INFO }
+        if (doc.root == null) return@remember emptyList<Issue>()
+        state.validateOpen(doc).filter { it.path.isNotEmpty() && it.severity != Severity.INFO }
     }
     val issueLines = remember(issues, positions) {
         issues.groupBy { positions.lineOf(it.path) ?: -1 }.filterKeys { it >= 0 }

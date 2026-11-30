@@ -29,7 +29,7 @@ object WorkspaceCheckRunner {
      */
     fun validateAll(loaded: LoadedWorkspace): Map<DocumentId, DocumentValidation> =
         validateAll(loaded.schemas, loaded.declarations, loaded.layout, loaded.snapshot.documents, loaded.derived,
-            fileExists = loaded.fileExists)
+            fileExists = loaded.fileExists, storeTexts = loaded.storeTexts)
 
     fun validateAll(
         schemas: List<WorkspaceSchema>,
@@ -43,6 +43,8 @@ object WorkspaceCheckRunner {
         indexedOf: (DocumentId) -> Boolean = { layout.inLedger(it.value) || layout.isReserved(it.value) },
         /** ファイルがあるか（file 型の値の存在の検査）。null なら存在は見ない。許可の決まりは layout.files。 */
         fileExists: ((String) -> Boolean)? = null,
+        /** 保存された文字（YAML の構文エラーで文書の集合に入らない定義を、読み込みエラーの文面で区別するのに使う。渡さなければ見ない）。 */
+        storeTexts: Map<DocumentId, String> = emptyMap(),
     ): Map<DocumentId, DocumentValidation> {
         val snapshot = derived.semantic
         val schemaById = schemas.associateBy { it.id }
@@ -58,7 +60,7 @@ object WorkspaceCheckRunner {
             files = layout.files, fileExists = fileExists, layout = layout,
         )
         // 生成の定義・規則ライブラリの読み込みエラー（transforms ゾーンの文書。生成の読み込みと同じ結果を、文書の指摘として出す）
-        val definitionIssues by lazy { Generators.loadIssues(documents, layout) }
+        val definitionIssues by lazy { Generators.loadIssues(documents, layout, storeTexts) }
         val out = LinkedHashMap<DocumentId, DocumentValidation>()
         for ((id, document) in documents.entries.sortedBy { it.key.value }) {
             if (only != null && id !in only) continue
@@ -83,8 +85,9 @@ object WorkspaceCheckRunner {
 
     /**
      * 文書の検証の結果に、定義の読み込みエラーの指摘（Generators.loadIssues）を追加する。
-     * ほかのエラー（メタスキーマの必須・未知のキーなど）がある文書には追加しない: 同じ原因を 2 回出さないため。
+     * 重さが ERROR の指摘（メタスキーマの必須・型の違いなど）がある文書には追加しない: 同じ原因を 2 回出さないため。
      * そのエラーを直しても定義を読み込めなければ、そのときに読み込みエラーが出る（読み込めない定義の文書には、必ずエラーが 1 つ以上出る）。
+     * WARNING だけの文書には追加する（メタスキーマの未知のキーは WARNING なので、その WARNING と読み込みエラーの両方が出る）。
      */
     fun withDefinitionIssues(validation: DocumentValidation, extra: List<CheckIssue>): DocumentValidation =
         if (extra.isEmpty() || validation.issues.any { it.severity == Severity.ERROR }) validation

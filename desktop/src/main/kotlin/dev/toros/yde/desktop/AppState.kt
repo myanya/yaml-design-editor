@@ -1270,6 +1270,15 @@ class AppState(
 
     fun workspaceRecords(): List<WorkspaceRecord> = documents.workspaceRecords()
 
+    /**
+     * 開いている文書の検証（未保存編集込みの「見たまま」。セッション側）。サイドパネル・ステータスバー・ソースの行の印・フォームの入力枠が、
+     * この 1 つを読む（生成の定義の読み込みエラーも含む）。索引と編集の版を読むので、`remember` のキーには doc.version・indexVersion・editVersion を含める。
+     */
+    fun validateOpen(doc: OpenDocument): List<Issue> {
+        indexVersion; editVersion
+        return documents.validateDocument(doc.state)
+    }
+
     /** ワークスペース全体の検証（未保存編集込みの「見たまま」。セッション側）。検証タブの「全体」スコープが読む。 */
     fun validateWorkspace(): List<Pair<Path, List<Issue>>> = documents.validateWorkspace()
 

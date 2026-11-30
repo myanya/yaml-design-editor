@@ -18,6 +18,7 @@ import dev.toros.yde.app.schema.SchemaDef
 import dev.toros.yde.app.schema.SchemaInference
 import dev.toros.yde.app.validate.Issue
 import dev.toros.yde.app.validate.Readiness
+import dev.toros.yde.app.validate.ValidationResult
 import dev.toros.yde.app.validate.Validator
 import dev.toros.yde.semantic.RefactoringPlan
 import dev.toros.yde.semantic.RefactoringRequest
@@ -51,6 +52,7 @@ import dev.toros.yde.workspace.PathMove
 import dev.toros.yde.workspace.PreparedActionInput
 import dev.toros.yde.workspace.ScaffoldSource
 import dev.toros.yde.workspace.StoreConflictException
+import dev.toros.yde.workspace.WorkspaceCheckRunner
 import dev.toros.yde.workspace.WorkspaceDerivedState
 import dev.toros.yde.workspace.WorkspaceOperation
 import dev.toros.yde.workspace.WorkspacePaths
@@ -1196,10 +1198,39 @@ class DocumentSession(private val editClock: () -> Long = System::currentTimeMil
                 shareEvaluations = true,  // 未保存の編集を重ねた索引と、未保存を優先する loader
                 files = filePolicy, fileExists = ::fileExists, layout = layout,
             )
-            // 生成の定義・規則ライブラリの読み込みエラー（保存された内容が基準。スキーマ文書と同じく、保存で反映する）
-            val issues = dev.toros.yde.workspace.WorkspaceCheckRunner.withDefinitionIssues(validated, cw.definitionIssues(documentOf(file))).issues
+            val issues = withLoadErrors(file, validated, unsaved = cached?.dirty == true)
             if (issues.isEmpty()) null else file to issues
         }
+    }
+
+    /**
+     * 開いている文書 1 つの検証（「見たまま」＝未保存の編集を重ねた索引と、未保存を優先する loader）。画面の指摘（サイドパネル・
+     * ステータスバーの件数・ソースの行の印・フォームの入力枠の色）は、この 1 つを呼ぶ（部品ごとに Validator を組み立てない）。
+     * 全体の検証（validateWorkspace）と同じく、生成の定義・規則ライブラリの読み込みエラーも追加する。
+     */
+    fun validateDocument(doc: DocumentState): List<Issue> {
+        val validated = Validator.validateDetailed(
+            doc.root, doc.parseError, documentOf(doc.file), doc.schema, overlayIndex(),
+            indexed = isIndexed(doc.file), allSchemas = schemas,
+            loader = unsavedFirstTree(), relations = relations, enforcement = enforcement,
+            files = filePolicy, fileExists = ::fileExists, layout = layout,
+        )
+        return withLoadErrors(doc.file, validated, unsaved = doc.dirty)
+    }
+
+    /**
+     * 生成の定義・規則ライブラリの読み込みエラーを、文書の指摘に追加する。読み込みエラーは保存した内容が基準（スキーマ文書と同じく、保存で反映する）
+     * なので、未保存の編集がある文書では、編集した内容の結果ではないことを文面に添える（直しても、保存するまで指摘が残るため）。
+     */
+    private fun withLoadErrors(file: Path, validated: ValidationResult, unsaved: Boolean): List<Issue> {
+        val extra = core?.definitionIssues(documentOf(file)).orEmpty()
+        val noted = if (unsaved) extra.map { it.copy(message = it.message + UNSAVED_LOAD_ERROR_NOTE) } else extra
+        return WorkspaceCheckRunner.withDefinitionIssues(validated, noted).issues
+    }
+
+    companion object {
+        /** 未保存の編集がある文書の、定義の読み込みエラーの文面に添える注記。 */
+        const val UNSAVED_LOAD_ERROR_NOTE = "（保存した内容での結果です。この文書には未保存の編集があります。保存すると、編集した内容で調べ直します）"
     }
 
     /** コマンドパレットの本文検索（R17-04）: 構造検索を未保存編集込みの「見たまま」で実行する。 */

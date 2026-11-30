@@ -105,7 +105,7 @@ Core Calculus 上は既存の変更記録のまとめ方に限り、Rewrite の�
 - **基本操作**: 欄のキー（Tab・Enter・Ctrl+/・Ctrl+D・Alt+↑↓・Ctrl+F / H / G・F3）は `SourcePane.handleEditorKey` が受け、規則は `SourceEditing` に閉じる（文字列と選択範囲を受けて返す）。日本語入力の変換中（`composition != null`）は Enter と Tab を奪わない。
 - **検索の見せ方**: 一致の強調は色分けと同じ `OutputTransformation`、現在行の背景は欄の `drawBehind`。一致や行へ移動したときのスクロールは `revealRequest` を見た `LaunchedEffect` が配置結果から行の位置を取って行う。検索・置換の入力と現在の一致は操作の途中なので `remember`（`SourceUi`）。
 - **場所の 2 つの読み方**: 解析できた文字列（`OpenDocument.sourceParsed`）の位置の表 `YamlPositions` は正確（フロー表記・引用符つきのキーも）で、指摘のパス→行、ホバーと Ctrl+クリックの位置→パスに使う。今の文字列が解析できた文字列と違う間（打っている最中）は値の色付きを出さず、行の印だけ出す。打っている最中に親のパスを知る補完は `SourceContext` がインデントから読む。
-- **スキーマと索引の使い方**: 指摘は右パネルと同じ `Validator.validate`（文書 1 つ）で、パスの無い指摘は印にしない。補完のキー名は `schema.effectiveFields`（enum の cases も展開）から既にあるキーを除いたもの、ID は `state.overlayIndex()`（未保存を含む）、enum は `values`（label は添えるだけ）。
+- **スキーマと索引の使い方**: 指摘は右パネルと同じ `AppState.validateOpen`（開いている文書 1 つの検証）で、パスの無い指摘は印にしない。補完のキー名は `schema.effectiveFields`（enum の cases も展開）から既にあるキーを除いたもの、ID は `state.overlayIndex()`（未保存を含む）、enum は `values`（label は添えるだけ）。
 - **指摘からソースへ**: 右パネルの指摘・参照のクリックは、ソースを見ている間は `highlightPath` をソースの行に写す（`navigateToPath` / `navigateToOccurrence` はソースのタブを保つ）。
 - **折り畳みは表示だけ**: 文字列（`TextFieldState`）は変えず、`OutputTransformation` で隠れた範囲を抜いて見出しの末尾に「⋯ n 行」を添える。欄の配置は表示の文字列のものになるので、カーソル・一致・ホバーの位置は `FoldView.displayOffset` / `originalOffset` で行き来し、行番号は表示の行を描いて元の行の番号を出す。
 - **折り畳みの覚えと解除**: 覚えは見出しのキーのパス（`ScreenMemory.sourceFolds`）で、行は位置の表から引く＝行がずれても追随する。検索・ジャンプで隠れた行へ行く前に `unfoldAt` で広げ、畳んだ区画にカーソルが入ったら見出しの末尾へ寄せる。

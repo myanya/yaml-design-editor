@@ -27,7 +27,6 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.window.Window
 import dev.toros.yde.app.index.IdIndex
 import dev.toros.yde.yaml.validate.Severity
-import dev.toros.yde.app.validate.Validator
 import java.nio.file.Path
 import dev.toros.yde.desktop.AppState
 import dev.toros.yde.desktop.pendingInboxCount
@@ -488,15 +487,7 @@ fun StatusBar(state: AppState, engine: AutomationEngine?, inboxCount: Int, onOpe
         if (doc != null) {
             doc.version
             state.indexVersion
-            val issues = remember(doc, doc.version, state.indexVersion, state.editVersion) {
-                Validator.validate(
-                    doc.root, doc.parseError, state.documentOf(doc.file), doc.schema, state.overlayIndex(),
-                    indexed = state.isIndexed(doc.file), allSchemas = state.schemas,
-                    loader = state.unsavedFirstTree(),
-                    relations = state.relations, enforcement = state.enforcement,
-                    files = state.filePolicy, fileExists = state::fileExists, layout = state.layout,
-                )
-            }
+            val issues = remember(doc, doc.version, state.indexVersion, state.editVersion) { state.validateOpen(doc) }
             val errors = issues.count { it.severity == Severity.ERROR } + state.schemaErrors.size
             val warnings = issues.count { it.severity == Severity.WARNING }
             Text(

@@ -21,7 +21,6 @@ import dev.toros.yde.app.index.IdIndex
 import dev.toros.yde.yaml.model.YNode
 import dev.toros.yde.yaml.model.getAt
 import dev.toros.yde.yaml.validate.Severity
-import dev.toros.yde.app.validate.Validator
 import dev.toros.yde.semantic.schema.FieldType
 import dev.toros.yde.desktop.AppState
 import dev.toros.yde.desktop.OpenDocument
@@ -76,13 +75,7 @@ fun FormView(state: AppState, doc: OpenDocument, docView: DocViewDef? = null) {
     }
     // 検証指摘のパス索引（UX-14）: 指摘のあるフィールドの入力枠を色づけする（全指摘種別に効く）
     val fieldIssues = remember(doc, doc.version, state.indexVersion, state.editVersion) {
-        Validator.validate(
-            doc.root, doc.parseError, state.documentOf(doc.file), doc.schema, state.overlayIndex(),
-            indexed = state.isIndexed(doc.file), allSchemas = state.schemas,
-            loader = state.unsavedFirstTree(),
-            relations = state.relations, enforcement = state.enforcement,
-            files = state.filePolicy, fileExists = state::fileExists, layout = state.layout,
-        )
+        state.validateOpen(doc)
             .filter { it.path.isNotEmpty() && it.severity != Severity.INFO }
             .groupBy({ it.path }) { it.severity }
             .mapValues { (_, sevs) -> if (Severity.ERROR in sevs) Severity.ERROR else Severity.WARNING }

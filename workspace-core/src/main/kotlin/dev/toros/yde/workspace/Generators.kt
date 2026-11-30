@@ -201,13 +201,14 @@ object Generators {
         return RuleLibrary(id, name ?: id, description, checked.rules.map { it.id }.distinct(), source, rules)
     }
 
+    private fun missingLibrary(where: String, id: String, libraries: Map<String, RuleLibrary>) =
+        "$where.uses: 規則ライブラリ「$id」がありません（ある規則ライブラリ: ${libraries.keys.sorted().joinToString(", ").ifEmpty { "なし" }}）"
+
     /** 自分の規則の後ろへ、取り込む規則ライブラリの規則を合成する。同じ名前の規則が 2 か所にあればエラー（黙って別案に混ぜない）。 */
     private fun mergedRules(own: Any?, uses: List<String>, libraries: Map<String, RuleLibrary>, where: String): Any? {
         if (uses.isEmpty()) return own
         uses.groupBy { it }.filterValues { it.size > 1 }.keys.firstOrNull()?.let { error("$where.uses: 規則ライブラリ「$it」を 2 回書いています") }
-        val used = uses.map { id ->
-            libraries[id] ?: error("$where.uses: 規則ライブラリ「$id」がありません（ある規則ライブラリ: ${libraries.keys.sorted().joinToString(", ").ifEmpty { "なし" }}）")
-        }
+        val used = uses.map { id -> libraries[id] ?: error(missingLibrary(where, id, libraries)) }
         // 配列でない rules を変換定義の読み取りは無いものとして扱うので、取り込んだ規則まで黙って落とさないように、ここで止める
         val ownRules = own as? List<*> ?: if (own == null) emptyList<Any?>() else error("$where.rules は規則の配列で書きます")
         fun label(library: RuleLibrary) = "規則ライブラリ「${library.id}」（${WorkspaceLayout.nameInZone(library.source.value)}）"
@@ -297,6 +298,13 @@ object Generators {
         val failures = mutableListOf<LoadError>()
         val failed = LinkedHashMap<String, String>()
         val unidentified = mutableListOf<String>()
+        // putIfAbsent は新しく入れたときに null を返すので、戻り値で「ID が分からない」と判定しない
+        fun remember(known: String?, where: String) {
+            if (known != null) failed.putIfAbsent(known, where) else unidentified += where
+        }
+        // YAML の構文エラーの文書（ID → 文書名。ID が分からない文書は名前だけ）。uses のエラーで、規則ライブラリが無い場合と区別する
+        val yamlFailed = LinkedHashMap<String, String>()
+        val yamlUnidentified = mutableListOf<String>()
         texts.entries
             .filter { (id, _) -> layout.zoneOf(id.value) == WorkspaceLayout.Zone.TRANSFORMS && id !in documentsOf && !WorkspaceReader.hiddenPath(id.value, layout) }
             .sortedBy { WorkspaceLayout.nameInZone(it.key.value) }
@@ -304,7 +312,9 @@ object Generators {
                 val error = yamlError(id, text) ?: return@forEach
                 failures += error
                 val where = WorkspaceLayout.nameInZone(id.value)
-                ID_LINE.find(text)?.groupValues?.get(1)?.let { failed.putIfAbsent(it, where) } ?: run { unidentified += where }
+                val known = ID_LINE.find(text)?.groupValues?.get(1)
+                remember(known, where)
+                if (known != null) yamlFailed.putIfAbsent(known, where) else yamlUnidentified += where
             }
         val documents = documentsOf.entries
             .filter { layout.zoneOf(it.key.value) == WorkspaceLayout.Zone.TRANSFORMS }
@@ -329,7 +339,7 @@ object Generators {
             // 読み込めなかった定義は、ID が分かれば「読み込みエラーの定義」として覚える（依存先のエラーで、定義が無い場合と区別する）
             fun fail(message: String): GeneratorDef? {
                 failures += LoadError(message, listOf(id))
-                idOf(raw)?.let { failed.putIfAbsent(it, where) } ?: run { unidentified += where }
+                remember(idOf(raw), where)
                 return null
             }
             val uses = ((raw as? Map<*, *>)?.get("uses") as? List<*>).orEmpty().map { it.toString() }
@@ -339,6 +349,10 @@ object Generators {
                     used in broken -> "$where.uses: 規則ライブラリ「$used」にエラーがあるため、取り込めません（規則ライブラリのエラーを先に直します）"
                     used in generators -> "$where.uses: 「$used」は規則ライブラリではありません（${WorkspaceLayout.nameInZone(generators.getValue(used).value)} は生成の定義です。" +
                         "取り込めるのは kind: $KIND_LIBRARY の定義だけです）"
+                    // YAML の構文エラーの文書は、規則ライブラリとして読み込めていない。「ありません」でなく、読み込みエラーと報告する
+                    used in yamlFailed -> "$where.uses: 規則ライブラリ「$used」は読み込みエラーです（${yamlFailed.getValue(used)}。その文書のエラーを先に直します）"
+                    yamlUnidentified.isNotEmpty() -> missingLibrary(where, used, byId) +
+                        "。読み込みエラーの文書があります（${yamlUnidentified.joinToString(", ")}）。その文書の規則ライブラリなら、先にそのエラーを直します"
                     else -> null
                 }
             }
@@ -368,11 +382,14 @@ object Generators {
      * 定義の読み込みエラーを、文書ごとの指摘にしたもの（文書の検証に出す。文面は生成の errors と同じで、文書名と原因つき）。
      * YAML の構文エラーは含めない（文書の検証が「YAML パースエラー」として指摘する）。指摘の場所は、文面の場所（`文書名.rules[0].with`）
      * のうち、文書の中にある所まで（無ければルート）。ID の重複は、関わる文書それぞれの id。
+     * texts は保存された文字（YAML の構文エラーの規則ライブラリを uses に書いた定義の文面を、生成と同じにするのに使う。渡さなければ「ありません」になる）。
      */
-    fun loadIssues(documents: Map<DocumentId, WorkspaceDocument>, layout: WorkspaceLayout): Map<DocumentId, List<CheckIssue>> {
+    fun loadIssues(
+        documents: Map<DocumentId, WorkspaceDocument>, layout: WorkspaceLayout, texts: Map<DocumentId, String> = emptyMap(),
+    ): Map<DocumentId, List<CheckIssue>> {
         if (documents.keys.none { layout.zoneOf(it.value) == WorkspaceLayout.Zone.TRANSFORMS }) return emptyMap()
         val out = LinkedHashMap<DocumentId, MutableList<CheckIssue>>()
-        for (failure in load(documents, layout).failures) {
+        for (failure in load(documents, layout, texts).failures) {
             if (failure.yaml) continue
             for (document in failure.documents) {
                 val root = documents[document]?.document?.documents?.firstOrNull()

@@ -119,6 +119,48 @@ class GeneratorLoadErrorsTest {
     }
 
     @Test
+    fun `ID の分かる読み込みエラーの文書は 本当に無い依存先のエラーに挙げない`() {
+        val nothing = "id: lonely\ndependsOn: [nothing]\noutput: design/lonely.yaml\nbuild: { value: 1 }\n"
+        val missing = "依存先の生成の定義「nothing」がありません（依存している定義: lonely）"
+        // 読み込みエラーの定義（予約名）と YAML の構文エラーの定義は、どちらも id が読める。無い依存先「nothing」の定義ではないので、添えない
+        val reserved = store("base.yaml" to base(argument = "key"), "broken.yaml" to "id: other\nname: 生成入力: 画面\n", "lonely.yaml" to nothing)
+        assertEquals(missing, errors(reserved).last())
+        assertEquals(3, errors(reserved).size, errors(reserved).toString())
+        // 対象に指定した ID が無いときも同じ
+        assertEquals("生成の定義「nothing」がありません（ある定義: lonely）", errors(reserved, setOf("nothing")).last())
+        // ID が分からない文書（YAML の構文エラーで id の行が無い・id の無い定義）だけを添える
+        val unidentified = store(
+            "base.yaml" to base(argument = "key"), "broken.yaml" to "name: 生成入力: 画面\n",
+            "anonymous.yaml" to "output: design/anonymous.yaml\nbuild: { value: 1 }\n", "lonely.yaml" to nothing,
+        )
+        assertEquals(
+            "$missing。読み込みエラーの文書があります（broken.yaml, anonymous.yaml）。その文書の定義なら、先にそのエラーを直します",
+            errors(unidentified).last(),
+        )
+    }
+
+    @Test
+    fun `YAML の構文エラーの規則ライブラリを uses に書くと 無い場合と区別して 読み込みエラーと報告する`() {
+        val using = "id: using\nuses: [lib-broken]\noutput: design/using.yaml\nbuild: { value: 1 }\n"
+        val yaml = "lib-broken.yaml: YAML の構文エラーのため、定義を読み込めません（3 行目・12 桁目「name: 共通の規則: 画面」）: mapping values are not allowed here" +
+            "。値に「: 」（コロンと空白）を含めるときは、値を引用符で囲みます"
+        val broken = store("lib-broken.yaml" to "kind: library\nid: lib-broken\nname: 共通の規則: 画面\nrules: [{ id: r, build: 1 }]\n", "using.yaml" to using)
+        val refused = "using.yaml.uses: 規則ライブラリ「lib-broken」は読み込みエラーです（lib-broken.yaml。その文書のエラーを先に直します）"
+        assertEquals(listOf(yaml, refused), errors(broken))
+        // 文書の検証でも、取り込む側の定義に同じ文面が出る（規則ライブラリの文書は、YAML のパースエラーとして報告される）
+        assertEquals(mapOf("using.yaml" to listOf(Triple(Severity.ERROR, "uses", "生成の定義を読み込めません: $refused"))), issues(broken))
+        // id の行が読めない文書は、どの ID の文書か分からないので、「ありません」に読み込みエラーの文書を添える
+        val unidentified = store("lib-broken.yaml" to "kind: library\nname: 共通の規則: 画面\n", "using.yaml" to using)
+        assertEquals(
+            "using.yaml.uses: 規則ライブラリ「lib-broken」がありません（ある規則ライブラリ: なし）。読み込みエラーの文書があります（lib-broken.yaml）。" +
+                "その文書の規則ライブラリなら、先にそのエラーを直します",
+            errors(unidentified).last(),
+        )
+        // 読み込みエラーの文書が無ければ、今までどおり「ありません」だけ
+        assertEquals(listOf("using.yaml.uses: 規則ライブラリ「lib-broken」がありません（ある規則ライブラリ: なし）"), errors(store("using.yaml" to using)))
+    }
+
+    @Test
     fun `文字で書くキーにマップや配列を書くと 場所つきのエラーになる`() {
         val mapped = store("base.yaml" to base().replace("name: 基本", "name:\n  生成入力: 画面"), "next.yaml" to next)
         val message = "base.yaml.name は文字列で書きます（マップになっています。値に「: 」（コロンと空白）や、先頭に「[」「{」を含めるときは、値を引用符で囲みます）"

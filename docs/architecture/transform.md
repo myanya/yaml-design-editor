@@ -116,8 +116,12 @@ Core Calculus では型を解釈した Term の射影と Construct の接続で�
 - **読み込みエラー**: 定義の読み込み（`Generators` の `load`）のエラーは、文書名と原因つきの文面で、エラーのある文書と組にして持つ。
   - `plan` の `errors` に出す。YAML として読み込めなかった文書はセッションの文書の集合に入らないので、保存された文字（`storeBaseline`）から調べて、行と桁つきで出す。
   - 文書の検証には `Generators.loadIssues` が文書ごとの指摘にして出す（出どころは `CodedChecks.DEFINITION`）。
-    追加するのは `WorkspaceCheckRunner.withDefinitionIssues` の 1 か所で、ほかのエラーがある文書には重ねない。カーネルの `validateAll` と、app-core の `Workspace.validateDetailed`・画面の全体の検証が通す。
-  - 読み込めなかった定義の ID を覚え、依存先のエラーで「定義が無い」と「定義が読み込みエラー」を分ける。
+    追加するのは `WorkspaceCheckRunner.withDefinitionIssues` の 1 か所で、重さが ERROR の指摘がある文書には重ねない（WARNING だけの文書には追加する。メタスキーマの未知のキーは WARNING）。
+    カーネルの `validateAll` と、app-core の `Workspace.validateDetailed`・画面の全体の検証（`DocumentSession.validateWorkspace`）・開いている文書の検証（`DocumentSession.validateDocument`）が通す。
+  - 読み込みエラーは保存した内容が基準（ディスクを映すセッションから求める）。画面の 2 つの検証は、未保存の編集がある文書の文面に、保存した内容での結果であることを添える。
+  - 読み込めなかった定義の ID を覚え、依存先のエラーで「定義が無い」と「定義が読み込みエラー」を分ける。ID が分かった文書は、「ありません」のエラーに添える「ID が分からない読み込みエラーの文書」に入れない。
+  - `uses` も同じく分ける: YAML の構文エラーの文書の ID を `uses` に書いた定義は「読み込みエラーです（文書名）」、規則にエラーのある規則ライブラリは「エラーがあるため、取り込めません」、無い ID は「ありません」。
+  - 読み込みエラーが 1 つでもあれば、`plan` は出力を作らない（YAML の構文エラーの定義を無視して、残りを生成しない）。
   - 文字列で書くキー（`id`・`name`・`output` など）にマップか配列を書いた定義は、場所つきのエラーにする（黙って別の文字にしない）。
 
 ### 規則ライブラリ

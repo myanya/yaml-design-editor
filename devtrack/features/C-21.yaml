@@ -33,9 +33,11 @@ tests:
   - name: RuleLibraryTest
     note: 規則ライブラリの取り込みと引数・別案、生成の対象外、同じ名前の規則・ネスト・開いたライブラリの拒否、ID の重複、エラーの文書名、系譜、メタスキーマの割り当てと必須・書けないキーの検証、新しい文書の初期値
   - name: GeneratorLoadErrorsTest
-    note: 規則の with の予約名・YAML の構文エラー・文字列で書くキーの型の違いのエラーの文面、依存先が読み込みエラーのときの区別、文書の検証の指摘
+    note: 規則の with の予約名・YAML の構文エラー・文字列で書くキーの型の違いのエラーの文面、依存先と uses の規則ライブラリが読み込みエラーのときの区別、ID の分かる文書を無い依存先に挙げないこと、文書の検証の指摘
   - name: GeneratorLoadIssuesTest
     note: 読み込めない生成の定義が、アプリの検証の指摘と生成の errors に同じ文面で出ること
+  - name: OpenDocumentLoadErrorsTest
+    note: 開いている文書の指摘（右パネルほか）に読み込みエラーが出ること、未保存の編集がある間の注記、直して保存すると消えること
   - name: SchemaAssignmentParityTest
     note: アプリの窓口（Workspace.schemaFor）とセッションの割り当てが一致すること、transforms ゾーンの外では kind を見ないこと、利用者のスキーマとの優先順
   - name: FormViewUiTest

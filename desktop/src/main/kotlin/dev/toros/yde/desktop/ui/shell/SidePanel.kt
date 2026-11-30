@@ -86,15 +86,7 @@ fun SidePanel(state: AppState, width: androidx.compose.ui.unit.Dp = 320.dp) {
         doc.version
         state.indexVersion
 
-        val issues = remember(doc, doc.version, state.indexVersion, state.editVersion) {
-            Validator.validate(
-                doc.root, doc.parseError, state.documentOf(doc.file), doc.schema, state.overlayIndex(),
-                indexed = state.isIndexed(doc.file), allSchemas = state.schemas,
-                loader = state.unsavedFirstTree(),
-                relations = state.relations, enforcement = state.enforcement,
-                files = state.filePolicy, fileExists = state::fileExists, layout = state.layout,
-            )
-        }
+        val issues = remember(doc, doc.version, state.indexVersion, state.editVersion) { state.validateOpen(doc) }
         // ビュー定義文書はリント（ビュー→スキーマの整合検査）もここに出す。編集中ツリーで判定するため
         // 保存前でもその場で指摘される（グリッドのバナーと同じ内容。UX-43）
         val viewDefErrors = remember(doc, doc.version, state.schemas) {

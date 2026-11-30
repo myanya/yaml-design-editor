@@ -13,6 +13,7 @@ import dev.toros.yde.workspace.FileSystemDocumentStore
 import dev.toros.yde.workspace.FileSystemListing
 import dev.toros.yde.workspace.Generators
 import dev.toros.yde.workspace.Timings
+import dev.toros.yde.workspace.WorkspaceCheckRunner
 import dev.toros.yde.workspace.WorkspacePaths
 import dev.toros.yde.workspace.WorkspaceReader
 import dev.toros.yde.workspace.WorkspaceSession
@@ -403,7 +404,7 @@ class Workspace private constructor(val root: Path) {
             shareEvaluations = true,
             files = layout.files, fileExists = ::fileExists, layout = layout,
         )
-        return dev.toros.yde.workspace.WorkspaceCheckRunner.withDefinitionIssues(result, definitionIssues(documentOf(doc.file)))
+        return WorkspaceCheckRunner.withDefinitionIssues(result, definitionIssues(documentOf(doc.file)))
     }
 
     /** 読み込みエラーの覚え書き（どのセッションの、どの版のものか）。 */
@@ -417,7 +418,7 @@ class Workspace private constructor(val root: Path) {
         if (layout.zoneOf(document.value) != WorkspaceLayout.Zone.TRANSFORMS) return emptyList()
         val s = session ?: return emptyList()
         val cached = definitionIssueCache?.takeIf { it.first === s && it.second == s.version }
-            ?: Triple(s, s.version, Generators.loadIssues(s.snapshot.documents, s.layout)).also { definitionIssueCache = it }
+            ?: Triple(s, s.version, Generators.loadIssues(s.snapshot.documents, s.layout, s.storeBaseline())).also { definitionIssueCache = it }
         return cached.third[document].orEmpty()
     }
 

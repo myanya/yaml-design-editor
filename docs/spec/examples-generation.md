@@ -693,6 +693,49 @@ build:
     id: { $copy: id }
 ```
 
+## 取り込む規則ライブラリが YAML の構文エラーのときは、規則ライブラリが無い場合と区別して報告する
+
+- ID: EX-generate-uses-load-error
+- 示す仕様: KW-generator.uses・KW-rule-library.kind
+- 結果: 検証のエラーになる（文面に「summary.yaml.uses: 規則ライブラリ「names」は読み込みエラーです（lib/names.yaml。その文書のエラーを先に直します）」を含む）
+
+生成は誤りになる（文面に「summary.yaml.uses: 規則ライブラリ「names」は読み込みエラーです（lib/names.yaml。その文書のエラーを先に直します）」を含む）。
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+```
+
+`.yde/transforms/lib/names.yaml`
+
+```yaml
+kind: library
+id: names
+# 引用符の無い値の中の「: 」で、YAML として読み込めない
+name: 共通の規則: 名前
+rules:
+  - id: label
+    build: 見出し
+```
+
+`.yde/transforms/summary.yaml`
+
+```yaml
+id: summary
+uses: [names]
+output: "design/summary.yaml"
+build:
+  title: { $apply: label }
+```
+
 ## 組み立てた文書の構造・参照・成立条件を検査する
 
 - ID: EX-generate-validate

@@ -1,0 +1,36 @@
+id: EX-generate-uses-load-error
+title: "取り込む規則ライブラリが YAML の構文エラーのときは、規則ライブラリが無い場合と区別して報告する"
+area: generation
+illustrates: [KW-generator.uses, KW-rule-library.kind]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      entity: { type: task, defines: true }
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: title, type: string, role: title }
+  - path: ".yde/transforms/lib/names.yaml"
+    text: |-
+      kind: library
+      id: names
+      # 引用符の無い値の中の「: 」で、YAML として読み込めない
+      name: 共通の規則: 名前
+      rules:
+        - id: label
+          build: 見出し
+  - path: ".yde/transforms/summary.yaml"
+    text: |-
+      id: summary
+      uses: [names]
+      output: "design/summary.yaml"
+      build:
+        title: { $apply: label }
+expect:
+  result: error
+  message: "summary.yaml.uses: 規則ライブラリ「names」は読み込みエラーです（lib/names.yaml。その文書のエラーを先に直します）"
+  generate:
+    fails: "summary.yaml.uses: 規則ライブラリ「names」は読み込みエラーです（lib/names.yaml。その文書のエラーを先に直します）"
