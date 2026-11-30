@@ -3,104 +3,56 @@ name: 基本設計の区分（エンティティ区分）
 description: >-
   人が書く追加（design/basic/inputs/entities/additions*.yaml の kind が class のもの）から、区分のレコード（CLS-）を作る。
   区分の名前（name）の重複と、同じ ID の追加は、$compose が止める。名称・説明のオーバーライドを適用し、追加・オーバーライド・方式の指定を根拠（origins）に付ける。
-  区分（CLS-）を対象にしたオーバーライドと方式の指定で、対象の区分が無いものも、ここで止める。
-  根拠を付ける規則は、規則ライブラリ basic-values にある（業務モデルは読まない）
-scope: business
+  区分（CLS-）を対象にしたオーバーライドと方式の指定で、対象の区分が無いものは、この定義の検査（checks）が止める。
+  根拠を付ける規則は、規則ライブラリ basic-values にある。業務モデルは読まないので、scope は書かない
 dependsOn:
   - basic-document-input-gate
 uses:
   - basic-values
 output: design/basic/final/classes.yaml
+checks:
+  # 区分を対象にしたオーバーライドと方式の指定の対象が、作る区分にあること（無ければ $compose が止める）
+  - $apply: requested-classes
+    $with:
+      composed:
+        $apply: composed-classes
 build:
   classes:
     $apply: finalize
     $with:
       composed:
-        $compose:
-          derived: []
-          additions:
-            $each:
-              $view: basic-additions-input
-            $build:
-              $when:
-                - path: values.record.kind
-                  equals: class
-              $then:
-                id:
-                  $copy: values.record.class.designId
-                value:
-                  $apply: class-record
-                  $at: values.record.class
-                source:
-                  id:
-                    $copy: id
-                keySpace:
-                  scope: classes
-                  path:
-                    - name
-          changes: []
+        $apply: composed-classes
 rules:
-  # 区分を対象にしたオーバーライドと方式の指定の対象が、作った区分にあることを検査してから、根拠を付ける
+  # 追加（kind が class）を、区分のレコードの候補にする。名前（name）の重複は、keySpace で止める
+  - id: composed-classes
+    build:
+      $compose:
+        derived: []
+        additions:
+          $each:
+            $view: basic-additions-input
+          $build:
+            $when:
+              - path: values.record.kind
+                equals: class
+            $then:
+              id:
+                $copy: values.record.class.designId
+              value:
+                $apply: class-record
+                $at: values.record.class
+              source:
+                id:
+                  $copy: id
+              keySpace:
+                scope: classes
+                path:
+                  - name
+        changes: []
+  # 名称・説明のオーバーライドを適用して、根拠を付ける
   - id: finalize
     with:
       - composed
-    build:
-      $apply: finalized
-      $with:
-        composed:
-          $copy: .
-          $of: composed
-        requested:
-          $compose:
-            derived:
-              $each: records
-              $of: composed
-              $build:
-                id:
-                  $copy: id
-                value: {}
-                source:
-                  id:
-                    $copy: source.id
-            additions: []
-            changes:
-              $concat:
-                - $each:
-                    $view: basic-description-corrections-input
-                  $build:
-                    $when:
-                      - path: values.correction.target
-                        startsWith: CLS-
-                    $then:
-                      target:
-                        $copy: values.correction.target
-                      path:
-                        - requested
-                      value: true
-                      priority: rule
-                      source:
-                        id:
-                          $copy: id
-                - $each:
-                    $view: basic-specifications-input
-                  $build:
-                    $when:
-                      - path: values.record.target
-                        startsWith: CLS-
-                    $then:
-                      target:
-                        $copy: values.record.target
-                      path:
-                        - requested
-                      value: true
-                      priority: rule
-                      source:
-                        id:
-                          $copy: id
-  - id: finalized
-    with:
-      - composed
-      - requested
     build:
       $each: records
       $of: composed
@@ -110,6 +62,57 @@ rules:
           node:
             $copy: value
           targets: []
+  # 区分を対象にしたオーバーライドと方式の指定を、作る区分への変更として合成する（対象の区分が無ければ、$compose が止める）
+  - id: requested-classes
+    with:
+      - composed
+    build:
+      $compose:
+        derived:
+          $each: records
+          $of: composed
+          $build:
+            id:
+              $copy: id
+            value: {}
+            source:
+              id:
+                $copy: source.id
+        additions: []
+        changes:
+          $concat:
+            - $each:
+                $view: basic-description-corrections-input
+              $build:
+                $when:
+                  - path: values.correction.target
+                    startsWith: CLS-
+                $then:
+                  target:
+                    $copy: values.correction.target
+                  path:
+                    - requested
+                  value: true
+                  priority: rule
+                  source:
+                    id:
+                      $copy: id
+            - $each:
+                $view: basic-specifications-input
+              $build:
+                $when:
+                  - path: values.record.target
+                    startsWith: CLS-
+                $then:
+                  target:
+                    $copy: values.record.target
+                  path:
+                    - requested
+                  value: true
+                  priority: rule
+                  source:
+                    id:
+                      $copy: id
   # 追加の class（designId を持つ）を、区分のレコード（id を先頭に持つ）にする
   - id: class-record
     build:

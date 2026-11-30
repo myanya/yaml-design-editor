@@ -333,6 +333,15 @@ class TodosEntityFoundationTest {
             "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-901, target: FLD-todo.title, set: {maxLength: 80}, reason: B}]" to listOf("basic-entities", "「FLD-todo.title」の maxLength に異なる個別指定"),
             "specifications: [{id: SPC-900, target: ENT-todo, rule: unknown, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "対応していない方式"),
             "specifications: [{id: SPC-900, target: CLS-missing, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to listOf("basic-classes", "変更対象「CLS-missing」"),
+            // 同時更新の版（optimistic-lock）の対象は区分。エンティティや、存在しない項目を対象にした指定は、入力バリデーションで止まる
+            "specifications: [{id: SPC-900, target: ENT-category, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "同時更新の版（optimistic-lock）の対象は、区分（CLS-）です"),
+            "specifications: [{id: SPC-900, target: FLD-nothing.x, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "同時更新の版（optimistic-lock）の対象は、区分（CLS-）です"),
+            // 方式に必須の設定が無い指定
+            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.key（追加する版の項目のキー）がありません", "設定 settings.label（追加する版の項目の名称）がありません"),
+            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: version}, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.label（追加する版の項目の名称）がありません"),
+            "specifications: [{id: SPC-900, target: ENT-todo, rule: entity-class, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.entityClass（割り当てる区分の ID）がありません"),
+            // オーバーライドで割り当てた区分が、作っていない区分
+            "corrections: [{id: COR-900, target: ENT-todo, set: {entityClass: CLS-nothing}, reason: 検査}]" to listOf("basic-entities", "変更対象「CLS-nothing」", "COR-900"),
         )
         val before = Files.readString(dir.resolve("design/basic/final/entities.yaml"))
         for ((input, expected) in cases) {

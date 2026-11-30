@@ -109,6 +109,28 @@ input:
                 - path: values.record.uses
                   exists: true
               $then: true
+            # 方式ごとに必須の設定があるか（無い設定を、スキーマの条件で止める）
+            hasKey:
+              $first:
+                - $when:
+                    - path: values.record.settings.key
+                      empty: false
+                  $then: true
+                - false
+            hasLabel:
+              $first:
+                - $when:
+                    - path: values.record.settings.label
+                      empty: false
+                  $then: true
+                - false
+            hasEntityClass:
+              $first:
+                - $when:
+                    - path: values.record.settings.entityClass
+                      empty: false
+                  $then: true
+                - false
         settings:
           $each:
             $view: basic-specifications-input

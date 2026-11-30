@@ -45,6 +45,8 @@
 2. `basic-types` が、業務モデルの名前付きの型と、項目が使う組込み型から、論理型のレコードを作る。
 3. `basic-classes` が、追加から区分のレコードを作る。区分の名前の重複は生成を止める。
 4. `basic-entities` が、業務モデルのエンティティ型と操作から、エンティティ・項目・操作・書込のレコードを作る。
+   - レコードを作る前に、検査（`checks`）で入力エラーを止める。項目へのオーバーライドの競合と存在しない対象、値の制約のオーバーライドの誤り（下の「オーバーライドの対応範囲」）、
+     側面の間の値の食い違い、エンティティ・操作を対象にした入力の対象と、割り当てた区分があること。
    - 同じ項目の値やネストが側面間で食い違えば停止する。業務モデルの食い違いは業務モデルを直す（オーバーライドした属性は、オーバーライドの値で比べる）。
    - 項目へのオーバーライドを、レコードへ直接適用する（業務スキーマの原文は変えない）。
    - 区分の割当（`rule: entity-class`）を適用する。区分を対象にした方式の指定（`rule: optimistic-lock`）は、その区分のエンティティ（子エンティティを除く）に項目「版」を追加する（`addedBy` に指定の ID。子エンティティには、追加しなかった理由を根拠に残す）。
@@ -52,8 +54,9 @@
 6. `basic-final` が、3 種のレコードを、スキーマと ID 参照で検証する（業務モデルのスキーマとビュー定義は、`$validate` の `scopes: [business]` で検証にだけ追加する）。オーバーライドと指定の対象が、確定したレコードにあることも検証する。
 
 2〜4 が共有する規則（値の組み立て・宣言の対応付け・確定と根拠）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にある。
+2〜4 の入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）にある。文面を指定して止める検査は `$fail`、対象の有無と競合は `$compose`、正規表現の検証は `$validate` を使う。
 依存関係は `dependsOn` で明示する（2〜4 は 1 に、4 は 2 と 3 に、6 は 2〜4 に依存する）。今回成功した依存出力だけを読み、前回の生成物を隠す。
-ビューと `detail-tables` などの下流は、2〜4 のレコードを読む。6 には依存しないので、部分生成では 6 は実行されない。入力エラーは 1 と 2〜4 が止める。
+ビューと `detail-tables` などの下流は、2〜4 のレコードを読む。6 には依存しないので、部分生成では 6 は実行されない。入力エラーは 1 と、2〜4 の検査が止める。
 循環・競合・型のエラー・受け付けない入力があれば、後続と計画全体の書き込みを止める。
 この経路へ `stage` を再適用しない。
 
@@ -69,8 +72,12 @@
 
 - 項目の値の制約は、その項目のレコードだけを変える。型のレコードと、同じ型を使うほかの項目は変わらない。テーブルのカラム・DDL まで反映される。操作の入力（`PRM-`）には反映されない（操作へのオーバーライドで変える）。
 - 配列（`item`）・マップ（`value`）・object（`fields`）・選択肢（`cases`）の中の項目も、`FLD-todo.comments.item.body` のような ID を対象にして、同じように置き換えられる。型から継承した選択肢の中の項目も対象にできる。
-- `maxLength`・`max` を大きくする、`minLength`・`min` を小さくするなど、業務モデルの制約より緩い値は受け付けない（オーバーライドでは、値の制約を狭めるだけ）。
-- 形（`pattern`）は、型の形に追加する（両方を満たす形の並びになる）。`unique: false` は、指定を外す。
+- 文字数と数の範囲（`minLength`・`maxLength`・`min`・`max`）は、狭めるだけである。`maxLength`・`max` を大きくする、`minLength`・`min` を小さくするなど、業務モデルの制約より緩い値は受け付けない。
+  `required: false`（必須を外す）と `unique: false`（重複の禁止を外す）は、緩める方向だが受け付ける。
+- 属性は、項目の基底の種類に合うものだけを書ける。`minLength`・`maxLength` は string（text も基底の種類は string）、`min`・`max` は int・number、`format` は int・number・date・time・datetime、
+  `unique` は array、`pattern` は string・id・ref・file・date・time・datetime。スキーマの定義の検査と同じ対応である。
+- 適用後に、`minLength` が `maxLength` を、`min` が `max` を超える指定は受け付けない（別々のオーバーライドが書いた値も、合成した結果で比べる）。
+- 形（`pattern`）は、型の形に追加する（両方を満たす形の配列になる）。正規表現として読めない形は受け付けない。`unique: false` は、指定を外す。
 - `false`・`0`・空文字・空配列はキーが無い場合と区別する。
 
 次のものは受け付けない。原因を示したエラーで、生成が止まる。業務モデルを直す。
@@ -81,13 +88,25 @@
 | 型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド | `basic-types` |
 | 項目の型・基底の種類・選択肢（`type`・`base`・`values`）の変更 | `basic-document-input-gate` |
 | 上の表に無い属性、書込 `CRUD-` へのオーバーライド | `basic-document-input-gate` |
-| 対応していない方式（`entity-class`・`optimistic-lock` 以外）、指定の `uses`、`entity-class` の対象がエンティティでない指定 | `basic-document-input-gate` |
+| 対応していない方式（`entity-class`・`optimistic-lock` 以外）、指定の `uses` | `basic-document-input-gate` |
+| 対象の種類が方式に合わない指定（`entity-class` の対象がエンティティでない、`optimistic-lock` の対象が区分でない） | `basic-document-input-gate` |
+| 方式に必須の設定が無い指定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`） | `basic-document-input-gate` |
 | 区分以外の追加（`kind` が `class` でないもの） | `basic-document-input-gate` |
-| 存在しない対象、同じ対象の同じ属性への異なる値、作っていない区分の割当 | `basic-entities`（区分が対象なら `basic-classes`）の `$compose` |
+| 存在しない対象、同じ対象の同じ属性への異なる値、作っていない区分の割当（指定 `entity-class` と、オーバーライドの `entityClass`） | `basic-entities`（区分が対象なら `basic-classes`）の `$compose` |
 | 区分の名前（`name`）の重複、同じ ID の追加 | `basic-classes` の `$compose` |
-| 業務モデルの制約より緩い値 | `basic-entities` |
+| 業務モデルの制約より緩い値、基底の種類に合わない属性、適用後に最小が最大を超える範囲 | `basic-entities` の検査（`$fail`） |
+| 正規表現として読めない `pattern` | `basic-entities` の検査（`$validate`） |
+| 項目へ直接書く操作の入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、項目より緩い | `basic-operations` の検査（`$fail`） |
 
-受け付ける範囲は、スキーマ `basic-entity-input-gate`（`.yde/schemas/design/basic/`）の `constraints` に書いている。範囲を変えるときは、適用する規則（`basic-values` の `value`・`complete`）と一緒に直す。
+- `$fail` で止めたエラーは「定義 ID: 文面」の形で、文面は入力の ID・対象・属性と、直し方を示す。`$compose`・`$validate` で止めたエラーは「定義 ID.checks: …」の形になる。
+- 正規表現として読めるかは、変換の条件では検査できない。`basic-entities` の検査が、オーバーライドごとに、その形を持つ項目 1 つのスキーマを組み立てて `$validate` に渡す。
+  読めなければ、スキーマの解決のエラーになり、項目の名前にオーバーライドの ID と対象が出る（例 `オーバーライド COR-900（対象 FLD-todo.title）の pattern`）。
+- 最後の行は、項目の値の制約のオーバーライドが、操作の入力に届かないための検査である。項目だけを狭めると、入力が通した値を保存できなくなるので、
+  操作へのオーバーライド（`design/basic/inputs/operations/corrections.yaml`。対象は `PRM-`）でも同じ値に狭める。エラーの文面が、狭める入力と値を示す。
+  この検査は `basic-operations` にあるので、`basic-operations` に依存しない部分生成（例 `generate <ws> detail-tables`）では実行されない。全体の生成では止まる。
+- 値の型の違い（例 `maxLength: abc`）は、全体の生成では `basic-final` が止める。部分生成では、作る文書の検証エラーになる（`--allow-errors` を付けなければ書かない）。
+
+受け付ける範囲は、スキーマ `basic-entity-input-gate`（`.yde/schemas/design/basic/`）の `constraints` に書いている。範囲を変えるときは、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査（`checks`）を一緒に直す。
 
 ## 区分を追加して指定する例
 

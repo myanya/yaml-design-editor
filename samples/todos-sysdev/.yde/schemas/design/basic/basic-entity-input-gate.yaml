@@ -68,6 +68,9 @@ definitions:
       - { key: target, label: 対象, type: string, required: true }
       - { key: rule, label: 方式, type: string, required: true }
       - { key: uses, label: 使用する既存項目があるか, type: boolean }
+      - { key: hasKey, label: 設定 key があるか, type: boolean, required: true }
+      - { key: hasLabel, label: 設定 label があるか, type: boolean, required: true }
+      - { key: hasEntityClass, label: 設定 entityClass があるか, type: boolean, required: true }
     constraints:
       - id: known-rule
         description: 対応している方式
@@ -87,6 +90,30 @@ definitions:
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}は受け付けません。区分の割当（entity-class）の対象は、エンティティ（ENT-）です'
+      - id: optimistic-lock-target
+        description: 同時更新の版の対象は区分
+        where: [{ path: rule, equals: optimistic-lock }, { not: { path: target, startsWith: CLS- } }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は受け付けません。同時更新の版（optimistic-lock）の対象は、区分（CLS-）です'
+      - id: entity-class-required-settings
+        description: 区分の割当には、設定 entityClass が要る
+        where: [{ path: rule, equals: entity-class }, { path: hasEntityClass, equals: false }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}に、設定 settings.entityClass（割り当てる区分の ID）がありません'
+      - id: optimistic-lock-key
+        description: 同時更新の版には、設定 key が要る
+        where: [{ path: rule, equals: optimistic-lock }, { path: hasKey, equals: false }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}に、設定 settings.key（追加する版の項目のキー）がありません'
+      - id: optimistic-lock-label
+        description: 同時更新の版には、設定 label が要る
+        where: [{ path: rule, equals: optimistic-lock }, { path: hasLabel, equals: false }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}に、設定 settings.label（追加する版の項目の名称）がありません'
   方式の設定:
     type: object
     unknownFields: error

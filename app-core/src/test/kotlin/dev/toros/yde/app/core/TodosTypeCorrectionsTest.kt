@@ -13,8 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * 古い多段のパイプライン（basic-derived → basic-targets → basic-type-changes → basic-type-model）が、オーバーライドが無いときに業務モデルを変えないことを確かめる。
- * 型（TYP-）の制約へのオーバーライドは受け付けなくなったので（業務モデルを直す。ADR-0042）、型へのオーバーライドを確かめていたテストは削除した。
+ * 古い多段のパイプライン（basic-derived → basic-targets → basic-type-changes → basic-type-model）が、オーバーライドが無いときに業務モデルを変えないことを検証する。
+ * 型（TYP-）の制約へのオーバーライドは受け付けなくなったので（業務モデルを直す。ADR-0042）、型へのオーバーライドを検証していたテストは削除した。
  * 型・区分・エンティティのレコードは、このパイプラインを読まない（`TodosEntityFoundationTest`・`TodosFieldCorrectionsTest`）。パイプラインを削除するときに、このテストも削除する。
  */
 class TodosTypeCorrectionsTest {

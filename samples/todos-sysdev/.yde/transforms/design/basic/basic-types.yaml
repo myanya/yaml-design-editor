@@ -4,7 +4,7 @@ description: >-
   業務モデルの名前付きの型（types）と、項目が使う組込み型から、論理型のレコード（TYP-）を作る。
   業務モデルの宣言（明記と継承）を、型と、型の中の項目の根拠（origins）に付ける。
   型（TYP-）と、型の中の項目（FLD-<型>.…）へのオーバーライドは受け付けない（型の制約は、業務モデルを直す。ADR-0042）。
-  型（TYP-）を対象にしたオーバーライドは入力バリデーション（basic-document-input-gate）が、型の中の項目を対象にしたオーバーライドは、この定義の検査が止める。
+  型（TYP-）を対象にしたオーバーライドは入力バリデーション（basic-document-input-gate）が、型の中の項目を対象にしたオーバーライドは、この定義の検査（checks）が止める。
   値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values にある
 scope: business
 dependsOn:
@@ -12,6 +12,12 @@ dependsOn:
 uses:
   - basic-values
 output: design/basic/final/types.yaml
+checks:
+  # 型の中の項目へのオーバーライドが無いこと
+  - $apply: no-type-field-overrides
+    $with:
+      targets:
+        $apply: type-targets
 build:
   types:
     $apply: finalize
@@ -69,51 +75,11 @@ build:
                 set: {}
                 sets: []
 rules:
-  # 型の中の項目へのオーバーライドが無いことを検査してから、根拠を付ける
+  # 型の候補（candidates）に、根拠を付ける
   - id: finalize
     with:
       - targets
       - candidates
-    build:
-      $apply: finalized
-      $with:
-        targets:
-          $copy: .
-          $of: targets
-        candidates:
-          $copy: .
-          $of: candidates
-        accepted:
-          $apply: reject
-          $with:
-            violations:
-              $each:
-                $view: basic-description-corrections-input
-              $bind: correction
-              $flatten: true
-              $build:
-                $each: .
-                $of: targets
-                $build:
-                  $when:
-                    - path: designId
-                      equals:
-                        $copy: values.correction.target
-                        $of: correction
-                  $then:
-                    $format: オーバーライド {c}（対象 {t}）は受け付けません。型の中の項目は、型の定義の一部です。型の制約は、オーバーライドではなく、業務モデル（.yde/schemas/business）を直します。エンティティの項目だけを変えるときは、その項目（FLD-<エンティティ>.…）を対象にします
-                    $with:
-                      c:
-                        $copy: id
-                        $of: correction
-                      t:
-                        $copy: values.correction.target
-                        $of: correction
-  - id: finalized
-    with:
-      - targets
-      - candidates
-      - accepted
     build:
       $each: .
       $of: candidates
@@ -125,6 +91,34 @@ rules:
           targets:
             $copy: .
             $of: targets
+  # 型の中の項目（targets にある FLD-）を対象にしたオーバーライドがあれば、その文面のエラーで止める
+  - id: no-type-field-overrides
+    with:
+      - targets
+    build:
+      $fail:
+        $each:
+          $view: basic-description-corrections-input
+        $bind: correction
+        $flatten: true
+        $build:
+          $each: .
+          $of: targets
+          $build:
+            $when:
+              - path: designId
+                equals:
+                  $copy: values.correction.target
+                  $of: correction
+            $then:
+              $format: オーバーライド {c}（対象 {t}）は受け付けません。型の中の項目は、型の定義の一部です。型の制約は、オーバーライドではなく、業務モデル（.yde/schemas/business）を直します。エンティティの項目だけを変えるときは、その項目（FLD-<エンティティ>.…）を対象にします
+              $with:
+                c:
+                  $copy: id
+                  $of: correction
+                t:
+                  $copy: values.correction.target
+                  $of: correction
   # 宣言の対応付け: 名前付きの型（TYP-スキーマ.型名）と、その中の項目（FLD-スキーマ.型名.キー）。前提: いまの場所は業務モデル（model）
   - id: type-targets
     build:

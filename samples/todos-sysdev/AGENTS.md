@@ -4,13 +4,18 @@
 - `design/basic/`・`design/detail/` の `inputs/` は手書き入力、`derived/`・`composed/`・`final/` は生成物です。生成物は手で直さず、入力か生成定義を直し、`generate samples/todos-sysdev --apply` で作り直します。生成物が最新かは `TodosSysdevTest` がチェックします。
 - 設計項目一覧は独自の ID（ENT・FLD・TYP など）を持ち、業務モデルを導出元として参照します。確定項目への移行は ADR-0039 に従います。導出記録の中の識別子を、確定項目と同じ ID の出現として登録しません。ほかの設計書も ID 付きレコードで、作る元のレコードを ID で参照します（`source`・`sources`）（`designId` を持つドキュメント形式の設計書は、残っていません）。
 - 基本設計の型・区分・エンティティは、変換定義 `basic-types`・`basic-classes`・`basic-entities` の各 1 本が、業務モデル（`$of: model`）と人が書く入力（ビュー）から直接作ります（ADR-0042）。中間ファイルを読みません。`stage` を再適用しません。
-  - 3 本が共有する規則（値の組み立て `value`・`field`、宣言の対応付け `target-field`、確定と根拠 `complete`、エラーで止める `reject`）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にあります。直すときは、ライブラリの 1 か所を直します。
+  - 3 本が共有する規則（値の組み立て `value`・`field`、宣言の対応付け `target-field`、確定と根拠 `complete`）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にあります。直すときは、ライブラリの 1 か所を直します。
+  - 入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）に書きます。文面を指定して止めるときは `$fail` を使い、文面は `$fail` の中で `$format` で組み立てます（[生成のマニュアル](../../docs/manual/generate.md)「入力エラーで生成を止める」）。
+    規則へ「評価させるためだけ」の引数を渡す書き方と、必ず失敗する `$validate` で止める書き方（以前の規則 `reject`）に戻しません。規則ライブラリには `checks` を書けないので、検査の規則を呼ぶ `checks` は、取り込む定義に書きます。
   - `basic-final` は、確定の後の検証だけです（3 本に依存する。3 本は `basic-final` を読まない）。3 種のレコードを、スキーマと ID 参照で検証し、検証したファイルの一覧を `design/basic/composed/final.yaml` に保存します。ここにレコードの確定や、入力エラーの検査を戻しません（部分生成では `basic-final` が実行されないため）。
   - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本）と中間ファイル（`design/basic/derived/`・`composed/` の `final.yaml` と `documents/` 以外）は、参照元が無いまま残っています（次のステップで削除）。新しい定義から読みません。
 - 人が書くオーバーライド・指定は `design/basic/inputs/entities/corrections.yaml`、追加は `design/basic/inputs/entities/additions.yaml`。区分の定義と割当を分けます。生成中の対象は文字、確定項目だけが通常の設計 ID と参照です。
 - 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライド `COR-001` を無くしました。基本設計のオーバーライドは、いま 0 件です。
-- 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、適用する 3 本の `$compose`・`reject` が止めます。
-  対応範囲を変えるときは、スキーマ `basic-entity-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
+- 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、レコードを作る 3 本の検査（`checks`。`$fail`・`$compose`・`$validate`）が止めます。
+  対応範囲を変えるときは、スキーマ `basic-entity-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
+  - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern` で、生成が止まります。
+    古い多段のパイプラインでは、業務スキーマを解決し直すとき（`$schemaModel`）に止まっていた入力です。検査を外すと、不正な制約がレコードとテーブルに入ります。
+  - 方式の指定は、入力バリデーションが、対象の種類（`entity-class` はエンティティ、`optimistic-lock` は区分）と、必須の設定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`）を検査します。
   - オーバーライドできるのは、`ENT-` の `label`・`description`・`entityClass`、`CLS-`・`OPS-` の `label`・`description`、`FLD-` の `label`・`description` と値の制約（`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`）です。レコードへ直接適用します。
   - 型（`TYP-`）と、型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド、項目の型・基底の種類・選択肢の変更は、受け付けません（生成が止まります）。業務モデルを直します。業務スキーマの原文を変えて解決し直す仕組みを、作り直しません。
 - 既存のエンティティ定義書・横断ビュー・C/U とテーブル生成は、保存した確定値を読みます。ビューへ基本設計のオーバーライドや型継承の計算を戻しません。
@@ -33,6 +38,8 @@
   - 基本設計の操作・画面・一覧の検索条件・データ制約・状態と遷移（`basic-operations`・`basic-screens`・`basic-queries`・`basic-rules`・`basic-states`）は、業務モデルを直接読みます（`$of: model`）。オーバーライド適用後の業務モデル（`system-model`）は削除しました（ステップ 5-1）。同じものを作り直しません。
   - 画面でエンティティの名称を使うときは、業務モデルの名称ではなく、確定したエンティティのレコード（ビュー `basic-model-entities`。`ENT-` の `label`）から取得します（名称のオーバーライドを画面まで反映するため）。
   - 型（`TYP-`）の制約と、項目（`FLD-`）の型は、オーバーライドで変えず、業務モデルを直します（入力バリデーションが止めます）。項目（`FLD-`）の値の制約のオーバーライドは、エンティティのレコードとテーブルに届きますが、操作の入力（`PRM-`）の制約には届きません（操作の入力は、操作へのオーバーライドで変えます）。
+  - 項目だけを狭めて、その項目へ直接書く入力の制約（`minLength`・`maxLength`・`min`・`max`）が項目より緩くなると、`basic-operations` の検査（`checks`）が、狭める入力と値を示して止めます（入力が通した値を、項目に保存できなくなるため）。
+    この検査は `basic-operations` にあるので、`basic-operations` に依存しない部分生成（例 `generate <ws> detail-tables`）では実行されません。全体の生成では止まります。
 - 命名規則（ケバブからの機械的な変換だけ・URL は業務の ID のまま）と、データ系・画面系・エラーとメッセージ系のルール（テーブル・カラムの名前・型の対応・採番・前提とデータ制約のチェック方法・エラーの表示方法）は README の通りです。
 - 「どの制約（データ制約）を、操作の実行時にチェックするか」の条件は、エラー定義（`basic-errors`）・メッセージ定義（`basic-messages`）・処理設計書・テーブルアクセス・Controller の変換定義に、同じ条件で書いています。1 つを直したら、ほかもそろえます（参照しているメッセージキーが定義にあるかは `TodosSysdevTest` が検証します）。チェックの実装方式（アプリ側の判定か SQL か）は、基本設計のエラー定義には持たせず、処理設計書だけが持ちます。
 - `design/basic/final/errors.yaml`（エラー定義）と `messages.yaml`（メッセージ定義）は、ID 付きレコードのリストです。変換定義は `basic-errors`・`basic-messages` の各 1 本で、入力は基本設計のレコード（操作・制約・一覧の検索条件・エンティティ・画面）だけです（業務モデルは読まない）。

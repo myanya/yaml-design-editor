@@ -391,7 +391,8 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 共有する規則は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`。1,092 行）に置き、3 本が `uses: [basic-values]` で取り込む。
     - 値を組み立てる規則（`type-ref`・`value`・`field`・`field-with-value`。候補 2 本に同じ文面であった約 460 行）、宣言の対応付け（`target-field`・`target-children`）、
       確定（`complete`・`complete-composed`・`children`。名称・説明・区分のオーバーライドの適用と根拠）、オーバーライドの取得（`override-set`・`first-of`）、エラーで止める規則（`reject`）。
-    - `reject` は、文面の並びを受け取り、空でなければ、その文面のエラーで生成を止める。変換のひな型には「エラーにする」指示が無いので、必ず失敗する検査（`$validate` とその場に書いたスキーマ）で止めている。
+    - `reject` は、文面の配列を受け取り、空でなければ、その文面のエラーで生成を止めていた。変換のひな型に「エラーにする」指示が無かったので、必ず失敗する検査（`$validate` とその場に書いたスキーマ）で止めていた。
+      本体に `$fail` と `checks` が入ったので、下の「5-2 のレビューの指摘の修正」で置き換えた。
   - `basic-final`（728 → 83 行。`scope: design`）は、検証だけにした。3 本に依存し、3 種のレコードをビューで読んで、設計のスキーマと、`$validate` の `scopes: [business]` で追加した業務モデルのスキーマ・ビュー定義で検証する（`system-final` と同じ形）。
     人が書くオーバーライドと方式の指定の対象（`target`）が、確定したレコードへの参照として解決できることも、ここで検証する（スキーマ `basic-final-gate`）。
     - 出力 `design/basic/composed/final.yaml` は、レコードのコピー（4,039 行）をやめ、検証したファイルの一覧（`validated`。7 行）にした。スキーマ `basic-final` もその形にした。読むビュー `basic-final-input` は、参照元が無くなったので削除した。
@@ -409,9 +410,33 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     - 形（`pattern`）のオーバーライドは、型の形に追加する（変更前と同じ）。`unique: false` は、指定を外す（変更前と同じ）。
   - 型・区分・エンティティのレコード（`types.yaml`・`classes.yaml`・`entities.yaml`）は、変更前とバイト単位で同じ。残る生成物（`design/basic/final/**`・`design/detail/final/**`）と `app/` も同じ。変わった生成物は `composed/final.yaml` だけ。
   - 作業用コピーで、変更前の定義と同じ入力を試して比べた。名称・説明・値の制約のオーバーライド、区分の割当の変更、`optimistic-lock` を外した場合、区分の追加は、変更前と同じ結果（下流のテーブル・画面・メッセージまで）になる。
-  - 古いパイプライン（変換定義 10 本・中間ファイル 11 本・そのスキーマとビュー）は、参照元が無いまま残っている（互いに読むだけで、生成され続ける）。次のステップ（5-3）で削除する。
-    古いパイプラインだけを確かめているテスト（`TodosDesignTargetsTest`・`TodosSchemaInputsTest`・`TodosDesignCompositionTest`・`TodosDesignGenerationTest` ほか）も、そのときに削除する。
+  - 古いパイプライン（変換定義 10 本・中間ファイル 10 本・そのスキーマとビュー）は、参照元が無いまま残っている（互いに読むだけで、生成され続ける）。次のステップ（5-3）で削除する。
+    古いパイプラインだけを検証しているテスト（`TodosDesignTargetsTest`・`TodosSchemaInputsTest`・`TodosDesignCompositionTest`・`TodosDesignGenerationTest` ほか）も、そのときに削除する。
   - 変換定義は 53 本のまま（規則ライブラリは 2 本）。[移行の進み具合](design-progress.html): タスク 99 件のうち 71 件（ステップ 5 は 15 件のうち 4 件）。
+- 5-2 のレビューの指摘の修正（2026-11-30）。古いパイプラインを削除しても、不正な入力が今までどおり止まるようにした。生成物（`design/**`）と `app/` は変わらない。
+  - 入力エラーの検査を、本体の `$fail`（文面を指定して止める）と `checks`（`build` の前に評価する検査）に置き換えた。
+    - 規則ライブラリの `reject` を削除した。エラーは「定義 ID: 文面」だけになり、前置き（`$validate: 検査に失敗しました／rejected-inputs.yaml:[rejected, 0]:`）と後置き（`— 受け付けない入力`）が付かない。
+    - 規則へ「評価させるためだけ」に渡していた引数（`accepted`・`requested`・`agreed`・`narrowed`）を、3 本の `checks` に移した。`$compose` で止めるエラーは、頭が「定義 ID.checks:」になる。
+    - `basic-classes` の `scope: business` を外した（業務モデルを読まない。出力と、系譜の読み取りは変わらない）。
+    - 項目（`FLD-`）の名称・説明のオーバーライドの適用を、値を組み立てる規則（`value`）の 1 か所にした（`complete` との二重の適用をやめた。出力は変わらない）。
+  - `basic-entities` の検査に、項目の値の制約のオーバーライドの検証を追加した（既存挙動の変更。新しく止まる入力）。古いパイプラインでは、業務スキーマを解決し直すとき（`basic-field-model` の `$schemaModel`）に止まっていた入力で、
+    5-2 の時点では、全体の生成は古い `basic-field-model` が止めていたが、部分生成（`detail-tables`）では通り、テーブルまで届いていた。
+    - 基底の種類に合わない属性（`minLength`・`maxLength` は string、`min`・`max` は int・number、`format` は int・number・date・time・datetime、`unique` は array、`pattern` は string・id・ref・file・date・time・datetime）。
+    - 適用後に `minLength` が `maxLength` を、`min` が `max` を超える範囲（別々のオーバーライドが書いた値も、合成した結果で比べる）。
+    - 正規表現として読めない `pattern`。変換の条件では検査できないので、オーバーライドごとに、その形を持つ項目 1 つのスキーマを組み立てて `$validate` に渡す。
+    - 緩める指定の文面を、実装に合わせた（狭めるだけなのは、文字数と数の範囲。`required: false`・`unique: false` は受け付ける）。4 つの属性の繰り返しは、規則（`loosened`）にまとめた。
+  - 方式の指定の検査を、入力バリデーション（スキーマ `basic-entity-input-gate`）に追加した（既存挙動の変更。新しく止まる入力）。
+    - `optimistic-lock` の対象が区分（`CLS-`）でない指定。変更前は、エラーにならず、何も追加されないまま、根拠（`origins`）にだけ残っていた。存在しない対象（例 `FLD-nothing.x`）は、部分生成では止まっていなかった。
+    - 方式に必須の設定が無い指定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`）。変更前は、`$compose` の読めないエラーになっていた。
+  - オーバーライドの `entityClass` で、作っていない区分を割り当てた指定は、`basic-entities` の検査（`$compose`）が止める（変更前は、部分生成では、作る文書の検証エラーにしかならなかった）。
+  - `basic-operations` に検査を追加した（既存挙動の変更。新しく止まる入力）。入力を項目へ直接書く効果で、入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、書き込み先の項目（`FLD-`）のレコードより緩ければ止める。
+    - 項目の値の制約のオーバーライドは、操作の入力に届かない。項目だけを狭めると（例 `FLD-todo.title` に `maxLength: 60`）、Form が通した 61〜100 文字の値が、VARCHAR(60) の INSERT で失敗する組み合わせになっていた。
+    - エラーの文面が、狭める入力と値を示す（操作へのオーバーライド `design/basic/inputs/operations/corrections.yaml` で、同じ値に狭める）。オーバーライドの無い現状では、該当する組は無い。
+    - この検査は、`basic-operations` に依存しない部分生成（`detail-tables`）では実行されない。
+  - 行数: `basic-types` 245 → 239、`basic-classes` 130 → 133、`basic-entities` 1,187 → 1,527、`lib-basic-values.yaml` 1,092 → 1,082、`basic-operations` 1,067 → 1,389、`basic-document-input-gate` 149 → 171。
+  - テスト: `TodosFieldCorrectionsTest` に 3 件を追加（基底の種類・範囲・正規表現の 6 入力が、古いパイプラインを削除した部分生成でも止まる。操作の名称と区分のオーバーライド。操作の入力の検査）。
+    既存の止まるテストに、緩める指定の `minLength`・`min`・`max` と、エラーの文面の形（前置きと後置きが無いこと）を追加した。
+    `TodosEntityFoundationTest` の「受け付けない入力…」に、方式の指定の 5 入力と、オーバーライドでの区分の割当を追加した。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

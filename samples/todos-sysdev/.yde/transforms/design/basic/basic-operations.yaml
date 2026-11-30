@@ -4,7 +4,8 @@ description: >-
   業務モデルの操作ごとに、抽象システムモデルの「操作」を ID 付きレコードで作る（ADR-0042）。
   操作・入力・前提・効果に設計 ID を振り、同じ段の項目（エンティティ・項目・型・状態と遷移・データ制約）は ID で参照する。条件や値の式は業務モデルのまま持つ。
   オーバーライド適用後の業務モデルを通さず、業務モデルを直接読む（型の制約と項目の型は、オーバーライドではなく業務モデルを直す）。
-  操作への個別のオーバーライド（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す
+  操作への個別のオーバーライド（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す。
+  入力を項目へ直接書く効果で、入力の文字数と数の範囲が、書き込み先の項目（FLD- のレコード）より緩いときは、レコードを作る前の検査（checks）が止める
 scope: business
 dependsOn:
   - basic-document-input-gate
@@ -26,6 +27,9 @@ input:
             $view: basic-operation-corrections-input
           $build:
             $copy: values.correction
+checks:
+  # 入力を項目へ直接書く効果で、入力の制約（文字数と数の範囲）が、書き込み先の項目より緩くないこと
+  - $apply: inputs-within-items
 build:
   $copy: document
 rules:
@@ -1065,3 +1069,321 @@ rules:
     build:
       $copy: records[0].value
       $of: combined
+  # --- 検査（checks から呼ぶ。値は使わない） ---
+  # 入力を項目へ直接書く効果（値が、入力 1 つをそのまま読む式）で、入力の文字数と数の範囲が、書き込み先の項目（FLD- のレコード）より緩ければ、その文面のエラーで止める。
+  # 項目の値の制約のオーバーライドは、操作の入力には届かない（入力は、操作へのオーバーライドで変える）。項目だけを狭めると、入力が通した値を保存できなくなる。
+  # 前提: いまの場所は、input の結果（documents。オーバーライドを適用した操作のレコード）
+  - id: inputs-within-items
+    build:
+      $fail:
+        $each: documents
+        $bind: operation
+        $flatten: true
+        $build:
+          $each: document.effects
+          $flatten: true
+          $build:
+            $apply: effect-violations
+            $with:
+              effect:
+                $copy: .
+              inputs:
+                $copy: document.inputs
+                $of: operation
+  # 効果 1 つの違反の文面（配列）。前提: いまの場所は効果（effect も同じ）。inputs は、その操作の入力
+  - id: effect-violations
+    with:
+      - effect
+      - inputs
+    build:
+      $concat:
+        # 項目 1 つへ書く効果（書く項目の配列 written を持たない set）: 書き込み先は item
+        - $first:
+            - $when:
+                - path: op
+                  equals: set
+                - path: item
+                  exists: true
+                - path: written
+                  exists: false
+              $then:
+                $apply: write-violations
+                $with:
+                  inputs:
+                    $copy: .
+                    $of: inputs
+                  param:
+                    $apply: input-key
+                  item:
+                    $apply: item-record
+                    $with:
+                      id:
+                        $copy: item
+            - []
+        # 追加する要素・作る文書・インデックスで指定した配列要素に書く項目（written）: 書き込み先は、キーごとの項目
+        - $each: written
+          $flatten: true
+          $build:
+            $first:
+              - $apply: write-violations
+                $with:
+                  inputs:
+                    $copy: .
+                    $of: inputs
+                  param:
+                    $apply: input-key
+                  item:
+                    $apply: item-record
+                    $with:
+                      id:
+                        $apply: written-item
+                        $with:
+                          effect:
+                            $copy: .
+                            $of: effect
+              - []
+  # 値（value）が入力 1 つをそのまま読む式（$入力のキー か、{$copy: 入力のキー}）なら、その入力のキー。前提: いまの場所は、効果か、書く項目（written の要素）
+  - id: input-key
+    build:
+      $first:
+        - $value:
+            extract:
+              - path: value
+              - ^\$([A-Za-z][A-Za-z0-9_]*)$
+        - $when:
+            - path: value.$of
+              exists: false
+          $then:
+            $copy: value.$copy
+  # 書く項目（written の要素）の書き込み先の項目の ID。配列の項目の要素に書くときは、要素がエンティティならそのエンティティの項目、そうでなければ配列の中の項目。
+  # エンティティの配列への追加・文書の作成では、そのエンティティの項目。前提: いまの場所は、書く項目
+  - id: written-item
+    with:
+      - effect
+    build:
+      $first:
+        - $when:
+            - of: effect
+              path: item
+              exists: true
+          $then:
+            $apply: element-item
+            $with:
+              arrayId:
+                $copy: item
+                $of: effect
+              array:
+                $apply: item-record
+                $with:
+                  id:
+                    $copy: item
+                    $of: effect
+        - $when:
+            - of: effect
+              path: item
+              exists: false
+          $then:
+            $format: FLD-{s}.{key}
+            $with:
+              s:
+                $copy: subject
+                $of: effect
+  - id: element-item
+    with:
+      - arrayId
+      - array
+    build:
+      $first:
+        - $format: FLD-{e}.{key}
+          $with:
+            e:
+              $value:
+                extract:
+                  - of: array
+                    path: item.entity
+                  - ^ENT-(.*)$
+        - $format: '{a}.item.{key}'
+          $with:
+            a:
+              $copy: .
+              $of: arrayId
+  # 項目のレコード（FLD-。basic-entities が作ったものをビューで読む。無ければ「無い」）
+  - id: item-record
+    with:
+      - id
+    build:
+      $apply: first
+      $with:
+        items:
+          $each:
+            $view: basic-model-fields
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: .
+                  $of: id
+            $then:
+              $copy: values.record
+  # 入力（キーが param）と、書き込み先の項目（item）の、文字数と数の範囲を比べる。入力を読まない値と、レコードの無い項目は、対象にしない
+  - id: write-violations
+    with:
+      - inputs
+      - param
+      - item
+    when:
+      - of: param
+        path: .
+        exists: true
+      - of: item
+        path: id
+        exists: true
+    build:
+      $each: .
+      $of: inputs
+      $flatten: true
+      $build:
+        $when:
+          - path: key
+            equals:
+              $copy: .
+              $of: param
+        $then:
+          - $apply: looser-input
+            $with:
+              item:
+                $copy: id
+                $of: item
+              attribute: maxLength
+              bound: upper
+              value:
+                $copy: maxLength
+              limit:
+                $copy: maxLength
+                $of: item
+          - $apply: looser-input
+            $with:
+              item:
+                $copy: id
+                $of: item
+              attribute: max
+              bound: upper
+              value:
+                $copy: max
+              limit:
+                $copy: max
+                $of: item
+          - $apply: looser-input
+            $with:
+              item:
+                $copy: id
+                $of: item
+              attribute: minLength
+              bound: lower
+              value:
+                $copy: minLength
+              limit:
+                $copy: minLength
+                $of: item
+          - $apply: looser-input
+            $with:
+              item:
+                $copy: id
+                $of: item
+              attribute: min
+              bound: lower
+              value:
+                $copy: min
+              limit:
+                $copy: min
+                $of: item
+  # 入力の制約 1 つが、項目より緩いか。項目に制約（limit）があり、入力に無いか、入力の値（value）のほうが緩いとき、文面を作る。前提: いまの場所は入力
+  - id: looser-input
+    with:
+      - item
+      - attribute
+      - bound
+      - value
+      - limit
+    build:
+      $apply: looser-input-message
+      $with:
+        item:
+          $copy: .
+          $of: item
+        attribute:
+          $copy: .
+          $of: attribute
+        value:
+          $first:
+            - $copy: .
+              $of: value
+            - 指定なし
+        limit:
+          $copy: .
+          $of: limit
+        looser:
+          $first:
+            - $when:
+                - of: limit
+                  path: .
+                  exists: true
+                - of: value
+                  path: .
+                  exists: false
+              $then: true
+            - $when:
+                - of: bound
+                  path: .
+                  equals: upper
+                - of: value
+                  path: .
+                  gt:
+                    $copy: .
+                    $of: limit
+              $then: true
+            - $when:
+                - of: bound
+                  path: .
+                  equals: lower
+                - of: value
+                  path: .
+                  lt:
+                    $copy: .
+                    $of: limit
+              $then: true
+  # 数は $number を通す（業務モデルの数の範囲は小数の項なので、そのままでは 0 が 0.0 と出る）
+  - id: looser-input-message
+    with:
+      - item
+      - attribute
+      - value
+      - limit
+      - looser
+    when:
+      - of: looser
+        path: .
+        exists: true
+    build:
+      $format: '操作の入力 {id}（{a}: {v}）が、書き込み先の項目 {f}（{a}: {l}）より緩い制約です。入力が通した値を、項目に保存できません。項目の値の制約のオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 {id}）でも、{a} を {l} に狭めます'
+      $with:
+        f:
+          $copy: .
+          $of: item
+        a:
+          $copy: .
+          $of: attribute
+        v:
+          $first:
+            - $number:
+                $copy: .
+                $of: value
+            - $copy: .
+              $of: value
+        l:
+          $first:
+            - $number:
+                $copy: .
+                $of: limit
+            - $copy: .
+              $of: limit
