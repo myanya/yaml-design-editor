@@ -33,7 +33,7 @@
 設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。詳細設計の方式の指定は `design/detail/inputs/specifications.yaml`、CSS クラスの追加は `design/detail/inputs/appearance/classes.yaml` に書きます。文書へのオーバーライド・指定・追加の入力（`design/detail/inputs/documents/`）は、ドキュメント形式の設計書と一緒に無くなりました。物理設計は `design/detail/inputs/tables/` の入力を使います。
 旧台帳の区分定義は追加へ、各エンティティの区分は `entity-class` の指定へ移しました。
 エンティティと型の確定項目は `design/basic/final/` の `entities.yaml`・`types.yaml`・`classes.yaml` です。変換定義 `basic-types`・`basic-classes`・`basic-entities` が、業務モデルと人が書く入力から直接作ります（中間ファイルを読みません）。
-`derived/`・`composed/` に残っている導出記録と合成の記録は、参照元の無い古い中間ファイルで、次のステップで削除します。`composed/final.yaml` は、確定の後の検証（`basic-final`）が検証したファイルの一覧です。
+古い多段のパイプライン（導出記録と合成の記録を作る変換定義 10 本と、`derived/`・`composed/` の中間ファイル 10 本）は、削除しました（ステップ 5-3）。`composed/final.yaml` は、確定の後の検証（`basic-final`）が検証したファイルの一覧です。
 説明の食い違い、オーバーライドの競合、存在しない対象、受け付けない属性・方式・追加、値の制約のオーバーライドの誤り、型・参照のエラーがあれば生成を止めます。業務モデルの説明の食い違いは、業務モデルを直します（TODO の ID の説明は 2026-11-25 にそろえ、オーバーライド `COR-001` を無くしました）。
 
 今回の到達点と残る作業は [生成処理と対応範囲](docs/entity-generation-contract.md) にまとめました。
@@ -56,13 +56,12 @@
 | `.yde/workspace.yaml` | 台帳（`design/`）と、定義体のスコープ（業務モデル・設計。設計は業務モデルを使ってよく、逆は誤り）と、段の並び（基本設計・詳細設計） |
 | `.yde/schemas/business/`・`.yde/views/business/` | 業務モデルのコピー（todos の `.yde/schemas` と `.yde/views` を丸ごと。手で直さない） |
 | `.yde/schemas/design/` | 設計書の形（操作系・データ系・画面系・エラーとメッセージ系の設計書）と、設計の対応の検査（`coverage.yaml`） |
-| `.yde/transforms/design/` | 業務モデルと上流の確定項目から、導出・合成・検査・保存を行う YAML の計算。依存は `dependsOn` で宣言 |
+| `.yde/transforms/design/` | 業務モデルと上流の確定項目から、レコードの作成・検査・保存を行う YAML の計算（変換定義 1 本が、上流から直接作る）。依存は `dependsOn` で宣言 |
 | `.yde/stages/design/` | 段のルール（業務モデルに無いが、システムとして要るものを段の項に追加する。いまは無い） |
 | `.yde/views/design/` | 基本・詳細・共用のビュー（`input/` は生成用、`review/` は個別・横断のレビュー用） |
 | `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（エンティティと型は `entities/`、操作と画面は `operations/`・`screens/`、物理設計は `tables/`、画面デザインは `appearance/`、アプリ方式は `application/`、レコードへの個別のオーバーライドは `decisions.yaml`、詳細設計の方式の指定は `specifications.yaml`） |
 | `design/basic/final/`・`design/detail/final/` | 確定項目と設計書（ビューと後段の生成が同じ値を読む） |
-| `design/basic/derived/` | 業務モデルから導出した記録（詳細設計には無い） |
-| `design/basic/composed/`・`design/detail/composed/` | 合成途中の候補と検証結果（確定項目としては使わない）。詳細設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、テーブルの確定値の検証結果（`review.yaml`）など |
+| `design/basic/composed/`・`design/detail/composed/` | 検証結果（確定項目としては使わない）。基本設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、型・区分・エンティティの確定値の検証結果（`final.yaml`）。詳細設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、テーブルの確定値の検証結果（`review.yaml`）など。導出記録（`derived/`）と合成途中の候補は、無くなりました |
 | `design/detail/reports/ddl/` | 確定したテーブル設計から出力する DDL |
 | `.yde/reports/design/` と `design/detail/reports/ddl/` | DDL のレポート（テーブル設計書のビューからひな形で作る）と、作った DDL `schema.sql`（派生物） |
 | `design/detail/inputs/application/` と `design/detail/final/application.yaml` | 業務モデルから導けないアプリ方式の設定と、検査後の確定値 |
@@ -103,7 +102,7 @@
 
 ## 段（基本設計・詳細設計）
 
-設計書は導出・合成・確定の経路を使います（ADR-0039）。基本設計と詳細設計を上位のディレクトリで分け、それぞれに入力・導出・合成・確定を置きます（ADR-0041）。
+設計書は確定項目の経路を使います（ADR-0039）。基本設計と詳細設計を上位のディレクトリで分け、それぞれに入力（`inputs/`）・検証結果（`composed/`）・確定（`final/`）を置きます（ADR-0041。導出 `derived/` と合成途中の候補は、変換定義 1 本が上流から直接作る形にしたので、無くなりました。ADR-0042）。
 後段は `dependsOn` で宣言した今回の確定結果を読みます。従来の段の宣言（ADR-0034）は残っていますが、この経路へ段のオーバーライドを重ねません。
 
 いまは、従来の段にルールはありません。確定項目の経路では、区分の追加とエンティティへの割当を反映し、「根拠」に追加・指定の記録を残します。
@@ -269,10 +268,10 @@
 
 | ページ | 箱の単位 | 見るもの |
 |---|---|---|
-| [設計書の依存マップ](docs/design-dependency-map.html) | 設計書の種類（37） | 設計書が、ほかのどの設計書から作られているか |
-| [ファイル単位の生成グラフ](docs/design-file-graph.html) | 変換定義 1 本の出力と人の入力（97） | どのファイルを読んで、どの順に作られるか |
-| [目指す形への対応](docs/design-target-map.html) | 目指す形の段に置いた、ファイルのグループ（31） | いまのファイルが目指す形のどこに該当し、どの流れが外れているか |
-| [理想のファイル体系](docs/design-ideal-graph.html) | 理想のファイルの種類（59） | 理想の依存関係と、いまのどのファイルに該当するか、いまあって理想に無いファイル |
+| [設計書の依存マップ](docs/design-dependency-map.html) | 設計書の種類（33） | 設計書が、ほかのどの設計書から作られているか |
+| [ファイル単位の生成グラフ](docs/design-file-graph.html) | 変換定義 1 本の出力と人の入力（58） | どのファイルを読んで、どの順に作られるか |
+| [目指す形への対応](docs/design-target-map.html) | 目指す形の段に置いた、ファイルのグループ（42） | いまのファイルが目指す形のどこに該当し、どの流れが外れているか |
+| [理想のファイル体系](docs/design-ideal-graph.html) | 理想のファイルの種類（57） | 理想の依存関係と、いまのどのファイルに該当するか、いまあって理想に無いファイル |
 | [移行の進み具合](docs/design-progress.html) | 目標のファイル（段 × 系統）と、無くすもの | 目標のファイル体系のどこまで来たか。箱ごとに済んだこと・残っていること（変換定義とファイルから計算） |
 
 ```bash

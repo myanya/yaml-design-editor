@@ -446,6 +446,43 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     エラーは「basic-entities.checks: $validate: スキーマを解決できません」で、項目の名前にオーバーライドの ID と対象が出る（例 `オーバーライド COR-900（対象 FLD-todo.due_on）の format`）。
     `format` を書けない基底の種類は、これまでどおり `$fail` が止める。
   - 生成物は変わらない（オーバーライドは 0 件）。`basic-entities` は 1,527 → 1,608 行。テスト: `TodosFieldCorrectionsTest` に 1 件を追加（日付と数の読めない書式が止まり、読める書式はレコードに入る）。
+- 5-3 古い多段のパイプラインを削除した（2026-11-30）。5-2 で参照元が無くなった、変換定義・中間ファイル・スキーマ・ビューである。残る生成物（`design/basic/final/**`・`design/detail/**`）と `app/` は変わらない。
+  - 削除したもの:
+    - 変換定義 10 本（2,505 行）: `basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-changes`・`basic-type-model`・`basic-field-uses`・`basic-field-changes`・`basic-field-model`・`basic-entity-candidates`・`basic-type-candidates`。
+    - 中間ファイル 10 本（約 33,000 行）: `design/basic/derived/` の 2 本（`model.yaml`・`targets.yaml`。フォルダも無くなった）と、`design/basic/composed/` の 8 本
+      （`descriptions`・`type-changes`・`type-model`・`field-uses`・`field-changes`・`field-model`・`entity-candidates`・`type-candidates`）。
+    - スキーマ 11 本: 上の 10 本の出力のスキーマと、業務モデルをコピーしたファイルの形（`basic-derived-model`）。
+    - ビュー 14 本: 中間ファイルを読む入力ビュー 9 本（`basic-*-input`）と、中間結果を見るレビュー用ビュー 5 本
+      （`basic-derived-descriptions`・`basic-derived-targets`・`basic-composed-descriptions`・`basic-field-model-review`・`basic-type-model-review`）。
+  - 残したもの:
+    - `design/basic/composed/` には、検証結果の 2 本が残る（`final.yaml`＝`basic-final` が検証したファイルの一覧、`documents/input-check.yaml`＝入力バリデーションの結果）。詳細設計の `composed/` と同じ使い方である。
+    - スキーマ `basic-design-contract`・`basic-design-values`（人が書く入力と、確定したレコードの形）。追加（`ADD-`）の形は、区分以外（エンティティ・型・項目・操作）の候補の形も持ったままである
+      （入力バリデーションが、区分以外の追加を止める）。規則が展開した候補の形（`展開した候補`）は、今回より前から、使う定義が無い（次に接続する方式の展開のための形。`TodosDesignContractTest` が形を検証している）。
+    - 規則ライブラリ `basic-values` の規則と、残るビューに、参照元が無くなったものは無い（機械的に検索して確認した）。
+  - 既存挙動の変更（1 件）: 違う型の名前から同じ ID ができる業務モデル（例 `alpha#beta.item` と `alpha.beta#item` は、どちらも `TYP-alpha.beta.item`）は、止まり方が変わった。
+    - 変更前の全体の生成は、古いパイプラインの `$compose`（`basic-descriptions`・`basic-type-changes`）が「生成対象「TYP-alpha.beta.item」が重複しています」という生成の定義のエラーで止めていた。
+    - 変更後は、`basic-types` が同じ ID のレコードを 2 件作り、作る文書の検証が「ID「TYP-alpha.beta.item」がこの文書内で重複しています」というエラーにする。
+      CLI の `generate --apply` は書かないが、`--allow-errors` を付ければ書ける（`basic-final` の `$validate` は、文書の中の ID の重複を検査しない）。部分生成は、5-2 からこの形だった。
+    - 生成の定義のエラーに戻すには、`basic-types` の検査（`checks`）に、ID の重複の検査を追加する。追加するかどうかは、オーナーの判断を待つ（いまの業務モデルには、該当する型は無い）。
+  - 削除後も、不正な入力は今までどおり止まる。作業用コピーで、全体の生成と部分生成（`generate <ws> detail-tables --apply`）の両方を実行して確認した。
+    - 基底の種類に合わない属性（date の項目に `maxLength`、string の項目に `min`・`format`・`unique`）、読めない正規表現と書式、逆転した範囲（`minLength: 150`）、型より緩い値（`maxLength: 200`）、
+      存在しない対象（`FLD-nothing.x`）、作っていない区分の割当（`entityClass: CLS-nothing`）。どれも `basic-entities` の検査のエラーで、何も書かない。
+  - テスト（`app-core`）:
+    - 削除した 5 クラス（18 件）: `TodosDesignTargetsTest`・`TodosSchemaInputsTest`・`TodosDesignCompositionTest`・`TodosDesignGenerationTest`・`TodosTypeCorrectionsTest`。
+      古い中間ファイルの形と、業務スキーマの原文を変えて解決し直す方式（`$compose` → `$schemaModel`）を検証していた。この方式そのものは、本体のテスト（`TermCompositionTest`・`TransformCompositionTest`・`SchemaModelsTest`・`SchemaUsesTest`）が検証している。
+    - 一部を削除: `TodosFieldCorrectionsTest` の古いパイプラインのテスト 1 件と入力の組み立て、`TodosDesignContractTest` の業務モデルをコピーしたファイルの形のテスト 2 件。
+    - 新しい定義に対するテストとして移したもの（4 件）:
+      側面の間で説明が違う項目は止まり、オーバーライドで採用した説明と元の宣言が根拠に残る・異なる説明のオーバーライド同士は競合で止まる（`TodosFieldCorrectionsTest`。`TodosDesignTargetsTest` から）、
+      前回の生成物に対象が残っていても、今回消えた項目へのオーバーライドは止まる（`TodosFieldCorrectionsTest`。`TodosDesignTargetsTest`・`TodosDesignGenerationTest` から）、
+      共通型と同じ値の明記も、継承と区別して根拠に残す（`TodosEntityFoundationTest`。業務モデルをコピーしたファイルで検証していたテストを、レコードの根拠で検証する形にした）、
+      違う型の名前から同じ ID ができても、1 つにまとめない（`TodosEntityFoundationTest`。上の「既存挙動の変更」の形を検証する）。
+    - 「古い 10 本を削除したコピーで…」という前提のテストは、前提を外して普通のテストにした。`TodosEntityFoundationTest` に、`design/basic/derived/` が無いことと、`composed/` の中身が検証結果だけであることの検証を追加した。
+    - `app-core/build.gradle.kts` の `sampleTest` の対象から、削除した 5 クラスを外した。機能索引（devtrack の C-21）のテストの一覧も合わせた。
+  - 依存マップ: `scripts/design-map.json` から、古い変換定義・中間ファイル・ビューの項目（エンティティ定義書の箱の変換定義 10 本と ID の型 3 つ、目指す形への対応のグループ 4 つ）を外し、注記を現状に合わせた。
+    タスクの定義は残した（済んだかどうかは、変換定義が無いことから計算する）。ファイル単位の生成グラフの箱の種類から、該当するファイルが無くなった「導出（derived/）」を外し（`scripts/design-map.py` とひな形）、
+    `composed/` の呼び名を「検証結果」にした。5 枚を作り直した。README の表の箱の数（33・58・42・57）も、いまの数に直した（以前から古い数のままだった）。
+  - 変換定義は 53 → 43 本（規則ライブラリは 2 本）。設計のスキーマは 74 → 63、ビューは 161 → 147。[移行の進み具合](design-progress.html): タスク 99 件のうち 81 件（ステップ 5 は 15 件のうち 14 件。残りは、エンティティごとのファイルに分けるタスク）。
+    無くすもの「オーバーライドを適用する中間結果と、オーバーライド後の業務モデル」は 10 件すべて済み。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

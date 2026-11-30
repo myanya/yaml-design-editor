@@ -419,7 +419,7 @@ def build_files(workspace, config, lineage_text):
         pattern = (transform["produces"] or [transform["output"]])[0]
         shown = re.sub(r"\{[^}]+\}", "*", pattern)
         parts = shown.split("/")
-        kind = next((k for k in ("derived", "composed", "final") if k in parts), "other")
+        kind = next((k for k in ("composed", "final") if k in parts), "other")
         rest = [part for part in parts[3:] if part != "documents"] or parts[-1:]  # design/段/役割/ より後ろ
         if len(rest) >= 2 and rest[-1] == f"{rest[-2]}.yaml":  # 種類/種類.yaml は、種類.yaml と書く
             rest = rest[:-2] + rest[-1:]
@@ -493,8 +493,8 @@ def build_files(workspace, config, lineage_text):
         above = sorted(a for a in ancestors(identifier) if nodes[a]["kind"] == "final")
         stats.append([f"{name(identifier)} が直接読むファイル", "、".join(name(i) for i in direct) or "ありません"])
         stats.append([f"{name(identifier)} より前に確定している必要があるもの（final）", "、".join(name(i) for i in above) or "ありません"])
-    counts = {kind: sum(1 for n in nodes.values() if n["kind"] == kind) for kind in ("bm", "input", "derived", "composed", "final", "other")}
-    stats.append(["箱の数", f"人の入力 {counts['input']}、導出（derived）{counts['derived']}、合成・検査（composed）{counts['composed']}、"
+    counts = {kind: sum(1 for n in nodes.values() if n["kind"] == kind) for kind in ("bm", "input", "composed", "final", "other")}
+    stats.append(["箱の数", f"人の入力 {counts['input']}、検証結果（composed）{counts['composed']}、"
                   f"確定（final）{counts['final']}" + (f"、そのほか {counts['other']}" if counts["other"] else "")])
     stats.append(["線の数", f"読む {sum(1 for e in edge_list if e[2] == 'c')} 本、順序だけ {sum(1 for e in edge_list if e[2] == 'o')} 本"])
     select = settings.get("select")

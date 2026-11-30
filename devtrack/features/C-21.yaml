@@ -61,21 +61,11 @@ tests:
   - name: BusinessModelRecursionTest
     note: 深い入れ子・再帰型と利用箇所の子・別の項目やモジュールの型の展開
   - name: TodosEntityFoundationTest
-    note: 個別・横断・CRUD・DDL の確定値の一致、区分の追加と指定、補正と未対応入力による停止
+    note: 個別・横断・CRUD・DDL の確定値の一致、明記と継承の根拠、区分の追加と指定、オーバーライドと受け付けない入力による停止、同じ ID になる型の指摘
   - name: TodosDesignContractTest
-    note: 導出と候補と確定項目の保存形式、参照先の分離、入れ子と未解決、再帰型を含む導出
-  - name: TodosDesignCompositionTest
-    note: 導出した宣言への補正と既存の型解決、明記と継承の区別
-  - name: TodosDesignGenerationTest
-    note: 新形式の候補合成から型解決まで生成内で実行、競合と型の誤りによる後続停止、再生成と対象消失
-  - name: TodosSchemaInputsTest
-    note: 実際の導出定義が保持する全スキーマの合成と再解決、側面・入れ子・操作の一致、共通型の補正と個別の明記
-  - name: TodosDesignTargetsTest
-    note: 設計IDと宣言の対応、説明の競合と補正・根拠の保持、入れ子と選択肢、対象消失
-  - name: TodosTypeCorrectionsTest
-    note: サンプルの共通型の補正と再解決、明記と継承、型の連鎖、競合と対象消失、未接続の補正の明示
+    note: 人が書く入力と確定項目の保存形式、参照先の分離、ネストと未解決
   - name: TodosFieldCorrectionsTest
-    note: 利用箇所ごとの個別補正、全側面の説明、入れ子と初期値、競合と型の誤り、未反映の補正
+    note: 項目へのオーバーライドのレコードへの直接適用、ネストと初期値、側面の間の説明の違いと競合、値の制約の誤り（緩い値・基底の種類・範囲・正規表現・書式）による停止、消えた対象
   - name: TodosSysdevTest
     note: 設計書の生成・検証・型対応表による初期値の出力と H2 での DDL の確認
   - name: TransformReadsTest

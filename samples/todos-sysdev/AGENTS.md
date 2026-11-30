@@ -1,20 +1,21 @@
 # samples/todos-sysdev で守ること
 
 - `.yde/schemas/business/` と `.yde/views/business/` は samples/todos のコピーです。ここを直さず、samples/todos を直してから丸ごとコピーします（オーナーの指示があったとき）。
-- `design/basic/`・`design/detail/` の `inputs/` は手書き入力、`derived/`・`composed/`・`final/` は生成物です。生成物は手で直さず、入力か生成定義を直し、`generate samples/todos-sysdev --apply` で作り直します。生成物が最新かは `TodosSysdevTest` がチェックします。
+- `design/basic/`・`design/detail/` の `inputs/` は手書き入力、`composed/`（検証結果）・`final/`（確定項目）は生成物です（導出記録の `derived/` は、無くなりました）。生成物は手で直さず、入力か生成定義を直し、`generate samples/todos-sysdev --apply` で作り直します。生成物が最新かは `TodosSysdevTest` がチェックします。
 - 設計項目一覧は独自の ID（ENT・FLD・TYP など）を持ち、業務モデルを導出元として参照します。確定項目への移行は ADR-0039 に従います。導出記録の中の識別子を、確定項目と同じ ID の出現として登録しません。ほかの設計書も ID 付きレコードで、作る元のレコードを ID で参照します（`source`・`sources`）（`designId` を持つドキュメント形式の設計書は、残っていません）。
 - 基本設計の型・区分・エンティティは、変換定義 `basic-types`・`basic-classes`・`basic-entities` の各 1 本が、業務モデル（`$of: model`）と人が書く入力（ビュー）から直接作ります（ADR-0042）。中間ファイルを読みません。`stage` を再適用しません。
   - 3 本が共有する規則（値の組み立て `value`・`field`、宣言の対応付け `target-field`、確定と根拠 `complete`）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にあります。直すときは、ライブラリの 1 か所を直します。
   - 入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）に書きます。文面を指定して止めるときは `$fail` を使い、文面は `$fail` の中で `$format` で組み立てます（[生成のマニュアル](../../docs/manual/generate.md)「入力エラーで生成を止める」）。
     規則へ「評価させるためだけ」の引数を渡す書き方と、必ず失敗する `$validate` で止める書き方（以前の規則 `reject`）に戻しません。規則ライブラリには `checks` を書けないので、検査の規則を呼ぶ `checks` は、取り込む定義に書きます。
   - `basic-final` は、確定の後の検証だけです（3 本に依存する。3 本は `basic-final` を読まない）。3 種のレコードを、スキーマと ID 参照で検証し、検証したファイルの一覧を `design/basic/composed/final.yaml` に保存します。ここにレコードの確定や、入力エラーの検査を戻しません（部分生成では `basic-final` が実行されないため）。
-  - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本）と中間ファイル（`design/basic/derived/`・`composed/` の `final.yaml` と `documents/` 以外）は、参照元が無いまま残っています（次のステップで削除）。新しい定義から読みません。
+  - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本の変換定義 10 本）と、中間ファイル（`design/basic/derived/` と、`composed/` の `final.yaml` と `documents/` 以外）、そのスキーマとビューは、削除しました（ステップ 5-3）。
+    業務モデルをコピーしたファイル、宣言の対応付けのファイル、候補のファイルを、作り直しません（`design/basic/composed/` に置くのは、検証結果だけです）。
 - 人が書くオーバーライド・指定は `design/basic/inputs/entities/corrections.yaml`、追加は `design/basic/inputs/entities/additions.yaml`。区分の定義と割当を分けます。生成中の対象は文字、確定項目だけが通常の設計 ID と参照です。
 - 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライド `COR-001` を無くしました。基本設計のオーバーライドは、いま 0 件です。
 - 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、レコードを作る 3 本の検査（`checks`。`$fail`・`$compose`・`$validate`）が止めます。
   対応範囲を変えるときは、スキーマ `basic-entity-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
   - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern`、書式として読めない `format` で、生成が止まります。
-    古い多段のパイプラインでは、業務スキーマを解決し直すとき（`$schemaModel`）に止まっていた入力です。検査を外すと、不正な制約がレコードとテーブルに入ります。
+    削除した古い多段のパイプラインでは、業務スキーマを解決し直すとき（`$schemaModel`）に止まっていた入力です。いま止めているのは、この検査だけです。検査を外すと、不正な制約がレコードとテーブルに入ります。
   - 方式の指定は、入力バリデーションが、対象の種類（`entity-class` はエンティティ、`optimistic-lock` は区分）と、必須の設定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`）を検査します。
   - オーバーライドできるのは、`ENT-` の `label`・`description`・`entityClass`、`CLS-`・`OPS-` の `label`・`description`、`FLD-` の `label`・`description` と値の制約（`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`）です。レコードへ直接適用します。
   - 型（`TYP-`）と、型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド、項目の型・基底の種類・選択肢の変更は、受け付けません（生成が止まります）。業務モデルを直します。業務スキーマの原文を変えて解決し直す仕組みを、作り直しません。

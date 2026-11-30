@@ -2,13 +2,10 @@ package dev.toros.yde.app.core
 
 import dev.toros.yde.workspace.FileSystemDocumentStore
 import dev.toros.yde.workspace.Generators
-import dev.toros.yde.workspace.InMemoryDocumentStore
-import dev.toros.yde.workspace.WorkspaceReader
 import dev.toros.yde.workspace.WorkspaceSession
 import dev.toros.yde.yaml.YamlIO
 import java.nio.file.Files
 import java.nio.file.Path
-import kotlin.io.path.listDirectoryEntries
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,61 +21,6 @@ class TodosFieldCorrectionsTest {
     private val sample = Path.of("samples/todos-sysdev")
     private fun rows(m: Map<*, *>, key: String) = (m[key] as List<*>).map { it as Map<*, *> }
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
-    // --- 古い多段のパイプライン（basic-derived 〜 basic-field-model）。レコードはこれを読まない。パイプラインを削除するときに、store・result・fields と下のテスト 1 件も削除する ---
-    private fun store(changes: String = "[]", explicit: Boolean = false, extra: Boolean = false): InMemoryDocumentStore {
-        val files = sample.resolve(".yde/schemas/business").listDirectoryEntries("*.yaml").sorted().associate { file ->
-            val source = Files.readString(file)
-            val text = if (explicit && file.fileName.toString() == "common.yaml")
-                source.replace("        type: 一行の文\n        role: title", "        type: 一行の文\n        maxLength: 100\n        role: title") else source
-            ".yde/schemas/business/${file.fileName}" to text
-        }.toMutableMap()
-        for (name in listOf("basic-design-values", "basic-derived-model", "basic-derived", "basic-design-contract", "basic-targets", "basic-descriptions", "basic-type-changes", "basic-type-model", "basic-field-uses", "basic-field-changes", "basic-field-model")) {
-            val path = TodosSysdevFiles.definition(sample, "schemas", name)
-            files[path] = Files.readString(sample.resolve(path))
-        }
-        for (name in listOf("basic-derived", "basic-targets", "basic-descriptions", "basic-type-changes", "basic-type-model", "basic-field-uses", "basic-field-changes", "basic-field-model")) {
-            val path = TodosSysdevFiles.definition(sample, "transforms", name)
-            files[path] = Files.readString(sample.resolve(path))
-        }
-        for (name in listOf("basic-derived-input", "basic-targets-input", "basic-description-corrections-input", "basic-type-changes-input", "basic-type-model-input", "basic-field-uses-input", "basic-field-changes-input")) {
-            val path = TodosSysdevFiles.definition(sample, "views", name)
-            files[path] = Files.readString(sample.resolve(path))
-        }
-        files[".yde/schemas/design/basic/basic-corrections.yaml"] = "id: basic-corrections\nmatch: design/basic/inputs/entities/corrections*.yaml\nroot: {type: basic-design-contract#オーバーライドと指定一覧}\n"
-        files[".yde/workspace.yaml"] = "ledger: [design]\nscopes: [{id: business, include: ['schemas/business/**']}]\n"
-        files["design/basic/inputs/entities/corrections.yaml"] = Files.readString(sample.resolve("design/basic/inputs/entities/corrections.yaml"))
-        files["design/basic/inputs/entities/corrections-test.yaml"] = "corrections: $changes\n"
-        if (extra) files[".yde/schemas/business/extra.yaml"] = extraSchema
-        return InMemoryDocumentStore(files).also { assertEquals(emptyList(), WorkspaceReader.load(it).schemaErrors) }
-    }
-    private fun result(store: InMemoryDocumentStore): Map<*, *> {
-        val plan = Generators.plan(WorkspaceSession(store))
-        assertEquals(emptyList(), plan.errors)
-        return raw(plan.outputs.single { it.generator == "basic-field-model" }.text)
-    }
-    private fun fields(model: Map<*, *>, entity: String) = rows(rows(model, "entities").single { it["id"] == entity }, "aspects").flatMap { rows(it, "fields") }
-    private fun field(model: Map<*, *>, entity: String, key: String) = fields(model, entity).first { it["key"] == key }
-
-    @Test
-    fun `個別指定の場所を用意しても承認した説明以外の項目の値は変わらない`() {
-        val plan = Generators.plan(WorkspaceSession(store()))
-        assertEquals(emptyList(), plan.errors)
-        val before = raw(plan.outputs.single { it.generator == "basic-type-model" }.text)["model"] as Map<*, *>
-        val after = raw(plan.outputs.single { it.generator == "basic-field-model" }.text)["model"] as Map<*, *>
-        fun values(value: Any?): Any? = when (value) {
-            is Map<*, *> -> value.filterKeys { it != "declarations" }.mapValues { (_, v) -> values(v) }
-            is List<*> -> value.map(::values)
-            else -> value
-        }
-        for (entity in listOf("todo", "todo-task", "category", "tag")) {
-            val expected = fields(before, entity).map { f ->
-                if (entity == "todo" && f["key"] == "id") f + ("description" to "TODO を識別する番号。一覧と個票で共通に使い、個票のファイル名にも使います（例：TODO-001）。") else f
-            }
-            assertEquals(values(expected), values(fields(after, entity)), entity)
-        }
-    }
-
-    // --- 項目へのオーバーライドを、レコードへ直接適用する（basic-entities） ---
     private fun copy(extra: Boolean = false, block: (Path) -> Unit) {
         val dir = Files.createTempDirectory("field-corrections")
         try {
@@ -91,13 +33,6 @@ class TodosFieldCorrectionsTest {
     private fun plan(dir: Path, corrections: String, target: String = "basic-entities") = run {
         Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), "corrections: $corrections\n")
         Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf(target))
-    }
-    /** 古い多段のパイプライン（次のステップで削除する 10 本）を、コピーから削除する。削除しても、入力エラーで止まることを検証するために使う。 */
-    private fun dropStagedPipeline(dir: Path) {
-        for (name in listOf("basic-derived", "basic-targets", "basic-descriptions", "basic-type-changes", "basic-type-model", "basic-field-uses",
-            "basic-field-changes", "basic-field-model", "basic-entity-candidates", "basic-type-candidates")) {
-            Files.delete(dir.resolve(TodosSysdevFiles.definition(dir, "transforms", name)))
-        }
     }
     /** 作るエンティティのレコードの中の、すべての項目（FLD-。ネストした項目も）を ID で取得する。 */
     private fun records(plan: dev.toros.yde.workspace.GenerationPlan): Map<String, Map<*, *>> {
@@ -164,7 +99,7 @@ class TodosFieldCorrectionsTest {
         assertEquals(100, records.getValue("FLD-extra.right.note")["maxLength"], "同じ型を使う別の項目は変わらない")
         assertEquals(50, records.getValue("FLD-extra.nested.item.value.note")["maxLength"])
         assertEquals(70, records.getValue("FLD-extra.inline.cases.a.note")["maxLength"])
-        // 型から継承した選択肢の中の項目も、レコードには 1 件ずつあるので、直接オーバーライドできる（古いパイプラインでは未反映として残っていた）
+        // 型から継承した選択肢の中の項目も、レコードには 1 件ずつあるので、直接オーバーライドできる
         assertEquals(40, records.getValue("FLD-extra.inherited.cases.a.choiceNote")["maxLength"])
         assertEquals(30, records.getValue("FLD-extra.panel.mode.cases.a.panelNote")["maxLength"])
         assertEquals(listOf("COR-202"), corrections(records.getValue("FLD-extra.nested.item.value.note")))
@@ -216,10 +151,9 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
-    fun `基底の種類に合わない属性と逆転した範囲と読めない正規表現は 古い段を削除した部分生成でも止まる`() = copy { dir ->
-        // 古いパイプラインでは、スキーマの解決（basic-field-model の $schemaModel）が止めていた入力。basic-entities の検査（checks）が止めるので、
-        // 古いパイプラインを削除しても、確定の後の検証（basic-final）を通らない部分生成（detail-tables）でも止まる
-        dropStagedPipeline(dir)
+    fun `基底の種類に合わない属性と逆転した範囲と読めない正規表現は 部分生成でも止まる`() = copy { dir ->
+        // basic-entities の検査（checks）が止めるので、確定の後の検証（basic-final）を通らない部分生成（detail-tables）でも止まる
+        // （削除した古い多段のパイプラインでは、業務スキーマを解決し直すとき＝$schemaModel に止まっていた入力）
         val inputs = listOf(
             "[{id: COR-200, target: FLD-todo.due_on, set: {maxLength: 5}, reason: 日付に文字数}]" to
                 listOf("basic-entities: オーバーライド COR-200（対象 FLD-todo.due_on の maxLength）は受け付けません。maxLength を指定できるのは、基底の種類が string の項目です（この項目の基底の種類は date）"),
@@ -245,13 +179,13 @@ class TodosFieldCorrectionsTest {
         for (id in listOf("COR-200", "COR-201")) {
             assertTrue("basic-entities: オーバーライド $id（対象 FLD-todo.title）を適用すると、minLength: 50 が maxLength: 30 を超えます。minLength は、maxLength 以下の値にします" in split.errors, split.errors.toString())
         }
-        // 正しい入力は、古いパイプラインが無くても通る
+        // 正しい入力は通る
         assertEquals(emptyList(), plan(dir, "[{id: COR-200, target: FLD-todo.title, set: {minLength: 2, maxLength: 60, pattern: '^[^ ].*'}, reason: 狭める}]", target = "detail-tables").errors)
     }
 
     @Test
     fun `書式として読めない format は 部分生成でも止まり 読める書式はレコードへ適用する`() {
-        // 古いパイプラインでは、スキーマの解決（basic-field-model の $schemaModel）が止めていた入力。basic-entities の検査（checks）が、対象の項目と同じ基底の種類の項目のスキーマを組み立てて検証する
+        // basic-entities の検査（checks）が、対象の項目と同じ基底の種類の項目のスキーマを組み立てて検証する（削除した古い多段のパイプラインでは、$schemaModel が止めていた入力）
         copy { dir ->
             val unreadable = plan(dir, "[{id: COR-200, target: FLD-todo.due_on, set: {format: 'yyyy-bb'}, reason: 読めない日付の書式}]", target = "detail-tables")
             assertTrue(unreadable.errors.any { error ->
@@ -272,6 +206,52 @@ class TodosFieldCorrectionsTest {
             assertTrue(unreadable.transaction.operations.isEmpty())
             assertEquals("#,##0", records(dir, "[{id: COR-200, target: FLD-extra.qty, set: {format: '#,##0'}, reason: 読める数の書式}]").getValue("FLD-extra.qty")["format"])
         }
+    }
+
+    @Test
+    fun `側面の間で説明が違う項目は 先頭を選ばずに止まり オーバーライドで採用した説明と元の宣言を根拠に残す`() = copy { dir ->
+        // サンプルの業務モデルは、TODO の ID の説明を一覧の行と個票でそろえている（ADR-0042）。このテストの入力で、元の食い違いを作る
+        val common = dir.resolve(".yde/schemas/business/common.yaml")
+        val shared = "TODO を識別する番号。一覧と個票で共通に使い、個票のファイル名にも使います（例：TODO-001）。"
+        val listed = "一覧内で一意のID。例：TODO-001。個票のIDとファイル名にも使用します。"
+        val detailed = "一覧のIDと一致させ、todos/details/<ID>.yaml に保存します。"
+        val original = Files.readString(common)
+        assertEquals(2, original.split(shared).size - 1, "一覧の行と個票の ID の説明")
+        Files.writeString(common, original.replaceFirst(shared, listed).replaceFirst(shared, detailed))
+        val stopped = plan(dir, "[]")
+        assertTrue(stopped.errors.any { "basic-entities.checks" in it && "「FLD-todo.id」の 側面ごとの値" in it && "todo-detail" in it && "todo-list" in it }, stopped.errors.toString())
+        assertTrue(stopped.outputs.none { it.generator == "basic-entities" })
+        assertTrue(stopped.transaction.operations.isEmpty())
+        // オーバーライドで代表の説明を採用すると通る。側面ごとの元の説明は、業務モデルの宣言として根拠に残る
+        val id = records(dir, "[{id: COR-200, target: FLD-todo.id, set: {description: $shared}, reason: 代表の説明にそろえる}]").getValue("FLD-todo.id")
+        assertEquals(shared, id["description"])
+        assertEquals(listOf("COR-200"), corrections(id))
+        val declared = rows(id, "origins").filter { it["kind"] == "derived" }.mapNotNull { (it["value"] as? Map<*, *>)?.get("description") }
+        assertEquals(listOf(listed, detailed), declared)
+        // 異なる説明のオーバーライド同士は、後の文を採用せず、競合として止まる
+        val conflict = plan(dir, "[{id: COR-200, target: FLD-todo.id, set: {description: $shared}, reason: A}, {id: COR-201, target: FLD-todo.id, set: {description: 別の代表文}, reason: B}]")
+        assertTrue(conflict.errors.any { "「FLD-todo.id」の description に異なる個別指定" in it }, conflict.errors.toString())
+        assertTrue(conflict.transaction.operations.isEmpty())
+    }
+
+    @Test
+    fun `前回の生成物に対象が残っていても 今回の業務モデルから消えた項目へのオーバーライドは止まる`() = copy(extra = true) { dir ->
+        val change = "[{id: COR-200, target: FLD-extra.right.note, set: {maxLength: 60}, reason: 右側の注記}]"
+        val first = plan(dir, change).also { assertEquals(emptyList(), it.errors) }
+        val session = WorkspaceSession(FileSystemDocumentStore(dir))
+        assertTrue(session.apply(Generators.plan(session, setOf("basic-entities")).transaction).ok)
+        assertTrue(session.save().ok)
+        val entities = dir.resolve("design/basic/final/entities.yaml")
+        val saved = Files.readString(entities)
+        assertEquals(first.outputs.single { it.generator == "basic-entities" }.text, saved)
+        assertTrue("id: FLD-extra.right.note" in saved, "前回の生成物には、対象の項目がある")
+        // 業務モデルから項目を削除する。対象は、前回の生成物ではなく、今回作るレコードで確認する
+        val schema = dir.resolve(".yde/schemas/business/extra.yaml")
+        Files.writeString(schema, Files.readString(schema).replace("    - {key: right, type: part}\n", ""))
+        val failed = plan(dir, change)
+        assertTrue(failed.errors.any { "basic-entities" in it && "変更対象「FLD-extra.right.note」が今回の導出・追加にありません" in it && "COR-200" in it }, failed.errors.toString())
+        assertTrue(failed.transaction.operations.isEmpty())
+        assertEquals(saved, Files.readString(entities), "失敗した計画は、前回の生成物を変更しない")
     }
 
     @Test

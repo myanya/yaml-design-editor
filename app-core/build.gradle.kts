@@ -22,11 +22,10 @@ tasks.withType<Test>().configureEach {
 // 小さな入力の契約検査と、実サンプルの全設計を読む結合検査を別の実行結果にする。
 // ./gradlew test は両方を含む。単体だけなら :app-core:test -x :app-core:sampleTest。
 val sampleTest = testPartition("sampleTest", listOf(
-    "BusinessModelTest", "TodosApplicationTest", "TodosDesignCompositionTest", "TodosDesignContractTest",
-    "TodosDesignGenerationTest", "TodosDesignTargetsTest", "TodosEntityFoundationTest", "TodosFieldCorrectionsTest",
-    "TodosJavaModelsTest", "TodosMappersTest", "TodosSchemaInputsTest", "TodosServiceBindingsTest",
+    "BusinessModelTest", "TodosApplicationTest", "TodosDesignContractTest", "TodosEntityFoundationTest",
+    "TodosFieldCorrectionsTest", "TodosJavaModelsTest", "TodosMappersTest", "TodosServiceBindingsTest",
     "TodosServiceFoundationTest", "TodosServiceProgramsTest", "TodosSysdevTest", "TodosSystemDocumentsTest",
-    "TodosTypeCorrectionsTest", "TodosWebBindingsTest", "TodosWebDesignTest", "TodosWebPagesTest",
+    "TodosWebBindingsTest", "TodosWebDesignTest", "TodosWebPagesTest",
 ).map { "**/$it*.class" })
 sampleTest.configure {
     description = "TODO の実サンプル・設計生成・生成アプリの結合検査"

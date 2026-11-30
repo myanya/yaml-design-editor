@@ -34,8 +34,8 @@
 追加の `designId`・オーバーライドと指定の `target` は文字であり、生成中のレコードで対象を確認する。
 通常の設計 ID と参照は確定文書にだけ登録し、前回の生成物へ頼らない。
 
-`design/basic/derived/` と、`design/basic/composed/` のほかのファイル（候補・採用記録・解決し直した業務モデル）は、古い多段のパイプラインの中間ファイルである。
-確定したレコードを作る変換定義は読まない。参照元が無いまま残っていて、次のステップ（5-3）で削除する。
+`design/basic/derived/` と、`design/basic/composed/` のほかのファイル（候補・採用記録・解決し直した業務モデル）は、古い多段のパイプラインの中間ファイルだった。
+確定したレコードを作る変換定義が読まなくなったので、変換定義 10 本・スキーマ・ビューと一緒に削除した（ステップ 5-3）。`design/basic/composed/` に残るのは、上の 2 つの検証結果だけである。
 
 ## 現在の変換経路
 
@@ -157,7 +157,7 @@ specifications:
 
 CLI は `generate <コピー> --apply`、`view <コピー> entity-definition --param entity=ENT-todo`、`report <コピー> ddl` を使う。
 単独グリッドの CLI はパラメータで絞らないため、個別表示はダッシュボードを使う。
-`TodosEntityFoundationTest`・`TodosFieldCorrectionsTest`・`TodosSysdevTest` は保存値とビュー・DDL、オーバーライドの適用と受け付けない入力、再生成、検証、H2 への適用を確認する。
+`TodosEntityFoundationTest`・`TodosFieldCorrectionsTest`・`TodosSysdevTest` は保存値とビュー・DDL、オーバーライドの適用と受け付けない入力、側面の間の説明の食い違い、根拠（明記と継承）、再生成、検証、H2 への適用を確認する。
 
 ## 次に接続する追加と方式
 
@@ -167,4 +167,4 @@ CLI は `generate <コピー> --apply`、`view <コピー> entity-definition --p
 同じ値の候補は全根拠を保持し、同じ ID やキーの新規追加は重複として指摘する。
 既存項目の兼用は使用項目を明示し、指定がなければ専用項目を追加する。
 楽観ロックなら版の項目・操作との関係・照合と更新の成立条件を一緒に扱う。
-一般的な合成規則は `TodosDesignCompositionTest`・`TodosDesignGenerationTest` で検証済みだが、実サンプルの方式の展開は未接続である。
+一般的な合成規則（候補の競合・個別指定・重複・対象消失）は、本体のテスト（`TermCompositionTest`・`TransformCompositionTest`）で検証済みだが、実サンプルの方式の展開は未接続である。

@@ -1,12 +1,10 @@
 package dev.toros.yde.app.core
 
-import dev.toros.yde.workspace.BusinessModel
 import dev.toros.yde.workspace.InMemoryDocumentStore
 import dev.toros.yde.workspace.LoadedWorkspace
 import dev.toros.yde.workspace.WorkspaceCheckRunner
 import dev.toros.yde.workspace.WorkspaceReader
 import dev.toros.yde.yaml.YamlIO
-import dev.toros.yde.yaml.model.YNode
 import dev.toros.yde.yaml.model.pretty
 import java.nio.file.Files
 import java.nio.file.Path
@@ -15,10 +13,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** 合成処理に先立ち、候補と確定値の保存形式・索引・ネスト・未解決の境界を確認する。 */
+/** 人が書く入力（オーバーライド・指定・追加）と確定値の保存形式（スキーマ basic-design-contract）の、索引・ネスト・未解決の境界を検証する。 */
 class TodosDesignContractTest {
     private val root = Path.of("samples/todos-sysdev")
-    private val libraries = listOf("basic-design-values", "basic-derived-model", "basic-design-contract")
+    private val libraries = listOf("basic-design-values", "basic-design-contract")
         .associate { name -> ".yde/schemas/$name.yaml" to Files.readString(root.resolve(TodosSysdevFiles.definition(root, "schemas", name))) }
 
     private fun load(vararg docs: Triple<String, String, String>): LoadedWorkspace {
@@ -36,19 +34,6 @@ class TodosDesignContractTest {
 
     private fun ids(ws: LoadedWorkspace) = ws.derived.semantic.ids.values.flatten().filter { it.document.value.startsWith("design/") }
     private fun contract(name: String, type: String, text: String) = Triple(name, "basic-design-contract#$type", text)
-
-    @Test
-    fun `設計入力の再帰型を含むモデル全体も有限に導出し 導出記録の保存形式で検証できる`() {
-        val derived = BusinessModel.of(load())
-        val text = YamlIO.dumpPlain(derived)
-        val types = (YamlIO.toAny(derived) as Map<*, *>)["types"] as List<*>
-        val candidate = types.map { it as Map<*, *> }.single { it["name"] == "basic-design-contract#候補の値" }
-        val item = (candidate["fields"] as List<*>).map { it as Map<*, *> }.single { it["key"] == "item" }
-        assertEquals("basic-design-contract#候補の値", item["recursiveType"])
-        assertFalse(item.containsKey("fields"), "共通の子は型の参照で保持する")
-        val checked = load(Triple("recursive-model", "basic-derived-model#モデル", text))
-        assertEquals(emptyList(), errors(checked))
-    }
 
     private val addition = """
         additions:
@@ -266,16 +251,5 @@ class TodosDesignContractTest {
         assertTrue(errors(load(contract("entities", "確定エンティティ一覧", final))).any { "unresolved" in it })
         val secondCrud = nested.replace("id: ENT-todo", "id: ENT-todo\n    crud: []")
         assertTrue(errors(load(contract("entities", "確定エンティティ一覧", secondCrud))).any { "crud" in it })
-    }
-
-    @Test
-    fun `実際の導出記録を検査し ネストの誤った型を見逃さない`() {
-        val raw = Files.readString(root.resolve("design/basic/derived/model.yaml"))
-        val doc = Triple("model", "basic-derived-model#モデル", YamlIO.dumpPlain((YamlIO.parseFirst(raw) as YNode.Map).entries.getValue("model")))
-        val ws = load(doc)
-        assertEquals(emptyList(), errors(ws))
-        assertTrue(ids(ws).isEmpty(), "業務の識別子は導出記録の中から索引に載せない")
-        val invalid = load(doc.copy(third = doc.third.replace("maxLength: 100", "maxLength: 間違い")))
-        assertTrue(errors(invalid).any { "maxLength" in it }, errors(invalid).toString())
     }
 }

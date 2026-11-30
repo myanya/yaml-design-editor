@@ -5,17 +5,17 @@
 <style>
 /* 配置: 上に凡例と見方、中央に「作る順」を上から下へ並べた図と選択中のファイルの詳細、下に数えたこととメモ */
 :root {
-  --k-bm: #e6e9ef; --k-input: #fbeed3; --k-derived: #ffffff; --k-composed: #e9f1ec; --k-final: #dfeafb;
+  --k-bm: #e6e9ef; --k-input: #fbeed3; --k-composed: #e9f1ec; --k-final: #dfeafb;
   --bg: #f5f6f8; --surface: #ffffff; --band: #eceff4; --ink: #1b2330; --muted: #5b6676; --line: #d3d9e2;
   --c-content: #0a66c2; --c-model: #7d889b; --c-rename: #b3741a; --c-order: #a9b1bf; --sel: #0a66c2; --sel-fill: #e3effb;
   --font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --k-bm: #2a313d; --k-input: #4a3a17; --k-derived: #1a202a; --k-composed: #1f3329; --k-final: #1f3555; --bg: #11151c; --surface: #1a202a; --band: #161b23; --ink: #e5e9f0; --muted: #9aa5b6; --line: #313a48;
+  --k-bm: #2a313d; --k-input: #4a3a17; --k-composed: #1f3329; --k-final: #1f3555; --bg: #11151c; --surface: #1a202a; --band: #161b23; --ink: #e5e9f0; --muted: #9aa5b6; --line: #313a48;
   --c-content: #5aa9ff; --c-model: #8590a3; --c-rename: #e2a93f; --c-order: #596375; --sel: #5aa9ff; --sel-fill: #1d3350; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --k-bm: #2a313d; --k-input: #4a3a17; --k-derived: #1a202a; --k-composed: #1f3329; --k-final: #1f3555; --bg: #11151c; --surface: #1a202a; --band: #161b23; --ink: #e5e9f0; --muted: #9aa5b6; --line: #313a48;
+  --k-bm: #2a313d; --k-input: #4a3a17; --k-composed: #1f3329; --k-final: #1f3555; --bg: #11151c; --surface: #1a202a; --band: #161b23; --ink: #e5e9f0; --muted: #9aa5b6; --line: #313a48;
   --c-content: #5aa9ff; --c-model: #8590a3; --c-rename: #e2a93f; --c-order: #596375; --sel: #5aa9ff; --sel-fill: #1d3350; color-scheme: dark }
 
 [hidden] { display: none !important; }
@@ -104,7 +104,7 @@ dl.stats dt { color: var(--muted); } dl.stats dd { margin: 0; min-width: 0; }
 @media (max-width: 640px) { dl.stats { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.stats dd { margin-bottom: 8px; } }
 footer.note { display: flex; flex-direction: column; gap: 4px; }
 
-.k-bm rect { fill: var(--k-bm); } .k-input rect { fill: var(--k-input); } .k-derived rect { fill: var(--k-derived); }
+.k-bm rect { fill: var(--k-bm); } .k-input rect { fill: var(--k-input); }
 .k-composed rect { fill: var(--k-composed); } .k-final rect { fill: var(--k-final); stroke: var(--ink); }
 .node .tag { fill: var(--muted); font-size: 9px; font-family: var(--mono); }
 .node .name { fill: var(--ink); font-size: 11px; }
@@ -137,8 +137,7 @@ svg#map { min-width: 900px; }
     <div class="kinds">
       <span><i style="background:var(--k-bm)"></i>業務モデル</span>
       <span><i style="background:var(--k-input)"></i>人の入力（inputs/）</span>
-      <span><i style="background:var(--k-derived)"></i>導出（derived/）</span>
-      <span><i style="background:var(--k-composed)"></i>合成・検査（composed/）</span>
+      <span><i style="background:var(--k-composed)"></i>検証結果（composed/）</span>
       <span><i style="background:var(--k-final);border-color:var(--ink)"></i>確定（final/）</span>
     </div>
     <div class="legend-grid">
@@ -187,7 +186,7 @@ svg#map { min-width: 900px; }
 const DATA = __DATA__;
 const NODES = DATA.nodes, byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 const EDGES = DATA.edges.map(([s, t, kind]) => ({ s, t, type: kind === 'c' && byId[s].kind === 'input' ? 'i' : kind }));
-const KIND = { bm: '業務モデル', input: '人の入力', derived: '導出', composed: '合成・検査', final: '確定', other: 'そのほか' };
+const KIND = { bm: '業務モデル', input: '人の入力', composed: '検証結果', final: '確定', other: 'そのほか' };
 const text = (id, value) => { document.getElementById(id).textContent = value; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 text('title', DATA.title);

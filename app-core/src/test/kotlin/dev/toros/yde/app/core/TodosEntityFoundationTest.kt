@@ -1,15 +1,16 @@
 package dev.toros.yde.app.core
 
 import dev.toros.yde.semantic.VirtualRow
+import dev.toros.yde.workspace.ChangeSetValidation
 import dev.toros.yde.workspace.FileSystemDocumentStore
 import dev.toros.yde.workspace.Generators
 import dev.toros.yde.workspace.WorkspaceSession
+import dev.toros.yde.yaml.DefaultYamlCodec
 import dev.toros.yde.yaml.YamlIO
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -48,7 +49,7 @@ class TodosEntityFoundationTest {
     }
 
     @Test
-    fun `導出記録は明記と継承を区別し 確定項目の索引に混ざらない`() = copy { dir ->
+    fun `項目の根拠は 共通型と同じ値の明記も 継承と区別して残す`() = copy { dir ->
         val common = dir.resolve(".yde/schemas/business/common.yaml")
         val title = "      - key: title\n        label: タイトル\n        type: 一行の文\n"
         val original = Files.readString(common)
@@ -56,24 +57,41 @@ class TodosEntityFoundationTest {
         // 共通型と同じ値を明記する。値の差から判別する方式ではこの指定が失われる。
         Files.writeString(common, original.replace(title, title + "        maxLength: 100\n"))
         val session = WorkspaceSession(FileSystemDocumentStore(dir))
-        val plan = Generators.plan(session, setOf("basic-derived"))
+        val plan = Generators.plan(session, setOf("basic-entities"))
         assertEquals(emptyList(), plan.errors)
         assertTrue(session.apply(plan.transaction).ok)
         assertTrue(session.save().ok)
-        val model = doc(dir, "design/basic/derived/model.yaml")["model"] as Map<*, *>
-        val todo = list(model, "entities").single { it["id"] == "todo" }
-        val fields = list(todo, "aspects").flatMap { list(it, "fields") }
-        val explicit = fields.single { it["key"] == "title" }
-        val declarations = list(explicit, "declarations")
-        val own = declarations.single { it["inherited"] == false }
-        assertEquals(100, (own["declared"] as Map<*, *>)["maxLength"])
-        assertTrue(declarations.any { it["inherited"] == true && (it["declared"] as Map<*, *>)["maxLength"] == 100 })
+        val todo = list(doc(dir, "design/basic/final/entities.yaml"), "entities").single { it["id"] == "ENT-todo" }
+        val record = list(todo, "items").single { it["id"] == "FLD-todo.title" }
+        assertEquals(100, record["maxLength"])
+        // 根拠（origins）には、業務モデルの宣言を、明記（derived。原文の場所つき）と継承（inherited）に分けて残す
+        val declarations = list(record, "origins").filter { it["value"] is Map<*, *> }
+        val own = declarations.first { it["kind"] == "derived" }
+        assertEquals(100, (own["value"] as Map<*, *>)["maxLength"])
         assertEquals(".yde/schemas/business/common.yaml", own["document"])
-        assertFalse(model.containsKey("stages"), "導出記録は設計の段の規則より前の入力")
+        assertEquals(listOf("definitions", "TODO一覧の行", "fields", 1), own["path"])
+        assertTrue(declarations.any { it["kind"] == "inherited" && it["path"] == listOf("definitions", "一行の文") && (it["value"] as Map<*, *>)["maxLength"] == 100 })
+        // 根拠の中の値は、確定項目の ID として索引に登録しない（同じ ID の出現は、レコードの 1 か所だけ）
         val fresh = WorkspaceSession(FileSystemDocumentStore(dir))
-        val ids = fresh.derived.semantic.ids.values.flatten().filter { it.document.value == "design/basic/derived/model.yaml" }
-        assertEquals(listOf("DRV-business"), ids.map { it.id }, "導出記録の中の識別子は通常の参照先にしない")
-        assertTrue(Generators.plan(fresh, setOf("basic-derived")).upToDate)
+        assertEquals(listOf("design/basic/final/entities.yaml"), fresh.derived.semantic.ids.getValue("FLD-todo.title").map { it.document.value })
+        assertTrue(Generators.plan(fresh, setOf("basic-entities")).upToDate)
+    }
+
+    @Test
+    fun `違う型の名前から同じ ID ができても 1 つにまとめず 作る文書の検証で指摘する`() = copy { dir ->
+        // alpha#beta.item と alpha.beta#item は、どちらも TYP-alpha.beta.item になる
+        Files.writeString(dir.resolve(".yde/schemas/business/alpha.yaml"), "id: alpha\nkind: library\ndefinitions: {beta.item: {type: string}}\n")
+        Files.writeString(dir.resolve(".yde/schemas/business/alpha-beta.yaml"), "id: alpha.beta\nkind: library\ndefinitions: {item: {type: string}}\n")
+        val session = WorkspaceSession(FileSystemDocumentStore(dir))
+        val plan = Generators.plan(session, setOf("basic-types"))
+        // 生成の定義のエラーにはならない（削除した古い多段のパイプラインでは、変換定義の $compose が、重複として生成を止めていた）
+        assertEquals(emptyList(), plan.errors)
+        val output = plan.outputs.single { it.generator == "basic-types" }
+        val duplicated = list(YamlIO.parseToRaw(output.text) as Map<*, *>, "types").filter { it["id"] == "TYP-alpha.beta.item" }
+        assertEquals(setOf("alpha#beta.item", "alpha.beta#item"), duplicated.map { it["name"] }.toSet(), "2 つの型を、1 件にまとめない")
+        // 作る文書の検証が、ID の重複をエラーにする（CLI の generate は、--allow-errors を付けなければ書かない）
+        val issues = ChangeSetValidation.validate(session, mapOf(output.document to DefaultYamlCodec.parse(output.document, output.text))).values.flatten()
+        assertTrue(issues.any { it.severity.name == "ERROR" && "TYP-alpha.beta.item" in it.message && "重複" in it.message }, issues.toString())
     }
 
     @Test
@@ -372,11 +390,9 @@ class TodosEntityFoundationTest {
     }
 
     @Test
-    fun `型と区分とエンティティは 業務モデルと人が書く入力だけを読み 古い段と中間ファイルを読まない`() {
+    fun `型と区分とエンティティは 業務モデルと人が書く入力だけを読み 中間ファイルを読まない`() {
         val session = WorkspaceSession(FileSystemDocumentStore(root))
         val definitions = Generators.definitions(session).first.associateBy { it.id }
-        val staged = setOf("basic-derived", "basic-targets", "basic-descriptions", "basic-type-changes", "basic-type-model", "basic-field-uses",
-            "basic-field-changes", "basic-field-model", "basic-entity-candidates", "basic-type-candidates")
         fun closure(id: String): Set<String> = definitions.getValue(id).dependsOn.flatMap { closure(it) + it }.toSet()
         assertEquals(setOf("basic-document-input-gate"), closure("basic-types"))
         assertEquals(setOf("basic-document-input-gate"), closure("basic-classes"))
@@ -391,7 +407,6 @@ class TodosEntityFoundationTest {
             val allowed = setOf("basic-description-corrections-input", "basic-specifications-input", "basic-additions-input", "system-classes-input",
                 "basic-model-entities", "basic-model-types", "basic-operation-corrections", "basic-screen-corrections", "basic-decisions")
             assertTrue(allowed.containsAll(views), "$id: ${views - allowed}")
-            assertTrue(staged.none { it in closure(id) }, id)
         }
         // 系譜: 型とエンティティは、業務モデルの型・エンティティ・操作を直接読む。区分と検証は、業務モデルを読まない
         val lineage = Generators.lineage(session).associateBy { it["id"] }
@@ -402,10 +417,13 @@ class TodosEntityFoundationTest {
         assertEquals(emptySet(), concepts("basic-final"))
         assertEquals(listOf("basic-values"), lineage.getValue("basic-types")["uses"])
         assertEquals(listOf("basic-values"), lineage.getValue("basic-entities")["uses"])
-        // 部分生成の計画に、古い段の定義は入らない
+        // 確定の後の検証までの部分生成の計画は、この 5 本だけ（中間ファイルを作る定義は無い）
         val plan = Generators.plan(session, setOf("basic-final"))
         assertEquals(emptyList(), plan.errors)
         assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities", "basic-final"), plan.outputs.map { it.generator }.toSet())
+        // 古い多段のパイプラインの中間ファイル（derived/ と、composed/ の候補・変更の記録・解決し直した業務モデル）は無い
+        assertTrue(Files.notExists(root.resolve("design/basic/derived")))
+        assertEquals(listOf("documents", "final.yaml"), Files.list(root.resolve("design/basic/composed")).use { paths -> paths.map { it.fileName.toString() }.sorted().toList() })
         // 確定値の検証結果は、検証したファイルの一覧だけを持つ（レコードのコピーを持たない）
         val checked = doc(root, "design/basic/composed/final.yaml")
         assertEquals(setOf("id", "status", "validated"), checked.keys)
