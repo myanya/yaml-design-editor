@@ -35,7 +35,7 @@ tests:
   - name: GeneratorLoadErrorsTest
     note: 規則の with の予約名・YAML の構文エラー・文字列で書くキーの型の違いのエラーの文面、依存先と uses の規則ライブラリが読み込みエラーのときの区別、ID の分かる文書を無い依存先に挙げないこと、文書の検証の指摘
   - name: GenerationFailTest
-    note: $fail の文面のエラーと依存する定義の停止・書き込まないこと、input・build・checks・規則ライブラリの規則・段の規則での停止、checks の評価の回数と順・値を使わないこと・element の拒否、系譜
+    note: $fail の文面のエラーと依存する定義の停止・書き込まないこと、input・build・checks・規則ライブラリの規則・段の規則とオーバーライドでの停止、checks の評価の回数と順・失敗をすべて集めること・値を使わないこと・element の拒否、系譜
   - name: GeneratorLoadIssuesTest
     note: 読み込めない生成の定義が、アプリの検証の指摘と生成の errors に同じ文面で出ること
   - name: OpenDocumentLoadErrorsTest

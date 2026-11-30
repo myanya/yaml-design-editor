@@ -31,7 +31,7 @@ data class ActionInput(val initial: Map<String, Template>, val submit: String = 
             return ActionInput(initial.entries.associate { (key, value) ->
                 val name = key.toString()
                 require(name in declared) { "$where.initial: $name はparamsにありません" }
-                val template = TransformDef.parseTemplate(value, "$where.initial.$name")
+                val template = parseActionTemplate(value, "$where.initial.$name")
                 require(template.paramNames().all { it in declared }) { "$where.initial.$name: 未宣言の入力を参照しています" }
                 require(template.bindNames().all { it == CONTEXT || it == receiver }) { "$where.initial.$name: 対象またはcontextだけを参照できます" }
                 name to template

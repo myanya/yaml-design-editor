@@ -205,7 +205,10 @@ object SemanticTransform {
     ) {
         val origins = mutableListOf<TransformOrigin>()
 
-        /** `$fail` の値を組み立てている最中か（その間の `$format` は、埋まらなければ「無い」にせずエラーにする。`$first` の選択肢の中は除く）。 */
+        /**
+         * `$fail` の値を組み立てている最中か。その間の `$format` と `$value` の format は、埋まらなければ「無い」にせずエラーにする。
+         * `$first` の最後でない選択肢の中は除く（埋まらなければ次の選択肢へ進む場所。最後の選択肢は、次が無いのでエラーにする）。
+         */
         private var failMessage = false
 
         /** 当てている最中の「規則 × 場所」（同じ組へもう一度入ったら、止まらない定義）。 */
@@ -298,10 +301,15 @@ object SemanticTransform {
                 if (text != null && text in t.using) YNode.Scalar(t.using.getValue(text)) else input
             }
             is Template.First -> {
-                // 選択肢は「得られなければ次」を書く場所なので、$fail の中でも、埋まらない $format は「無い」のまま
+                // 最後でない選択肢は「得られなければ次」を書く場所なので、$fail の中でも、埋まらない $format は「無い」のまま。
+                // 最後の選択肢は次が無いので、$fail の中では、埋まらなければエラーにする（すべての選択肢が埋まらない違反を黙って落とさない）
                 val strict = failMessage
-                failMessage = false
-                try { t.options.firstNotNullOfOrNull { build(it, here, out, loop) } } finally { failMessage = strict }
+                try {
+                    t.options.withIndex().firstNotNullOfOrNull { (i, option) ->
+                        failMessage = strict && i == t.options.lastIndex
+                        build(option, here, out, loop)
+                    }
+                } finally { failMessage = strict }
             }
             is Template.Each -> passingOuter(t.body, here, out, loop) {
                 if (t.rows != null) {
@@ -392,23 +400,23 @@ object SemanticTransform {
             val scopes = if (computed.isEmpty()) listOf(found.node) else listOf(YNode.Map(computed), found.node)
             val evaluated = Projection.evaluate(t.template, scopes)
             if (!evaluated.complete) {
-                if (failMessage) {
-                    val missing = evaluated.resolutions.filter { it.scopeIndex == null }.joinToString("・") { it.placeholder }
-                    error(
-                        "変換「${def.id}」: \$fail の文面を作れません（埋まらないプレースホルダ: $missing。ひな型: ${t.template}）。" +
-                            "埋まらないときに別の文面にするなら、\$first に並べます",
-                    )
-                }
+                if (failMessage) unfilledMessage(evaluated.resolutions.filter { it.scopeIndex == null }.map { it.placeholder }, t.template, "\$first")
                 return null
             }
             origins += TransformOrigin(out, found.document, found.path)
             return YNode.Scalar(evaluated.text)
         }
 
+        /** `$fail` の文面を作る format（`$format`・`$value` の format）が埋まらなかったときの、定義のエラー。first は、別の文面を並べる語の名前。 */
+        private fun unfilledMessage(placeholders: List<String>, template: String, first: String): Nothing = error(
+            "変換「${def.id}」: \$fail の文面を作れません（埋まらないプレースホルダ: ${placeholders.joinToString("・")}。ひな型: $template）。" +
+                "埋まらないときに別の文面にするなら、$first に並べます（最後の選択肢は、埋まらなければこのエラーになります）",
+        )
+
         /**
          * 文面を指定して止める（`$fail`）。値が「無い」か空の配列なら何もしない（結果は「無い」）。文面（空でない文字）か、その配列が届いたら
          * [TransformFailure] で止める。それ以外の値（マップ・空の文字・文字でない値・配列の中の配列）は、文面にならないので定義のエラー
-         * （届いたのに黙って通さない）。文面は出力にならないので、組み立ての間に記録した出どころは捨てる。
+         * （届いたのに黙って通さない）。文面は出力にならないので、組み立ての間に記録した来歴（origins）は捨てる。
          */
         private fun fail(t: Template.Fail, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
             if (!allowFail) error("変換「${def.id}」: この入口では \$fail を使えません（変換定義の build・rules で使います。操作の前提は require に書きます）")
@@ -611,12 +619,14 @@ object SemanticTransform {
          * 値の式をいまの場所で計算する（`$value`。R30-01）。いまの場所と、式が指す束縛の要素だけを読める合成の環境で評価する
          * （文書は仮の名前で、いまの場所をその根にする。グラフ・解の一覧・項目の型は無いので、all・refCount・occurrenceCount は
          * 「無い」になり、順序の種類は式の `type` で宣言する）。出どころはいまの場所。
+         * `$fail` の値を組み立てている最中は、式の中の format が埋まらなければ、`$format` と同じく定義のエラーにする
+         * （式の first の最後でない選択肢の中は除く。いまの場所が無いときも、format が埋まるかどうかまで評価する）。
          */
         private fun valueOf(expr: ValueExpr, here: TemplatePlace?, out: YPath): YNode? {
-            val base = here ?: return null
+            if (here == null && !failMessage) return null
             val docs = HashMap<DocumentId, YNode>()
             val hereDoc = DocumentId("\$here")
-            docs[hereDoc] = base.node
+            here?.let { docs[hereDoc] = it.node }
             val nodes = HashMap<String, SemanticQueryNodeRef>()
             val assignment = HashMap<ValueExpr.ScopeRef, SemanticExpression.Occurrence?>()
             for (name in expr.binds()) {
@@ -628,13 +638,15 @@ object SemanticTransform {
             }
             val env = SemanticValues.Environment(
                 tree = { docs[it] },
-                current = SemanticQueryNodeRef(QueryNodeKind.ENTITY, "\$here", null, null, hereDoc, emptyList()),
-                currentOccurrence = SemanticExpression.Occurrence(hereDoc, emptyList()),
+                current = here?.let { SemanticQueryNodeRef(QueryNodeKind.ENTITY, "\$here", null, null, hereDoc, emptyList()) },
+                currentOccurrence = here?.let { SemanticExpression.Occurrence(hereDoc, emptyList()) },
                 nodes = nodes,
                 assignment = assignment,
             )
-            val side = SemanticValues.evaluate(expr, env) ?: return null
-            origins += TransformOrigin(out, base.document, base.path)
+            val result = SemanticValues.evaluateDetailed(expr, env)
+            if (failMessage) result.unfilledFormats.firstOrNull()?.let { unfilledMessage(it.placeholders, it.template, "\$value の first") }
+            val side = result.side ?: return null
+            here?.let { origins += TransformOrigin(out, it.document, it.path) }
             return termOf(side)
         }
 

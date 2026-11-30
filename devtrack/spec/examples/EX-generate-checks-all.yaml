@@ -1,0 +1,30 @@
+id: EX-generate-checks-all
+title: "checks は、失敗した検査があっても残りの検査を評価し、失敗をすべて報告する"
+area: generation
+compare_with: [EX-generate-checks]
+illustrates: [KW-generator.checks, KW-template.$fail]
+files:
+  - path: ".yde/transforms/records.yaml"
+    text: |-
+      id: records
+      each: records
+      output: "design/records/{id}.yaml"
+      input:
+        owner: ""
+        records:
+          - {id: REC-1, version: 0}
+          - {id: REC-2, version: -1}
+      checks:
+        - $when: [{path: owner, empty: true}]
+          $fail: 担当（owner）が空です
+        - $fail:
+            $each: records
+            $build:
+              $when: [{path: version, lt: 0}]
+              $then: {$format: 'レコード {id} の版（{version}）が負です'}
+      build:
+        id: {$copy: id}
+expect:
+  result: ok
+  generate:
+    fails: "records: レコード REC-2 の版（-1）が負です"

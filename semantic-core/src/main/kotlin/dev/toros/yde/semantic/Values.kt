@@ -109,7 +109,27 @@ object SemanticValues {
      * ビューのセルは、これを理由の無い空欄にする。検査は値（side）だけ、スキャフォールドは missing を見るので、どちらも影響を受けない。
      * reason を読むのはビューのセルで、書かれていない参照のあとに誤りが起きた式では、誤りの理由になる。
      */
-    class Result(val side: SemanticCheckSide?, val missing: List<String>, val reason: String? = null, val unwritten: Boolean = false)
+    class Result(
+        val side: SemanticCheckSide?,
+        val missing: List<String>,
+        val reason: String? = null,
+        val unwritten: Boolean = false,
+        /** プレースホルダが埋まらなかった format（[UnfilledFormat]。評価した順）。 */
+        val unfilledFormats: List<UnfilledFormat> = emptyList(),
+    )
+
+    /**
+     * プレースホルダが埋まらなかった format（ひな型の文字と、埋まらなかったプレースホルダの名前）。
+     * first の最後でない選択肢の中のものは含めない（埋まらなければ次の選択肢へ進む場所）。
+     * 埋まらない format を「得られない」で済ませずエラーにする呼び出し側（変換の `$fail` の文面）が読む。
+     */
+    class UnfilledFormat(val template: String, val placeholders: List<String>)
+
+    /** 式 1 つの評価の間、要素ごとの評価（each）にも引き継ぐ記録。lenient は、first の最後でない選択肢の中にいる深さ。 */
+    private class FormatTrace {
+        var lenient = 0
+        val unfilled = mutableListOf<UnfilledFormat>()
+    }
 
     /** 式を評価する（得られなければ null）。 */
     fun evaluate(expr: ValueExpr, env: Environment): SemanticCheckSide? = evaluateDetailed(expr, env).side
@@ -117,9 +137,10 @@ object SemanticValues {
     /** 式を評価して、埋まらなかった穴の名前も返す。 */
     fun evaluateDetailed(expr: ValueExpr, env: Environment): Result {
         val missing = LinkedHashSet<String>()
-        val eval = Eval(env, missing)
+        val formats = FormatTrace()
+        val eval = Eval(env, missing, formats)
         val side = eval.eval(expr)
-        return Result(side, missing.toList(), eval.reason, unwritten = side == null && eval.unwrittenRead && !eval.failed)
+        return Result(side, missing.toList(), eval.reason, unwritten = side == null && eval.unwrittenRead && !eval.failed, unfilledFormats = formats.unfilled.toList())
     }
 
     /**
@@ -149,7 +170,7 @@ object SemanticValues {
         else -> SemanticExpression.flowText(node)
     }
 
-    private class Eval(private val env: Environment, private val missing: MutableSet<String>) {
+    private class Eval(private val env: Environment, private val missing: MutableSet<String>, private val formats: FormatTrace) {
 
         /** 得られなかった理由（最初のもの）。 */
         var reason: String? = null
@@ -261,7 +282,12 @@ object SemanticValues {
                 if (!input.isScalar) fail("map はスカラーだけを受け取ります: ${input.text}")
                 else input.copy(text = Projection.applyMap(input.text, expr.using))
             }
-            is ValueExpr.First -> expr.options.firstNotNullOfOrNull { eval(it) }
+            is ValueExpr.First -> expr.options.withIndex().firstNotNullOfOrNull { (i, option) ->
+                // 最後でない選択肢の中の埋まらない format は、次の選択肢へ進むだけなので記録しない
+                val last = i == expr.options.lastIndex
+                if (!last) formats.lenient++
+                try { eval(option) } finally { if (!last) formats.lenient-- }
+            }
             is ValueExpr.Unary -> eval(expr.input)?.let { input ->
                 when {
                     !input.isScalar && expr.fn == ValueExpr.UnaryFn.LENGTH -> fail("length は文字数です（配列の件数は count で数えます）: ${input.text}")
@@ -562,7 +588,7 @@ object SemanticValues {
                     else -> null
                 }
                 // 参照でない要素（行の object など）は、配列を持つ要素の中の場所として読む（via はその場所の下に書かれた参照を辿る。予約の名前は持たない）
-                val child = Eval(if (ref == null && holder != null && occ != null) env.inside(holder, occ) else env.forElement(ref, occ), missing)
+                val child = Eval(if (ref == null && holder != null && occ != null) env.inside(holder, occ) else env.forElement(ref, occ), missing, formats)
                 val side = child.eval(expr.value) ?: run {
                     fail("要素「${el.placeholder}」の値が得られません" + (child.reason?.let { ": $it" } ?: ""))
                     return fallbackSide()
@@ -604,7 +630,9 @@ object SemanticValues {
             }
             var evaluated = Projection.evaluate(template.text, scopeNodes.map { it.second }, env.holeValue)
             if (!evaluated.complete) {
-                evaluated.resolutions.filter { it.value == null }.forEach { missing += it.placeholder }
+                val unfilled = evaluated.resolutions.filter { it.value == null }.map { it.placeholder }
+                missing += unfilled
+                if (formats.lenient == 0) formats.unfilled += UnfilledFormat(template.text, unfilled)
                 // ひな型のプレースホルダが埋まらないのは、読み出しの「書かれていない」とは別（理由を表示に残す）
                 failed = true
                 val fb = env.fallback ?: return null

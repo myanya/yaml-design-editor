@@ -5,4 +5,4 @@ order: 4
 status: stable
 forms:
   - value: "ひな型の配列"
-    meaning: "最初に得られた値。"
+    meaning: "最初に得られた値。$fail の値の中では、最後の選択肢の $format（と $value の format）が埋まらなければ、「無い」にせず定義のエラーにします（最後でない選択肢は、今までどおり次へ進みます）。"

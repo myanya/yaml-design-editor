@@ -52,7 +52,7 @@ root:
       label: 生成前の検査
       type: array
       item: { type: any }
-      description: "build の前に、上から順に 1 回だけ評価する変換のひな型の配列（each の要素ごとではない）。値は使わず、$fail・$validate・$compose の失敗が、この定義のエラーになる（最初に失敗した検査で止まり、文書を作らない）。いまの場所は業務モデル全体（input の結果）。rules も使える。$of: element は読めない"
+      description: "build の前に、上から順に 1 回だけ評価する変換のひな型の配列（each の要素ごとではない）。値は使わず、$fail・$validate・$compose の失敗と評価中の定義のエラーが、この定義のエラーになる（失敗した検査があっても残りを評価して失敗をすべて報告し、文書を作らない）。いまの場所は業務モデル全体（input の結果）。rules も使える。$of: element は読めない"
     - key: output
       label: 作る文書の場所
       type: string

@@ -34,6 +34,37 @@ build:
   id: {$copy: id}
 ```
 
+## checks は、失敗した検査があっても残りの検査を評価し、失敗をすべて報告する
+
+- ID: EX-generate-checks-all
+- 示す仕様: KW-generator.checks・KW-template.$fail
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「records: レコード REC-2 の版（-1）が負です」を含む）。
+
+`.yde/transforms/records.yaml`
+
+```yaml
+id: records
+each: records
+output: "design/records/{id}.yaml"
+input:
+  owner: ""
+  records:
+    - {id: REC-1, version: 0}
+    - {id: REC-2, version: -1}
+checks:
+  - $when: [{path: owner, empty: true}]
+    $fail: 担当（owner）が空です
+  - $fail:
+      $each: records
+      $build:
+        $when: [{path: version, lt: 0}]
+        $then: {$format: 'レコード {id} の版（{version}）が負です'}
+build:
+  id: {$copy: id}
+```
+
 ## checks が通れば、値は使わず、build の結果だけを文書にする
 
 - ID: EX-generate-checks-pass
@@ -242,6 +273,52 @@ build:
     $then:
       $fail:
         $format: 'オーバーライド {correction.id}（対象 {correction.target}）は受け付けません。型は業務モデルを直します'
+```
+
+## $fail の中の $first は、最後の選択肢の文面が埋まらないと、黙って通さず、定義のエラーになる
+
+- ID: EX-generate-fail-first
+- 示す仕様: KW-template.$fail・KW-template.$first・KW-template.$format
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「final: 変換「final」: $fail の文面を作れません（埋まらないプレースホルダ: correction.note。ひな型: オーバーライド {correction.id}（{correction.note}）は受け付けません）」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  correction: {id: COR-001, target: TYP-common.title}
+build:
+  $when: [{path: correction.target, startsWith: TYP-}]
+  $fail:
+    $first:
+      - $format: 'オーバーライド {correction.id}（{correction.reason}）は受け付けません'
+      - $format: 'オーバーライド {correction.id}（{correction.note}）は受け付けません'
+```
+
+## $fail の文面が埋まらないときの別の文面は、$first に並べる（最後の選択肢は必ず埋まる文面にする）
+
+- ID: EX-generate-fail-first-pass
+- 示す仕様: KW-template.$fail・KW-template.$first・KW-template.$format
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「final: オーバーライド COR-001 は受け付けません」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  correction: {id: COR-001, target: TYP-common.title}
+build:
+  $when: [{path: correction.target, startsWith: TYP-}]
+  $fail:
+    $first:
+      - $format: 'オーバーライド {correction.id}（{correction.reason}）は受け付けません'
+      - $format: 'オーバーライド {correction.id} は受け付けません'
 ```
 
 ## 違反を集めた文面の配列は、1 件ずつのエラーになる

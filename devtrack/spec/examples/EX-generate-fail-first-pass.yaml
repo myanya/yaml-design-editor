@@ -1,0 +1,22 @@
+id: EX-generate-fail-first-pass
+title: "$fail の文面が埋まらないときの別の文面は、$first に並べる（最後の選択肢は必ず埋まる文面にする）"
+area: generation
+compare_with: [EX-generate-fail-first]
+illustrates: [KW-template.$fail, KW-template.$first, KW-template.$format]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        correction: {id: COR-001, target: TYP-common.title}
+      build:
+        $when: [{path: correction.target, startsWith: TYP-}]
+        $fail:
+          $first:
+            - $format: 'オーバーライド {correction.id}（{correction.reason}）は受け付けません'
+            - $format: 'オーバーライド {correction.id} は受け付けません'
+expect:
+  result: ok
+  generate:
+    fails: "final: オーバーライド COR-001 は受け付けません"

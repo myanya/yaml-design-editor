@@ -51,8 +51,8 @@ import java.text.DecimalFormat
  *                                         誤りは変換の失敗。型・参照・成立条件の検査は後段で行う（manual/generate.md）。
  *   {$fail: ひな型}                       文面（文字）か文面の配列が届いたら、その文面のエラーで変換を止める（入力エラーの報告）。
  *                                         「無い」と空の配列では何もしない（結果は「無い」）。条件は `$when` で書く。
- *                                         `$fail` の値を組み立てる間の `$format` は、プレースホルダが埋まらなければ「無い」にせずエラーにする
- *                                         （`$first` の選択肢の中を除く）。ひな型だけを評価する入口（操作の計画）では使えない
+ *                                         `$fail` の値を組み立てる間の `$format` と `$value` の format は、プレースホルダが埋まらなければ
+ *                                         「無い」にせずエラーにする（`$first` の最後でない選択肢の中を除く）。操作のひな型には書けない
  *   {$when: 条件, $then: ひな型}          条件に合うときだけ、その値
  * 場所の指定には、`$of: 束縛名`（クエリで付けた名前。省略＝いまの場所）と `$in: {schemaId, fileGlob}`（どの文書の出現か）を添えられる。
  * 文字列 `$名前` は受け取った値（params）への参照。`$$` は文字 `$`（出力のキーや値を `$` で始めたいとき）。
@@ -165,7 +165,7 @@ sealed interface Template {
 
     /**
      * 文面を指定して変換を止める（`$fail`）。input は文面（文字）か文面の配列になるひな型で、「無い」と空の配列では何もしない。
-     * 条件は外側の `$when` で書く。文面を作る `$format` が埋まらないときは、黙って通さずエラーにする（評価器 SemanticTransform）。
+     * 条件は外側の `$when` で書く。文面を作る `$format`・`$value` の format が埋まらないときは、黙って通さずエラーにする（評価器 SemanticTransform）。
      */
     data class Fail(val input: Template) : Template
 
@@ -429,7 +429,7 @@ data class TransformDef(
                     SCHEMA_MODEL -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_MODEL], "$where.$SCHEMA_MODEL")) }
                     SCHEMA_USES -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_USES], "$where.$SCHEMA_USES"), uses = true) }
                     VALIDATE -> { allow(); Template.Validate(parseTemplate(m[VALIDATE], "$where.$VALIDATE")) }
-                    FAIL -> { allow(); Template.Fail(parseTemplate(m[FAIL], "$where.$FAIL").also { requireMessage(it, "$where.$FAIL") }) }
+                    FAIL -> { allow(); Template.Fail(parseTemplate(m[FAIL], "$where.$FAIL").also { requireMessage(m[FAIL], "$where.$FAIL") }) }
                     CASE -> {
                         allow(AS)
                         val style = m[AS]?.toString()?.takeIf { it in NameCase.STYLES }
@@ -551,19 +551,27 @@ data class TransformDef(
 
         /**
          * `$fail` の値のうち、書いた時点で文面にならないと分かる形（空の文字・文字でない決まった値・書いたとおりのマップ・配列の中の配列）を
-         * 読み込みの段階で止める。指示（`$format`・`$each` など）の結果は、評価のときに同じ決まりで調べる（SemanticTransform）。
+         * 読み込みの段階で止める。条件つきの値（`$when` と `$then`）と `$first` の選択肢は、その中も見る。
+         * それ以外の指示（`$format`・`$each` など）の結果は、評価のときに同じ規則で調べる（SemanticTransform）。
+         * raw は、ひな型として読めることを検証した後の、書かれたままの値（エラーの場所を、書いたキーのとおりに出すため）。
          */
-        private fun requireMessage(t: Template, where: String, inList: Boolean = false) {
+        private fun requireMessage(raw: Any?, where: String, inList: Boolean = false) {
             val expected = "\$fail は、文面（空でない文字）か、文面の配列で書きます"
-            when (t) {
-                is Template.Literal -> require(t.value is String && t.value.isNotBlank()) {
-                    "$where: $expected（${if (t.value == null || t.value is String) "文面が空です" else "文字ではない値です: ${t.value}"}）"
+            when (raw) {
+                is Map<*, *> -> {
+                    val keys = raw.keys.map { it.toString() }
+                    when {
+                        THEN in keys -> requireMessage(raw[THEN], "$where.$THEN", inList)
+                        FIRST in keys -> (raw[FIRST] as? List<*>)?.forEachIndexed { i, option -> requireMessage(option, "$where.$FIRST[$i]", inList) }
+                        keys.none { it in PRIMARY } -> error("$where: $expected（マップは書けません。条件は \$when、文面の組み立ては \$format で書きます）")
+                    }
                 }
-                is Template.MapOf -> error("$where: $expected（マップは書けません。条件は \$when、文面の組み立ては \$format で書きます）")
-                is Template.ListOf ->
+                is List<*> ->
                     if (inList) error("$where: $expected（配列の中に配列は書けません）")
-                    else t.items.forEachIndexed { i, item -> requireMessage(item, "$where[$i]", inList = true) }
-                else -> Unit
+                    else raw.forEachIndexed { i, item -> requireMessage(item, "$where[$i]", inList = true) }
+                // `$名前`（受け取った値）は、評価のときに調べる
+                is String -> require(raw.isNotBlank()) { "$where: $expected（文面が空です）" }
+                else -> error("$where: $expected（${if (raw == null) "文面が空です" else "文字ではない値です: $raw"}）")
             }
         }
 

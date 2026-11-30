@@ -80,6 +80,32 @@ class DiagramDefinitionsTest {
         }
     }
 
+    @Test
+    fun `記法と入力の fail はその図の解決の失敗として診断する`() {
+        val def = definition("""
+            id: person
+            target: node
+            build:
+              kind: box
+              children:
+                - {kind: text, text: {${'$'}copy: title}}
+                - ${'$'}when: {path: title, equals: 名無し}
+                  ${'$'}fail: {${'$'}format: '記法 person は、名前「{title}」を表示できません'}
+        """)
+        fun resolve(yaml: String, inputs: String = "{title: {\$copy: name}}") =
+            DiagramNotations.resolve(listOf(def), listOf(binding(inputs)), SemanticTransform.TemplatePlace(YamlIO.parse(yaml), null, emptyList()), source, "node")!!
+        val stopped = resolve("name: 名無し")
+        assertNull(stopped.node)
+        assertEquals(listOf("記法「person」を解決できません: 記法 person は、名前「名無し」を表示できません"), stopped.notices.map { it.message })
+        // 条件が成り立たなければ止まらず、$fail の要素は部品に入らない
+        val passed = resolve("name: 花子")
+        assertTrue(passed.notices.isEmpty(), passed.notices.toString())
+        assertEquals(listOf("花子"), passed.node!!.children.map { it.text })
+        // 記法へ渡す入力（inputs）の中の $fail も同じ
+        val input = resolve("name: 花子", "{title: {\$copy: name}, check: {\$fail: 入力を作れません}}")
+        assertEquals(listOf("記法「person」を解決できません: 入力を作れません"), input.notices.map { it.message })
+    }
+
     @Test fun `UMLの区画は原本の配列へ戻り複数の来歴を一つへ決めない`() {
         val input = YamlIO.parse("title: 注文\nattributes: ['+ id: String', '- total: Number']\noperations: ['+ submit(): void']")
         val bind = DiagramBinding("uml-class", TransformDef.ofTemplate("input", mapOf("${'$'}copy" to "."), "input"))

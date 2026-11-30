@@ -5,6 +5,7 @@ import dev.toros.yde.semantic.TextTemplate
 import dev.toros.yde.semantic.TransformFailure
 import dev.toros.yde.semantic.ReportRows
 import dev.toros.yde.semantic.VirtualViews
+import dev.toros.yde.semantic.schema.Template
 import dev.toros.yde.semantic.schema.TransformDef
 import dev.toros.yde.workspace.layout.WorkspaceLayout
 import dev.toros.yde.workspace.validate.CheckIssue
@@ -44,7 +45,8 @@ data class GeneratorDef(
     val uses: List<String> = emptyList(),
     /**
      * build の前に 1 回だけ評価する検査（ひな型の配列を build にした変換。いまの場所＝input の結果の業務モデル全体）。
-     * 値は使わず、`$fail`・`$validate`・`$compose` の失敗だけが、その定義のエラーになる。
+     * 値は使わず、失敗（`$fail`・`$validate`・`$compose` と、評価中の定義のエラー）だけが、その定義のエラーになる。
+     * 検査は 1 つずつ評価し、失敗した検査があっても残りを評価して、失敗をすべて集める。
      */
     val checks: TransformDef? = null,
 )
@@ -601,17 +603,22 @@ object Generators {
                 }
             }.getOrElse { errors += failures(def, ".input", it, libraries); null } ?: continue
             val modelPlace = SemanticTransform.TemplatePlace(model, null, emptyList())
-            // 検査（checks）は、build と each の展開の前に 1 回だけ評価する。値は使わず、失敗すればこの定義は文書を作らない
-            val checkFailure = def.checks?.let { checks ->
-                runCatching {
-                    SemanticTransform.runAt(
-                        checks, modelPlace, views = ::viewRows, places = mapOf(MODEL to modelPlace, ELEMENT to modelPlace),
-                        schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate,
-                    )
-                }.exceptionOrNull()
-            }
-            if (checkFailure != null) {
-                errors += failures(def, ".checks", checkFailure, libraries)
+            // 検査（checks）は、build と each の展開の前に 1 回だけ評価する。値は使わず、失敗すればこの定義は文書を作らない。
+            // 検査は上から 1 つずつ評価し、失敗しても残りを評価して、失敗をすべて集める（$fail の文面は、検査をまたいでも同じ文面を 1 件にする）
+            val failed = HashSet<String>()
+            val checkErrors = def.checks?.let { checks ->
+                (checks.build as Template.ListOf).items.flatMap { check ->
+                    val failure = runCatching {
+                        SemanticTransform.runAt(
+                            checks.copy(build = check), modelPlace, views = ::viewRows, places = mapOf(MODEL to modelPlace, ELEMENT to modelPlace),
+                            schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate,
+                        )
+                    }.exceptionOrNull() ?: return@flatMap emptyList()
+                    failures(def, ".checks", failure, libraries).filter { failure !is TransformFailure || failed.add(it) }
+                }
+            }.orEmpty()
+            if (checkErrors.isNotEmpty()) {
+                errors += checkErrors
                 continue
             }
             for ((index, element) in elementsOf(def, model, errors).withIndex()) {

@@ -117,7 +117,7 @@ class TransformFailTest {
         assertTrue(direct !is TransformFailure)
         assertEquals(
             "変換「check」: ${d}fail の文面を作れません（埋まらないプレースホルダ: attribute・reason。ひな型: {id} の {attribute}（{reason}）は受け付けません）。" +
-                "埋まらないときに別の文面にするなら、${d}first に並べます",
+                "埋まらないときに別の文面にするなら、${d}first に並べます（最後の選択肢は、埋まらなければこのエラーになります）",
             direct.message,
         )
         // 配列の要素の文面・$with で渡す値・呼び出した規則の中の文面も同じ（「無い」になって飛ばされない）
@@ -149,6 +149,76 @@ class TransformFailTest {
         val outside = definition(
             "{ check: { ${d}fail: { ${d}copy: violations } }, label: { ${d}format: '{missing}' }, id: { ${d}copy: id } }",
         )
+        assertEquals(mapOf("id" to "COR-1"), YamlIO.toAny(run(outside).term!!))
+        // $fail の外の $first は、最後の選択肢が埋まらなくても「無い」のまま
+        val outsideFirst = definition("{ label: { ${d}first: [{ ${d}format: '{missing1}' }, { ${d}format: '{missing2}' }] }, id: { ${d}copy: id } }")
+        assertEquals(mapOf("id" to "COR-1"), YamlIO.toAny(run(outsideFirst).term!!))
+    }
+
+    @Test
+    fun `fail の中の first は 最後の選択肢が埋まらなければ 黙って通さず 定義のエラーにする`() {
+        // 選択肢がすべて埋まらない: 最後の選択肢のプレースホルダで止まる（前の選択肢は、今までどおり次へ進むだけ）
+        val all = definition("{ ${d}fail: { ${d}first: [{ ${d}format: '{id} の {missing1}' }, { ${d}format: '{id} の {missing2}' }] } }")
+        val e = assertFailsWith<IllegalStateException> { run(all) }
+        assertTrue(e !is TransformFailure)
+        assertEquals(
+            "変換「check」: ${d}fail の文面を作れません（埋まらないプレースホルダ: missing2。ひな型: {id} の {missing2}）。" +
+                "埋まらないときに別の文面にするなら、${d}first に並べます（最後の選択肢は、埋まらなければこのエラーになります）",
+            e.message,
+        )
+        // 選択肢が 1 つだけでも、最後の選択肢
+        val single = definition("{ ${d}fail: { ${d}first: [{ ${d}format: '{missing}' }] } }")
+        assertTrue("埋まらないプレースホルダ: missing" in assertFailsWith<IllegalStateException> { run(single) }.message!!)
+        // 入れ子の $first: 外側の最後でない選択肢の中は、内側の最後の選択肢も「無い」のまま
+        val nested = definition(
+            "{ ${d}fail: { ${d}first: [{ ${d}first: [{ ${d}format: '{missing1}' }, { ${d}format: '{missing2}' }] }, { ${d}format: '{id} は受け付けません' }] } }",
+        )
+        assertEquals(listOf("COR-1 は受け付けません"), messages(nested))
+        // 最後の選択肢が $when つきで、条件が成り立たなければ「無い」（違反なし。$format を評価しない）
+        val guarded = definition(
+            "{ ${d}fail: { ${d}first: [{ ${d}format: '{missing1}' }, { ${d}when: [{ path: target, startsWith: TYP- }], ${d}then: { ${d}format: '{missing2}' } }] } }",
+        )
+        assertNull(run(guarded).term)
+        // 最後の選択肢が $copy で、値が無ければ「無い」（$copy は今までどおり）
+        val copied = definition("{ ${d}fail: { ${d}first: [{ ${d}format: '{missing1}' }, { ${d}copy: violations }] } }")
+        assertNull(run(copied).term)
+        // 最後の選択肢から呼んだ規則の中の $format も、埋まらなければエラー
+        val rule = definition(
+            "{ ${d}fail: { ${d}first: [{ ${d}format: '{missing1}' }, { ${d}apply: text }] } }",
+            "- { id: text, build: { ${d}format: '{id}（{missing2}）' } }",
+        )
+        assertTrue("埋まらないプレースホルダ: missing2" in assertFailsWith<IllegalStateException> { run(rule) }.message!!)
+    }
+
+    @Test
+    fun `fail の中の value の format も 埋まらなければ 定義のエラーにする`() {
+        // 埋まれば、その文面で止まる
+        assertEquals(listOf("COR-1（対象 FLD-x）"), messages(definition("{ ${d}fail: { ${d}value: { format: '{id}（対象 {target}）' } } }")))
+        val direct = assertFailsWith<IllegalStateException> { run(definition("{ ${d}fail: { ${d}value: { format: '{id} の {missing}' } } }")) }
+        assertTrue(direct !is TransformFailure)
+        assertEquals(
+            "変換「check」: ${d}fail の文面を作れません（埋まらないプレースホルダ: missing。ひな型: {id} の {missing}）。" +
+                "埋まらないときに別の文面にするなら、${d}value の first に並べます（最後の選択肢は、埋まらなければこのエラーになります）",
+            direct.message,
+        )
+        // 式の first: 最後でない選択肢は次へ進み、最後の選択肢が埋まらなければエラー
+        val fallback = definition("{ ${d}fail: { ${d}value: { first: ['{id} の {missing}', '{id} は受け付けません'] } } }")
+        assertEquals(listOf("COR-1 は受け付けません"), messages(fallback))
+        val all = definition("{ ${d}fail: { ${d}value: { first: ['{id} の {missing1}', '{id} の {missing2}'] } } }")
+        assertTrue("埋まらないプレースホルダ: missing2" in assertFailsWith<IllegalStateException> { run(all) }.message!!)
+        // ひな型の $first の、最後でない選択肢の中は「無い」のまま。最後の選択肢ならエラー
+        val inFirst = definition("{ ${d}fail: { ${d}first: [{ ${d}value: { format: '{id} の {missing}' } }, { ${d}format: '{id} は受け付けません' }] } }")
+        assertEquals(listOf("COR-1 は受け付けません"), messages(inFirst))
+        val lastOfFirst = definition("{ ${d}fail: { ${d}first: [{ ${d}format: '{missing1}' }, { ${d}value: { format: '{id} の {missing2}' } }] } }")
+        assertTrue("埋まらないプレースホルダ: missing2" in assertFailsWith<IllegalStateException> { run(lastOfFirst) }.message!!)
+        // 繰り返しの要素ごとの文面でも同じ（「無い」になって飛ばされない）
+        val input = mapOf("corrections" to listOf(mapOf("id" to "COR-1"), mapOf("target" to "TYP-b")))
+        val element = definition("{ ${d}fail: { ${d}each: corrections, ${d}build: { ${d}value: { format: 'オーバーライド {id} は受け付けません' } } } }")
+        assertTrue("埋まらないプレースホルダ: id" in assertFailsWith<IllegalStateException> { run(element, input) }.message!!)
+        // format ではない式（読み出し）が得られないのは、$copy と同じく「無い」
+        assertNull(run(definition("{ ${d}fail: { ${d}value: { path: violations } } }")).term)
+        // $fail の外の $value は、今までどおり「無い」（キーごと落ちる）
+        val outside = definition("{ label: { ${d}value: { format: '{id} の {missing}' } }, id: { ${d}copy: id } }")
         assertEquals(mapOf("id" to "COR-1"), YamlIO.toAny(run(outside).term!!))
     }
 
@@ -209,6 +279,27 @@ class TransformFailTest {
         )
         assertEquals("transform.build.${d}fail[1]: $expected（文面が空です）", error("{ ${d}fail: [止める, ''] }"))
         assertEquals("transform.build.${d}fail[0]: $expected（配列の中に配列は書けません）", error("{ ${d}fail: [[止める]] }"))
+        // 条件つきの値（$when と $then）と $first の選択肢の中も見る
+        assertEquals(
+            "transform.build.${d}fail.${d}then: $expected（文字ではない値です: 3）",
+            error("{ ${d}fail: { ${d}when: [{ path: target, exists: true }], ${d}then: 3 } }"),
+        )
+        assertEquals(
+            "transform.build.${d}fail.${d}then: $expected（マップは書けません。条件は ${d}when、文面の組み立ては ${d}format で書きます）",
+            error("{ ${d}fail: { ${d}when: [{ path: target, exists: true }], ${d}then: { message: 止める } } }"),
+        )
+        assertEquals(
+            "transform.build.${d}fail: $expected（マップは書けません。条件は ${d}when、文面の組み立ては ${d}format で書きます）",
+            error("{ ${d}fail: { ${d}when: [{ path: target, exists: true }], message: 止める } }"),
+        )
+        assertEquals("transform.build.${d}fail.${d}first[1]: $expected（文面が空です）", error("{ ${d}fail: { ${d}first: [{ ${d}format: '{id}' }, ''] } }"))
+        assertEquals(
+            "transform.build.${d}fail[0].${d}then.${d}first[0]: $expected（配列の中に配列は書けません）",
+            error("{ ${d}fail: [{ ${d}when: [{ path: target, exists: true }], ${d}then: { ${d}first: [[止める]] } }] }"),
+        )
+        // 正しい形は読める（条件つきの文面・$first に並べた文面と配列）
+        definition("{ ${d}fail: { ${d}when: [{ path: target, exists: true }], ${d}then: [一つ目, 二つ目] } }")
+        definition("{ ${d}fail: { ${d}first: [{ ${d}copy: violations }, [一つ目], 二つ目] } }")
         // 規則名・受け取る値の名前は、ほかの語の中と同じに調べる
         assertTrue("規則「missing」が rules にありません" in error("{ ${d}fail: { ${d}apply: missing } }"))
         assertTrue("受け取る値「${d}name」が params に宣言されていません" in error("{ ${d}fail: ${d}name }"))

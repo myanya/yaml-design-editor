@@ -17,7 +17,7 @@ tests:
   - name: TransformSchemaModelTest
     note: 型解決・利用箇所の準備・文書の検査を供給元へ渡す指示、入口の制限、入力と来歴の分離
   - name: TransformFailTest
-    note: $fail の文面と配列、値なしと空の配列、条件に合わないとき、埋まらないプレースホルダと文面にならない値の拒否、読み込み時の形の検査、使えない入口
+    note: $fail の文面と配列、値なしと空の配列、条件に合わないとき、埋まらないプレースホルダ（$format・$value の format・$first の最後の選択肢）と文面にならない値の拒否、読み込み時の形の検査（$when と $then・$first の中も）、使えない入口
   - name: TransformFailCliTest
     note: 生成の errors と --allow-errors でも書き込まないこと、単発の変換とレポートが文面のエラーで終わること
   - name: TemplateValueTest

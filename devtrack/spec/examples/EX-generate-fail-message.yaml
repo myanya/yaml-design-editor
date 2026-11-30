@@ -1,7 +1,7 @@
 id: EX-generate-fail-message
 title: "$fail の文面のプレースホルダが埋まらないときは、黙って通さず、定義のエラーになる"
 area: generation
-compare_with: [EX-generate-fail]
+compare_with: [EX-generate-fail, EX-generate-fail-first]
 illustrates: [KW-template.$fail, KW-template.$format]
 files:
   - path: ".yde/transforms/final.yaml"

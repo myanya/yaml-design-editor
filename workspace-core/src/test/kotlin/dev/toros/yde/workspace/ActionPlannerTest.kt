@@ -456,4 +456,103 @@ class ActionPlannerTest {
         )
         assertTrue(array.any { "配列の項目に書ける操作は insert だけです" in it }, array.toString())
     }
+
+    @Test
+    fun `操作のひな型に書いた fail は 条件つきでも 読み込みで分かる`() {
+        val d = "$"
+        fun errorsOf(body: String): List<String> = WorkspaceSession(InMemoryDocumentStore(mapOf(
+            "_schemas/x.yaml" to "id: x\nmatch: \"x/*.yaml\"\nentity: { type: x, defines: true }\n" + body.trimIndent() + "\n",
+        ))).schemaErrors
+        val expected = "操作のひな型では ${d}fail を使えません（変換定義の build・rules・checks で使います。操作を拒否する条件は require に書きます）"
+        // 手の値（条件が成り立つ入力が届くまで評価されない形でも、読み取りの段階で止める）
+        val step = errorsOf(
+            """
+            root:
+              type: object
+              fields:
+                - { key: id, type: id }
+                - { key: name, type: string }
+            actions:
+              - id: rename
+                target: { entity: x }
+                params:
+                  - { key: name, type: string }
+                do:
+                  - set:
+                      of: self
+                      path: name
+                      value: { ${d}when: [{ path: ${d}name, equals: 禁止 }], ${d}then: { ${d}fail: この名前は付けられません } }
+            """,
+        )
+        assertTrue(step.any { "actions[0].do[0].set.value: $expected" in it }, step.toString())
+        // 初期値・採番の接頭辞
+        val initial = errorsOf(
+            """
+            root:
+              type: object
+              fields:
+                - { key: id, type: id }
+                - { key: name, type: string }
+            actions:
+              - id: rename
+                target: { entity: x }
+                params:
+                  - { key: name, type: string }
+                input:
+                  initial:
+                    name: { ${d}first: [{ ${d}copy: name, ${d}of: self }, { ${d}fail: 名前がありません }] }
+                do:
+                  - set: { of: self, path: name, value: ${d}name }
+            """,
+        )
+        assertTrue(initial.any { "input.initial.name: $expected" in it }, initial.toString())
+        val numbering = errorsOf(
+            """
+            root:
+              type: object
+              fields:
+                - { key: id, type: id }
+            actions:
+              - id: add
+                do:
+                  - create: { schema: x, id: { prefix: { ${d}fail: 採番できません }, digits: 3 }, params: {} }
+            """,
+        )
+        assertTrue(numbering.any { "create.id.prefix: $expected" in it }, numbering.toString())
+        // 型の create の build
+        val create = errorsOf(
+            """
+            root:
+              type: object
+              fields:
+                - { key: id, type: id }
+                - { key: name, type: string }
+              methods:
+                create:
+                  build: { name: 新規, check: { ${d}fail: 作れません } }
+            """,
+        )
+        assertTrue(create.any { "methods.create.build: $expected" in it }, create.toString())
+        // $fail を書かない操作は、今までどおり読める
+        val plain = errorsOf(
+            """
+            root:
+              type: object
+              fields:
+                - { key: id, type: id }
+                - { key: name, type: string }
+              methods:
+                create:
+                  build: { name: 新規 }
+            actions:
+              - id: rename
+                target: { entity: x }
+                params:
+                  - { key: name, type: string }
+                do:
+                  - set: { of: self, path: name, value: { ${d}first: [${d}name, 名無し] } }
+            """,
+        )
+        assertEquals(emptyList(), plain)
+    }
 }

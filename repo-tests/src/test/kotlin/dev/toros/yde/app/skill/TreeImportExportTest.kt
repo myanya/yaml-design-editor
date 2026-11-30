@@ -1,6 +1,7 @@
 package dev.toros.yde.app.skill
 
 import dev.toros.yde.app.core.Workspace
+import dev.toros.yde.app.format.Table
 import dev.toros.yde.yaml.YamlIO
 import java.nio.file.Files
 import java.nio.file.Path
@@ -237,6 +238,62 @@ class TreeImportExportTest {
         importItems()
         val error = runCatching { Exporter.plans(ws(), Skills.load(dir).skill("e")!!) }.exceptionOrNull()
         assertTrue("書き出し先が重なっています" in error?.message.orEmpty(), error?.message)
+    }
+
+    @Test
+    fun `取り込みと書き出しの build の fail は その要素・その行・その文書の失敗として報告し 何も書かない`() {
+        // 木のままの取り込み: 止まった要素の文面を「要素[番号]: 文面」で報告する（null の要素は飛ばす）
+        write(
+            ".yde/skills/import-cheap.yaml",
+            IMPORT_ITEMS.replace("id: import-items", "id: import-cheap").replace(
+                "  note: { ${D}copy: note }\n",
+                "  note: { ${D}copy: note }\n  check: { ${D}when: [{ path: price, gt: 1000 }], ${D}fail: { ${D}format: '{name}（{price}）は高すぎるので取り込めません' } }\n",
+            ),
+        )
+        val tree = Importer.build(ws(), skill("import-cheap"), write("in/Items.json", ITEMS_JSON, outside))
+        assertFalse(tree.ok)
+        assertEquals(listOf("要素[2]: 古いカメラ（1200）は高すぎるので取り込めません"), tree.errors)
+        assertTrue(tree.changeSet.changes.isEmpty(), "誤りがあれば、止まらなかった要素の分も変更セットに入れない")
+        // 表の取り込み: 「行番号: 文面」。文面を作れないとき（埋まらないプレースホルダ）も、その行の誤りになる
+        write(
+            ".yde/skills/import-rows.yaml",
+            """
+            id: import-rows
+            kind: import
+            input: { format: csv }
+            target: { file: "db/rows/{id}.yaml" }
+            build:
+              id: { ${D}copy: ID }
+              check:
+                ${D}fail:
+                  - { ${D}when: [{ path: 区分, equals: 廃止 }], ${D}then: { ${D}format: '{ID} は廃止された区分です' } }
+                  - { ${D}when: [{ path: 区分, equals: 不明 }], ${D}then: { ${D}format: '{ID} の区分（{理由}）が分かりません' } }
+            """.trimIndent() + "\n",
+        )
+        val table = Table(listOf("ID", "区分"), listOf(listOf("R-1", "通常"), listOf("R-2", "廃止"), listOf("R-3", "不明")))
+        val rows = Importer.build(ws(), skill("import-rows").import!!, table)
+        assertFalse(rows.ok)
+        assertEquals(2, rows.errors.size, rows.errors.toString())
+        assertEquals("行2: R-2 は廃止された区分です", rows.errors[0])
+        assertTrue(rows.errors[1].startsWith("行3: 変換「import-rows」: ${D}fail の文面を作れません（埋まらないプレースホルダ: 理由。"), rows.errors[1])
+        assertTrue(rows.changeSet.changes.isEmpty())
+        // 違反が無ければ、$fail のキーは明細に入らない
+        val passed = Importer.build(ws(), skill("import-rows").import!!, Table(listOf("ID", "区分"), listOf(listOf("R-1", "通常"))))
+        assertTrue(passed.ok, passed.errors.toString())
+        assertEquals(expected("{ id: R-1 }"), YamlIO.toAny(passed.changeSet.changes.single().content!!))
+
+        // 書き出し: 止まった文書の場所を付けた失敗になり、ファイルを書かない
+        importItems()
+        write(
+            ".yde/skills/export-cheap.yaml",
+            EXPORT_ITEMS.replace("id: export-items", "id: export-cheap").replace("file: out/Items.json", "file: out/Cheap.json").replace(
+                "  note: { ${D}copy: note }\n",
+                "  note: { ${D}copy: note }\n  check: { ${D}when: [{ path: price, gt: 1000 }], ${D}fail: { ${D}format: '{id}（{name}）は高すぎるので書き出せません' } }\n",
+            ),
+        )
+        val error = runCatching { Exporter.run(ws(), skill("export-cheap")) }.exceptionOrNull()
+        assertEquals("db/items/ITM-0002.yaml: ITM-0002（古いカメラ）は高すぎるので書き出せません", error?.message)
+        assertFalse(Files.exists(dir.resolve("out/Cheap.json")))
     }
 
     @Test

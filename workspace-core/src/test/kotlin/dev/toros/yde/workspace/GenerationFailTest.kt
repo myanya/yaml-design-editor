@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * 生成の `$fail`（文面を指定してエラーで止める）と `checks`（build の前に 1 回だけ評価する検査）。
+ * 生成の `$fail`（文面を指定してエラーで止める）と `checks`（build の前に 1 回だけ評価する検査。すべての検査を評価して失敗を集める）。
  * `$fail` に文面が届くと、生成の定義のエラー `定義ID: 文面` になり、その定義と依存する定義は文書を作らず、計画は何も書き込まない。
  */
 class GenerationFailTest {
@@ -116,7 +116,7 @@ class GenerationFailTest {
         assertEquals(
             listOf(
                 "final: 変換「final」: ${d}fail の文面を作れません（埋まらないプレースホルダ: reason。ひな型: 操作 {id}（{reason}）は受け付けません）。" +
-                    "埋まらないときに別の文面にするなら、${d}first に並べます",
+                    "埋まらないときに別の文面にするなら、${d}first に並べます（最後の選択肢は、埋まらなければこのエラーになります）",
                 "next: 依存先の生成が成功していません（final）",
             ),
             plan.errors,
@@ -203,6 +203,24 @@ class GenerationFailTest {
         // いまの場所と $of: model は、業務モデル全体
         val model = checked("- " + rejecting("close-task").replace("\n", "\n  "))
         assertEquals(listOf("final: 操作 close-task（閉じる）は受け付けません"), plan("final.yaml" to model).errors)
+        // 評価は 1 回だけ: 定義のエラーは重複をまとめないので、要素ごと（2 回）に評価していれば 2 件になる。
+        // 繰り返しの番号（$position）も無いので、要素ごとの文面にはならない
+        val once = checked(
+            "- { ${d}fail: { ${d}format: '{missing} は受け付けません' } }\n" +
+                "- { ${d}fail: { ${d}first: [{ ${d}format: '{n} 件目の要素で評価しました', ${d}with: { n: ${d}position } }, 要素ごとには評価しません] } }",
+        )
+        assertEquals(
+            listOf(
+                "final.checks: 変換「final-checks」: ${d}fail の文面を作れません（埋まらないプレースホルダ: missing。ひな型: {missing} は受け付けません）。" +
+                    "埋まらないときに別の文面にするなら、${d}first に並べます（最後の選択肢は、埋まらなければこのエラーになります）",
+                "final: 要素ごとには評価しません",
+            ),
+            plan("final.yaml" to once).errors,
+        )
+        // 同じ形を build に書くと、要素ごと（2 回）に評価する
+        val perElement = "id: final\neach: actions\noutput: \"design/actions/{id}.yaml\"\n" +
+            "build: { id: { ${d}copy: id }, check: { ${d}fail: { ${d}format: '{n} 件目の要素で評価しました', ${d}with: { n: ${d}position } } } }"
+        assertEquals(listOf("final: 1 件目の要素で評価しました", "final: 2 件目の要素で評価しました"), plan("final.yaml" to perElement).errors)
     }
 
     @Test
@@ -237,11 +255,48 @@ class GenerationFailTest {
     }
 
     @Test
-    fun `checks は上から順に評価し 最初に失敗した検査で止まる`() {
-        val plan = plan("final.yaml" to checked("- { ${d}fail: 一つ目の検査 }\n- { ${d}fail: 二つ目の検査 }"))
-        assertEquals(listOf("final: 一つ目の検査"), plan.errors)
+    fun `checks は 失敗した検査があっても残りを評価し 失敗を上から順にすべて集める`() {
+        val plan = plan("final.yaml" to checked("- { ${d}fail: 一つ目の検査 }\n- { ${d}fail: 二つ目の検査 }"), "next.yaml" to next)
+        assertEquals(listOf("final: 一つ目の検査", "final: 二つ目の検査", "next: 依存先の生成が成功していません（final）"), plan.errors)
+        assertTrue(plan.outputs.isEmpty())
         val second = plan("final.yaml" to checked("- { ${d}when: [{ path: missing, exists: true }], ${d}fail: 一つ目の検査 }\n- { ${d}fail: 二つ目の検査 }"))
         assertEquals(listOf("final: 二つ目の検査"), second.errors)
+        // $fail の文面は、検査をまたいでも同じ文面を 1 件にする（1 つの検査の中の配列と同じ）
+        val same = plan("final.yaml" to checked("- { ${d}fail: [同じ文面, 別の文面] }\n- { ${d}fail: 同じ文面 }\n- { ${d}fail: 三つ目の検査 }"))
+        assertEquals(listOf("final: 同じ文面", "final: 別の文面", "final: 三つ目の検査"), same.errors)
+    }
+
+    @Test
+    fun `checks は 検査の評価中の定義のエラーも その検査のエラーとして集め 残りの検査を続ける`() {
+        val compose = "${d}compose: { derived: [], additions: [], changes: [{ target: none, set: { a: 1 }, priority: rule, source: { id: c } }] }"
+        val definition = checked(
+            "- { ${d}fail: 一つ目の検査 }\n" +
+                "- { ${d}fail: { ${d}format: '{missing} は受け付けません' } }\n" +
+                "- { $compose }\n" +
+                "- { ${d}fail: { ${d}copy: count } }\n" +
+                "- { ${d}when: [{ path: missing, exists: true }], ${d}fail: 通る検査 }\n" +
+                "- { ${d}fail: 最後の検査 }",
+            head = "input: { count: 3, actions: { ${d}copy: actions } }\n",
+            // checks にエラーがあれば、build と each は評価しない（build のエラーは出ない）
+            build = "build: { ${d}fail: build は評価しません }",
+        )
+        val plan = plan("final.yaml" to definition, "next.yaml" to next, "other.yaml" to other)
+        assertEquals(6, plan.errors.size, plan.errors.toString())
+        assertEquals("final: 一つ目の検査", plan.errors[0])
+        assertEquals(
+            "final.checks: 変換「final-checks」: ${d}fail の文面を作れません（埋まらないプレースホルダ: missing。ひな型: {missing} は受け付けません）。" +
+                "埋まらないときに別の文面にするなら、${d}first に並べます（最後の選択肢は、埋まらなければこのエラーになります）",
+            plan.errors[1],
+        )
+        assertTrue(plan.errors[2].startsWith("final.checks: 変換「final-checks」の ${d}compose"), plan.errors[2])
+        assertEquals(
+            "final.checks: 変換「final-checks」: ${d}fail の値は、文面（空でない文字）か、文面の配列で書きます（文字ではない値が渡されました: 3。場所: (root)）",
+            plan.errors[3],
+        )
+        assertEquals("final: 最後の検査", plan.errors[4])
+        assertEquals("next: 依存先の生成が成功していません（final）", plan.errors[5])
+        assertEquals(mapOf("design/other.yaml" to "value: 2\n"), outputs(plan))
+        assertTrue(plan.transaction.operations.isEmpty())
     }
 
     @Test
@@ -303,8 +358,17 @@ class GenerationFailTest {
             "\n- { ${d}when: [{ path: entities, empty: true }], ${d}fail: エンティティがありません }", build = build))
         assertEquals(listOf("actions", "actions[*].id", "actions[*].label", "entities"), withChecks["reads"])
         assertEquals(listOf("actions", "entities"), withChecks["concepts"])
-        // build の中の $fail は、ほかの語と同じに読み取りを数える（$fail を書かない定義は変わらない）
-        assertEquals(before, lineage(plain))
+        // checks を書かない定義の系譜の行は、$fail と checks を追加する前と同じ（行の全体を、決まった値と比べる）
+        assertEquals(
+            mapOf(
+                "id" to "final", "name" to "final", "each" to "actions", "output" to "design/actions/{id}.yaml",
+                "concepts" to listOf("actions"), "reads" to listOf("actions[*].id", "actions[*].label"),
+            ),
+            before,
+        )
+        // checks の読み取りは reads と concepts に加わるだけで、ほかの列は変わらない
+        assertEquals(before - "reads" - "concepts", withChecks - "reads" - "concepts")
+        // build の中の $fail は、ほかの語と同じに読み取りを数える
         val inBuild = lineage(plain.replace("name: {", "check: { ${d}when: [{ path: target.entity, exists: false }], ${d}fail: { ${d}format: '{id}: 対象がありません' } }, name: {"))
         assertEquals(listOf("actions[*].id", "actions[*].target.entity", "actions[*].label"), inBuild["reads"])
     }
@@ -328,5 +392,41 @@ class GenerationFailTest {
         )
         assertEquals(listOf("gate: 操作 close-task は、基本設計では受け付けません"), plan.errors)
         assertTrue(plan.outputs.isEmpty())
+    }
+
+    @Test
+    fun `段のオーバーライドの fail も 文書の ID を付けたエラーになり その段を読む生成が止まる`() {
+        fun patch(stopped: String) = """
+            id: overrides
+            stage: basic
+            kind: patch
+            changes:
+              - each: actions
+                set:
+                  checked:
+                    ${d}when: [{ path: id, oneOf: [$stopped] }]
+                    ${d}fail: { ${d}format: 'オーバーライド: 操作 {id}（{label}）は変えられません' }
+                  note: 済み
+        """.trimIndent() + "\n"
+        val final = "id: final\nstage: basic\noutput: design/final.yaml\nbuild: { notes: { ${d}each: actions, ${d}build: { ${d}copy: note } } }"
+        fun plan(stopped: String) = Generators.plan(
+            WorkspaceSession(
+                store(
+                    "final.yaml" to final, "next.yaml" to next,
+                    extra = mapOf(".yde/workspace.yaml" to "ledger: [tasks, design]\nstages:\n  - { id: basic, name: 基本設計 }\n", ".yde/stages/overrides.yaml" to patch(stopped)),
+                ),
+            ),
+        )
+        val stoppedPlan = plan("note-task, close-task")
+        assertEquals(
+            listOf("overrides: オーバーライド: 操作 note-task（メモを書く）は変えられません", "overrides: オーバーライド: 操作 close-task（閉じる）は変えられません"),
+            stoppedPlan.errors.filterNot { it.startsWith("next:") },
+        )
+        assertTrue(stoppedPlan.outputs.none { it.document.value == "design/final.yaml" }, stoppedPlan.outputs.map { it.document.value }.toString())
+        assertTrue(stoppedPlan.transaction.operations.isEmpty())
+        // 条件に合う操作が無ければ止まらず、$fail のキーは項に入らない（ほかの値は入る）
+        val passed = plan("no-such-action")
+        assertEquals(emptyList(), passed.errors)
+        assertEquals("notes:\n  - 済み\n  - 済み\n", outputs(passed)["design/final.yaml"])
     }
 }

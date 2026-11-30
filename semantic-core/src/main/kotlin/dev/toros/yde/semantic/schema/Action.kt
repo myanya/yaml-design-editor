@@ -179,7 +179,7 @@ object ActionSteps {
         }
         fun template(key: String, required: Boolean): Template? {
             val v = body[key] ?: return if (required) error("$where.$kind.$key が必要です") else null
-            return TransformDef.parseTemplate(v, "$where.$kind.$key")
+            return parseActionTemplate(v, "$where.$kind.$key")
         }
         return when (kind) {
             "set" -> { keys("value"); ActionStep.Set(site(), template("value", true)!!, conditions, where) }
@@ -314,48 +314,62 @@ object ActionSteps {
     }
 }
 
+/** ひな型と、その中に書かれたひな型を、書いた順にすべて訪ねる（条件の比較値は訪ねない）。 */
+internal fun Template.forEachNested(visit: (Template) -> Unit) {
+    visit(this)
+    when (this) {
+        is Template.Literal, is Template.Param, is Template.Copy, is Template.ValueOf, is Template.ViewRows -> Unit
+        is Template.MapOf -> entries.forEach { it.second.forEachNested(visit) }
+        is Template.ListOf -> items.forEach { it.forEachNested(visit) }
+        is Template.Format -> with.forEach { it.second.forEachNested(visit) }
+        is Template.MapValue -> input.forEachNested(visit)
+        is Template.First -> options.forEach { it.forEachNested(visit) }
+        is Template.DateOf -> input.forEachNested(visit)
+        is Template.NumberOf -> input.forEachNested(visit)
+        is Template.TrimOf -> input.forEachNested(visit)
+        is Template.CaseOf -> input.forEachNested(visit)
+        is Template.Each -> body.forEachNested(visit)
+        is Template.Zip -> body.forEachNested(visit)
+        is Template.Apply -> with.forEach { it.second.forEachNested(visit) }
+        is Template.Concat -> parts.forEach { it.forEachNested(visit) }
+        is Template.Group -> { input.forEachNested(visit); by.forEachNested(visit); body.forEachNested(visit) }
+        is Template.EntriesOf -> input.forEachNested(visit)
+        is Template.Compose -> input.forEachNested(visit)
+        is Template.SchemaModel -> input.forEachNested(visit)
+        is Template.Validate -> input.forEachNested(visit)
+        is Template.Fail -> input.forEachNested(visit)
+        is Template.Guarded -> inner.forEachNested(visit)
+    }
+}
+
 /** ひな型の中の、受け取った値への参照の名前。 */
 internal fun Template.paramNames(): Set<String> {
     val out = LinkedHashSet<String>()
-    fun walk(t: Template) {
+    forEachNested { t ->
         when (t) {
-            is Template.Literal -> Unit
             is Template.Param -> if (t.name !in TransformDef.LOOP_NAMES) out += t.name
-            is Template.MapOf -> t.entries.forEach { walk(it.second) }
-            is Template.ListOf -> t.items.forEach(::walk)
             is Template.Copy -> out += t.site.path.filterIsInstance<ParamIndex>().map { it.name }
-            is Template.Format -> t.with.forEach { walk(it.second) }
-            is Template.MapValue -> walk(t.input)
-            is Template.First -> t.options.forEach(::walk)
-            is Template.DateOf -> walk(t.input)
-            is Template.NumberOf -> walk(t.input)
-            is Template.TrimOf -> walk(t.input)
-            is Template.CaseOf -> walk(t.input)
-            is Template.ValueOf -> Unit
-            is Template.ViewRows -> Unit
-            is Template.Each -> walk(t.body)
-            is Template.Zip -> walk(t.body)
-            is Template.Apply -> t.with.forEach { walk(it.second) }
-            is Template.Concat -> t.parts.forEach(::walk)
-            is Template.Group -> { walk(t.input); walk(t.by); walk(t.body) }
-            is Template.EntriesOf -> walk(t.input)
-            is Template.Compose -> walk(t.input)
-            is Template.SchemaModel -> walk(t.input)
-            is Template.Validate -> walk(t.input)
-            is Template.Fail -> walk(t.input)
-            is Template.Guarded -> {
-                t.conditions.forEach { c ->
-                    c.alternatives.forEach { a ->
-                        a.operands.filterIsInstance<Template.Param>().forEach { out += it.name }
-                        a.param?.takeIf { it !in TransformDef.LOOP_NAMES }?.let { out += it }
-                    }
+            is Template.Guarded -> t.conditions.forEach { c ->
+                c.alternatives.forEach { a ->
+                    a.operands.filterIsInstance<Template.Param>().forEach { out += it.name }
+                    a.param?.takeIf { it !in TransformDef.LOOP_NAMES }?.let { out += it }
                 }
-                walk(t.inner)
             }
+            else -> Unit
         }
     }
-    walk(this)
     return out
+}
+
+/**
+ * 操作のひな型（手の値・初期値・採番の接頭辞・型の create の build・遷移の記録の値）を読む。`$fail` は書けない
+ * （変換定義を止める語。操作を拒否する条件は require が持つ）。条件つきの `$fail` は、条件が成り立つ入力が届くまで評価されないので、
+ * 届いたときではなく読み取りの段階で止める。
+ */
+internal fun parseActionTemplate(raw: Any?, where: String): Template = TransformDef.parseTemplate(raw, where).also { template ->
+    template.forEachNested {
+        if (it is Template.Fail) error("$where: 操作のひな型では \$fail を使えません（変換定義の build・rules・checks で使います。操作を拒否する条件は require に書きます）")
+    }
 }
 
 /** 配列の追加の決まり（配列の項目の `methods.insert`）: 採番と、同じ明細の見分け。skill の取り込みの `target.id` / `target.key` と同じ綴り。 */
@@ -387,7 +401,7 @@ data class IdNumbering(val path: YPath, val prefix: Template, val digits: Int, v
             m.keys.map { it.toString() }.firstOrNull { it !in setOf("path", "prefix", "digits") }
                 ?.let { error("$where: 未知のキーです: $it（使えるキー: path, prefix, digits）") }
             val path = m["path"]?.toString()?.takeIf { it.isNotBlank() }?.let { parseYPath(it) } ?: listOf("id")
-            val prefix = TransformDef.parseTemplate(m["prefix"] ?: error("$where.prefix（接頭辞）が必要です"), "$where.prefix")
+            val prefix = parseActionTemplate(m["prefix"] ?: error("$where.prefix（接頭辞）が必要です"), "$where.prefix")
             val digits = (m["digits"] as? Number)?.toInt() ?: 3
             require(digits in 1..9) { "$where.digits は 1〜9 です: $digits" }
             return IdNumbering(path, prefix, digits, m["prefix"])
@@ -455,7 +469,7 @@ data class MethodDef(
             }
             val params = ActionParams.parse(m["params"], "$where.params", definitionScope)
             val declared = params.mapNotNull { it.key }.toSet()
-            val builds = if (name == CREATE) listOfNotNull(m["build"]?.let { TransformDef.parseTemplate(it, "$where.build") }) else emptyList()
+            val builds = if (name == CREATE) listOfNotNull(m["build"]?.let { parseActionTemplate(it, "$where.build") }) else emptyList()
             val steps = if (name == CREATE) emptyList() else ActionSteps.parse(m["do"] ?: error("$where.do（手の並び）が必要です"), "$where.do", StepScope.METHOD)
             val used = (builds.flatMap { it.paramNames() } + ActionSteps.paramNames(steps)).toSet()
             used.firstOrNull { it !in declared }?.let { error("$where: 受け取る値「\$$it」が params に宣言されていません") }
@@ -645,7 +659,7 @@ data class ActionLifecycle(val id: String, val history: Template? = null) {
                 val id = raw["id"]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where.id（Lifecycle の ID）が必要です")
                 val history = raw["history"]?.let { h ->
                     require(h is Map<*, *>) { "$where.history は記録の行に足す値の object です" }
-                    TransformDef.parseTemplate(h, "$where.history")
+                    parseActionTemplate(h, "$where.history")
                 }
                 ActionLifecycle(id, history)
             }
