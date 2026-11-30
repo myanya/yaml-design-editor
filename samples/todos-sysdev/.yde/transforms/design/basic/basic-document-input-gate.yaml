@@ -7,6 +7,7 @@ description: >-
   型・区分・エンティティへの入力は、受け付ける範囲（属性・方式・追加の種類）も検査する（スキーマ basic-entity-input-gate）。
   型（TYP-）へのオーバーライドと、項目（FLD-）の型の変更は、ここで止める（業務モデルを直す。ADR-0042）。
   basic-types・basic-classes・basic-entities が依存するので、部分生成でも入力エラーで止まる。
+  同じ ID の入力と、方式の指定の組み合わせ（同じエンティティへの区分の割当の重複、同じ区分への同じキーの版の重複）は、この定義の検査（checks）が止める。
   対象の無いオーバーライド・競合・区分の名前の重複は、レコードを作る 3 本の $compose が止める
 scope: design
 dependsOn: []
@@ -94,6 +95,14 @@ input:
                   $copy: values.correction.target
                   $of: correction
                 attribute: $key
+                # 値が空か（空の名称を、スキーマの条件で止める）
+                empty:
+                  $first:
+                    - $when:
+                        - path: .
+                          empty: true
+                      $then: true
+                    - false
         specifications:
           $each:
             $view: basic-specifications-input
@@ -159,6 +168,99 @@ input:
               $format: 追加 {id}（kind {values.record.kind}）
             kind:
               $copy: values.record.kind
+checks:
+  # 同じ ID の入力が、2 つ以上無いこと。入力ビューの行は ID ごとに 1 つなので、同じ ID の入力は 1 つだけが読まれ、残りは検証も適用もされない
+  - $fail:
+      $concat:
+        - $each:
+            $view: basic-description-corrections-input
+          $build:
+            $when:
+              - path: values.occurrences
+                gt: 1
+            $then:
+              $format: オーバーライド {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/corrections*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
+        - $each:
+            $view: basic-specifications-input
+          $build:
+            $when:
+              - path: values.occurrences
+                gt: 1
+            $then:
+              $format: 方式の指定 {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/corrections*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
+        - $each:
+            $view: basic-additions-input
+          $build:
+            $when:
+              - path: values.occurrences
+                gt: 1
+            $then:
+              $format: 追加 {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/additions*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
+  # 方式の指定の組み合わせ。同じエンティティへの区分の割当（entity-class）が 2 つ以上無いこと（同じ区分でも、版の項目が 2 回追加される）。
+  # 同じ区分に、同じキーの版の項目を追加する指定（optimistic-lock）が 2 つ以上無いこと（同じ ID の項目が 2 つできる）
+  - $fail:
+      $each:
+        $view: basic-specifications-input
+      $bind: spec
+      $flatten: true
+      $build:
+        $each:
+          $view: basic-specifications-input
+        $flatten: true
+        $build:
+          - $when:
+              - path: id
+                notEquals:
+                  $copy: id
+                  $of: spec
+              - path: values.record.rule
+                equals: entity-class
+              - of: spec
+                path: values.record.rule
+                equals: entity-class
+              - path: values.record.target
+                equals:
+                  $copy: values.record.target
+                  $of: spec
+            $then:
+              $format: 方式の指定 {s}（対象 {t}・方式 entity-class）は、{id} と同じエンティティへの区分の割当です。エンティティに割り当てる区分は 1 つなので、指定を 1 つにします
+              $with:
+                s:
+                  $copy: id
+                  $of: spec
+                t:
+                  $copy: values.record.target
+                  $of: spec
+          - $when:
+              - path: id
+                notEquals:
+                  $copy: id
+                  $of: spec
+              - path: values.record.rule
+                equals: optimistic-lock
+              - of: spec
+                path: values.record.rule
+                equals: optimistic-lock
+              - path: values.record.target
+                equals:
+                  $copy: values.record.target
+                  $of: spec
+              - path: values.record.settings.key
+                equals:
+                  $copy: values.record.settings.key
+                  $of: spec
+            $then:
+              $format: 方式の指定 {s}（対象 {t}・方式 optimistic-lock）は、{id} と同じ区分に、同じキー（{k}）の版の項目を追加します。指定を 1 つにするか、設定 settings.key を変えます
+              $with:
+                s:
+                  $copy: id
+                  $of: spec
+                t:
+                  $copy: values.record.target
+                  $of: spec
+                k:
+                  $copy: values.record.settings.key
+                  $of: spec
 build:
   id: SYS-basic-input-check
   status: validated

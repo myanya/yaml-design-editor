@@ -61,11 +61,11 @@ tests:
   - name: BusinessModelRecursionTest
     note: 深い入れ子・再帰型と利用箇所の子・別の項目やモジュールの型の展開
   - name: TodosEntityFoundationTest
-    note: 個別・横断・CRUD・DDL の確定値の一致、明記と継承の根拠、区分の追加と指定、オーバーライドと受け付けない入力による停止、同じ ID になる型の指摘
+    note: 個別・横断・CRUD・DDL の確定値の一致、明記と継承の根拠、区分の追加と指定、オーバーライドと受け付けない入力（同じ ID の入力・方式の指定の組み合わせを含む）による停止、同じ ID になる型・項目での停止
   - name: TodosDesignContractTest
     note: 人が書く入力と確定項目の保存形式、参照先の分離、ネストと未解決
   - name: TodosFieldCorrectionsTest
-    note: 項目へのオーバーライドのレコードへの直接適用、ネストと初期値、側面の間の説明の違いと競合、値の制約の誤り（緩い値・基底の種類・範囲・正規表現・書式）による停止、消えた対象
+    note: 項目へのオーバーライドのレコードへの直接適用（unique の true とキーの一覧を含む）、ネストと初期値、側面の間の説明の違いと競合、値の制約の入力エラー（緩い値・基底の種類・範囲・正規表現・書式・unique の形・default の値）による停止、消えた対象
   - name: TodosSysdevTest
     note: 設計書の生成・検証・型対応表による初期値の出力と H2 での DDL の確認
   - name: TransformReadsTest

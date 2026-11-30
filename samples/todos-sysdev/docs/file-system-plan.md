@@ -462,9 +462,12 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 既存挙動の変更（1 件）: 違う型の名前から同じ ID ができる業務モデル（例 `alpha#beta.item` と `alpha.beta#item` は、どちらも `TYP-alpha.beta.item`）は、止まり方が変わった。
     - 変更前の全体の生成は、古いパイプラインの `$compose`（`basic-descriptions`・`basic-type-changes`）が「生成対象「TYP-alpha.beta.item」が重複しています」という生成の定義のエラーで止めていた。
     - 変更後は、`basic-types` が同じ ID のレコードを 2 件作り、作る文書の検証が「ID「TYP-alpha.beta.item」がこの文書内で重複しています」というエラーにする。
-      CLI の `generate --apply` は書かないが、`--allow-errors` を付ければ書ける（`basic-final` の `$validate` は、文書の中の ID の重複を検査しない）。部分生成は、5-2 からこの形だった。
-    - 生成の定義のエラーに戻すには、`basic-types` の検査（`checks`）に、ID の重複の検査を追加する。追加するかどうかは、オーナーの判断を待つ（いまの業務モデルには、該当する型は無い）。
-  - 削除後も、不正な入力は今までどおり止まる。作業用コピーで、全体の生成と部分生成（`generate <ws> detail-tables --apply`）の両方を実行して確認した。
+      CLI の `generate --apply` は書かないが、`--allow-errors` を付ければ書ける。部分生成は、5-2 からこの形だった。
+      `basic-final` の `$validate` がこの重複を検出しないのは、ビューの行（ID ごとに 1 行）から文書を組み立て直すので、同じ ID の型のレコードが 1 件しか検証に入らないためである
+      （1 つのレコードの中の項目の ID の重複は、`basic-final` が検出する。当初ここに書いた「文書の中の ID の重複を検査しない」は不正確だった）。
+    - → 下の「5-3 のレビューの指摘の修正」で、`basic-types` と `basic-entities` の検査（`checks`）に ID の重複の検査を追加し、生成の定義のエラーに戻した。
+  - 削除後も、下に挙げた不正な入力は止まる。作業用コピーで、全体の生成と部分生成（`generate <ws> detail-tables --apply`）の両方を実行して確認した
+    （この時点では、`unique` の値の形と、項目の ID の重複の検査が失われていた。下の「5-3 のレビューの指摘の修正」で追加した）。
     - 基底の種類に合わない属性（date の項目に `maxLength`、string の項目に `min`・`format`・`unique`）、読めない正規表現と書式、逆転した範囲（`minLength: 150`）、型より緩い値（`maxLength: 200`）、
       存在しない対象（`FLD-nothing.x`）、作っていない区分の割当（`entityClass: CLS-nothing`）。どれも `basic-entities` の検査のエラーで、何も書かない。
   - テスト（`app-core`）:
@@ -475,7 +478,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
       側面の間で説明が違う項目は止まり、オーバーライドで採用した説明と元の宣言が根拠に残る・異なる説明のオーバーライド同士は競合で止まる（`TodosFieldCorrectionsTest`。`TodosDesignTargetsTest` から）、
       前回の生成物に対象が残っていても、今回消えた項目へのオーバーライドは止まる（`TodosFieldCorrectionsTest`。`TodosDesignTargetsTest`・`TodosDesignGenerationTest` から）、
       共通型と同じ値の明記も、継承と区別して根拠に残す（`TodosEntityFoundationTest`。業務モデルをコピーしたファイルで検証していたテストを、レコードの根拠で検証する形にした）、
-      違う型の名前から同じ ID ができても、1 つにまとめない（`TodosEntityFoundationTest`。上の「既存挙動の変更」の形を検証する）。
+      違う型の名前から同じ ID ができても、1 つにまとめない（`TodosEntityFoundationTest`。上の「既存挙動の変更」の形を検証する。下の修正で、生成の定義のエラーで止まることを検証する形に変えた）。
     - 「古い 10 本を削除したコピーで…」という前提のテストは、前提を外して普通のテストにした。`TodosEntityFoundationTest` に、`design/basic/derived/` が無いことと、`composed/` の中身が検証結果だけであることの検証を追加した。
     - `app-core/build.gradle.kts` の `sampleTest` の対象から、削除した 5 クラスを外した。機能索引（devtrack の C-21）のテストの一覧も合わせた。
   - 依存マップ: `scripts/design-map.json` から、古い変換定義・中間ファイル・ビューの項目（エンティティ定義書の箱の変換定義 10 本と ID の型 3 つ、目指す形への対応のグループ 4 つ）を外し、注記を現状に合わせた。
@@ -483,6 +486,52 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     `composed/` の呼び名を「検証結果」にした。5 枚を作り直した。README の表の箱の数（33・58・42・57）も、いまの数に直した（以前から古い数のままだった）。
   - 変換定義は 53 → 43 本（規則ライブラリは 2 本）。設計のスキーマは 74 → 63、ビューは 161 → 147。[移行の進み具合](design-progress.html): タスク 99 件のうち 81 件（ステップ 5 は 15 件のうち 14 件。残りは、エンティティごとのファイルに分けるタスク）。
     無くすもの「オーバーライドを適用する中間結果と、オーバーライド後の業務モデル」は 10 件すべて済み。
+- 5-3 のレビューの指摘の修正（2026-11-30）。削除で失われていた検査を追加し、5-2 から残っていた `unique` の適用の不具合を直した。変えたのは、サンプルの定義・スキーマ・ビュー・テスト・文書だけである（本体は変えていない）。
+  生成物（`design/**`・`app/`）は変わらない（オーバーライドは 0 件）。有効なオーバーライドの結果も、`unique` のキーの一覧の適用を除いて、変更前と同じである（作業用コピーで、変更前の定義と変更後の定義の `design/**` を比べた）。
+  - `unique` の値の形の検査（削除で失われていた。古いパイプラインでは `$schemaModel` が止めていた）。`basic-entities` の検査に、規則 `valid-uniques` を追加した。
+    `valid-formats` と同じ方式で、`unique` をオーバーライドした項目（`FLD-`）ごとに、対象の項目と同じ要素の形（要素の基底の種類と、要素の項目のキー。要素がエンティティなら、そのエンティティの項目のキー）を持つ配列の項目 1 つのスキーマを組み立てて、`$validate` に渡す。
+    次の入力が、全体の生成でも部分生成でも止まる: 要素が参照の配列（`FLD-todo.tags`）にキーの一覧、要素が object の配列（`FLD-todo.comments`）に要素の項目に無いキーと `true`、要素がエンティティの配列（`FLD-todo.tasks`）に `true`。
+    `true`・`false`・キーの一覧のどれでもない値（`unique: abc`・`unique: []`）は、`$fail` が、オーバーライドの ID と対象を示して止める。
+    - 変更前は、`FLD-todo.tags` に `unique: [name]` を書くと `errors: []` で適用され、レコードから `unique: true` が消えて、テーブルの一意インデックス `IDX-ux_todo_tags_tag_id` が削除されていた。
+  - 配列で書いた `unique` の適用（5-2 からの不具合）。規則ライブラリ `basic-values` の規則 `value` が、`unique` を `notEquals: false` で判定していた。変換の条件の `notEquals` は、スカラーの値でだけ成り立つので、
+    キーの一覧（配列）では条件が成り立たず、`unique` のキーごと出力されなかった（オーバーライドは `origins` にだけ残り、業務モデルの `unique` も外れた）。
+    条件に、配列の場合の分岐（`unique[0]` があるか）を追加した（`value` の `unique` と、`attributeStates.unique`）。`FLD-todo.comments` に `unique: [body]` を書くと、レコードに `unique: [body]` が入り、
+    テーブルに `IDX-ux_todo_comments_body`（todo_id・body）ができる。5-2 の前（コミット `4e2d9ef`）と同じ結果である（テーブルの項目は同じ文字、エンティティのレコードは同じ値）。
+    同じ原因（スカラーでない値に `equals`・`notEquals`・`oneOf` を使う条件）は、基本設計の定義 6 本と規則ライブラリの中では、この 2 か所だけだった。
+  - ID の重複の検査（削除で失われていた。古いパイプラインでは `basic-descriptions` の `$compose` が止めていた）。規則ライブラリに、レコードと子のレコードの ID を集める規則 `record-ids` と、同じ ID を探す規則 `duplicate-ids` を追加した。
+    `basic-types` の検査は型と型の中の項目のレコードを、`basic-entities` の検査はエンティティ・項目・操作・書込のレコードと、型のレコード（`basic-types` が作ったもの）を調べ、同じ ID が 2 件以上あれば `$fail` で止める。
+    文面は、ID と、重なった場所を示す（例 `basic-entities: ID「FLD-extra.part.note」のレコードが、2 つ以上できます（エンティティ extra（FLD-extra.part の項目 note）と、型 extra#part（TYP-extra.part の項目 note））。…`）。
+    - 型: `alpha#beta.item` と `alpha.beta#item`（どちらも `TYP-alpha.beta.item`）。変更前は、作る文書の検証エラーだけだった（上の「既存挙動の変更」）。
+    - 型の中の項目とエンティティの項目: スキーマ `extra` の型 `part` の項目 `note` と、エンティティ型 `extra` の項目 `part` の子 `note`（どちらも `FLD-extra.part.note`）。変更前は、どこでも検出されなかった
+      （`types.yaml` と `entities.yaml` の両方に同じ ID ができ、`validate` も指摘しなかった）。
+    - エンティティの中: object の項目 `x` の子 `y` と、キー `x.y` の項目。変更前は、全体の生成では `basic-final` が止め、部分生成では作る文書の検証エラーだけだった。
+    - `basic-types` は、型のレコードを作る部分を規則 `candidates` に移した（検査と `build` の両方から呼ぶため。出力は同じ）。
+  - `default` の検査（削除前から無かった）。`basic-entities` の検査に、規則 `valid-defaults` を追加した。対象の項目と同じ基底の種類と選択肢を持つ項目 1 つのスキーマと、その項目に初期値を入れた文書を組み立てて、`$validate` に渡す。
+    選択肢に無い値（`FLD-todo.status` に `default: NOPE`）と、基底の種類に合わない値（`FLD-todo.due_on` に `default: abc`）が止まる。本体のスキーマの定義の検査は `default` を見ないので、文書の値として検証する形にした。
+    検証するのは、値がスカラーの基底の種類（string・int・number・boolean・date・time・datetime・enum）だけである。
+  - 入力バリデーション（`basic-document-input-gate`）:
+    - 同じ ID の入力（`COR-`・`SPC-`・`ADD-`）を止める。入力ビューの行は ID ごとに 1 つなので、変更前は、同じ ID の入力の 1 つだけが読まれ、残りは検証も適用もされなかった。
+      入力ビュー 3 本に、同じ ID の入力の数の列（`occurrences`。値の式 `occurrenceCount`）を追加し、定義の `checks` の `$fail` が、2 以上を止める。
+    - 方式の指定の組み合わせを、`checks` の `$fail` で止める: 同じエンティティへの区分の割当（`entity-class`）が 2 つ以上（変更前は、同じ区分なら版の項目が 2 回追加され、`basic-final` の「ID が重複」で止まっていた）、
+      同じ区分への同じキーの版（`optimistic-lock`）が 2 つ以上。文面は、両方の指定の ID を示す。
+    - スキーマ `basic-entity-input-gate` に、空の名称（`label: ''`）と、同時更新の版の未対応の設定（`key`・`label` 以外）の条件を追加した。
+  - `basic-entities` の検査のそのほか:
+    - 版の項目のキー（`optimistic-lock` の `settings.key`）が、追加先のエンティティの項目のキーと同じ指定を、指定の ID と項目を示して止める（変更前は、`basic-final` の「ID が重複」で止まり、原因の指定が分からなかった）。
+    - 割り当てた区分の検査（`assigned-classes`）を、対象の検査（`requested-records`）と分け、区分のレコードだけを候補にした。区分でない ID の割当（`settings.entityClass: ENT-todo`）が、部分生成でも止まる。
+    - 側面の間の値の比較（`agreement`）を、属性ごとの候補にした。エラーの文面に、違う属性が出る（`「FLD-todo.id」の 側面ごとの値.description に異なる規則の既定値 があります（根拠: todo-detail、todo-list）`）。
+      片方の側面にだけある属性も、違いとして止まる（変更前と同じ）。
+  - 直していないもの:
+    - `valid-patterns`・`valid-formats`・`valid-uniques` のエラーの先頭の `0.yaml [root.…]` は、本体が、渡したスキーマに付ける仮の場所で、定義からは変えられない。
+    - 区分をオーバーライド（`entityClass`）で割り当てたエンティティには、版の項目が追加されない（5-2 より前からの動作）。制限として `entity-generation-contract.md` に書いた。
+    - 要素がエンティティの配列（`FLD-todo.tasks`）の `unique` のキーの一覧は、レコードには入るが、子エンティティのテーブルに一意インデックスは作られない（5-2 より前からの動作）。
+  - 過去のコミットメッセージの訂正: ステップ 5-3 のコミット（`a286f42`）の「ほかの不正な入力は、今までどおり止まる」と、5-2 のレビューの指摘の修正のコミット（`566ca1d`）の
+    「古い多段のパイプラインを削除しても、不正な入力が今までどおり止まる」は、`unique` の値の形と、項目の ID の重複については事実と違った。
+  - 定義の行数: `basic-entities` 1,608 → 2,097、`basic-values` 1,082 → 1,186、`basic-types` 239 → 265、`basic-document-input-gate` 171 → 273、`basic-final` 83 → 85（説明だけ）、スキーマ `basic-entity-input-gate` 151 → 164。
+    検査が、エンティティのレコードの候補をもう 1 回評価する（`checks` で 2 回、`build` で 1 回）。全体の生成の時間は、計測で約 15.4 秒 → 約 15.9 秒（CLI の起動を含む。ばらつきの範囲）。
+  - 依存マップ: ファイル単位の生成グラフ（`design-file-graph.html`）で、`types.yaml` から `basic-entities` への線が「順序だけ」から「読む」に変わった（ID の重複の検査が、型のレコードを読むため）。箱の数は変わらない。
+  - テスト: `TodosFieldCorrectionsTest` に 3 件を追加（`unique` の 5 入力が全体の生成と部分生成で止まる、`unique` の `true` とキーの一覧の適用とテーブルの一意インデックス、`default` の検査）。
+    側面の間の違いのテストは、違う属性が文面に出ることを検証する。`TodosEntityFoundationTest` の「違う型の名前から同じ ID…」は、型・型の中の項目・エンティティの項目の 4 入力が、生成の定義のエラーで止まることを検証する形に変えた。
+    受け付けない入力のテストに、同じ ID の入力、方式の指定の組み合わせ、版のキーの重なり、未対応の設定、空の名称、区分でない ID の割当を追加した。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

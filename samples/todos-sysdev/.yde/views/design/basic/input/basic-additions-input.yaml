@@ -7,3 +7,8 @@ columns:
   - label: record
     path: .
     schemaId: basic-additions
+  # 同じ ID の入力の数（入力バリデーションが、2 以上を止める）
+  - label: occurrences
+    value:
+      occurrenceCount:
+        schema: basic-additions

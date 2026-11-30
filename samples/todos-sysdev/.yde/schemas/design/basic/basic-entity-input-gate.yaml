@@ -15,7 +15,14 @@ definitions:
       - { key: entry, label: 入力の名前, type: string, required: true }
       - { key: target, label: 対象, type: string, required: true }
       - { key: attribute, label: 置き換える属性, type: string, required: true }
+      - { key: empty, label: 値が空か, type: boolean, required: true }
     constraints:
+      - id: no-empty-label
+        description: 名称（label）は空にできない
+        where: [{ path: attribute, equals: label }, { path: empty, equals: true }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}が空です。名称（label）は、空にできません'
       - id: no-type-override
         description: 型（TYP-）へのオーバーライドは受け付けない
         where: [{ path: target, startsWith: TYP- }]
@@ -128,6 +135,12 @@ definitions:
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}は、未対応の設定です。区分の割当（entity-class）の設定は、entityClass だけです'
+      - id: optimistic-lock-settings
+        description: 同時更新の版の設定は key と label だけ
+        where: [{ path: rule, equals: optimistic-lock }, { not: { path: setting, oneOf: [key, label] } }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は、未対応の設定です。同時更新の版（optimistic-lock）の設定は、key・label だけです'
   追加:
     type: object
     unknownFields: error

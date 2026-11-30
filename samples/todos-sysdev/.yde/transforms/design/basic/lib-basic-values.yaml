@@ -6,6 +6,7 @@ description: >-
   業務モデルの項目（型を解決した値）からレコードの値を組み立てる規則（value・field ほか）、
   業務モデルの宣言（declarations）を設計項目の ID に対応付ける規則（target-field・target-children）、
   レコードに名称・説明・区分のオーバーライドを適用して根拠（origins）を付ける規則（complete ほか）を持つ。
+  レコードの ID の重複を探す規則（record-ids・duplicate-ids）も持つ。
   入力エラーの検査（$fail・$compose）は、取り込む定義の checks に書く（規則ライブラリには checks を書けない）。
   オーバーライド・方式の指定・追加は、入力ビュー basic-description-corrections-input・basic-specifications-input・basic-additions-input から読む（人が書く入力なので、dependsOn は要らない）。
   $of: model は読まない。必要な値は引数で受け取る
@@ -119,7 +120,8 @@ rules:
         $copy: multiline
       values:
         $copy: values
-      # 重複の禁止（unique）を false にするオーバーライドは、指定を外す（業務モデルで指定が無いときと同じ形にする）
+      # 重複の禁止（unique）を false にするオーバーライドは、指定を外す（業務モデルで指定が無いときと同じ形にする）。
+      # 条件の notEquals は、スカラーの値でだけ成り立つ。キーの配列（unique: [body]）は、先頭の要素があるかで判定する
       unique:
         $when:
           - or:
@@ -129,6 +131,9 @@ rules:
               - of: set
                 path: unique
                 notEquals: false
+              - of: set
+                path: unique[0]
+                exists: true
         $then:
           $first:
             - $copy: unique
@@ -447,23 +452,20 @@ rules:
         unique:
           $first:
             - $when:
-                - of: set
-                  path: unique
-                  exists: true
-                - of: set
-                  path: unique
-                  notEquals: false
-              $then: present
-            - $when:
-                - path: unique
-                  exists: true
                 - or:
                     - of: set
                       path: unique
-                      exists: false
-                    - of: set
-                      path: unique
                       notEquals: false
+                    - of: set
+                      path: unique[0]
+                      exists: true
+              $then: present
+            - $when:
+                - of: set
+                  path: unique
+                  exists: false
+                - path: unique
+                  exists: true
               $then: present
             - $when:
                 - not:
@@ -667,7 +669,7 @@ rules:
                   $copy: value
         - {}
   # --- 宣言の対応付け ---
-  # 項目の ID（prefix.キー）に、業務モデルの宣言（declarations。明記と継承、原文の場所）と、業務モデルでの基底の種類と値の制約（current）を対応付ける。
+  # 項目の ID（prefix.キー）に、業務モデルの宣言（declarations。明記と継承、原文の場所）と、業務モデルでの基底の種類・値の制約・選択肢・配列の要素の形（current）を対応付ける。
   # 前提: いまの場所は、業務モデルの項目。子の項目（fields・item・value・cases）も、同じ ID の規則で続ける。出力は [{designId, declarations, current}] の配列
   - id: target-field
     with:
@@ -693,6 +695,22 @@ rules:
                 $copy: min
               max:
                 $copy: max
+              # 選択肢と、配列の要素の形（基底の種類・エンティティ・項目のキー）。初期値（default）と重複の禁止（unique）のオーバーライドの検査が読む
+              values:
+                $copy: values
+              item:
+                $when:
+                  - path: item
+                    exists: true
+                $then:
+                  base:
+                    $copy: item.base
+                  entity:
+                    $copy: item.entity
+                  fields:
+                    $each: item.fields
+                    $build:
+                      $copy: key
         - $apply: target-children
           $with:
             prefix:
@@ -745,6 +763,92 @@ rules:
                     $copy: .
                     $of: prefix
                   c: $key
+  # --- ID の重複の検査 ---
+  # レコードと、その子のレコード（items・fields・operations・writes の要素と、item・value・cases の中。規則 children と同じ範囲）の、ID と場所の一覧（[{id, place}]）。
+  # 前提: いまの場所はレコード。root は、根のレコードを作る業務モデルの要素の名前（例 型 common#コメント）。場所は、項目なら「root（所属先 の項目 キー）」、ほかは root
+  - id: record-ids
+    with:
+      - root
+    build:
+      $concat:
+        - - $when:
+              - path: id
+                exists: true
+            $then:
+              id:
+                $copy: id
+              place:
+                $first:
+                  - $format: '{r}（{owner} の項目 {key}）'
+                    $with:
+                      r:
+                        $copy: .
+                        $of: root
+                  - $copy: .
+                    $of: root
+        - $eachEntry: .
+          $flatten: true
+          $build:
+            $first:
+              - $when:
+                  - path: $key
+                    oneOf:
+                      - items
+                      - fields
+                      - operations
+                      - writes
+                $then:
+                  $each: .
+                  $flatten: true
+                  $build:
+                    $apply: record-ids
+                    $with:
+                      root:
+                        $copy: .
+                        $of: root
+              - $when:
+                  - path: $key
+                    oneOf:
+                      - item
+                      - value
+                $then:
+                  $apply: record-ids
+                  $with:
+                    root:
+                      $copy: .
+                      $of: root
+              - $when:
+                  - path: $key
+                    equals: cases
+                $then:
+                  $eachEntry: .
+                  $flatten: true
+                  $build:
+                    $each: .
+                    $flatten: true
+                    $build:
+                      $apply: record-ids
+                      $with:
+                        root:
+                          $copy: .
+                          $of: root
+  # ID の一覧 ids（[{id, place}]。record-ids の出力）の中で、同じ ID が 2 件以上あれば、その文面（配列。無ければ空）。$fail に渡す。
+  # 設計項目の ID は、業務モデルの名前から機械的に作るので、違う名前から同じ ID ができることがある（例 型 alpha#beta.item と alpha.beta#item は、どちらも TYP-alpha.beta.item）
+  - id: duplicate-ids
+    with:
+      - ids
+    build:
+      $group:
+        $copy: .
+        $of: ids
+      $by:
+        $copy: id
+      $build:
+        $when:
+          - path: items[1]
+            exists: true
+        $then:
+          $format: 'ID「{key}」のレコードが、2 つ以上できます（{items[0].place}と、{items[1].place}）。設計項目の ID は、1 つのレコードだけが持てます。業務モデル（.yde/schemas/business）のスキーマ・型・項目の名前を変えて、ID が重ならないようにします'
   # --- 確定（オーバーライドの適用と根拠） ---
   # レコード node（エンティティ・項目・操作・書込・型・区分）に、名称・説明・区分のオーバーライドと区分の割当を適用し、根拠（origins）を付ける。
   # 子のレコード（items・fields・operations・writes・item・value・cases）にも同じ規則を適用する。

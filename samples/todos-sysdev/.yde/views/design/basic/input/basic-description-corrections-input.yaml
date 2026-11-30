@@ -3,3 +3,5 @@ name: 説明のオーバーライド（生成の入力）
 rows: {schemaIds: [basic-corrections], idPattern: 'COR-*'}
 columns:
   - {label: correction, schemaId: basic-corrections, path: .}
+  # 同じ ID の入力の数（ビューの行は ID ごとに 1 つなので、同じ ID の入力が 2 つ以上あっても、読まれるのは 1 つだけ。入力バリデーションが、2 以上を止める）
+  - {label: occurrences, value: {occurrenceCount: {schema: basic-corrections}}}

@@ -1,11 +1,9 @@
 package dev.toros.yde.app.core
 
 import dev.toros.yde.semantic.VirtualRow
-import dev.toros.yde.workspace.ChangeSetValidation
 import dev.toros.yde.workspace.FileSystemDocumentStore
 import dev.toros.yde.workspace.Generators
 import dev.toros.yde.workspace.WorkspaceSession
-import dev.toros.yde.yaml.DefaultYamlCodec
 import dev.toros.yde.yaml.YamlIO
 import java.nio.file.Files
 import java.nio.file.Path
@@ -78,20 +76,36 @@ class TodosEntityFoundationTest {
     }
 
     @Test
-    fun `違う型の名前から同じ ID ができても 1 つにまとめず 作る文書の検証で指摘する`() = copy { dir ->
-        // alpha#beta.item と alpha.beta#item は、どちらも TYP-alpha.beta.item になる
-        Files.writeString(dir.resolve(".yde/schemas/business/alpha.yaml"), "id: alpha\nkind: library\ndefinitions: {beta.item: {type: string}}\n")
-        Files.writeString(dir.resolve(".yde/schemas/business/alpha-beta.yaml"), "id: alpha.beta\nkind: library\ndefinitions: {item: {type: string}}\n")
-        val session = WorkspaceSession(FileSystemDocumentStore(dir))
-        val plan = Generators.plan(session, setOf("basic-types"))
-        // 生成の定義のエラーにはならない（削除した古い多段のパイプラインでは、変換定義の $compose が、重複として生成を止めていた）
-        assertEquals(emptyList(), plan.errors)
-        val output = plan.outputs.single { it.generator == "basic-types" }
-        val duplicated = list(YamlIO.parseToRaw(output.text) as Map<*, *>, "types").filter { it["id"] == "TYP-alpha.beta.item" }
-        assertEquals(setOf("alpha#beta.item", "alpha.beta#item"), duplicated.map { it["name"] }.toSet(), "2 つの型を、1 件にまとめない")
-        // 作る文書の検証が、ID の重複をエラーにする（CLI の generate は、--allow-errors を付けなければ書かない）
-        val issues = ChangeSetValidation.validate(session, mapOf(output.document to DefaultYamlCodec.parse(output.document, output.text))).values.flatten()
-        assertTrue(issues.any { it.severity.name == "ERROR" && "TYP-alpha.beta.item" in it.message && "重複" in it.message }, issues.toString())
+    fun `違う名前から同じ ID ができる業務モデルは 生成の定義のエラーで止まる`() {
+        // 設計項目の ID は、業務モデルの名前から機械的に作る。同じ ID のレコードを 2 つ作らず、ID と、重なった場所を示して止める
+        // （削除した古い多段のパイプラインでは、変換定義の $compose が、重複として生成を止めていた）
+        fun stopped(schemas: Map<String, String>, target: String, vararg expected: String) = copy { dir ->
+            schemas.forEach { (name, text) -> Files.writeString(dir.resolve(".yde/schemas/business/$name.yaml"), text) }
+            val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf(target))
+            assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$schemas: ${plan.errors}")
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
+        fun entity(fields: String, definitions: String = "") = "id: extra\nkind: document\nmatch: extra/*.yaml\nentity: {type: extra, defines: true}\n$definitions" +
+            "root:\n  type: object\n  fields:\n    - {key: id, type: id}\n$fields"
+        // 型: alpha#beta.item と alpha.beta#item は、どちらも TYP-alpha.beta.item になる
+        stopped(mapOf("alpha" to "id: alpha\nkind: library\ndefinitions: {beta.item: {type: string}}\n", "alpha-beta" to "id: alpha.beta\nkind: library\ndefinitions: {item: {type: string}}\n"),
+            "basic-types", "basic-types: ID「TYP-alpha.beta.item」のレコードが、2 つ以上できます", "型 alpha#beta.item", "型 alpha.beta#item", "業務モデル（.yde/schemas/business）のスキーマ・型・項目の名前を変えて")
+        // 型の中の項目: 項目 a.b と、object の項目 a の子 b は、どちらも FLD-alpha.shape.a.b になる
+        stopped(mapOf("alpha" to "id: alpha\nkind: library\ndefinitions: {shape: {type: object, fields: [{key: a.b, type: string}, {key: a, type: object, fields: [{key: b, type: string}]}]}}\n"),
+            "basic-types", "basic-types: ID「FLD-alpha.shape.a.b」のレコードが、2 つ以上できます", "型 alpha#shape（TYP-alpha.shape の項目 a.b）", "型 alpha#shape（FLD-alpha.shape.a の項目 b）")
+        // 型の中の項目と、エンティティの項目: スキーマ extra の型 part の項目 note と、エンティティ型 extra の項目 part の子 note は、どちらも FLD-extra.part.note になる。
+        // 確定の後の検証（basic-final）を通らない部分生成でも止まる
+        stopped(mapOf("extra" to entity("    - {key: part, type: part}\n", "definitions:\n  part:\n    type: object\n    fields:\n      - {key: note, type: string}\n")),
+            "detail-tables", "basic-entities: ID「FLD-extra.part.note」のレコードが、2 つ以上できます", "エンティティ extra（FLD-extra.part の項目 note）", "型 extra#part（TYP-extra.part の項目 note）")
+        // エンティティの中: object の項目 x の子 y と、キー x.y の項目は、どちらも FLD-extra.x.y になる
+        stopped(mapOf("extra" to entity("    - {key: x, type: object, fields: [{key: y, type: string}]}\n    - {key: x.y, type: string}\n")),
+            "detail-tables", "basic-entities: ID「FLD-extra.x.y」のレコードが、2 つ以上できます", "エンティティ extra（FLD-extra.x の項目 y）", "エンティティ extra（ENT-extra の項目 x.y）")
+        // 名前を変えて ID が重ならなければ、通る
+        copy { dir ->
+            Files.writeString(dir.resolve(".yde/schemas/business/extra.yaml"),
+                entity("    - {key: other, type: part}\n    - {key: x, type: object, fields: [{key: y, type: string}]}\n", "definitions:\n  part:\n    type: object\n    fields:\n      - {key: note, type: string}\n"))
+            assertEquals(emptyList(), Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities")).errors)
+        }
     }
 
     @Test
@@ -358,8 +372,27 @@ class TodosEntityFoundationTest {
             "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.key（追加する版の項目のキー）がありません", "設定 settings.label（追加する版の項目の名称）がありません"),
             "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: version}, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.label（追加する版の項目の名称）がありません"),
             "specifications: [{id: SPC-900, target: ENT-todo, rule: entity-class, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.entityClass（割り当てる区分の ID）がありません"),
-            // オーバーライドで割り当てた区分が、作っていない区分
+            // オーバーライドで割り当てた区分が、作っていない区分。区分でない ID（エンティティ）も、作った区分に無いので止まる
             "corrections: [{id: COR-900, target: ENT-todo, set: {entityClass: CLS-nothing}, reason: 検査}]" to listOf("basic-entities", "変更対象「CLS-nothing」", "COR-900"),
+            "corrections: [{id: COR-900, target: ENT-todo, set: {entityClass: ENT-tag}, reason: 検査}]" to listOf("basic-entities", "変更対象「ENT-tag」", "COR-900"),
+            // 空の名称
+            "corrections: [{id: COR-900, target: FLD-todo.title, set: {label: ''}, reason: 検査}]" to listOf("basic-document-input-gate", "オーバーライド COR-900（対象 FLD-todo.title の label）が空です。名称（label）は、空にできません"),
+            // 同じ ID の入力（入力ビューの行は ID ごとに 1 つなので、止めないと、片方だけが読まれる）
+            "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-900, target: FLD-todo.summary, set: {maxLength: 50}, reason: B}]" to
+                listOf("basic-document-input-gate: オーバーライド COR-900 が、2 か所にあります", "同じ ID の入力は、1 つだけが読まれ、残りは適用されません"),
+            "specifications: [{id: SPC-optimistic-lock, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}]" to
+                listOf("basic-document-input-gate: 方式の指定 SPC-optimistic-lock が、2 か所にあります"),
+            // 方式の指定の組み合わせ: 同じエンティティへの区分の割当の重複、同じ区分への同じキーの版の重複（どちらの指定からも、相手の ID を示す）
+            "specifications: [{id: SPC-900, target: ENT-todo, rule: entity-class, settings: {entityClass: CLS-transaction}, reason: 検査}]" to
+                listOf("basic-document-input-gate: 方式の指定 SPC-900（対象 ENT-todo・方式 entity-class）は、SPC-class-ENT-todo と同じエンティティへの区分の割当です"),
+            "specifications: [{id: SPC-900, target: CLS-transaction, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to
+                listOf("basic-document-input-gate: 方式の指定 SPC-900（対象 CLS-transaction・方式 optimistic-lock）は、SPC-optimistic-lock と同じ区分に、同じキー（version）の版の項目を追加します"),
+            // 版の項目のキーが、追加先のエンティティの項目と同じ
+            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: name, label: 版}, reason: 検査}]" to
+                listOf("basic-entities: 方式の指定 SPC-900（対象 CLS-master・方式 optimistic-lock）が追加する版の項目のキー「name」は、ENT-category の項目 FLD-category.name と同じです"),
+            // 同時更新の版の未対応の設定
+            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版, start: 1}, reason: 検査}]" to
+                listOf("basic-document-input-gate", "方式の指定 SPC-900 の設定 start", "同時更新の版（optimistic-lock）の設定は、key・label だけです"),
         )
         val before = Files.readString(dir.resolve("design/basic/final/entities.yaml"))
         for ((input, expected) in cases) {
@@ -380,6 +413,7 @@ class TodosEntityFoundationTest {
         val additions = listOf(
             "{id: ADD-900, kind: class, class: {designId: CLS-duplicate, name: master, label: 重複}, reason: 同じ名前の追加}" to listOf("basic-classes", "キー「master」が重複"),
             "{id: ADD-900, kind: field, field: {designId: FLD-todo.extra, key: extra, owner: ENT-todo}, reason: 項目の追加}" to listOf("basic-document-input-gate", "ADD-900", "未対応の追加"),
+            "{id: ADD-001, kind: class, class: {designId: CLS-review, name: review, label: 確認中}, reason: 同じ ID の追加}" to listOf("basic-document-input-gate: 追加 ADD-001 が、2 か所にあります"),
         )
         for ((addition, expected) in additions) {
             Files.writeString(dir.resolve("design/basic/inputs/entities/additions-test.yaml"), "additions:\n  - $addition\n")
@@ -387,6 +421,11 @@ class TodosEntityFoundationTest {
             assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$addition: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty())
         }
+        // 別の区分に、別のキーの版を追加する指定は通る（組み合わせの検査は、同じ区分への同じキーと、エンティティの項目と同じキーだけを止める）
+        Files.delete(dir.resolve("design/basic/inputs/entities/additions-test.yaml"))
+        Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"),
+            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}]\n")
+        assertEquals(emptyList(), Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities")).errors)
     }
 
     @Test

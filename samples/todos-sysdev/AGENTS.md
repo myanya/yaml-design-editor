@@ -14,9 +14,17 @@
 - 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライド `COR-001` を無くしました。基本設計のオーバーライドは、いま 0 件です。
 - 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、レコードを作る 3 本の検査（`checks`。`$fail`・`$compose`・`$validate`）が止めます。
   対応範囲を変えるときは、スキーマ `basic-entity-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
-  - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern`、書式として読めない `format` で、生成が止まります。
-    削除した古い多段のパイプラインでは、業務スキーマを解決し直すとき（`$schemaModel`）に止まっていた入力です。いま止めているのは、この検査だけです。検査を外すと、不正な制約がレコードとテーブルに入ります。
-  - 方式の指定は、入力バリデーションが、対象の種類（`entity-class` はエンティティ、`optimistic-lock` は区分）と、必須の設定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`）を検査します。
+  - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern`、書式として読めない `format`、
+    配列の要素の形に合わない `unique`（例 要素が参照の配列にキーの一覧、要素が object の配列に `true`、要素の項目に無いキー）、基底の種類と選択肢に合わない `default` で、生成が止まります。
+    `default` 以外は、削除した古い多段のパイプラインでは、業務スキーマを解決し直すとき（`$schemaModel`）に止まっていた入力です。いま止めているのは、この検査だけです。検査を外すと、不正な制約がレコードとテーブルに入ります。
+  - `unique` の値は、`true`・`false` のほかに、キーの一覧（配列）があります。変換の条件の `equals`・`notEquals`・`oneOf` は、スカラーの値でだけ成り立ちます（配列とマップでは、否定の条件も成り立ちません）。
+    配列かもしれない値を条件で分けるときは、`unique[0]` のように要素があるかを `exists` で判定します（`notEquals: false` だけで書くと、キーの一覧が適用されず、業務モデルの `unique` まで外れます）。
+  - 設計項目の ID は、業務モデルの名前から機械的に作るので、違う名前から同じ ID ができることがあります（例 型 `alpha#beta.item` と `alpha.beta#item`）。`basic-types` と `basic-entities` の検査（規則ライブラリの `record-ids`・`duplicate-ids`）が、ID と重なった場所を示して止めます。
+    `basic-final` は、ビューの行（ID ごとに 1 行）から文書を組み立て直すので、同じ ID のレコードが 2 件あっても検出しません。この検査を外しません。
+  - 方式の指定は、入力バリデーションが、対象の種類（`entity-class` はエンティティ、`optimistic-lock` は区分）と、必須の設定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`）、未対応の設定を検査します。
+    指定の組み合わせ（同じエンティティへの区分の割当が 2 つ以上、同じ区分への同じキーの版が 2 つ以上）と、同じ ID の入力（`COR-`・`SPC-`・`ADD-`）は、入力バリデーションの検査（`checks` の `$fail`）が止めます。
+    入力ビューの行は ID ごとに 1 つなので、同じ ID の入力は 1 つしか読まれません。入力ビューの列 `occurrences`（同じ ID の入力の数）を、この検査が読みます。
+    版の項目のキーが、追加先のエンティティの項目のキーと同じ指定は、`basic-entities` の検査が止めます。
   - オーバーライドできるのは、`ENT-` の `label`・`description`・`entityClass`、`CLS-`・`OPS-` の `label`・`description`、`FLD-` の `label`・`description` と値の制約（`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`）です。レコードへ直接適用します。
   - 型（`TYP-`）と、型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド、項目の型・基底の種類・選択肢の変更は、受け付けません（生成が止まります）。業務モデルを直します。業務スキーマの原文を変えて解決し直す仕組みを、作り直しません。
 - 既存のエンティティ定義書・横断ビュー・C/U とテーブル生成は、保存した確定値を読みます。ビューへ基本設計のオーバーライドや型継承の計算を戻しません。

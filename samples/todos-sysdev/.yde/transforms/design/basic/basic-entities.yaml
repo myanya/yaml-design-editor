@@ -4,8 +4,9 @@ description: >-
   業務モデルのエンティティ型（entities）と操作（actions）から、エンティティ（ENT-）・項目（FLD-）・操作（OPS-）・書込（CRUD-）のレコードを作る。
   項目へのオーバーライド（名称・説明と、型そのものを変えない値の制約）をレコードに適用し、方式の指定（区分の割当 entity-class・同時更新の版 optimistic-lock）を適用して、根拠（origins）を付ける。
   入力エラーは、レコードを作る前の検査（checks）が止める。同じ対象への異なる値のオーバーライド、対象の無いオーバーライドと方式の指定、作っていない区分の割当、
-  同じ項目を持つ側面の間の値の違い（agreement）は $compose が、項目の値の制約のオーバーライドの誤り（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲）は $fail が、
-  正規表現として読めない形（pattern）と、書式として読めない format は $validate が止める。受け付けない属性と方式は、入力バリデーション（basic-document-input-gate）が止める。
+  同じ項目を持つ側面の間の値の違い（agreement）は $compose が、項目の値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・書けない形の unique）と、
+  同じ ID のレコード、方式が追加する項目のキーの重なりは $fail が、正規表現として読めない形（pattern）、書式として読めない format、配列の要素の形に合わない unique、
+  基底の種類と選択肢に合わない default は $validate が止める。受け付けない属性と方式、同じ ID の入力、方式の指定の組み合わせは、入力バリデーション（basic-document-input-gate）が止める。
   値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values にある
 scope: business
 dependsOn:
@@ -16,7 +17,7 @@ uses:
   - basic-values
 output: design/basic/final/entities.yaml
 checks:
-  # 項目へのオーバーライド。競合と対象の無いもの（field-overrides の $compose）、値の制約の誤り（$fail）、側面の間の値の違い（$compose）。
+  # 項目へのオーバーライド。競合と対象の無いもの（field-overrides の $compose）、値の制約の入力エラー（$fail）、側面の間の値の違い（$compose）。
   # 後の 2 つは、合成したオーバーライド（sets）を読むので、1 つの検査にまとめる
   - $apply: field-checks
     $with:
@@ -31,13 +32,32 @@ checks:
     $with:
       targets:
         $apply: entity-targets
-  # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象と、割り当てた区分が、作るレコードにあること
+  # オーバーライドした重複の禁止（unique）が、項目の要素の形に合うこと
+  - $apply: valid-uniques
+    $with:
+      targets:
+        $apply: entity-targets
+  # オーバーライドした初期値（default）が、項目の基底の種類と選択肢に合うこと
+  - $apply: valid-defaults
+    $with:
+      targets:
+        $apply: entity-targets
+  # エンティティ・項目・操作・書込と、型の中の項目の ID が、重複しないこと。方式（同時更新の版）が追加する項目のキーが、エンティティの項目のキーと重ならないこと
+  - $apply: unique-ids
+    $with:
+      entities:
+        $apply: candidates
+        $with:
+          sets: []
+  # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象が、作るレコードにあること
   - $apply: requested-records
     $with:
       entities:
         $apply: candidates
         $with:
           sets: []
+  # 割り当てた区分（方式 entity-class の設定と、オーバーライドの entityClass）が、作った区分にあること
+  - $apply: assigned-classes
 build:
   entities:
     $apply: finalize
@@ -93,7 +113,7 @@ rules:
       - targets
       - sets
     build:
-      # 値の制約のオーバーライドの誤り。オーバーライド 1 件と、その対象の項目（側面ごとに 1 件）の組ごとに検査する（同じ文面は、$fail が 1 件にする）
+      # 値の制約のオーバーライドの入力エラー。オーバーライド 1 件と、その対象の項目（側面ごとに 1 件）の組ごとに検査する（同じ文面は、$fail が 1 件にする）
       violations:
         $fail:
           $each:
@@ -152,7 +172,7 @@ rules:
       - applied
     build:
       $concat:
-        # 属性ごと: 業務モデルより緩い値と、基底の種類に合わない属性
+        # 属性ごと: 業務モデルより緩い値、基底の種類に合わない属性、書けない形の unique
         - $eachEntry: set
           $of: correction
           $flatten: true
@@ -189,6 +209,31 @@ rules:
                     - $copy: current.base
                       $of: target
                     - 指定なし
+            - $when:
+                - path: $key
+                  equals: unique
+              $then:
+                $apply: malformed-unique
+                $with:
+                  correction:
+                    $copy: id
+                    $of: correction
+                  target:
+                    $copy: designId
+                    $of: target
+                  # 書ける形（true・false か、キーの一覧）なら ok。条件の oneOf は、スカラーの値でだけ成り立つので、キーの一覧は先頭の要素があるかで判定する
+                  form:
+                    $first:
+                      - $when:
+                          - path: .
+                            oneOf:
+                              - true
+                              - false
+                        $then: ok
+                      - $when:
+                          - path: '[0]'
+                            exists: true
+                        $then: ok
         # 適用後の範囲: 最小が最大を超えないこと（文字数と、数の範囲）。その属性を書いたオーバーライドごとに報告する
         - - $when:
               - or:
@@ -466,6 +511,26 @@ rules:
         b:
           $copy: .
           $of: base
+  # 重複の禁止（unique）の値の形。form は、書ける形（true・false か、キーの一覧）のときだけある（あれば、文面を作らない）。
+  # 要素の形に合うか（要素がスカラーの配列か、キーが要素の項目にあるか）は、valid-uniques が検証する
+  - id: malformed-unique
+    with:
+      - correction
+      - target
+      - form
+    when:
+      - of: form
+        path: .
+        exists: false
+    build:
+      $format: 'オーバーライド {c}（対象 {t} の unique）は受け付けません。unique は、true・false か、比べる項目のキーの一覧（例 [name]）で書きます'
+      $with:
+        c:
+          $copy: .
+          $of: correction
+        t:
+          $copy: .
+          $of: target
   # 適用後の最小（lower）が最大（upper）を超える範囲。どちらかが無ければ、違反にならない
   - id: reversed-range
     with:
@@ -566,31 +631,24 @@ rules:
                     $with:
                       correction:
                         $copy: values.correction
-                      # 対象の項目の基底の種類（同じ項目が側面ごとに 1 件ずつあるので、先頭を使う。側面の間の違いは、agreement が止める）
-                      base:
-                        $apply: first-of
+                      current:
+                        $apply: target-current
                         $with:
-                          list:
-                            $each: .
+                          targets:
+                            $copy: .
                             $of: targets
-                            $build:
-                              $when:
-                                - path: designId
-                                  equals:
-                                    $copy: values.correction.target
-                                    $of: correction
-                              $then:
-                                $copy: current.base
+                          target:
+                            $copy: values.correction.target
         documents:
           override-formats.yaml: {}
-  # 書式（format）を検証するための項目 1 つ。base は、対象の項目の基底の種類（format を書けない種類と、対象の無いオーバーライドでは、項目を作らない）
+  # 書式（format）を検証するための項目 1 つ。current は、対象の項目の業務モデルでの形（format を書けない基底の種類と、対象の無いオーバーライドでは、項目を作らない）
   - id: format-field
     with:
       - correction
-      - base
+      - current
     when:
-      - of: base
-        path: .
+      - of: current
+        path: base
         oneOf:
           - int
           - number
@@ -608,46 +666,397 @@ rules:
             $copy: target
             $of: correction
       type:
-        $copy: .
-        $of: base
+        $copy: base
+        $of: current
       format:
         $copy: set.format
         $of: correction
-  # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象と、割り当てた区分（方式 entity-class の設定と、オーバーライドの entityClass）が、
-  # 作るレコードにあること（無ければ $compose が止める）。entities は、エンティティのレコード（candidates の出力。ID だけを読む）。
-  # 区分のレコードは、basic-classes が作ったものをビューで読む
+  # オーバーライドした重複の禁止（unique）を、対象の項目の定義として検証する。スキーマの定義の検査と同じ検査を使うため、
+  # オーバーライドごとに、対象の項目と同じ要素の形（要素の基底の種類と、要素の項目のキー）を持つ配列の項目 1 つのスキーマを組み立てて検証する
+  # （true は要素がスカラーの配列、キーの一覧は要素が object の配列で、キーが要素の項目にあること。合わなければ、スキーマの解決のエラーで止まる）。
+  # targets は宣言の対応付け（entity-targets の出力）。配列でない項目の unique は、field-checks の $fail が止めるので、ここでは検査しない。前提: いまの場所は業務モデル（model）
+  - id: valid-uniques
+    with:
+      - targets
+    build:
+      $validate:
+        schemas:
+          - id: basic-override-uniques
+            match: override-uniques.yaml
+            root:
+              type: object
+              fields:
+                $each:
+                  $view: basic-description-corrections-input
+                $bind: correction
+                $build:
+                  $when:
+                    - path: values.correction.target
+                      startsWith: FLD-
+                    - path: values.correction.set.unique
+                      exists: true
+                  $then:
+                    $apply: unique-field
+                    $with:
+                      correction:
+                        $copy: values.correction
+                      current:
+                        $apply: target-current
+                        $with:
+                          targets:
+                            $copy: .
+                            $of: targets
+                          target:
+                            $copy: values.correction.target
+        documents:
+          override-uniques.yaml: {}
+  # unique を検証するための項目 1 つ。current は、対象の項目の業務モデルでの形（配列でない項目・対象の無いオーバーライド・書けない形の値では、項目を作らない。
+  # 書けない形の値＝true・false でもキーの一覧でもない値は、field-checks の $fail が止める）
+  - id: unique-field
+    with:
+      - correction
+      - current
+    when:
+      - of: current
+        path: base
+        equals: array
+      - or:
+          - of: correction
+            path: set.unique
+            oneOf:
+              - true
+              - false
+          - of: correction
+            path: set.unique[0]
+            exists: true
+    build:
+      key:
+        $format: オーバーライド {c}（対象 {t}）の unique
+        $with:
+          c:
+            $copy: id
+            $of: correction
+          t:
+            $copy: target
+            $of: correction
+      type: array
+      unique:
+        $copy: set.unique
+        $of: correction
+      item:
+        $apply: unique-item
+        $with:
+          item:
+            $copy: item
+            $of: current
+  # unique の検証に使う要素の形。要素がエンティティなら、そのエンティティの項目のキー（側面をまたいで、同じキーは 1 つ）を持つ object
+  - id: unique-item
+    with:
+      - item
+    when:
+      - of: item
+        path: entity
+        exists: true
+    build:
+      type: object
+      fields:
+        $group:
+          $each: entities
+          $of: model
+          $flatten: true
+          $build:
+            $when:
+              - path: id
+                equals:
+                  $copy: entity
+                  $of: item
+            $then:
+              $each: aspects
+              $flatten: true
+              $build:
+                $each: fields
+                $build:
+                  $copy: key
+        $by:
+          $copy: .
+        $build:
+          key:
+            $copy: key
+          type: string
+  # 要素が object なら、要素の項目のキーを持つ object。配列・マップは、その入れ物。ほかはスカラー
+  # （unique の検査は、要素が object か、スカラーか、それ以外かだけを見るので、項目とスカラーの基底の種類は string で代表する）
+  - id: unique-item
+    with:
+      - item
+    when:
+      - of: item
+        path: base
+        equals: object
+    build:
+      type: object
+      fields:
+        $each: fields
+        $of: item
+        $build:
+          key:
+            $copy: .
+          type: string
+  - id: unique-item
+    with:
+      - item
+    when:
+      - of: item
+        path: base
+        equals: array
+    build:
+      type: array
+      item:
+        type: string
+  - id: unique-item
+    with:
+      - item
+    when:
+      - of: item
+        path: base
+        equals: map
+    build:
+      type: map
+      value:
+        type: string
+  - id: unique-item
+    with:
+      - item
+    build:
+      type: string
+  # オーバーライドした初期値（default）を、対象の項目の値として検証する（基底の種類に合う値で、選択肢のある項目では選択肢の 1 つであること）。
+  # オーバーライドごとに、対象の項目と同じ基底の種類と選択肢を持つ項目 1 つのスキーマと、その項目に初期値を入れた文書を組み立てて検証する
+  # （合わなければ、文書の検査のエラーで止まる）。targets は宣言の対応付け（entity-targets の出力）
+  - id: valid-defaults
+    with:
+      - targets
+    build:
+      $apply: validate-defaults
+      $with:
+        fields:
+          $each:
+            $view: basic-description-corrections-input
+          $bind: correction
+          $build:
+            $when:
+              - path: values.correction.target
+                startsWith: FLD-
+              - path: values.correction.set.default
+                exists: true
+            $then:
+              $apply: default-field
+              $with:
+                correction:
+                  $copy: values.correction
+                current:
+                  $apply: target-current
+                  $with:
+                    targets:
+                      $copy: .
+                      $of: targets
+                    target:
+                      $copy: values.correction.target
+  # fields は [{key, type, values, default}]（default-field の出力）
+  - id: validate-defaults
+    with:
+      - fields
+    build:
+      $validate:
+        schemas:
+          - id: basic-override-defaults
+            match: override-defaults.yaml
+            root:
+              type: object
+              fields:
+                $each: .
+                $of: fields
+                $build:
+                  key:
+                    $copy: key
+                  type:
+                    $copy: type
+                  values:
+                    $copy: values
+        documents:
+          override-defaults.yaml:
+            $entries:
+              $each: .
+              $of: fields
+              $build:
+                key:
+                  $copy: key
+                value:
+                  $copy: default
+  # 初期値を検証するための項目 1 つ。値がスカラーの基底の種類だけを検証する（配列・マップ・object・参照・ID・ファイルの初期値と、対象の無いオーバーライドでは、項目を作らない）
+  - id: default-field
+    with:
+      - correction
+      - current
+    when:
+      - of: current
+        path: base
+        oneOf:
+          - string
+          - int
+          - number
+          - boolean
+          - date
+          - time
+          - datetime
+          - enum
+    build:
+      key:
+        $format: オーバーライド {c}（対象 {t}）の default
+        $with:
+          c:
+            $copy: id
+            $of: correction
+          t:
+            $copy: target
+            $of: correction
+      type:
+        $copy: base
+        $of: current
+      values:
+        $copy: values
+        $of: current
+      default:
+        $copy: set.default
+        $of: correction
+  # 項目 target の、業務モデルでの形（宣言の対応付け targets の current。同じ項目が側面ごとに 1 件ずつあるので、先頭を使う。側面の間の違いは、agreement が止める）
+  - id: target-current
+    with:
+      - targets
+      - target
+    build:
+      $apply: first-of
+      $with:
+        list:
+          $each: .
+          $of: targets
+          $build:
+            $when:
+              - path: designId
+                equals:
+                  $copy: .
+                  $of: target
+            $then:
+              $copy: current
+  # ID の重複の検査。entities は、エンティティのレコード（candidates の出力。オーバーライドと方式の適用の前）。違反は、1 つの $fail にまとめて報告する
+  - id: unique-ids
+    with:
+      - entities
+    build:
+      $fail:
+        $concat:
+          # エンティティ・項目・操作・書込のレコードと、型の中の項目のレコード（basic-types が作ったものをビューで読む）に、同じ ID が 2 件以上無いこと。
+          # 例: object の項目 x の子 y と、キー x.y の項目。スキーマ extra の型 part の項目 note と、エンティティ型 extra の項目 part の子 note
+          - $apply: duplicate-ids
+            $with:
+              ids:
+                $concat:
+                  - $each: .
+                    $of: entities
+                    $flatten: true
+                    $build:
+                      $apply: record-ids
+                      $with:
+                        root:
+                          $format: エンティティ {source}
+                  - $each:
+                      $view: basic-model-types
+                    $flatten: true
+                    $build:
+                      $apply: record-ids
+                      $at: values.record
+                      $with:
+                        root:
+                          $format: 型 {values.record.name}
+          # 方式（同時更新の版 optimistic-lock）が追加する項目のキーが、追加先のエンティティの項目のキーと重ならないこと。
+          # 追加先は、policy-entities と同じ（指定の対象の区分を、方式 entity-class で割り当てたエンティティ。子エンティティを除く）
+          - $each: .
+            $of: entities
+            $bind: ent
+            $flatten: true
+            $build:
+              $when:
+                - path: parent
+                  exists: false
+              $then:
+                $each:
+                  $view: basic-specifications-input
+                $bind: policy
+                $flatten: true
+                $build:
+                  $when:
+                    - path: values.record.rule
+                      equals: optimistic-lock
+                  $then:
+                    $each:
+                      $view: basic-specifications-input
+                    $flatten: true
+                    $build:
+                      $when:
+                        - path: values.record.rule
+                          equals: entity-class
+                        - path: values.record.target
+                          equals:
+                            $copy: id
+                            $of: ent
+                        - path: values.record.settings.entityClass
+                          equals:
+                            $copy: values.record.target
+                            $of: policy
+                      $then:
+                        $each: items
+                        $of: ent
+                        $build:
+                          $when:
+                            - path: key
+                              equals:
+                                $copy: values.record.settings.key
+                                $of: policy
+                          $then:
+                            $format: '方式の指定 {s}（対象 {c}・方式 optimistic-lock）が追加する版の項目のキー「{key}」は、{e} の項目 {id} と同じです。設定 settings.key を、この区分のエンティティの項目に無いキーにします'
+                            $with:
+                              s:
+                                $copy: id
+                                $of: policy
+                              c:
+                                $copy: values.record.target
+                                $of: policy
+                              e:
+                                $copy: id
+                                $of: ent
+  # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象が、作るレコードにあること（無ければ $compose が止める）。
+  # entities は、エンティティのレコード（candidates の出力。ID だけを読む）
   - id: requested-records
     with:
       - entities
     build:
       $compose:
         derived:
-          $concat:
-            - $each: .
-              $of: entities
-              $flatten: true
-              $build:
-                $concat:
-                  - - id:
-                        $copy: id
-                      value: {}
-                      source:
-                        id: derived
-                  - $each: operations
-                    $build:
-                      id:
-                        $copy: id
-                      value: {}
-                      source:
-                        id: derived
-            - $each:
-                $view: system-classes-input
-              $build:
-                id:
-                  $copy: id
-                value: {}
-                source:
-                  id: basic-classes
+          $each: .
+          $of: entities
+          $flatten: true
+          $build:
+            $concat:
+              - - id:
+                    $copy: id
+                  value: {}
+                  source:
+                    id: derived
+              - $each: operations
+                $build:
+                  id:
+                    $copy: id
+                  value: {}
+                  source:
+                    id: derived
         additions: []
         changes:
           $concat:
@@ -689,6 +1098,23 @@ rules:
                   source:
                     id:
                       $copy: id
+  # 割り当てた区分（方式 entity-class の設定と、オーバーライドの entityClass）が、作った区分にあること（無ければ $compose が止める）。
+  # 区分のレコードは、basic-classes が作ったものをビューで読む。候補は区分だけなので、区分でない ID（例 ENT-todo）の割当も、ここで止まる
+  - id: assigned-classes
+    build:
+      $compose:
+        derived:
+          $each:
+            $view: system-classes-input
+          $build:
+            id:
+              $copy: id
+            value: {}
+            source:
+              id: basic-classes
+        additions: []
+        changes:
+          $concat:
             - $each:
                 $view: basic-specifications-input
               $build:
@@ -1348,37 +1774,29 @@ rules:
       $then:
         $copy: .
         $of: list
-  # 同じキーの項目（側面ごと）の値を、$compose の同じ優先度の候補にする。値が違えば競合として止まる。
+  # 同じキーの項目（側面ごと）の値を、属性ごとに、$compose の同じ優先度の候補にする。値が違えば競合として止まる
+  # （エラーの文面に、違う属性が「側面ごとの値.description」のように出て、根拠に側面のスキーマが出る）。
   # 前提: いまの場所は、同じキーの項目のグループ（{key, items: [{field, schema}]}）。prefix は項目の ID の接頭辞（FLD-エンティティ）
   - id: agreement
     with:
       - sets
       - prefix
     build:
-      $compose:
-        additions: []
-        derived:
-          - id:
-              $format: '{p}.{key}'
-              $with:
-                p:
-                  $copy: .
-                  $of: prefix
-            value: {}
-            source:
-              id: derived
-        changes:
+      $apply: agreement-compose
+      $with:
+        target:
+          $format: '{p}.{key}'
+          $with:
+            p:
+              $copy: .
+              $of: prefix
+        # 側面ごとの、比べる値（[{schema, shape}]）
+        sides:
           $each: items
           $build:
-            target:
-              $format: '{p}.{field.key}'
-              $with:
-                p:
-                  $copy: .
-                  $of: prefix
-            path:
-              - 側面ごとの値
-            value:
+            schema:
+              $copy: schema
+            shape:
               $apply: agreement-shape
               $with:
                 shape:
@@ -1396,10 +1814,81 @@ rules:
                         p:
                           $copy: .
                           $of: prefix
-            priority: rule
+  - id: agreement-compose
+    with:
+      - target
+      - sides
+    build:
+      $compose:
+        additions: []
+        derived:
+          - id:
+              $copy: .
+              $of: target
+            value:
+              側面ごとの値: {}
             source:
-              id:
-                $copy: schema
+              id: derived
+        changes:
+          $apply: agreement-changes
+          $with:
+            target:
+              $copy: .
+              $of: target
+            sides:
+              $copy: .
+              $of: sides
+            # 比べる属性の名前（どれかの側面にあるもの。同じ名前は 1 つ）
+            attributes:
+              $group:
+                $each: .
+                $of: sides
+                $flatten: true
+                $build:
+                  $eachEntry: shape
+                  $flatten: true
+                  $build:
+                    - $key
+              $by:
+                $copy: .
+              $build:
+                $copy: key
+  # 属性ごと・側面ごとの候補。その属性が無い側面は「指定なし」の値にする（ある側面との違いを、競合にする）
+  - id: agreement-changes
+    with:
+      - target
+      - sides
+      - attributes
+    build:
+      $each: .
+      $of: attributes
+      $bind: attribute
+      $flatten: true
+      $build:
+        $each: .
+        $of: sides
+        $build:
+          target:
+            $copy: .
+            $of: target
+          path:
+            - 側面ごとの値
+            - $copy: .
+              $of: attribute
+          value:
+            $first:
+              - $apply: entry-of
+                $with:
+                  map:
+                    $copy: shape
+                  name:
+                    $copy: .
+                    $of: attribute
+              - （この側面には指定なし）
+          priority: rule
+          source:
+            id:
+              $copy: schema
   # 比べる値。オーバーライドした属性は、オーバーライドの値に置き換える（側面の間の違いを、オーバーライドで決められる）
   - id: agreement-shape
     with:

@@ -15,7 +15,8 @@ import kotlin.test.assertTrue
  * 項目（FLD-）へのオーバーライドを、エンティティのレコード（design/basic/final/entities.yaml）へ直接適用することを検証する。
  * 変換定義は basic-entities の 1 本（規則ライブラリ basic-values）で、業務モデルと人が書く入力を直接読む。
  * 型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す。ADR-0042）。
- * 値の制約のオーバーライドの誤り（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・読めない正規表現・読めない書式）は、basic-entities の検査（checks）が止める。
+ * 値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・読めない正規表現・読めない書式・
+ * 配列の要素の形に合わない unique・基底の種類と選択肢に合わない default）は、basic-entities の検査（checks）が止める。
  */
 class TodosFieldCorrectionsTest {
     private val sample = Path.of("samples/todos-sysdev")
@@ -30,9 +31,10 @@ class TodosFieldCorrectionsTest {
             block(dir)
         } finally { dir.toFile().deleteRecursively() }
     }
-    private fun plan(dir: Path, corrections: String, target: String = "basic-entities") = run {
+    /** target が null なら、全体の生成の計画。 */
+    private fun plan(dir: Path, corrections: String, target: String? = "basic-entities") = run {
         Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), "corrections: $corrections\n")
-        Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf(target))
+        Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOfNotNull(target))
     }
     /** 作るエンティティのレコードの中の、すべての項目（FLD-。ネストした項目も）を ID で取得する。 */
     private fun records(plan: dev.toros.yde.workspace.GenerationPlan): Map<String, Map<*, *>> {
@@ -209,6 +211,94 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
+    fun `配列の要素の形に合わない unique は 全体の生成でも部分生成でも止まる`() = copy { dir ->
+        // basic-entities の検査（checks）が、対象の項目と同じ要素の形を持つ配列の項目のスキーマを組み立てて検証する（削除した古い多段のパイプラインでは、$schemaModel が止めていた入力）。
+        // 止めないと、レコードに不正な unique が入るか、適用されずに業務モデルの unique まで外れて、テーブルの一意インデックスが変わる
+        val malformed = "basic-entities: オーバーライド COR-900（対象 FLD-todo.tags の unique）は受け付けません。unique は、true・false か、比べる項目のキーの一覧（例 [name]）で書きます"
+        val inputs = listOf(
+            // 要素が参照（スカラー）の配列に、キーの一覧
+            "[{id: COR-900, target: FLD-todo.tags, set: {unique: [name]}, reason: 検査}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.tags）の unique", "unique のキーは、要素が object の配列で比べる項目を書きます（要素がスカラーなら unique: true）"),
+            // 要素が object の配列に、要素の項目に無いキー
+            "[{id: COR-900, target: FLD-todo.comments, set: {unique: [nothing]}, reason: 検査}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.comments）の unique", "unique のキー「nothing」は要素の項目にありません"),
+            // true・false でも、キーの一覧でもない値
+            "[{id: COR-900, target: FLD-todo.tags, set: {unique: abc}, reason: 検査}]" to listOf(malformed),
+            // 要素がエンティティの配列と、要素が object の配列に、true
+            "[{id: COR-900, target: FLD-todo.tasks, set: {unique: true}, reason: 検査}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.tasks）の unique", "要素が object の配列の unique は、比べる項目のキーの一覧で書きます"),
+            "[{id: COR-900, target: FLD-todo.comments, set: {unique: true}, reason: 検査}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.comments）の unique", "要素が object の配列の unique は、比べる項目のキーの一覧で書きます"),
+        )
+        for ((changes, expected) in inputs) for (target in listOf(null, "detail-tables")) {
+            val plan = plan(dir, changes, target)
+            assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$changes（$target）: ${plan.errors}")
+            assertTrue(plan.outputs.none { it.generator in setOf("basic-entities", "detail-tables") }, changes)
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
+        // 空の一覧も、書けない形として止まる（文面は 1 件だけで、スキーマの解決のエラーを重ねない）
+        assertEquals(listOf(malformed.replace("FLD-todo.tags", "FLD-todo.comments")),
+            plan(dir, "[{id: COR-900, target: FLD-todo.comments, set: {unique: []}, reason: 検査}]").errors)
+        // 要素の形に合う unique は通る（要素が object の配列と、要素がエンティティの配列のキーの一覧。要素がスカラーの配列の true と false）
+        assertEquals(emptyList(), plan(dir, "[{id: COR-900, target: FLD-todo.comments, set: {unique: [date, body]}, reason: 検査}, " +
+            "{id: COR-901, target: FLD-todo.tasks, set: {unique: [title]}, reason: 検査}, {id: COR-902, target: FLD-todo.tags, set: {unique: true}, reason: 検査}]").errors)
+    }
+
+    @Test
+    fun `unique の true とキーの一覧のオーバーライドを レコードとテーブルの一意インデックスへ適用する`() = copy { dir ->
+        // 業務モデルのタグ（要素が参照の配列）から unique を外し、オーバーライドの true で付け直す。テーブルは、業務モデルで指定したときと同じになる
+        val common = dir.resolve(".yde/schemas/business/common.yaml")
+        val declared = Regex("""\n {8}unique: true {2,}# 同じタグは[^\n]*""")
+        val original = Files.readString(common)
+        assertEquals(1, declared.findAll(original).count())
+        Files.writeString(common, declared.replace(original, ""))
+        val removed = plan(dir, "[]", target = "detail-tables")
+        assertFalse(records(removed).getValue("FLD-todo.tags").containsKey("unique"))
+        assertTrue("ux_todo_tags_tag_id" !in removed.outputs.single { it.generator == "detail-tables" }.text)
+        val plan = plan(dir, "[{id: COR-201, target: FLD-todo.tags, set: {unique: true}, reason: 同じタグは 1 度だけ}, " +
+            "{id: COR-202, target: FLD-todo.comments, set: {unique: [body]}, reason: 同じ本文のコメントは 1 件だけ}]", target = "detail-tables")
+        val records = records(plan)
+        val tags = records.getValue("FLD-todo.tags")
+        assertEquals(true, tags["unique"])
+        assertEquals("present", (tags["attributeStates"] as Map<*, *>)["unique"])
+        assertEquals(listOf("COR-201"), corrections(tags))
+        // キーの一覧（配列の値）も、そのままレコードに入る（変換の条件 notEquals は、配列の値では成り立たない）
+        val comments = records.getValue("FLD-todo.comments")
+        assertEquals(listOf("body"), comments["unique"])
+        assertEquals("present", (comments["attributeStates"] as Map<*, *>)["unique"])
+        assertEquals(listOf("COR-202"), corrections(comments))
+        // テーブルの一意インデックス: タグは業務モデルで指定したときと同じ（親の ID とタグ）、コメントは親の ID と本文
+        val tables = rows(raw(plan.outputs.single { it.generator == "detail-tables" }.text), "tables").associateBy { it["name"] }
+        fun uniqueColumns(table: String): Map<Any?, List<Any?>> =
+            rows(tables.getValue(table), "indexes").filter { it["unique"] == true }.associate { it["id"] to rows(it, "columns").map { c -> c["column"] } }
+        assertEquals(mapOf<Any?, List<Any?>>("IDX-ux_todo_tags_tag_id" to listOf("COL-todo_tags.todo_id", "COL-todo_tags.tag_id")), uniqueColumns("todo_tags"))
+        assertEquals(mapOf<Any?, List<Any?>>("IDX-ux_todo_comments_body" to listOf("COL-todo_comments.todo_id", "COL-todo_comments.body")), uniqueColumns("todo_comments"))
+        val saved = rows(raw(Files.readString(sample.resolve("design/detail/final/tables.yaml"))), "tables").single { it["name"] == "todo_tags" }
+        assertEquals(saved["indexes"], tables.getValue("todo_tags")["indexes"], "業務モデルで unique を指定したときのインデックスと同じ")
+    }
+
+    @Test
+    fun `基底の種類と選択肢に合わない default は 部分生成でも止まり 合う値はレコードへ適用する`() = copy { dir ->
+        // basic-entities の検査（checks）が、対象の項目と同じ基底の種類と選択肢を持つ項目のスキーマと、その項目に初期値を入れた文書を組み立てて検証する
+        val inputs = listOf(
+            "[{id: COR-900, target: FLD-todo.status, set: {default: NOPE}, reason: 選択肢に無い値}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.status）の default", "の値「NOPE」は選択肢 [OPEN, IN_PROGRESS, SUSPENDED, CLOSED, CANCELED] に含まれていません"),
+            "[{id: COR-900, target: FLD-todo.due_on, set: {default: abc}, reason: 日付でない値}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.due_on）の default", "現在値: abc"),
+        )
+        for ((changes, expected) in inputs) {
+            val plan = plan(dir, changes, target = "detail-tables")
+            assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$changes: ${plan.errors}")
+            assertTrue(plan.outputs.none { it.generator in setOf("basic-entities", "detail-tables") }, changes)
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
+        val records = records(dir, "[{id: COR-900, target: FLD-todo.status, set: {default: CLOSED}, reason: 選択肢の値}, " +
+            "{id: COR-901, target: FLD-todo.due_on, set: {default: 2026-12-31}, reason: 日付}]")
+        assertEquals("CLOSED", records.getValue("FLD-todo.status")["default"])
+        assertEquals("2026-12-31", records.getValue("FLD-todo.due_on")["default"].toString())
+    }
+
+    @Test
     fun `側面の間で説明が違う項目は 先頭を選ばずに止まり オーバーライドで採用した説明と元の宣言を根拠に残す`() = copy { dir ->
         // サンプルの業務モデルは、TODO の ID の説明を一覧の行と個票でそろえている（ADR-0042）。このテストの入力で、元の食い違いを作る
         val common = dir.resolve(".yde/schemas/business/common.yaml")
@@ -219,7 +309,9 @@ class TodosFieldCorrectionsTest {
         assertEquals(2, original.split(shared).size - 1, "一覧の行と個票の ID の説明")
         Files.writeString(common, original.replaceFirst(shared, listed).replaceFirst(shared, detailed))
         val stopped = plan(dir, "[]")
-        assertTrue(stopped.errors.any { "basic-entities.checks" in it && "「FLD-todo.id」の 側面ごとの値" in it && "todo-detail" in it && "todo-list" in it }, stopped.errors.toString())
+        // エラーの文面に、側面の間で違う属性（description）と、側面のスキーマが出る
+        assertTrue(stopped.errors.any { "basic-entities.checks" in it && "「FLD-todo.id」の 側面ごとの値.description に異なる" in it && "todo-detail" in it && "todo-list" in it }, stopped.errors.toString())
+        assertTrue(stopped.errors.none { "側面ごとの値.label" in it || "側面ごとの値.required" in it }, "同じ値の属性は、エラーに出ない")
         assertTrue(stopped.outputs.none { it.generator == "basic-entities" })
         assertTrue(stopped.transaction.operations.isEmpty())
         // オーバーライドで代表の説明を採用すると通る。側面ごとの元の説明は、業務モデルの宣言として根拠に残る
@@ -232,6 +324,10 @@ class TodosFieldCorrectionsTest {
         val conflict = plan(dir, "[{id: COR-200, target: FLD-todo.id, set: {description: $shared}, reason: A}, {id: COR-201, target: FLD-todo.id, set: {description: 別の代表文}, reason: B}]")
         assertTrue(conflict.errors.any { "「FLD-todo.id」の description に異なる個別指定" in it }, conflict.errors.toString())
         assertTrue(conflict.transaction.operations.isEmpty())
+        // 片方の側面にだけある属性（説明を片方から削除する）と、名称の違いも、属性ごとに出る
+        Files.writeString(common, original.replaceFirst("        description: $shared\n", "").replaceFirst("        label: ID\n        type: TODO番号\n        required: true\n        description: $shared", "        label: 番号\n        type: TODO番号\n        required: true\n        description: $shared"))
+        val partial = plan(dir, "[]").errors.joinToString("\n")
+        assertTrue("「FLD-todo.id」の 側面ごとの値.description に異なる" in partial && "「FLD-todo.id」の 側面ごとの値.label に異なる" in partial, partial)
     }
 
     @Test

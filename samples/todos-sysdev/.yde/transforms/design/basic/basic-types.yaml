@@ -5,6 +5,7 @@ description: >-
   業務モデルの宣言（明記と継承）を、型と、型の中の項目の根拠（origins）に付ける。
   型（TYP-）と、型の中の項目（FLD-<型>.…）へのオーバーライドは受け付けない（型の制約は、業務モデルを直す。ADR-0042）。
   型（TYP-）を対象にしたオーバーライドは入力バリデーション（basic-document-input-gate）が、型の中の項目を対象にしたオーバーライドは、この定義の検査（checks）が止める。
+  違う名前から同じ ID ができる型と、型の中の項目（例 alpha#beta.item と alpha.beta#item は、どちらも TYP-alpha.beta.item）も、この定義の検査が止める（同じ ID のレコードを 2 つ作らない）。
   値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values にある
 scope: business
 dependsOn:
@@ -18,6 +19,11 @@ checks:
     $with:
       targets:
         $apply: type-targets
+  # 型と、型の中の項目の ID が、重複しないこと（違う型の名前から、同じ ID ができることがある）
+  - $apply: unique-ids
+    $with:
+      candidates:
+        $apply: candidates
 build:
   types:
     $apply: finalize
@@ -25,56 +31,59 @@ build:
       # 宣言の対応付け（型と、型の中の項目）
       targets:
         $apply: type-targets
-      # 業務モデルの名前付きの型と、項目・型が使う組込み型（同じ名前は 1 つにする）
       candidates:
-        $group:
-          $concat:
-            - $each: types
-              $build:
-                $copy: .
-            - $each: entities
+        $apply: candidates
+rules:
+  # 型のレコード（根拠の前）。業務モデルの名前付きの型と、項目・型が使う組込み型（同じ名前は 1 つにする）。前提: いまの場所は業務モデル（model）
+  - id: candidates
+    build:
+      $group:
+        $concat:
+          - $each: types
+            $build:
+              $copy: .
+          - $each: entities
+            $flatten: true
+            $build:
+              $each: aspects
               $flatten: true
               $build:
-                $each: aspects
+                $each: fields
                 $flatten: true
-                $build:
-                  $each: fields
+                $apply: builtins
+          - $each: types
+            $flatten: true
+            $build:
+              $concat:
+                - $each: fields
                   $flatten: true
                   $apply: builtins
-            - $each: types
-              $flatten: true
-              $build:
-                $concat:
-                  - $each: fields
-                    $flatten: true
-                    $apply: builtins
-                  - $apply: builtins
-                    $at: item
-                  - $apply: builtins
-                    $at: value
-        $by:
-          $copy: name
-        $bind: g
-        $build:
-          $apply: type-with-value
-          $with:
-            value:
-              $apply: value
-              $at: items[0]
-              $with:
-                owner:
-                  $apply: typ-id
-                  $at: items[0]
-                prefix:
-                  $format: FLD-{k}
-                  $with:
-                    k:
-                      $apply: typ-key
-                      $at: items[0]
-                path: []
-                set: {}
-                sets: []
-rules:
+                - $apply: builtins
+                  $at: item
+                - $apply: builtins
+                  $at: value
+      $by:
+        $copy: name
+      $bind: g
+      $build:
+        $apply: type-with-value
+        $with:
+          value:
+            $apply: value
+            $at: items[0]
+            $with:
+              owner:
+                $apply: typ-id
+                $at: items[0]
+              prefix:
+                $format: FLD-{k}
+                $with:
+                  k:
+                    $apply: typ-key
+                    $at: items[0]
+              path: []
+              set: {}
+              sets: []
   # 型の候補（candidates）に、根拠を付ける
   - id: finalize
     with:
@@ -119,6 +128,23 @@ rules:
                 t:
                   $copy: values.correction.target
                   $of: correction
+  # 型のレコード（candidates）と、その中の項目のレコードに、同じ ID が 2 件以上あれば、その文面のエラーで止める
+  - id: unique-ids
+    with:
+      - candidates
+    build:
+      $fail:
+        $apply: duplicate-ids
+        $with:
+          ids:
+            $each: .
+            $of: candidates
+            $flatten: true
+            $build:
+              $apply: record-ids
+              $with:
+                root:
+                  $format: 型 {name}
   # 宣言の対応付け: 名前付きの型（TYP-スキーマ.型名）と、その中の項目（FLD-スキーマ.型名.キー）。前提: いまの場所は業務モデル（model）
   - id: type-targets
     build:
