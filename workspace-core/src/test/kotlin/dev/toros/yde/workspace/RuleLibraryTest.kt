@@ -217,7 +217,7 @@ class RuleLibraryTest {
 
     /** 生成の定義には書けて、規則ライブラリには書けないキー（キー → 書いた 1 行）。読み取りのキーの集合から決まる。 */
     private val forbiddenInLibrary: Map<String, String> = mapOf(
-        "output" to "output: design/x.yaml", "build" to "build: { value: 1 }", "each" to "each: actions", "input" to "input: { value: 1 }",
+        "output" to "output: design/x.yaml", "build" to "build: { value: 1 }", "each" to "each: actions", "input" to "input: { value: 1 }", "checks" to "checks: [{ value: 1 }]",
         "dependsOn" to "dependsOn: [specs]", "scope" to "scope: business", "stage" to "stage: basic", "uses" to "uses: [other-rules]",
     ).also { assertEquals(Generators.KEYS - Generators.LIBRARY_KEYS, it.keys, "規則ライブラリに書けないキーが増減したら、この表と文書の説明も直す") }
 

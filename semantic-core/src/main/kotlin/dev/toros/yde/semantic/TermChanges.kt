@@ -130,8 +130,11 @@ object TermChanges {
         val model = SemanticTransform.TemplatePlace(before, null, emptyList())
 
         fun eval(def: TransformDef, place: SemanticTransform.TemplatePlace, places: Map<String, SemanticTransform.TemplatePlace>, what: String): YNode? =
-            runCatching { SemanticTransform.runAt(def, place, places = places).term }
-                .getOrElse { errors += "${doc.id}: $what: ${it.message}"; null }
+            runCatching { SemanticTransform.runAt(def, place, places = places).term }.getOrElse {
+                // $fail の文面は、文書の ID だけを付けて 1 件ずつ（生成の定義のエラーと同じ形）
+                errors += (it as? TransformFailure)?.messages?.map { message -> "${doc.id}: $message" } ?: listOf("${doc.id}: $what: ${it.message}")
+                null
+            }
 
         fun run(change: TermChange, here: YNode, herePath: YPath, binds: Map<String, SemanticTransform.TemplatePlace>) {
             // 選ぶ要素（並びと、その中の要素）。each が無ければ、いまの場所そのもの

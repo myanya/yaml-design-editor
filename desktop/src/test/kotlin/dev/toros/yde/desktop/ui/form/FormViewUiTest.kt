@@ -167,7 +167,7 @@ class FormViewUiTest {
             val outline = documentOutline(doc.root!!, doc.schema).filter { it.depth == 1 }
             assertEquals(listOf("id", "output", "build"), outline.filter { it.badge == "必須" }.map { it.path.single() })
             assertEquals(
-                listOf("kind", "id", "name", "description", "scope", "stage", "each", "uses", "dependsOn", "input", "output", "build", "rules"),
+                listOf("kind", "id", "name", "description", "scope", "stage", "each", "uses", "dependsOn", "input", "checks", "output", "build", "rules"),
                 outline.map { it.path.single() },
             )
         }

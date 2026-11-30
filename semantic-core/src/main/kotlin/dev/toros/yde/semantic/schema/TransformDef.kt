@@ -49,6 +49,10 @@ import java.text.DecimalFormat
  *                                         JavaScript の Object.fromEntries と同じ考え方）
  *   {$compose: ひな型}                    {derived, additions, changes} を組み立て、候補を競合検査して {records, decisions} を返す。
  *                                         誤りは変換の失敗。型・参照・成立条件の検査は後段で行う（manual/generate.md）。
+ *   {$fail: ひな型}                       文面（文字）か文面の配列が届いたら、その文面のエラーで変換を止める（入力エラーの報告）。
+ *                                         「無い」と空の配列では何もしない（結果は「無い」）。条件は `$when` で書く。
+ *                                         `$fail` の値を組み立てる間の `$format` は、プレースホルダが埋まらなければ「無い」にせずエラーにする
+ *                                         （`$first` の選択肢の中を除く）。ひな型だけを評価する入口（操作の計画）では使えない
  *   {$when: 条件, $then: ひな型}          条件に合うときだけ、その値
  * 場所の指定には、`$of: 束縛名`（クエリで付けた名前。省略＝いまの場所）と `$in: {schemaId, fileGlob}`（どの文書の出現か）を添えられる。
  * 文字列 `$名前` は受け取った値（params）への参照。`$$` は文字 `$`（出力のキーや値を `$` で始めたいとき）。
@@ -159,6 +163,12 @@ sealed interface Template {
     /** 組み立てた文書一式を既存の構造・参照・成立条件の検査へ渡す。 */
     data class Validate(val input: Template) : Template
 
+    /**
+     * 文面を指定して変換を止める（`$fail`）。input は文面（文字）か文面の配列になるひな型で、「無い」と空の配列では何もしない。
+     * 条件は外側の `$when` で書く。文面を作る `$format` が埋まらないときは、黙って通さずエラーにする（評価器 SemanticTransform）。
+     */
+    data class Fail(val input: Template) : Template
+
     /** 条件に合うときだけ出す。 */
     data class Guarded(val conditions: List<TemplateCondition>, val inner: Template) : Template
 }
@@ -250,7 +260,8 @@ data class TransformDef(
         private const val SCHEMA_MODEL = "\$schemaModel"
         private const val SCHEMA_USES = "\$schemaUses"
         private const val VALIDATE = "\$validate"
-        private val PRIMARY = listOf(COPY, FORMAT, MAP, FIRST, EACH, EACH_ENTRY, ZIP, GROUP, APPLY, CONCAT, THEN, DATE, NUMBER, TRIM, CASE, VALUE, VIEW, ENTRIES, COMPOSE, SCHEMA_MODEL, SCHEMA_USES, VALIDATE)
+        private const val FAIL = "\$fail"
+        private val PRIMARY = listOf(COPY, FORMAT, MAP, FIRST, EACH, EACH_ENTRY, ZIP, GROUP, APPLY, CONCAT, THEN, DATE, NUMBER, TRIM, CASE, VALUE, VIEW, ENTRIES, COMPOSE, SCHEMA_MODEL, SCHEMA_USES, VALIDATE, FAIL)
         private val DIRECTIVE_KEYS = PRIMARY + listOf(OF, IN, USING, BUILD, AT, WHEN, AS, WITH, WHERE, ONE, BIND, FLATTEN, BY)
 
         /** `$as`（日付の出力の形）に書ける文字: 年 y・月 M・日 d と区切り。 */
@@ -259,7 +270,11 @@ data class TransformDef(
         private val CONDITION_OPS = CheckOp.entries.filter { it != CheckOp.EQ && it != CheckOp.NE }
         private val CONDITION_KEYS = listOf("equals", "notEquals", "exists", "empty") + CONDITION_OPS.map { it.id }
 
-        fun parse(raw: Any?, where: String = "transform", places: Set<String> = emptySet()): TransformDef {
+        /**
+         * buildWhere は、エラーの文面に出す build の場所（既定は `where.build`）。build を別のキーに書く呼び出し側
+         * （生成の定義の `checks`）が、書いたキーの場所で報告するのに使う。
+         */
+        fun parse(raw: Any?, where: String = "transform", places: Set<String> = emptySet(), buildWhere: String = "$where.build"): TransformDef {
             val m = raw as? Map<*, *> ?: error("$where はobjectである必要があります")
             m.keys.map { it.toString() }.firstOrNull { it !in TOP_KEYS }
                 ?.let { error("$where: 未知のキーです: $it（使えるキー: ${TOP_KEYS.joinToString(", ")}）") }
@@ -304,7 +319,7 @@ data class TransformDef(
                     with = with,
                 )
             }
-            val build = parseTemplate(m["build"] ?: error("$where.build が必要です"), "$where.build")
+            val build = parseTemplate(m["build"] ?: error("$buildWhere が必要です"), buildWhere)
             val def = TransformDef(id, m["description"]?.toString(), params, from, build, rules, places)
             def.requireClosed(where)
             return def
@@ -414,6 +429,7 @@ data class TransformDef(
                     SCHEMA_MODEL -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_MODEL], "$where.$SCHEMA_MODEL")) }
                     SCHEMA_USES -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_USES], "$where.$SCHEMA_USES"), uses = true) }
                     VALIDATE -> { allow(); Template.Validate(parseTemplate(m[VALIDATE], "$where.$VALIDATE")) }
+                    FAIL -> { allow(); Template.Fail(parseTemplate(m[FAIL], "$where.$FAIL").also { requireMessage(it, "$where.$FAIL") }) }
                     CASE -> {
                         allow(AS)
                         val style = m[AS]?.toString()?.takeIf { it in NameCase.STYLES }
@@ -531,6 +547,24 @@ data class TransformDef(
                     }
                 }
             )
+        }
+
+        /**
+         * `$fail` の値のうち、書いた時点で文面にならないと分かる形（空の文字・文字でない決まった値・書いたとおりのマップ・配列の中の配列）を
+         * 読み込みの段階で止める。指示（`$format`・`$each` など）の結果は、評価のときに同じ決まりで調べる（SemanticTransform）。
+         */
+        private fun requireMessage(t: Template, where: String, inList: Boolean = false) {
+            val expected = "\$fail は、文面（空でない文字）か、文面の配列で書きます"
+            when (t) {
+                is Template.Literal -> require(t.value is String && t.value.isNotBlank()) {
+                    "$where: $expected（${if (t.value == null || t.value is String) "文面が空です" else "文字ではない値です: ${t.value}"}）"
+                }
+                is Template.MapOf -> error("$where: $expected（マップは書けません。条件は \$when、文面の組み立ては \$format で書きます）")
+                is Template.ListOf ->
+                    if (inList) error("$where: $expected（配列の中に配列は書けません）")
+                    else t.items.forEachIndexed { i, item -> requireMessage(item, "$where[$i]", inList = true) }
+                else -> Unit
+            }
         }
 
         private fun ruleName(raw: Any?, where: String): String =
@@ -655,6 +689,7 @@ data class TransformDef(
                 is Template.Compose -> walk(t.input)
                 is Template.SchemaModel -> walk(t.input)
                 is Template.Validate -> walk(t.input)
+                is Template.Fail -> walk(t.input)
                 is Template.Guarded -> { t.conditions.forEach(::condition); walk(t.inner) }
             }
         }
@@ -665,6 +700,25 @@ data class TransformDef(
             r.conditions.forEach(::condition)
             walk(r.build)
         }
+    }
+
+    /**
+     * build と、そこから `$apply` でたどれる規則が `$of` / `of` で読む、渡される場所（places）の名前。
+     * 呼び出し側が、その入口では渡せない場所を読む定義を、読み込みの段階で止めるのに使う（生成の定義の `checks` の `element`）。
+     */
+    fun placesRead(): Set<String> {
+        val read = LinkedHashSet<String>()
+        val seen = HashSet<String>()
+        val pending = ArrayDeque<String>()
+        fun visit(t: Template, received: Set<String>) {
+            read += t.bindNames { rule -> if (seen.add(rule)) pending += rule } - received
+        }
+        visit(build, emptySet())
+        while (pending.isNotEmpty()) {
+            val id = pending.removeFirst()
+            rules.filter { it.id == id }.forEach { visit(Template.Guarded(it.conditions, it.build), it.with.toSet()) }
+        }
+        return read.filterTo(LinkedHashSet()) { it in places }
     }
 
     private fun condition(c: TemplateCondition) {

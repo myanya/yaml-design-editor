@@ -1,0 +1,29 @@
+id: EX-generate-fail-pass
+title: "止める条件に合わなければ、$fail は何もせず、キーごと出力から落ちる"
+area: generation
+compare_with: [EX-generate-fail]
+illustrates: [KW-template.$fail]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        correction: {id: COR-001, target: FLD-task.title}
+        violations: []
+      build:
+        title: 確定した設計
+        check:
+          $when: [{path: correction.target, startsWith: TYP-}]
+          $then:
+            $fail:
+              $format: 'オーバーライド {correction.id}（対象 {correction.target}）は受け付けません'
+        listed:
+          $fail: {$copy: violations}
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/final.yaml"
+        text: |-
+          title: 確定した設計

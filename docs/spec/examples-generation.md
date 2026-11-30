@@ -6,6 +6,75 @@
 結果は repo-tests の `SpecTest` が実際に開いて確かめているので、ここに書いてあるとおりに動く。
 **原本は [devtrack/](../../devtrack/README.md) の `spec/examples/`**（1 例 1 ファイルの YAML）。足す・直すときは YAML を書き、`./gradlew devtrackDocs` で作り直す。
 
+## checks は、build の前に 1 回だけ評価し、失敗すると文書を作らない
+
+- ID: EX-generate-checks
+- 示す仕様: KW-generator.checks・KW-template.$fail
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「records: レコード REC-2 の版（-1）が負です」を含む）。
+
+`.yde/transforms/records.yaml`
+
+```yaml
+id: records
+each: records
+output: "design/records/{id}.yaml"
+input:
+  records:
+    - {id: REC-1, version: 0}
+    - {id: REC-2, version: -1}
+checks:
+  - $fail:
+      $each: records
+      $build:
+        $when: [{path: version, lt: 0}]
+        $then: {$format: 'レコード {id} の版（{version}）が負です'}
+build:
+  id: {$copy: id}
+```
+
+## checks が通れば、値は使わず、build の結果だけを文書にする
+
+- ID: EX-generate-checks-pass
+- 示す仕様: KW-generator.checks・KW-template.$validate
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/final.yaml`
+
+```yaml
+first: REC-1
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  records:
+    - {id: REC-1, version: 0}
+checks:
+  - $fail:
+      $each: records
+      $build:
+        $when: [{path: version, lt: 0}]
+        $then: {$format: 'レコード {id} の版が負です'}
+  - $validate:
+      schemas:
+        - id: record
+          match: 'records/*.yaml'
+          root:
+            type: object
+            fields:
+              - {key: id, type: id, required: true}
+              - {key: version, type: int, required: true}
+      documents:
+        records/first.yaml: {$copy: 'records[0]'}
+build:
+  first: {$copy: 'records[0].id'}
+```
+
 ## 依存先の定義が読み込みエラーのときは、定義が無い場合と区別して報告する
 
 - ID: EX-generate-depends-on-load-error
@@ -149,6 +218,118 @@ each: actions
 output: "design/actions.yaml"
 build:
   id: { $copy: id }
+```
+
+## 文面を指定して、生成をエラーで止める
+
+- ID: EX-generate-fail
+- 示す仕様: KW-template.$fail・KW-template.$when
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「final: オーバーライド COR-001（対象 TYP-common.title）は受け付けません。型は業務モデルを直します」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  correction: {id: COR-001, target: TYP-common.title}
+build:
+  title: 確定した設計
+  check:
+    $when: [{path: correction.target, startsWith: TYP-}]
+    $then:
+      $fail:
+        $format: 'オーバーライド {correction.id}（対象 {correction.target}）は受け付けません。型は業務モデルを直します'
+```
+
+## 違反を集めた文面の配列は、1 件ずつのエラーになる
+
+- ID: EX-generate-fail-list
+- 示す仕様: KW-template.$fail・KW-template.$each・KW-template.$flatten・KW-template.$concat
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「final: オーバーライド COR-003: 属性 base は変えられません」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  corrections:
+    - {id: COR-001, target: TYP-common.title, set: {maxLength: 10}}
+    - {id: COR-002, target: FLD-task.title, set: {label: 件名}}
+    - {id: COR-003, target: FLD-task.memo, set: {type: text, base: string}}
+build:
+  $fail:
+    $each: corrections
+    $bind: correction
+    $flatten: true
+    $build:
+      $concat:
+        - - $when: [{path: target, startsWith: TYP-}]
+            $then: {$format: 'オーバーライド {id}: 型（{target}）は変えられません'}
+        - $eachEntry: set
+          $flatten: true
+          $build:
+            - $when: [{path: $key, oneOf: [type, base]}]
+              $then:
+                $format: 'オーバーライド {id}: 属性 {attribute} は変えられません'
+                $with: {id: {$copy: id, $of: correction}, attribute: $key}
+```
+
+## $fail の文面のプレースホルダが埋まらないときは、黙って通さず、定義のエラーになる
+
+- ID: EX-generate-fail-message
+- 示す仕様: KW-template.$fail・KW-template.$format
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「final: 変換「final」: $fail の文面を作れません（埋まらないプレースホルダ: correction.reason。ひな型: オーバーライド {correction.id}（{correction.reason}）は受け付けません）」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  correction: {id: COR-001, target: TYP-common.title}
+build:
+  $when: [{path: correction.target, startsWith: TYP-}]
+  $fail:
+    $format: 'オーバーライド {correction.id}（{correction.reason}）は受け付けません'
+```
+
+## 止める条件に合わなければ、$fail は何もせず、キーごと出力から落ちる
+
+- ID: EX-generate-fail-pass
+- 示す仕様: KW-template.$fail
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/final.yaml`
+
+```yaml
+title: 確定した設計
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  correction: {id: COR-001, target: FLD-task.title}
+  violations: []
+build:
+  title: 確定した設計
+  check:
+    $when: [{path: correction.target, startsWith: TYP-}]
+    $then:
+      $fail:
+        $format: 'オーバーライド {correction.id}（対象 {correction.target}）は受け付けません'
+  listed:
+    $fail: {$copy: violations}
 ```
 
 ## 規則ライブラリの規則は、取り込む定義の規則を呼べない（単体で検査する）

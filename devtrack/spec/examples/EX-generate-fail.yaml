@@ -1,0 +1,23 @@
+id: EX-generate-fail
+title: "文面を指定して、生成をエラーで止める"
+area: generation
+compare_with: [EX-generate-fail-pass, EX-generate-fail-list, EX-generate-fail-message, EX-generate-checks]
+illustrates: [KW-template.$fail, KW-template.$when]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        correction: {id: COR-001, target: TYP-common.title}
+      build:
+        title: 確定した設計
+        check:
+          $when: [{path: correction.target, startsWith: TYP-}]
+          $then:
+            $fail:
+              $format: 'オーバーライド {correction.id}（対象 {correction.target}）は受け付けません。型は業務モデルを直します'
+expect:
+  result: ok
+  generate:
+    fails: "final: オーバーライド COR-001（対象 TYP-common.title）は受け付けません。型は業務モデルを直します"

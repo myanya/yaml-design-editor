@@ -1,5 +1,5 @@
 id: C-21
-title: 生成（業務モデルの項・原文と宣言・dependsOn と input・規則ライブラリ・候補合成・型解決・利用箇所の指定・$validate による文書の検査・系譜・CLI generate）
+title: 生成（業務モデルの項・原文と宣言・dependsOn と input・規則ライブラリ・候補合成・型解決・利用箇所の指定・$validate による文書の検査・$fail と checks による入力エラーでの停止・系譜・CLI generate）
 implementation:
   - path: workspace-core/workspace/BusinessModel.kt
     module: workspace-core
@@ -11,7 +11,7 @@ implementation:
     module: workspace-core
   - path: workspace-core/workspace/Generators.kt
     module: workspace-core
-    detail: 生成の定義と規則ライブラリ（kind が library）の 2 段の読み込み、uses の規則の合成と同じ名前の規則の拒否、読み込みエラーの報告（文書名と原因・検証の指摘）
+    detail: 生成の定義と規則ライブラリ（kind が library）の 2 段の読み込み、uses の規則の合成と同じ名前の規則の拒否、読み込みエラーの報告（文書名と原因・検証の指摘）、生成前の検査（checks）の評価と $fail の文面の報告
   - path: workspace-core/workspace/WorkspaceReader.kt
     module: workspace-core
     detail: 文書へのスキーマの割り当ての規則（assignSchema）。transforms ゾーンの kind が library の文書だけに規則ライブラリのメタスキーマを割り当てる
@@ -34,6 +34,8 @@ tests:
     note: 規則ライブラリの取り込みと引数・別案、生成の対象外、同じ名前の規則・ネスト・開いたライブラリの拒否、ID の重複、エラーの文書名、系譜、メタスキーマの割り当てと必須・書けないキーの検証、新しい文書の初期値
   - name: GeneratorLoadErrorsTest
     note: 規則の with の予約名・YAML の構文エラー・文字列で書くキーの型の違いのエラーの文面、依存先と uses の規則ライブラリが読み込みエラーのときの区別、ID の分かる文書を無い依存先に挙げないこと、文書の検証の指摘
+  - name: GenerationFailTest
+    note: $fail の文面のエラーと依存する定義の停止・書き込まないこと、input・build・checks・規則ライブラリの規則・段の規則での停止、checks の評価の回数と順・値を使わないこと・element の拒否、系譜
   - name: GeneratorLoadIssuesTest
     note: 読み込めない生成の定義が、アプリの検証の指摘と生成の errors に同じ文面で出ること
   - name: OpenDocumentLoadErrorsTest
@@ -131,3 +133,5 @@ manual:
     heading: 利用箇所に個別の指定を書く
   - link: manual/generate.md
     heading: 組み立てた文書を検査する
+  - link: manual/generate.md
+    heading: 入力エラーで生成を止める

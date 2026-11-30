@@ -1,0 +1,20 @@
+id: EX-generate-fail-message
+title: "$fail の文面のプレースホルダが埋まらないときは、黙って通さず、定義のエラーになる"
+area: generation
+compare_with: [EX-generate-fail]
+illustrates: [KW-template.$fail, KW-template.$format]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        correction: {id: COR-001, target: TYP-common.title}
+      build:
+        $when: [{path: correction.target, startsWith: TYP-}]
+        $fail:
+          $format: 'オーバーライド {correction.id}（{correction.reason}）は受け付けません'
+expect:
+  result: ok
+  generate:
+    fails: "final: 変換「final」: $fail の文面を作れません（埋まらないプレースホルダ: correction.reason。ひな型: オーバーライド {correction.id}（{correction.reason}）は受け付けません）"

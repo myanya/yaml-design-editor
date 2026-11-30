@@ -807,6 +807,8 @@ Core Calculus = 定義を実行する
 | 業務仕様の静的診断 | State / Event / Lifecycle の Term と既存の宣言間参照検証・到達可能性から作る閲覧用 Construct。静的点検と意味論的な完全性の未証明は区別し、新しい評価器・書込経路はない |
 | `actions.input` | Construct（現在値・日時）＋ Term（差分） |
 | 変更候補の合成（`$compose`） | Construct が組んだ Term を対象と場所でまとめ、Rewrite の競合を検査して `YamlOperation` へ落とす。式・型解決を複製せず、原本の書込経路を持たない |
+| 変換のエラー停止（`$fail`） | Construct の中断。条件は既存の Predicate（`$when`）、文面は Construct が組んだ Term で、変換の失敗として返すだけ（値を作らず、評価器・書込経路を追加しない）。文面を作れないとき（Unknown）は違反なしと区別し、定義のエラーにする |
+| 生成前の検査（生成の定義の `checks`） | Construct を `build` の前に評価して値を捨てる接続。評価器は `build` と同じで、失敗（`$fail`・`$validate`・`$compose`）だけを生成の計画へ伝える |
 
 この分類で実装の重複を点検する。
 

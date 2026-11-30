@@ -1,7 +1,10 @@
 package dev.toros.yde.semantic.schema
 
-/** ひな型が外から受け取る束縛名。繰り返しの局所的な名前は、その中だけで解決する。 */
-internal fun Template.bindNames(): Set<String> {
+/**
+ * ひな型が外から受け取る束縛名。繰り返しの局所的な名前は、その中だけで解決する。
+ * onApply は、ひな型が `$apply` する規則名を受け取る（規則の中までたどる呼び出し側が使う）。
+ */
+internal fun Template.bindNames(onApply: (String) -> Unit = {}): Set<String> {
     val out = LinkedHashSet<String>()
     fun site(s: TemplateSite, local: Set<String>) {
         s.of?.let { name ->
@@ -29,13 +32,14 @@ internal fun Template.bindNames(): Set<String> {
             is Template.Each -> { site(t.site, local); t.rows?.let { walk(it, local) }; walk(t.body, local + listOfNotNull(t.bind), local) }
             is Template.Zip -> { t.sites.forEach { site(it.second, local) }; walk(t.body, local, local) }
             // 繰り返しの略記（outer）の渡す値は、繰り返しの外側で計算するので、外側の名前で読む
-            is Template.Apply -> { site(t.site, local); t.with.forEach { walk(it.second, if (t.outer) outer else local) } }
+            is Template.Apply -> { onApply(t.rule); site(t.site, local); t.with.forEach { walk(it.second, if (t.outer) outer else local) } }
             is Template.Concat -> t.parts.forEach { walk(it, local) }
             is Template.Group -> { walk(t.input, local); walk(t.by, local); walk(t.body, local + listOfNotNull(t.bind), local) }
             is Template.EntriesOf -> walk(t.input, local)
             is Template.Compose -> walk(t.input, local)
             is Template.SchemaModel -> walk(t.input, local)
             is Template.Validate -> walk(t.input, local)
+            is Template.Fail -> walk(t.input, local)
             is Template.Guarded -> { conditions(t.conditions, local); walk(t.inner, local) }
         }
     }

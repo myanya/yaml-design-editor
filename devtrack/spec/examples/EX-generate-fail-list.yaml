@@ -1,0 +1,35 @@
+id: EX-generate-fail-list
+title: "違反を集めた文面の配列は、1 件ずつのエラーになる"
+area: generation
+compare_with: [EX-generate-fail]
+illustrates: [KW-template.$fail, KW-template.$each, KW-template.$flatten, KW-template.$concat]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        corrections:
+          - {id: COR-001, target: TYP-common.title, set: {maxLength: 10}}
+          - {id: COR-002, target: FLD-task.title, set: {label: 件名}}
+          - {id: COR-003, target: FLD-task.memo, set: {type: text, base: string}}
+      build:
+        $fail:
+          $each: corrections
+          $bind: correction
+          $flatten: true
+          $build:
+            $concat:
+              - - $when: [{path: target, startsWith: TYP-}]
+                  $then: {$format: 'オーバーライド {id}: 型（{target}）は変えられません'}
+              - $eachEntry: set
+                $flatten: true
+                $build:
+                  - $when: [{path: $key, oneOf: [type, base]}]
+                    $then:
+                      $format: 'オーバーライド {id}: 属性 {attribute} は変えられません'
+                      $with: {id: {$copy: id, $of: correction}, attribute: $key}
+expect:
+  result: ok
+  generate:
+    fails: "final: オーバーライド COR-003: 属性 base は変えられません"

@@ -87,7 +87,7 @@ class SourceCompletionTest {
         write("_transforms/specs.yaml", "id: specs")
         write("_transforms/lib/names.yaml", "kind: library\nid: names")
         val definition = candidatesAt("id: specs\n", "id: specs\n".length, "_transforms/specs.yaml")
-        assertEquals(listOf("kind", "name", "description", "scope", "stage", "each", "uses", "dependsOn", "input", "output", "build", "rules"), definition.map { it.label })
+        assertEquals(listOf("kind", "name", "description", "scope", "stage", "each", "uses", "dependsOn", "input", "checks", "output", "build", "rules"), definition.map { it.label })
         assertEquals(listOf("output", "build"), definition.filter { it.detail!!.contains("必須") }.map { it.label })
         val library = candidatesAt("kind: library\nid: names\n", "kind: library\nid: names\n".length, "_transforms/lib/names.yaml")
         assertEquals(listOf("name", "description", "rules"), library.map { it.label })

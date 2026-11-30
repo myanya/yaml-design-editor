@@ -1,5 +1,5 @@
 id: C-15
-title: YAML から YAML への変換（選ぶ × 組み立てる × 規則・`$date`・`$number`・`$trim`・`$value`・`$zip`・`$compose` による候補合成・出どころつき・CLI `transform`）
+title: YAML から YAML への変換（選ぶ × 組み立てる × 規則・`$date`・`$number`・`$trim`・`$value`・`$zip`・`$compose` による候補合成・`$fail` によるエラー停止・出どころつき・CLI `transform`）
 implementation:
 - path: semantic-core/schema/TransformDef.kt
   module: semantic-core
@@ -16,6 +16,10 @@ tests:
     note: 候補合成の変換、誤った命令の拒否、値と根拠の保持
   - name: TransformSchemaModelTest
     note: 型解決・利用箇所の準備・文書の検査を供給元へ渡す指示、入口の制限、入力と来歴の分離
+  - name: TransformFailTest
+    note: $fail の文面と配列、値なしと空の配列、条件に合わないとき、埋まらないプレースホルダと文面にならない値の拒否、読み込み時の形の検査、使えない入口
+  - name: TransformFailCliTest
+    note: 生成の errors と --allow-errors でも書き込まないこと、単発の変換とレポートが文面のエラーで終わること
   - name: TemplateValueTest
   - name: StructuralDerivationTransformTest
 design:
@@ -29,3 +33,5 @@ manual:
     heading: 変更候補を合成する
   - link: manual/generate.md
     heading: 子の配列を集める
+  - link: manual/generate.md
+    heading: 入力エラーで生成を止める

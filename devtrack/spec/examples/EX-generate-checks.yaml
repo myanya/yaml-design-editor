@@ -1,0 +1,27 @@
+id: EX-generate-checks
+title: "checks は、build の前に 1 回だけ評価し、失敗すると文書を作らない"
+area: generation
+compare_with: [EX-generate-fail, EX-generate-checks-pass]
+illustrates: [KW-generator.checks, KW-template.$fail]
+files:
+  - path: ".yde/transforms/records.yaml"
+    text: |-
+      id: records
+      each: records
+      output: "design/records/{id}.yaml"
+      input:
+        records:
+          - {id: REC-1, version: 0}
+          - {id: REC-2, version: -1}
+      checks:
+        - $fail:
+            $each: records
+            $build:
+              $when: [{path: version, lt: 0}]
+              $then: {$format: 'レコード {id} の版（{version}）が負です'}
+      build:
+        id: {$copy: id}
+expect:
+  result: ok
+  generate:
+    fails: "records: レコード REC-2 の版（-1）が負です"

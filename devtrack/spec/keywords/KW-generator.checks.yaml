@@ -1,0 +1,13 @@
+id: KW-generator.checks
+key: "checks"
+context: CTX-generator
+value_contexts: [CTX-template]
+order: 13
+status: stable
+forms:
+  - value: "ひな型の配列"
+    meaning: >-
+      生成前の検査。input の結果（業務モデル全体）をいまの場所にして、build と each の展開の前に、上から順に 1 回だけ評価します（each の要素ごとではありません）。
+      値は使いません。$fail・$validate・$compose の失敗が、この定義のエラーになり、文書を作りません。最初に失敗した検査で止まります。
+      rules と、uses で取り込んだ規則も使えます。業務モデル全体は $of: model でも読めます。$of: element は読めません（checks と、そこから呼ぶ規則に書くと、読み込み時のエラーです）。
+      検査を評価させるために、規則の読まない引数へ検査の結果を渡す書き方の代わりに使います。系譜（generate --lineage）は、checks の読み取りも、その定義の読み取りに数えます。

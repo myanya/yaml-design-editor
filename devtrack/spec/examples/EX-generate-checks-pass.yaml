@@ -1,0 +1,39 @@
+id: EX-generate-checks-pass
+title: "checks が通れば、値は使わず、build の結果だけを文書にする"
+area: generation
+compare_with: [EX-generate-checks]
+illustrates: [KW-generator.checks, KW-template.$validate]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        records:
+          - {id: REC-1, version: 0}
+      checks:
+        - $fail:
+            $each: records
+            $build:
+              $when: [{path: version, lt: 0}]
+              $then: {$format: 'レコード {id} の版が負です'}
+        - $validate:
+            schemas:
+              - id: record
+                match: 'records/*.yaml'
+                root:
+                  type: object
+                  fields:
+                    - {key: id, type: id, required: true}
+                    - {key: version, type: int, required: true}
+            documents:
+              records/first.yaml: {$copy: 'records[0]'}
+      build:
+        first: {$copy: 'records[0].id'}
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/final.yaml"
+        text: |-
+          first: REC-1

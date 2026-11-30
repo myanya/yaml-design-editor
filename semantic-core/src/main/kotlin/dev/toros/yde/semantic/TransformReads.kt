@@ -70,6 +70,8 @@ object TransformReads {
                 is Template.Compose -> walk(t.input, here, binds)
                 is Template.SchemaModel -> walk(t.input, here, binds)
                 is Template.Validate -> walk(t.input, here, binds)
+                // 止めるかどうかを決める読み取りも、定義が読む場所（条件と同じ扱い）
+                is Template.Fail -> walk(t.input, here, binds)
                 is Template.ValueOf -> t.expr.reads().forEach { g ->
                     val base = g.of?.let { binds[it]?.path ?: places[it] } ?: here.path
                     base?.let { record(it + g.path) }

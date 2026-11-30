@@ -2,6 +2,7 @@ package dev.toros.yde.workspace
 
 import dev.toros.yde.semantic.SemanticTransform
 import dev.toros.yde.semantic.TextTemplate
+import dev.toros.yde.semantic.TransformFailure
 import dev.toros.yde.semantic.ReportRows
 import dev.toros.yde.semantic.VirtualViews
 import dev.toros.yde.semantic.schema.TransformDef
@@ -39,8 +40,13 @@ data class GeneratorDef(
     val dependsOn: List<String> = emptyList(),
     /** 段の項とビューの行から、生成に使う入力を組み立てる変換。 */
     val input: TransformDef? = null,
-    /** 取り込む規則ライブラリの ID（書いた順）。[transform] と [input] の規則は、ライブラリの規則を合成したもの。 */
+    /** 取り込む規則ライブラリの ID（書いた順）。[transform]・[input]・[checks] の規則は、ライブラリの規則を合成したもの。 */
     val uses: List<String> = emptyList(),
+    /**
+     * build の前に 1 回だけ評価する検査（ひな型の配列を build にした変換。いまの場所＝input の結果の業務モデル全体）。
+     * 値は使わず、`$fail`・`$validate`・`$compose` の失敗だけが、その定義のエラーになる。
+     */
+    val checks: TransformDef? = null,
 )
 
 /**
@@ -95,7 +101,7 @@ object Generators {
     const val KIND_LIBRARY = "library"
 
     /** 生成の定義に書けるキー（メタスキーマ builtin-schemas/transform.yaml のルートの項目と同じ。RuleLibraryTest が照合する）。 */
-    internal val KEYS = setOf("kind", "id", "name", "description", "scope", "stage", "each", "uses", "output", "build", "rules", "dependsOn", "input")
+    internal val KEYS = setOf("kind", "id", "name", "description", "scope", "stage", "each", "uses", "output", "build", "rules", "dependsOn", "input", "checks")
 
     /** 規則ライブラリに書けるキー（メタスキーマ builtin-schemas/transform-library.yaml のルートの項目と同じ。RuleLibraryTest が照合する）。 */
     internal val LIBRARY_KEYS = setOf("kind", "id", "name", "description", "rules")
@@ -155,8 +161,30 @@ object Generators {
             mapOf("id" to "$id-input", "build" to build, "rules" to rules).filterValues { it != null },
             "$where.input", places = setOf(MODEL, ELEMENT),
         ) } }
-        return GeneratorDef(id, name ?: id, description, each, scope, output, transform, source, stage, dependencies, input, uses)
+        val checks = m["checks"]?.let { raw ->
+            val list = raw as? List<*> ?: error("$where.checks は、検査のひな型の配列で書きます")
+            withRuleSources(uses, libraries) {
+                TransformDef.parse(
+                    mapOf("id" to "$id-checks", "build" to list, "rules" to rules).filterValues { it != null },
+                    "$where.checks", places = setOf(MODEL, ELEMENT), buildWhere = "$where.checks",
+                )
+            }.also {
+                // checks は要素ごとではなく 1 回だけ評価するので、いまの要素は無い（黙って「無い」にせず、読み込みの段階で止める）
+                require(ELEMENT !in it.placesRead()) {
+                    "$where.checks: checks（と、そこから呼ぶ規則）では \$of: $ELEMENT を読めません（each の要素ごとではなく、1 回だけ評価します。業務モデル全体は \$of: $MODEL で読みます）"
+                }
+            }
+        }
+        return GeneratorDef(id, name ?: id, description, each, scope, output, transform, source, stage, dependencies, input, uses, checks)
     }
+
+    /**
+     * 変換の失敗を、生成の定義のエラーの文面にする。`$fail` の文面は、定義 ID だけを付けて 1 件ずつ出す（書いた文面のまま報告するので、
+     * 評価の場所と規則ライブラリの注記は付けない）。それ以外は、評価の場所（phase。`.input`・`.checks`）と規則ライブラリの注記を付ける。
+     */
+    private fun failures(def: GeneratorDef, phase: String, failure: Throwable, libraries: Map<String, RuleLibrary>): List<String> =
+        (failure as? TransformFailure)?.messages?.map { "${def.id}: $it" }
+            ?: listOf("${def.id}$phase: ${ruleSources(failure.message, def.uses, libraries)}")
 
     /**
      * 文字で書くキー（id・name・description・output・each・scope・stage）の値。マップか配列が書かれていれば、場所つきのエラーにする
@@ -437,7 +465,9 @@ object Generators {
             put("model", emptyList())
             element?.let { put("element", it) }
         }
-        val reads = dev.toros.yde.semantic.TransformReads.of(def.transform, places, element ?: emptyList())
+        // checks の読み取りも、その定義の読み取り（評価の順に、checks → build。checks のいまの場所は業務モデル全体）
+        val checkReads = def.checks?.let { dev.toros.yde.semantic.TransformReads.of(it, mapOf("model" to emptyList()), emptyList()) }.orEmpty()
+        val reads = (checkReads + dev.toros.yde.semantic.TransformReads.of(def.transform, places, element ?: emptyList())).distinct()
         // 概念: 頭のキーと、その下の入れ物（さらに中を読むもの。actions.effects・entities.aspects）。値（id・label）は頭のキーに含める
         val concepts = reads.mapNotNull { r ->
             val p = if (r == "(root)") emptyList() else dev.toros.yde.semantic.schema.PathPattern.parse(r)
@@ -569,8 +599,21 @@ object Generators {
                         staged.term.takeIf { staged.errors.isEmpty() }
                     }
                 }
-            }.getOrElse { errors += "${def.id}.input: ${ruleSources(it.message, def.uses, libraries)}"; null } ?: continue
+            }.getOrElse { errors += failures(def, ".input", it, libraries); null } ?: continue
             val modelPlace = SemanticTransform.TemplatePlace(model, null, emptyList())
+            // 検査（checks）は、build と each の展開の前に 1 回だけ評価する。値は使わず、失敗すればこの定義は文書を作らない
+            val checkFailure = def.checks?.let { checks ->
+                runCatching {
+                    SemanticTransform.runAt(
+                        checks, modelPlace, views = ::viewRows, places = mapOf(MODEL to modelPlace, ELEMENT to modelPlace),
+                        schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate,
+                    )
+                }.exceptionOrNull()
+            }
+            if (checkFailure != null) {
+                errors += failures(def, ".checks", checkFailure, libraries)
+                continue
+            }
             for ((index, element) in elementsOf(def, model, errors).withIndex()) {
                 val (node, path) = element
                 val term = runCatching {
@@ -583,7 +626,7 @@ object Generators {
                         loop = mapOf("index" to index, "position" to index + 1),
                         places = mapOf(MODEL to modelPlace, ELEMENT to SemanticTransform.TemplatePlace(node, null, path)),
                     ).term
-                }.getOrElse { errors += "${def.id}: ${ruleSources(it.message, def.uses, libraries)}"; null } ?: continue
+                }.getOrElse { errors += failures(def, "", it, libraries); null } ?: continue
                 val rendered = TextTemplate.render(def.output, node)
                 if (rendered.missing.isNotEmpty()) {
                     errors += "${def.id}: 作る文書の場所「${def.output}」の穴（${rendered.missing.joinToString("・")}）が要素の値で埋まりません"

@@ -31,6 +31,13 @@ data class TransformOrigin(val output: YPath, val document: DocumentId?, val pat
 class TransformResult(val term: YNode?, val origins: List<TransformOrigin>, val query: SemanticQueryResult? = null)
 
 /**
+ * `$fail` に文面が届いた（変換の定義が、入力エラーとして変換を止めた）。messages は文面（1 件以上・同じ文面は 1 件）。
+ * 例外の文面は、文面を改行でつないだもの（前置きを付けない）。入口は、ほかの変換の失敗と同じく、その入口のエラーとして報告する。
+ * 文面を 1 件ずつ報告する入口（生成・段の規則とオーバーライド）は messages を読む。
+ */
+class TransformFailure(val messages: List<String>) : IllegalStateException(messages.joinToString("\n"))
+
+/**
  * 「YAML から YAML への変換」の評価器（P27 段C。計算体系の6つ目の体系「組み立て」＝CORE-CALCULUS §26）。宣言は schema.TransformDef。
  * - 純粋で決定的: 入力を書き換えず、同じ入力と定義からは同じ出力になる。出力は新しい項で、入力の部分木は写し（コメントと表記は持ち込まない）
  * - 値が得られない指示は「無い」（null）になり、マップのキーごと出力から落ちる・配列の要素なら飛ばされる
@@ -38,6 +45,7 @@ class TransformResult(val term: YNode?, val origins: List<TransformOrigin>, val 
  *   （入力の場所は有限なので、入れ子の深さは「規則の数 × 場所の数」を超えない。CORE-CALCULUS §19 の「止まらない計算を入れない」を守る形）
  * - クエリで選んだ束縛の値は、文書の指定（`$in`）に合う出現のうち、定義した側を優先して1つから読む（値の式と同じ決定的な選び方。CALC-19）
  * - 値の条件・文字のひな型・辞書での置き換えは、既存の共有部品（SemanticExpression.test / isEmpty・Projection）を使う
+ * - `$fail` は、文面が届いたら [TransformFailure] で変換を止める（変換定義を評価する入口で使える。ひな型だけを評価する [build] では使えない）
  */
 object SemanticTransform {
 
@@ -77,7 +85,7 @@ object SemanticTransform {
         require(def.from == null) { "変換「${def.id}」はクエリで入力を選ぶ定義です" }
         require(loop.keys.all { it in TransformDef.LOOP_NAMES }) { "繰り返しの名前ではない入力があります" }
         def.places.firstOrNull { it !in places }?.let { error("変換「${def.id}」: 場所「$it」が渡されていません") }
-        val run = Run(def, params, bindings = places.mapValues { (_, place) -> { _: DerivationSelector? -> place } }, views = views, schemaModel = schemaModel, schemaUses = schemaUses, validate = validate)
+        val run = Run(def, params, bindings = places.mapValues { (_, place) -> { _: DerivationSelector? -> place } }, views = views, schemaModel = schemaModel, schemaUses = schemaUses, validate = validate, allowFail = true)
         return TransformResult(run.build(def.build, input, emptyList(), loop), run.origins)
     }
 
@@ -107,7 +115,7 @@ object SemanticTransform {
             val bindings = row.bindings.mapValues { (_, ref) ->
                 { selector: DerivationSelector? -> placeOf(ref, selector, graph, rel, ::tree) }
             }
-            val run = Run(def, params, bindings, views)
+            val run = Run(def, params, bindings, views, allowFail = true)
             val here = spec.start.bind?.let { bindings[it]?.invoke(null) }
             val built = run.build(def.build, here, listOf(items.size), emptyMap()) ?: continue
             items += built
@@ -192,8 +200,13 @@ object SemanticTransform {
         val schemaModel: ((YNode) -> YNode)? = null,
         val schemaUses: ((YNode) -> YNode)? = null,
         val validate: ((YNode) -> YNode)? = null,
+        /** `$fail` を使える入口か（変換定義を評価する入口。ひな型だけを評価する入口＝操作の計画では使えない。操作を拒否する条件は require が持つ）。 */
+        val allowFail: Boolean = false,
     ) {
         val origins = mutableListOf<TransformOrigin>()
+
+        /** `$fail` の値を組み立てている最中か（その間の `$format` は、埋まらなければ「無い」にせずエラーにする。`$first` の選択肢の中は除く）。 */
+        private var failMessage = false
 
         /** 当てている最中の「規則 × 場所」（同じ組へもう一度入ったら、止まらない定義）。 */
         private val active = IdentityHashMap<YNode, MutableSet<String>>()
@@ -257,18 +270,7 @@ object SemanticTransform {
                 origins += found.copyOrigins(out)
                 copyOf(found.node)
             }
-            is Template.Format -> place(t.site, here)?.let { found ->
-                // $with: 計算した値を穴へ（いまの場所で計算し、場所の値より先に埋まる）
-                val computed = LinkedHashMap<String, YNode>()
-                for ((name, child) in t.with) build(child, here, out, loop)?.let { computed[name] = it }
-                val scopes = if (computed.isEmpty()) listOf(found.node) else listOf(YNode.Map(computed), found.node)
-                val evaluated = Projection.evaluate(t.template, scopes)
-                if (!evaluated.complete) null
-                else {
-                    origins += TransformOrigin(out, found.document, found.path)
-                    YNode.Scalar(evaluated.text)
-                }
-            }
+            is Template.Format -> format(t, here, out, loop)
             is Template.DateOf -> build(t.input, here, out, loop)?.let { input ->
                 scalarText(input)?.let(SemanticExpression::readDate)?.let { YNode.Scalar(SemanticExpression.formatDate(it, t.pattern)) }
             }
@@ -295,7 +297,12 @@ object SemanticTransform {
                 val text = scalarText(input)
                 if (text != null && text in t.using) YNode.Scalar(t.using.getValue(text)) else input
             }
-            is Template.First -> t.options.firstNotNullOfOrNull { build(it, here, out, loop) }
+            is Template.First -> {
+                // 選択肢は「得られなければ次」を書く場所なので、$fail の中でも、埋まらない $format は「無い」のまま
+                val strict = failMessage
+                failMessage = false
+                try { t.options.firstNotNullOfOrNull { build(it, here, out, loop) } } finally { failMessage = strict }
+            }
             is Template.Each -> passingOuter(t.body, here, out, loop) {
                 if (t.rows != null) {
                     // ビューの行を 1 行ずつ、いまの場所にする（行は原本の座標を持たない）
@@ -365,7 +372,65 @@ object SemanticTransform {
                 while (origins.size > recordedBefore) origins.removeAt(origins.size - 1)
                 checker(input)
             }
+            is Template.Fail -> fail(t, here, out, loop)
             is Template.Guarded -> if (t.conditions.all { holds(it, here, loop) }) build(t.inner, here, out, loop) else null
+        }
+
+        /**
+         * 文字のひな型（`$format`）。埋まらないプレースホルダがあれば「無い」。ただし `$fail` の値を組み立てている最中は、
+         * 「無い」にすると違反が黙って落ちるので、定義のエラーにする（違反が無いことは、`$when` か空の配列で書く）。
+         */
+        private fun format(t: Template.Format, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
+            val found = place(t.site, here)
+            if (found == null) {
+                if (failMessage) error("変換「${def.id}」: \$fail の文面を作れません（\$format が読む場所がありません。ひな型: ${t.template}）")
+                return null
+            }
+            // $with: 計算した値を穴へ（いまの場所で計算し、場所の値より先に埋まる）
+            val computed = LinkedHashMap<String, YNode>()
+            for ((name, child) in t.with) build(child, here, out, loop)?.let { computed[name] = it }
+            val scopes = if (computed.isEmpty()) listOf(found.node) else listOf(YNode.Map(computed), found.node)
+            val evaluated = Projection.evaluate(t.template, scopes)
+            if (!evaluated.complete) {
+                if (failMessage) {
+                    val missing = evaluated.resolutions.filter { it.scopeIndex == null }.joinToString("・") { it.placeholder }
+                    error(
+                        "変換「${def.id}」: \$fail の文面を作れません（埋まらないプレースホルダ: $missing。ひな型: ${t.template}）。" +
+                            "埋まらないときに別の文面にするなら、\$first に並べます",
+                    )
+                }
+                return null
+            }
+            origins += TransformOrigin(out, found.document, found.path)
+            return YNode.Scalar(evaluated.text)
+        }
+
+        /**
+         * 文面を指定して止める（`$fail`）。値が「無い」か空の配列なら何もしない（結果は「無い」）。文面（空でない文字）か、その配列が届いたら
+         * [TransformFailure] で止める。それ以外の値（マップ・空の文字・文字でない値・配列の中の配列）は、文面にならないので定義のエラー
+         * （届いたのに黙って通さない）。文面は出力にならないので、組み立ての間に記録した出どころは捨てる。
+         */
+        private fun fail(t: Template.Fail, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
+            if (!allowFail) error("変換「${def.id}」: この入口では \$fail を使えません（変換定義の build・rules で使います。操作の前提は require に書きます）")
+            val recordedBefore = origins.size
+            val outer = failMessage
+            failMessage = true
+            val built = try { build(t.input, here, out, loop) } finally { failMessage = outer }
+            while (origins.size > recordedBefore) origins.removeAt(origins.size - 1)
+            fun message(node: YNode): String = ((node as? YNode.Scalar)?.value as? String)?.takeIf { it.isNotBlank() } ?: error(
+                "変換「${def.id}」: \$fail の値は、文面（空でない文字）か、文面の配列で書きます（" + when (node) {
+                    is YNode.Map -> "マップが渡されました"
+                    is YNode.Seq -> "配列の中に配列が渡されました"
+                    is YNode.Scalar -> if (node.value == null || node.value is String) "文面が空です" else "文字ではない値が渡されました: ${node.value}"
+                } + "。場所: ${out.pretty()}）",
+            )
+            val messages = when (built) {
+                null -> emptyList()
+                is YNode.Seq -> built.items.map(::message)
+                else -> listOf(message(built))
+            }.distinct()
+            if (messages.isNotEmpty()) throw TransformFailure(messages)
+            return null
         }
 
         /**
