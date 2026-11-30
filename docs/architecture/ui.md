@@ -244,6 +244,7 @@ UI シェルは「ダッシュボード・編集・台帳・実行・設計」�
 - 等幅の文字は `AppFonts.Mono`（同梱の Cica。TTF は git に入れず、build.gradle.kts の `downloadFonts` がビルド時に取得して資源 `fonts/cica/` に入れる）。`FontFamily.Monospace` を書かない。
 - 外部の UI ライブラリは ui/ の 1 ファイルで包み、その型を他のファイルへ出さない（FileKit＝FilePickers.kt・Reorderable＝Reorder.kt・Markdown＝MarkdownView.kt・Vico＝Charts.kt・ELK＝GraphLayouts.kt）。差し替えるときはその 1 ファイルだけを書き換える。
 - 表は `VirtualTable`、Markdown は `MarkdownView`、ファイル選択は `rememberDirectoryChooser` / `rememberFileChooser`、並べ替えは `ReorderableList`、グラフは `BarChart`（Vico を包む）、節点と辺の配置は `GraphLayouts`（ELK を包む）を使い、画面ごとに作り直さない。
+- ELK の配置は、`GraphLayouts` がスタックを大きく取った専用のスレッドで実行し、呼び出し側は結果を待つ。ELK の階層配置は、線をたどる再帰の深さが 1 本につながった節点の数に比例し、既定のスタックでは数千個の鎖で StackOverflowError になるため。
 - 節点と辺の図は、配置（純ロジック。大きさは px で渡す）と描画（Canvas）を分け、配置は背景で計算してスナップショット状態へ入れる。ラベルは件数でなく倍率で出し分ける（縮小すると省く）。
 - 図の描画は `DrawScope` の関数に切り出し、画面の Canvas と画像の書き出し（`CanvasDrawScope` で `ImageBitmap` に描く）で同じものを使う。ホイール・ホバー・右クリックは `PointerEventPass.Initial` で先に受け、右クリックは消費してタップにしない。
 - 図の色は意味で決め、色だけに頼らない（凡例・アイコン・表を添える）。系列の色の組は色覚の差も含めて見分けられるかを確かめてから Palette に足す（準備完了＝`ChartReady`・未完＝`ChartPending`）。

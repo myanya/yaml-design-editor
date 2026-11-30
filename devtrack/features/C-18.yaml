@@ -3,12 +3,14 @@ title: フローの配置切替・配置の調整・線のラベルの表示切�
 implementation:
 - path: ui/common/GraphLayouts.kt
   module: desktop
+  detail: ELK の配置は、スタックを大きく取った専用のスレッドで実行する（長い鎖の再帰）
 - path: ui/common/FlowSwimlanes.kt
   module: desktop
 - path: ui/view/FlowViewPane.kt
   module: desktop
 tests:
 - name: FlowLayoutsTest
+  note: 循環・レーン・折り返しの配置、空の図と長い鎖、スタックの小さいスレッドからの長い鎖の配置
 - name: DiagramLayoutOptionsUiTest
   kind: ui
 - name: DiagramLabelVisibilityTest

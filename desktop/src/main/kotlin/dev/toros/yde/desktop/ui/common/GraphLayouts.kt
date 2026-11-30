@@ -698,7 +698,40 @@ object GraphLayouts {
         identifier = n.id
     }
 
-    private fun run(graph: ElkNode) = RecursiveGraphLayoutEngine().layout(graph, BasicProgressMonitor())
+    /** ELK の配置を実行するスレッドのスタックの大きさ（バイト）。使った分だけ確保されるので、ふつうの図では既定のスレッドと変わらない。 */
+    private const val LAYOUT_STACK_BYTES = 256L * 1024 * 1024
+
+    /**
+     * ELK の配置を、スタックを大きく取った専用のスレッドで実行する。
+     * ELK の階層配置には、線をたどる再帰（循環の解消の DepthFirstCycleBreaker.dfs など）があり、深さが、1 本につながった節点の数に比例する。
+     * 既定のスタック（1MB 前後）では、2000〜4000 個が 1 本につながった図で StackOverflowError になる（呼び出したスレッドのスタックの残りと、
+     * JIT の状態で変わる）。画面は Dispatchers.Default のスレッドから呼ぶので、製品でも同じ長さで配置に失敗していた。
+     * 呼び出し側は、今までどおり結果を待つ（配置の例外は、呼び出したスレッドへ投げ直す）。
+     */
+    private fun run(graph: ElkNode) {
+        var failure: Throwable? = null
+        val worker = Thread(null, {
+            try {
+                RecursiveGraphLayoutEngine().layout(graph, BasicProgressMonitor())
+            } catch (e: Throwable) {
+                failure = e
+            }
+        }, "yde-graph-layout", LAYOUT_STACK_BYTES)
+        worker.isDaemon = true
+        worker.start()
+        // 配置の途中で呼び出し側が割り込まれても、配置が終わるまで待つ（ELK を 2 つ同時に動かさない。割り込みの印は戻す）
+        var interrupted = false
+        while (true) {
+            try {
+                worker.join()
+                break
+            } catch (e: InterruptedException) {
+                interrupted = true
+            }
+        }
+        if (interrupted) Thread.currentThread().interrupt()
+        failure?.let { throw it }
+    }
 
     private fun ElkNode.box() = LensBox(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat())
 

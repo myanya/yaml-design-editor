@@ -159,6 +159,26 @@ class FlowLayoutsTest {
     }
 
     @Test
+    fun `長い鎖の配置は 呼び出したスレッドのスタックの大きさによらない`() {
+        // ELK の階層配置は、線をたどる再帰の深さが鎖の長さに比例する。スタックの小さいスレッド（512KB）から呼んでも、
+        // 既定のスタック（1MB 前後）では足りなかった長さ（8001 個）の鎖を配置できる（配置は、スタックを大きく取ったスレッドで実行する）
+        val model = FlowModel((0..8000).map { node(it) }, (0..7999).map { edge(it, it, it + 1) }, emptyList())
+        var placed = -1
+        var failure: Throwable? = null
+        val caller = Thread(null, {
+            try {
+                placed = GraphLayouts.arrangeFlow(model, emptyMap()).nodes.size
+            } catch (e: Throwable) {
+                failure = e
+            }
+        }, "small-stack-caller", 512L * 1024)
+        caller.start()
+        caller.join()
+        assertNull(failure, failure?.toString())
+        assertEquals(8001, placed)
+    }
+
+    @Test
     fun `表示を切り替えても工程と遷移を保ちスイムレーンは定義順の帯になる`() {
         val nodes = listOf(node(0, "社員からの依頼", "rounded", 0), node(1, "依頼を受け付ける", "diamond", 1),
             node(2, "依頼内容を確認する", lane = 0), node(3, "予約・取消を代行する", lane = 1),
