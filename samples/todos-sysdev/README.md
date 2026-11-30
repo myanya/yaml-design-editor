@@ -32,7 +32,8 @@
 操作について人が書くのは `design/basic/inputs/operations/corrections.yaml` の個別のオーバーライドです（対象は操作 `ACT-` か入力 `PRM-`。例 `target: PRM-complete-todo.result`・`set: { maxLength: 500 }`。置き換えられるのは名称・説明・入力の制約で、状態・前提・効果は業務モデルを直します）。
 設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。詳細設計の方式の指定は `design/detail/inputs/specifications.yaml`、CSS クラスの追加は `design/detail/inputs/appearance/classes.yaml` に書きます。文書へのオーバーライド・指定・追加の入力（`design/detail/inputs/documents/`）は、ドキュメント形式の設計書と一緒に無くなりました。物理設計は `design/detail/inputs/tables/` の入力を使います。
 旧台帳の区分定義は追加へ、各エンティティの区分は `entity-class` の指定へ移しました。
-エンティティと型の確定項目は `design/basic/final/` の `entities.yaml`・`types.yaml`・`classes.yaml` です。変換定義 `basic-types`・`basic-classes`・`basic-entities` が、業務モデルと人が書く入力から直接作ります（中間ファイルを読みません）。
+エンティティと型の確定項目は `design/basic/final/` の `entities/<エンティティ>.yaml`・`types.yaml`・`classes.yaml` です。変換定義 `basic-types`・`basic-classes`・`basic-entities` が、業務モデルと人が書く入力から直接作ります（中間ファイルを読みません）。
+エンティティのレコードは、操作・画面と同じく 1 件 1 ファイルです（ファイル名は、業務モデルのエンティティ型の ID。ステップ 5-4）。ファイルに分けると配列の順が無いので、エンティティの並び順は、レコードの `seq`（業務モデルでの並び順）で持ち、ビューは `order: { path: seq }` で並べます。
 古い多段のパイプライン（導出記録と合成の記録を作る変換定義 10 本と、`derived/`・`composed/` の中間ファイル 10 本）は、削除しました（ステップ 5-3）。`composed/final.yaml` は、確定の後の検証（`basic-final`）が検証したファイルの一覧です。
 説明の食い違い、オーバーライドの競合、存在しない対象、受け付けない属性・方式・追加、値の制約のオーバーライドの入力エラー（`unique` の形と `default` の値を含む）、同じ ID の入力、同じ ID になる型・項目、型・参照のエラーがあれば生成を止めます。業務モデルの説明の食い違いは、業務モデルを直します（TODO の ID の説明は 2026-11-25 にそろえ、オーバーライド `COR-001` を無くしました）。
 
@@ -109,7 +110,7 @@
 
 ### 基本設計の確定項目と入力（エンティティ定義書）
 
-- `design/basic/final/entities.yaml`・`types.yaml`・`classes.yaml` は、業務モデルからの導出に、オーバーライド・区分の追加と指定を適用した生成物です（変換定義は各 1 本）。確定の後に `basic-final` が、スキーマと ID 参照で検証します。通常の設計 ID と参照はここにあります。
+- `design/basic/final/entities/<エンティティ>.yaml`（1 エンティティ 1 ファイル）・`types.yaml`・`classes.yaml` は、業務モデルからの導出に、オーバーライド・区分の追加と指定を適用した生成物です（変換定義は各 1 本）。確定の後に `basic-final` が、スキーマと ID 参照で検証します。通常の設計 ID と参照はここにあります。
 - `corrections.yaml` の対象と `additions.yaml` の生成先 ID は文字として保存します。生成中のレコードで対象があることをチェックし（無ければ生成が止まります）、前回の生成物へ頼りません。
 - 個別のエンティティ定義書と横断の項目一覧は、同じ保存値を読みます。ビューでオーバーライドや型継承を重ねません。オーバーライド元と原文は「根拠」で確認します。
 - ダッシュボード「エンティティ定義書」の「エンティティ一覧」で ID を押すと、そのエンティティの個票が開きます。個票は、概要・項目・操作と書く項目・項目 × 操作・子要素 × 操作を 1 枚に重ね、その下に子要素（配列の項目）ごとの表を並べた文書ビュー（`entity-definition-sheet`。`idPattern: "ENT-*"`）です。

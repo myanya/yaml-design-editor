@@ -193,6 +193,10 @@ definitions:
       - key: source
         label: 業務のエンティティ
         type: ref
+      - key: seq
+        label: 並び順
+        type: string
+        description: 業務モデルでの並び順。エンティティは 1 件 1 ファイルなので、参照元が、エンティティを業務モデルと同じ順に並べるのに使う
       - key: entityClass
         label: 区分
         type: ref
@@ -332,11 +336,6 @@ definitions:
       - { key: additions, label: 規則が追加するもの, type: array, item: { type: 規則による追加 } }
       - { key: changes, label: 既定値の候補, type: array, item: { type: 規則による変更 } }
       - { key: conditions, label: 方式の成立条件, type: array, item: { type: 成立条件 } }
-  確定エンティティ一覧:
-    type: object
-    unknownFields: error
-    fields:
-      - { key: entities, label: エンティティ, type: array, item: { type: 確定したエンティティ }, required: true }
   確定型一覧:
     type: object
     unknownFields: error

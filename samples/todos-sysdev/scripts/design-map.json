@@ -579,7 +579,7 @@
     },
     "notes": [
       "オーバーライド後の業務モデルと、その前後の中間ファイル（derived/ と、composed/ の候補と変更の記録）は、無くなりました。1 段目（composed/field-model.yaml。型と項目へのオーバーライドを適用して解き直したもの）と、その前後の変換定義 10 本・中間ファイル 10 本は、参照元が無くなったので削除しました（ステップ 5-3）。2 段目（composed/documents/model.yaml）はステップ 5-1 で、3 段目（確定した操作を重ねたもの）は 2026-11-26 に無くしました。",
-      "型・区分・エンティティのレコード（final/types.yaml・classes.yaml・entities.yaml）は、業務モデルと人が書く入力から直接作ります（basic-types・basic-classes・basic-entities。ステップ 5-2）。項目へのオーバーライドは、レコードへ直接適用します。確定の後の検証（basic-final）は、3 種のレコードを読むだけです。操作（basic-operations）と画面（basic-screens）も、業務モデルを直接読みます。画面の詳細画面の名称は、確定したエンティティのレコード（ENT-）の名称を読みます。",
+      "型・区分・エンティティのレコード（final/types.yaml・classes.yaml・entities/<エンティティ>.yaml。エンティティは 1 件 1 ファイル。ステップ 5-4）は、業務モデルと人が書く入力から直接作ります（basic-types・basic-classes・basic-entities。ステップ 5-2）。項目へのオーバーライドは、レコードへ直接適用します。確定の後の検証（basic-final）は、3 種のレコードを読むだけです。操作（basic-operations）と画面（basic-screens）も、業務モデルを直接読みます。画面の詳細画面の名称は、確定したエンティティのレコード（ENT-）の名称を読みます。",
       "詳細設計の確定値の検証（system-final）は、設計のスコープだけを読みます（scope: design）。業務モデルのスキーマとビュー定義は、$validate の scopes: [business] で、検証にだけ追加します（導出には使えません）。詳細設計の設計書は、基本設計のレコードを直接読み、中間ファイル（参照解決済みの操作・参照解決済みの画面）は無くなりました（ステップ 4-4）。"
     ]
   },

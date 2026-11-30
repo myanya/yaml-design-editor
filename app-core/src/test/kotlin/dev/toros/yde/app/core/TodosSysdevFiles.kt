@@ -31,6 +31,20 @@ internal object TodosSysdevFiles {
         }
     }
 
+    /** 基本設計のエンティティのレコードの場所（1 エンティティ 1 ファイル）。 */
+    const val ENTITIES = "design/basic/final/entities"
+
+    /** 基本設計のエンティティのレコード（ENT-）を、seq（業務モデルでの並び順）の順に読む。 */
+    @Suppress("UNCHECKED_CAST")
+    fun entities(root: Path): List<Map<String, Any?>> = Files.list(root.resolve(ENTITIES)).use { paths ->
+        paths.filter { it.fileName.toString().endsWith(".yaml") }.toList()
+            .map { YamlIO.parseToRaw(Files.readString(it)) as Map<String, Any?> }
+            .sortedBy { it["seq"] as String }
+    }
+
+    /** エンティティのレコードのファイル（entity は ENT- の後ろ＝業務モデルのエンティティ型の ID）。 */
+    fun entityFile(entity: String): String = "$ENTITIES/$entity.yaml"
+
     fun documents(root: Path): List<Path> = listOf("basic", "detail").flatMap { phase ->
         Files.walk(root.resolve("design/$phase/final")).use { paths ->
             paths.filter { Files.isRegularFile(it) && it.toString().endsWith(".yaml") }.toList()

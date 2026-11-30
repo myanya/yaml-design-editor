@@ -8,6 +8,14 @@
   - 入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）に書きます。文面を指定して止めるときは `$fail` を使い、文面は `$fail` の中で `$format` で組み立てます（[生成のマニュアル](../../docs/manual/generate.md)「入力エラーで生成を止める」）。
     規則へ「評価させるためだけ」の引数を渡す書き方と、必ず失敗する `$validate` で止める書き方（以前の規則 `reject`）に戻しません。規則ライブラリには `checks` を書けないので、検査の規則を呼ぶ `checks` は、取り込む定義に書きます。
   - `basic-final` は、確定の後の検証だけです（3 本に依存する。3 本は `basic-final` を読まない）。3 種のレコードを、スキーマと ID 参照で検証し、検証したファイルの一覧を `design/basic/composed/final.yaml` に保存します。ここにレコードの確定や、入力エラーの検査を戻しません（部分生成では `basic-final` が実行されないため）。
+  - エンティティのレコードは、操作・画面と同じく 1 件 1 ファイルです（`design/basic/final/entities/<業務モデルのエンティティ型の ID>.yaml`。文書の根がレコード `ENT-`。ステップ 5-4）。
+    `basic-entities` は `each: entities` で、全エンティティのレコードを組み立ててから、その要素のレコードを取り出します（方式の適用と根拠が、ほかのエンティティを読むため）。検査（`checks`）は、`each` の展開の前に 1 回だけ評価されます。
+    - ファイルに分けると配列の順が無いので、エンティティの並び順は、レコードの `seq`（業務モデルでの並び順。`'01'` から）で持ちます。エンティティ（`ENT-`）を行にするビューは、`order: { path: seq }` で並べます
+      （`order: { schemaId: basic-entity-list }` だと、ファイルのパスの文字の順になり、`todo-task` が `todo` より先になります）。全エンティティを 1 ファイルにまとめる形に戻しません。
+    - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビューは、`order: { schemaId: basic-entity-list }` のままです。エンティティを受け取る値（`entity`）で絞れば、1 ファイルの中の順（変更前と同じ）です。
+      絞らないときのエンティティの間の順は、ファイルの名前の順です（業務モデルでの並び順ではありません。ビューの `order` は、行の要素の値か、ファイルと文書の中の順でしか並べられないため）。
+      エンティティの間の順が要る参照元は、ビュー `basic-model-entities`（`seq` の順）の行から、レコードの中の `items`・`operations` を読みます。ビュー `basic-model-fields` は、ID で 1 件を取得するときにだけ使います。
+    - 確定値の検証（`basic-final`・`system-final`）は、検証する文書の場所を、レコードの `source` から組み立てます（`$entries`）。ファイル名の規則を変えるときは、`basic-entities` の `output` と一緒に直します。
   - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本の変換定義 10 本）と、中間ファイル（`design/basic/derived/` と、`composed/` の `final.yaml` と `documents/` 以外）、そのスキーマとビューは、削除しました（ステップ 5-3）。
     業務モデルをコピーしたファイル、宣言の対応付けのファイル、候補のファイルを、作り直しません（`design/basic/composed/` に置くのは、検証結果だけです）。
 - 人が書くオーバーライド・指定は `design/basic/inputs/entities/corrections.yaml`、追加は `design/basic/inputs/entities/additions.yaml`。区分の定義と割当を分けます。生成中の対象は文字、確定項目だけが通常の設計 ID と参照です。

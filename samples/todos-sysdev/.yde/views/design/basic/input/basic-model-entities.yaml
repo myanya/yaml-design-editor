@@ -1,7 +1,7 @@
 id: basic-model-entities
 name: 基本設計の生成入力（エンティティ）
-description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
+description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない。エンティティは 1 件 1 ファイルなので、行は seq（業務モデルでの並び順）で並べる
 rows: { idPattern: "ENT-*", schemaIds: [basic-entity-list] }
-order: { schemaId: basic-entity-list }
+order: { path: seq }
 columns:
   - { label: record, path: . }

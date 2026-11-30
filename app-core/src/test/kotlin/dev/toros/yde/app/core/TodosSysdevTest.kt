@@ -49,7 +49,7 @@ class TodosSysdevTest {
         assertEquals(listOf("ACT-complete-todo"), count["sources"], "メソッドは、作る元（基本設計の操作）と、前提の項目を ID で参照する")
         val conditions = list(count, "where").map { (it as Map<*, *>).filterKeys { key -> key != "column" && key != "columnId" } }
         assertEquals<List<*>>(listOf(mapOf("item" to "todo_id", "param" to "id"), mapOf("item" to "done", "equals" to false), mapOf("item" to "deleted", "equals" to false)), conditions, "最後の条件は、論理削除の方式が追加する（削除した作業項目は数えない）")
-        val todo = list(doc("design/basic/final/entities.yaml"), "entities").map { it as Map<*, *> }.single { it["id"] == "ENT-todo" }
+        val todo = doc(TodosSysdevFiles.entityFile("todo"))
         val operations = list(todo, "operations").map { it as Map<*, *> }
         fun status(action: String) = list(operations.single { it["action"] == action }, "writes")
             .map { it as Map<*, *> }.singleOrNull { it["item"] == "FLD-todo.status" }?.get("crud")
@@ -285,7 +285,8 @@ class TodosSysdevTest {
     fun `基本設計項目一覧は業務モデルの値のまま設計項目に ID と導出元を持つ`() {
         fun doc(path: String) = dev.toros.yde.yaml.YamlIO.toAny(dev.toros.yde.yaml.YamlIO.parseFirst(java.nio.file.Files.readString(root.resolve(path)))!!) as Map<*, *>
         fun list(m: Map<*, *>, key: String) = (m[key] as List<*>).map { it as Map<*, *> }
-        val entities = list(doc("design/basic/final/entities.yaml"), "entities")
+        // エンティティは 1 エンティティ 1 ファイル。seq（業務モデルでの並び順）の順に読む
+        val entities = TodosSysdevFiles.entities(root)
         assertEquals(listOf("ENT-category", "ENT-tag", "ENT-todo", "ENT-todo-task"), entities.map { it["id"] })
         val todo = entities.single { it["id"] == "ENT-todo" }
         assertEquals("todo", todo["source"], "導出元は業務のエンティティ型")
@@ -352,7 +353,7 @@ class TodosSysdevTest {
         )
         assertEquals("pk_todo_tags", tags["primaryKeyName"])
         val classes = list(doc("design/basic/final/classes.yaml"), "classes").associate { it["id"] to it["name"] }
-        val classified = list(doc("design/basic/final/entities.yaml"), "entities").groupBy { classes[it["entityClass"]] }.mapValues { (_, es) -> es.map { it["id"] } }
+        val classified = TodosSysdevFiles.entities(root).groupBy { classes[it["entityClass"]] }.mapValues { (_, es) -> es.map { it["id"] } }
         assertEquals<Map<*, *>>(mapOf("master" to listOf("ENT-category", "ENT-tag"), "transaction" to listOf("ENT-todo", "ENT-todo-task")), classified, "追加した区分と指定を確定項目で共有する")
         // DDL: テーブル設計書のビューの行から作る
         val ws = Workspace.open(root)

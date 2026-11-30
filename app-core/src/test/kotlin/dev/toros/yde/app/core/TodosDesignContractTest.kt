@@ -100,56 +100,55 @@ class TodosDesignContractTest {
     fun `候補と同じ識別子があっても 確定項目だけを通常の参照先として登録する`() {
         val ws = load(
             contract("additions", "追加一覧", addition),
-            contract("entities", "確定エンティティ一覧", """
-                entities:
-                  - id: ENT-todo
-                    items:
-                      - {id: FLD-todo.version, key: version, type: TYP-int, base: int, required: false, default: 1}
-                    operations:
-                      - id: OPS-todo.edit
-                        writes:
-                          - {id: CRUD-todo.edit.version, entity: ENT-todo, operation: OPS-todo.edit, item: FLD-todo.version, crud: U}
+            contract("entities/todo", "確定したエンティティ", """
+                id: ENT-todo
+                seq: '01'
+                items:
+                  - {id: FLD-todo.version, key: version, type: TYP-int, base: int, required: false, default: 1}
+                operations:
+                  - id: OPS-todo.edit
+                    writes:
+                      - {id: CRUD-todo.edit.version, entity: ENT-todo, operation: OPS-todo.edit, item: FLD-todo.version, crud: U}
             """),
             contract("types", "確定型一覧", """
                 types: [{id: TYP-int, name: int, base: int, required: false}]
             """),
         )
         assertEquals(emptyList(), errors(ws))
-        assertEquals(listOf("design/entities.yaml"), ids(ws).filter { it.id == "FLD-todo.version" }.map { it.document.value })
-        assertEquals(1, ws.derived.semantic.refs.count { it.document.value == "design/entities.yaml" && it.targetId == "FLD-todo.version" })
+        assertEquals(listOf("design/entities/todo.yaml"), ids(ws).filter { it.id == "FLD-todo.version" }.map { it.document.value })
+        assertEquals(1, ws.derived.semantic.refs.count { it.document.value == "design/entities/todo.yaml" && it.targetId == "FLD-todo.version" })
     }
 
+    // エンティティのレコードは、1 エンティティ 1 文書（文書の根がレコード）
     private val nested = """
-        entities:
-          - id: ENT-todo
-            items:
-              - id: FLD-todo.grid
-                key: grid
-                base: array
+        id: ENT-todo
+        items:
+          - id: FLD-todo.grid
+            key: grid
+            base: array
+            required: false
+            default: []
+            item:
+              base: array
+              required: false
+              item:
+                base: map
                 required: false
-                default: []
-                item:
-                  base: array
+                value:
+                  base: object
                   required: false
-                  item:
-                    base: map
-                    required: false
-                    value:
-                      base: object
-                      required: false
-                      fields:
-                        - {id: FLD-todo.grid.name, key: name, base: string, required: false, maxLength: 100, default: ''}
-              - {id: FLD-todo.done, key: done, base: boolean, required: false, default: false}
-              - {id: FLD-todo.qty, key: qty, base: int, required: false, default: 0}
-              - {id: FLD-todo.memo, key: memo, base: string, required: false}
+                  fields:
+                    - {id: FLD-todo.grid.name, key: name, base: string, required: false, maxLength: 100, default: ''}
+          - {id: FLD-todo.done, key: done, base: boolean, required: false, default: false}
+          - {id: FLD-todo.qty, key: qty, base: int, required: false, default: 0}
+          - {id: FLD-todo.memo, key: memo, base: string, required: false}
     """.trimIndent()
 
     @Test
     fun `配列 マップ object を区別し false ゼロ 空の値と未指定を保存できる`() {
-        val ws = load(contract("entities", "確定エンティティ一覧", nested))
+        val ws = load(contract("entities/todo", "確定したエンティティ", nested))
         assertEquals(emptyList(), errors(ws))
-        val parsed = YamlIO.toAny(YamlIO.parseFirst(nested)!!) as Map<*, *>
-        val entity = (parsed["entities"] as List<*>).single() as Map<*, *>
+        val entity = YamlIO.toAny(YamlIO.parseFirst(nested)!!) as Map<*, *>
         val fields = (entity["items"] as List<*>).map { it as Map<*, *> }.associateBy { it["key"] }
         assertEquals(false, fields.getValue("done")["default"])
         assertEquals(0, fields.getValue("qty")["default"])
@@ -157,9 +156,9 @@ class TodosDesignContractTest {
         assertFalse(fields.getValue("memo").containsKey("default"))
         val value = ((fields.getValue("grid")["item"] as Map<*, *>)["item"] as Map<*, *>)["value"] as Map<*, *>
         assertEquals("", ((value["fields"] as List<*>).single() as Map<*, *>)["default"])
-        val invalid = load(contract("entities", "確定エンティティ一覧", nested.replace("maxLength: 100", "maxLength: 長い")))
+        val invalid = load(contract("entities/todo", "確定したエンティティ", nested.replace("maxLength: 100", "maxLength: 長い")))
         assertTrue(errors(invalid).any { "item.item.value.fields[0].maxLength" in it }, errors(invalid).toString())
-        val typo = load(contract("entities", "確定エンティティ一覧", nested.replace("maxLength: 100", "maxLenght: 100")))
+        val typo = load(contract("entities/todo", "確定したエンティティ", nested.replace("maxLength: 100", "maxLenght: 100")))
         assertTrue(errors(typo).any { "maxLenght" in it }, errors(typo).toString())
     }
 
@@ -187,35 +186,34 @@ class TodosDesignContractTest {
     @Test
     fun `複数の参照先と絞り込みの層と属性の根拠を保持できる`() {
         val text = """
-            entities:
-              - {id: ENT-a}
-              - {id: ENT-b}
-              - id: ENT-todo
-                items:
-                  - id: FLD-todo.related
-                    key: related
-                    base: ref
-                    required: false
-                    maxLength: 100
-                    reference:
-                      target: entity
-                      relation: related-to
-                      entities: [ENT-a, ENT-b]
-                      scope: {schemaIds: [a, b], documentIds: [a-list, b-list]}
-                      idPatternLayers: [['A-*', 'B-*'], ['*-001']]
-                    attributeStates: {maxLength: present, minLength: unconstrained, format: not-applicable}
-                    origins:
-                      - {kind: derived, source: common#番号, attribute: maxLength, value: 200}
-                      - {kind: correction, source: COR-001, attribute: maxLength, value: 100, reason: 外部仕様}
+            id: ENT-todo
+            items:
+              - id: FLD-todo.related
+                key: related
+                base: ref
+                required: false
+                maxLength: 100
+                reference:
+                  target: entity
+                  relation: related-to
+                  entities: [ENT-a, ENT-b]
+                  scope: {schemaIds: [a, b], documentIds: [a-list, b-list]}
+                  idPatternLayers: [['A-*', 'B-*'], ['*-001']]
+                attributeStates: {maxLength: present, minLength: unconstrained, format: not-applicable}
+                origins:
+                  - {kind: derived, source: common#番号, attribute: maxLength, value: 200}
+                  - {kind: correction, source: COR-001, attribute: maxLength, value: 100, reason: 外部仕様}
         """.trimIndent()
-        val ws = load(contract("entities", "確定エンティティ一覧", text))
+        // 参照先のエンティティも、1 エンティティ 1 文書
+        val others = listOf("a", "b").map { contract("entities/$it", "確定したエンティティ", "id: ENT-$it") }.toTypedArray()
+        val ws = load(*others, contract("entities/todo", "確定したエンティティ", text))
         assertEquals(emptyList(), errors(ws))
-        assertEquals(setOf("ENT-a", "ENT-b"), ws.derived.semantic.refs.filter { it.document.value == "design/entities.yaml" }.map { it.targetId }.toSet())
+        assertEquals(setOf("ENT-a", "ENT-b"), ws.derived.semantic.refs.filter { it.document.value == "design/entities/todo.yaml" }.map { it.targetId }.toSet())
         val parsed = YamlIO.toAny(YamlIO.parseFirst(text)!!) as Map<*, *>
-        val item = (((parsed["entities"] as List<*>).last() as Map<*, *>)["items"] as List<*>).single() as Map<*, *>
+        val item = (parsed["items"] as List<*>).single() as Map<*, *>
         assertEquals(listOf(listOf("A-*", "B-*"), listOf("*-001")), (item["reference"] as Map<*, *>)["idPatternLayers"])
         assertEquals(2, (item["origins"] as List<*>).size)
-        assertTrue(errors(load(contract("entities", "確定エンティティ一覧", text.replace("target: entity", "target: table")))).isNotEmpty())
+        assertTrue(errors(load(*others, contract("entities/todo", "確定したエンティティ", text.replace("target: entity", "target: table")))).isNotEmpty())
     }
 
     @Test
@@ -248,8 +246,8 @@ class TodosDesignContractTest {
         val wrongId = addition.replace("designId: FLD-todo.version", "id: FLD-todo.version")
         assertTrue(errors(load(contract("additions", "追加一覧", wrongId))).isNotEmpty())
         val final = nested.replace("maxLength: 100", "maxLength: 100, attributeStates: {maxLength: unresolved}")
-        assertTrue(errors(load(contract("entities", "確定エンティティ一覧", final))).any { "unresolved" in it })
-        val secondCrud = nested.replace("id: ENT-todo", "id: ENT-todo\n    crud: []")
-        assertTrue(errors(load(contract("entities", "確定エンティティ一覧", secondCrud))).any { "crud" in it })
+        assertTrue(errors(load(contract("entities/todo", "確定したエンティティ", final))).any { "unresolved" in it })
+        val secondCrud = nested.replace("id: ENT-todo", "id: ENT-todo\ncrud: []")
+        assertTrue(errors(load(contract("entities/todo", "確定したエンティティ", secondCrud))).any { "crud" in it })
     }
 }

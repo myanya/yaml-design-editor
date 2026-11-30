@@ -224,7 +224,7 @@ rules:
                     $copy: .
       provides:
         $copy: provides
-      # エンティティから見た書込（entities.yaml の CRUD の項目）
+      # エンティティから見た書込（エンティティのレコードの CRUD の項目）
       writes:
         $each:
           $view: basic-model-entities

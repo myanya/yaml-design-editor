@@ -59,7 +59,7 @@ class TodosEntityFoundationTest {
         assertEquals(emptyList(), plan.errors)
         assertTrue(session.apply(plan.transaction).ok)
         assertTrue(session.save().ok)
-        val todo = list(doc(dir, "design/basic/final/entities.yaml"), "entities").single { it["id"] == "ENT-todo" }
+        val todo = doc(dir, TodosSysdevFiles.entityFile("todo"))
         val record = list(todo, "items").single { it["id"] == "FLD-todo.title" }
         assertEquals(100, record["maxLength"])
         // 根拠（origins）には、業務モデルの宣言を、明記（derived。原文の場所つき）と継承（inherited）に分けて残す
@@ -71,7 +71,7 @@ class TodosEntityFoundationTest {
         assertTrue(declarations.any { it["kind"] == "inherited" && it["path"] == listOf("definitions", "一行の文") && (it["value"] as Map<*, *>)["maxLength"] == 100 })
         // 根拠の中の値は、確定項目の ID として索引に登録しない（同じ ID の出現は、レコードの 1 か所だけ）
         val fresh = WorkspaceSession(FileSystemDocumentStore(dir))
-        assertEquals(listOf("design/basic/final/entities.yaml"), fresh.derived.semantic.ids.getValue("FLD-todo.title").map { it.document.value })
+        assertEquals(listOf(TodosSysdevFiles.entityFile("todo")), fresh.derived.semantic.ids.getValue("FLD-todo.title").map { it.document.value })
         assertTrue(Generators.plan(fresh, setOf("basic-entities")).upToDate)
     }
 
@@ -113,13 +113,14 @@ class TodosEntityFoundationTest {
         val ws = Workspace.open(root)
         val catalog = Views.load(ws.root, ws.schemas)
         assertEquals(emptyList(), catalog.errors)
-        val entities = list(doc(root, "design/basic/final/entities.yaml"), "entities")
+        val entities = TodosSysdevFiles.entities(root)
         for (entity in entities) {
             val id = entity["id"].toString()
-            // 該当するのは確定項目のエンティティ（ENT-*）で、根は entities.yaml の中のその要素
+            // 該当するのは確定項目のエンティティ（ENT-*）で、根は、そのエンティティのファイル（1 エンティティ 1 ファイル）の根
             val (sheet, occurrence) = assertNotNull(catalog.elementViewFor(id, ws.index.occurrences(id)), id)
             assertEquals("entity-definition-sheet", sheet.id)
-            assertEquals("design/basic/final/entities.yaml", occurrence.document.value)
+            assertEquals(TodosSysdevFiles.entityFile(entity["source"].toString()), occurrence.document.value)
+            assertEquals(emptyList(), occurrence.path)
             val sections = Views.resolveDocument(sheet, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = occurrence.path)
             assertEquals(
                 listOf("概要", "項目", "操作と、書く項目", "項目 × 操作", "子要素 × 操作（C＝追加する・U＝変える・D＝削除する）", "子要素: {label}", "子要素: {label}"),
@@ -170,14 +171,14 @@ class TodosEntityFoundationTest {
         assertEquals("更新", value(comment, "作成・更新"))
         assertEquals(setOf("コメント一覧", "更新日"), (value(comment, "書く項目") as List<*>).toSet())
         assertEquals(listOf("コメント一覧", "コメント一覧"), rows(ws, "entity-definition-review-nested", "ENT-todo").take(2).map { value(it, "親の項目") })
-        // 文書ビューとしては entities.yaml に当たらない（編集画面のビューのタブには出ない）
-        assertEquals(null, catalog.docViewFor("design/basic/final/entities.yaml", "basic-entity-list")?.takeIf { it.id == "entity-definition-sheet" })
+        // 文書ビューとしては、エンティティのファイルに当たらない（編集画面のビューのタブには出ない。個票は、要素（ENT-）から開く）
+        assertEquals(null, catalog.docViewFor(TodosSysdevFiles.entityFile("todo"), "basic-entity-list")?.takeIf { it.id == "entity-definition-sheet" })
     }
 
     @Test
     fun `子要素への作用は 業務モデルの追加する 入れ替える 削除するから導き 子要素ごとの表は確定項目と一致する`() {
         val ws = Workspace.open(root)
-        val entities = list(doc(root, "design/basic/final/entities.yaml"), "entities")
+        val entities = TodosSysdevFiles.entities(root)
         val todo = entities.single { it["id"] == "ENT-todo" }
         fun write(action: String, item: String) = list(list(todo, "operations").single { it["action"] == action }, "writes").single { it["item"] == "FLD-todo.$item" }
         // 追加する（insert）＝C と、そのとき書く子の項目
@@ -246,7 +247,7 @@ class TodosEntityFoundationTest {
     @Test
     fun `全項目の基底と C U 表は生成原本と一致し 書込の無い項目も残る`() {
         val ws = Workspace.open(root)
-        val entities = list(doc(root, "design/basic/final/entities.yaml"), "entities")
+        val entities = TodosSysdevFiles.entities(root)
         var writes = 0
         for (entity in entities) {
             val id = entity["id"].toString()
@@ -312,7 +313,7 @@ class TodosEntityFoundationTest {
         assertTrue("name VARCHAR(100) NOT NULL" in ddl, ddl)
         assertTrue("summary VARCHAR(100) DEFAULT '' NOT NULL" in ddl, ddl)
         assertTrue("-- 改訂TODO（トランザクション）" in ddl, ddl)
-        val rawTitle = list(list(doc(dir, "design/basic/final/entities.yaml"), "entities").single { it["id"] == "ENT-todo" }, "items").single { it["key"] == "title" }
+        val rawTitle = list(doc(dir, TodosSysdevFiles.entityFile("todo")), "items").single { it["key"] == "title" }
         assertEquals(30, rawTitle["maxLength"], "保存する確定項目とビューは同じオーバーライド後の値")
         assertEquals("present", (rawTitle["attributeStates"] as Map<*, *>)["maxLength"])
         assertTrue("maxLength: 40" in Files.readString(common), "業務モデルの原文は変更しない")
@@ -394,13 +395,14 @@ class TodosEntityFoundationTest {
             "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版, start: 1}, reason: 検査}]" to
                 listOf("basic-document-input-gate", "方式の指定 SPC-900 の設定 start", "同時更新の版（optimistic-lock）の設定は、key・label だけです"),
         )
-        val before = Files.readString(dir.resolve("design/basic/final/entities.yaml"))
+        fun saved() = TodosSysdevFiles.entities(dir).map { it["source"].toString() }.associateWith { Files.readString(dir.resolve(TodosSysdevFiles.entityFile(it))) }
+        val before = saved()
         for ((input, expected) in cases) {
             Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), "$input\n")
             val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables"))
             assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$input: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty())
-            assertEquals(before, Files.readString(dir.resolve("design/basic/final/entities.yaml")))
+            assertEquals(before, saved())
         }
         Files.delete(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"))
         // 作っていない区分の割当
@@ -466,6 +468,9 @@ class TodosEntityFoundationTest {
         // 確定値の検証結果は、検証したファイルの一覧だけを持つ（レコードのコピーを持たない）
         val checked = doc(root, "design/basic/composed/final.yaml")
         assertEquals(setOf("id", "status", "validated"), checked.keys)
-        assertEquals(listOf("design/basic/final/entities.yaml", "design/basic/final/types.yaml", "design/basic/final/classes.yaml"), checked["validated"])
+        // エンティティは 1 エンティティ 1 ファイル。並びは seq（業務モデルでの並び順）で、ファイルの名前の順（todo-task が todo より先）ではない
+        assertEquals(listOf("category", "tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile) + listOf("design/basic/final/types.yaml", "design/basic/final/classes.yaml"), checked["validated"])
+        assertEquals(listOf("01" to "ENT-category", "02" to "ENT-tag", "03" to "ENT-todo", "04" to "ENT-todo-task"), TodosSysdevFiles.entities(root).map { it["seq"] to it["id"] })
+        assertTrue(Files.notExists(root.resolve("design/basic/final/entities.yaml")), "全エンティティの 1 ファイルは無い")
     }
 }

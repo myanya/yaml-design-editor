@@ -31,11 +31,12 @@ input:
 build:
   id: SYS-system-review
   status: validated
+  # 検証したファイル: $validate に渡した文書の場所（いまの場所は $validate の結果＝場所 → 内容）
   validated:
-    - design/basic/final/entities.yaml
-    - design/basic/final/types.yaml
-    - design/basic/final/classes.yaml
-    - design/detail/final/tables.yaml
+    $eachEntry: .
+    $flatten: true
+    $build:
+      - $key
 rules:
   - id: validate-system
     with:
@@ -47,31 +48,38 @@ rules:
           $of: schemas
         scopes:
           - business
+        # 文書の場所 → 内容。エンティティは 1 エンティティ 1 ファイルなので、場所をレコードから組み立てる（$entries）
         documents:
-          design/basic/final/entities.yaml:
-            entities:
-              $each:
-                $view: basic-model-entities
-              $build:
-                $copy: values.record
-          design/basic/final/types.yaml:
-            types:
-              $each:
-                $view: basic-model-types
-              $build:
-                $copy: values.record
-          design/basic/final/classes.yaml:
-            classes:
-              $each:
-                $view: system-classes-input
-              $build:
-                $copy: values.record
-          design/detail/final/tables.yaml:
-            $apply: record-row
-            $with:
-              row:
-                $view: physical-final-input
-                $one: true
+          $entries:
+            $concat:
+              - $each:
+                  $view: basic-model-entities
+                $build:
+                  key:
+                    $format: design/basic/final/entities/{values.record.source}.yaml
+                  value:
+                    $copy: values.record
+              - - key: design/basic/final/types.yaml
+                  value:
+                    types:
+                      $each:
+                        $view: basic-model-types
+                      $build:
+                        $copy: values.record
+                - key: design/basic/final/classes.yaml
+                  value:
+                    classes:
+                      $each:
+                        $view: system-classes-input
+                      $build:
+                        $copy: values.record
+                - key: design/detail/final/tables.yaml
+                  value:
+                    $apply: record-row
+                    $with:
+                      row:
+                        $view: physical-final-input
+                        $one: true
   - id: record-row
     with:
       - row

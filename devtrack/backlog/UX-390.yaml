@@ -1,0 +1,18 @@
+id: UX-390
+title: ビューの行の並び（order）で、行の要素を含む親の要素の値を使えない。親を 1 件 1 ファイルに分けると、子の行の親の間の順が、ファイルの名前の順になる
+status: todo
+kind: feature
+origin_on: 2026-11-30
+origin: todos-sysdev のステップ 5-4（基本設計のエンティティのレコードを、エンティティごとのファイルに分ける）で、ビューの行の順を変更前と比べたとき
+memo: |-
+  ビューの order は、行の要素の値（order.path）か、出現のファイルと文書の中の順（order.schemaId / fileGlob）のどちらか 1 つで並べる（VirtualViews.sortRows）。
+  行の要素を含む親の要素（クエリ行で束縛した別の要素）の値では並べられず、2 つの鍵（親の値 → 文書の中の順）も書けない。
+  todos-sysdev で、エンティティ（ENT-）を 1 エンティティ 1 ファイルに分けた。ENT- を行にするビューは、レコードの seq と order: { path: seq } で、業務モデルでの並び順を保てる。
+  ENT- の中の要素（FLD-・OPS-）を行にするビュー（entity-definition-items・-review-items・-operations・-review-operations・-crud・-children と、生成用の basic-model-fields）は、
+  order: { schemaId: basic-entity-list } のままで、エンティティで絞らないときのエンティティの間の順が、ファイルのパスの文字の順になった（category・tag・todo-task・todo。変更前は category・tag・todo・todo-task）。
+  エンティティの中の順と、行の集合は変わらない。エンティティを受け取る値（entity）で絞ったとき（ダッシュボード「エンティティ定義書」と個票の使い方）は、変更前と同じ。
+  列を要素ごとに広げる each.order（entity-definition-crud・-children の操作の列）も、同じくファイルの名前の順になる。
+  操作（ACT-）の入力を並べる operation-definition-inputs（order: { schemaId: basic-operation }）も、操作の間はファイルの名前の順である（操作は最初から 1 件 1 ファイル）。
+  対応の候補: order に、束縛した要素の値を読む書き方（例 order: [{ of: e, path: seq }, { schemaId: … }]）を足す。または、サンプルの側で、子のレコードに全体の並び順の値を持たせる。
+features:
+  - X-10

@@ -7,7 +7,7 @@ rows:
     - node: { id: "ENT-*", bind: e }
   where:
     - { of: e, path: id, equals: $entity }
-order: { schemaId: basic-entity-list }
+order: { path: seq }
 columns:
   - label: 名称
     path: label

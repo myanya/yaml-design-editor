@@ -291,10 +291,9 @@ class TodosSystemDocumentsTest {
 
     @Test
     fun `方式の指定は区分のエンティティに項目を追加し テーブルの列まで届く`() {
-        fun entities(text: String) = rows(raw(text), "entities").associateBy { it["id"] }
         fun items(entity: Map<*, *>) = rows(entity, "items")
         // サンプルは、区分 CLS-transaction を対象に、同時更新を版で検出する方式（optimistic-lock）を指定している
-        val final = entities(Files.readString(sample.resolve("design/basic/final/entities.yaml")))
+        val final = TodosSysdevFiles.entities(sample).associateBy { it["id"] }
         val version = items(final.getValue("ENT-todo")).single { it["id"] == "FLD-todo.version" }
         assertEquals("SPC-optimistic-lock", version["addedBy"])
         assertEquals(listOf("int", true, 0, "revision"), listOf(version["base"], version["required"], version["default"], version["auto"]))
@@ -349,8 +348,9 @@ class TodosSystemDocumentsTest {
         without.write(DocumentId(corrections), text.substring(0, start))
         val plan = Generators.plan(WorkspaceSession(without))
         assertEquals(emptyList(), plan.errors)
-        val regenerated = entities(plan.outputs.single { it.document.value == "design/basic/final/entities.yaml" }.text)
-        assertTrue(regenerated.values.flatMap(::items).none { it["key"] == "version" })
+        val regenerated = plan.outputs.filter { it.generator == "basic-entities" }.map { raw(it.text) }
+        assertEquals(listOf("ENT-category", "ENT-tag", "ENT-todo", "ENT-todo-task"), regenerated.map { it["id"] })
+        assertTrue(regenerated.flatMap(::items).none { it["key"] == "version" })
         // 接続していない方式は、確定の前に止める
         val unknown = store()
         unknown.write(DocumentId(corrections), text.replace("rule: optimistic-lock", "rule: audit-trail"))

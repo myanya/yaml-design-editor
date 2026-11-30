@@ -1,0 +1,171 @@
+# 生成物（basic-entities）: 手で直さず、業務モデルか生成の定義（design/basic/basic-entities.yaml）を直して作り直します（CLI generate）。
+id: ENT-tag
+label: タグ
+description: TODO に付ける目印です。1 件の TODO に、いくつでも付けられます。
+source: tag
+seq: '02'
+title: FLD-tag.name
+numbering:
+  item: FLD-tag.id
+  path: id
+  prefix: TAG-
+  digits: 3
+  description: 「TAG-」に 3 桁の番号を続ける（使われている番号の次）
+documents:
+  - tag-list
+items:
+  - id: FLD-tag.id
+    key: id
+    seq: '01'
+    owner: ENT-tag
+    path:
+      - fields
+      - id
+    source: tag.id
+    label: ID
+    description: 追加時にTAG-001形式で自動採番します。TODOからこのIDを参照します。
+    base: id
+    required: true
+    pattern: ^TAG-[0-9]{3,}$
+    type: TYP-common.タグ番号
+    attributeStates:
+      type: present
+      base: present
+      required: present
+      default: unconstrained
+      auto: not-applicable
+      minLength: not-applicable
+      maxLength: not-applicable
+      pattern: present
+      min: not-applicable
+      max: not-applicable
+      values: not-applicable
+      unique: not-applicable
+      multiline: not-applicable
+      format: not-applicable
+    origins:
+      - kind: derived
+        source: tag.id
+      - kind: inherited
+        source: common
+        document: .yde/schemas/business/common.yaml
+        path:
+          - definitions
+          - タグ番号
+        value:
+          type: id
+          pattern: ^TAG-[0-9]{3,}$
+          placeholder: TAG-001
+          sample: TAG-001
+          description: 「TAG-」と 3 桁以上の数字。
+      - kind: derived
+        source: tag-list
+        document: .yde/schemas/business/tag-list.yaml
+        path:
+          - root
+          - fields
+          - 0
+          - item
+          - fields
+          - 0
+        value:
+          key: id
+          label: ID
+          type: common#タグ番号
+          required: true
+          description: 追加時にTAG-001形式で自動採番します。TODOからこのIDを参照します。
+  - id: FLD-tag.name
+    key: name
+    seq: '02'
+    owner: ENT-tag
+    path:
+      - fields
+      - name
+    source: tag.name
+    label: タグ名
+    base: string
+    required: true
+    maxLength: 100
+    pattern: ^[^\r\n]*$
+    type: TYP-common.一行の文
+    attributeStates:
+      type: present
+      base: present
+      required: present
+      default: unconstrained
+      auto: not-applicable
+      minLength: unconstrained
+      maxLength: present
+      pattern: present
+      min: not-applicable
+      max: not-applicable
+      values: not-applicable
+      unique: not-applicable
+      multiline: unconstrained
+      format: not-applicable
+    origins:
+      - kind: derived
+        source: tag.name
+      - kind: inherited
+        source: builtin-types
+        path:
+          - definitions
+          - line
+        value:
+          type: string
+          pattern: ^[^\r\n]*$
+      - kind: inherited
+        source: common
+        document: .yde/schemas/business/common.yaml
+        path:
+          - definitions
+          - 一行の文
+        value:
+          type: line
+          maxLength: 100
+          placeholder: 1 行で簡潔に
+      - kind: derived
+        source: tag-list
+        document: .yde/schemas/business/tag-list.yaml
+        path:
+          - root
+          - fields
+          - 0
+          - item
+          - fields
+          - 1
+        value:
+          key: name
+          label: タグ名
+          type: common#一行の文
+          role: title
+          required: true
+operations:
+  - seq: '01'
+    id: OPS-tag.add-tag
+    action: add-tag
+    label: タグを追加する
+    crud: C
+    writes:
+      - id: CRUD-tag.add-tag.name
+        entity: ENT-tag
+        operation: OPS-tag.add-tag
+        item: FLD-tag.name
+        crud: C
+        origins:
+          - kind: derived
+            source: OPS-tag.add-tag
+    origins:
+      - kind: derived
+        source: add-tag
+identifiers:
+  - FLD-tag.id
+entityClass: CLS-master
+origins:
+  - kind: derived
+    source: tag
+  - kind: rule
+    source: SPC-class-ENT-tag
+    value:
+      entityClass: CLS-master
+    reason: データの役割に基づきエンティティ区分を指定する

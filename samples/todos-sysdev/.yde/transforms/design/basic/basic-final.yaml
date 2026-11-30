@@ -1,7 +1,7 @@
 id: basic-final
 name: 基本設計の確定値の検証（型・区分・エンティティ）
 description: >-
-  基本設計の型・区分・エンティティのレコード（design/basic/final/types.yaml・classes.yaml・entities.yaml）を、
+  基本設計の型・区分・エンティティのレコード（design/basic/final/types.yaml・classes.yaml・entities/<エンティティ>.yaml）を、
   設計のスキーマと、業務モデルのスキーマとビューを含むスキーマ一式で検証する（スキーマと ID 参照）。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
   人が書くオーバーライドと方式の指定の対象（target）が、確定したレコードへの参照として解決できることも、ここで検証する。
   レコードを作るのは basic-types・basic-classes・basic-entities で、この定義は確定の後に検証だけを行う（3 本に依存する。3 本はこの定義を読まない）。
@@ -37,10 +37,14 @@ input:
 build:
   id: CMP-basic-final
   status: validated
+  # 検証したファイル: $validate に渡した文書の場所（いまの場所は $validate の結果＝場所 → 内容）。検証用に組み立てた文書（finalization-gate.yaml）は除く
   validated:
-    - design/basic/final/entities.yaml
-    - design/basic/final/types.yaml
-    - design/basic/final/classes.yaml
+    $eachEntry: .
+    $flatten: true
+    $build:
+      - $apply: validated-file
+        $with:
+          file: $key
 rules:
   - id: validate-final
     with:
@@ -52,34 +56,52 @@ rules:
           $of: schemas
         scopes:
           - business
+        # 文書の場所 → 内容。エンティティは 1 エンティティ 1 ファイルなので、場所をレコードから組み立てる（$entries）
         documents:
-          design/basic/final/entities.yaml:
-            entities:
-              $each:
-                $view: basic-model-entities
-              $build:
-                $copy: values.record
-          design/basic/final/types.yaml:
-            types:
-              $each:
-                $view: basic-model-types
-              $build:
-                $copy: values.record
-          design/basic/final/classes.yaml:
-            classes:
-              $each:
-                $view: system-classes-input
-              $build:
-                $copy: values.record
-          # オーバーライドと方式の指定の対象が、確定したレコードにあること（参照として解決できること）
-          finalization-gate.yaml:
-            requests:
-              $concat:
-                - $each:
-                    $view: basic-description-corrections-input
-                  $build:
-                    $copy: values.correction.target
-                - $each:
-                    $view: basic-specifications-input
-                  $build:
-                    $copy: values.record.target
+          $entries:
+            $concat:
+              - $each:
+                  $view: basic-model-entities
+                $build:
+                  key:
+                    $format: design/basic/final/entities/{values.record.source}.yaml
+                  value:
+                    $copy: values.record
+              - - key: design/basic/final/types.yaml
+                  value:
+                    types:
+                      $each:
+                        $view: basic-model-types
+                      $build:
+                        $copy: values.record
+                - key: design/basic/final/classes.yaml
+                  value:
+                    classes:
+                      $each:
+                        $view: system-classes-input
+                      $build:
+                        $copy: values.record
+                # オーバーライドと方式の指定の対象が、確定したレコードにあること（参照として解決できること）
+                - key: finalization-gate.yaml
+                  value:
+                    requests:
+                      $concat:
+                        - $each:
+                            $view: basic-description-corrections-input
+                          $build:
+                            $copy: values.correction.target
+                        - $each:
+                            $view: basic-specifications-input
+                          $build:
+                            $copy: values.record.target
+  # 検証したファイルの一覧に載せる場所（design/ の下の文書）
+  - id: validated-file
+    with:
+      - file
+    when:
+      - of: file
+        path: .
+        startsWith: design/
+    build:
+      $copy: .
+      $of: file

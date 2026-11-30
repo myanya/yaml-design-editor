@@ -532,6 +532,41 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - テスト: `TodosFieldCorrectionsTest` に 3 件を追加（`unique` の 5 入力が全体の生成と部分生成で止まる、`unique` の `true` とキーの一覧の適用とテーブルの一意インデックス、`default` の検査）。
     側面の間の違いのテストは、違う属性が文面に出ることを検証する。`TodosEntityFoundationTest` の「違う型の名前から同じ ID…」は、型・型の中の項目・エンティティの項目の 4 入力が、生成の定義のエラーで止まることを検証する形に変えた。
     受け付けない入力のテストに、同じ ID の入力、方式の指定の組み合わせ、版のキーの重なり、未対応の設定、空の名称、区分でない ID の割当を追加した。
+- 5-4 基本設計のエンティティのレコードを、エンティティごとのファイルに分けた（2026-11-30）。ステップ 5 の最後のタスクである。変えたのは、サンプルの定義・スキーマ・ビュー・テスト・文書だけである（本体は変えていない）。
+  - 置き場所と形: `design/basic/final/entities.yaml`（全エンティティ。2,817 行）を削除し、`design/basic/final/entities/<エンティティ>.yaml`（4 本。`category`・`tag`・`todo`・`todo-task`）にした。
+    - ファイル名は、業務モデルのエンティティ型の ID（レコードの `source`。`ENT-` の後ろ）。操作（`operations/<操作>.yaml`）・画面（`screens/<画面>.yaml`）と同じ規則である。
+    - 文書の根がレコード（`ENT-`）で、`entities:` の配列は無い（操作・画面と同じ形。`documentId` は持たない）。スキーマ `basic-entity-list` の `match` を `design/basic/final/entities/*.yaml`、根を `basic-design-contract#確定したエンティティ` にした
+      （スキーマの ID は変えていない。型 `確定エンティティ一覧` は、使う文書が無くなったので削除した）。
+    - レコードの中身は、`seq` の追加を除いて、変更前と同じである。古い `entities.yaml` の各エンティティのブロック（インデントを戻したもの）と、新しいファイルの本文（見出しと `seq` の行を除く）は、同じ文字だった（スクリプトで照合。4 件・2,815 行）。
+  - 変換定義 `basic-entities`: `each: entities`（業務モデルのエンティティ型ごとに 1 文書）と `output: design/basic/final/entities/{id}.yaml` にした。
+    - `build` は、全エンティティのレコードを組み立ててから（方式の適用と根拠が、ほかのエンティティを読むので、規則は業務モデルを「いまの場所」にして呼ぶ。`$at: .`・`$of: model`）、その要素のレコードを取り出す（規則 `record-of`）。
+      レコードの組み立てを、エンティティの数だけ評価する。全体の生成の時間は、計測で約 14.5 秒 → 約 15.0〜15.8 秒（CLI の起動を含む）。
+    - 検査（`checks`）は変えていない。`each` の展開の前に 1 回だけ評価され、不正な入力のエラーの文面は、変更前と同じである（下の確認）。操作・画面のように `input` でレコードを組み立てる形にしなかったのは、
+      `input` は `checks` より先に評価され、`checks` の「いまの場所」が `input` の結果になるためである（検査が業務モデルを読めなくなり、入力エラーが `input` の中の `$compose` のエラーに変わる）。
+    - 業務モデルからエンティティ型が無くなると、そのファイルは生成が削除する（出力の場所にある、同じ定義の生成物で、作らなかったもの）。古い `entities.yaml` は、出力の場所の外なので、手で削除した。
+  - 並び順: ファイルに分けると配列の順が無いので、エンティティのレコードに `seq`（業務モデルでの並び順。`'01'` から。`source` の次）を持たせた。操作（`ACT-` の `seq`）と同じ方法である。
+    - エンティティ（`ENT-`）を行にするビュー 3 本（`basic-model-entities`・`entity-definition-list`・`entity-definition-summary`）の `order` を、`{ schemaId: basic-entity-list }` から `{ path: seq }` にした。
+      下流（詳細設計のテーブル・テーブルアクセスほか）は、`basic-model-entities` の行の順でエンティティを読むので、並びは変わらない。
+    - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビュー 7 本（`entity-definition-items`・`-review-items`・`-operations`・`-review-operations`・`-crud`・`-children` と、生成用の `basic-model-fields`）は、
+      `order: { schemaId: basic-entity-list }` のままである。**エンティティで絞らないときの、エンティティの間の順が変わった**（`category`・`tag`・`todo`・`todo-task` → `category`・`tag`・`todo-task`・`todo`。ファイルのパスの文字の順）。
+      行の集合と、エンティティの中の順は同じである。エンティティを受け取る値（`entity`）で絞ったとき（ダッシュボード「エンティティ定義書」と個票の使い方）は、行も順も変更前と同じである。
+      `entity-definition-crud`・`-children` の操作の列（`each.order`）も、絞らないときは、ファイルの名前の順になる。
+    - これは、`seq` と `order: { path: seq }` では保てない。ビューの `order` は、行の要素の値か、出現のファイルと文書の中の順のどちらか 1 つで並べるので、行の要素を含むエンティティの `seq` では並べられない（本体の変更が要る。devtrack UX-390）。
+      操作の入力を並べるビュー（`operation-definition-inputs`）も、同じ理由で、操作の間はファイルの名前の順である（以前から）。`basic-model-fields` は、参照元 8 本がどれも ID で 1 件を取得するので、行の順は使われていない。
+  - 確定値の検証（`basic-final`・`system-final`）: `$validate` に渡す文書の場所を、エンティティのレコードの `source` から組み立てる形にした（`$entries`）。検証したファイルの一覧（`validated`）は、`$validate` の結果（場所 → 内容）のキーから作る。
+    - 生成物の変化: `design/basic/composed/final.yaml` と `design/detail/composed/review.yaml` の `validated` が、`design/basic/final/entities.yaml` の 1 行から、エンティティのファイル 4 行（`seq` の順）になった。
+      `review.yaml` は詳細設計の下にあるが、検証したファイルの場所の一覧なので、場所を変えると変わる。ほかの生成物（`design/basic/final/` の `entities/` 以外、`design/detail/**`、プログラム設計）と `app/` は、変更前と同じである。
+  - 確認したこと:
+    - `generate --apply` は `errors: []`、`--check` は `upToDate: true`。`validate` はエラー 0・警告 24（変更前と同じ）。`scripts/generate-app.py --check` は終了コード 0。
+    - ビュー: 全 158 本を、変更前と変更後で解決して比べた（セルの座標の、ファイルと文書の中の場所の違いは、そろえてから比べる）。151 本は行も順も同じ。違うのは、上の 7 本だけである。
+      エンティティを受け取るビュー 8 本（上の 7 本のうち `basic-model-fields` を除く 6 本と、`entity-definition-review-nested`・`-summary`）を、エンティティ 4 つで絞って比べると、32 通りとも同じだった。
+    - 不正な入力（`FLD-todo.due_on` に `maxLength: 5`、`FLD-todo.tags` に `unique: [name]`、存在しない対象 `FLD-nothing.x`、`ENT-todo` に `entityClass: CLS-nothing`）は、作業用コピーで、全体の生成と部分生成（`generate <ws> detail-tables --apply`）の両方が、
+      変更前と同じエラーの文面で止まり、ファイルを変えない。入力を消した後の部分生成は、今までどおり動く（`upToDate: true`）。
+  - テスト（`app-core`）: エンティティのレコードを読むテスト 4 クラス（`TodosEntityFoundationTest`・`TodosSysdevTest`・`TodosSystemDocumentsTest`・`TodosFieldCorrectionsTest`）を、エンティティごとのファイルを読む形にした
+    （`TodosSysdevFiles` に、レコードを `seq` の順に読む `entities` と、ファイルの場所 `entityFile` を追加）。`TodosEntityFoundationTest` は、`seq` と、検証したファイルの一覧の順、古い 1 ファイルが無いことも検証する。
+    `TodosDesignContractTest` は、保存形式の検証を、1 エンティティ 1 文書（`確定したエンティティ`）の形にした。
+  - 依存マップ: `scripts/design-map.json` の注記を直し、5 枚を作り直した（箱の数は変わらない。33・58・42・57）。変換定義は 43 本のまま。設計のスキーマ 63、ビュー 147 も同じ。
+    [移行の進み具合](design-progress.html): タスク 99 件のうち 82 件（ステップ 5 は 15 件のうち 15 件。いまはステップ 6）。目標の形になった箱は 51 のうち 40。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

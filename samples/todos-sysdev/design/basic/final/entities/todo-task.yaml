@@ -1,0 +1,254 @@
+# 生成物（basic-entities）: 手で直さず、業務モデルか生成の定義（design/basic/basic-entities.yaml）を直して作り直します（CLI generate）。
+id: ENT-todo-task
+label: 作業項目
+description: TODO を小分けにした作業です。TODO の中にだけあり、済んでいない作業項目があるうちは TODO を完了できません。
+source: todo-task
+seq: '04'
+parent: ENT-todo
+parentField: FLD-todo.tasks
+title: FLD-todo-task.title
+numbering:
+  item: FLD-todo-task.id
+  path: id
+  prefix:
+    $format: '{id}-S'
+    $of: owner
+  digits: 2
+  description: 親の ID に「-S」と 2 桁の番号を続ける（使われている番号の次）
+documents:
+  - todo-detail
+items:
+  - id: FLD-todo-task.id
+    key: id
+    seq: '01'
+    owner: ENT-todo-task
+    path:
+      - fields
+      - id
+    source: todo-task.id
+    label: ID
+    description: 追加すると自動で振ります（例 TODO-002-S01）。
+    base: id
+    required: true
+    pattern: ^TODO-[0-9]{3,}-S[0-9]{2,}$
+    type: TYP-common.作業項目番号
+    attributeStates:
+      type: present
+      base: present
+      required: present
+      default: unconstrained
+      auto: not-applicable
+      minLength: not-applicable
+      maxLength: not-applicable
+      pattern: present
+      min: not-applicable
+      max: not-applicable
+      values: not-applicable
+      unique: not-applicable
+      multiline: not-applicable
+      format: not-applicable
+    origins:
+      - kind: derived
+        source: todo-task.id
+      - kind: inherited
+        source: common
+        document: .yde/schemas/business/common.yaml
+        path:
+          - definitions
+          - 作業項目番号
+        value:
+          type: id
+          pattern: ^TODO-[0-9]{3,}-S[0-9]{2,}$
+          placeholder: TODO-001-S01
+          sample: TODO-001-S01
+          description: TODO の番号・「-S」・2 桁以上の数字。追加すると、その TODO の中の続き番号を自動で振ります。
+      - kind: derived
+        source: common
+        document: .yde/schemas/business/common.yaml
+        path:
+          - definitions
+          - 作業項目
+          - fields
+          - 0
+        value:
+          key: id
+          label: ID
+          type: 作業項目番号
+          required: true
+          description: 追加すると自動で振ります（例 TODO-002-S01）。
+  - id: FLD-todo-task.title
+    key: title
+    seq: '02'
+    owner: ENT-todo-task
+    path:
+      - fields
+      - title
+    source: todo-task.title
+    label: 作業
+    base: string
+    required: true
+    maxLength: 100
+    pattern: ^[^\r\n]*$
+    type: TYP-common.一行の文
+    attributeStates:
+      type: present
+      base: present
+      required: present
+      default: unconstrained
+      auto: not-applicable
+      minLength: unconstrained
+      maxLength: present
+      pattern: present
+      min: not-applicable
+      max: not-applicable
+      values: not-applicable
+      unique: not-applicable
+      multiline: unconstrained
+      format: not-applicable
+    origins:
+      - kind: derived
+        source: todo-task.title
+      - kind: inherited
+        source: builtin-types
+        path:
+          - definitions
+          - line
+        value:
+          type: string
+          pattern: ^[^\r\n]*$
+      - kind: inherited
+        source: common
+        document: .yde/schemas/business/common.yaml
+        path:
+          - definitions
+          - 一行の文
+        value:
+          type: line
+          maxLength: 100
+          placeholder: 1 行で簡潔に
+      - kind: derived
+        source: common
+        document: .yde/schemas/business/common.yaml
+        path:
+          - definitions
+          - 作業項目
+          - fields
+          - 1
+        value:
+          key: title
+          label: 作業
+          type: 一行の文
+          role: title
+          required: true
+  - id: FLD-todo-task.done
+    key: done
+    seq: '03'
+    owner: ENT-todo-task
+    path:
+      - fields
+      - done
+    source: todo-task.done
+    label: 済
+    base: boolean
+    required: true
+    default: false
+    type: TYP-boolean
+    attributeStates:
+      type: present
+      base: present
+      required: present
+      default: present
+      auto: not-applicable
+      minLength: not-applicable
+      maxLength: not-applicable
+      pattern: not-applicable
+      min: not-applicable
+      max: not-applicable
+      values: not-applicable
+      unique: not-applicable
+      multiline: not-applicable
+      format: not-applicable
+    origins:
+      - kind: derived
+        source: todo-task.done
+      - kind: derived
+        source: common
+        document: .yde/schemas/business/common.yaml
+        path:
+          - definitions
+          - 作業項目
+          - fields
+          - 2
+        value:
+          key: done
+          label: 済
+          type: boolean
+          required: true
+          default: false
+operations:
+  - seq: '01'
+    id: OPS-todo-task.add-todo-task
+    action: add-todo-task
+    label: 作業項目を追加する
+    crud: C
+    writes:
+      - id: CRUD-todo-task.add-todo-task.id
+        entity: ENT-todo-task
+        operation: OPS-todo-task.add-todo-task
+        item: FLD-todo-task.id
+        crud: C
+        origins:
+          - kind: derived
+            source: OPS-todo-task.add-todo-task
+      - id: CRUD-todo-task.add-todo-task.title
+        entity: ENT-todo-task
+        operation: OPS-todo-task.add-todo-task
+        item: FLD-todo-task.title
+        crud: C
+        origins:
+          - kind: derived
+            source: OPS-todo-task.add-todo-task
+      - id: CRUD-todo-task.add-todo-task.done
+        entity: ENT-todo-task
+        operation: OPS-todo-task.add-todo-task
+        item: FLD-todo-task.done
+        crud: C
+        origins:
+          - kind: derived
+            source: OPS-todo-task.add-todo-task
+    origins:
+      - kind: derived
+        source: add-todo-task
+  - seq: '02'
+    id: OPS-todo-task.todo-task.finish
+    action: todo-task.finish
+    label: 作業項目を済にする
+    crud: U
+    writes:
+      - id: CRUD-todo-task.todo-task.finish.done
+        entity: ENT-todo-task
+        operation: OPS-todo-task.todo-task.finish
+        item: FLD-todo-task.done
+        crud: U
+        origins:
+          - kind: derived
+            source: OPS-todo-task.todo-task.finish
+    origins:
+      - kind: derived
+        source: todo-task.finish
+identifiers:
+  - FLD-todo-task.id
+entityClass: CLS-transaction
+origins:
+  - kind: derived
+    source: todo-task
+  - kind: rule
+    source: SPC-class-ENT-todo-task
+    value:
+      entityClass: CLS-transaction
+    reason: データの役割に基づきエンティティ区分を指定する
+  - kind: rule
+    source: SPC-optimistic-lock
+    value:
+      heldBy: ENT-todo
+    reason: 版は、集約のルート（親を持たないエンティティ）に持ちます。子エンティティには追加しません

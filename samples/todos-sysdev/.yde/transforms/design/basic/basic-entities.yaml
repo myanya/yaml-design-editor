@@ -7,7 +7,9 @@ description: >-
   同じ項目を持つ側面の間の値の違い（agreement）は $compose が、項目の値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・書けない形の unique）と、
   同じ ID のレコード、方式が追加する項目のキーの重なりは $fail が、正規表現として読めない形（pattern）、書式として読めない format、配列の要素の形に合わない unique、
   基底の種類と選択肢に合わない default は $validate が止める。受け付けない属性と方式、同じ ID の入力、方式の指定の組み合わせは、入力バリデーション（basic-document-input-gate）が止める。
-  値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values にある
+  値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values にある。
+  レコードは 1 エンティティ 1 ファイル（design/basic/final/entities/<業務モデルのエンティティ型の ID>.yaml）にする。ファイルに分けると配列の順が無くなるので、
+  業務モデルでの並び順を seq に持たせる（参照元は、ビューの order の path: seq で、業務モデルと同じ順に並べる）
 scope: business
 dependsOn:
   - basic-document-input-gate
@@ -15,7 +17,8 @@ dependsOn:
   - basic-classes
 uses:
   - basic-values
-output: design/basic/final/entities.yaml
+each: entities
+output: design/basic/final/entities/{id}.yaml
 checks:
   # 項目へのオーバーライド。競合と対象の無いもの（field-overrides の $compose）、値の制約の入力エラー（$fail）、側面の間の値の違い（$compose）。
   # 後の 2 つは、合成したオーバーライド（sets）を読むので、1 つの検査にまとめる
@@ -58,17 +61,47 @@ checks:
           sets: []
   # 割り当てた区分（方式 entity-class の設定と、オーバーライドの entityClass）が、作った区分にあること
   - $apply: assigned-classes
+# いまの場所は、業務モデルのエンティティ型 1 つ（each の要素）。レコードは全エンティティをまとめて組み立て（方式の適用と根拠は、ほかのエンティティを読む）、この要素のレコードを取り出す
 build:
-  entities:
-    $apply: finalize
-    $with:
-      # 宣言の対応付け（エンティティの項目）
-      targets:
-        $apply: entity-targets
-      # 項目へのオーバーライド（項目の ID ごと）
-      sets:
-        $apply: field-overrides
+  $apply: record-of
+  $with:
+    name:
+      $copy: id
+    records:
+      $apply: finalize
+      $at: .
+      $of: model
+      $with:
+        # 宣言の対応付け（エンティティの項目）
+        targets:
+          $apply: entity-targets
+          $at: .
+          $of: model
+        # 項目へのオーバーライド（項目の ID ごと）
+        sets:
+          $apply: field-overrides
+          $at: .
+          $of: model
 rules:
+  # 業務モデルのエンティティ型 name のレコード（records＝全エンティティのレコード）
+  - id: record-of
+    with:
+      - records
+      - name
+    build:
+      $apply: first-of
+      $with:
+        list:
+          $each: .
+          $of: records
+          $build:
+            $when:
+              - path: source
+                equals:
+                  $copy: .
+                  $of: name
+            $then:
+              $copy: .
   # 入口。レコードを組み立て、方式（同時更新の版）を適用する。前提: いまの場所は業務モデル（model）
   - id: finalize
     with:
@@ -1246,6 +1279,10 @@ rules:
           $copy: description
         source:
           $copy: id
+        # 業務モデルでの並び順（1 エンティティ 1 ファイルなので、参照元が、エンティティを業務モデルと同じ順に並べるのに使う）
+        seq:
+          $number: $position
+          $as: '00'
         parent:
           $when:
             - path: owner.entity

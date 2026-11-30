@@ -12,7 +12,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * 項目（FLD-）へのオーバーライドを、エンティティのレコード（design/basic/final/entities.yaml）へ直接適用することを検証する。
+ * 項目（FLD-）へのオーバーライドを、エンティティのレコード（design/basic/final/entities/<エンティティ>.yaml）へ直接適用することを検証する。
  * 変換定義は basic-entities の 1 本（規則ライブラリ basic-values）で、業務モデルと人が書く入力を直接読む。
  * 型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す。ADR-0042）。
  * 値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・読めない正規表現・読めない書式・
@@ -49,7 +49,8 @@ class TodosFieldCorrectionsTest {
                 is List<*> -> node.forEach(::walk)
             }
         }
-        walk(raw(plan.outputs.single { it.generator == "basic-entities" }.text))
+        // エンティティのレコードは、1 エンティティ 1 ファイル
+        plan.outputs.filter { it.generator == "basic-entities" }.also { assertTrue(it.isNotEmpty()) }.forEach { walk(raw(it.text)) }
         return found
     }
     private fun records(dir: Path, corrections: String) = records(plan(dir, corrections))
@@ -337,9 +338,9 @@ class TodosFieldCorrectionsTest {
         val session = WorkspaceSession(FileSystemDocumentStore(dir))
         assertTrue(session.apply(Generators.plan(session, setOf("basic-entities")).transaction).ok)
         assertTrue(session.save().ok)
-        val entities = dir.resolve("design/basic/final/entities.yaml")
+        val entities = dir.resolve(TodosSysdevFiles.entityFile("extra"))
         val saved = Files.readString(entities)
-        assertEquals(first.outputs.single { it.generator == "basic-entities" }.text, saved)
+        assertEquals(first.outputs.single { it.document.value == TodosSysdevFiles.entityFile("extra") }.text, saved)
         assertTrue("id: FLD-extra.right.note" in saved, "前回の生成物には、対象の項目がある")
         // 業務モデルから項目を削除する。対象は、前回の生成物ではなく、今回作るレコードで確認する
         val schema = dir.resolve(".yde/schemas/business/extra.yaml")

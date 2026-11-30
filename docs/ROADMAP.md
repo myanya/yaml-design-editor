@@ -943,7 +943,7 @@ orders の写しでは月別・顧客別の集計とチャート、絞り込み�
 | 対象 | ワークスペース内にあるもの | 状態 |
 |---|---|---|
 | 業務モデル | `.yde/schemas/business`・`.yde/views/business` は samples/todos の写し | 変更は todos を先に直し、指示を受けて写す |
-| エンティティ定義書 | `design/basic/final/entities.yaml`・`types.yaml`・`classes.yaml`、補正と指定・追加の入力、ダッシュボード | 再レビュー中。了承済みとは扱わない。UX-339・340・341・342 |
+| エンティティ定義書 | `design/basic/final/entities/<エンティティ>.yaml`・`types.yaml`・`classes.yaml`、補正と指定・追加の入力、ダッシュボード | 再レビュー中。了承済みとは扱わない。UX-339・340・341・342 |
 | テーブル設計書 | `design/detail/final/tables.yaml`、型対応表、索引の台帳、補正一覧、ダッシュボード、DDL | 実装あり、オーナーレビュー継続中 |
 | ほかの設計書 | `design/basic/final`・`design/detail/final` の操作・処理・Mapper・画面・Controller・セッション・ドメイン・エラー・メッセージ | 導出・補正と指定・追加・確定に移行。全体レビュー待ち |
 | 段のルールと補正 | basic・detail の段を宣言。段のルールは無く、基本・詳細とも補正一覧は空（TODO の ID の代表の説明は、業務モデルの側でそろえた。ADR-0042） | 説明の合成に接続。基本の補正はテーブルの生成と DDL に反映。物理名は Mapper、呼出名は処理と Controller に反映 |

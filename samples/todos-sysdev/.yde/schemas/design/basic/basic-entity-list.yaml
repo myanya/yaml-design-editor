@@ -1,8 +1,11 @@
 id: basic-entity-list
 name: 基本設計項目一覧（エンティティ）
 kind: document
-description: 導出・オーバーライド・追加を合成して検査した確定項目。個別ビュー・横断ビュー・詳細生成の共通入力
-match: "design/basic/final/entities.yaml"
+description: >-
+  導出・オーバーライド・追加を合成して検査した確定項目。個別ビュー・横断ビュー・詳細生成の共通入力。
+  1 エンティティ 1 ファイル（design/basic/final/entities/<業務モデルのエンティティ型の ID>.yaml）で、文書の根がエンティティのレコード（ENT-）。
+  ファイルに分けると配列の順が無いので、エンティティの並び順はレコードの seq（業務モデルでの並び順）で持つ。生成物で、手で直さない
+match: "design/basic/final/entities/*.yaml"
 definitions:
   エンティティ参照:
     type: ref
@@ -13,4 +16,4 @@ definitions:
     values: [C, U]
     description: C＝作成（その操作が要素を作るときに書く）・U＝更新（作った後に書き換える）
 root:
-  type: basic-design-contract#確定エンティティ一覧
+  type: basic-design-contract#確定したエンティティ

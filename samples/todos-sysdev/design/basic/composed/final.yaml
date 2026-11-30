@@ -2,6 +2,9 @@
 id: CMP-basic-final
 status: validated
 validated:
-  - design/basic/final/entities.yaml
+  - design/basic/final/entities/category.yaml
+  - design/basic/final/entities/tag.yaml
+  - design/basic/final/entities/todo.yaml
+  - design/basic/final/entities/todo-task.yaml
   - design/basic/final/types.yaml
   - design/basic/final/classes.yaml
