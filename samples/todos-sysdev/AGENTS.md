@@ -13,7 +13,7 @@
 - 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライド `COR-001` を無くしました。基本設計のオーバーライドは、いま 0 件です。
 - 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、レコードを作る 3 本の検査（`checks`。`$fail`・`$compose`・`$validate`）が止めます。
   対応範囲を変えるときは、スキーマ `basic-entity-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
-  - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern` で、生成が止まります。
+  - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern`、書式として読めない `format` で、生成が止まります。
     古い多段のパイプラインでは、業務スキーマを解決し直すとき（`$schemaModel`）に止まっていた入力です。検査を外すと、不正な制約がレコードとテーブルに入ります。
   - 方式の指定は、入力バリデーションが、対象の種類（`entity-class` はエンティティ、`optimistic-lock` は区分）と、必須の設定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`）を検査します。
   - オーバーライドできるのは、`ENT-` の `label`・`description`・`entityClass`、`CLS-`・`OPS-` の `label`・`description`、`FLD-` の `label`・`description` と値の制約（`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`）です。レコードへ直接適用します。

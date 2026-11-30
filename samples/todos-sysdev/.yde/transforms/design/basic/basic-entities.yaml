@@ -5,7 +5,7 @@ description: >-
   項目へのオーバーライド（名称・説明と、型そのものを変えない値の制約）をレコードに適用し、方式の指定（区分の割当 entity-class・同時更新の版 optimistic-lock）を適用して、根拠（origins）を付ける。
   入力エラーは、レコードを作る前の検査（checks）が止める。同じ対象への異なる値のオーバーライド、対象の無いオーバーライドと方式の指定、作っていない区分の割当、
   同じ項目を持つ側面の間の値の違い（agreement）は $compose が、項目の値の制約のオーバーライドの誤り（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲）は $fail が、
-  正規表現として読めない形（pattern）は $validate が止める。受け付けない属性と方式は、入力バリデーション（basic-document-input-gate）が止める。
+  正規表現として読めない形（pattern）と、書式として読めない format は $validate が止める。受け付けない属性と方式は、入力バリデーション（basic-document-input-gate）が止める。
   値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values にある
 scope: business
 dependsOn:
@@ -26,6 +26,11 @@ checks:
         $apply: field-overrides
   # オーバーライドした形（pattern）が、正規表現として読めること
   - $apply: valid-patterns
+  # オーバーライドした書式（format）が、項目の基底の種類の書式として読めること
+  - $apply: valid-formats
+    $with:
+      targets:
+        $apply: entity-targets
   # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象と、割り当てた区分が、作るレコードにあること
   - $apply: requested-records
     $with:
@@ -532,6 +537,82 @@ rules:
                       $copy: values.correction.set.pattern
         documents:
           override-patterns.yaml: {}
+  # オーバーライドした書式（format）を、項目の基底の種類の書式として検証する（数は DecimalFormat、日付・時刻・日時は DateTimeFormatter）。
+  # 正規表現と同じく、変換の条件では検査できないので、オーバーライドごとに、対象の項目と同じ基底の種類で、その書式を持つ項目 1 つのスキーマを組み立てて検証する
+  # （読めなければ、スキーマの解決のエラーで止まる。項目の名前に、オーバーライドの ID と対象が出る）。
+  # targets は宣言の対応付け（entity-targets の出力）。基底の種類に合わない format は、field-checks の $fail が止めるので、ここでは検査しない
+  - id: valid-formats
+    with:
+      - targets
+    build:
+      $validate:
+        schemas:
+          - id: basic-override-formats
+            match: override-formats.yaml
+            root:
+              type: object
+              fields:
+                $each:
+                  $view: basic-description-corrections-input
+                $bind: correction
+                $build:
+                  $when:
+                    - path: values.correction.target
+                      startsWith: FLD-
+                    - path: values.correction.set.format
+                      exists: true
+                  $then:
+                    $apply: format-field
+                    $with:
+                      correction:
+                        $copy: values.correction
+                      # 対象の項目の基底の種類（同じ項目が側面ごとに 1 件ずつあるので、先頭を使う。側面の間の違いは、agreement が止める）
+                      base:
+                        $apply: first-of
+                        $with:
+                          list:
+                            $each: .
+                            $of: targets
+                            $build:
+                              $when:
+                                - path: designId
+                                  equals:
+                                    $copy: values.correction.target
+                                    $of: correction
+                              $then:
+                                $copy: current.base
+        documents:
+          override-formats.yaml: {}
+  # 書式（format）を検証するための項目 1 つ。base は、対象の項目の基底の種類（format を書けない種類と、対象の無いオーバーライドでは、項目を作らない）
+  - id: format-field
+    with:
+      - correction
+      - base
+    when:
+      - of: base
+        path: .
+        oneOf:
+          - int
+          - number
+          - date
+          - time
+          - datetime
+    build:
+      key:
+        $format: オーバーライド {c}（対象 {t}）の format
+        $with:
+          c:
+            $copy: id
+            $of: correction
+          t:
+            $copy: target
+            $of: correction
+      type:
+        $copy: .
+        $of: base
+      format:
+        $copy: set.format
+        $of: correction
   # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象と、割り当てた区分（方式 entity-class の設定と、オーバーライドの entityClass）が、
   # 作るレコードにあること（無ければ $compose が止める）。entities は、エンティティのレコード（candidates の出力。ID だけを読む）。
   # 区分のレコードは、basic-classes が作ったものをビューで読む

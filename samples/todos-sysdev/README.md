@@ -27,7 +27,7 @@
 エンティティと型について人が書くのは `design/basic/inputs/entities/corrections.yaml` のオーバーライドと指定、`design/basic/inputs/entities/additions.yaml` の追加です。
 オーバーライドできるのは、エンティティ（`ENT-`）・項目（`FLD-`）・区分（`CLS-`）・操作（`OPS-`）の名称と説明、エンティティの区分、項目の値の制約（`maxLength`・`required` など、型そのものを変えないもの）で、レコードへ直接適用します。
 型（`TYP-`）の制約と、項目の型・選択肢の変更は、オーバーライドでは受け付けません（生成が止まります）。業務モデルを直します。
-項目の文字数と数の範囲（`minLength`・`maxLength`・`min`・`max`）は、業務モデルより狭める方向にだけ変えられます。基底の種類に合わない属性（例 date の項目に `maxLength`）と、正規表現として読めない `pattern` も、生成が止まります。
+項目の文字数と数の範囲（`minLength`・`maxLength`・`min`・`max`）は、業務モデルより狭める方向にだけ変えられます。基底の種類に合わない属性（例 date の項目に `maxLength`）、正規表現として読めない `pattern`、書式として読めない `format` も、生成が止まります。
 項目の制約を狭めたときは、その項目へ書く操作の入力（`PRM-`）も、操作へのオーバーライドで同じ値に狭めます（入力のほうが緩いままだと、狭める入力と値を示して、生成が止まります）。
 操作について人が書くのは `design/basic/inputs/operations/corrections.yaml` の個別のオーバーライドです（対象は操作 `ACT-` か入力 `PRM-`。例 `target: PRM-complete-todo.result`・`set: { maxLength: 500 }`。置き換えられるのは名称・説明・入力の制約で、状態・前提・効果は業務モデルを直します）。
 設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。詳細設計の方式の指定は `design/detail/inputs/specifications.yaml`、CSS クラスの追加は `design/detail/inputs/appearance/classes.yaml` に書きます。文書へのオーバーライド・指定・追加の入力（`design/detail/inputs/documents/`）は、ドキュメント形式の設計書と一緒に無くなりました。物理設計は `design/detail/inputs/tables/` の入力を使います。

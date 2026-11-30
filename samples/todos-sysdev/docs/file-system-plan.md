@@ -437,6 +437,15 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - テスト: `TodosFieldCorrectionsTest` に 3 件を追加（基底の種類・範囲・正規表現の 6 入力が、古いパイプラインを削除した部分生成でも止まる。操作の名称と区分のオーバーライド。操作の入力の検査）。
     既存の止まるテストに、緩める指定の `minLength`・`min`・`max` と、エラーの文面の形（前置きと後置きが無いこと）を追加した。
     `TodosEntityFoundationTest` の「受け付けない入力…」に、方式の指定の 5 入力と、オーバーライドでの区分の割当を追加した。
+- 5-3 の前の調査と対応（2026-11-30）。古いパイプラインだけが止めていた入力が、もう 1 つあった。書式として読めない `format` のオーバーライドである（既存挙動の変更。部分生成で新しく止まる入力）。
+  - 調査: 作業用コピーで、date の項目 `FLD-todo.due_on` に `format: 'yyyy-bb'`（`DateTimeFormatter` が読めないパターン）を書くと、全体の生成は、古い `basic-field-model` の `$schemaModel` が
+    「format が日付の形（DateTimeFormatter）として読めません」で止めていた。新しい 3 本と `basic-final` は通していた（`format` の値は文字なので、スキーマ検証では止まらない）。古いパイプラインを削除すると、全体の生成でも通る状態だった。
+    基底の種類として読める書式（例 `zzz`・`yyyy/MM/dd`）は、古いパイプラインでも通る。
+  - 対応: `basic-entities` の検査に、規則 `valid-formats` を追加した。`valid-patterns` と同じ方式で、`format` をオーバーライドした項目（`FLD-`）ごとに、対象の項目と同じ基底の種類で、その書式を持つ項目 1 つのスキーマを組み立てて `$validate` に渡す
+    （int・number は `DecimalFormat`、date・time・datetime は `DateTimeFormatter` として、スキーマの定義の検査が検証する）。
+    エラーは「basic-entities.checks: $validate: スキーマを解決できません」で、項目の名前にオーバーライドの ID と対象が出る（例 `オーバーライド COR-900（対象 FLD-todo.due_on）の format`）。
+    `format` を書けない基底の種類は、これまでどおり `$fail` が止める。
+  - 生成物は変わらない（オーバーライドは 0 件）。`basic-entities` は 1,527 → 1,608 行。テスト: `TodosFieldCorrectionsTest` に 1 件を追加（日付と数の読めない書式が止まり、読める書式はレコードに入る）。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

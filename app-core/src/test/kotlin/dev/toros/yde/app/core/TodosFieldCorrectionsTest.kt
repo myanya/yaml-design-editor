@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * 項目（FLD-）へのオーバーライドを、エンティティのレコード（design/basic/final/entities.yaml）へ直接適用することを検証する。
  * 変換定義は basic-entities の 1 本（規則ライブラリ basic-values）で、業務モデルと人が書く入力を直接読む。
  * 型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す。ADR-0042）。
- * 値の制約のオーバーライドの誤り（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・読めない正規表現）は、basic-entities の検査（checks）が止める。
+ * 値の制約のオーバーライドの誤り（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・読めない正規表現・読めない書式）は、basic-entities の検査（checks）が止める。
  */
 class TodosFieldCorrectionsTest {
     private val sample = Path.of("samples/todos-sysdev")
@@ -247,6 +247,31 @@ class TodosFieldCorrectionsTest {
         }
         // 正しい入力は、古いパイプラインが無くても通る
         assertEquals(emptyList(), plan(dir, "[{id: COR-200, target: FLD-todo.title, set: {minLength: 2, maxLength: 60, pattern: '^[^ ].*'}, reason: 狭める}]", target = "detail-tables").errors)
+    }
+
+    @Test
+    fun `書式として読めない format は 部分生成でも止まり 読める書式はレコードへ適用する`() {
+        // 古いパイプラインでは、スキーマの解決（basic-field-model の $schemaModel）が止めていた入力。basic-entities の検査（checks）が、対象の項目と同じ基底の種類の項目のスキーマを組み立てて検証する
+        copy { dir ->
+            val unreadable = plan(dir, "[{id: COR-200, target: FLD-todo.due_on, set: {format: 'yyyy-bb'}, reason: 読めない日付の書式}]", target = "detail-tables")
+            assertTrue(unreadable.errors.any { error ->
+                listOf("basic-entities.checks", "オーバーライド COR-200（対象 FLD-todo.due_on）の format", "format が日付の形（DateTimeFormatter）として読めません: yyyy-bb").all { it in error }
+            }, unreadable.errors.toString())
+            assertTrue(unreadable.outputs.none { it.generator in setOf("basic-entities", "detail-tables") })
+            assertTrue(unreadable.transaction.operations.isEmpty())
+            val readable = plan(dir, "[{id: COR-200, target: FLD-todo.due_on, set: {format: yyyy/MM/dd}, reason: 読める日付の書式}]", target = "detail-tables")
+            assertEquals(emptyList(), readable.errors)
+            assertEquals("yyyy/MM/dd", records(readable).getValue("FLD-todo.due_on")["format"])
+        }
+        // 数の項目は、数の書式（DecimalFormat）として検証する
+        copy(extra = true) { dir ->
+            val unreadable = plan(dir, "[{id: COR-200, target: FLD-extra.qty, set: {format: '#,##0.0.0'}, reason: 読めない数の書式}]")
+            assertTrue(unreadable.errors.any { error ->
+                listOf("basic-entities.checks", "オーバーライド COR-200（対象 FLD-extra.qty）の format", "format が数の形（DecimalFormat）として読めません: #,##0.0.0").all { it in error }
+            }, unreadable.errors.toString())
+            assertTrue(unreadable.transaction.operations.isEmpty())
+            assertEquals("#,##0", records(dir, "[{id: COR-200, target: FLD-extra.qty, set: {format: '#,##0'}, reason: 読める数の書式}]").getValue("FLD-extra.qty")["format"])
+        }
     }
 
     @Test

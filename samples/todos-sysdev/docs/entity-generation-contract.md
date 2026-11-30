@@ -54,7 +54,7 @@
 6. `basic-final` が、3 種のレコードを、スキーマと ID 参照で検証する（業務モデルのスキーマとビュー定義は、`$validate` の `scopes: [business]` で検証にだけ追加する）。オーバーライドと指定の対象が、確定したレコードにあることも検証する。
 
 2〜4 が共有する規則（値の組み立て・宣言の対応付け・確定と根拠）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にある。
-2〜4 の入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）にある。文面を指定して止める検査は `$fail`、対象の有無と競合は `$compose`、正規表現の検証は `$validate` を使う。
+2〜4 の入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）にある。文面を指定して止める検査は `$fail`、対象の有無と競合は `$compose`、正規表現と書式の検証は `$validate` を使う。
 依存関係は `dependsOn` で明示する（2〜4 は 1 に、4 は 2 と 3 に、6 は 2〜4 に依存する）。今回成功した依存出力だけを読み、前回の生成物を隠す。
 ビューと `detail-tables` などの下流は、2〜4 のレコードを読む。6 には依存しないので、部分生成では 6 は実行されない。入力エラーは 1 と、2〜4 の検査が止める。
 循環・競合・型のエラー・受け付けない入力があれば、後続と計画全体の書き込みを止める。
@@ -78,6 +78,7 @@
   `unique` は array、`pattern` は string・id・ref・file・date・time・datetime。スキーマの定義の検査と同じ対応である。
 - 適用後に、`minLength` が `maxLength` を、`min` が `max` を超える指定は受け付けない（別々のオーバーライドが書いた値も、合成した結果で比べる）。
 - 形（`pattern`）は、型の形に追加する（両方を満たす形の配列になる）。正規表現として読めない形は受け付けない。`unique: false` は、指定を外す。
+- 書式（`format`）は、項目の基底の種類の書式として読めるものだけを書ける（int・number は `DecimalFormat`、date・time・datetime は `DateTimeFormatter` のパターン）。
 - `false`・`0`・空文字・空配列はキーが無い場合と区別する。
 
 次のものは受け付けない。原因を示したエラーで、生成が止まる。業務モデルを直す。
@@ -95,12 +96,12 @@
 | 存在しない対象、同じ対象の同じ属性への異なる値、作っていない区分の割当（指定 `entity-class` と、オーバーライドの `entityClass`） | `basic-entities`（区分が対象なら `basic-classes`）の `$compose` |
 | 区分の名前（`name`）の重複、同じ ID の追加 | `basic-classes` の `$compose` |
 | 業務モデルの制約より緩い値、基底の種類に合わない属性、適用後に最小が最大を超える範囲 | `basic-entities` の検査（`$fail`） |
-| 正規表現として読めない `pattern` | `basic-entities` の検査（`$validate`） |
+| 正規表現として読めない `pattern`、書式として読めない `format` | `basic-entities` の検査（`$validate`） |
 | 項目へ直接書く操作の入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、項目より緩い | `basic-operations` の検査（`$fail`） |
 
 - `$fail` で止めたエラーは「定義 ID: 文面」の形で、文面は入力の ID・対象・属性と、直し方を示す。`$compose`・`$validate` で止めたエラーは「定義 ID.checks: …」の形になる。
-- 正規表現として読めるかは、変換の条件では検査できない。`basic-entities` の検査が、オーバーライドごとに、その形を持つ項目 1 つのスキーマを組み立てて `$validate` に渡す。
-  読めなければ、スキーマの解決のエラーになり、項目の名前にオーバーライドの ID と対象が出る（例 `オーバーライド COR-900（対象 FLD-todo.title）の pattern`）。
+- 正規表現として読めるかと、書式として読めるかは、変換の条件では検査できない。`basic-entities` の検査が、オーバーライドごとに、その形（または、対象の項目と同じ基底の種類で、その書式）を持つ項目 1 つのスキーマを組み立てて `$validate` に渡す。
+  読めなければ、スキーマの解決のエラーになり、項目の名前にオーバーライドの ID と対象が出る（例 `オーバーライド COR-900（対象 FLD-todo.title）の pattern`、`オーバーライド COR-900（対象 FLD-todo.due_on）の format`）。
 - 最後の行は、項目の値の制約のオーバーライドが、操作の入力に届かないための検査である。項目だけを狭めると、入力が通した値を保存できなくなるので、
   操作へのオーバーライド（`design/basic/inputs/operations/corrections.yaml`。対象は `PRM-`）でも同じ値に狭める。エラーの文面が、狭める入力と値を示す。
   この検査は `basic-operations` にあるので、`basic-operations` に依存しない部分生成（例 `generate <ws> detail-tables`）では実行されない。全体の生成では止まる。
