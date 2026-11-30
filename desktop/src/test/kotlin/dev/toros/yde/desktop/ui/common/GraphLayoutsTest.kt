@@ -3,6 +3,7 @@ package dev.toros.yde.desktop.ui.common
 import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -23,6 +24,34 @@ class GraphLayoutsTest {
             assertTrue(b.x.isFinite() && b.y.isFinite(), "座標が数: $b")
         }
         result.routes.forEach { r -> r.points.forEach { p -> assertTrue(p.x.isFinite() && p.y.isFinite(), "経路の点が数: $p") } }
+    }
+
+    @Test
+    fun `配置は専用のスレッドで実行し 例外は呼び出したスレッドへ投げ直す`() {
+        var ranOn: Thread? = null
+        GraphLayouts.onLayoutThread { ranOn = Thread.currentThread() }
+        assertEquals("yde-graph-layout", ranOn?.name)
+        assertNotEquals(Thread.currentThread(), ranOn)
+        val thrown = assertFailsWith<IllegalStateException> { GraphLayouts.onLayoutThread { error("配置の失敗") } }
+        assertEquals("配置の失敗", thrown.message)
+    }
+
+    @Test
+    fun `専用のスレッドを作れないときは 呼び出したスレッドで配置する`() {
+        // スレッドの開始が OutOfMemoryError（unable to create native thread）などで失敗する場合を、開始の差し替えで再現する
+        val noThread: (Thread) -> Unit = { throw OutOfMemoryError("unable to create native thread") }
+        var ranOn: Thread? = null
+        var runs = 0
+        GraphLayouts.onLayoutThread(start = noThread) { runs++; ranOn = Thread.currentThread() }
+        assertEquals(Thread.currentThread(), ranOn)
+        assertEquals(1, runs, "配置は 1 回だけ実行する")
+        // 呼び出したスレッドで実行したときの例外も、そのまま呼び出し側へ届く
+        val thrown = assertFailsWith<IllegalStateException> { GraphLayouts.onLayoutThread(start = noThread) { error("配置の失敗") } }
+        assertEquals("配置の失敗", thrown.message)
+        // ほかの失敗（スレッドの数の上限など）でも同じ
+        var again = false
+        GraphLayouts.onLayoutThread(start = { throw InternalError("スレッドを開始できません") }) { again = true }
+        assertTrue(again)
     }
 
     @Test

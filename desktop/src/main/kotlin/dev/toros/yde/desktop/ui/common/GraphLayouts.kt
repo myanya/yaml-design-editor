@@ -698,8 +698,12 @@ object GraphLayouts {
         identifier = n.id
     }
 
-    /** ELK の配置を実行するスレッドのスタックの大きさ（バイト）。使った分だけ確保されるので、ふつうの図では既定のスレッドと変わらない。 */
-    private const val LAYOUT_STACK_BYTES = 256L * 1024 * 1024
+    /**
+     * ELK の配置を実行するスレッドのスタックの大きさ（バイト）。使った分だけ確保されるので、ふつうの図では既定のスレッドと変わらない。
+     * 1 本につながった節点の数の上限は、スタックにほぼ比例する（実測: 2MB で 4001 個まで。比例で見積もると、64MB で約 12 万個）。
+     * 大きすぎる予約はスレッドを作れない原因になるので、必要な分にとどめる。
+     */
+    private const val LAYOUT_STACK_BYTES = 64L * 1024 * 1024
 
     /**
      * ELK の配置を、スタックを大きく取った専用のスレッドで実行する。
@@ -708,17 +712,31 @@ object GraphLayouts {
      * JIT の状態で変わる）。画面は Dispatchers.Default のスレッドから呼ぶので、製品でも同じ長さで配置に失敗していた。
      * 呼び出し側は、今までどおり結果を待つ（配置の例外は、呼び出したスレッドへ投げ直す）。
      */
-    private fun run(graph: ElkNode) {
+    private fun run(graph: ElkNode) = onLayoutThread { RecursiveGraphLayoutEngine().layout(graph, BasicProgressMonitor()) }
+
+    /**
+     * work を、スタックを大きく取った専用のスレッドで実行して、終わるまで待つ。work の例外は、呼び出したスレッドへ投げ直す。
+     * 専用のスレッドを作れないとき（メモリやスレッド数の上限で start が OutOfMemoryError などになる）は、呼び出したスレッドで実行する
+     * （スタックは呼び出し側のものなので、長い鎖では StackOverflowError になることがある。ふつうの図は配置できる）。
+     * start はテストの差し替え口（スレッドを作れない場合を再現する）。
+     */
+    internal fun onLayoutThread(start: (Thread) -> Unit = Thread::start, work: () -> Unit) {
         var failure: Throwable? = null
         val worker = Thread(null, {
             try {
-                RecursiveGraphLayoutEngine().layout(graph, BasicProgressMonitor())
+                work()
             } catch (e: Throwable) {
                 failure = e
             }
         }, "yde-graph-layout", LAYOUT_STACK_BYTES)
         worker.isDaemon = true
-        worker.start()
+        try {
+            start(worker)
+        } catch (e: Throwable) {
+            // start が失敗したスレッドは動いていない（work は 1 回も実行されていない）
+            work()
+            return
+        }
         // 配置の途中で呼び出し側が割り込まれても、配置が終わるまで待つ（ELK を 2 つ同時に動かさない。割り込みの印は戻す）
         var interrupted = false
         while (true) {
