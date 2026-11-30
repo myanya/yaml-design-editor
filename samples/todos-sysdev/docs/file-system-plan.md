@@ -514,6 +514,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
       入力ビュー 3 本に、同じ ID の入力の数の列（`occurrences`。値の式 `occurrenceCount`）を追加し、定義の `checks` の `$fail` が、2 以上を止める。
     - 方式の指定の組み合わせを、`checks` の `$fail` で止める: 同じエンティティへの区分の割当（`entity-class`）が 2 つ以上（変更前は、同じ区分なら版の項目が 2 回追加され、`basic-final` の「ID が重複」で止まっていた）、
       同じ区分への同じキーの版（`optimistic-lock`）が 2 つ以上。文面は、両方の指定の ID を示す。
+      - → 下の「5-3 のレビューの指摘の修正と 5-4 に対する、レビューの指摘の修正」で、キーが違っても止める形にした。
     - スキーマ `basic-entity-input-gate` に、空の名称（`label: ''`）と、同時更新の版の未対応の設定（`key`・`label` 以外）の条件を追加した。
   - `basic-entities` の検査のそのほか:
     - 版の項目のキー（`optimistic-lock` の `settings.key`）が、追加先のエンティティの項目のキーと同じ指定を、指定の ID と項目を示して止める（変更前は、`basic-final` の「ID が重複」で止まり、原因の指定が分からなかった）。
@@ -544,7 +545,13 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     - 検査（`checks`）は変えていない。`each` の展開の前に 1 回だけ評価され、不正な入力のエラーの文面は、変更前と同じである（下の確認）。操作・画面のように `input` でレコードを組み立てる形にしなかったのは、
       `input` は `checks` より先に評価され、`checks` の「いまの場所」が `input` の結果になるためである（検査が業務モデルを読めなくなり、入力エラーが `input` の中の `$compose` のエラーに変わる）。
     - 業務モデルからエンティティ型が無くなると、そのファイルは生成が削除する（出力の場所にある、同じ定義の生成物で、作らなかったもの）。古い `entities.yaml` は、出力の場所の外なので、手で削除した。
+      - 全体の生成では、削除する予定の文書（`design/detail/final/table-access/<エンティティ>.yaml`）に「参照を解決できません」の検証エラーが出て、`--allow-errors` を付けないと書けない
+        （本体の `generate` が、削除する予定の文書も検証の対象に入れるため。5-4 より前からの動作で、分割前も同じ。devtrack UX-391）。`--allow-errors` で書いた後の `validate` に、エラーは無い。
+      - 5-4 で増えた経路は 1 つである。自分の型を持つエンティティ型を削除すると、`basic-final` までの部分生成でも、削除する予定の `entities/<エンティティ>.yaml` に同じエラーが出る（`types.yaml` から型が無くなるため）。
+        型を持たないエンティティ型は、`basic-final` までの部分生成では、`--allow-errors` なしで削除される。
   - 並び順: ファイルに分けると配列の順が無いので、エンティティのレコードに `seq`（業務モデルでの並び順。`'01'` から。`source` の次）を持たせた。操作（`ACT-` の `seq`）と同じ方法である。
+    - エンティティ型を追加・削除すると、`seq` を振り直すので、並び順が後ろのエンティティのファイルも、`seq` の 1 行が変わる
+      （例 `category` の次に入る `label` を追加すると、`entities/label.yaml` を作り、`tag`・`todo`・`todo-task` の 3 本を `seq` の 1 行だけ作り直す。1 ファイルのときは、1 か所の差分だった）。
     - エンティティ（`ENT-`）を行にするビュー 3 本（`basic-model-entities`・`entity-definition-list`・`entity-definition-summary`）の `order` を、`{ schemaId: basic-entity-list }` から `{ path: seq }` にした。
       下流（詳細設計のテーブル・テーブルアクセスほか）は、`basic-model-entities` の行の順でエンティティを読むので、並びは変わらない。
     - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビュー 7 本（`entity-definition-items`・`-review-items`・`-operations`・`-review-operations`・`-crud`・`-children` と、生成用の `basic-model-fields`）は、
@@ -561,12 +568,41 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     - ビュー: 全 158 本を、変更前と変更後で解決して比べた（セルの座標の、ファイルと文書の中の場所の違いは、そろえてから比べる）。151 本は行も順も同じ。違うのは、上の 7 本だけである。
       エンティティを受け取るビュー 8 本（上の 7 本のうち `basic-model-fields` を除く 6 本と、`entity-definition-review-nested`・`-summary`）を、エンティティ 4 つで絞って比べると、32 通りとも同じだった。
     - 不正な入力（`FLD-todo.due_on` に `maxLength: 5`、`FLD-todo.tags` に `unique: [name]`、存在しない対象 `FLD-nothing.x`、`ENT-todo` に `entityClass: CLS-nothing`）は、作業用コピーで、全体の生成と部分生成（`generate <ws> detail-tables --apply`）の両方が、
-      変更前と同じエラーの文面で止まり、ファイルを変えない。入力を消した後の部分生成は、今までどおり動く（`upToDate: true`）。
+      変更前と同じエラーの文面で止まり、ファイルを変えない。入力を削除した後の部分生成は、今までどおり動く（`upToDate: true`）。
   - テスト（`app-core`）: エンティティのレコードを読むテスト 4 クラス（`TodosEntityFoundationTest`・`TodosSysdevTest`・`TodosSystemDocumentsTest`・`TodosFieldCorrectionsTest`）を、エンティティごとのファイルを読む形にした
     （`TodosSysdevFiles` に、レコードを `seq` の順に読む `entities` と、ファイルの場所 `entityFile` を追加）。`TodosEntityFoundationTest` は、`seq` と、検証したファイルの一覧の順、古い 1 ファイルが無いことも検証する。
     `TodosDesignContractTest` は、保存形式の検証を、1 エンティティ 1 文書（`確定したエンティティ`）の形にした。
   - 依存マップ: `scripts/design-map.json` の注記を直し、5 枚を作り直した（箱の数は変わらない。33・58・42・57）。変換定義は 43 本のまま。設計のスキーマ 63、ビュー 147 も同じ。
     [移行の進み具合](design-progress.html): タスク 99 件のうち 82 件（ステップ 5 は 15 件のうち 15 件。いまはステップ 6）。目標の形になった箱は 51 のうち 40。
+- 5-3 のレビューの指摘の修正と 5-4 に対する、レビューの指摘の修正（2026-11-30）。`unique` の検査の誤検出を直し、`default` の検査の抜けと、`unique`・方式の指定の端の入力を止めた。変えたのは、サンプルの定義・テスト・文書と devtrack だけである（本体は変えていない）。
+  生成物（`design/**`・`app/`）は変わらない（オーバーライドは 0 件）。有効なオーバーライドの結果も、変更前（コミット `fc9c39d`）と同じである（作業用コピーで、変更前の定義と変更後の定義の `design/**` を比べた。
+  todos の入力 16 件は全体の生成、試験用スキーマの入力 11 件は `basic-final` までの部分生成）。
+  - 再帰する型の配列への `unique` の誤検出（5-3 のレビューの指摘の修正で入った）。業務モデルは、同じ型に戻る箇所の要素を `{type, base: object, recursiveType}` で打ち切り、その型の項目を要素に持たせない。
+    `valid-uniques` が、要素を「項目の無い object」として検証していたので、正しいキーの一覧（例 型 `part` が `next: array of part` を持つときの、`FLD-extra.left.next` に `unique: [note]`）が、
+    「unique のキー「note」は要素の項目にありません」で止まっていた。規則ライブラリの `target-field` が `current.item` に `recursiveType` を渡し、`unique-item` に、再帰する型の分岐を追加した
+    （業務モデルの名前付きの型 `types` から、その型の項目のキーを読む。利用箇所に明記した項目も含める）。古いパイプライン（コミット `dfa2d51`）と同じく `errors: []` で通り、その型の項目に無いキー（`unique: [nothing]`）と `true` は止まる。
+    - `basic-entities` が、業務モデルの型（`types`）も読むようになった（検査だけ。系譜 `generate --lineage` の `concepts` に `types` が加わる。依存マップの 5 枚は変わらない）。
+    - 再帰するエンティティ型の配列は、変更前から、エンティティの項目のキーで検証している（変えていない）。
+  - `default` の値の形の検査（検査の抜け。5-3 のレビューの指摘の修正で追加した `valid-defaults` は、文書の検証に渡すだけだった）。文書の検証は、スカラーの項目に入れた配列・マップを警告にしかせず、
+    `null` と空文字を「値が無い」と読むので、次の入力が `errors: []` で通り、配列や `null` が、レコード・テーブル・Mapper のプログラム設計の初期値まで届いていた。`field-checks` の `$fail`（規則 `malformed-default`）が、オーバーライドの ID と対象を示して止める。
+    - 値が 1 つの基底の種類（string・int・number・boolean・enum・date・time・datetime・file・id・ref）の項目への、配列とマップ（空の `[]`・`{}` も）。
+    - `default: null`（どの項目でも）。オーバーライドでは、初期値を外せない。項目が初期値を持つかどうかは業務の事実なので、業務モデルを直す。
+    - int・number・boolean・enum・date・time・datetime の項目への、空文字（空白だけの文字も）。string の項目への空文字は、今までどおり初期値として受け付ける。
+    - `valid-defaults` が `$validate` に渡すのは、文字のある値 1 つだけにした（値の形は `$fail` が止めるので、文書の検証には渡さない）。
+  - `unique` の端の入力: 引用符を付けた `unique: 'true'`（文字）は、変更前は `.yde/schemas/input/0.yaml: unique は true か、…` で止まり、オーバーライドの ID と対象が出なかった。`unique: [[body]]`（配列の配列）は、通ってレコードに入っていた。
+    どちらも `$fail`（規則 `malformed-unique`）が、オーバーライドの ID と対象を示して止める（キーの一覧の要素は、項目のキーの文字だけ）。
+  - 値の形の判定: 変換の条件だけでは、値の形を区別できない（`equals`・`notEquals`・`oneOf` は、文字のあるスカラーの値でだけ成り立ち、値を文字にして比べる。`empty` は、`null`・空文字・空の配列・空のマップを、どれも「空」と判定する）。
+    `basic-entities` に、値の形を返す規則 `value-shape`（scalar・array・map・nil・blank）と `unique-form`（ok・quoted・nested）を追加した。配列とマップは `$each`・`$eachEntry` が結果を返すかで、
+    `null` と空文字、真偽値の `true` と文字の `'true'` は `$group` のキー（値で比べる）で区別する。
+  - 入力バリデーション（`basic-document-input-gate`）: 同じ区分を対象にした同時更新の版（`optimistic-lock`）の指定が 2 つ以上あると、設定のキー（`settings.key`）が違っても止める（区分に追加する版の項目は 1 つ）。
+    変更前は、同じキーのときだけ止め、違うキーなら `errors: []` で、保存のたびに 1 ずつ増える版の項目（`auto: revision`）が 2 つできていた。同じキーの検査は、この検査にまとめた（文面が変わった。両方の指定の ID を示す）。
+  - テスト: `TodosFieldCorrectionsTest` に 2 件を追加（再帰する型の配列の `unique`、`default` の値の形の入力が全体の生成と部分生成で止まる）。`unique` の入力に、引用符を付けた `true` と配列の配列を追加した。
+    `TodosEntityFoundationTest` に 1 件を追加（エンティティ型を追加するとファイルを作って `seq` を振り直し、削除するとファイルを削除して元に戻す計画になる）。受け付けない入力のテストに、違うキーの版の重複を追加した。
+    系譜のテストは、`basic-entities` の `concepts` に `types` が加わった形にした。
+  - 文書と devtrack: エンティティ型の削除と `--allow-errors`、`seq` の振り直しで後ろのファイルも変わることを、上の 5-4 の項に書いた。本体の動作（削除する予定の文書を検証の対象に入れる）は UX-391 に登録した。
+    再帰する型が、自分を使う箇所で項目を追加すると、ワークスペースを開くときに `StackOverflowError` で落ちる（本体の動作。今回の入力を試して見つけた）ことは、UX-392 に登録した。
+    UX-378・UX-342 に、エンティティのレコードの場所が変わったことの注記を追加した。
+  - 定義の行数: `basic-entities` 2,134 → 2,460、`basic-values` 1,186 → 1,189、`basic-document-input-gate` 273 → 267。全体の生成の時間は、計測で約 15.6〜16.4 秒 → 約 14.9〜16.3 秒（CLI の起動を含む。ばらつきの範囲）。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

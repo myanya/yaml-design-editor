@@ -127,7 +127,7 @@ sections:
 
           | 業務モデル | `.yde/schemas/business`・`.yde/views/business` は samples/todos の写し | 変更は todos を先に直し、指示を受けて写す |
 
-          | エンティティ定義書 | `design/basic/final/entities/<エンティティ>.yaml`・`types.yaml`・`classes.yaml`、補正と指定・追加の入力、ダッシュボード | 再レビュー中。了承済みとは扱わない。UX-339・340・341・342
+          | エンティティ定義書 | `design/basic/final/entities/<エンティティ>.yaml`・`types.yaml`・`classes.yaml`、オーバーライドと指定・追加の入力、ダッシュボード | 再レビュー中。了承済みとは扱わない。UX-339・340・341・342
           |
 
           | テーブル設計書 | `design/detail/final/tables.yaml`、型対応表、索引の台帳、補正一覧、ダッシュボード、DDL | 実装あり、オーナーレビュー継続中 |

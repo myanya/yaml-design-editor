@@ -383,11 +383,13 @@ class TodosEntityFoundationTest {
                 listOf("basic-document-input-gate: オーバーライド COR-900 が、2 か所にあります", "同じ ID の入力は、1 つだけが読まれ、残りは適用されません"),
             "specifications: [{id: SPC-optimistic-lock, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}]" to
                 listOf("basic-document-input-gate: 方式の指定 SPC-optimistic-lock が、2 か所にあります"),
-            // 方式の指定の組み合わせ: 同じエンティティへの区分の割当の重複、同じ区分への同じキーの版の重複（どちらの指定からも、相手の ID を示す）
+            // 方式の指定の組み合わせ: 同じエンティティへの区分の割当の重複、同じ区分への版の重複（キーが違っても。どちらの指定からも、相手の ID を示す）
             "specifications: [{id: SPC-900, target: ENT-todo, rule: entity-class, settings: {entityClass: CLS-transaction}, reason: 検査}]" to
                 listOf("basic-document-input-gate: 方式の指定 SPC-900（対象 ENT-todo・方式 entity-class）は、SPC-class-ENT-todo と同じエンティティへの区分の割当です"),
             "specifications: [{id: SPC-900, target: CLS-transaction, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to
-                listOf("basic-document-input-gate: 方式の指定 SPC-900（対象 CLS-transaction・方式 optimistic-lock）は、SPC-optimistic-lock と同じ区分に、同じキー（version）の版の項目を追加します"),
+                listOf("basic-document-input-gate: 方式の指定 SPC-900（対象 CLS-transaction・方式 optimistic-lock）は、SPC-optimistic-lock と同じ区分に、版の項目を追加します。区分に追加する版の項目は 1 つなので、指定を 1 つにします"),
+            "specifications: [{id: SPC-900, target: CLS-transaction, rule: optimistic-lock, settings: {key: rev, label: 改訂}, reason: 検査}]" to
+                listOf("basic-document-input-gate: 方式の指定 SPC-optimistic-lock（対象 CLS-transaction・方式 optimistic-lock）は、SPC-900 と同じ区分に、版の項目を追加します。区分に追加する版の項目は 1 つなので、指定を 1 つにします"),
             // 版の項目のキーが、追加先のエンティティの項目と同じ
             "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: name, label: 版}, reason: 検査}]" to
                 listOf("basic-entities: 方式の指定 SPC-900（対象 CLS-master・方式 optimistic-lock）が追加する版の項目のキー「name」は、ENT-category の項目 FLD-category.name と同じです"),
@@ -423,11 +425,83 @@ class TodosEntityFoundationTest {
             assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$addition: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty())
         }
-        // 別の区分に、別のキーの版を追加する指定は通る（組み合わせの検査は、同じ区分への同じキーと、エンティティの項目と同じキーだけを止める）
+        // 別の区分に版を追加する指定は通る（組み合わせの検査は、同じ区分への版の重複と、エンティティの項目と同じキーだけを止める）
         Files.delete(dir.resolve("design/basic/inputs/entities/additions-test.yaml"))
         Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"),
             "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}]\n")
         assertEquals(emptyList(), Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities")).errors)
+    }
+
+    @Test
+    fun `エンティティ型を追加するとファイルを作って seq を振り直し 削除するとファイルを削除して元に戻す`() = copy { dir ->
+        // エンティティのレコードは 1 エンティティ 1 ファイルで、並び順はレコードの seq（業務モデルでの並び順）が持つ。
+        // 途中に入るエンティティ型（label は category の次）を追加すると、後ろのエンティティのファイルも、seq の 1 行が変わる
+        fun saved() = Files.list(dir.resolve(TodosSysdevFiles.ENTITIES)).use { paths -> paths.toList().associate { it.fileName.toString() to Files.readString(it) } }
+        fun seqOf(plan: dev.toros.yde.workspace.GenerationPlan) = plan.outputs.filter { it.generator == "basic-entities" }
+            .map { YamlIO.parseToRaw(it.text) as Map<*, *> }.sortedBy { it["seq"].toString() }.map { it["seq"] to it["id"] }
+        val before = saved()
+        val types = Files.readString(dir.resolve("design/basic/final/types.yaml"))
+        val schema = dir.resolve(".yde/schemas/business/label-list.yaml")
+        Files.writeString(schema, """
+            id: label-list
+            name: ラベル一覧
+            kind: document
+            match: todos/label-list.yaml
+            entity: {type: label, idType: common#カテゴリ番号, defines: true, owns: [name]}
+            root:
+              type: object
+              fields:
+                - key: labels
+                  label: ラベル一覧
+                  type: array
+                  default: []
+                  item:
+                    type: object
+                    label: ラベル
+                    fields:
+                      - {key: id, label: ID, type: common#カテゴリ番号, required: true}
+                      - {key: name, label: ラベル名, type: common#一行の文, role: title, required: true}
+        """.trimIndent() + "\n")
+        val input = dir.resolve("design/basic/inputs/entities/corrections-test.yaml")
+        Files.writeString(input, "specifications: [{id: SPC-class-ENT-label, target: ENT-label, rule: entity-class, settings: {entityClass: CLS-master}, reason: 検査}]\n")
+        val session = WorkspaceSession(FileSystemDocumentStore(dir))
+        val added = Generators.plan(session, setOf("basic-final"))
+        assertEquals(emptyList(), added.errors)
+        assertEquals(listOf(TodosSysdevFiles.entityFile("label")), added.created.map { it.value })
+        assertEquals(emptyList(), added.deleted)
+        assertEquals(listOf("01" to "ENT-category", "02" to "ENT-label", "03" to "ENT-tag", "04" to "ENT-todo", "05" to "ENT-todo-task"), seqOf(added))
+        // 前のエンティティ（category）のファイルは変わらず、後ろの 3 本は作り直す
+        val updated = added.updated.map { it.value }
+        assertTrue(TodosSysdevFiles.entityFile("category") !in updated, updated.toString())
+        assertTrue(updated.containsAll(listOf("tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile)), updated.toString())
+        assertTrue(session.apply(added.transaction).ok)
+        assertTrue(session.save().ok)
+        val after = saved()
+        assertEquals(before.keys + "label.yaml", after.keys)
+        assertEquals(before.getValue("category.yaml"), after.getValue("category.yaml"))
+        // 後ろのエンティティのファイルの差分は、seq の 1 行だけ
+        for ((name, from, to) in listOf(Triple("tag", "02", "03"), Triple("todo", "03", "04"), Triple("todo-task", "04", "05"))) {
+            val (old, new) = before.getValue("$name.yaml").lines() to after.getValue("$name.yaml").lines()
+            assertEquals(old.size, new.size, name)
+            assertEquals(listOf("seq: '$from'" to "seq: '$to'"), old.zip(new).filter { it.first != it.second }, name)
+        }
+        // 検証したファイルの一覧（basic-final）も、seq の順
+        val validated = (YamlIO.parseToRaw(Files.readString(dir.resolve("design/basic/composed/final.yaml"))) as Map<*, *>)["validated"] as List<*>
+        assertEquals(listOf("category", "label", "tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile), validated.take(5))
+        // 業務モデルからエンティティ型を削除すると、そのファイルを削除し、seq を元に戻す計画になる
+        Files.delete(schema)
+        Files.delete(input)
+        val fresh = WorkspaceSession(FileSystemDocumentStore(dir))
+        val removed = Generators.plan(fresh, setOf("basic-final"))
+        assertEquals(emptyList(), removed.errors)
+        assertEquals(listOf(TodosSysdevFiles.entityFile("label")), removed.deleted.map { it.value })
+        assertEquals(emptyList(), removed.created)
+        assertEquals(listOf("01" to "ENT-category", "02" to "ENT-tag", "03" to "ENT-todo", "04" to "ENT-todo-task"), seqOf(removed))
+        assertTrue(fresh.apply(removed.transaction).ok)
+        assertTrue(fresh.save().ok)
+        assertEquals(before, saved())
+        assertEquals(types, Files.readString(dir.resolve("design/basic/final/types.yaml")))
+        assertTrue(Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-final")).upToDate)
     }
 
     @Test
@@ -453,7 +527,8 @@ class TodosEntityFoundationTest {
         val lineage = Generators.lineage(session).associateBy { it["id"] }
         fun concepts(id: String) = (lineage.getValue(id)["concepts"] as List<*>).map { it.toString().substringBefore(".") }.toSet()
         assertEquals(setOf("types", "entities"), concepts("basic-types"))
-        assertEquals(setOf("entities", "actions"), concepts("basic-entities"))
+        // basic-entities が型（types）を読むのは、検査だけ（再帰する型の配列の unique のキーを、その型の項目と照合する）。レコードは、エンティティ型と操作から作る
+        assertEquals(setOf("entities", "types", "actions"), concepts("basic-entities"))
         assertEquals(emptySet(), concepts("basic-classes"))
         assertEquals(emptySet(), concepts("basic-final"))
         assertEquals(listOf("basic-values"), lineage.getValue("basic-types")["uses"])

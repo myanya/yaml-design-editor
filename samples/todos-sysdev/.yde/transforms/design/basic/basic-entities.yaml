@@ -4,9 +4,10 @@ description: >-
   業務モデルのエンティティ型（entities）と操作（actions）から、エンティティ（ENT-）・項目（FLD-）・操作（OPS-）・書込（CRUD-）のレコードを作る。
   項目へのオーバーライド（名称・説明と、型そのものを変えない値の制約）をレコードに適用し、方式の指定（区分の割当 entity-class・同時更新の版 optimistic-lock）を適用して、根拠（origins）を付ける。
   入力エラーは、レコードを作る前の検査（checks）が止める。同じ対象への異なる値のオーバーライド、対象の無いオーバーライドと方式の指定、作っていない区分の割当、
-  同じ項目を持つ側面の間の値の違い（agreement）は $compose が、項目の値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・書けない形の unique）と、
+  同じ項目を持つ側面の間の値の違い（agreement）は $compose が、項目の値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・書けない形の unique と default）と、
   同じ ID のレコード、方式が追加する項目のキーの重なりは $fail が、正規表現として読めない形（pattern）、書式として読めない format、配列の要素の形に合わない unique、
   基底の種類と選択肢に合わない default は $validate が止める。受け付けない属性と方式、同じ ID の入力、方式の指定の組み合わせは、入力バリデーション（basic-document-input-gate）が止める。
+  検査は、再帰する型の配列の unique のキーを照合するために、業務モデルの名前付きの型（types）も読む（レコードは、エンティティ型と操作から作る）。
   値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values にある。
   レコードは 1 エンティティ 1 ファイル（design/basic/final/entities/<業務モデルのエンティティ型の ID>.yaml）にする。ファイルに分けると配列の順が無くなるので、
   業務モデルでの並び順を seq に持たせる（参照元は、ビューの order の path: seq で、業務モデルと同じ順に並べる）
@@ -205,7 +206,7 @@ rules:
       - applied
     build:
       $concat:
-        # 属性ごと: 業務モデルより緩い値、基底の種類に合わない属性、書けない形の unique
+        # 属性ごと: 業務モデルより緩い値、基底の種類に合わない属性、書けない形の unique、書けない形の default
         - $eachEntry: set
           $of: correction
           $flatten: true
@@ -254,19 +255,33 @@ rules:
                   target:
                     $copy: designId
                     $of: target
-                  # 書ける形（true・false か、キーの一覧）なら ok。条件の oneOf は、スカラーの値でだけ成り立つので、キーの一覧は先頭の要素があるかで判定する
                   form:
+                    $apply: unique-form
+                    $with:
+                      value:
+                        $copy: .
+            - $when:
+                - path: $key
+                  equals: default
+              $then:
+                $apply: malformed-default
+                $with:
+                  correction:
+                    $copy: id
+                    $of: correction
+                  target:
+                    $copy: designId
+                    $of: target
+                  base:
                     $first:
-                      - $when:
-                          - path: .
-                            oneOf:
-                              - true
-                              - false
-                        $then: ok
-                      - $when:
-                          - path: '[0]'
-                            exists: true
-                        $then: ok
+                      - $copy: current.base
+                        $of: target
+                      - 指定なし
+                  shape:
+                    $apply: value-shape
+                    $with:
+                      value:
+                        $copy: .
         # 適用後の範囲: 最小が最大を超えないこと（文字数と、数の範囲）。その属性を書いたオーバーライドごとに報告する
         - - $when:
               - or:
@@ -544,8 +559,44 @@ rules:
         b:
           $copy: .
           $of: base
-  # 重複の禁止（unique）の値の形。form は、書ける形（true・false か、キーの一覧）のときだけある（あれば、文面を作らない）。
+  # 重複の禁止（unique）の値の形。form は unique-form の出力（ok なら、文面を作らない）。
   # 要素の形に合うか（要素がスカラーの配列か、キーが要素の項目にあるか）は、valid-uniques が検証する
+  - id: malformed-unique
+    with:
+      - correction
+      - target
+      - form
+    when:
+      - of: form
+        path: .
+        equals: quoted
+    build:
+      $format: 'オーバーライド {c}（対象 {t} の unique）は受け付けません。unique の true・false は、引用符を付けずに書きます（引用符を付けた値は文字で、真偽値として読まれません）'
+      $with:
+        c:
+          $copy: .
+          $of: correction
+        t:
+          $copy: .
+          $of: target
+  - id: malformed-unique
+    with:
+      - correction
+      - target
+      - form
+    when:
+      - of: form
+        path: .
+        equals: nested
+    build:
+      $format: 'オーバーライド {c}（対象 {t} の unique）は受け付けません。unique のキーの一覧の要素は、比べる項目のキー（文字）だけです（例 [name]。配列・マップ・空の値は書けません）'
+      $with:
+        c:
+          $copy: .
+          $of: correction
+        t:
+          $copy: .
+          $of: target
   - id: malformed-unique
     with:
       - correction
@@ -564,6 +615,233 @@ rules:
         t:
           $copy: .
           $of: target
+  # unique の値（value）の形: ok（真偽値の true・false か、項目のキーの一覧）・quoted（引用符を付けた文字の 'true'・'false'）・
+  # nested（一覧の要素に、文字でないもの＝配列・マップ・空の値がある）。どれでもない値（例 abc・空の一覧・マップ）では「無い」
+  - id: unique-form
+    with:
+      - value
+    build:
+      $apply: unique-form-of
+      $with:
+        value:
+          $copy: .
+          $of: value
+        # 条件の oneOf は、値を文字にして比べるので、真偽値の true と文字の 'true' を区別しない。$group のキーは値で比べるので、
+        # 真偽値の true・false と並べてまとめると、真偽値なら 2 つ、文字なら 3 つのグループになる
+        kinds:
+          $group:
+            - $copy: .
+              $of: value
+            - true
+            - false
+          $by:
+            $copy: .
+          $build: kind
+        # 一覧の要素ごとの形（value-shape）
+        keys:
+          $each: .
+          $of: value
+          $build:
+            $apply: value-shape
+            $with:
+              value:
+                $copy: .
+  - id: unique-form-of
+    with:
+      - value
+      - kinds
+      - keys
+    build:
+      $first:
+        - $when:
+            - of: value
+              path: .
+              oneOf:
+                - true
+                - false
+            - of: kinds
+              path: '[2]'
+              exists: false
+          $then: ok
+        - $when:
+            - of: value
+              path: .
+              oneOf:
+                - true
+                - false
+          $then: quoted
+        - $when:
+            - of: keys
+              path: '[0]'
+              exists: true
+            - of: keys
+              path: .
+              includesAny:
+                - array
+                - map
+                - nil
+                - blank
+          $then: nested
+        - $when:
+            - of: keys
+              path: '[0]'
+              exists: true
+          $then: ok
+  # 初期値（default）の値の形の違反の文面。shape は value-shape の出力、base は対象の項目の基底の種類（違反でなければ、どの規則にも合わず、文面を作らない）。
+  # null は、どの基底の種類の項目でも受け付けない（オーバーライドでは、初期値を外せない）
+  - id: malformed-default
+    with:
+      - correction
+      - target
+      - base
+      - shape
+    when:
+      - of: shape
+        path: .
+        equals: nil
+    build:
+      $format: 'オーバーライド {c}（対象 {t} の default: null）は受け付けません。オーバーライドでは、初期値を外せません（null は書けません）。項目が初期値を持つかどうかは業務の事実なので、初期値を外すときは、業務モデル（.yde/schemas/business）を直します'
+      $with:
+        c:
+          $copy: .
+          $of: correction
+        t:
+          $copy: .
+          $of: target
+  # 値が 1 つの基底の種類（配列・object・マップ以外）の項目に、配列かマップ
+  - id: malformed-default
+    with:
+      - correction
+      - target
+      - base
+      - shape
+    when:
+      - of: shape
+        path: .
+        oneOf:
+          - array
+          - map
+      - of: base
+        path: .
+        oneOf:
+          - string
+          - int
+          - number
+          - boolean
+          - enum
+          - date
+          - time
+          - datetime
+          - file
+          - id
+          - ref
+    build:
+      $format: 'オーバーライド {c}（対象 {t} の default）は受け付けません。基底の種類が {b} の項目の初期値は、値を 1 つ書きます（配列とマップは書けません）'
+      $with:
+        c:
+          $copy: .
+          $of: correction
+        t:
+          $copy: .
+          $of: target
+        b:
+          $copy: .
+          $of: base
+  # 選択肢・日付・時刻・数・真偽値の項目に、空文字（空白だけの文字も）。string の項目の空文字は、初期値として受け付ける
+  - id: malformed-default
+    with:
+      - correction
+      - target
+      - base
+      - shape
+    when:
+      - of: shape
+        path: .
+        equals: blank
+      - of: base
+        path: .
+        oneOf:
+          - int
+          - number
+          - boolean
+          - enum
+          - date
+          - time
+          - datetime
+    build:
+      $format: 'オーバーライド {c}（対象 {t} の default）は受け付けません。基底の種類が {b} の項目の初期値に、空文字は書けません（空文字を初期値にできるのは、基底の種類が string の項目です）'
+      $with:
+        c:
+          $copy: .
+          $of: correction
+        t:
+          $copy: .
+          $of: target
+        b:
+          $copy: .
+          $of: base
+  # 値（value）の形: scalar（文字のある値 1 つ。数・真偽値を含む）・array・map・nil（null）・blank（空文字か、空白だけの文字）。
+  # 条件の equals・notEquals は、文字のあるスカラーの値でだけ決まる（配列・マップ・null・空文字では、どちらも成り立たない）ので、scalar はそのどちらかが成り立つこと。
+  # 配列とマップは、$each・$eachEntry が結果を返すこと（空でも、配列・マップを返す。ほかの形の値では「無い」）で判定する
+  - id: value-shape
+    with:
+      - value
+    build:
+      $apply: value-shape-of
+      $with:
+        value:
+          $copy: .
+          $of: value
+        array:
+          $each: .
+          $of: value
+          $build: element
+        map:
+          $eachEntry: .
+          $of: value
+          $build: entry
+        # null と空文字は、条件では区別できない（どちらも「空」）。$group のキーは値で比べるので、null と並べてまとめると、null なら 1 つ、空文字なら 2 つのグループになる
+        kinds:
+          $group:
+            - $copy: .
+              $of: value
+            - null
+          $by:
+            $copy: .
+          $build: kind
+  - id: value-shape-of
+    with:
+      - value
+      - array
+      - map
+      - kinds
+    build:
+      $first:
+        - $when:
+            - or:
+                - of: value
+                  path: .
+                  equals: scalar
+                - of: value
+                  path: .
+                  notEquals: scalar
+          $then: scalar
+        - $when:
+            - of: array
+              path: .
+              exists: true
+          $then: array
+        - $when:
+            - of: map
+              path: .
+              exists: true
+          $then: map
+        - $when:
+            - of: kinds
+              path: '[1]'
+              exists: false
+          $then: nil
+        - blank
   # 適用後の最小（lower）が最大（upper）を超える範囲。どちらかが無ければ、違反にならない
   - id: reversed-range
     with:
@@ -733,6 +1011,11 @@ rules:
                     $with:
                       correction:
                         $copy: values.correction
+                      form:
+                        $apply: unique-form
+                        $with:
+                          value:
+                            $copy: values.correction.set.unique
                       current:
                         $apply: target-current
                         $with:
@@ -743,25 +1026,21 @@ rules:
                             $copy: values.correction.target
         documents:
           override-uniques.yaml: {}
-  # unique を検証するための項目 1 つ。current は、対象の項目の業務モデルでの形（配列でない項目・対象の無いオーバーライド・書けない形の値では、項目を作らない。
-  # 書けない形の値＝true・false でもキーの一覧でもない値は、field-checks の $fail が止める）
+  # unique を検証するための項目 1 つ。current は、対象の項目の業務モデルでの形、form は値の形（unique-form の出力）。
+  # 配列でない項目・対象の無いオーバーライド・書けない形の値では、項目を作らない
+  # （書けない形の値＝真偽値の true・false でも、項目のキーの一覧でもない値は、field-checks の $fail が止める）
   - id: unique-field
     with:
       - correction
       - current
+      - form
     when:
       - of: current
         path: base
         equals: array
-      - or:
-          - of: correction
-            path: set.unique
-            oneOf:
-              - true
-              - false
-          - of: correction
-            path: set.unique[0]
-            exists: true
+      - of: form
+        path: .
+        equals: ok
     build:
       key:
         $format: オーバーライド {c}（対象 {t}）の unique
@@ -810,6 +1089,44 @@ rules:
                 $each: fields
                 $build:
                   $copy: key
+        $by:
+          $copy: .
+        $build:
+          key:
+            $copy: key
+          type: string
+  # 要素が再帰する型の object（例 型 part の項目 next が、part の配列）。業務モデルは、同じ型に戻る箇所の要素を recursiveType で打ち切り、
+  # その型の項目を要素に持たせないので、項目のキーは、名前付きの型（$of: model の types）から読む。利用箇所に明記した項目（要素の fields）も含める
+  - id: unique-item
+    with:
+      - item
+    when:
+      - of: item
+        path: base
+        equals: object
+      - of: item
+        path: recursiveType
+        exists: true
+    build:
+      type: object
+      fields:
+        $group:
+          $concat:
+            - $each: types
+              $of: model
+              $flatten: true
+              $build:
+                $when:
+                  - path: name
+                    equals:
+                      $copy: recursiveType
+                      $of: item
+                $then:
+                  $each: fields
+                  $build:
+                    $copy: key
+            - $copy: fields
+              $of: item
         $by:
           $copy: .
         $build:
@@ -924,7 +1241,9 @@ rules:
                   $copy: key
                 value:
                   $copy: default
-  # 初期値を検証するための項目 1 つ。値がスカラーの基底の種類だけを検証する（配列・マップ・object・参照・ID・ファイルの初期値と、対象の無いオーバーライドでは、項目を作らない）
+  # 初期値を検証するための項目 1 つ。値がスカラーの基底の種類だけを検証する（配列・マップ・object・参照・ID・ファイルの初期値と、対象の無いオーバーライドでは、項目を作らない）。
+  # 検証するのは、文字のある値 1 つだけ（条件の equals・notEquals のどちらかが成り立つ値）。配列・マップ・null・空文字は、文書の検証では止まらないので
+  # （スカラーの項目に入れた配列・マップは警告で、null と空文字は「値が無い」と読まれる）、field-checks の $fail（malformed-default）が止める
   - id: default-field
     with:
       - correction
@@ -941,6 +1260,13 @@ rules:
           - time
           - datetime
           - enum
+      - or:
+          - of: correction
+            path: set.default
+            equals: scalar
+          - of: correction
+            path: set.default
+            notEquals: scalar
     build:
       key:
         $format: オーバーライド {c}（対象 {t}）の default

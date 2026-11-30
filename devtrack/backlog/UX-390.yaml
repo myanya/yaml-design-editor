@@ -13,6 +13,6 @@ memo: |-
   エンティティの中の順と、行の集合は変わらない。エンティティを受け取る値（entity）で絞ったとき（ダッシュボード「エンティティ定義書」と個票の使い方）は、変更前と同じ。
   列を要素ごとに広げる each.order（entity-definition-crud・-children の操作の列）も、同じくファイルの名前の順になる。
   操作（ACT-）の入力を並べる operation-definition-inputs（order: { schemaId: basic-operation }）も、操作の間はファイルの名前の順である（操作は最初から 1 件 1 ファイル）。
-  対応の候補: order に、束縛した要素の値を読む書き方（例 order: [{ of: e, path: seq }, { schemaId: … }]）を足す。または、サンプルの側で、子のレコードに全体の並び順の値を持たせる。
+  対応の候補: order に、束縛した要素の値を読む書き方（例 order: [{ of: e, path: seq }, { schemaId: … }]）を追加する。または、サンプルの側で、子のレコードに全体の並び順の値を持たせる。
 features:
   - X-10

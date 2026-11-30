@@ -16,7 +16,8 @@ import kotlin.test.assertTrue
  * 変換定義は basic-entities の 1 本（規則ライブラリ basic-values）で、業務モデルと人が書く入力を直接読む。
  * 型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す。ADR-0042）。
  * 値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・読めない正規表現・読めない書式・
- * 配列の要素の形に合わない unique・基底の種類と選択肢に合わない default）は、basic-entities の検査（checks）が止める。
+ * 配列の要素の形に合わない unique・基底の種類と選択肢に合わない default・値の形が合わない default＝スカラーの項目への配列とマップ、null、
+ * 選択肢・日付・時刻・数・真偽値の項目への空文字）は、basic-entities の検査（checks）が止める。
  */
 class TodosFieldCorrectionsTest {
     private val sample = Path.of("samples/todos-sysdev")
@@ -216,6 +217,8 @@ class TodosFieldCorrectionsTest {
         // basic-entities の検査（checks）が、対象の項目と同じ要素の形を持つ配列の項目のスキーマを組み立てて検証する（削除した古い多段のパイプラインでは、$schemaModel が止めていた入力）。
         // 止めないと、レコードに不正な unique が入るか、適用されずに業務モデルの unique まで外れて、テーブルの一意インデックスが変わる
         val malformed = "basic-entities: オーバーライド COR-900（対象 FLD-todo.tags の unique）は受け付けません。unique は、true・false か、比べる項目のキーの一覧（例 [name]）で書きます"
+        val quoted = "basic-entities: オーバーライド COR-900（対象 FLD-todo.tags の unique）は受け付けません。unique の true・false は、引用符を付けずに書きます（引用符を付けた値は文字で、真偽値として読まれません）"
+        val nested = "basic-entities: オーバーライド COR-900（対象 FLD-todo.comments の unique）は受け付けません。unique のキーの一覧の要素は、比べる項目のキー（文字）だけです（例 [name]。配列・マップ・空の値は書けません）"
         val inputs = listOf(
             // 要素が参照（スカラー）の配列に、キーの一覧
             "[{id: COR-900, target: FLD-todo.tags, set: {unique: [name]}, reason: 検査}]" to
@@ -230,6 +233,10 @@ class TodosFieldCorrectionsTest {
                 listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.tasks）の unique", "要素が object の配列の unique は、比べる項目のキーの一覧で書きます"),
             "[{id: COR-900, target: FLD-todo.comments, set: {unique: true}, reason: 検査}]" to
                 listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-todo.comments）の unique", "要素が object の配列の unique は、比べる項目のキーの一覧で書きます"),
+            // 引用符を付けた 'true'（文字。真偽値ではない）
+            "[{id: COR-900, target: FLD-todo.tags, set: {unique: 'true'}, reason: 検査}]" to listOf(quoted),
+            // キーの一覧の要素が、文字でない（配列の配列）
+            "[{id: COR-900, target: FLD-todo.comments, set: {unique: [[body]]}, reason: 検査}]" to listOf(nested),
         )
         for ((changes, expected) in inputs) for (target in listOf(null, "detail-tables")) {
             val plan = plan(dir, changes, target)
@@ -240,9 +247,40 @@ class TodosFieldCorrectionsTest {
         // 空の一覧も、書けない形として止まる（文面は 1 件だけで、スキーマの解決のエラーを重ねない）
         assertEquals(listOf(malformed.replace("FLD-todo.tags", "FLD-todo.comments")),
             plan(dir, "[{id: COR-900, target: FLD-todo.comments, set: {unique: []}, reason: 検査}]").errors)
+        // 引用符を付けた 'true' と、配列の配列も、オーバーライドの ID と対象を示す文面の 1 件だけ
+        assertEquals(listOf(quoted), plan(dir, "[{id: COR-900, target: FLD-todo.tags, set: {unique: 'true'}, reason: 検査}]").errors)
+        assertEquals(listOf(quoted), plan(dir, "[{id: COR-900, target: FLD-todo.tags, set: {unique: 'false'}, reason: 検査}]").errors)
+        assertEquals(listOf(nested), plan(dir, "[{id: COR-900, target: FLD-todo.comments, set: {unique: [[body]]}, reason: 検査}]").errors)
+        assertEquals(listOf(nested), plan(dir, "[{id: COR-900, target: FLD-todo.comments, set: {unique: [body, {key: date}]}, reason: 検査}]").errors)
         // 要素の形に合う unique は通る（要素が object の配列と、要素がエンティティの配列のキーの一覧。要素がスカラーの配列の true と false）
         assertEquals(emptyList(), plan(dir, "[{id: COR-900, target: FLD-todo.comments, set: {unique: [date, body]}, reason: 検査}, " +
             "{id: COR-901, target: FLD-todo.tasks, set: {unique: [title]}, reason: 検査}, {id: COR-902, target: FLD-todo.tags, set: {unique: true}, reason: 検査}]").errors)
+    }
+
+    @Test
+    fun `再帰する型の配列の unique は その型の項目のキーで検証する`() = copy(extra = true) { dir ->
+        // 型 part の項目 next は、part の配列。業務モデルは、同じ型に戻る箇所の要素を recursiveType で打ち切り、その型の項目を要素に持たせない。
+        // 検査は、名前付きの型（業務モデルの types）から項目のキーを読む（要素を、項目の無い object として検証すると、正しいキーの一覧を誤って止める）
+        val records = records(dir, "[{id: COR-900, target: FLD-extra.left.next, set: {unique: [note]}, reason: 検査}, " +
+            "{id: COR-901, target: FLD-extra.right.next, set: {unique: [note, next]}, reason: 検査}]")
+        assertEquals(listOf("note"), records.getValue("FLD-extra.left.next")["unique"])
+        assertEquals(listOf("note", "next"), records.getValue("FLD-extra.right.next")["unique"])
+        assertEquals(listOf("COR-900"), corrections(records.getValue("FLD-extra.left.next")))
+        // その型の項目に無いキーと、true は止まる（要素は object）
+        val inputs = listOf(
+            "[{id: COR-900, target: FLD-extra.left.next, set: {unique: [nothing]}, reason: 検査}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-extra.left.next）の unique", "unique のキー「nothing」は要素の項目にありません"),
+            "[{id: COR-900, target: FLD-extra.left.next, set: {unique: [note, nothing]}, reason: 検査}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-extra.left.next）の unique", "unique のキー「nothing」は要素の項目にありません"),
+            "[{id: COR-900, target: FLD-extra.left.next, set: {unique: true}, reason: 検査}]" to
+                listOf("basic-entities.checks", "オーバーライド COR-900（対象 FLD-extra.left.next）の unique", "要素が object の配列の unique は、比べる項目のキーの一覧で書きます"),
+        )
+        for ((changes, expected) in inputs) {
+            val plan = plan(dir, changes)
+            assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$changes: ${plan.errors}")
+            assertTrue(plan.outputs.none { it.generator == "basic-entities" }, changes)
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
     }
 
     @Test
@@ -297,6 +335,55 @@ class TodosFieldCorrectionsTest {
             "{id: COR-901, target: FLD-todo.due_on, set: {default: 2026-12-31}, reason: 日付}]")
         assertEquals("CLOSED", records.getValue("FLD-todo.status")["default"])
         assertEquals("2026-12-31", records.getValue("FLD-todo.due_on")["default"].toString())
+    }
+
+    @Test
+    fun `スカラーの項目への配列とマップと null と 選択肢の項目への空文字の default は 全体の生成でも部分生成でも止まる`() {
+        // 文書の検証（$validate）は、スカラーの項目に入れた配列・マップを警告にしかせず、null と空文字を「値が無い」と読むので、値の形は、検査の $fail が先に止める。
+        // 止めないと、配列や null が、レコード・テーブル・Mapper のプログラム設計の初期値まで届く
+        fun scalar(target: String, base: String) = "basic-entities: オーバーライド COR-900（対象 $target の default）は受け付けません。基底の種類が $base の項目の初期値は、値を 1 つ書きます（配列とマップは書けません）"
+        fun blank(target: String, base: String) = "basic-entities: オーバーライド COR-900（対象 $target の default）は受け付けません。基底の種類が $base の項目の初期値に、空文字は書けません（空文字を初期値にできるのは、基底の種類が string の項目です）"
+        fun nil(target: String) = "basic-entities: オーバーライド COR-900（対象 $target の default: null）は受け付けません。オーバーライドでは、初期値を外せません（null は書けません）。" +
+            "項目が初期値を持つかどうかは業務の事実なので、初期値を外すときは、業務モデル（.yde/schemas/business）を直します"
+        fun change(target: String, value: String) = "[{id: COR-900, target: $target, set: {default: $value}, reason: 検査}]"
+        copy { dir ->
+            val inputs = listOf(
+                change("FLD-todo.title", "[a]") to scalar("FLD-todo.title", "string"),
+                change("FLD-todo.status", "{a: 1}") to scalar("FLD-todo.status", "enum"),
+                change("FLD-todo.status", "null") to nil("FLD-todo.status"),
+                change("FLD-todo.status", "''") to blank("FLD-todo.status", "enum"),
+            )
+            for ((changes, expected) in inputs) for (target in listOf(null, "detail-tables")) {
+                val plan = plan(dir, changes, target)
+                assertTrue(expected in plan.errors, "$changes（$target）: ${plan.errors}")
+                assertTrue(plan.outputs.none { it.generator in setOf("basic-entities", "detail-tables") }, changes)
+                assertTrue(plan.transaction.operations.isEmpty())
+            }
+            // 文面は 1 件だけ（文書の検証のエラーを重ねない）。空の配列・空のマップ・参照の項目への配列・日付の項目への空文字も止まる
+            for ((changes, expected) in inputs + listOf(
+                change("FLD-todo.title", "[]") to scalar("FLD-todo.title", "string"),
+                change("FLD-todo.title", "{}") to scalar("FLD-todo.title", "string"),
+                change("FLD-todo.category", "[CAT-001]") to scalar("FLD-todo.category", "ref"),
+                change("FLD-todo.due_on", "''") to blank("FLD-todo.due_on", "date"),
+                change("FLD-todo.title", "null") to nil("FLD-todo.title"),
+                change("FLD-todo.tags", "null") to nil("FLD-todo.tags"),
+            )) assertEquals(listOf(expected), plan(dir, changes).errors, changes)
+            // string の項目への空文字と、参照の項目への値 1 つ、配列の項目への配列は、今までどおり通る
+            val records = records(dir, "[{id: COR-900, target: FLD-todo.summary, set: {default: ''}, reason: 空文字}, " +
+                "{id: COR-901, target: FLD-todo.category, set: {default: CAT-001}, reason: 参照}, {id: COR-902, target: FLD-todo.tags, set: {default: [TAG-001]}, reason: 配列}]")
+            assertEquals("", records.getValue("FLD-todo.summary")["default"])
+            assertEquals("CAT-001", records.getValue("FLD-todo.category")["default"])
+            assertEquals(listOf("TAG-001"), records.getValue("FLD-todo.tags")["default"])
+        }
+        // 数・真偽値の項目への空文字（空白だけの文字も）も止まる。object・ID の項目の初期値は、今までどおり通る
+        copy(extra = true) { dir ->
+            assertEquals(listOf(blank("FLD-extra.flag", "boolean")), plan(dir, change("FLD-extra.flag", "''")).errors)
+            assertEquals(listOf(blank("FLD-extra.qty", "int")), plan(dir, change("FLD-extra.qty", "'  '")).errors)
+            assertEquals(listOf(scalar("FLD-extra.id", "id")), plan(dir, change("FLD-extra.id", "{a: 1}")).errors)
+            val records = records(dir, "[{id: COR-900, target: FLD-extra.left, set: {default: {note: a}}, reason: object}, {id: COR-901, target: FLD-extra.id, set: {default: X-1}, reason: ID}]")
+            assertEquals(mapOf("note" to "a"), records.getValue("FLD-extra.left")["default"])
+            assertEquals("X-1", records.getValue("FLD-extra.id")["default"])
+        }
     }
 
     @Test

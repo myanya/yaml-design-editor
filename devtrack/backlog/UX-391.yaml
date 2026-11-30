@@ -1,0 +1,20 @@
+id: UX-391
+title: CLI の generate が、削除する予定の文書を検証の対象に入れる。エンティティ型を削除すると、削除する生成物に「参照を解決できません」が出て、--allow-errors が無いと書けない
+status: todo
+kind: usability
+origin_on: 2026-11-30
+origin: todos-sysdev のステップ 5-4 のレビューで、作業用コピーの業務モデルからエンティティ型を削除して、全体の生成を実行したとき
+memo: |-
+  generate は、作る・作り直す文書をセッションに重ねて検証する（GenerateCommands の ChangeSetValidation.validate(session, overlays, includeAffected = true)）。
+  計画が削除する文書（plan.deleted）は、重ねる内容から外していないので、影響を受ける文書として検証に入り、同じ計画で無くなる参照先を解決できずにエラーになる。
+  再現（samples/todos-sysdev の作業用コピー）: 業務モデルにエンティティ型 label（カテゴリと同じ形のスキーマ）と、区分の割当の指定を追加して generate --apply（errors: []・issues: []）。
+  その後、追加したスキーマと指定を削除して generate --apply を実行すると、計画は deleted に design/basic/final/entities/label.yaml と design/detail/final/table-access/label.yaml を挙げ、errors: [] だが、
+  issues に design/detail/final/table-access/label.yaml の「参照「label」（entity）を解決できません」「参照「TBL-label」（tables[0]）を解決できません」が出て、
+  「作る文書に検証エラーがあるので書きません（--allow-errors で書きます）」で止まる。--allow-errors を付ければ書けて、書いた後の validate にエラーは無い。
+  5-4（エンティティごとのファイル）より前からの動作である（分割前のコピーでも、table-access/<エンティティ>.yaml で同じ）。
+  5-4 で増えた経路: 自分の型を持つエンティティ型を削除すると、basic-final までの部分生成でも、削除する予定の entities/<エンティティ>.yaml に同じエラーが出る（types.yaml から型が無くなるため）。
+  型を持たないエンティティ型は、basic-final までの部分生成では、--allow-errors なしで削除できる。
+  対応の候補: 検証に重ねる内容から、計画が削除する文書を外す（削除した後の姿で検証する）。削除する文書が、残る文書から参照されているときのエラーは、残す。
+  確認の方法: CLI の出力（作業用コピー）。画面では見ていない。
+features:
+  - C-21

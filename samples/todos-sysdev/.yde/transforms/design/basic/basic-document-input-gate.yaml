@@ -7,7 +7,7 @@ description: >-
   型・区分・エンティティへの入力は、受け付ける範囲（属性・方式・追加の種類）も検査する（スキーマ basic-entity-input-gate）。
   型（TYP-）へのオーバーライドと、項目（FLD-）の型の変更は、ここで止める（業務モデルを直す。ADR-0042）。
   basic-types・basic-classes・basic-entities が依存するので、部分生成でも入力エラーで止まる。
-  同じ ID の入力と、方式の指定の組み合わせ（同じエンティティへの区分の割当の重複、同じ区分への同じキーの版の重複）は、この定義の検査（checks）が止める。
+  同じ ID の入力と、方式の指定の組み合わせ（同じエンティティへの区分の割当の重複、同じ区分への版の重複）は、この定義の検査（checks）が止める。
   対象の無いオーバーライド・競合・区分の名前の重複は、レコードを作る 3 本の $compose が止める
 scope: design
 dependsOn: []
@@ -197,7 +197,8 @@ checks:
             $then:
               $format: 追加 {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/additions*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
   # 方式の指定の組み合わせ。同じエンティティへの区分の割当（entity-class）が 2 つ以上無いこと（同じ区分でも、版の項目が 2 回追加される）。
-  # 同じ区分に、同じキーの版の項目を追加する指定（optimistic-lock）が 2 つ以上無いこと（同じ ID の項目が 2 つできる）
+  # 同じ区分に、版の項目を追加する指定（optimistic-lock）が 2 つ以上無いこと（区分に追加する版の項目は 1 つ。キーが同じなら同じ ID の項目が 2 つでき、
+  # キーが違っても、保存のたびに 1 ずつ増える版の項目が 2 つできる）。どちらの指定からも、相手の ID を示す
   - $fail:
       $each:
         $view: basic-specifications-input
@@ -245,21 +246,14 @@ checks:
                 equals:
                   $copy: values.record.target
                   $of: spec
-              - path: values.record.settings.key
-                equals:
-                  $copy: values.record.settings.key
-                  $of: spec
             $then:
-              $format: 方式の指定 {s}（対象 {t}・方式 optimistic-lock）は、{id} と同じ区分に、同じキー（{k}）の版の項目を追加します。指定を 1 つにするか、設定 settings.key を変えます
+              $format: 方式の指定 {s}（対象 {t}・方式 optimistic-lock）は、{id} と同じ区分に、版の項目を追加します。区分に追加する版の項目は 1 つなので、指定を 1 つにします
               $with:
                 s:
                   $copy: id
                   $of: spec
                 t:
                   $copy: values.record.target
-                  $of: spec
-                k:
-                  $copy: values.record.settings.key
                   $of: spec
 build:
   id: SYS-basic-input-check

@@ -1,0 +1,18 @@
+id: UX-392
+title: 再帰する型が、自分を使う箇所で項目を追加すると、ワークスペースを開くときに StackOverflowError で落ちる
+status: todo
+kind: bug
+origin_on: 2026-11-30
+origin: todos-sysdev のステップ 5-4 のレビューの指摘の修正で、再帰する型の配列（unique の検査）の入力を試したとき
+memo: |-
+  再現: 文書スキーマの definitions に、自分の配列を持つ object の型を書き、その要素の側で項目を追加する。
+    part: { type: object, fields: [{ key: note, type: string }, { key: next, type: array, item: { type: part, fields: [{ key: more, type: string }] } }] }
+  このスキーマを置くと、CLI（generate・validate ほか）が、ワークスペースを開く時点で java.lang.StackOverflowError で終了する（エラーの文面は出ない）。
+  スタック: DerivedStructures.inlineScalarTypes が、自分を繰り返し呼ぶ（SchemaTree.resolve → narrow → narrowOnto）。
+  原因の当たり（コードを読んだ範囲）: inlineScalarTypes は、入れ物の型への参照を「定義への参照のまま」残して再帰を止めるが、使う側が項目を追加した・書き直した参照（field.fields が空でない、など）は、
+  合成した中身を展開する。展開した中身に、同じ「項目を追加した自分への参照」がまた現れるので、終わらない。
+  項目を追加しない再帰（item: { type: part }）は、問題なく開ける。
+  対応の候補: 展開の経路に同じ定義がもう一度現れたら、スキーマの定義のエラー（原因の分かる文面）にする。または、再帰先では追加した項目を持つ形を 1 度だけ展開し、その先は参照のままにする。
+  確認の方法: CLI（samples/todos-sysdev の作業用コピーに、上の型を持つスキーマを追加）。古い定義（コミット dfa2d51）のコピーでも同じなので、サンプルの定義ではなく本体の動作である。画面では見ていない。
+features:
+  - V-01
