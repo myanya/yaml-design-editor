@@ -8,7 +8,7 @@
 
 | 区切り | 到達条件 | 状況 |
 |---|---|---|
-| 既存ビューの切り替え | 明記を保ってオーバーライドし、個別・横断・後段が同じ確定値を読む | 接続済み。型・参照・側面間の食い違い・未処理の入力を検査 |
+| 既存ビューの切り替え | 明記を保ってオーバーライドし、個別・横断・後段が同じ確定値を読む | 接続済み。型・参照・側面間の食い違い・受け付けない入力を検査 |
 | 追加と方式の拡張 | 人や規則が追加した項目もオーバーライドし、成立条件を検査する | 区分の追加・指定・オーバーライドを接続済み。方式の展開は、同時更新を版で検出する方式（`optimistic-lock`）を、項目・テーブルの列と、対象エンティティがそのエンティティの操作（読んだときの版を渡す入力・前提・効果）まで接続した。対象エンティティが子エンティティの操作は、親の行を読んでチェックする。その他の個別の追加と、ほかの方式は残る |
 | 内容のレビュー | 必要な属性・表示・根拠を確認し、オーナーが了承する | エンティティ・テーブルを含む設計書全体で、内容と整合性のレビューを継続 |
 
@@ -21,49 +21,73 @@
 
 | 場所 | 内容 | 編集する側 |
 |---|---|---|
-| `design/basic/derived/model.yaml` | スキーマ原文と導出記録 | 生成 |
-| `design/basic/derived/targets.yaml` | 設計 ID と各側面の宣言・原文の場所 | 生成 |
+| `.yde/schemas/business/` | 業務モデル（型・エンティティ型・操作）。変換定義が直接読む | 人（samples/todos を直してコピーする） |
 | `design/basic/inputs/entities/corrections.yaml` | オーバーライドと方式・対象の指定 | 人 |
 | `design/basic/inputs/entities/additions.yaml` | 新しい設計項目の追加。現在は区分 | 人 |
-| `design/basic/composed/` | 候補・採用記録・再解決結果・確定前の検査結果 | 生成 |
-| `design/basic/final/entities.yaml` | 確定したエンティティ・項目・操作・C/U | 生成 |
-| `design/basic/final/types.yaml` | 確定した論理型 | 生成 |
-| `design/basic/final/classes.yaml` | 確定した区分 | 生成 |
+| `design/basic/final/types.yaml` | 確定した論理型 | 生成（`basic-types`） |
+| `design/basic/final/classes.yaml` | 確定した区分 | 生成（`basic-classes`） |
+| `design/basic/final/entities.yaml` | 確定したエンティティ・項目・操作・C/U | 生成（`basic-entities`） |
+| `design/basic/composed/final.yaml` | 確定の後の検証結果（検証したファイルの一覧） | 生成（`basic-final`） |
+| `design/basic/composed/documents/input-check.yaml` | 入力バリデーションの結果 | 生成（`basic-document-input-gate`） |
 
 旧 `ledger.yaml` の区分定義は追加へ、割当はオーバーライド一覧の `specifications` へ移した。
-追加の `designId`・オーバーライドと指定の `target` は文字であり、生成中の集合で対象を確認する。
+追加の `designId`・オーバーライドと指定の `target` は文字であり、生成中のレコードで対象を確認する。
 通常の設計 ID と参照は確定文書にだけ登録し、前回の生成物へ頼らない。
+
+`design/basic/derived/` と、`design/basic/composed/` のほかのファイル（候補・採用記録・解決し直した業務モデル）は、古い多段のパイプラインの中間ファイルである。
+確定したレコードを作る変換定義は読まない。参照元が無いまま残っていて、次のステップ（5-3）で削除する。
 
 ## 現在の変換経路
 
-1. `basic-derived` が業務モデルとスキーマ原文を保持し、`basic-targets` が設計 ID と宣言を対応付ける。
-2. `basic-descriptions` が説明を合成する。食い違いがあれば生成を止める。業務モデルの食い違いは業務モデルを直す（ADR-0042。TODO の ID の説明は業務モデルの側でそろえ、オーバーライド `COR-001` を無くした）。
-3. `basic-type-changes` → `basic-type-model` が名前付き共通型のオーバーライドを原文へ適用し、`$schemaModel` で解決する。
-4. `basic-field-uses` → `basic-field-changes` → `basic-field-model` が利用箇所を分けて各側面へ個別オーバーライドを適用し、再解決する。継承値を明記へ変えない。
-5. `basic-entity-candidates`・`basic-type-candidates` が保存形へ変換する。同じ項目の値やネストが側面間で食い違えば停止する。
-6. `basic-final` が区分の追加と指定、名称などのオーバーライド、根拠を合わせる。区分を対象にした方式の指定（`rule: optimistic-lock`）は、その区分のエンティティ（子エンティティを除く）に項目を追加する。追加した項目は `addedBy` に指定の ID を持ち、根拠に残る。`$validate` で構造・参照と未処理の入力を検査する。
-7. `basic-entities`・`basic-types`・`basic-classes` が確定項目を保存する。ビューと `detail-tables` はここから読む。
+変換定義 1 本が、業務モデルと人が書く入力を直接読んで、レコードを作る（ADR-0042。中間ファイルを持たない）。
 
-依存関係は `dependsOn` で明示する。今回成功した依存出力だけを読み、前回の生成物を隠す。
-循環・競合・型のエラー・未処理の入力があれば、後続と計画全体の書き込みを止める。
-新しい経路へ `stage` を再適用しない。ほかの設計書は移行まで従来の段を使う。
+1. `basic-document-input-gate`（入力バリデーション）が、入力ファイルをスキーマで検証し、受け付ける範囲（下の「オーバーライドの対応範囲」）を検査する。
+2. `basic-types` が、業務モデルの名前付きの型と、項目が使う組込み型から、論理型のレコードを作る。
+3. `basic-classes` が、追加から区分のレコードを作る。区分の名前の重複は生成を止める。
+4. `basic-entities` が、業務モデルのエンティティ型と操作から、エンティティ・項目・操作・書込のレコードを作る。
+   - 同じ項目の値やネストが側面間で食い違えば停止する。業務モデルの食い違いは業務モデルを直す（オーバーライドした属性は、オーバーライドの値で比べる）。
+   - 項目へのオーバーライドを、レコードへ直接適用する（業務スキーマの原文は変えない）。
+   - 区分の割当（`rule: entity-class`）を適用する。区分を対象にした方式の指定（`rule: optimistic-lock`）は、その区分のエンティティ（子エンティティを除く）に項目「版」を追加する（`addedBy` に指定の ID。子エンティティには、追加しなかった理由を根拠に残す）。
+5. 2〜4 は、レコードごとに根拠（`origins`）を付ける。導出元、業務モデルの宣言（明記と継承。原文の場所）、オーバーライド・指定・追加の順である。
+6. `basic-final` が、3 種のレコードを、スキーマと ID 参照で検証する（業務モデルのスキーマとビュー定義は、`$validate` の `scopes: [business]` で検証にだけ追加する）。オーバーライドと指定の対象が、確定したレコードにあることも検証する。
+
+2〜4 が共有する規則（値の組み立て・宣言の対応付け・確定と根拠）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にある。
+依存関係は `dependsOn` で明示する（2〜4 は 1 に、4 は 2 と 3 に、6 は 2〜4 に依存する）。今回成功した依存出力だけを読み、前回の生成物を隠す。
+ビューと `detail-tables` などの下流は、2〜4 のレコードを読む。6 には依存しないので、部分生成では 6 は実行されない。入力エラーは 1 と 2〜4 が止める。
+循環・競合・型のエラー・受け付けない入力があれば、後続と計画全体の書き込みを止める。
+この経路へ `stage` を再適用しない。
 
 ## オーバーライドの対応範囲
 
-| 対象 | 接続した属性 |
+オーバーライドは、レコードへ直接適用する。業務スキーマの原文を変えて、型を解決し直すことはしない。
+
+| 対象 | 置き換えられる属性 |
 |---|---|
-| 名前付き共通型 `TYP-` | `type`・`description`・`maxLength`・`minLength`・`min`・`max`・`pattern`・`format`・`default`・`values`・`required` |
-| 利用箇所の項目 `FLD-` | 上記と `label`・`unique`。型に所属する項目のオーバーライドも各利用箇所へ渡す |
-| エンティティ・操作・区分 | `label`・`description`。エンティティの区分は `entityClass` または指定で決める |
+| エンティティ `ENT-` | `label`・`description`・`entityClass`（区分は、指定 `entity-class` でも決められる） |
+| 項目 `FLD-`（エンティティの項目と、その中の項目） | `label`・`description`・`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique` |
+| 区分 `CLS-`・操作 `OPS-` | `label`・`description` |
 
-型参照のオーバーライドは `TYP-` の設計 ID を指定し、今回の導出にある YDE の型名へ変換して再解決する。
-値の置換と型の狭め方は別であり、YDE の型の規則に反するオーバーライドは失敗する。
-共通型を最大 100 から 200 に変えても、項目に明記した 100 は残る。未指定の項目は 200 を継承する。
-`false`・`0`・空文字・空配列はキーが無い場合と区別する。
+- 項目の値の制約は、その項目のレコードだけを変える。型のレコードと、同じ型を使うほかの項目は変わらない。テーブルのカラム・DDL まで反映される。操作の入力（`PRM-`）には反映されない（操作へのオーバーライドで変える）。
+- 配列（`item`）・マップ（`value`）・object（`fields`）・選択肢（`cases`）の中の項目も、`FLD-todo.comments.item.body` のような ID を対象にして、同じように置き換えられる。型から継承した選択肢の中の項目も対象にできる。
+- `maxLength`・`max` を大きくする、`minLength`・`min` を小さくするなど、業務モデルの制約より緩い値は受け付けない（オーバーライドでは、値の制約を狭めるだけ）。
+- 形（`pattern`）は、型の形に追加する（両方を満たす形の並びになる）。`unique: false` は、指定を外す。
+- `false`・`0`・空文字・空配列はキーが無い場合と区別する。
 
-組込み型のオーバーライド、その他の属性、利用箇所が得られない項目、継承した `cases` の子の個別オーバーライドは未対応である。
-中間の `pending`・`builtinPending` に残し、確定前に停止する。直書きの `cases` の子は反映できる。
-区分以外の追加や未対応の方式も、確定前に停止する。
+次のものは受け付けない。原因を示したエラーで、生成が止まる。業務モデルを直す。
+
+| 入力 | 止める場所 |
+|---|---|
+| 型 `TYP-` へのオーバーライド（制約も説明も。組込み型も） | `basic-document-input-gate` |
+| 型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド | `basic-types` |
+| 項目の型・基底の種類・選択肢（`type`・`base`・`values`）の変更 | `basic-document-input-gate` |
+| 上の表に無い属性、書込 `CRUD-` へのオーバーライド | `basic-document-input-gate` |
+| 対応していない方式（`entity-class`・`optimistic-lock` 以外）、指定の `uses`、`entity-class` の対象がエンティティでない指定 | `basic-document-input-gate` |
+| 区分以外の追加（`kind` が `class` でないもの） | `basic-document-input-gate` |
+| 存在しない対象、同じ対象の同じ属性への異なる値、作っていない区分の割当 | `basic-entities`（区分が対象なら `basic-classes`）の `$compose` |
+| 区分の名前（`name`）の重複、同じ ID の追加 | `basic-classes` の `$compose` |
+| 業務モデルの制約より緩い値 | `basic-entities` |
+
+受け付ける範囲は、スキーマ `basic-entity-input-gate`（`.yde/schemas/design/basic/`）の `constraints` に書いている。範囲を変えるときは、適用する規則（`basic-values` の `value`・`complete`）と一緒に直す。
 
 ## 区分を追加して指定する例
 
@@ -96,7 +120,7 @@ specifications:
 利用箇所の子は `FLD-todo.comments.item.body` のように入れ物を含む ID を持つ。再帰する型は `type` の参照で閉じる。
 参照条件は `reference` の対象種別・関係名・探索範囲・ID 条件の層・対象エンティティの配列に保持する。
 `attributeStates` は `present`・`unconstrained`・`not-applicable` を使い、値へ表示用の文字を混ぜない。
-`origins` と導出・合成の記録に、原文の各宣言とオーバーライド・追加・指定を残す。
+`origins` に、原文の各宣言とオーバーライド・追加・指定を残す。
 操作と C/U の原本は `operations[].writes` 一つであり、別の `crud` 表を保存しない。
 配列の項目への書込は、子要素（配列要素）への作用も同じ書込に保存する。`element` は C（追加する）・U（変える）・D（削除する）の並びで、`elementItems` は書く子の項目の ID である。
 追加する（`insert`）は C と書いた子の項目、丸ごと入れ替える（`set`）と削除する（`delete`）は C・U・D と子要素のすべての項目になる。作るときに値を入れる並びは C、空で作る並びには付けない。
@@ -107,13 +131,13 @@ specifications:
 
 1. エンティティ定義書で TODO を選び、タイトルの最大文字数 100、日付形式、`tasks` の初期値 `[]` を確認する。
 2. エンティティの指定を外し、横断の項目一覧で同じ値を確認する。保存された `entities.yaml` とも一致する。
-3. 共通型を 200、TODO のタイトルだけを 60 にオーバーライドして再生成する。タイトルは 60、カテゴリ名は 200、DDL もそれぞれの長さになる。
+3. TODO のタイトルだけを 60 にオーバーライドして再生成する（`target: FLD-todo.title`・`set: {maxLength: 60}`）。タイトルは 60、カテゴリ名は 100 のまま、DDL もそれぞれの長さになる。
 4. 概要の区分、操作一覧と CRUD、コメントの子項目の制約と導出元を確認する。
-5. 対象のないオーバーライドや未対応の方式を入れると生成が止まり、前回の生成物を変えないことを確認する。
+5. 対象のないオーバーライド、未対応の方式、型（`TYP-`）へのオーバーライドを入れると、原因を示したエラーで生成が止まり、前回の生成物を変えないことを確認する。
 
 CLI は `generate <コピー> --apply`、`view <コピー> entity-definition --param entity=ENT-todo`、`report <コピー> ddl` を使う。
 単独グリッドの CLI はパラメータで絞らないため、個別表示はダッシュボードを使う。
-`TodosEntityFoundationTest`・`TodosSysdevTest` は保存値とビュー・DDL、再生成、検証、H2 への適用を確認する。
+`TodosEntityFoundationTest`・`TodosFieldCorrectionsTest`・`TodosSysdevTest` は保存値とビュー・DDL、オーバーライドの適用と受け付けない入力、再生成、検証、H2 への適用を確認する。
 
 ## 次に接続する追加と方式
 

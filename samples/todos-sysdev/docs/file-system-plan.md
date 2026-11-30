@@ -381,6 +381,37 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - `design-map.py` は、規則ライブラリを変換定義に数えず、`uses` で取り込んだ変換定義が、ライブラリの規則の読むビューと出力先も読む・作るものとして扱う。図 5 枚は変更前と同じ。
   - 生成物（`design/**`）と `app/` は、変更前と同じ。
   - 残りの重複（画面コンポーネント 3 本・Web のプログラム設計・詳細設計のオーバーライドの適用・`basic-type-candidates` と `basic-entity-candidates`・`first` と `validated`）は、後のステップで移す。
+- 5-2 基本設計の型・区分・エンティティを、業務モデルと人が書く入力から直接作る形にした（2026-11-30）。
+  - 変換定義は 3 本のまま（ID と、下流の `dependsOn` は変えていない）。3 本とも、古い多段のパイプライン（`basic-derived` 〜 `basic-field-model`・候補 2 本）と中間ファイル（`composed/`・`derived/`）を読まない。
+    - `basic-types`（12 → 245 行。`scope: business`）: 業務モデルの名前付きの型（`types`）と、項目が使う組込み型から、型のレコード（`TYP-`）を作る。
+    - `basic-classes`（12 → 130 行）: 追加（`ADD-` の `kind: class`）から、区分のレコード（`CLS-`）を作る。区分の名前の重複は `$compose` の `keySpace` が止める。
+    - `basic-entities`（13 → 1,187 行。`scope: business`）: 業務モデルのエンティティ型と操作から、エンティティ・項目・操作・書込のレコードを作る。
+      側面の間の一致の検査（`agreement`）、項目へのオーバーライドの適用、方式（区分の割当 `entity-class`・同時更新の版 `optimistic-lock`）の適用、根拠（`origins`）も、この 1 本で行う。
+    - 宣言の対応付け（`basic-targets` がファイルにしていた、設計項目の ID と業務モデルの宣言の対応）は、定義の中の規則にした（`target-field`・`target-children`。ファイルにしない）。
+  - 共有する規則は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`。1,092 行）に置き、3 本が `uses: [basic-values]` で取り込む。
+    - 値を組み立てる規則（`type-ref`・`value`・`field`・`field-with-value`。候補 2 本に同じ文面であった約 460 行）、宣言の対応付け（`target-field`・`target-children`）、
+      確定（`complete`・`complete-composed`・`children`。名称・説明・区分のオーバーライドの適用と根拠）、オーバーライドの取得（`override-set`・`first-of`）、エラーで止める規則（`reject`）。
+    - `reject` は、文面の並びを受け取り、空でなければ、その文面のエラーで生成を止める。変換のひな型には「エラーにする」指示が無いので、必ず失敗する検査（`$validate` とその場に書いたスキーマ）で止めている。
+  - `basic-final`（728 → 83 行。`scope: design`）は、検証だけにした。3 本に依存し、3 種のレコードをビューで読んで、設計のスキーマと、`$validate` の `scopes: [business]` で追加した業務モデルのスキーマ・ビュー定義で検証する（`system-final` と同じ形）。
+    人が書くオーバーライドと方式の指定の対象（`target`）が、確定したレコードへの参照として解決できることも、ここで検証する（スキーマ `basic-final-gate`）。
+    - 出力 `design/basic/composed/final.yaml` は、レコードのコピー（4,039 行）をやめ、検証したファイルの一覧（`validated`。7 行）にした。スキーマ `basic-final` もその形にした。読むビュー `basic-final-input` は、参照元が無くなったので削除した。
+  - 入力エラーを止める場所を、確定前の検査（`basic-final`）から、入力バリデーションと、適用する変換定義に移した。3 本は `basic-final` に依存しないので、部分生成（例 `generate <ws> detail-tables`）でも止まる。
+    - `basic-document-input-gate`（49 → 149 行）: 型・区分・エンティティへの入力（`corrections*.yaml`・`additions*.yaml`）のスキーマ検証と、受け付ける範囲の検査（スキーマ `basic-entity-input-gate`。新規）を追加した。
+      受け付けない属性・知らない方式・区分以外の追加は、入力の ID・対象・属性を示したエラーになる。3 本は、この定義に依存する。
+    - 存在しない対象・同じ対象への異なる値のオーバーライド・区分の名前の重複・作っていない区分の割当は、3 本の `$compose` が止める。
+    - 業務モデルの制約より緩い値（`maxLength` を大きくするなど）へのオーバーライドは、`basic-entities` の検査（`reject`）が止める（変更前は、解決し直すときの型の規則が止めていた）。
+  - オーバーライドできる範囲を絞った（既存挙動の変更）。
+    - 受け付ける: エンティティ（`ENT-`）の `label`・`description`・`entityClass`、区分（`CLS-`）と操作（`OPS-`）の `label`・`description`、
+      項目（`FLD-`）の `label`・`description`・`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`。レコードへ直接適用する（業務スキーマの原文を変えて解決し直さない）。
+    - 受け付けない: 型（`TYP-`）へのオーバーライド（制約も説明も）、型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド、項目の型・基底の種類・選択肢（`type`・`base`・`values`）の変更、書込（`CRUD-`）へのオーバーライド。業務モデルを直す。
+      型の中の項目を受け付けないのは、型の定義の一部であり、レコードへ直接適用すると、その型を使うエンティティの項目に届かないため。
+    - 型から継承した選択肢（`cases`）の中の項目は、変更前は適用できずに生成が止まっていた。レコードには 1 件ずつあるので、直接適用できるようになった。
+    - 形（`pattern`）のオーバーライドは、型の形に追加する（変更前と同じ）。`unique: false` は、指定を外す（変更前と同じ）。
+  - 型・区分・エンティティのレコード（`types.yaml`・`classes.yaml`・`entities.yaml`）は、変更前とバイト単位で同じ。残る生成物（`design/basic/final/**`・`design/detail/final/**`）と `app/` も同じ。変わった生成物は `composed/final.yaml` だけ。
+  - 作業用コピーで、変更前の定義と同じ入力を試して比べた。名称・説明・値の制約のオーバーライド、区分の割当の変更、`optimistic-lock` を外した場合、区分の追加は、変更前と同じ結果（下流のテーブル・画面・メッセージまで）になる。
+  - 古いパイプライン（変換定義 10 本・中間ファイル 11 本・そのスキーマとビュー）は、参照元が無いまま残っている（互いに読むだけで、生成され続ける）。次のステップ（5-3）で削除する。
+    古いパイプラインだけを確かめているテスト（`TodosDesignTargetsTest`・`TodosSchemaInputsTest`・`TodosDesignCompositionTest`・`TodosDesignGenerationTest` ほか）も、そのときに削除する。
+  - 変換定義は 53 本のまま（規則ライブラリは 2 本）。[移行の進み具合](design-progress.html): タスク 99 件のうち 71 件（ステップ 5 は 15 件のうち 4 件）。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
@@ -523,7 +554,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 | 4 | URL と遷移 | `detail/final/controllers/` | 画面遷移、画面、処理フロー、セッション | `screen-flows-*`・`dashboard-flows-*` の 4 本 |
 | 4 | セッション | `detail/final/session.yaml` | 画面遷移 | `session-design-derived`・`session-design` |
 
-テーブル（ステップ 2）は、2 本（導出・確定）を 1 本にまとめました（2026-11-28）。エンティティ・型（ステップ 5）は、いまの確定の変換定義（`basic-final`）を、業務モデルと人が書く入力を直接読む形に直します。
+テーブル（ステップ 2）は、2 本（導出・確定）を 1 本にまとめました（2026-11-28）。エンティティ・型（ステップ 5）は、`basic-types`・`basic-classes`・`basic-entities` が業務モデルと人が書く入力を直接読んで確定し、`basic-final` は確定の後の検証だけにしました（2026-11-30。ステップ 5-2）。
 
 ## 3. スキーマ・ビュー・レポート
 

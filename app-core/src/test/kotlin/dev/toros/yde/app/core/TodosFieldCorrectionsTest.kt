@@ -1,5 +1,6 @@
 package dev.toros.yde.app.core
 
+import dev.toros.yde.workspace.FileSystemDocumentStore
 import dev.toros.yde.workspace.Generators
 import dev.toros.yde.workspace.InMemoryDocumentStore
 import dev.toros.yde.workspace.WorkspaceReader
@@ -10,12 +11,19 @@ import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/**
+ * 項目（FLD-）へのオーバーライドを、エンティティのレコード（design/basic/final/entities.yaml）へ直接適用することを確かめる。
+ * 変換定義は basic-entities の 1 本（規則ライブラリ basic-values）で、業務モデルと人が書く入力を直接読む。
+ * 型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す。ADR-0042）。
+ */
 class TodosFieldCorrectionsTest {
     private val sample = Path.of("samples/todos-sysdev")
     private fun rows(m: Map<*, *>, key: String) = (m[key] as List<*>).map { it as Map<*, *> }
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
+    // --- 古い多段のパイプライン（basic-derived 〜 basic-field-model）。レコードはこれを読まない。パイプラインを削除するときに、store・result・fields と下のテスト 1 件も削除する ---
     private fun store(changes: String = "[]", explicit: Boolean = false, extra: Boolean = false): InMemoryDocumentStore {
         val files = sample.resolve(".yde/schemas/business").listDirectoryEntries("*.yaml").sorted().associate { file ->
             val source = Files.readString(file)
@@ -69,73 +77,120 @@ class TodosFieldCorrectionsTest {
         }
     }
 
-    @Test
-    fun `共通型のオーバーライドと明記と個別オーバーライドを全側面へ反映し 承認済みの説明もそろえる`() {
-        val store = store("[{id: COR-200, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 共通}, {id: COR-201, target: FLD-todo.title, set: {maxLength: 150}, reason: 個別}]", explicit = true)
-        val result = result(store)
-        val model = result["model"] as Map<*, *>
-        fields(model, "todo").filter { it["key"] == "title" }.also { assertEquals(1, it.size) }.forEach { assertEquals(150, it["maxLength"]) }
-        fields(model, "todo-task").filter { it["key"] == "title" }.forEach { assertEquals(100, it["maxLength"]) }
-        assertEquals(200, field(model, "category", "name")["maxLength"])
-        fields(model, "todo").filter { it["key"] == "id" }.also { assertEquals(2, it.size) }.forEach {
-            assertEquals("TODO を識別する番号。一覧と個票で共通に使い、個票のファイル名にも使います（例：TODO-001）。", it["description"])
+    // --- 項目へのオーバーライドを、レコードへ直接適用する（basic-entities） ---
+    private fun copy(extra: Boolean = false, block: (Path) -> Unit) {
+        val dir = Files.createTempDirectory("field-corrections")
+        try {
+            TodosSysdevFiles.copy(sample, dir)
+            // 業務モデルに、試験用のエンティティ型（共有の型・配列・マップ・選択肢の中の項目を持つ）を追加する（コピーの中だけ）
+            if (extra) Files.writeString(dir.resolve(".yde/schemas/business/extra.yaml"), extraSchema + "\n")
+            block(dir)
+        } finally { dir.toFile().deleteRecursively() }
+    }
+    private fun plan(dir: Path, corrections: String) = run {
+        Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), "corrections: $corrections\n")
+        Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities"))
+    }
+    /** 作るエンティティのレコードの中の、すべての項目（FLD-。ネストした項目も）を ID で取得する。 */
+    private fun records(plan: dev.toros.yde.workspace.GenerationPlan): Map<String, Map<*, *>> {
+        assertEquals(emptyList(), plan.errors)
+        val found = LinkedHashMap<String, Map<*, *>>()
+        fun walk(node: Any?) {
+            when (node) {
+                is Map<*, *> -> {
+                    (node["id"] as? String)?.let { found[it] = node }
+                    node.forEach { (key, value) -> if (key != "origins") walk(value) }
+                }
+                is List<*> -> node.forEach(::walk)
+            }
         }
-        assertEquals(emptyList<Any>(), result["pending"])
-        val plan = Generators.plan(WorkspaceSession(store))
-        val composed = raw(plan.outputs.single { it.generator == "basic-field-changes" }.text)
-        assertTrue(rows(composed, "corrections").any { it["id"] == "COR-201" && it["reason"] == "個別" })
-        plan.outputs.forEach { store.write(it.document, it.text) }
-        assertTrue(Generators.plan(WorkspaceSession(store)).upToDate)
-        val indexed = WorkspaceReader.load(store).derived.semantic.ids.values.flatten().filter { it.document.value.startsWith("design/") }.map { it.id }
-        assertTrue(indexed.none { it.startsWith("TYP-") || it.startsWith("FLD-") || it.startsWith("ENT-") })
+        walk(raw(plan.outputs.single { it.generator == "basic-entities" }.text))
+        return found
+    }
+    private fun records(dir: Path, corrections: String) = records(plan(dir, corrections))
+    private fun corrections(record: Map<*, *>) = rows(record, "origins").filter { it["kind"] == "correction" }.map { it["source"] }
+
+    @Test
+    fun `項目の値の制約と名称と説明のオーバーライドは レコードへ直接適用し ほかの項目と型は変えない`() = copy { dir ->
+        val plan = plan(dir, "[{id: COR-201, target: FLD-todo.title, set: {maxLength: 60, label: 件名, description: 件名を 1 行で書きます。}, reason: 個別}, " +
+            "{id: COR-202, target: FLD-category.name, set: {minLength: 2, pattern: '^[a-z].*'}, reason: 形を狭める}, " +
+            "{id: COR-203, target: FLD-todo.tags, set: {unique: false}, reason: 重複を許す}, " +
+            "{id: COR-204, target: FLD-todo-task.title, set: {required: false}, reason: 任意にする}]")
+        val records = records(plan)
+        // 型のレコードは、項目へのオーバーライドで変わらない
+        assertTrue(plan.updated.none { it.value == "design/basic/final/types.yaml" }, plan.updated.toString())
+        val title = records.getValue("FLD-todo.title")
+        assertEquals(60, title["maxLength"])
+        assertEquals("件名", title["label"])
+        assertEquals("件名を 1 行で書きます。", title["description"])
+        assertEquals("TYP-common.一行の文", title["type"], "型への参照は変わらない")
+        assertEquals("present", (title["attributeStates"] as Map<*, *>)["maxLength"])
+        assertEquals(listOf("COR-201"), corrections(title))
+        // 業務モデルの宣言（明記と継承）は、オーバーライドの前の値のまま根拠に残る
+        assertTrue(rows(title, "origins").any { it["kind"] == "inherited" && (it["value"] as Map<*, *>)["maxLength"] == 100 })
+        // 同じ型を使うほかの項目は変わらない
+        assertEquals(100, records.getValue("FLD-todo-task.title")["maxLength"])
+        assertEquals(false, records.getValue("FLD-todo-task.title")["required"])
+        // 新しい制約は決まった位置に入り、形（pattern）は型の形に追加する（型の形は外せない）
+        val name = records.getValue("FLD-category.name")
+        assertEquals(2, name["minLength"])
+        assertEquals(100, name["maxLength"])
+        assertEquals(listOf("^[^\\r\\n]*\$", "^[a-z].*"), name["pattern"])
+        assertEquals("present", (name["attributeStates"] as Map<*, *>)["minLength"])
+        assertTrue(name.keys.toList().let { it.indexOf("minLength") < it.indexOf("maxLength") && it.indexOf("maxLength") < it.indexOf("attributeStates") }, name.keys.toString())
+        // unique を false にすると、指定が外れる（業務モデルで指定が無いときと同じ形）
+        val tags = records.getValue("FLD-todo.tags")
+        assertFalse(tags.containsKey("unique"))
+        assertEquals("unconstrained", (tags["attributeStates"] as Map<*, *>)["unique"])
+        assertEquals(listOf("COR-203"), corrections(tags))
     }
 
     @Test
-    fun `共有型の片方と配列マップと直書きの選択肢の子だけをオーバーライドできる`() {
-        val model = result(store("[{id: COR-200, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 共通}, {id: COR-201, target: FLD-extra.left.note, set: {maxLength: 60}, reason: 左}, {id: COR-202, target: FLD-extra.nested.item.value.note, set: {maxLength: 50}, reason: ネスト}, {id: COR-203, target: FLD-extra.inline.cases.a.note, set: {maxLength: 70}, reason: 選択肢}]", extra = true))["model"] as Map<*, *>
-        assertEquals(60, rows(field(model, "extra", "left"), "fields").first { it["key"] == "note" }["maxLength"])
-        assertEquals(200, rows(field(model, "extra", "right"), "fields").first { it["key"] == "note" }["maxLength"])
-        assertEquals(200, rows(rows(model, "types").single { it["name"] == "extra#part" }, "fields").first()["maxLength"])
-        val nested = (field(model, "extra", "nested")["item"] as Map<*, *>)["value"] as Map<*, *>
-        assertEquals(50, rows(nested, "fields").single()["maxLength"])
-        val cases = field(model, "extra", "inline")["cases"] as Map<*, *>
-        assertEquals(70, rows(cases, "a").single()["maxLength"])
+    fun `共有型を使う項目の片方と 配列とマップと選択肢の中の項目だけをオーバーライドできる`() = copy(extra = true) { dir ->
+        val records = records(dir, "[{id: COR-201, target: FLD-extra.left.note, set: {maxLength: 60}, reason: 左}, " +
+            "{id: COR-202, target: FLD-extra.nested.item.value.note, set: {maxLength: 50}, reason: ネスト}, " +
+            "{id: COR-203, target: FLD-extra.inline.cases.a.note, set: {maxLength: 70}, reason: 選択肢}, " +
+            "{id: COR-204, target: FLD-extra.inherited.cases.a.choiceNote, set: {maxLength: 40}, reason: 型から継承した選択肢}, " +
+            "{id: COR-205, target: FLD-extra.panel.mode.cases.a.panelNote, set: {maxLength: 30}, reason: 親の型から継承した選択肢}]")
+        assertEquals(60, records.getValue("FLD-extra.left.note")["maxLength"])
+        assertEquals(100, records.getValue("FLD-extra.right.note")["maxLength"], "同じ型を使う別の項目は変わらない")
+        assertEquals(50, records.getValue("FLD-extra.nested.item.value.note")["maxLength"])
+        assertEquals(70, records.getValue("FLD-extra.inline.cases.a.note")["maxLength"])
+        // 型から継承した選択肢の中の項目も、レコードには 1 件ずつあるので、直接オーバーライドできる（古いパイプラインでは未反映として残っていた）
+        assertEquals(40, records.getValue("FLD-extra.inherited.cases.a.choiceNote")["maxLength"])
+        assertEquals(30, records.getValue("FLD-extra.panel.mode.cases.a.panelNote")["maxLength"])
+        assertEquals(listOf("COR-202"), corrections(records.getValue("FLD-extra.nested.item.value.note")))
     }
 
     @Test
-    fun `型に所属する項目のオーバーライドは各利用箇所へ伝わり 個別の狭め方は残る`() {
-        val model = result(store("[{id: COR-200, target: FLD-extra.part.note, set: {maxLength: 80}, reason: 部品共通}, {id: COR-201, target: FLD-extra.left.note, set: {maxLength: 60}, reason: 左のみ}]", extra = true))["model"] as Map<*, *>
-        assertEquals(60, rows(field(model, "extra", "left"), "fields").first()["maxLength"])
-        assertEquals(80, rows(field(model, "extra", "right"), "fields").first()["maxLength"])
+    fun `偽と零と空文字と空配列のオーバーライドを 初期値として保持する`() = copy(extra = true) { dir ->
+        val records = records(dir, "[{id: COR-200, target: FLD-extra.flag, set: {default: false}, reason: 偽}, {id: COR-201, target: FLD-extra.qty, set: {default: 0}, reason: 零}, " +
+            "{id: COR-202, target: FLD-extra.blank, set: {default: ''}, reason: 空文字}, {id: COR-203, target: FLD-extra.list, set: {default: []}, reason: 空配列}]")
+        for ((key, value) in mapOf("flag" to false, "qty" to 0, "blank" to "", "list" to emptyList<Any>())) {
+            val record = records.getValue("FLD-extra.$key")
+            assertTrue(record.containsKey("default"), key)
+            assertEquals(value, record["default"], key)
+            assertEquals("present", (record["attributeStates"] as Map<*, *>)["default"], key)
+        }
     }
 
     @Test
-    fun `個別の偽と零と空文字と空配列を初期値として保持する`() {
-        val model = result(store("[{id: COR-200, target: FLD-extra.flag, set: {default: false}, reason: 偽}, {id: COR-201, target: FLD-extra.qty, set: {default: 0}, reason: 零}, {id: COR-202, target: FLD-extra.blank, set: {default: ''}, reason: 空文字}, {id: COR-203, target: FLD-extra.list, set: {default: []}, reason: 空配列}]", extra = true))["model"] as Map<*, *>
-        for ((key, value) in mapOf("flag" to false, "qty" to 0, "blank" to "", "list" to emptyList<Any>())) assertEquals(value, field(model, "extra", key)["default"], key)
-    }
-
-    @Test
-    fun `型を緩める指定と競合と消えたオーバーライド先では書き込まない`() {
+    fun `型の中の項目と型の変更と緩める指定と競合と消えた対象では 原因の分かるエラーで止まる`() = copy(extra = true) { dir ->
         val inputs = listOf(
-            "[{id: COR-200, target: FLD-extra.left.note, set: {maxLength: 150}, reason: 型より広い}]" to "schemaModel",
-            "[{id: COR-200, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-201, target: FLD-todo.title, set: {maxLength: 80}, reason: B}]" to "FLD-todo.title",
-            "[{id: COR-200, target: FLD-extra.gone, set: {maxLength: 60}, reason: 消えた対象}]" to "FLD-extra.gone",
+            "[{id: COR-200, target: FLD-extra.part.note, set: {maxLength: 80}, reason: 型の中の項目}]" to listOf("basic-types", "COR-200", "FLD-extra.part.note", "型の中の項目は、型の定義の一部です"),
+            "[{id: COR-200, target: FLD-todo.title, set: {type: TYP-common.文章}, reason: 型の変更}]" to listOf("basic-document-input-gate", "COR-200", "項目の型（参照先・基底の種類・選択肢）の変更は", "業務モデル"),
+            "[{id: COR-200, target: FLD-todo.status, set: {values: [OPEN]}, reason: 選択肢の変更}]" to listOf("basic-document-input-gate", "COR-200", "項目の型（参照先・基底の種類・選択肢）の変更は"),
+            "[{id: COR-200, target: FLD-extra.left.note, set: {maxLength: 150}, reason: 型より広い}]" to listOf("basic-entities", "COR-200", "FLD-extra.left.note", "業務モデルの maxLength: 100 より緩い"),
+            "[{id: COR-200, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-201, target: FLD-todo.title, set: {maxLength: 80}, reason: B}]" to listOf("basic-entities", "「FLD-todo.title」の maxLength に異なる個別指定"),
+            "[{id: COR-200, target: FLD-extra.gone, set: {maxLength: 60}, reason: 消えた対象}]" to listOf("basic-entities", "変更対象「FLD-extra.gone」"),
+            "[{id: COR-200, target: FLD-todo.title, set: {multiline: true}, reason: 未対応の属性}]" to listOf("basic-document-input-gate", "COR-200", "未対応の属性"),
         )
-        for ((changes, message) in inputs) {
-            val input = store(changes, extra = true)
-            Generators.plan(WorkspaceSession(store(extra = true))).outputs.forEach { input.write(it.document, it.text) }
-            val plan = Generators.plan(WorkspaceSession(input))
-            assertTrue(plan.errors.any { message in it }, plan.errors.toString())
+        for ((changes, expected) in inputs) {
+            val plan = plan(dir, changes)
+            assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$changes: ${plan.errors}")
+            assertTrue(plan.outputs.none { it.generator == "basic-entities" }, changes)
             assertTrue(plan.transaction.operations.isEmpty())
         }
-    }
-
-    @Test
-    fun `型参照の変更を解決し 継承した選択肢の子は未反映として残す`() {
-        val result = result(store("[{id: COR-200, target: FLD-todo.title, set: {type: TYP-common.文章}, reason: 型の変更}, {id: COR-201, target: FLD-extra.inherited.cases.a.choiceNote, set: {maxLength: 60}, reason: 継承した選択肢}, {id: COR-202, target: FLD-extra.panel.mode.cases.a.panelNote, set: {maxLength: 60}, reason: 親の型から継承した選択肢}]", extra = true))
-        assertEquals(setOf("FLD-extra.inherited.cases.a.choiceNote", "FLD-extra.panel.mode.cases.a.panelNote"), rows(result, "pending").map { it["target"] }.toSet())
-        assertEquals("common#文章", field(result["model"] as Map<*, *>, "todo", "title")["type"])
     }
 
     private val extraSchema = """

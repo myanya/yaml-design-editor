@@ -254,40 +254,35 @@ class TodosEntityFoundationTest {
         assertEquals(true, types.getValue("TYP-text")["multiline"])
         assertEquals(55, list(types.getValue("TYP-common.コメント"), "fields").single { it["key"] == "body" }["maxLength"])
         assertEquals("40", value(rows(Workspace.open(dir), "entity-definition-items", "ENT-todo").single { it.id == "FLD-todo.title" }, "最大文字数").toString())
-        // サンプルで了承済みの代表の説明は残し、この試験のオーバーライドを別文書で追加する。
+        // この試験のオーバーライドを別文書で追加する。型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す）。
+        // 項目の値の制約・名称と、エンティティの名称は、レコードへ直接適用する
         Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), """
             corrections:
-              - { id: COR-101, target: TYP-common.一行の文, set: { maxLength: 200 }, reason: 共通の文字数 }
-              - { id: COR-102, target: FLD-todo.title, set: { maxLength: 60, label: 修正した名称 }, reason: この項目の例外 }
-              - { id: COR-103, target: FLD-todo.category, set: { type: TYP-common.タグ参照 }, reason: 参照の変更を確認 }
+              - { id: COR-102, target: FLD-todo.title, set: { maxLength: 30, label: 修正した名称 }, reason: この項目の例外 }
               - { id: COR-104, target: FLD-todo.tags, set: { unique: false }, reason: 索引への反映を確認 }
               - { id: COR-105, target: FLD-todo.summary, set: { default: '' }, reason: 空文字の初期値を確認 }
-              - { id: COR-106, target: FLD-todo.details, set: { type: TYP-common.年月日 }, reason: 基底の異なる型への変更を確認 }
               - { id: COR-107, target: ENT-todo, set: { label: 改訂TODO }, reason: 概要と明細の名前を確認 }
         """.trimIndent() + "\n")
         generate(dir)
         val ws = Workspace.open(dir)
         val shown = rows(ws, "entity-definition-items", "ENT-todo")
         val titleRow = shown.single { it.id == "FLD-todo.title" }
-        assertEquals("60", value(titleRow, "最大文字数").toString())
+        assertEquals("30", value(titleRow, "最大文字数").toString())
         assertEquals("修正した名称", value(titleRow, "名称"))
         assertTrue((value(titleRow, "根拠") as List<*>).any { (it as Map<*, *>)["source"] == "COR-102" })
-        assertEquals("200", value(rows(ws, "entity-definition-items", "ENT-category").single { it.id == "FLD-category.name" }, "最大文字数").toString())
-        assertEquals(listOf("ENT-tag"), value(shown.single { it.id == "FLD-todo.category" }, "参照先"))
-        assertEquals("date", value(shown.single { it.id == "FLD-todo.details" }, "基底の種類"))
+        assertEquals("100", value(rows(ws, "entity-definition-items", "ENT-category").single { it.id == "FLD-category.name" }, "最大文字数").toString(), "ほかの項目と型は変わらない")
+        assertEquals(100, list(doc(dir, "design/basic/final/types.yaml"), "types").single { it["id"] == "TYP-common.一行の文" }["maxLength"])
         val tables = list(doc(dir, "design/detail/final/tables.yaml"), "tables").associateBy { it["name"] }
-        val category = list(tables.getValue("todo"), "columns").single { it["name"] == "category" }
-        assertEquals("SQL-common.タグ参照", category["sqlType"])
-        assertEquals("TBL-tag", category["referencesTable"])
+        assertEquals(30, list(tables.getValue("todo"), "columns").single { it["name"] == "title" }["maxLength"], "テーブルのカラムまで反映される")
         assertTrue(list(tables.getValue("todo_tags"), "indexes").none { it["unique"] == true })
         val ddl = Reports.run(assertNotNull(Reports.load(dir).report("ddl")), emptyMap(), Views.load(dir, ws.schemas), ws.index, ws::treeOf, ws::schemaFor).text
-        assertTrue("title VARCHAR(60) NOT NULL" in ddl, ddl)
-        assertTrue("name VARCHAR(200) NOT NULL" in ddl, ddl)
-        assertTrue("summary VARCHAR(200) DEFAULT '' NOT NULL" in ddl, ddl)
-        assertTrue("details DATE" in ddl, ddl)
+        assertTrue("title VARCHAR(30) NOT NULL" in ddl, ddl)
+        assertTrue("name VARCHAR(100) NOT NULL" in ddl, ddl)
+        assertTrue("summary VARCHAR(100) DEFAULT '' NOT NULL" in ddl, ddl)
         assertTrue("-- 改訂TODO（トランザクション）" in ddl, ddl)
         val rawTitle = list(list(doc(dir, "design/basic/final/entities.yaml"), "entities").single { it["id"] == "ENT-todo" }, "items").single { it["key"] == "title" }
-        assertEquals(60, rawTitle["maxLength"], "保存する確定項目とビューは同じオーバーライド後の値")
+        assertEquals(30, rawTitle["maxLength"], "保存する確定項目とビューは同じオーバーライド後の値")
+        assertEquals("present", (rawTitle["attributeStates"] as Map<*, *>)["maxLength"])
         assertTrue("maxLength: 40" in Files.readString(common), "業務モデルの原文は変更しない")
         val cross = rows(ws, "entity-definition-items").single { it.id == titleRow.id }
         assertEquals(value(titleRow, "最大文字数"), value(cross, "最大文字数"))
@@ -321,27 +316,90 @@ class TodosEntityFoundationTest {
     }
 
     @Test
-    fun `未対応の指定と消えた対象を確定せず 前回の生成物も変更しない`() = copy { dir ->
+    fun `受け付けない入力と消えた対象は 確定の検証を通らない部分生成でも止まり 前回の生成物も変更しない`() = copy { dir ->
+        // detail-tables の依存先に basic-final（確定の後の検証）は入らない。入力エラーは、入力バリデーションと、適用する変換定義が止める
+        val session = WorkspaceSession(FileSystemDocumentStore(dir))
+        val selected = Generators.plan(session, setOf("detail-tables"))
+        assertEquals(emptyList(), selected.errors)
+        assertTrue(selected.outputs.none { it.generator == "basic-final" }, "basic-final は、型・区分・エンティティの依存先ではない")
         val cases = listOf(
-            "corrections: [{id: COR-900, target: ENT-missing, set: {label: 無い対象}, reason: 検査}]",
-            "corrections: [{id: COR-900, target: ENT-todo, set: {unknown: true}, reason: 検査}]",
-            "specifications: [{id: SPC-900, target: ENT-todo, rule: unknown, reason: 検査}]",
+            "corrections: [{id: COR-900, target: ENT-missing, set: {label: 無い対象}, reason: 検査}]" to listOf("basic-entities", "変更対象「ENT-missing」"),
+            "corrections: [{id: COR-900, target: FLD-todo.missing, set: {maxLength: 10}, reason: 検査}]" to listOf("basic-entities", "変更対象「FLD-todo.missing」"),
+            "corrections: [{id: COR-900, target: ENT-todo, set: {unknown: true}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "未対応の属性"),
+            "corrections: [{id: COR-900, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "型（TYP-）の制約と説明は", "業務モデル"),
+            "corrections: [{id: COR-900, target: FLD-common.コメント.body, set: {maxLength: 55}, reason: 検査}]" to listOf("basic-types", "COR-900", "型の中の項目は、型の定義の一部です", "業務モデル"),
+            "corrections: [{id: COR-900, target: FLD-todo.category, set: {type: TYP-common.タグ参照}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "項目の型（参照先・基底の種類・選択肢）の変更は", "業務モデル"),
+            "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 200}, reason: 検査}]" to listOf("basic-entities", "COR-900", "業務モデルの maxLength: 100 より緩い"),
+            "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-901, target: FLD-todo.title, set: {maxLength: 80}, reason: B}]" to listOf("basic-entities", "「FLD-todo.title」の maxLength に異なる個別指定"),
+            "specifications: [{id: SPC-900, target: ENT-todo, rule: unknown, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "対応していない方式"),
+            "specifications: [{id: SPC-900, target: CLS-missing, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to listOf("basic-classes", "変更対象「CLS-missing」"),
         )
         val before = Files.readString(dir.resolve("design/basic/final/entities.yaml"))
-        for (input in cases) {
+        for ((input, expected) in cases) {
             Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), "$input\n")
             val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables"))
-            assertTrue(plan.errors.any { "basic-final" in it }, plan.errors.toString())
+            assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$input: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty())
             assertEquals(before, Files.readString(dir.resolve("design/basic/final/entities.yaml")))
         }
         Files.delete(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"))
-        Files.writeString(dir.resolve("design/basic/inputs/entities/additions-test.yaml"), """
-            additions:
-              - {id: ADD-900, kind: class, class: {designId: CLS-duplicate, name: master, label: 重複}, reason: 同じ名前の追加}
-        """.trimIndent() + "\n")
-        val duplicate = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities"))
-        assertTrue(duplicate.errors.isNotEmpty())
-        assertTrue(duplicate.transaction.operations.isEmpty())
+        // 作っていない区分の割当
+        val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
+        val original = Files.readString(input)
+        Files.writeString(input, original.replace("entityClass: CLS-transaction", "entityClass: CLS-missing"))
+        val unassigned = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables"))
+        assertTrue(unassigned.errors.any { "basic-entities" in it && "変更対象「CLS-missing」" in it }, unassigned.errors.toString())
+        Files.writeString(input, original)
+        val additions = listOf(
+            "{id: ADD-900, kind: class, class: {designId: CLS-duplicate, name: master, label: 重複}, reason: 同じ名前の追加}" to listOf("basic-classes", "キー「master」が重複"),
+            "{id: ADD-900, kind: field, field: {designId: FLD-todo.extra, key: extra, owner: ENT-todo}, reason: 項目の追加}" to listOf("basic-document-input-gate", "ADD-900", "未対応の追加"),
+        )
+        for ((addition, expected) in additions) {
+            Files.writeString(dir.resolve("design/basic/inputs/entities/additions-test.yaml"), "additions:\n  - $addition\n")
+            val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities"))
+            assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$addition: ${plan.errors}")
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
+    }
+
+    @Test
+    fun `型と区分とエンティティは 業務モデルと人が書く入力だけを読み 古い段と中間ファイルを読まない`() {
+        val session = WorkspaceSession(FileSystemDocumentStore(root))
+        val definitions = Generators.definitions(session).first.associateBy { it.id }
+        val staged = setOf("basic-derived", "basic-targets", "basic-descriptions", "basic-type-changes", "basic-type-model", "basic-field-uses",
+            "basic-field-changes", "basic-field-model", "basic-entity-candidates", "basic-type-candidates")
+        fun closure(id: String): Set<String> = definitions.getValue(id).dependsOn.flatMap { closure(it) + it }.toSet()
+        assertEquals(setOf("basic-document-input-gate"), closure("basic-types"))
+        assertEquals(setOf("basic-document-input-gate"), closure("basic-classes"))
+        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes"), closure("basic-entities"))
+        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities"), closure("basic-final"), "確定の後に検証する（3 本は basic-final に依存しない）")
+        for (id in listOf("basic-types", "basic-classes", "basic-entities", "basic-final", "basic-document-input-gate")) {
+            val text = Files.readString(root.resolve(TodosSysdevFiles.definition(root, "transforms", id)))
+            val views = Regex("""\${'$'}view: (\S+)""").findAll(text).map { it.groupValues[1] }.toSet() +
+                (if (definitions.getValue(id).uses.isEmpty()) emptySet() else Regex("""\${'$'}view: (\S+)""")
+                    .findAll(Files.readString(root.resolve(TodosSysdevFiles.definition(root, "transforms", "lib-basic-values")))).map { it.groupValues[1] }.toSet())
+            // 読むビューは、人が書く入力（COR-・SPC-・ADD- ほか）と、確定したレコード（ENT-・TYP-・CLS-）だけ
+            val allowed = setOf("basic-description-corrections-input", "basic-specifications-input", "basic-additions-input", "system-classes-input",
+                "basic-model-entities", "basic-model-types", "basic-operation-corrections", "basic-screen-corrections", "basic-decisions")
+            assertTrue(allowed.containsAll(views), "$id: ${views - allowed}")
+            assertTrue(staged.none { it in closure(id) }, id)
+        }
+        // 系譜: 型とエンティティは、業務モデルの型・エンティティ・操作を直接読む。区分と検証は、業務モデルを読まない
+        val lineage = Generators.lineage(session).associateBy { it["id"] }
+        fun concepts(id: String) = (lineage.getValue(id)["concepts"] as List<*>).map { it.toString().substringBefore(".") }.toSet()
+        assertEquals(setOf("types", "entities"), concepts("basic-types"))
+        assertEquals(setOf("entities", "actions"), concepts("basic-entities"))
+        assertEquals(emptySet(), concepts("basic-classes"))
+        assertEquals(emptySet(), concepts("basic-final"))
+        assertEquals(listOf("basic-values"), lineage.getValue("basic-types")["uses"])
+        assertEquals(listOf("basic-values"), lineage.getValue("basic-entities")["uses"])
+        // 部分生成の計画に、古い段の定義は入らない
+        val plan = Generators.plan(session, setOf("basic-final"))
+        assertEquals(emptyList(), plan.errors)
+        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities", "basic-final"), plan.outputs.map { it.generator }.toSet())
+        // 確定値の検証結果は、検証したファイルの一覧だけを持つ（レコードのコピーを持たない）
+        val checked = doc(root, "design/basic/composed/final.yaml")
+        assertEquals(setOf("id", "status", "validated"), checked.keys)
+        assertEquals(listOf("design/basic/final/entities.yaml", "design/basic/final/types.yaml", "design/basic/final/classes.yaml"), checked["validated"])
     }
 }

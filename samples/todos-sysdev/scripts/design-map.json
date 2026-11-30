@@ -89,6 +89,7 @@
   ],
   "ignore": [
     "basic-document-input-gate",
+    "basic-final",
     "detail-document-input-gate",
     "application-form-gate",
     "application-process-gate",
@@ -133,7 +134,6 @@
         "basic-field-model",
         "basic-entity-candidates",
         "basic-type-candidates",
-        "basic-final",
         "basic-classes",
         "basic-types",
         "basic-entities"
@@ -591,8 +591,8 @@
       ]
     },
     "notes": [
-      "オーバーライド後の業務モデルは 1 段だけ残っています。composed/field-model.yaml（型と項目へのオーバーライドを適用して解き直したもの）です。2 段目（composed/documents/model.yaml。それにエンティティの名称と説明を重ねたもの）は、読む変換定義が無くなったので削除しました（ステップ 5-1）。3 段目（確定した操作を重ねたもの）は、操作を ID 付きレコードにして無くしました（2026-11-26）。",
-      "エンティティ定義書（final/entities.yaml）は 1 段目から作られます。操作（basic-operations）と画面（basic-screens）は、業務モデルを直接読みます。画面の詳細画面の名称は、確定したエンティティのレコード（ENT-）の名称を読みます。操作と画面への個別のオーバーライドは、レコードへ直接当たります。",
+      "オーバーライド後の業務モデル（composed/field-model.yaml。型と項目へのオーバーライドを適用して解き直したもの）と、その前後の中間ファイル（derived/・composed/ の候補と変更の記録）は、ファイルは残っていますが、確定したレコードを作る変換定義は読まなくなりました（ステップ 5-2）。互いに読むだけなので、次のステップ（5-3）で削除します。2 段目（composed/documents/model.yaml）はステップ 5-1 で、3 段目（確定した操作を重ねたもの）は 2026-11-26 に無くしました。",
+      "型・区分・エンティティのレコード（final/types.yaml・classes.yaml・entities.yaml）は、業務モデルと人が書く入力から直接作ります（basic-types・basic-classes・basic-entities。ステップ 5-2）。項目へのオーバーライドは、レコードへ直接適用します。確定の後の検証（basic-final）は、3 種のレコードを読むだけです。操作（basic-operations）と画面（basic-screens）も、業務モデルを直接読みます。画面の詳細画面の名称は、確定したエンティティのレコード（ENT-）の名称を読みます。",
       "詳細設計の確定値の検証（system-final）は、設計のスコープだけを読みます（scope: design）。業務モデルのスキーマとビュー定義は、$validate の scopes: [business] で、検証にだけ追加します（導出には使えません）。詳細設計の設計書は、基本設計のレコードを直接読み、中間ファイル（参照解決済みの操作・参照解決済みの画面）は無くなりました（ステップ 4-4）。"
     ]
   },
@@ -673,7 +673,7 @@
           "t:basic-descriptions",
           "t:basic-field-changes"
         ],
-        "note": "項目への個別のオーバーライドを、画面・メッセージ・テーブルまで届ける実装でもあります。各定義書を ID 付きレコードにして ID で参照するようにした後に、なくします（移行計画の段階 5）。"
+        "note": "型と項目へのオーバーライドを、業務スキーマの原文に適用して解決し直す実装でした。確定したレコードは、業務モデルと人が書く入力から直接作るので、参照元がありません（ステップ 5-2）。次のステップ（5-3）で削除します。"
       },
       {
         "id": "corr-1",
@@ -688,7 +688,7 @@
           "t:basic-field-model"
         ],
         "carries": "bm",
-        "note": "業務モデルにオーバーライドを適用して解き直したもの。中身は業務モデルです。エンティティの名称と説明を重ねた 2 段目は、ステップ 5-1 で削除しました。"
+        "note": "業務モデルにオーバーライドを適用して解き直したもの。中身は業務モデルです。読むのは、同じく参照元の無い候補（basic-entity-candidates・basic-type-candidates）だけになりました（ステップ 5-2）。次のステップ（5-3）で削除します。"
       },
       {
         "id": "corr-view",
@@ -736,13 +736,13 @@
         "kind": "work",
         "label": [
           "エンティティと型の",
-          "中間結果と検査"
+          "中間結果"
         ],
         "members": [
           "t:basic-entity-candidates",
-          "t:basic-type-candidates",
-          "t:basic-final"
-        ]
+          "t:basic-type-candidates"
+        ],
+        "note": "確定したレコードを作る変換定義（basic-types・basic-entities）は、ここを読まなくなりました（ステップ 5-2）。次のステップ（5-3）で削除します。"
       },
       {
         "id": "b-ent",
@@ -822,10 +822,12 @@
         "col": 1,
         "kind": "work",
         "label": [
-          "入力バリデーション"
+          "入力バリデーションと",
+          "確定値の検証"
         ],
         "members": [
-          "t:basic-document-input-gate"
+          "t:basic-document-input-gate",
+          "t:basic-final"
         ]
       },
       {
@@ -1413,7 +1415,7 @@
       }
     ],
     "notes": [
-      "オーバーライド後の業務モデルは、理想では無くなります。残っているのは 1 段目（型と項目へのオーバーライドを適用して解き直したもの）だけで、これを読むのは、基本設計の型とエンティティの候補（basic-type-candidates・basic-entity-candidates）と、確定前の検査（basic-final）です。操作・画面・詳細設計の確定値の検証は、業務モデルを直接読みます（ステップ 5-1）。",
+      "オーバーライド後の業務モデルは、理想では無くなります。残っているのは 1 段目（型と項目へのオーバーライドを適用して解き直したもの）だけで、これを読むのは、参照元の無い候補（basic-type-candidates・basic-entity-candidates）だけです。型・区分・エンティティのレコードは、業務モデルと人が書く入力から直接作ります（ステップ 5-2）。型（TYP-）の制約と、項目（FLD-）の型の変更は、オーバーライドでは受け付けません（業務モデルを直します）。操作・画面・確定値の検証は、業務モデルを直接読みます（ステップ 5-1）。",
       "設計書はすべて、情報とビューが分かれています。情報は ID 付きレコード（ENT-・FLD-・STA-・TRN-・RUL-・QRY-・ACT-・SCR-・NAV-・ERR-・MSG-・TBL-・COL-・ACC-・MTH-・PRC-・PAGE-・CTL-・SES- など）として保存し、定義書・設計書はビューが組み立てます。ドキュメント形式のファイル（情報とビューを兼ねるファイル）は残っていません。"
     ]
   },
@@ -3326,7 +3328,7 @@
         "action": "変える",
         "step": 5,
         "aspect": "source",
-        "why": "業務モデルと人が書く入力を直接読んで、型・エンティティ・区分を確定する",
+        "why": "検証だけにする（確定は、basic-types・basic-classes・basic-entities が、業務モデルと人が書く入力を直接読んで行う）",
         "done": {
           "notReads": [
             "basic-final",

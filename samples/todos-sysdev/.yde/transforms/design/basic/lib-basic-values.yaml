@@ -1,0 +1,1092 @@
+kind: library
+id: basic-values
+name: 基本設計のレコードの値と根拠を組み立てる規則
+description: >-
+  基本設計の型（basic-types）・区分（basic-classes）・エンティティ（basic-entities）の変換定義が共有する規則。
+  業務モデルの項目（型を解決した値）からレコードの値を組み立てる規則（value・field ほか）、
+  業務モデルの宣言（declarations）を設計項目の ID に対応付ける規則（target-field・target-children）、
+  レコードに名称・説明・区分のオーバーライドを適用して根拠（origins）を付ける規則（complete ほか）を持つ。
+  オーバーライド・方式の指定・追加は、入力ビュー basic-description-corrections-input・basic-specifications-input・basic-additions-input から読む（人が書く入力なので、dependsOn は要らない）。
+  $of: model は読まない。必要な値は引数で受け取る
+rules:
+  # --- レコードの値 ---
+  # 前提: いまの場所は、業務モデルの項目（entities[*].aspects[*].fields[*]・types[*] と、その item・value・fields・cases の中）。
+  # 論理型の ID（TYP-スキーマ.型名。組込み型は TYP-型名）
+  - id: type-ref
+    build:
+      $first:
+        - $format: TYP-{m}.{n}
+          $with:
+            m:
+              $value:
+                extract:
+                  - path: type
+                  - ^([^#]+)#
+            'n':
+              $value:
+                extract:
+                  - path: type
+                  - '#(.+)$'
+        - $format: TYP-{type}
+  # 項目の値。owner は所属先の ID、prefix は子の項目の ID の接頭辞、path は所属先からの場所。
+  # set は、この項目へのオーバーライド（属性 → 値。無ければ {}）。sets は、項目の ID ごとのオーバーライドの一覧（[{id, value}]。子の項目が自分の分を取得する）。
+  # オーバーライドできるのは、名称・説明と、型そのものを変えない値の制約（required・default・minLength・maxLength・pattern・format・min・max・unique）。
+  # 型（type）・基底の種類（base）・選択肢（values）は、業務モデルの値のまま
+  - id: value
+    with:
+      - owner
+      - prefix
+      - path
+      - set
+      - sets
+    build:
+      label:
+        $first:
+          - $copy: label
+            $of: set
+          - $copy: label
+      description:
+        $first:
+          - $copy: description
+            $of: set
+          - $copy: description
+      base:
+        $copy: base
+      required:
+        $first:
+          - $copy: required
+            $of: set
+          - $copy: required
+          - false
+      default:
+        $first:
+          - $copy: default
+            $of: set
+          - $copy: default
+      auto:
+        $copy: auto
+      minLength:
+        $first:
+          - $copy: minLength
+            $of: set
+          - $copy: minLength
+      maxLength:
+        $first:
+          - $copy: maxLength
+            $of: set
+          - $copy: maxLength
+      # 形（pattern）のオーバーライドは、型の形に追加する（型の形は外せないので、両方を満たす形の並びにする）
+      pattern:
+        $first:
+          - $when:
+              - of: set
+                path: pattern
+                exists: true
+              - path: pattern
+                exists: true
+            $then:
+              $concat:
+                - - $when:
+                      - path: pattern
+                        matches: (?s).*
+                    $then:
+                      $copy: pattern
+                - $each: pattern
+                  $build:
+                    $copy: .
+                - - $copy: pattern
+                    $of: set
+          - $copy: pattern
+            $of: set
+          - $copy: pattern
+      format:
+        $first:
+          - $copy: format
+            $of: set
+          - $copy: format
+      min:
+        $first:
+          - $copy: min
+            $of: set
+          - $copy: min
+      max:
+        $first:
+          - $copy: max
+            $of: set
+          - $copy: max
+      multiline:
+        $copy: multiline
+      values:
+        $copy: values
+      # 重複の禁止（unique）を false にするオーバーライドは、指定を外す（業務モデルで指定が無いときと同じ形にする）
+      unique:
+        $when:
+          - or:
+              - of: set
+                path: unique
+                exists: false
+              - of: set
+                path: unique
+                notEquals: false
+        $then:
+          $first:
+            - $copy: unique
+              $of: set
+            - $copy: unique
+      type:
+        $when:
+          - path: entity
+            exists: false
+          - or:
+              - not:
+                  path: base
+                  oneOf:
+                    - array
+                    - map
+                    - object
+              - path: type
+                contains: '#'
+        $then:
+          $apply: type-ref
+      entity:
+        $when:
+          - path: entity
+            exists: true
+        $then:
+          $format: ENT-{entity}
+      reference:
+        $when:
+          - path: base
+            equals: ref
+        $then:
+          target:
+            $first:
+              - $copy: refTarget
+              - entity
+          relation:
+            $copy: relation
+          idPatternLayers:
+            $first:
+              - $copy: idPatternLayers
+              - $when:
+                  - path: idPatterns
+                    exists: true
+                $then:
+                  - $copy: idPatterns
+              - []
+          scope:
+            $copy: scope
+          entities:
+            $each: targets
+            $build:
+              $format: ENT-{id}
+              $with:
+                id:
+                  $copy: .
+      item:
+        $apply: value
+        $at: item
+        $with:
+          owner:
+            $copy: .
+            $of: owner
+          prefix:
+            $format: '{p}.item'
+            $with:
+              p:
+                $copy: .
+                $of: prefix
+          path:
+            $concat:
+              - $copy: .
+                $of: path
+              - - item
+          set: {}
+          sets:
+            $copy: .
+            $of: sets
+      value:
+        $apply: value
+        $at: value
+        $with:
+          owner:
+            $copy: .
+            $of: owner
+          prefix:
+            $format: '{p}.value'
+            $with:
+              p:
+                $copy: .
+                $of: prefix
+          path:
+            $concat:
+              - $copy: .
+                $of: path
+              - - value
+          set: {}
+          sets:
+            $copy: .
+            $of: sets
+      fields:
+        $when:
+          - path: entity
+            exists: false
+        $then:
+          $each: fields
+          $build:
+            $apply: field
+            $with:
+              owner:
+                $copy: .
+                $of: owner
+              prefix:
+                $copy: .
+                $of: prefix
+              path:
+                $copy: .
+                $of: path
+              sets:
+                $copy: .
+                $of: sets
+      cases:
+        $entries:
+          $eachEntry: cases
+          $build:
+            - key: $key
+              value:
+                $each: .
+                $build:
+                  $apply: field
+                  $with:
+                    owner:
+                      $copy: .
+                      $of: owner
+                    prefix:
+                      $format: '{p}.cases.{v}'
+                      $with:
+                        p:
+                          $copy: .
+                          $of: prefix
+                        v: $key
+                    path:
+                      $concat:
+                        - $copy: .
+                          $of: path
+                        - - cases
+                          - $key
+                    sets:
+                      $copy: .
+                      $of: sets
+          $flatten: true
+      attributeStates:
+        type:
+          $first:
+            - $when:
+                - path: entity
+                  exists: true
+              $then: not-applicable
+            - $when:
+                - path: base
+                  oneOf:
+                    - array
+                    - map
+                    - object
+                - not:
+                    path: type
+                    contains: '#'
+              $then: not-applicable
+            - present
+        base:
+          $first:
+            - $when:
+                - path: base
+                  exists: true
+              $then: present
+            - unconstrained
+        required: present
+        default:
+          $first:
+            - $when:
+                - of: set
+                  path: default
+                  exists: true
+              $then: present
+            - $when:
+                - path: default
+                  exists: true
+              $then: present
+            - unconstrained
+        auto:
+          $first:
+            - $when:
+                - path: auto
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - int
+                      - date
+                      - time
+                      - datetime
+              $then: not-applicable
+            - unconstrained
+        minLength:
+          $first:
+            - $when:
+                - of: set
+                  path: minLength
+                  exists: true
+              $then: present
+            - $when:
+                - path: minLength
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - string
+              $then: not-applicable
+            - unconstrained
+        maxLength:
+          $first:
+            - $when:
+                - of: set
+                  path: maxLength
+                  exists: true
+              $then: present
+            - $when:
+                - path: maxLength
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - string
+              $then: not-applicable
+            - unconstrained
+        pattern:
+          $first:
+            - $when:
+                - of: set
+                  path: pattern
+                  exists: true
+              $then: present
+            - $when:
+                - path: pattern
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - string
+                      - id
+                      - ref
+                      - file
+                      - date
+                      - time
+                      - datetime
+              $then: not-applicable
+            - unconstrained
+        min:
+          $first:
+            - $when:
+                - of: set
+                  path: min
+                  exists: true
+              $then: present
+            - $when:
+                - path: min
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - int
+                      - number
+              $then: not-applicable
+            - unconstrained
+        max:
+          $first:
+            - $when:
+                - of: set
+                  path: max
+                  exists: true
+              $then: present
+            - $when:
+                - path: max
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - int
+                      - number
+              $then: not-applicable
+            - unconstrained
+        values:
+          $first:
+            - $when:
+                - path: values
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - enum
+              $then: not-applicable
+            - unconstrained
+        unique:
+          $first:
+            - $when:
+                - of: set
+                  path: unique
+                  exists: true
+                - of: set
+                  path: unique
+                  notEquals: false
+              $then: present
+            - $when:
+                - path: unique
+                  exists: true
+                - or:
+                    - of: set
+                      path: unique
+                      exists: false
+                    - of: set
+                      path: unique
+                      notEquals: false
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - array
+              $then: not-applicable
+            - unconstrained
+        multiline:
+          $first:
+            - $when:
+                - path: multiline
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - string
+              $then: not-applicable
+            - unconstrained
+        format:
+          $first:
+            - $when:
+                - of: set
+                  path: format
+                  exists: true
+              $then: present
+            - $when:
+                - path: format
+                  exists: true
+              $then: present
+            - $when:
+                - not:
+                    path: base
+                    oneOf:
+                      - int
+                      - number
+                      - date
+                      - time
+                      - datetime
+              $then: not-applicable
+            - unconstrained
+  # 項目のレコード（ID・キー・項番・所属先・場所・導出元と、値）。前提: いまの場所は、業務モデルの項目
+  - id: field
+    with:
+      - owner
+      - prefix
+      - path
+      - sets
+    build:
+      $apply: field-with-value
+      $with:
+        owner:
+          $copy: .
+          $of: owner
+        prefix:
+          $copy: .
+          $of: prefix
+        path:
+          $copy: .
+          $of: path
+        value:
+          $apply: value
+          $with:
+            owner:
+              $format: '{p}.{key}'
+              $with:
+                p:
+                  $copy: .
+                  $of: prefix
+            prefix:
+              $format: '{p}.{key}'
+              $with:
+                p:
+                  $copy: .
+                  $of: prefix
+            path:
+              $concat:
+                - $copy: .
+                  $of: path
+                - - fields
+                  - $copy: key
+            set:
+              $apply: override-set
+              $with:
+                sets:
+                  $copy: .
+                  $of: sets
+                target:
+                  $format: '{p}.{key}'
+                  $with:
+                    p:
+                      $copy: .
+                      $of: prefix
+            sets:
+              $copy: .
+              $of: sets
+  - id: field-with-value
+    with:
+      - owner
+      - prefix
+      - path
+      - value
+    build:
+      $entries:
+        $concat:
+          - - key: id
+              value:
+                $format: '{p}.{key}'
+                $with:
+                  p:
+                    $copy: .
+                    $of: prefix
+            - key: key
+              value:
+                $copy: key
+            - key: seq
+              value:
+                $number: $position
+                $as: '00'
+            - key: owner
+              value:
+                $copy: .
+                $of: owner
+            - key: path
+              value:
+                $concat:
+                  - $copy: .
+                    $of: path
+                  - - fields
+                    - $copy: key
+            - key: source
+              value:
+                $when:
+                  - of: owner
+                    path: .
+                    startsWith: ENT-
+                $then:
+                  $value:
+                    extract:
+                      - format: '{p}.{key}'
+                        with:
+                          p:
+                            of: prefix
+                            path: .
+                      - ^FLD-(.*)$
+          - $eachEntry: .
+            $of: value
+            $build:
+              - key: $key
+                value:
+                  $copy: .
+            $flatten: true
+  # 並びの先頭（無ければ「無い」）
+  - id: first-of
+    with:
+      - list
+    build:
+      $copy: '[0]'
+      $of: list
+  # 項目 target へのオーバーライド（無ければ {}）
+  - id: override-set
+    with:
+      - sets
+      - target
+    build:
+      $first:
+        - $apply: first-of
+          $with:
+            list:
+              $each: .
+              $of: sets
+              $build:
+                $when:
+                  - path: id
+                    equals:
+                      $copy: .
+                      $of: target
+                $then:
+                  $copy: value
+        - {}
+  # 受け付けない入力があれば、その文面のエラーで生成を止める。violations は文面（文字）の並びで、空なら何もしない。
+  # 変換のひな型には「エラーにする」指示が無いので、文面を 1 件ずつ検証用の文書にして、必ず失敗する検査（$validate）で止める
+  - id: reject
+    with:
+      - violations
+    build:
+      $validate:
+        schemas:
+          - id: basic-rejected-inputs
+            match: rejected-inputs.yaml
+            root:
+              type: object
+              fields:
+                - key: rejected
+                  label: 受け付けない入力
+                  type: array
+                  item:
+                    type: object
+                    fields:
+                      - key: message
+                        type: string
+                    constraints:
+                      - id: rejected-input
+                        description: 受け付けない入力
+                        check:
+                          - eq:
+                              - path: message
+                              - ''
+                        level: error
+                        message: '{left.raw}'
+        documents:
+          rejected-inputs.yaml:
+            rejected:
+              $each: .
+              $of: violations
+              $build:
+                message:
+                  $copy: .
+  # --- 宣言の対応付け ---
+  # 項目の ID（prefix.キー）に、業務モデルの宣言（declarations。明記と継承、原文の場所）と、いまの値の制約（current）を対応付ける。
+  # 前提: いまの場所は、業務モデルの項目。子の項目（fields・item・value・cases）も、同じ ID の規則で続ける。出力は [{designId, declarations, current}] の並び
+  - id: target-field
+    with:
+      - prefix
+    build:
+      $concat:
+        - - designId:
+              $format: '{p}.{key}'
+              $with:
+                p:
+                  $copy: .
+                  $of: prefix
+            declarations:
+              $copy: declarations
+            current:
+              minLength:
+                $copy: minLength
+              maxLength:
+                $copy: maxLength
+              min:
+                $copy: min
+              max:
+                $copy: max
+        - $apply: target-children
+          $with:
+            prefix:
+              $format: '{p}.{key}'
+              $with:
+                p:
+                  $copy: .
+                  $of: prefix
+  - id: target-children
+    with:
+      - prefix
+    build:
+      $concat:
+        - $each: fields
+          $flatten: true
+          $apply: target-field
+          $with:
+            prefix:
+              $copy: .
+              $of: prefix
+        - $apply: target-children
+          $at: item
+          $with:
+            prefix:
+              $format: '{p}.item'
+              $with:
+                p:
+                  $copy: .
+                  $of: prefix
+        - $apply: target-children
+          $at: value
+          $with:
+            prefix:
+              $format: '{p}.value'
+              $with:
+                p:
+                  $copy: .
+                  $of: prefix
+        - $eachEntry: cases
+          $flatten: true
+          $build:
+            $each: .
+            $flatten: true
+            $apply: target-field
+            $with:
+              prefix:
+                $format: '{p}.cases.{c}'
+                $with:
+                  p:
+                    $copy: .
+                    $of: prefix
+                  c: $key
+  # --- 確定（オーバーライドの適用と根拠） ---
+  # レコード node（エンティティ・項目・操作・書込・型・区分）に、名称・説明・区分のオーバーライドと区分の割当を適用し、根拠（origins）を付ける。
+  # 子のレコード（items・fields・operations・writes・item・value・cases）にも同じ規則を適用する。
+  # targets は、宣言の対応付け（target-field の出力。[{designId, declarations}]）。同じ対象への異なる値のオーバーライドは、$compose が競合として止める
+  - id: complete
+    with:
+      - node
+      - targets
+    build:
+      $apply: complete-composed
+      $with:
+        node:
+          $copy: .
+          $of: node
+        targets:
+          $copy: .
+          $of: targets
+        composed:
+          $compose:
+            derived:
+              - id:
+                  $copy: id
+                  $of: node
+                value:
+                  $apply: children
+                  $at: .
+                  $of: node
+                  $with:
+                    targets:
+                      $copy: .
+                      $of: targets
+                source:
+                  id: derived
+            additions: []
+            changes:
+              $concat:
+                - $each:
+                    $view: basic-description-corrections-input
+                  $build:
+                    $when:
+                      - path: values.correction.target
+                        equals:
+                          $copy: id
+                          $of: node
+                    $then:
+                      $eachEntry: values.correction.set
+                      $flatten: true
+                      $build:
+                        - $when:
+                            - path: $key
+                              oneOf:
+                                - label
+                                - description
+                                - entityClass
+                          $then:
+                            target:
+                              $copy: id
+                              $of: node
+                            path:
+                              - $key
+                            value:
+                              $copy: .
+                            priority: individual
+                            source:
+                              id:
+                                $copy: id
+                                $of: correction
+                  $flatten: true
+                  $bind: correction
+                - $each:
+                    $view: basic-specifications-input
+                  $build:
+                    $when:
+                      - path: values.record.target
+                        equals:
+                          $copy: id
+                          $of: node
+                      - path: values.record.rule
+                        equals: entity-class
+                    $then:
+                      target:
+                        $copy: id
+                        $of: node
+                      path:
+                        - entityClass
+                      value:
+                        $copy: values.record.settings.entityClass
+                      priority: individual
+                      source:
+                        id:
+                          $copy: id
+  - id: complete-composed
+    with:
+      - node
+      - targets
+      - composed
+    build:
+      $entries:
+        $concat:
+          - $eachEntry: records[0].value
+            $flatten: true
+            $build:
+              - $when:
+                  - path: $key
+                    notEquals: origins
+                $then:
+                  key: $key
+                  value:
+                    $copy: .
+            $of: composed
+          - - key: origins
+              value:
+                $concat:
+                  # 導出元（業務モデルの要素）
+                  - - $when:
+                        - of: node
+                          path: source
+                          exists: true
+                      $then:
+                        kind: derived
+                        source:
+                          $copy: source
+                          $of: node
+                    - $when:
+                        - of: node
+                          path: action
+                          exists: true
+                      $then:
+                        kind: derived
+                        source:
+                          $copy: action
+                          $of: node
+                    - $when:
+                        - of: node
+                          path: operation
+                          exists: true
+                      $then:
+                        kind: derived
+                        source:
+                          $copy: operation
+                          $of: node
+                  # 業務モデルの宣言（明記と継承。原文の場所と、そこに書かれた属性）
+                  - $each: .
+                    $of: targets
+                    $flatten: true
+                    $build:
+                      $when:
+                        - path: designId
+                          equals:
+                            $copy: id
+                            $of: node
+                      $then:
+                        $each: declarations
+                        $build:
+                          kind:
+                            $first:
+                              - $when:
+                                  - path: inherited
+                                    equals: true
+                                $then: inherited
+                              - derived
+                          source:
+                            $copy: schema
+                          document:
+                            $copy: document
+                          path:
+                            $copy: path
+                          value:
+                            $copy: declared
+                  # オーバーライド
+                  - $each:
+                      $view: basic-description-corrections-input
+                    $build:
+                      $when:
+                        - path: values.correction.target
+                          equals:
+                            $copy: id
+                            $of: node
+                      $then:
+                        kind: correction
+                        source:
+                          $copy: id
+                        value:
+                          $copy: values.correction.set
+                        reason:
+                          $copy: values.correction.reason
+                  # 方式の指定（対象がこのレコード）
+                  - $each:
+                      $view: basic-specifications-input
+                    $build:
+                      $when:
+                        - path: values.record.target
+                          equals:
+                            $copy: id
+                            $of: node
+                      $then:
+                        kind: rule
+                        source:
+                          $copy: id
+                        value:
+                          $copy: values.record.settings
+                        reason:
+                          $copy: values.record.reason
+                  # 子エンティティ（親のあるエンティティ）には、版を追加しない。追加しなかった理由を根拠に残す
+                  - $each:
+                      $view: basic-specifications-input
+                    $bind: policy
+                    $flatten: true
+                    $build:
+                      $when:
+                        - path: values.record.rule
+                          equals: optimistic-lock
+                        - of: node
+                          path: parent
+                          exists: true
+                      $then:
+                        $each:
+                          $view: basic-specifications-input
+                        $build:
+                          $when:
+                            - path: values.record.rule
+                              equals: entity-class
+                            - path: values.record.target
+                              equals:
+                                $copy: id
+                                $of: node
+                            - path: values.record.settings.entityClass
+                              equals:
+                                $copy: values.record.target
+                                $of: policy
+                          $then:
+                            kind: rule
+                            source:
+                              $copy: id
+                              $of: policy
+                            value:
+                              heldBy:
+                                $copy: parent
+                                $of: node
+                            reason: 版は、集約のルート（親を持たないエンティティ）に持ちます。子エンティティには追加しません
+                  # 方式の指定が追加した項目（addedBy）
+                  - $each:
+                      $view: basic-specifications-input
+                    $build:
+                      $when:
+                        - path: id
+                          equals:
+                            $copy: addedBy
+                            $of: node
+                      $then:
+                        kind: rule
+                        source:
+                          $copy: id
+                        value:
+                          $copy: values.record.settings
+                        reason:
+                          $copy: values.record.reason
+                  # 追加（区分の定義）
+                  - $each:
+                      $view: basic-additions-input
+                    $build:
+                      $when:
+                        - path: values.record.class.designId
+                          equals:
+                            $copy: id
+                            $of: node
+                      $then:
+                        kind: addition
+                        source:
+                          $copy: id
+                        value:
+                          $copy: values.record.class
+                        reason:
+                          $copy: values.record.reason
+  # レコードの子（items・fields・operations・writes の要素と、item・value・cases の中）に complete を適用する。前提: いまの場所はレコード
+  - id: children
+    with:
+      - targets
+    build:
+      $entries:
+        $eachEntry: .
+        $flatten: true
+        $build:
+          - key: $key
+            value:
+              $first:
+                - $when:
+                    - path: $key
+                      oneOf:
+                        - items
+                        - fields
+                        - operations
+                        - writes
+                  $then:
+                    $each: .
+                    $build:
+                      $apply: complete
+                      $with:
+                        node:
+                          $copy: .
+                        targets:
+                          $copy: .
+                          $of: targets
+                - $when:
+                    - path: $key
+                      oneOf:
+                        - item
+                        - value
+                  $then:
+                    $apply: children
+                    $with:
+                      targets:
+                        $copy: .
+                        $of: targets
+                - $when:
+                    - path: $key
+                      equals: cases
+                  $then:
+                    $eachEntry: .
+                    $build:
+                      $each: .
+                      $build:
+                        $apply: complete
+                        $with:
+                          node:
+                            $copy: .
+                          targets:
+                            $copy: .
+                            $of: targets
+                - $copy: .

@@ -589,7 +589,10 @@ class TodosSysdevTest {
         assertEquals(listOf("documents"), concepts("detail-status"), "状態の型は、基本設計の「状態と遷移」の項目（入力のビュー）だけを読み、業務モデルの概念を読まない")
         assertEquals(emptyList<Any>(), concepts("detail-screen-styles"), "クラスの対応表は業務モデルを読まない（決まった表と、クラスの追加の指定）")
         assertEquals(null, lineage["basic-entities"]?.get("stage"), "確定項目への移行後は段を再適用しない")
-        assertTrue(Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.single { it.id == "basic-entities" }.dependsOn.contains("basic-final"))
+        // エンティティは業務モデルから直接作り、確定の後の検証（basic-final）が、型・区分・エンティティに依存する
+        val basicDefinitions = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.associateBy { it.id }
+        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes"), basicDefinitions.getValue("basic-entities").dependsOn.toSet())
+        assertEquals(setOf("basic-types", "basic-classes", "basic-entities"), basicDefinitions.getValue("basic-final").dependsOn.toSet())
         assertEquals(null, lineage["detail-processes"]?.get("stage"))
         assertTrue((lineage["detail-processes"]?.get("reads") as List<*>).contains("designActions[*].effects[*].field.key"))
     }

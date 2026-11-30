@@ -1,5 +1,13 @@
 id: basic-document-input-gate
-name: 基本設計の設計書の手書き入力を検査する
+name: 基本設計の入力ファイル（オーバーライド・方式の指定・追加）を検証する
+description: >-
+  人が書く入力ファイルを、スキーマで検証する（入力バリデーション）。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
+  対象は、操作と画面へのオーバーライド・基本設計のレコードへの個別のオーバーライド（decisions.yaml）と、
+  型・区分・エンティティへのオーバーライド（COR-）・方式の指定（SPC-）・追加（ADD-）。
+  型・区分・エンティティへの入力は、受け付ける範囲（属性・方式・追加の種類）も検査する（スキーマ basic-entity-input-gate）。
+  型（TYP-）へのオーバーライドと、項目（FLD-）の型の変更は、ここで止める（業務モデルを直す。ADR-0042）。
+  basic-types・basic-classes・basic-entities が依存するので、部分生成でも入力エラーで止まる。
+  対象の無いオーバーライド・競合・区分の名前の重複は、レコードを作る 3 本の $compose が止める
 scope: design
 dependsOn: []
 output: design/basic/composed/documents/input-check.yaml
@@ -15,6 +23,11 @@ input:
               - basic-operation-corrections
               - basic-screen-corrections
               - basic-decisions
+              - basic-design-values
+              - basic-design-contract
+              - basic-corrections
+              - basic-additions
+              - basic-entity-input-gate
         $then:
           $copy: declared
     documents:
@@ -37,6 +50,93 @@ input:
           row:
             $view: basic-screen-corrections
             $one: true
+      # 型・区分・エンティティへのオーバーライドと方式の指定（COR-・SPC-。corrections*.yaml のすべてのファイルの分を、1 つの文書の形にして検証する）
+      design/basic/inputs/entities/corrections.yaml:
+        corrections:
+          $each:
+            $view: basic-description-corrections-input
+          $build:
+            $copy: values.correction
+        specifications:
+          $each:
+            $view: basic-specifications-input
+          $build:
+            $copy: values.record
+      # 追加（ADD-。additions*.yaml のすべてのファイルの分）
+      design/basic/inputs/entities/additions.yaml:
+        additions:
+          $each:
+            $view: basic-additions-input
+          $build:
+            $copy: values.record
+      # 受け付ける範囲の検査（スキーマ basic-entity-input-gate の constraints。受け付けない属性・方式・追加の種類を、原因の分かるエラーにする）
+      entity-input-gate.yaml:
+        corrections:
+          $each:
+            $view: basic-description-corrections-input
+          $bind: correction
+          $flatten: true
+          $build:
+            $eachEntry: values.correction.set
+            $flatten: true
+            $build:
+              - entry:
+                  $format: オーバーライド {c}（対象 {t} の {a}）
+                  $with:
+                    c:
+                      $copy: id
+                      $of: correction
+                    t:
+                      $copy: values.correction.target
+                      $of: correction
+                    a: $key
+                target:
+                  $copy: values.correction.target
+                  $of: correction
+                attribute: $key
+        specifications:
+          $each:
+            $view: basic-specifications-input
+          $build:
+            entry:
+              $format: 方式の指定 {id}（対象 {values.record.target}・方式 {values.record.rule}）
+            target:
+              $copy: values.record.target
+            rule:
+              $copy: values.record.rule
+            uses:
+              $when:
+                - path: values.record.uses
+                  exists: true
+              $then: true
+        settings:
+          $each:
+            $view: basic-specifications-input
+          $bind: spec
+          $flatten: true
+          $build:
+            $eachEntry: values.record.settings
+            $flatten: true
+            $build:
+              - entry:
+                  $format: 方式の指定 {s} の設定 {k}
+                  $with:
+                    s:
+                      $copy: id
+                      $of: spec
+                    k: $key
+                rule:
+                  $copy: values.record.rule
+                  $of: spec
+                setting: $key
+        additions:
+          $each:
+            $view: basic-additions-input
+          $build:
+            entry:
+              $format: 追加 {id}（kind {values.record.kind}）
+            kind:
+              $copy: values.record.kind
 build:
   id: SYS-basic-input-check
   status: validated
