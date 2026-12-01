@@ -577,12 +577,14 @@ input:
 ## 作る・作り直す
 
 ```bash
-./gradlew runCli -q --args="generate samples/todos-sysdev"            # 計画だけ（作る・作り直す・消す文書と検証）
+./gradlew runCli -q --args="generate samples/todos-sysdev"            # 計画だけ（作成・置き換え・削除する文書と、適用後の状態の検証）
 ./gradlew runCli -q --args="generate samples/todos-sysdev --apply"    # 書く
 ./gradlew runCli -q --args="generate samples/todos-sysdev --check"    # 最新でなければ失敗（終了コード 1）
 ```
 
-- 作る文書は、書く前に今までの検証を通します。検証エラーがあれば書きません（`--allow-errors` で書きます）。
+- 書く前に、計画を適用した後の状態を検証します。検証エラーがあれば書きません（`--allow-errors` で書きます）。
+  - 検証するのは、作成・置き換える文書と、その影響を受ける文書です。削除する文書は、適用後には存在しないので検証しません（削除する文書の中の「参照を解決できません」では止まりません）。
+  - 残る文書が、削除する文書の ID を参照していると、その文書の参照切れのエラーで止まります。定義を指定した部分生成で、作り直さない文書が古い参照を持ったまま残るときも同じです（全体を生成するか、`--allow-errors` で書いてから残りを作り直します）。
 - 書き込みは 1 トランザクションです。生成物は git に入れておくと、作り直した後の差分で、何が変わったかを読めます。
 - 生成物が最新かをテストで確かめると、業務モデルを直したのに作り直し忘れた、を防げます（`samples/todos-sysdev` は app-core の `TodosSysdevTest`）。
 

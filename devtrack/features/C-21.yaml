@@ -26,10 +26,16 @@ implementation:
     detail: 変換の $compose から呼ぶ変更候補の合成
   - path: semantic-core/semantic/TransformReads.kt
     module: semantic-core
+  - path: workspace-core/workspace/PreparedChangeSet.kt
+    module: workspace-core
+    detail: 適用後の状態の検証の範囲（ChangeSetValidation。作成・置き換える文書と影響先。削除する文書は対象にしない）
   - path: cli/commands/GenerateCommands.kt
     module: cli
 tests:
   - name: GenerationTest
+    note: 依存先と入力の重ね合わせ、作成・変更なし・置き換え・削除の計画、適用後の状態の検証（削除する文書を対象にしないこと、残る文書からの参照切れ）
+  - name: GenerateDeleteCliTest
+    note: 文書を削除する計画が --allow-errors なしで書けること、残る文書からの参照切れで止まること
   - name: RuleLibraryTest
     note: 規則ライブラリの取り込みと引数・別案、生成の対象外、同じ名前の規則・ネスト・開いたライブラリの拒否、ID の重複、エラーの文書名、系譜、メタスキーマの割り当てと必須・書けないキーの検証、新しい文書の初期値
   - name: GeneratorLoadErrorsTest

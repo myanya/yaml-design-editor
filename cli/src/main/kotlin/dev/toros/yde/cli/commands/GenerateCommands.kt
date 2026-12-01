@@ -5,17 +5,15 @@ import dev.toros.yde.cli.asData
 import dev.toros.yde.cli.issueMap
 import dev.toros.yde.cli.workspaceOf
 import dev.toros.yde.workspace.BusinessModel
-import dev.toros.yde.workspace.ChangeSetValidation
 import dev.toros.yde.workspace.Generators
 import dev.toros.yde.workspace.Stages
-import dev.toros.yde.yaml.DefaultYamlCodec
 import dev.toros.yde.yaml.YamlIO
 
 /**
  * 生成の命令: generate（業務モデルから文書を作る。生成の定義は `.yde/transforms/`）。計画と業務モデルの展開はカーネル
  * （workspace.Generation・BusinessModel）にあり、ここは引数を写し、結果を YAML へ写すだけ。
- * - `generate <ws> [<定義ID>…]` 計画だけ（作る・作り直す・消す・変わらない文書と、作る文書の検証）
- * - `--apply` 書く（作る文書に検証エラーがあれば書かない。`--allow-errors` で書く）
+ * - `generate <ws> [<定義ID>…]` 計画だけ（作成・置き換え・削除・変更なしの文書と、適用後の状態の検証）
+ * - `--apply` 書く（適用後の状態に検証エラーがあれば書かない。`--allow-errors` で書く。削除する文書の中の指摘は見ない）
  * - `--check` 生成物が最新でなければ失敗（終了コード 1。台帳の検査・CI 用）
  * - `--model [--scope <スコープ>] [--stage <段>]` 業務モデルを展開した形（生成の入力）を出す（--scope でスコープの定義体だけから。
  *   --stage でその段の項＝段の規則と補正を当てたもの。当てられなかった誤りがあれば失敗）
@@ -36,10 +34,8 @@ internal fun generateCommand(rest: List<String>): CliResult = run {
     if ("--lineage" in rest) return@run asData(mapOf("generators" to Generators.lineage(session)))
     val names = rest.drop(1).filterIndexed { i, a -> !a.startsWith("--") && rest.getOrNull(i) != "--scope" && rest.getOrNull(i) != "--stage" }.toSet()
     val plan = Generators.plan(session, names)
-    // 作る・作り直す文書を重ねて検証する（適用と同じ検証。生成物の書き方の誤りは、ここで分かる）
-    val overlays = plan.outputs.filter { it.document in plan.created || it.document in plan.updated }
-        .associate { it.document to DefaultYamlCodec.parse(it.document, it.text) }
-    val issues = if (overlays.isEmpty()) emptyMap() else ChangeSetValidation.validate(session, overlays, includeAffected = true)
+    // 計画を適用した後の状態を検証する（検証の範囲はカーネルが決める。生成物の書き方のエラーは、ここで分かる）
+    val issues = Generators.validate(session, plan)
     val errorCount = issues.values.sumOf { list -> list.count { it.severity.name == "ERROR" } }
     if ("--check" in rest && !plan.upToDate) {
         error(

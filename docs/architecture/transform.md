@@ -118,13 +118,17 @@ schemas の定義と documents の値をメモリ上の同じストアに置き�
 | `SchemaUses` | workspace-core/workspace/SchemaUses.kt | 型解決と有限の走査を共有し、継承値を書き込まずに利用箇所の子の指定場所を用意する |
 | `BusinessModelViews` | workspace-core/workspace/BusinessModelViews.kt | 業務モデルの項のビューの側（`views`・`dashboards`）と、ダッシュボードからたどれる範囲（`reach`。ADR-0033） |
 | `BusinessModelRules` | workspace-core/workspace/BusinessModelRules.kt | 業務モデルの項のデータの決まりの側（`constraints`。型の検査・スキーマの検査・関係レジストリ）と、操作が書くと破れうる決まり（操作の `checks`） |
-| `Generators` / `GeneratorDef` / `RuleLibrary` / `GenerationPlan` | workspace-core/workspace/Generators.kt | 生成の定義と規則ライブラリ（transforms ゾーン）の読み込みと規則の合成・計画（作る・作り直す・削除する・変わらない）・1 トランザクション・生成の系譜（`lineage`） |
+| `Generators` / `GeneratorDef` / `RuleLibrary` / `GenerationPlan` | workspace-core/workspace/Generators.kt | 生成の定義と規則ライブラリ（transforms ゾーン）の読み込みと規則の合成・計画（作成・置き換え・削除・変更なし）・適用後の状態の検証（`validate`）・1 トランザクション・生成の系譜（`lineage`） |
 | `TransformReads` | semantic-core/semantic/TransformReads.kt | 変換の定義が読む入力の場所（入力の足あと）を、定義を当てずに取り出す（名前の付いた入れ物からのパスのパターン） |
 | `Stages` / `StageChangeDef` | workspace-core/workspace/Stages.kt | 段の項（業務モデルの項に、段の並びの順に規則と補正を当てる）・stages ゾーンの読み込み・段の項の頭の `stages` |
 | `TermChanges` / `TermChangeDoc` / `TermChange` | semantic-core/semantic/TermChanges.kt | 項の変更（段の規則と補正）の読み取りと当て方（`each`・`where`・`set`・`add`・`after`・入れ子の `changes`・出どころ） |
 | CLI `generate` | cli/commands/GenerateCommands.kt | 計画・検証・書き込み・最新かの検査・業務モデルの項の表示（引数を写すだけ） |
 
 - **流れ**: `Generators.plan` → 定義の `scope` ごとに業務モデルの項を 1 回作る（スコープのスキーマだけから。ADR-0032）→ 定義に `stage` があれば、スコープと段の組ごとに段の項を 1 回作る（[段の項（段階的詳細化）](#段の項段階的詳細化)）→ 定義ごとに `each` の要素へ `SemanticTransform.runAt`（場所 `model` と `element` を渡す）→ `output` を `TextTemplate.render` で埋める → 見出しのコメントを付けて文字にし、保存済みの内容と比べる → `WorkspaceTransaction`（作成・置き換え・削除）。
+- **適用後の状態の検証**: 計画を適用してよいかは `Generators.validate(session, plan)` が決める。作成・置き換える文書を重ね、削除する文書を除いた状態を、変更セットと同じ `ChangeSetValidation` で検証する（影響先の文書を含む）。
+  - 削除する文書は適用後には存在しないので、検証の対象にも結果にも入れない（同じ計画で無くなる参照先を解決できない、という指摘で適用を止めない）。
+  - 残る文書が、削除する文書の ID や文書そのものを参照していれば、その文書を影響先として検証し、参照切れのエラーにする。作成・置き換えが無く削除だけの計画でも検証する。
+  - 入口（CLI `generate`）は、結果のエラーの有無で書くかどうかを決めるだけで、検証の範囲を自分で組み立てない。
 - **規律**: 生成物は原本ではない（原本は業務モデルと生成の定義）。見出し（`Generators.marker`）で見分け、見出しの無い文書は消さない。書き込みはセッションの取引だけで、検証・保存は今までの経路。業務モデルの項に設計の規則（表や URL の決め方）を入れない（規則は段の規則か生成の定義に書く。項が持つのは、参照先の型・State の値の列挙型・採番・入れ子の外側・作る型・書く値の項目ごとの基底の種類・操作が書くと破れうるデータの決まりのような業務の事実だけ。決まりをどう確かめるか（Java か SQL か対象外か）は生成の定義が決める）。定義の種類（`yde-*`）を詳細化する文書のスキーマは、業務のエンティティ型として数えない。
 
 `$schemaUses` も `SchemaModels.load` で入力を検査する。`SchemaUses.prepare` は `BusinessModelTraversal` と `SchemaTree` の解決した子に沿って、原文の参照と指定を保ち、未指定の子はキーと入れ物だけで用意する。

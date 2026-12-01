@@ -676,6 +676,18 @@ object Generators {
         )
     }
 
+    /**
+     * 計画を適用した後の状態の検証（適用してよいかを決める。入口は、この結果のエラーの有無だけを見る）。
+     * 作成・置き換える文書を重ね、削除する文書を除いて、変更セットの適用と同じ検証（[ChangeSetValidation]）を通す。
+     * 削除する文書の中の指摘は出さない。残る文書が、削除する文書の ID を参照していれば、その文書の参照切れのエラーになる。
+     */
+    fun validate(session: WorkspaceSession, plan: GenerationPlan): Map<DocumentId, List<CheckIssue>> {
+        val overlays = plan.outputs.filter { it.document in plan.created || it.document in plan.updated }
+            .associate { it.document to DefaultYamlCodec.parse(it.document, it.text) }
+        if (overlays.isEmpty() && plan.deleted.isEmpty()) return emptyMap()
+        return ChangeSetValidation.validate(session, overlays, includeAffected = true, removed = plan.deleted.toSet())
+    }
+
     private val HOLE = Regex("""\{[^}]*\}""")
 
     /** 要素の並び（each の並びの各要素とその場所。each が無ければ業務モデル全体）。 */

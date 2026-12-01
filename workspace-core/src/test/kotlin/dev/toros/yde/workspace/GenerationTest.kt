@@ -1,6 +1,7 @@
 package dev.toros.yde.workspace
 
 import dev.toros.yde.yaml.model.DocumentId
+import dev.toros.yde.yaml.validate.Severity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -177,6 +178,62 @@ class GenerationTest {
         assertEquals(listOf("design/note-task.yaml"), changed.updated.map { it.value })
         assertEquals(listOf("design/clear-task.yaml"), changed.deleted.map { it.value })
         assertTrue(!changed.upToDate)
+    }
+
+    /** 操作の一覧（1 文書。SPEC- を定義する）と、操作ごとの文書（USE- を定義し、一覧の SPEC- を参照する）を作るワークスペース。 */
+    private fun referencingStore(extra: Map<String, String> = emptyMap()) = store(mapOf(
+        ".yde/schemas/list.yaml" to "id: list\nmatch: 'design/list.yaml'\nroot: {type: object, fields: [{key: specs, type: array, item: " +
+            "{type: object, fields: [{key: id, type: id}, {key: name, type: string}]}}]}\n",
+        ".yde/schemas/usage.yaml" to "id: usage\nmatch: 'design/usages/*.yaml'\nroot: {type: object, fields: [{key: id, type: id}, {key: spec, type: ref}]}\n",
+        ".yde/schemas/memo.yaml" to "id: memo\nmatch: 'design/memos/*.yaml'\nroot: {type: object, fields: [{key: id, type: id}, {key: usage, type: ref}]}\n",
+        ".yde/transforms/specs.yaml" to "id: specs\nname: 操作の一覧\noutput: design/list.yaml\nbuild:\n  specs:\n    ${'$'}each: actions\n" +
+            "    ${'$'}build: { id: { ${'$'}format: 'SPEC-{id}' }, name: { ${'$'}copy: label } }\n",
+        ".yde/transforms/usages.yaml" to "id: usages\nname: 操作ごとの文書\neach: actions\noutput: 'design/usages/{id}.yaml'\n" +
+            "build: { id: { ${'$'}format: 'USE-{id}' }, spec: { ${'$'}format: 'SPEC-{id}' } }\n",
+        "design/memos/kept.yaml" to "id: MEMO-kept\nusage: USE-note-task\n",
+    ) + extra)
+
+    private fun errorsOf(session: WorkspaceSession, plan: GenerationPlan): Map<String, List<String>> =
+        Generators.validate(session, plan).mapKeys { it.key.value }
+            .mapValues { (_, list) -> list.filter { it.severity == Severity.ERROR }.map { it.message } }
+            .filterValues { it.isNotEmpty() }
+
+    @Test
+    fun `適用後の状態の検証は 削除する文書を対象にせず 残る文書からの参照切れはエラーにする`() {
+        val store = referencingStore()
+        val first = WorkspaceSession(store)
+        val created = Generators.plan(first)
+        assertEquals(emptyList(), created.errors)
+        assertEquals(emptyMap(), errorsOf(first, created))
+        assertTrue(first.apply(created.transaction).ok && first.save().ok)
+        // 業務モデルから操作を削除する。一覧から SPEC-clear-task が無くなり、それを参照する usages/clear-task.yaml は計画が削除する
+        val withoutClear = schema.replace(Regex("""  - id: clear-task[\s\S]*"""), "")
+        store.write(DocumentId(".yde/schemas/task.yaml"), withoutClear)
+        val second = WorkspaceSession(store)
+        val removing = Generators.plan(second)
+        assertEquals(listOf("design/list.yaml"), removing.updated.map { it.value })
+        assertEquals(listOf("design/usages/clear-task.yaml"), removing.deleted.map { it.value })
+        assertEquals(emptyMap(), errorsOf(second, removing), "削除する文書の中の参照切れで、適用を止めない")
+        assertTrue(Generators.validate(second, removing).keys.none { it.value == "design/usages/clear-task.yaml" })
+        // 残る文書（手書き）が、削除する文書の ID を参照していれば、その文書の参照切れのエラーになる
+        store.write(DocumentId("design/memos/broken.yaml"), "id: MEMO-broken\nusage: USE-clear-task\n")
+        val third = WorkspaceSession(store)
+        val broken = errorsOf(third, Generators.plan(third))
+        assertEquals(setOf("design/memos/broken.yaml"), broken.keys)
+        assertTrue(broken.values.single().single().let { "USE-clear-task" in it && "解決できません" in it }, broken.toString())
+        // 削除だけの計画（一覧を作り直さない部分生成）でも、同じ検証をする
+        val partial = Generators.plan(third, setOf("usages"))
+        assertTrue(partial.created.isEmpty() && partial.updated.isEmpty())
+        assertEquals(listOf("design/usages/clear-task.yaml"), partial.deleted.map { it.value })
+        assertEquals(setOf("design/memos/broken.yaml"), errorsOf(third, partial).keys)
+        // 適用して保存すると、削除した文書は無くなり、ワークスペースの検証の結果は、適用前の検証と同じ
+        store.delete(DocumentId("design/memos/broken.yaml"))
+        val fourth = WorkspaceSession(store)
+        val plan = Generators.plan(fourth)
+        assertEquals(emptyMap(), errorsOf(fourth, plan))
+        assertTrue(fourth.apply(plan.transaction).ok && fourth.save().ok)
+        assertEquals(null, store.read(DocumentId("design/usages/clear-task.yaml")))
+        assertTrue(Generators.plan(WorkspaceSession(store)).upToDate)
     }
 
     @Test

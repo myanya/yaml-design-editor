@@ -22,9 +22,20 @@ enum class ChangePersistence { WRITTEN, UNCHANGED, NOT_WRITTEN, UNKNOWN }
 
 /** 変更前後の定義 ID と参照から、ステージングと適用で同じ検証範囲を作る。 */
 object ChangeSetValidation {
-    fun validate(base: WorkspaceSession, overlays: Map<DocumentId, YDocument>, includeAffected: Boolean = true): Map<DocumentId, List<CheckIssue>> {
-        val derived = base.derivedWith(overlays)
+    /**
+     * 変更を適用した後の状態を検証する。overlays は作成・置き換える文書、removed は削除する文書。
+     * 削除する文書は適用後には存在しないので、検証の対象にも結果にも入れない（その文書の中の指摘で適用を止めない）。
+     * 残る文書が、削除する文書の ID や文書そのものを参照していれば、その文書を影響先として検証し、参照切れのエラーにする。
+     */
+    fun validate(
+        base: WorkspaceSession,
+        overlays: Map<DocumentId, YDocument>,
+        includeAffected: Boolean = true,
+        removed: Set<DocumentId> = emptySet(),
+    ): Map<DocumentId, List<CheckIssue>> {
+        val derived = base.derivedWith(overlays + removed.associateWith { null })
         val documents = LinkedHashMap(base.snapshot.documents)
+        removed.forEach(documents::remove)
         overlays.forEach { (id, doc) -> documents[id] = WorkspaceDocument(
             doc, null, WorkspaceReader.assignSchemaId(id.value, doc, base.schemas, base.layout), base.layout.inLedger(id.value),
         ) }
@@ -32,9 +43,11 @@ object ChangeSetValidation {
         if (includeAffected) {
             val before = base.derived.semantic
             val after = derived.semantic
+            // 内容が変わる文書と削除する文書が定義していた ID・文書 ID への参照元を、影響先にする
+            val changed = overlays.keys + removed
             val ids = (before.ids.values.flatten() + after.ids.values.flatten())
-                .filter { it.document in targets }.map { it.id }.toSet()
-            val documentIds = (before.scans + after.scans).filter { it.document in targets }.map { it.documentId }.toSet()
+                .filter { it.document in changed }.map { it.id }.toSet()
+            val documentIds = (before.scans + after.scans).filter { it.document in changed }.map { it.documentId }.toSet()
             targets += (before.refs + after.refs).filter {
                 if (it.targetKind == RefTarget.DOCUMENT) it.targetId in documentIds else it.targetId in ids
             }.map { it.document }
@@ -45,6 +58,7 @@ object ChangeSetValidation {
             val newResults = WorkspaceCheckRunner.validateAll(base.schemas, base.declarations, base.layout,
                 documents, derived, indexedOf = { true }, fileExists = base::fileExists)
             targets += (oldResults.keys + newResults.keys).filter { oldResults[it] != newResults[it] }
+            targets -= removed
             return newResults.filterKeys { it in targets }.mapValues { it.value.issues }
         }
         return WorkspaceCheckRunner.validateAll(
