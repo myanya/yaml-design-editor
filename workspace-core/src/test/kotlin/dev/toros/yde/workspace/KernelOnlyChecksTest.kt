@@ -129,6 +129,44 @@ class KernelOnlyChecksTest {
     }
 
     @Test
+    fun `同じ名前付きの型の 2 つ目以降の利用箇所に書いた関係名も 宣言のない関係名の点検が見る`() {
+        // 型 vtypeRef を 2 か所で使う。関係名は利用箇所に書く（1 つ目は宣言のある名前、2 つ目は宣言のない名前）
+        fun schema(first: String, second: String) = """
+            id: uses
+            name: 利用
+            match: "uses.yaml"
+            definitions:
+              vtypeRef: { type: ref, idPattern: "VT-*" }
+              holder:
+                type: object
+                fields:
+                  - { key: note, type: string }
+            root:
+              type: object
+              fields:
+                - { key: owner, type: vtypeRef, relation: $first }
+                - { key: reviewer, type: vtypeRef, relation: $second }
+        """.trimIndent()
+        fun errors(first: String, second: String, extra: String = "") =
+            load(mapOf("_schemas/relations.yaml" to relations, "_schemas/uses.yaml" to schema(first, second) + extra)).schemaErrors
+        assertEquals(emptyList(), errors("typed-as", "typed-as"))
+        assertEquals(listOf("uses.yaml: 関係「reviewed-by」は関係レジストリに宣言されていません"), errors("reviewed-by", "typed-as"))
+        assertEquals(listOf("uses.yaml: 関係「reviewed-by」は関係レジストリに宣言されていません"), errors("typed-as", "reviewed-by"), "2 つ目の利用箇所の関係名も見る（順によらない）")
+        // 利用箇所で追加した項目の中の関係名も、2 つ目以降の利用箇所で見る
+        val added = "\n    - { key: a, type: holder }\n    - { key: b, type: holder, fields: [{ key: link, type: ref, idPattern: \"VT-*\", relation: linked-to }] }"
+        assertEquals(listOf("uses.yaml: 関係「linked-to」は関係レジストリに宣言されていません"), errors("typed-as", "typed-as", added))
+        // 再帰する型が、自分を使う箇所で追加した項目の関係名も見る（走査は終わる）
+        val recursive = "\n    - { key: tree, type: node }\n".let { use ->
+            schema("typed-as", "typed-as").replace("definitions:\n", "definitions:\n  node:\n    type: object\n    fields:\n      - { key: label, type: string }\n" +
+                "      - { key: children, type: array, item: { type: node, fields: [{ key: via, type: ref, idPattern: \"VT-*\", relation: child-of }] } }\n") + use
+        }
+        assertEquals(
+            listOf("uses.yaml: 関係「child-of」は関係レジストリに宣言されていません"),
+            load(mapOf("_schemas/relations.yaml" to relations, "_schemas/uses.yaml" to recursive)).schemaErrors,
+        )
+    }
+
+    @Test
     fun `点検の窓口は 1件のスキーマにも使える`() {
         val ws = load(mapOf("_schemas/concepts.yaml" to concepts("\n          - { key: kind, type: string, cases: { a: [] } }")))
         val schema = ws.schemas.single { it.id == "concepts" }

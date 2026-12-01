@@ -248,6 +248,9 @@
 - 値の形式的なチェックを変えるなら yaml-core の `structure/StructureValidator.kt`、利用者の語彙から構造への写し方を変えるなら `builtin-transforms/structural-schema.yaml` を直す。利用者の語彙を足しただけでは構造の検証に現れない。
 - yaml-core へ ID・参照・関係・フェーズ・表示のヒントに関わるものを戻さない。
 - 式を受け取る項目を増やすときは、項目の定義に `expression: true` を書き、使う側が `WorkspaceSchema.expressionAt(場所)` で式を引いて環境を渡す。キー名で値を読む・`パターン.replace("{id}", …)`・独自の `{…}` の穴埋め・文面の直書きを書き足さない。
+- スキーマの項目をすべて訪ねて「どこかに書かれているか」を調べる走査（関係名の収集・式の印の有無）は、`SchemaTree.walkUseSites` を使う。
+  名前付きの型は、定義の中身を 1 回だけたどり（再帰する型で終わる）、利用箇所の項目そのものと、利用箇所に書いた子（追加・上書き）は、2 つ目以降の利用箇所でも毎回訪ねる。
+  「定義を 1 度見たら、その型の利用箇所を丸ごと飛ばす」形で書くと、2 つ目以降の利用箇所に書いた内容を見落とす（関係名 `relation` と `expression: true` の印で起きた）。
 - 新しい文書のファイル名は `DocumentScaffolds.pathFor` の 1 実装。
 - 派生スキーマの写像項目を増やすときは `SchemaDerivation`（parse・compile）とメタスキーマを対で更新する。
 - 新しい変更操作を足すときは、走査や文書ループを書かずに `SemanticRewrite` の列挙器と基本戦略を使う。

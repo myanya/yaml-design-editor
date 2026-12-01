@@ -1,0 +1,23 @@
+id: UX-402
+title: 同じ名前付きの型を 2 か所以上で使うと、2 つ目以降の利用箇所に書いた関係名と式の印を、スキーマの点検が見落とす
+status: resolved
+kind: bug
+origin_on: 2026-12-01
+origin: 再帰する型の修正（UX-392）の実装者の報告と、コードレビューでの再現
+memo: |-
+  スキーマの項目をすべて訪ねる走査のうち 2 つが、名前付きの型の定義を 2 度目に見た時点で、利用箇所を解決する前に return していた
+  （再帰する型で終わるための打ち切り。ExpressionFields.declares と SchemaDefinitionChecks.relationNames）。利用箇所に書いた内容まで飛ばすので、次が起きた。
+  - owner: {type: userRef, relation: owns} の後に reviewer: {type: userRef, relation: 未宣言の名前} を書くと、関係レジストリがあっても
+    「関係「…」は関係レジストリに宣言されていません」が出ない。2 つの項目の順を入れ替えると出る。
+  - plain: {type: label} の後に calc: {type: label, expression: true} を書くと、ExpressionFields.declares が false になり、文書を走査しないので、
+    calc: {bogus: 1} が検証を素通りする（式として読めない値のエラーが出ない）。順を入れ替えると「式が読めません」が出る。
+  - 再帰する型が、自分を使う箇所で追加した項目（関係名・式の印）も、同じ理由で見落とす。
+  再帰とは無関係で、同じ名前付きの型の 2 つ目以降の利用箇所すべてで起きる。UX-392 より前からの動作である。
+features:
+  - S-04
+  - S-23
+closed_on: 2026-12-01
+resolutions:
+  - date: 2026-12-01
+    kind: 解決
+    note: "利用箇所ごとの走査を SchemaTree.walkUseSites の 1 つにし、2 つの走査をそれに替えた。名前付きの型は、定義の中身を 1 回だけたどる（再帰する型で終わる）。利用箇所の項目そのもの（型を解決して利用箇所の内容を合成したもの）は必ず訪ね、利用箇所に書いた子（追加・上書きした fields / item / value / cases）は、2 つ目以降の利用箇所でもたどる。既存のワークスペース（samples 5・templates/issues・devtrack・test-fixtures 7・labs 8）の validate の結果は、変更の前後で同じ（新しく見つかる違反は無かった）。同じ形の走査がほかに 2 つある（リファクタリングの影響範囲の SemanticRewrite.reaches と RefactoringImpact.reaches）。再現を作っていないので直さず、UX-403 に登録した。テスト: ExpressionFieldsTest（2 つ目の利用箇所の印・利用箇所で追加した項目の印・再帰する型）・KernelOnlyChecksTest（2 つ目の利用箇所の関係名・利用箇所で追加した項目・再帰する型）。どれも、直す前に失敗することを確認した。画面では見ていない"

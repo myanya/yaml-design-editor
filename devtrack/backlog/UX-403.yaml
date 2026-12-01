@@ -1,0 +1,16 @@
+id: UX-403
+title: リファクタリングの影響範囲の走査が、同じ名前付きの型の 2 つ目以降の利用箇所で追加した項目をたどらない（コードを読んだだけ。未再現）
+status: todo
+kind: bug
+origin_on: 2026-12-01
+origin: 同じ名前付きの型の 2 つ目以降の利用箇所の見落とし（UX-402）の修正で、同じ形の走査を探したとき
+memo: |-
+  SemanticRewrite.reaches（semantic-core/semantic/Rewrite.kt）と RefactoringImpact.reaches（workspace-core/workspace/RefactoringImpact.kt）は、
+  対象の項目（f === target）へ到達できる文書スキーマを探す。項目そのものの判定は打ち切りの前にあるが、名前付きの型の定義を 2 度目に見ると、
+  その利用箇所の子（利用箇所で追加・上書きした fields / item / value / cases）をたどらずに return する。
+  対象が、2 つ目以降の利用箇所で追加した項目（またはその中の項目）のとき、そのスキーマが影響範囲から外れ、文書とビューが追随しない可能性がある。
+  再現は作っていない（対象の項目をインスタンスの同一性で見ているので、利用箇所で追加した項目を fieldPath で指定したときに、どのインスタンスが対象になるかを確かめる必要がある）。
+  対応の候補: UX-402 と同じ形（定義の中身は 1 回だけ、利用箇所に書いた子は毎回たどる）にする。項目の判定は、書かれた項目で行っているので、SchemaTree.walkUseSites の written を使える。
+  確認の方法: コードを読んだ。
+features:
+  - C-14

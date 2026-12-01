@@ -71,17 +71,18 @@ object ExpressionFields {
     /** 読み取りの結果: 場所 → 式と、式として読めなかった場所とその文面。 */
     class Result(val values: Map<YPath, ExpressionValue>, val errors: List<Pair<YPath, String>>)
 
-    /** スキーマの木に、印のある項目が1つでもあるか（無ければ文書を辿らない）。 */
+    /**
+     * スキーマの木に、印のある項目が1つでもあるか（無ければ文書を辿らない）。
+     * 名前付きの型は、定義の中身を 1 回だけたどる（再帰する型で終わるように）。利用箇所に書いた内容（印・追加や上書きした子）は、
+     * 2 つ目以降の利用箇所でも毎回見る（[SchemaTree.walkUseSites]）。
+     */
     fun declares(tree: SchemaTree): Boolean {
-        val seen = mutableSetOf<DefinitionKey>()
-        fun has(f0: FieldDef): Boolean {
-            tree.definitionTarget(f0)?.let { (key, _) -> if (!seen.add(key)) return false }
-            val f = tree.resolve(f0) ?: f0
-            if (f.expression) return true
-            return f.fields.any(::has) || f.item?.let(::has) == true || f.value?.let(::has) == true ||
-                f.cases.values.any { list -> list.any(::has) }
+        var found = false
+        tree.walkUseSites { _, effective ->
+            if (effective.expression) found = true
+            !found
         }
-        return has(tree.root) || tree.definitions.values.any(::has)
+        return found
     }
 
     /** 印のある項目の値を集める。読めない値があれば、最初のものを IllegalArgumentException にする（定義の読み込み用）。 */

@@ -29,6 +29,33 @@ data class SchemaTree(
     }
 
     /**
+     * スキーマの項目を、利用箇所ごとに訪ねる（root と definitions から、fields / item / value / cases をたどる）。
+     * visit は、書かれた項目（written）と、型を解決して利用箇所の内容を合成した項目（effective）を受け取り、false を返すと走査を止める。
+     * - 名前付きの型（定義への参照）は、定義の中身を 1 回だけたどる（再帰する型でも終わる）。
+     * - 2 つ目以降の利用箇所でも、その利用箇所の項目そのもの（effective。利用箇所で書いた属性を含む）は必ず訪ね、
+     *   利用箇所に書いた子（追加・上書きした fields / item / value / cases）はたどる。たどらないのは、定義の側の中身だけ。
+     * 「定義を 1 度見たら、その型の利用箇所を丸ごと飛ばす」形にすると、2 つ目以降の利用箇所に書いた内容（関係名・式の印など）を見落とす。
+     */
+    fun walkUseSites(visit: (written: FieldDef, effective: FieldDef) -> Boolean) {
+        val seen = mutableSetOf<DefinitionKey>()
+        var stopped = false
+        fun walk(written: FieldDef) {
+            if (stopped) return
+            val effective = resolve(written) ?: written
+            if (!visit(written, effective)) { stopped = true; return }
+            // 定義の中身をたどるのは、その定義を初めて見た利用箇所だけ。2 つ目以降は、利用箇所に書いた子だけをたどる
+            val repeated = definitionTarget(written)?.let { (key, _) -> !seen.add(key) } ?: false
+            val children = if (repeated) written else effective
+            children.fields.forEach(::walk)
+            children.item?.let(::walk)
+            children.value?.let(::walk)
+            children.cases.values.forEach { list -> list.forEach(::walk) }
+        }
+        walk(root)
+        definitions.values.forEach(::walk)
+    }
+
+    /**
      * フィールドが参照する named definition の修飾名（`module#name`）。`$ref` でなければ null。
      * ビュー定義の一級参照・リント（R14-02）が「このフィールドはどの定義か」を外部から判定するのに使う。
      */
