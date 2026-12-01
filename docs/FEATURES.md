@@ -132,7 +132,7 @@
 
 | ID | 機能 | 主な実装 | テスト | 設計 | 操作の説明 | 未解決の指摘 |
 |---|---|---|---|---|---|---|
-| V-01 | 構造の検証（必須・型・enum・date・case キー・利用者のスキーマから導出した最小の構造スキーマで行う） | `yaml-core/structure/StructureValidator.kt`・`workspace-core/workspace/DerivedStructures.kt` | `StructureValidatorTest`・`ValidatorTest` | architecture/schema.md「構造スキーマの導出」 | manual/checks.md「検証パネル」 | UX-392 |
+| V-01 | 構造の検証（必須・型・enum・date・case キー・利用者のスキーマから導出した最小の構造スキーマで行う） | `yaml-core/structure/StructureValidator.kt`・`workspace-core/workspace/DerivedStructures.kt` | `StructureValidatorTest`・`ValidatorTest`・`RecursiveTypeExtensionTest`（再帰する型が自分を使う箇所で項目を追加・上書きしたスキーマの導出（再帰を閉じる定義）と、再帰の先での検査、スコープの点検） | architecture/schema.md「構造スキーマの導出」 | manual/checks.md「検証パネル」 |  |
 | V-02 | 参照解決の検証（未解決・パターンやスコープの対象外・未保存 ID の考慮） | `validate/Validator.kt` | 手動 | architecture/checks.md「文書 1 つの検証」 | manual/ids.md「参照（リンク）の認識」 |  |
 | V-03 | ID 重複検出（同一文書内のみエラー・文書間は段階的詳細化） | `validate/Validator.kt` | 手動 | architecture/checks.md「文書 1 つの検証」 | manual/ids.md「段階的詳細化の規約」 |  |
 | V-04 | 検証パネル（この文書／全体のスコープ切替・指摘のクリックは行き先の選択メニュー・スキーマ定義エラーとフェーズ進捗も表示） | `ui/shell/SidePanel.kt`・`session/DocumentSession.kt`（`validateWorkspace`） | 手動 | [ui](architecture/ui.md) | manual/checks.md「検証パネル」 | UX-101・UX-32 |

@@ -8,6 +8,8 @@ implementation:
 tests:
 - name: StructureValidatorTest
 - name: ValidatorTest
+- name: RecursiveTypeExtensionTest
+  note: 再帰する型が自分を使う箇所で項目を追加・上書きしたスキーマの導出（再帰を閉じる定義）と、再帰の先での検査、スコープの点検
 design:
 - label: schema
   link: architecture/schema.md

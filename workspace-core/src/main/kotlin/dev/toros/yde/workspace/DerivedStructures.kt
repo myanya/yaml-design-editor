@@ -87,44 +87,95 @@ class DerivedStructures(private val schema: SchemaTree) {
     }
 
     private fun transform(id: String, root: FieldDef?, definitions: Map<String, FieldDef>, reached: List<String>): Any? {
-        // 型の連鎖（P33）は導出の前に解決して中身を写す。構造のスキーマは型の名前を知らない
-        val term = FieldYaml.schemaTerm(id, root?.let(::inlineScalarTypes), definitions.mapValues { (_, d) -> inlineScalarTypes(d) })
+        // 型の連鎖（P33）は導出の前に解決して、解決した中身に置き換える。構造のスキーマは型の名前を知らない
+        val inliner = Inliner(id, definitions.keys)
+        val inlinedRoot = root?.let(inliner::inline)
+        val inlinedDefinitions = definitions.mapValues { (_, d) -> inliner.inline(d) }
+        val term = FieldYaml.schemaTerm(id, inlinedRoot, inlinedDefinitions + inliner.closed)
         val result = SemanticTransform.run(BuiltinTransforms.structuralSchema, term, params = mapOf("reachedPhases" to reached))
         return result.term?.let { YamlIO.toAny(it) }
     }
 
     /**
-     * スカラーの型の連鎖（`type: 名前` や、スカラーの定義への `$ref`）を解決し、基底の種類と合成した決まり（狭めた形式の一覧など）を
-     * 項目に写す（P33）。定義への参照のまま残すのは、入れ物（object / array / map）の定義だけ（再帰のため。中身は定義の側で導出する）。
+     * スカラーの型の連鎖（`type: 名前` や、スカラーの定義への `$ref`）を解決し、基底の種類と合成した制約（狭めた形式の一覧など）を
+     * 項目に展開する（P33）。定義への参照のまま残すのは、コンテナ（object / array / map）の定義だけ（再帰のため。中身は定義の側で導出する）。
+     * コンテナの型を使う箇所が項目を追加・上書きしていれば、合成した中身を展開する。その展開の中に同じ利用箇所がもう一度現れる
+     * （再帰する型が、自分を使う箇所で項目を追加している）ときは、展開した中身を定義として追加し、その定義への参照で再帰を閉じる。
+     * モジュール 1 つの導出ごとに 1 つ作る（追加する定義 closed は、そのモジュールの定義と一緒に書き出す）。
      */
-    private fun inlineScalarTypes(field: FieldDef): FieldDef {
-        val resolvedOrSelf = if (field.ref != null) {
-            val resolved = schema.resolve(field) ?: field
-            when {
-                !resolved.type.isContainer -> resolved.copy(ref = null, typeName = null, lineage = emptyList())
-                // 入れ物の型を使う側が項目を足した・書き直したとき（オブジェクト型。P33 第三弾）は、合成した中身を展開して写す
-                field.fields.isNotEmpty() || field.item != null || field.value != null ->
-                    resolved.copy(ref = null, typeName = null, lineage = emptyList())
-                // 追加の無い入れ物の定義への参照は、定義への参照のまま（再帰のため）。type: 名前 で書かれていても $ref の綴りで写す
-                else -> field.copy(typeName = null)
+    private inner class Inliner(private val moduleId: String, definitionNames: Set<String>) {
+        /** 展開している途中の、項目を追加した利用箇所（外側から順）。 */
+        private val expanding = ArrayList<FieldDef>()
+
+        /** 自分の展開の中にもう一度現れた利用箇所 → 再帰を閉じる定義の名前。同じ利用箇所かは内容で比べる（解決のたびに新しいインスタンスになるため）。 */
+        private val closedNames = HashMap<FieldDef, String>()
+        private val takenNames = definitionNames.toMutableSet()
+
+        /** 再帰を閉じるために追加する定義（名前 → 利用箇所を展開した中身）。名前は `型の名前~番号` で、利用者の定義と重ならないものにする。 */
+        val closed = LinkedHashMap<String, FieldDef>()
+
+        fun inline(field: FieldDef): FieldDef {
+            var extended: FieldDef? = null
+            val resolvedOrSelf = if (field.ref != null) {
+                val resolved = schema.resolve(field) ?: field
+                when {
+                    !resolved.type.isContainer -> resolved.copy(ref = null, typeName = null, lineage = emptyList())
+                    // コンテナの型を使う箇所が項目を追加・上書きしたとき（オブジェクト型。P33 第三弾）は、合成した中身を展開する
+                    field.fields.isNotEmpty() || field.item != null || field.value != null -> {
+                        // 展開の途中の利用箇所がもう一度現れたら、展開せずに、外側の展開の結果を定義にして、その定義への参照にする。
+                        // 定義にした利用箇所は、その後も参照にする（自分を使う箇所が複数ある型で、同じ展開を組合せの数だけ繰り返さない）
+                        if (field in closedNames || field in expanding) {
+                            return FieldDef(key = field.key, ref = closedName(field, resolved), definitionScope = moduleId)
+                        }
+                        check(expanding.size < MAX_EXPANSION_DEPTH) {
+                            "スキーマ「${schema.id}」: 型「${typeLabel(field, resolved)}」を使う箇所で追加した項目を、構造のスキーマへ展開しきれません" +
+                                "（展開が $MAX_EXPANSION_DEPTH 段を超えました。再帰する型の中で、使う箇所ごとに項目を追加し続けていないか確認してください）"
+                        }
+                        extended = field
+                        resolved.copy(ref = null, typeName = null, lineage = emptyList())
+                    }
+                    // 追加の無いコンテナの定義への参照は、定義への参照のまま（再帰のため）。type: 名前 で書かれていても $ref の綴りで書き出す
+                    else -> field.copy(typeName = null)
+                }
+            } else field
+            // 意味の基底型は構造の上では文字列（P33）: id / ref の直列化は word（空白なし）、date / time / datetime は正準の形（ValueSemantics）
+            val value = resolvedOrSelf.type.value
+            val inlined = when {
+                resolvedOrSelf.type == FieldType.ID || resolvedOrSelf.type == FieldType.REF ->
+                    resolvedOrSelf.copy(inheritedPatterns = (resolvedOrSelf.inheritedPatterns + BuiltinTypes.WORD_PATTERN).distinct())
+                // ファイルの場所（file）は構造の上では文字列。書き方・存在・許可はコードで実装された検査（CodedDocumentChecks.fileIssues）
+                resolvedOrSelf.type == FieldType.FILE -> resolvedOrSelf.copy(type = FieldType.STRING)
+                value != null ->
+                    resolvedOrSelf.copy(type = FieldType.STRING, inheritedPatterns = (listOf(value.canonicalPattern) + resolvedOrSelf.inheritedPatterns).distinct())
+                else -> resolvedOrSelf
             }
-        } else field
-        // 意味の基底型は構造の上では文字列（P33）: id / ref の直列化は word（空白なし）、date / time / datetime は正準の形（ValueSemantics）
-        val value = resolvedOrSelf.type.value
-        val inlined = when {
-            resolvedOrSelf.type == FieldType.ID || resolvedOrSelf.type == FieldType.REF ->
-                resolvedOrSelf.copy(inheritedPatterns = (resolvedOrSelf.inheritedPatterns + BuiltinTypes.WORD_PATTERN).distinct())
-            // ファイルの場所（file）は構造の上では文字列。書き方・存在・許可はコードで実装された検査（CodedDocumentChecks.fileIssues）
-            resolvedOrSelf.type == FieldType.FILE -> resolvedOrSelf.copy(type = FieldType.STRING)
-            value != null ->
-                resolvedOrSelf.copy(type = FieldType.STRING, inheritedPatterns = (listOf(value.canonicalPattern) + resolvedOrSelf.inheritedPatterns).distinct())
-            else -> resolvedOrSelf
+            extended?.let(expanding::add)
+            val result = try {
+                inlined.copy(
+                    fields = inlined.fields.map(::inline),
+                    item = inlined.item?.let(::inline),
+                    value = inlined.value?.let(::inline),
+                    cases = inlined.cases.mapValues { (_, list) -> list.map(::inline) },
+                )
+            } finally {
+                if (extended != null) expanding.removeAt(expanding.lastIndex)
+            }
+            // 展開の中に自分への参照が現れた利用箇所は、展開した中身を定義として追加する（参照先）
+            extended?.let(closedNames::get)?.let { closed.putIfAbsent(it, result) }
+            return result
         }
-        return inlined.copy(
-            fields = inlined.fields.map(::inlineScalarTypes),
-            item = inlined.item?.let(::inlineScalarTypes),
-            value = inlined.value?.let(::inlineScalarTypes),
-            cases = inlined.cases.mapValues { (_, list) -> list.map(::inlineScalarTypes) },
-        )
+
+        private fun typeLabel(field: FieldDef, resolved: FieldDef): String =
+            (resolved.lineage.firstOrNull() ?: field.ref.orEmpty()).substringAfter('#')
+
+        private fun closedName(field: FieldDef, resolved: FieldDef): String = closedNames.getOrPut(field) {
+            val base = typeLabel(field, resolved)
+            generateSequence(1) { it + 1 }.map { "$base~$it" }.first(takenNames::add)
+        }
+    }
+
+    private companion object {
+        /** 項目を追加した利用箇所の展開のネストの上限（収束しない展開を、StackOverflowError でなく原因の分かるエラーにする）。 */
+        const val MAX_EXPANSION_DEPTH = 64
     }
 }

@@ -3,7 +3,6 @@ package dev.toros.yde.workspace
 import dev.toros.yde.semantic.schema.FieldDef
 import dev.toros.yde.semantic.schema.StateDeclaration
 import dev.toros.yde.workspace.layout.WorkspaceLayout
-import java.util.IdentityHashMap
 
 /**
  * 定義体のスコープの点検（ADR-0032）。結果はスキーマの読み込みの誤りと同じところに出す。
@@ -77,14 +76,18 @@ object ScopeChecks {
         return out - s.id
     }
 
-    /** スキーマの木の項目を、書かれた形と型を解いた形の両方で 1 度ずつたどる。 */
+    /**
+     * スキーマの木の項目を、書かれた形と型を解決した形の両方で 1 度ずつたどる。
+     * 同じ項目かは内容で比べる。再帰する型が、自分を使う箇所で再帰する項目を上書きすると、解決のたびに新しいインスタンスができるので、
+     * インスタンスで比べると同じ項目を深さの上限までたどり直し、自分を使う箇所の数のべき乗の回数になる。
+     */
     private fun walkFields(s: WorkspaceSchema, visit: (FieldDef) -> Unit) {
-        val seen = IdentityHashMap<FieldDef, Unit>()
+        val seen = HashSet<FieldDef>()
         fun walk(f0: FieldDef, depth: Int) {
-            if (depth > 16 || seen.put(f0, Unit) != null) return
+            if (depth > 16 || !seen.add(f0)) return
             visit(f0)
             val f = s.tree.resolve(f0) ?: f0
-            if (f !== f0 && seen.put(f, Unit) == null) visit(f)
+            if (f !== f0 && seen.add(f)) visit(f)
             f.fields.forEach { walk(it, depth + 1) }
             f.item?.let { walk(it, depth + 1) }
             f.value?.let { walk(it, depth + 1) }
