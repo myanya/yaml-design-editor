@@ -78,6 +78,49 @@ class TodosMappersTest {
     }
 
     @Test
+    fun `業務モデルのビューの order をソートキーの配列で書いても 並びは同じで 並びにできないソートキーは止まる`() {
+        val view = ".yde/views/business/todo-by-due.yaml"
+        val written = Files.readString(sample.resolve(view))
+        val single = "order:\n  schemaId: todo-detail\n  path: due_on\n"
+        assertTrue(single in written, "サンプルのビュー（マップ 1 つの order）が変わりました")
+        fun planOf(order: String): dev.toros.yde.workspace.GenerationPlan {
+            val input = store()
+            input.write(DocumentId(view), written.replace(single, "order: $order\n"))
+            return Generators.plan(WorkspaceSession(input), setOf("application-access"))
+        }
+        fun textOf(plan: dev.toros.yde.workspace.GenerationPlan, file: String) = plan.outputs.single { it.document.value == file }.text
+        // ソートキー 1 つの配列は、マップ 1 つと同じ意味: テーブルアクセスと Mapper のプログラム設計は、保存した内容（マップ 1 つから作った）と同じ
+        val same = planOf("[{ schemaId: todo-detail, path: due_on }]")
+        assertEquals(emptyList(), same.errors)
+        listOf("design/detail/final/table-access/todo.yaml", "design/detail/final/application-access.yaml").forEach { file ->
+            assertEquals(Files.readString(sample.resolve(file)), textOf(same, file), "$file: 配列で書いても、並びを黙って ID の順にしない")
+        }
+        // ソートキーが複数なら、上から順に並びの項目にする（文書の中の順のソートキーは、ID の順として読む）
+        val keys = planOf("[{ path: status }, { schemaId: todo-detail, path: due_on }, { schemaId: todo-list }]")
+        assertEquals(emptyList(), keys.errors)
+        val access = rows(raw(textOf(keys, "design/detail/final/table-access/todo.yaml")), "methods").single { it["name"] == "selectTodoDashboardOverdue" }
+        assertEquals(
+            listOf(
+                mapOf("item" to "status", "nulls" to "last", "column" to "COL-todo.status"),
+                mapOf("item" to "due_on", "nulls" to "last", "column" to "COL-todo.due_on"),
+                mapOf("item" to "id", "column" to "COL-todo.id"),
+            ),
+            access["order"],
+        )
+        // テーブルアクセスの並びにできないソートキー（別の要素の値・降順・順序の種類の指定）は、ビューの ID と場所を示して止まる（マップ 1 つでも同じ）
+        listOf(
+            "[{ of: t, schemaId: todo-detail, path: due_on }]" to "ビュー todo-by-due の order[0] の of: t",
+            "[{ path: status }, { schemaId: todo-detail, path: due_on, direction: desc }]" to "ビュー todo-by-due の order[1] の direction: desc",
+            "{ schemaId: todo-detail, path: due_on, direction: desc }" to "ビュー todo-by-due の order の direction: desc",
+            "{ schemaId: todo-detail, path: due_on, type: date }" to "ビュー todo-by-due の order の type: date",
+        ).forEach { (order, message) ->
+            val plan = planOf(order)
+            assertTrue(plan.errors.any { it.startsWith("detail-table-access: $message") && "テーブルアクセスの並びにできません" in it }, "$order: ${plan.errors}")
+            assertTrue(plan.transaction.operations.isEmpty(), order)
+        }
+    }
+
+    @Test
     fun `無い対象と置き換えられない値へのオーバーライドは確定前に拒否して元の出力を保つ`() {
         val original = Files.readString(sample.resolve("design/detail/final/application-access.yaml"))
         val cases = listOf(

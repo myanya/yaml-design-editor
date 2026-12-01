@@ -561,7 +561,10 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
         ビューの `order` が、行の要素の値か、出現のファイルと文書の中の順のどちらか 1 つでしか並べられなかったためである。本体に、`order` のソートキーの配列と、行の照合の束縛を読む `of` を追加して直した（devtrack UX-390）。
       - 直した後の 7 本の行（`-crud`・`-children` は列の順も）は、エンティティを 1 ファイルに持っていたとき（5-3）と同じである（セルの座標の、ファイルと文書の中の場所をそろえて比べた）。
         エンティティを受け取る値（`entity`）で絞った結果（6 本 × エンティティ 4 つ）と、ほかのビュー 151 本の結果は、直す前と同じである。`basic-model-fields` を読む変換定義 8 本の結果（生成物）も変わらない（`generate --check` が `upToDate: true`）。
-    - 操作の入力を並べるビュー（`operation-definition-inputs`。`order: { schemaId: basic-operation }`）は、操作の間がファイルの名前の順のままである（以前から）。
+    - 操作の入力・効果を並べるビュー（`operation-definition-inputs`・`operation-definition-effects`）は、操作の間がファイルの名前の順だった（以前から。操作は最初から 1 件 1 ファイル）。
+      `order` を、操作の `seq` の順 → 文書の中の順（`[{ of: a, path: seq }, { schemaId: basic-operation }]`）にした（2026-12-01）。
+      子要素のビュー（`entity-definition-child-crud` の行と操作の列・`-child-items`・`-review-nested`）も、エンティティの `seq` の順 → 文書の中の順にそろえた
+      （`-child-crud`・`-child-items` は、エンティティをソートキーに書くために、行の照合をエンティティから書いた。行は変わらない）。
   - 確定値の検証（`basic-final`・`system-final`）: `$validate` に渡す文書の場所を、エンティティのレコードの `source` から組み立てる形にした（`$entries`）。検証したファイルの一覧（`validated`）は、`$validate` の結果（場所 → 内容）のキーから作る。
     - 生成物の変化: `design/basic/composed/final.yaml` と `design/detail/composed/review.yaml` の `validated` が、`design/basic/final/entities.yaml` の 1 行から、エンティティのファイル 4 行（`seq` の順）になった。
       `review.yaml` は詳細設計の下にあるが、検証したファイルの場所の一覧なので、場所を変えると変わる。ほかの生成物（`design/basic/final/` の `entities/` 以外、`design/detail/**`、プログラム設計）と `app/` は、変更前と同じである。

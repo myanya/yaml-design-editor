@@ -13,7 +13,10 @@ rows:
   rowKey: f
   where:
     - { of: e, path: id, equals: $entity }
-order: { schemaId: basic-entity-list }
+# 並び: エンティティ（束縛 e）の seq（業務モデルでの並び順）→ 文書の中の順。エンティティで絞らないときも、エンティティのファイルの名前の順にならない
+order:
+  - { of: e, path: seq }
+  - { schemaId: basic-entity-list }
 columns:
   - { label: 親の項目, of: p, path: label }
   - { label: 項番, path: seq }

@@ -3,15 +3,22 @@ id: entity-definition-child-items
 name: エンティティ定義書（レビュー・子要素の項目）
 description: 配列の項目 1 つについて、要素の中の項目を表示する。値は確定項目のままで、ビューでは再計算しない
 params: [field]
+# 行: 親の項目（束縛 p）の中の項目。並びのソートキーにエンティティ（束縛 e）を書くために、エンティティから照合する
+# （親の項目は、ほかの項目の中にあることもあるので、エンティティから親の項目までの線は repeat: true）
 rows:
   match:
+    - node: { id: "ENT-*", bind: e }
+    - edge: { contains: true, repeat: true }
     - node: { id: "FLD-*", bind: p }
     - edge: { contains: true }
     - node: { id: "FLD-*", bind: f }
   rowKey: f
   where:
     - { of: p, path: id, equals: $field }
-order: { schemaId: basic-entity-list }
+# 並び: エンティティ（束縛 e）の seq（業務モデルでの並び順）→ 文書の中の順。親の項目で絞らないときも、エンティティのファイルの名前の順にならない
+order:
+  - { of: e, path: seq }
+  - { schemaId: basic-entity-list }
 columns:
   - { label: 項番, path: seq }
   - { label: 項目, path: key }

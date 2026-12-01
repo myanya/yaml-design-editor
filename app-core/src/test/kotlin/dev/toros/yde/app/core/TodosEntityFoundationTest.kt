@@ -307,6 +307,28 @@ class TodosEntityFoundationTest {
     }
 
     @Test
+    fun `操作の入力と効果は 操作の seq の順から文書の中の順で並び 子要素のビューはエンティティの seq の順のまま`() {
+        val ws = Workspace.open(root)
+        // 操作のレコードは 1 件 1 ファイル。seq の順（業務モデルでの並び順）は、ファイルの名前の順（add-category・add-tag・add-todo-comment …）とは違う
+        val operations = Files.list(root.resolve("design/basic/final/operations")).use { paths ->
+            paths.filter { it.toString().endsWith(".yaml") }.map { doc(root, root.relativize(it).toString()) }.toList()
+        }.sortedBy { it["seq"].toString() }
+        assertEquals("ACT-add-category", operations.first()["id"])
+        assertTrue(operations.map { it["id"].toString() } != operations.map { it["id"].toString() }.sorted(), "seq の順とファイルの名前の順が同じなら、このテストは順を確かめられません")
+        assertEquals(operations.flatMap { list(it, "inputs") }.map { it["id"] }, rows(ws, "operation-definition-inputs").map { it.id })
+        assertEquals(operations.flatMap { list(it, "effects") }.map { it["id"] }, rows(ws, "operation-definition-effects").map { it.id })
+        // 子要素（配列の項目の中の項目）のビュー: エンティティの seq の順 → 文書の中の順。行は、エンティティの直下の配列の項目の、要素の中の項目
+        val entities = TodosSysdevFiles.entities(root)
+        val nested = entities.flatMap { entity ->
+            list(entity, "items").flatMap { item -> ((item["item"] as? Map<*, *>)?.get("fields") as? List<*>).orEmpty().map { (it as Map<*, *>)["id"] } }
+        }
+        assertTrue(nested.isNotEmpty())
+        for (view in listOf("entity-definition-review-nested", "entity-definition-child-items", "entity-definition-child-crud")) {
+            assertEquals(nested, rows(ws, view).map { it.id }, view)
+        }
+    }
+
+    @Test
     fun `項目固有の制限と共通型を分けて保持し オーバーライドは参照と詳細生成にも届く`() = copy { dir ->
         val common = dir.resolve(".yde/schemas/business/common.yaml")
         val title = "      - key: title\n        label: タイトル\n        type: 一行の文\n"

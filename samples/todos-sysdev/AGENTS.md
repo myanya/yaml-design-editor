@@ -15,6 +15,7 @@
     - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビューは、行を照合（`rows.match`。エンティティを `e` に束縛する）で書き、`order: [{ of: e, path: seq }, { schemaId: basic-entity-list }]` で並べます
       （親のエンティティの `seq` の順 → 文書の中の順。列を広げる `each.rows` の `order` も同じ形）。`order: { schemaId: basic-entity-list }` だけにすると、エンティティで絞らないときのエンティティの間の順が、ファイルの名前の順になります。
       ビュー `basic-model-fields` は、ID で 1 件を取得するときに使います（行の順は、エンティティの `seq` の順 → 文書の中の順）。
+    - 操作（`ACT-`）も 1 件 1 ファイルです。操作の中の要素（入力 `PRM-`・効果 `EFF-`）を行にするビューは、操作を `a` に束縛して、`order: [{ of: a, path: seq }, { schemaId: basic-operation }]` で並べます。
     - 確定値の検証（`basic-final`・`system-final`）は、検証する文書の場所を、レコードの `source` から組み立てます（`$entries`）。ファイル名の規則を変えるときは、`basic-entities` の `output` と一緒に直します。
   - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本の変換定義 10 本）と、中間ファイル（`design/basic/derived/` と、`composed/` の `final.yaml` と `documents/` 以外）、そのスキーマとビューは、削除しました（ステップ 5-3）。
     業務モデルをコピーしたファイル、宣言の対応付けのファイル、候補のファイルを、作り直しません（`design/basic/composed/` に置くのは、検証結果だけです）。
@@ -72,6 +73,9 @@
 - `design/detail/final/status/<状態の流れ>.yaml`（状態の型）は、詳細設計で最初に ID 付きレコードにした確定項目です。基本設計の「状態と遷移」の項目だけを読み（変換定義 `detail-status` の 1 本。導出と確定に分けない）、型 `ENM-`・定数 `ENC-`・判定 `ENG-` に ID を振り、各要素が作る元（`LCY-`・`STA-`・`STG-`・`TRN-`）を `source` で参照します。同じファイルの中の定数は ID で参照し、参照元（`application-runtime-model`・`detail-processes`）が定数の名前に解きます。
 - `design/detail/final/table-access/<エンティティ>.yaml`（テーブルアクセス）も ID 付きレコードです。変換定義は `detail-table-access` の 1 本で、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけを読みます（業務モデルは読まない）。エンティティ型ごとのグループ `ACC-`（Mapper 1 つ）とメソッド `MTH-` に ID を振り、メソッドは作る元（`sources`。`ACT-`・`QRY-`・`SCR-`・`ENT-`）を参照し、テーブルとカラムは ID（`TBL-`・`COL-`）で参照します（名前をコピーしない）。前提・データ制約・同じ条件のメソッドも ID（`PRE-`・`RUL-`・`MTH-`）です。Mapper のプログラム設計（`application-access`）は、入口の規則（`access-document`）で ID から名前を取得して読みます。
   - プログラム設計の Mapper の ID が `MAP-` なので、詳細設計の側は `ACC-` にしています（同じ ID は使えない）。
+  - 一覧の並びは、一覧の検索条件（`QRY-`）の `order`（業務モデルのビューの `order` を、書かれたまま持つ。ソートキー 1 つのマップか、ソートキーの配列）から、ソートキーごとに並びの項目 1 つを作ります（規則 `order`・`order-key`）。
+    値の順（`path`）は、その項目の昇順（値の無い行は後ろ）、文書の中の順（`path` なし）は、ID の順として読みます。ソートキー 1 つの配列は、マップ 1 つと同じ結果です。
+    並びの項目にできないソートキー（`of`＝別の要素の値・`direction: desc`・`type`）は、検査（`checks` の `$fail`。規則 `order-key-errors`）が、ビューの ID と場所を示して止めます。黙って ID の順にする形に戻しません。
   - ID で 1 件読むメソッド（`findDetail`）と参照の候補（`selectAll`）は、詳細画面（画面の項目の `kind: detail`）があるエンティティに作ります（画面のレコードを直接読みます）。詳細画面の無いエンティティ（明細の形によっては、1 件読む読み出しをまだ作れない）には作りません。
   - 基本設計のレコードを参照元の形に組む規則（`item-entity`・`item-action`）は、この定義の中に持っています。同じ趣旨の規則がほかの定義にもあります。規則ライブラリ（下の処理フローの項）へ移すのは、後のステップです。
 - `design/detail/final/processes/<操作>.yaml`（処理フロー）も ID 付きレコードです。変換定義は `detail-processes` の 1 本で、入力は基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルアクセス・状態の型）だけです（業務モデルは読まない）。
