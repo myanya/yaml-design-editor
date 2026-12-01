@@ -55,7 +55,7 @@
 6. `basic-final` が、3 種のレコードを、スキーマと ID 参照で検証する（業務モデルのスキーマとビュー定義は、`$validate` の `scopes: [business]` で検証にだけ追加する）。オーバーライドと指定の対象が、確定したレコードにあることも検証する。
 
 2〜4 が共有する規則（値の組み立て・宣言の対応付け・確定と根拠）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にある。
-2〜4 の入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）にある。文面を指定して止める検査は `$fail`、対象の有無と競合は `$compose`、正規表現・書式・`unique` の要素の形・`default` の値の検証は `$validate` を使う。
+2〜4 の入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）にある。文面を指定して止める検査は `$fail`、対象の有無と競合は `$compose` を使う。正規表現・書式・`unique` の要素の形・`default` の値は、本体と同じ検査（`$fieldIssues`）に渡し、返った違反の文面を `$fail` で止める。
 1 にも `checks` があり、同じ ID の入力と、方式の指定の組み合わせを `$fail` で止める。
 依存関係は `dependsOn` で明示する（2〜4 は 1 に、4 は 2 と 3 に、6 は 2〜4 に依存する）。今回成功した依存出力だけを読み、前回の生成物を隠す。
 ビューと `detail-tables` などの下流は、2〜4 のレコードを読む。6 には依存しないので、部分生成では 6 は実行されない。入力エラーは 1 と、2〜4 の検査が止める。
@@ -116,23 +116,28 @@
 | 区分の名前（`name`）の重複、同じ ID の区分（`designId`）の追加 | `basic-classes` の `$compose` |
 | 業務モデルの制約より緩い値、基底の種類に合わない属性、適用後に最小が最大を超える範囲、`true`・`false`・キーの一覧のどれでもない `unique`（引用符を付けた `'true'`、配列の配列を含む） | `basic-entities` の検査（`$fail`） |
 | 値の形が合わない `default`（値が 1 つの基底の種類の項目への配列とマップ、`null`、int・number・boolean・enum・date・time・datetime の項目への空文字） | `basic-entities` の検査（`$fail`） |
-| 正規表現として読めない `pattern`、書式として読めない `format`、配列の要素の形に合わない `unique`、基底の種類と選択肢に合わない `default` | `basic-entities` の検査（`$validate`） |
+| 正規表現として読めない `pattern`、書式として読めない `format`、配列の要素の形に合わない `unique`、基底の種類と選択肢に合わない `default` | `basic-entities` の検査（`$fail`。文面は、本体と同じ検査 `$fieldIssues` が返す） |
 | 同時更新の版（`optimistic-lock`）が追加する項目のキー（`settings.key`）が、追加先のエンティティの項目のキーと同じ | `basic-entities` の検査（`$fail`） |
 | 違う名前から同じ ID ができる業務モデル（型・型の中の項目・エンティティの項目） | `basic-types`・`basic-entities` の検査（`$fail`） |
 | 項目へ直接書く操作の入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、項目より緩い | `basic-operations` の検査（`$fail`） |
 
-- `$fail` で止めたエラーは「定義 ID: 文面」の形で、文面は入力の ID・対象・属性と、直し方を示す。`$compose`・`$validate` で止めたエラーは「定義 ID.checks: …」の形になる。
-- 正規表現として読めるか、書式として読めるか、`unique` が配列の要素の形に合うかは、変換の条件では検査できない。`basic-entities` の検査が、オーバーライドごとに、項目 1 つのスキーマを組み立てて `$validate` に渡す
-  （`pattern` はその形を持つ string の項目、`format` は対象の項目と同じ基底の種類でその書式を持つ項目、`unique` は対象の項目と同じ要素の形＝要素の基底の種類と要素の項目のキーを持つ配列の項目）。
-  合わなければ、スキーマの解決のエラーになり、項目の名前にオーバーライドの ID と対象が出る（例 `オーバーライド COR-900（対象 FLD-todo.title）の pattern`、`オーバーライド COR-900（対象 FLD-todo.tags）の unique`）。
-  文面の先頭の `0.yaml [root.…]` は、本体が、渡したスキーマに付ける仮の場所である（定義からは変えられない）。
-- `default` は、対象の項目と同じ基底の種類と選択肢を持つ項目 1 つのスキーマと、その項目に初期値を入れた文書を組み立てて `$validate` に渡す。合わなければ、文書の検査のエラーになる
-  （例 `override-defaults.yaml:[オーバーライド COR-900（対象 FLD-todo.status）の default]: …の値「NOPE」は選択肢 [OPEN, …] に含まれていません`）。
-  文書の検証は、スカラーの項目に入れた配列・マップを警告にしかせず、`null` と空文字を「値が無い」と読む。そのため、値の形は、`$fail` が先に止める
-  （例 `basic-entities: オーバーライド COR-900（対象 FLD-todo.title の default）は受け付けません。基底の種類が string の項目の初期値は、値を 1 つ書きます（配列とマップは書けません）`）。`$validate` に渡すのは、文字のある値 1 つだけである。
-- 変換の条件だけでは、値の形を区別できない。`equals`・`notEquals`・`oneOf` は、文字のあるスカラーの値でだけ成り立ち、値を文字にして比べる（真偽値の `true` と文字の `'true'` は同じ）。
+- `$fail` で止めたエラーは「定義 ID: 文面」の形で、文面は入力の ID・対象・属性と、直し方を示す。`$compose` で止めたエラーは「定義 ID.checks: …」の形になる。
+- 正規表現として読めるか、書式として読めるか、`unique` が配列の要素の形に合うか、`default` が基底の種類と選択肢に合うかは、変換の条件では検査できない。
+  `basic-entities` の検査が、オーバーライドの属性ごとに、項目の定義 1 つを組み立てて、本体と同じ検査（`$fieldIssues`）に渡す
+  （`pattern` はその形を持つ string の項目、`format` は対象の項目と同じ基底の種類でその書式を持つ項目、`unique` は対象の項目と同じ要素の形＝要素の基底の種類と要素の項目のキーを持つ配列の項目、
+  `default` は対象の項目と同じ基底の種類と選択肢を持つ項目と、その値）。
+  返った違反の文面（本体の文面のまま）に、オーバーライドの ID・対象と属性を前に付けて、`$fail` で止める
+  （例 `basic-entities: オーバーライド COR-900（対象 FLD-todo.title）の pattern: pattern が正規表現として不正です: ([a-z`、
+  `basic-entities: オーバーライド COR-900（対象 FLD-todo.status）の default: 「初期値」の値「NOPE」は選択肢 [OPEN, …] に含まれていません`）。
+- 本体の検査（`$fieldIssues`）は、スカラーの項目に入れた配列・マップを指摘せず、`null` と空文字を「値が無い」と読む。そのため、値の種類は、条件の `is` で先に止める
+  （例 `basic-entities: オーバーライド COR-900（対象 FLD-todo.title の default）は受け付けません。基底の種類が string の項目の初期値は、値を 1 つ書きます（配列とマップは書けません）`）。
+  `default` の値を本体の検査に渡すのは、文字のある値 1 つだけである。`unique` も、`true`・`false`・キーの一覧のどれでもない値は、本体の検査に渡す前に止める（文面は 1 件だけになる）。
+- 条件の `equals`・`notEquals`・`oneOf` は、文字のあるスカラーの値でだけ成り立ち、値を文字にして比べる（真偽値の `true` と文字の `'true'` は同じ）。
   `empty` は、`null`・空文字・空の配列・空のマップを、どれも「空」と判定する。
-  `basic-entities` の規則 `value-shape`・`unique-form` は、配列とマップを `$each`・`$eachEntry` が結果を返すかで、`null` と空文字、真偽値と文字を `$group` のキー（値で比べる）で区別する。
+  値の種類（`string`・`number`・`boolean`・`null`・`array`・`map`）で分けるときは、条件の `is` を使う（`basic-entities` の規則 `unique-violations`・`default-violations`）。
+- 検査は 2 つに分かれている。属性ごとの検査（`attribute-checks`。上の表の「`basic-entities` の検査（`$fail`）」のうち、オーバーライド 1 件だけで決まるもの）と、
+  オーバーライドを合成した結果の検査（`field-checks`。競合と存在しない対象の `$compose`、適用後に最小が最大を超える範囲の `$fail`、側面の間の値の食い違いの `$compose`）である。
+  競合や存在しない対象があっても、属性ごとの入力エラーは一緒に報告する（対象の無いオーバーライドの属性は、検査しない）。
 - 設計項目の ID は、業務モデルの名前から機械的に作る。違う名前から同じ ID ができる業務モデルは、同じ ID のレコードを 2 つ作らず、ID と、重なった場所を示して止める。業務モデルの名前を変える。
   - 型: スキーマ `alpha` の型 `beta.item` と、スキーマ `alpha.beta` の型 `item` は、どちらも `TYP-alpha.beta.item`。
   - 型の中の項目とエンティティの項目: スキーマ `extra` の型 `part` の項目 `note` と、エンティティ型 `extra` の項目 `part` の子 `note` は、どちらも `FLD-extra.part.note`。

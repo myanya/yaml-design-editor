@@ -21,16 +21,19 @@
     業務モデルをコピーしたファイル、宣言の対応付けのファイル、候補のファイルを、作り直しません（`design/basic/composed/` に置くのは、検証結果だけです）。
 - 人が書くオーバーライド・指定は `design/basic/inputs/entities/corrections.yaml`、追加は `design/basic/inputs/entities/additions.yaml`。区分の定義と割当を分けます。生成中の対象は文字、確定項目だけが通常の設計 ID と参照です。
 - 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライド `COR-001` を無くしました。基本設計のオーバーライドは、いま 0 件です。
-- 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、レコードを作る 3 本の検査（`checks`。`$fail`・`$compose`・`$validate`）が止めます。
+- 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、レコードを作る 3 本の検査（`checks`。`$fail`・`$compose`）が止めます。
   対応範囲を変えるときは、スキーマ `basic-entity-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
   - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern`、書式として読めない `format`、
     配列の要素の形に合わない `unique`（例 要素が参照の配列にキーの一覧、要素が object の配列に `true`、要素の項目に無いキー）、基底の種類と選択肢に合わない `default`、
     値の形が合わない `default`（値が 1 つの基底の種類の項目への配列とマップ、`null`、選択肢・日付・時刻・数・真偽値の項目への空文字）で、生成が止まります。
     `default` 以外は、削除した古い多段のパイプラインでは、業務スキーマを解決し直すとき（`$schemaModel`）に止まっていた入力です。いま止めているのは、この検査だけです。検査を外すと、不正な制約がレコードとテーブルに入ります。
+    項目の定義として読めるか（`pattern`・`format`・`unique` の要素の形・`default` の値）は、本体と同じ検査（`$fieldIssues`）に渡し、返った文面に、オーバーライドの ID・対象・属性を前に付けて `$fail` で止めます（規則 `definition-violations`）。
+    検査のために、項目 1 つのスキーマと文書を組み立てて `$validate` に渡す書き方に戻しません。`$fieldIssues` が指摘しない値（スカラーの項目に書いた配列・マップ、`null`・空文字）は、条件の `is` で先に止めます（規則 `unique-violations`・`default-violations`）。
   - `unique` の値は、`true`・`false` のほかに、キーの一覧（配列）があります。変換の条件の `equals`・`notEquals`・`oneOf` は、スカラーの値でだけ成り立ちます（配列とマップでは、否定の条件も成り立ちません）。
     配列かもしれない値を条件で分けるときは、`unique[0]` のように要素があるかを `exists` で判定します（`notEquals: false` だけで書くと、キーの一覧が適用されず、業務モデルの `unique` まで外れます）。
-    条件は、値を文字にして比べるので、真偽値の `true` と文字の `'true'`、`null` と空文字も区別しません。値の形で分けるときは、`basic-entities` の規則 `value-shape`（scalar・array・map・nil・blank）と `unique-form` を使います
-    （配列とマップは `$each`・`$eachEntry` が結果を返すかで、`null` と空文字、真偽値と文字は `$group` のキーで区別します）。
+    条件の `equals`・`notEquals`・`oneOf` は、値を文字にして比べるので、真偽値の `true` と文字の `'true'`、`null` と空文字も区別しません。値の種類で分けるときは、条件の `is`（`string`・`number`・`boolean`・`null`・`array`・`map`）を使います
+    （例 引用符を付けた `'true'`＝`[{path: ., is: string}, {path: ., oneOf: ['true', 'false']}]`、空文字＝`[{path: ., is: string}, {path: ., empty: true}]`）。
+    値の種類を、`$each`・`$eachEntry` が結果を返すかや、`$group` のキーで判定する書き方（以前の規則 `value-shape`・`unique-form`）に戻しません。
   - 配列の要素が再帰する型（同じ型に戻る箇所）のとき、業務モデルは、要素を `recursiveType` で打ち切り、その型の項目を要素に持たせません。要素の項目を読む検査（`unique` のキー）は、業務モデルの名前付きの型（`types`）から読みます
     （要素の `fields` だけを読むと、正しいキーの一覧を誤って止めます）。
   - 設計項目の ID は、業務モデルの名前から機械的に作るので、違う名前から同じ ID ができることがあります（例 型 `alpha#beta.item` と `alpha.beta#item`）。`basic-types` と `basic-entities` の検査（規則ライブラリの `record-ids`・`duplicate-ids`）が、ID と重なった場所を示して止めます。

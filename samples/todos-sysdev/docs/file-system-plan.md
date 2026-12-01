@@ -608,6 +608,36 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     再帰する型が、自分を使う箇所で項目を追加すると、ワークスペースを開くときに `StackOverflowError` で落ちる（本体の動作。今回の入力を試して見つけた）ことは、UX-392 に登録した。
     UX-378・UX-342 に、エンティティのレコードの場所が変わったことの注記を追加した。
   - 定義の行数: `basic-entities` 2,134 → 2,460、`basic-values` 1,186 → 1,189、`basic-document-input-gate` 273 → 267。全体の生成の時間は、計測で約 15.6〜16.4 秒 → 約 14.9〜16.3 秒（CLI の起動を含む。ばらつきの範囲）。
+- 基本設計の型・区分・エンティティの変換定義を、本体に追加した語（条件の `is`、`$let`・`$名前`・`[$名前]`、`$fieldIssues`）で書き直した（2026-12-01）。挙動は変えていない。
+  生成物（`design/**`・`app/`）は変わらない。入力エラーの対照（オーバーライドと方式の指定の 211 通りの入力を、変更前の定義と変更後の定義で、作業用コピーに対して `basic-operations` までの部分生成の計画にした）で、
+  エラーの有無と、エラーが無い入力の生成物は、すべて同じだった。変わったのは、下のエラーの文面と、1 つの組み合わせの報告の件数だけである。
+  - 項目の定義として読めるかの検査（正規表現として読めない `pattern`、書式として読めない `format`、配列の要素の形に合わない `unique`、基底の種類と選択肢に合わない `default`）を、
+    項目 1 つのスキーマと文書を組み立てて `$validate` に渡す形から、本体と同じ検査 `$fieldIssues` に渡す形にした。無くなった規則は `valid-patterns`・`valid-formats`・`format-field`・`valid-uniques`・`unique-field`・
+    `valid-defaults`・`validate-defaults`・`default-field`・`target-current` と、それを呼ぶ `checks` の 4 件。検査に使う要素の形（`unique-item`）と、検査する条件（`format` は書式を書ける基底の種類の項目、
+    `unique` は配列の項目に書いた書ける形の値、`default` は値がスカラーの基底の種類の項目に書いた文字のある値 1 つ）は、同じである。
+    - エラーの文面が変わった。`basic-entities.checks: $validate: スキーマを解決できません／0.yaml [root.オーバーライド COR-900（対象 FLD-todo.title）の pattern]: pattern が正規表現として不正です: ([a-z` は、
+      `basic-entities: オーバーライド COR-900（対象 FLD-todo.title）の pattern: pattern が正規表現として不正です: ([a-z` になった（本体の文面に、規則 `definition-violations` が、オーバーライドの ID・対象と属性を前に付ける）。
+      `default` は、`…の default: 「初期値」の値「NOPE」は選択肢 [OPEN, …] に含まれていません` の形になった（項目名は、検査に渡す定義の `label`）。違反は 1 件ずつのエラーになる。
+  - 値の種類の判定を、条件の `is` にした。無くなった規則は `value-shape`・`value-shape-of`・`unique-form`・`unique-form-of`（配列とマップを `$each`・`$eachEntry` が結果を返すかで、
+    `null` と空文字、真偽値と文字を `$group` のキーで区別していた）と、その結果を受け取る `malformed-unique`（3 つ）・`malformed-default`（3 つ）。
+    `unique` の検査は規則 `unique-violations`、`default` の検査は規則 `default-violations` の 1 つずつにした（値の形の検査と、`$fieldIssues` に渡す検査を、同じ規則に書く）。文面は変わらない。
+  - 2 つに分かれていた規則を、`$let` で 1 つにした（`loosened`／`loosened-message`、`unsupported-base`／`unsupported-base-message`）。属性と基底の種類の対応は、`$let` に書いた表を `[$名前]` で読む。
+    `override-violations` は、属性 1 つを検査する規則 `attribute-violations` にした。
+  - 検査（`checks`）を、属性ごとの検査（`attribute-checks`。オーバーライド 1 件だけで決まるもの）と、オーバーライドを合成した結果の検査（`field-checks`。競合と対象の無いもの、
+    適用後に最小が最大を超える範囲、側面の間の値の食い違い）の 2 件にした。変更前の `field-checks` は、合成の結果（`field-overrides` の `$compose`）を受け取ってから属性の検査を評価していたので、
+    競合や対象の無いオーバーライドがあると、緩い値などの `$fail` の検査を評価しなかった。変更後は、競合と一緒に報告する。
+    - 報告の件数が変わる組み合わせが 1 つある。対象の無いオーバーライドに書いた読めない `pattern` は、変更前は「対象が無い」と「正規表現として不正」の 2 件、変更後は「対象が無い」の 1 件になる
+      （属性の検査は、対象の項目ごとに評価する。対象を直すと、`pattern` のエラーが出る）。
+  - 規則ライブラリ `basic-values`: マップをキーで読む規則 `entry-of` を削除した（`[$名前]` で読む）。`value` の `attributeStates`（属性ごとに約 19 行の `$first` が 14 個）を、
+    属性と基底の種類の表（`$let`）と `$eachEntry` 1 つにした（出力のキーは、表の順に並ぶ。変更前と同じ順）。
+  - 引数をそのまま渡す `{$copy: ., $of: 名前}`（3 行）を `$名前`（1 行）に、条件の `of: 名前`／`path: .` を `path: $名前` にした（3 ファイル）。
+    値の式（`$value`）の中の `of`／`path` は、別の書き方なので変えていない。
+  - 条件の比べる値をローカルな名前（`$名前`）にすると、配列・マップが届いたときに、黙って「成り立たない」にならず、定義のエラーになる。人が書いた値が届く条件（`reversed-range` の最大の値）には、
+    値の種類の条件（`{not: {path: $upper, is: [array, map]}}`）を前に並べて、今までと同じ結果にした。
+  - テスト: `TodosFieldCorrectionsTest` の期待値を、新しい文面にした。入力を追加した（参照・日付・配列の中の項目の `pattern`、マップと配列の `pattern`・`format`、数・日時・時刻の `format`、
+    要素がマップの配列と文字の配列の `unique`、`null`・数・マップ・空文字の `unique`、要素が `null`・空白・数の一覧、数・真偽値・日時・時刻・選択肢の `default`、複数の入力エラーをまとめて報告すること、競合と一緒に報告すること）。
+  - 系譜（`generate --lineage`）は、`concepts` は変わらず、`reads` の順が変わった（`basic-entities` の `entities[*].aspects[*].fields[*]` と `…schema` の位置）。
+  - 定義の行数: `basic-entities` 2,460 → 1,824、`basic-values` 1,189 → 945、`basic-types` 265 → 263。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

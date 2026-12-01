@@ -193,46 +193,32 @@ rules:
         $apply: value
         $at: item
         $with:
-          owner:
-            $copy: .
-            $of: owner
+          owner: $owner
           prefix:
             $format: '{p}.item'
             $with:
-              p:
-                $copy: .
-                $of: prefix
+              p: $prefix
           path:
             $concat:
-              - $copy: .
-                $of: path
+              - $path
               - - item
           set: {}
-          sets:
-            $copy: .
-            $of: sets
+          sets: $sets
       value:
         $apply: value
         $at: value
         $with:
-          owner:
-            $copy: .
-            $of: owner
+          owner: $owner
           prefix:
             $format: '{p}.value'
             $with:
-              p:
-                $copy: .
-                $of: prefix
+              p: $prefix
           path:
             $concat:
-              - $copy: .
-                $of: path
+              - $path
               - - value
           set: {}
-          sets:
-            $copy: .
-            $of: sets
+          sets: $sets
       fields:
         $when:
           - path: entity
@@ -242,18 +228,10 @@ rules:
           $build:
             $apply: field
             $with:
-              owner:
-                $copy: .
-                $of: owner
-              prefix:
-                $copy: .
-                $of: prefix
-              path:
-                $copy: .
-                $of: path
-              sets:
-                $copy: .
-                $of: sets
+              owner: $owner
+              prefix: $prefix
+              path: $path
+              sets: $sets
       cases:
         $entries:
           $eachEntry: cases
@@ -264,251 +242,107 @@ rules:
                 $build:
                   $apply: field
                   $with:
-                    owner:
-                      $copy: .
-                      $of: owner
+                    owner: $owner
                     prefix:
                       $format: '{p}.cases.{v}'
                       $with:
-                        p:
-                          $copy: .
-                          $of: prefix
+                        p: $prefix
                         v: $key
                     path:
                       $concat:
-                        - $copy: .
-                          $of: path
+                        - $path
                         - - cases
                           - $key
-                    sets:
-                      $copy: .
-                      $of: sets
+                    sets: $sets
           $flatten: true
+      # 属性ごとの状態: present（値がある）・not-applicable（この基底の種類の項目には無い属性）・unconstrained（指定なし）
       attributeStates:
-        type:
-          $first:
-            - $when:
-                - path: entity
-                  exists: true
-              $then: not-applicable
-            - $when:
-                - path: base
-                  oneOf:
-                    - array
-                    - map
-                    - object
-                - not:
-                    path: type
-                    contains: '#'
-              $then: not-applicable
-            - present
-        base:
-          $first:
-            - $when:
-                - path: base
-                  exists: true
-              $then: present
-            - unconstrained
-        required: present
-        default:
-          $first:
-            - $when:
-                - of: set
-                  path: default
-                  exists: true
-              $then: present
-            - $when:
-                - path: default
-                  exists: true
-              $then: present
-            - unconstrained
-        auto:
-          $first:
-            - $when:
-                - path: auto
-                  exists: true
-              $then: present
-            - $when:
-                - not:
+        $let:
+          # 属性 → その属性を持てる基底の種類（kinds。無ければ、どの基底の種類でも持てる）。出力のキーは、この表の順に並ぶ
+          attributes:
+            type: {}
+            base: {}
+            required: {}
+            default: {}
+            auto: {kinds: [int, date, time, datetime]}
+            minLength: {kinds: [string]}
+            maxLength: {kinds: [string]}
+            pattern: {kinds: [string, id, ref, file, date, time, datetime]}
+            min: {kinds: [int, number]}
+            max: {kinds: [int, number]}
+            values: {kinds: [enum]}
+            unique: {kinds: [array]}
+            multiline: {kinds: [string]}
+            format: {kinds: [int, number, date, time, datetime]}
+          # この項目（繰り返しの中では、いまの場所が表の要素になる）
+          field:
+            $copy: .
+        $build:
+          $eachEntry: .
+          $of: attributes
+          $build:
+            $first:
+              # 型（type）: エンティティへの参照と、名前の付いていない配列・マップ・object は、型のレコードを参照しない
+              - $when:
+                  - path: $key
+                    equals: type
+                  - of: field
+                    path: entity
+                    exists: true
+                $then: not-applicable
+              - $when:
+                  - path: $key
+                    equals: type
+                  - of: field
                     path: base
-                    oneOf:
-                      - int
-                      - date
-                      - time
-                      - datetime
-              $then: not-applicable
-            - unconstrained
-        minLength:
-          $first:
-            - $when:
-                - of: set
-                  path: minLength
-                  exists: true
-              $then: present
-            - $when:
-                - path: minLength
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - string
-              $then: not-applicable
-            - unconstrained
-        maxLength:
-          $first:
-            - $when:
-                - of: set
-                  path: maxLength
-                  exists: true
-              $then: present
-            - $when:
-                - path: maxLength
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - string
-              $then: not-applicable
-            - unconstrained
-        pattern:
-          $first:
-            - $when:
-                - of: set
-                  path: pattern
-                  exists: true
-              $then: present
-            - $when:
-                - path: pattern
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - string
-                      - id
-                      - ref
-                      - file
-                      - date
-                      - time
-                      - datetime
-              $then: not-applicable
-            - unconstrained
-        min:
-          $first:
-            - $when:
-                - of: set
-                  path: min
-                  exists: true
-              $then: present
-            - $when:
-                - path: min
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - int
-                      - number
-              $then: not-applicable
-            - unconstrained
-        max:
-          $first:
-            - $when:
-                - of: set
-                  path: max
-                  exists: true
-              $then: present
-            - $when:
-                - path: max
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - int
-                      - number
-              $then: not-applicable
-            - unconstrained
-        values:
-          $first:
-            - $when:
-                - path: values
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - enum
-              $then: not-applicable
-            - unconstrained
-        unique:
-          $first:
-            - $when:
-                - or:
-                    - of: set
-                      path: unique
-                      notEquals: false
-                    - of: set
-                      path: unique[0]
-                      exists: true
-              $then: present
-            - $when:
-                - of: set
-                  path: unique
-                  exists: false
-                - path: unique
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - array
-              $then: not-applicable
-            - unconstrained
-        multiline:
-          $first:
-            - $when:
-                - path: multiline
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - string
-              $then: not-applicable
-            - unconstrained
-        format:
-          $first:
-            - $when:
-                - of: set
-                  path: format
-                  exists: true
-              $then: present
-            - $when:
-                - path: format
-                  exists: true
-              $then: present
-            - $when:
-                - not:
-                    path: base
-                    oneOf:
-                      - int
-                      - number
-                      - date
-                      - time
-                      - datetime
-              $then: not-applicable
-            - unconstrained
+                    oneOf: [array, map, object]
+                  - not:
+                      of: field
+                      path: type
+                      contains: '#'
+                $then: not-applicable
+              - $when:
+                  - path: $key
+                    oneOf: [type, required]
+                $then: present
+              # 重複の禁止（unique）のオーバーライド: false は、指定を外す（条件の notEquals は、スカラーの値でだけ成り立つ。キーの配列は、先頭の要素があるかで判定する）
+              - $when:
+                  - path: $key
+                    equals: unique
+                  - or:
+                      - of: set
+                        path: unique
+                        notEquals: false
+                      - of: set
+                        path: unique[0]
+                        exists: true
+                $then: present
+              # オーバーライドの値か、業務モデルの値がある
+              - $when:
+                  - path: $key
+                    notEquals: unique
+                  - of: set
+                    path: '[$key]'
+                    exists: true
+                $then: present
+              - $when:
+                  - of: set
+                    path: '[$key]'
+                    exists: false
+                  - of: field
+                    path: '[$key]'
+                    exists: true
+                $then: present
+              - $when:
+                  - path: kinds
+                    exists: true
+                  - not:
+                      of: field
+                      path: base
+                      oneOf:
+                        $copy: kinds
+                $then: not-applicable
+              - unconstrained
   # 項目のレコード（ID・キー・項番・所属先・場所・導出元と、値）。前提: いまの場所は、業務モデルの項目
   - id: field
     with:
@@ -519,51 +353,34 @@ rules:
     build:
       $apply: field-with-value
       $with:
-        owner:
-          $copy: .
-          $of: owner
-        prefix:
-          $copy: .
-          $of: prefix
-        path:
-          $copy: .
-          $of: path
+        owner: $owner
+        prefix: $prefix
+        path: $path
         value:
           $apply: value
           $with:
             owner:
               $format: '{p}.{key}'
               $with:
-                p:
-                  $copy: .
-                  $of: prefix
+                p: $prefix
             prefix:
               $format: '{p}.{key}'
               $with:
-                p:
-                  $copy: .
-                  $of: prefix
+                p: $prefix
             path:
               $concat:
-                - $copy: .
-                  $of: path
+                - $path
                 - - fields
                   - $copy: key
             set:
               $apply: override-set
               $with:
-                sets:
-                  $copy: .
-                  $of: sets
+                sets: $sets
                 target:
                   $format: '{p}.{key}'
                   $with:
-                    p:
-                      $copy: .
-                      $of: prefix
-            sets:
-              $copy: .
-              $of: sets
+                    p: $prefix
+            sets: $sets
   - id: field-with-value
     with:
       - owner
@@ -577,9 +394,7 @@ rules:
               value:
                 $format: '{p}.{key}'
                 $with:
-                  p:
-                    $copy: .
-                    $of: prefix
+                  p: $prefix
             - key: key
               value:
                 $copy: key
@@ -588,21 +403,17 @@ rules:
                 $number: $position
                 $as: '00'
             - key: owner
-              value:
-                $copy: .
-                $of: owner
+              value: $owner
             - key: path
               value:
                 $concat:
-                  - $copy: .
-                    $of: path
+                  - $path
                   - - fields
                     - $copy: key
             - key: source
               value:
                 $when:
-                  - of: owner
-                    path: .
+                  - path: $owner
                     startsWith: ENT-
                 $then:
                   $value:
@@ -627,26 +438,6 @@ rules:
     build:
       $copy: '[0]'
       $of: list
-  # マップ map の、キー name の値（無ければ「無い」）
-  - id: entry-of
-    with:
-      - map
-      - name
-    build:
-      $apply: first-of
-      $with:
-        list:
-          $eachEntry: .
-          $of: map
-          $flatten: true
-          $build:
-            - $when:
-                - path: $key
-                  equals:
-                    $copy: .
-                    $of: name
-              $then:
-                $copy: .
   # 項目 target へのオーバーライド（無ければ {}）
   - id: override-set
     with:
@@ -662,9 +453,7 @@ rules:
               $build:
                 $when:
                   - path: id
-                    equals:
-                      $copy: .
-                      $of: target
+                    equals: $target
                 $then:
                   $copy: value
         - {}
@@ -679,9 +468,7 @@ rules:
         - - designId:
               $format: '{p}.{key}'
               $with:
-                p:
-                  $copy: .
-                  $of: prefix
+                p: $prefix
             declarations:
               $copy: declarations
             current:
@@ -719,9 +506,7 @@ rules:
             prefix:
               $format: '{p}.{key}'
               $with:
-                p:
-                  $copy: .
-                  $of: prefix
+                p: $prefix
   - id: target-children
     with:
       - prefix
@@ -731,27 +516,21 @@ rules:
           $flatten: true
           $apply: target-field
           $with:
-            prefix:
-              $copy: .
-              $of: prefix
+            prefix: $prefix
         - $apply: target-children
           $at: item
           $with:
             prefix:
               $format: '{p}.item'
               $with:
-                p:
-                  $copy: .
-                  $of: prefix
+                p: $prefix
         - $apply: target-children
           $at: value
           $with:
             prefix:
               $format: '{p}.value'
               $with:
-                p:
-                  $copy: .
-                  $of: prefix
+                p: $prefix
         - $eachEntry: cases
           $flatten: true
           $build:
@@ -762,9 +541,7 @@ rules:
               prefix:
                 $format: '{p}.cases.{c}'
                 $with:
-                  p:
-                    $copy: .
-                    $of: prefix
+                  p: $prefix
                   c: $key
   # --- ID の重複の検査 ---
   # レコードと、その子のレコード（items・fields・operations・writes の要素と、item・value・cases の中。規則 children と同じ範囲）の、ID と場所の一覧（[{id, place}]）。
@@ -784,11 +561,8 @@ rules:
                 $first:
                   - $format: '{r}（{owner} の項目 {key}）'
                     $with:
-                      r:
-                        $copy: .
-                        $of: root
-                  - $copy: .
-                    $of: root
+                      r: $root
+                  - $root
         - $eachEntry: .
           $flatten: true
           $build:
@@ -806,9 +580,7 @@ rules:
                   $build:
                     $apply: record-ids
                     $with:
-                      root:
-                        $copy: .
-                        $of: root
+                      root: $root
               - $when:
                   - path: $key
                     oneOf:
@@ -817,9 +589,7 @@ rules:
                 $then:
                   $apply: record-ids
                   $with:
-                    root:
-                      $copy: .
-                      $of: root
+                    root: $root
               - $when:
                   - path: $key
                     equals: cases
@@ -832,9 +602,7 @@ rules:
                     $build:
                       $apply: record-ids
                       $with:
-                        root:
-                          $copy: .
-                          $of: root
+                        root: $root
   # ID の一覧 ids（[{id, place}]。record-ids の出力）の中で、同じ ID が 2 件以上あれば、その文面（配列。無ければ空）。$fail に渡す。
   # 設計項目の ID は、業務モデルの名前から機械的に作るので、違う名前から同じ ID ができることがある（例 型 alpha#beta.item と alpha.beta#item は、どちらも TYP-alpha.beta.item）
   - id: duplicate-ids
@@ -865,12 +633,8 @@ rules:
     build:
       $apply: complete-composed
       $with:
-        node:
-          $copy: .
-          $of: node
-        targets:
-          $copy: .
-          $of: targets
+        node: $node
+        targets: $targets
         composed:
           $compose:
             derived:
@@ -882,9 +646,7 @@ rules:
                   $at: .
                   $of: node
                   $with:
-                    targets:
-                      $copy: .
-                      $of: targets
+                    targets: $targets
                 source:
                   id: derived
             additions: []
@@ -1157,9 +919,7 @@ rules:
                       $with:
                         node:
                           $copy: .
-                        targets:
-                          $copy: .
-                          $of: targets
+                        targets: $targets
                 - $when:
                     - path: $key
                       oneOf:
@@ -1168,9 +928,7 @@ rules:
                   $then:
                     $apply: children
                     $with:
-                      targets:
-                        $copy: .
-                        $of: targets
+                      targets: $targets
                 - $when:
                     - path: $key
                       equals: cases
@@ -1183,7 +941,5 @@ rules:
                         $with:
                           node:
                             $copy: .
-                          targets:
-                            $copy: .
-                            $of: targets
+                          targets: $targets
                 - $copy: .

@@ -97,9 +97,7 @@ rules:
         $with:
           node:
             $copy: .
-          targets:
-            $copy: .
-            $of: targets
+          targets: $targets
   # 型の中の項目（targets にある FLD-）を対象にしたオーバーライドがあれば、その文面のエラーで止める
   - id: no-type-field-overrides
     with:
