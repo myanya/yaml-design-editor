@@ -1,0 +1,11 @@
+id: SRC-09
+title: 政府機関等のサイバーセキュリティ対策のための統一基準群（取得時の掲載ページ）
+kind: external
+url: https://www.cyber.go.jp/policy/group/general/kijun.html
+retrievedAt: '2026-11-30T23:44:44+00:00'
+localPath: sources/external/2026-12-01/government-index.html
+sha256: b3504f977ac1897a9965e8ee20896ad9595732b3a7f34e533597f9896b19ec1b
+bytes: 40027
+reviewStatus: reviewing
+use: 外部基準の版・適用範囲・入手状況の調査。採用決定や準拠実績とは分ける。
+notes: 2026-12-01時点のリンクと版表示を保存。掲載ページは更新されるため原仕様の採用版を証明しない。

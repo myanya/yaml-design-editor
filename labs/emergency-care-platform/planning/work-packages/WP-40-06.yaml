@@ -6,14 +6,16 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 追加15仕様をGAP-21/22と人による確認計画へ対応づけた。実端末・利用者による確認と導入施策の実施は未着手。残る機能・画面等の追加分も継続する。
-nextAction: WP-20-03/04/05の次の追加分も、実行モデルまたは根拠・確認先付きの差異へ対応づける。
+summary: 15仕様の確認計画に加え、外部基準4件をGAP-17へ結び付け、取得済み・未取得と確認先を整理した。業務10エンティティ・26操作・13閲覧の実行範囲は維持。
+nextAction: 次の機能・画面の追加分を実行モデルまたは根拠・確認先付きの差異へ対応づける。基準条項の実現性は採用版確定後に評価する。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
 - assurance/decisions/DEC-14.yaml
 - assurance/reviews/REVIEW-84.yaml
 - output/verification.md
+- assurance/decisions/DEC-15.yaml
+- output/external-baselines.md
 references:
 - GAP-03
 - GAP-06

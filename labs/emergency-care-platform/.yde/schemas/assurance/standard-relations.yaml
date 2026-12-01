@@ -1,0 +1,10 @@
+id: standard-relations
+kind: relations
+relations:
+- name: standard-specification
+  label: 基準の対象仕様
+  inverseLabel: 外部基準の版・適用判断
+  source:
+  - external-baseline
+  target:
+  - specification

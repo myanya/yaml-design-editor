@@ -17,6 +17,7 @@ body: |
   | UX-389 | 定義変更後の一覧・期待値・証跡の更新漏れ | 依存と版をmanifestで追跡 |
   | UX-390 | 仕様、評価、差異等の一括作成が案件専用 | 汎用の土台と利用者の構成部品 |
   | UX-391 | ビュー・レポートの細部を生成後に発見 | 小さな入力で出力形まで検証 |
+  | UX-392 | URL名・取得時点・本文の版・採用版が混同される | 内容を固定した外部資料と改版差分 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -157,6 +158,37 @@ body: |
   期待する診断: `gap22`に`SPEC-R84`が含まれない場合は、生成元の部品と不一致の参照を示す。証跡欄の欠落も診断する。YDEの制約へ委譲し、SDKに案件専用の再検証器を作らない。
   完了条件: 正常例で仕様から確認計画へ逆引きでき、参照不一致・証跡欄欠落の負例で診断が出る。再生成と構造検証だけで`executed`・`result`・`evidence`が変わらず、既存の実施結果を保持する。
   現物: [確認計画](../labs/emergency-care-platform/assurance/reviews/REVIEW-84.yaml)、[スキーマと参照制約](../labs/emergency-care-platform/.yde/schemas/assurance/manual-review.yaml)、[CHECK-G-017〜022](../labs/emergency-care-platform/assurance/tests/suites/gap-management.yaml)。
+
+  #### 9. 外部資料の改版をアセットとして扱う（UX-392）
+
+  現物では同じ医療ガイドライン掲載URLが取得時点で第7.0版を案内し、政府ガイドラインの`guider8_6_01.pdf`は保存本文の表紙に2026年10月改定と記載されていた。ファイル名から版を決められない。提供事業者向け本文はHTTP 403で取得できなかった。
+
+  ```python
+  # 提案。案件固有の「採用判断」はSDKのダウンロード処理とは別。
+  asset = ExternalAsset.from_url(official_url,
+      destination="sources/external/2026-12-01/government-guide.pdf",
+      expected_sha256=known_hash, media_type="application/pdf")
+  source = sources.define(id="SRC-14", localPath=asset.ref(),
+      retrievedAt=asset.retrieved_at, sha256=asset.sha256)
+  # 掲載日不明なら publishedOn を省略。版は本文を照合して別途記録。
+  ```
+
+  出力の抜粋（資料名・URLなど他の必須項目は省略）:
+
+  ```yaml
+  id: SRC-14
+  localPath: sources/external/2026-12-01/government-guide.pdf
+  retrievedAt: '2026-11-30T23:47:07+00:00'
+  sha256: 0b16d6d22a89038f7cddeceb3f71ffb639e25e9e1bc4410ecfc441fbef9fee0c
+  # 別の採用判断台帳
+  selection: pending
+  selectedSources: []
+  ```
+
+  上の最後の2項目は資料台帳に混在させず、案件の採用判断文書へ出す。期待する診断は「HTTP 403で本文未取得」「PDF想定にHTML応答」「既存ファイルと内容が変わったため改版差分」「指定ハッシュと不一致」。掲載日・採用版・準拠結果を推測して埋めない。
+
+  完了条件: バイト列・取得URL/リダイレクト先・取得時刻・ハッシュを再現可能に保存し、再実行で既存資料を無断上書きしない。改版は新しいアセットと差分になり、元の参照と評価を保持する。403やエラーページを成功成果物にしない。SDKなしでも通常のYAMLとファイルで閲覧・参照でき、manifestから内容の一致を検証できる。
+  現物: [追加取得記録](../labs/emergency-care-platform/sources/external-manifest-2026-12-01.json)、[取得失敗記録](../labs/emergency-care-platform/sources/external-retrieval-2026-12-01.yaml)、[版候補と採用判断](../labs/emergency-care-platform/catalog/standards/STD-01.yaml)。
 
   #### 次に設計するときの判断点
 

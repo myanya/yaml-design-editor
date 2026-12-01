@@ -1,0 +1,17 @@
+id: STD-04
+title: 医療情報を取り扱う情報システム・サービスの提供事業者における安全管理ガイドライン
+specification: SPEC-R64
+originalSource: FR-NF-64
+research: DEC-15
+historicalCandidate: 経済産業省の2023-12-21会議資料一覧に第1.1版の記載を探索。掲載情報だけであり本文未照合、実証時の採用版は未確定。探索元はhttps://www.meti.go.jp/shingikai/mono_info_service/medical_information_system/002.html。
+observedEdition: 公式検索結果では第2.0版・令和7年3月改定を探索候補とした。本文はHTTP 403で取得できず版の本文確認も未完了。
+acquisition: 公式案内ページとPDFの取得はHTTP 403。本文のファイル・ハッシュ・採用候補参照は登録していない。取得失敗はsources/external-retrieval-2026-12-01.yamlに記録。
+scopeFromSource: 原仕様は準拠文書として列挙するが、提供事業者の役割・契約範囲を示さない。関連する医療ガイドライン概説編だけで本ガイドライン本文の適用範囲を代替しない。
+candidateSources: []
+scopeEvidence: []
+owner: 依頼者・サービス提供事業者・契約担当・基準照合担当
+confirmation: 公式本文を取得して版と適用対象を確認し、医療機関側の責任分担と委託契約の範囲を照合する。
+nextAction: 公式公開経路からの本文取得を再試行し、取得できたファイルで版を照合後、参照版の合意へ進む。
+selection: pending
+selectedSources: []
+decisionRationale: 原仕様には参照版・適用条項の指定がない。取得・探索は調査であり、依頼者との採用合意・対象外合意・準拠判定はまだ行っていない。

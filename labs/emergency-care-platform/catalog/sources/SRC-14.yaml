@@ -1,0 +1,12 @@
+id: SRC-14
+title: 政府統一基準群・対策基準策定ガイドライン（令和7年度版・取得時の第1分冊）
+kind: external
+url: https://www.cyber.go.jp/pdf/policy/general/guider8_6_01.pdf
+retrievedAt: '2026-11-30T23:47:07+00:00'
+localPath: sources/external/2026-12-01/government-guide-r8-part1.pdf
+sha256: 0b16d6d22a89038f7cddeceb3f71ffb639e25e9e1bc4410ecfc441fbef9fee0c
+bytes: 3834621
+pages: 115
+reviewStatus: reviewing
+use: 外部基準の版・適用範囲・入手状況の調査。採用決定や準拠実績とは分ける。
+notes: URLはguider8_6_01.pdfだが保存した本文の表紙・改訂履歴は令和8年10月1日一部改定。ファイル名から改訂日を推定しない。表紙〜第2部の分冊だけ取得し、後半分冊は未取得。

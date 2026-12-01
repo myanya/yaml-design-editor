@@ -24,7 +24,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [GAP-14 認証・データ・端末の監査記録](../assurance/gaps/GAP-14.yaml) | 認証・認可 | 外部基盤・運用が必要 詳細化・実装が未着手  | 確認計画を記録 | 認証基盤担当・端末管理担当・運用責任者 | 認証・データ・端末のログ取得点と保管・閲覧権限を設計する。 |
 | [GAP-15 保存と通信の暗号化](../assurance/gaps/GAP-15.yaml) | 認証・認可 | 外部基盤・運用が必要  | 確認計画を記録 | 基盤担当・セキュリティ担当 | 原資料の方式と採用環境の差を記録し、適用基準を確認する。 |
 | [GAP-16 停止・架電切替・再開の運用](../assurance/gaps/GAP-16.yaml) | 非機能・運用 | 詳細化・実装が未着手 外部基盤・運用が必要  | 確認計画を記録 | 運用責任者・救急隊/医療機関の連絡担当・基盤担当 | 停止判断者・周知先・停止画面・架電切替・再開の責任分担を具体化する。 |
-| [GAP-17 外部基準の適用版と条項照合](../assurance/gaps/GAP-17.yaml) | 仕様未確定 | 仕様・判断が未確定  | 仕様・判断の確認待ち | 依頼者・情報管理責任者・基準照合担当 | 参照版・適用範囲を確認したうえで、追加取得と条項分解を計画する。 |
+| [GAP-17 外部基準の適用版と条項照合](../assurance/gaps/GAP-17.yaml) | 仕様未確定 | 仕様・判断が未確定  | 仕様・判断の確認待ち | 依頼者・情報管理責任者・基準照合担当 | 台帳の確認先と採用版・範囲を合意し、未取得本文を入手する。並行して既存の原仕様の画面・機能の残条件を照合する。 |
 | [GAP-18 国内保管・複製・冗長化](../assurance/gaps/GAP-18.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 基盤担当・運用責任者・情報管理責任者 | 対象基盤と復旧目標を決め、保全範囲・保持削除との整合を確認する。 |
 | [GAP-19 端末の離席・盗難・紛失対策](../assurance/gaps/GAP-19.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 端末管理担当・運用責任者 | 対象端末、管理方式、盗難・紛失時の連絡と削除承認を決める。 |
 | [GAP-20 情報保護の利用・提供・受付・改定の運用](../assurance/gaps/GAP-20.yaml) | 非機能・運用 | 詳細化・実装が未着手 仕様・判断が未確定 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・情報管理責任者・後続の運用/認証担当 | 運用担当と目的・承認・受付・告知の手順を決め、架空データで模擬する範囲と外部で検証する範囲を分ける。 |
@@ -425,21 +425,21 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 分類の根拠: 資料は4文書を列挙するが版と全適用条項を示さない。現在版を実証時の根拠に自動置換しない。
 
-今回の代替: 保存した仕様書の列挙を要件とし、外部基準そのものと分けて管理する。
+今回の代替: 原仕様の4文書をSTD-01〜04へ対応づけ、探索候補・取得版・採用判断・確認先を分離して管理する。
 
 実行定義:
 
-残る差異: 実証時の参照版・適用範囲が未確定。外部基準の本文は未取得で、条項別評価・準拠判断は未実施。 別紙6の基本方針にある法令・業界ガイドラインも、具体的な名称・版・適用範囲を別途特定する。
+残る差異: 政府統一基準とガイドラインの一部、医療ガイドライン概説編の旧候補・取得時の版を保存した。実証時の採用版・後続環境の適用版は全4件確認待ち。提供事業者向け本文はHTTP 403、厚生労働省ポリシー本文は未取得。全編・全条項の分解と準拠判断は未実施。別紙6の法令・業界ガイドラインの具体名・版も引き続き確認する。
 
-根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [catalog/fragments/FR-PR-CONTEXT.yaml](../catalog/fragments/FR-PR-CONTEXT.yaml)
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [catalog/fragments/FR-PR-CONTEXT.yaml](../catalog/fragments/FR-PR-CONTEXT.yaml) [catalog/standards/STD-01.yaml](../catalog/standards/STD-01.yaml) [catalog/standards/STD-02.yaml](../catalog/standards/STD-02.yaml) [catalog/standards/STD-03.yaml](../catalog/standards/STD-03.yaml) [catalog/standards/STD-04.yaml](../catalog/standards/STD-04.yaml) [assurance/decisions/DEC-15.yaml](../assurance/decisions/DEC-15.yaml)
 
 確認先: 依頼者・情報管理責任者・基準照合担当
 
 再評価を始める条件: 参照版と後続環境に適用する基準を指定したとき
 
-確認する内容と証跡: 実証時の参照版と次段階の適用版を別資料として固定し、条項別の責任者と証跡を照合する。
+確認する内容と証跡: 実証時の契約参照版と後続環境の所管・役割・システム境界・基準日を各確認先へ確認する。採用または対象外を合意した記録から、必要な編・条項・担当・実施証跡を分解する。
 
-次の作業: 参照版・適用範囲を確認したうえで、追加取得と条項分解を計画する。
+次の作業: 台帳の確認先と採用版・範囲を合意し、未取得本文を入手する。並行して既存の原仕様の画面・機能の残条件を照合する。
 
 ### GAP-18 国内保管・複製・冗長化
 
@@ -632,7 +632,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R61](../catalog/specifications/SPEC-R61.yaml) | true | 実証時の構築基盤ではTLS1.2・AES256による暗号化通信を使用する。 | [GAP-15](../assurance/gaps/GAP-15.yaml) | 基盤担当・セキュリティ担当 |
 | [SPEC-R62](../catalog/specifications/SPEC-R62.yaml) | true | 停止期間と停止中の運用を周知し、利用を無効化して保守・動作確認後に再開する。停止中は画面で告知し、救急隊・医療機関は架電のみの搬送調整へ切り替える。 | [GAP-16](../assurance/gaps/GAP-16.yaml) | 運用責任者・救急隊/医療機関の連絡担当・基盤担当 |
 | [SPEC-R63](../catalog/specifications/SPEC-R63.yaml) | true | 障害等でPFによる搬送調整が継続困難な場合、緊急停止して架電のみの業務へ切り替える。 | [GAP-16](../assurance/gaps/GAP-16.yaml) | 運用責任者・救急隊/医療機関の連絡担当・基盤担当 |
-| [SPEC-R64](../catalog/specifications/SPEC-R64.yaml) | true | 政府統一基準群、厚生労働省情報セキュリティポリシー、医療情報システムの安全管理に関するガイドライン、提供事業者における安全管理ガイドラインを準拠対象として扱う。 | [GAP-17](../assurance/gaps/GAP-17.yaml) | 依頼者・情報管理責任者・基準照合担当 |
+| [SPEC-R64](../catalog/specifications/SPEC-R64.yaml) | true | 患者情報を取り扱う政府情報システムとして、政府統一基準群、厚生労働省情報セキュリティポリシー、医療情報システムの安全管理に関するガイドライン、提供事業者における安全管理ガイドラインを準拠対象として扱う。 | [GAP-17](../assurance/gaps/GAP-17.yaml) | 依頼者・情報管理責任者・基準照合担当 |
 | [SPEC-R66](../catalog/specifications/SPEC-R66.yaml) | true | 登録データを国内大手IT企業2社の国内データセンターで厳重に保管する。 | [GAP-18](../assurance/gaps/GAP-18.yaml) | 基盤担当・運用責任者・情報管理責任者 |
 | [SPEC-R69](../catalog/specifications/SPEC-R69.yaml) | true | 全データを対象にデータセンター内のミラーリングと時間差スナップショット、複数データセンター間のレプリケーションを行う。 | [GAP-18](../assurance/gaps/GAP-18.yaml) | 基盤担当・運用責任者・情報管理責任者 |
 | [SPEC-R70](../catalog/specifications/SPEC-R70.yaml) | true | 関東・関西間で完全に複製した冗長構成を持ち、大規模災害時にも可用性を確保する。 | [GAP-18](../assurance/gaps/GAP-18.yaml) | 基盤担当・運用責任者・情報管理責任者 |

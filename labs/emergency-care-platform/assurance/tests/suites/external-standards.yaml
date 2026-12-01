@@ -1,0 +1,357 @@
+id: TEST-STANDARDS
+title: 外部基準の版・取得状況・採用判断
+description: 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-STD-001
+  title: 基準台帳の構造・資料・判断参照を検証
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks: &id001
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-STD-002
+  title: 4基準を確認待ちとして一覧化
+  source: assurance/tests/suites/external-standards.yaml
+  command: view
+  args:
+  - external-standards
+  checks:
+  - title: 過不足なく4件
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - STD-01
+    - STD-02
+    - STD-03
+    - STD-04
+  - title: 全件採用前（合意資料との整合は台帳制約で検査）
+    path:
+    - projected
+    - states
+    operator: unordered-equals
+    expected:
+    - id: STD-01
+      state: pending
+    - id: STD-02
+      state: pending
+    - id: STD-03
+      state: pending
+    - id: STD-04
+      state: pending
+  project:
+    states:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        state:
+          $copy: values.採用判断
+- id: CHECK-STD-003
+  title: SPEC-R64から4基準へ逆引き
+  source: assurance/tests/suites/external-standards.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R64
+  checks:
+  - title: 基準へのリンク
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - STD-01
+    - STD-02
+    - STD-03
+    - STD-04
+- id: CHECK-STD-004
+  title: 基準一覧をYAMLから同じ内容に再生成
+  source: assurance/tests/suites/external-standards.yaml
+  command: report
+  args:
+  - external-baselines
+  - --out
+  - output/external-baselines.md
+  checks:
+  - title: 未解決項目なし
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  sameFiles:
+  - output/external-baselines.md
+- id: CHECK-STD-005
+  title: 未合意のまま採用資料を指定する矛盾を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 確認待ちの基準に合意した資料を指定できません。
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+- id: CHECK-STD-006
+  title: 採用版の資料指定漏れを拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 採用版の合意には取得済み資料の指定が必要です。
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+- id: CHECK-STD-007
+  title: 採用判断の合意記録漏れを拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 採用版または対象外の合意には判断記録が必要です。
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+- id: CHECK-STD-008
+  title: 調査記録を採用合意として使うことを拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 採用判断には依頼者と合意した判断記録を参照してください。調査記録だけでは確定できません。
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: decision
+      value: DEC-15
+- id: CHECK-STD-009
+  title: 版候補以外の資料で採用を確定することを拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 合意した資料は取得済みの版候補から選んでください。
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-02
+    - op: set
+      path: decision
+      value: DEC-15
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+- id: CHECK-STD-010
+  title: コピー内で合意済み判断と候補資料を揃えれば採用状態を記録可能
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks: *id001
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで採用合意を模擬する。原本は確認待ちのまま。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+- id: CHECK-STD-011
+  title: 対象外にも合意記録を必須とする
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 採用版または対象外の合意には判断記録が必要です。
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: not-applicable
+- id: CHECK-STD-012
+  title: コピー内で合意済み判断があれば対象外を記録可能
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks: *id001
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: not-applicable
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで対象外合意を模擬する。実適用の判断ではない。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+- id: CHECK-STD-013
+  title: 採用模擬と負例を復元し原本の確認待ち状態で整合
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks: *id001
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml

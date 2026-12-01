@@ -5,8 +5,8 @@ order: 1
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 既存74仕様にユーザビリティ・導入支援15仕様を加え、89末端仕様を管理する。表4-1を分解し、図注・入力項目・外部基準の残条件を洗い出している。
-nextAction: WP-20-03/04/05で未分解条件を整理し、対象範囲と取り込み漏れを確認する。
+summary: 89末端仕様を管理。外部基準4件を原仕様へ対応づけ、取得版と採用判断を分離した。採用版の合意・全条項と、原資料の図注・機能残条件の照合は未完了。
+nextAction: WP-20-03/04の残条件照合を進め、WP-20-05で基準の採用判断と必要資料を揃える。
 evidence: []
 references: []
 dependsOn: []

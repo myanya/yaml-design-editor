@@ -8,6 +8,6 @@ model:
 - register-case
 - emergency-phone
 evidence:
-- RUN-YAML-08
+- RUN-YAML-09
 gaps: []
 rationale: 登録済み番号と+だけを受理し、未登録番号・更新前番号・削除後番号を拒否することをSCEN-09で確認した。

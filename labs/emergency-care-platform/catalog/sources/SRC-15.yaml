@@ -1,0 +1,12 @@
+id: SRC-15
+title: 医療情報システムの安全管理に関するガイドライン 第6.0版 概説編
+kind: external
+url: https://www.mhlw.go.jp/content/10808000/001102570.pdf
+retrievedAt: '2026-11-30T23:47:08+00:00'
+localPath: sources/external/2026-12-01/medical-v6-overview.pdf
+sha256: 83a74473dd9ddcf17d7c0b4b5233fb37ca7423fa0c4e0a7d6067b41698157db1
+bytes: 1292954
+pages: 13
+reviewStatus: reviewing
+use: 外部基準の版・適用範囲・入手状況の調査。採用決定や準拠実績とは分ける。
+notes: PDF4〜5（本文1〜2ページ）の対象と構成を確認。他の編・全条項は未取得・未照合。実証時の採用版は未確定。

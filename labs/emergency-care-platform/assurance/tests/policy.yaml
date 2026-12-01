@@ -1,4 +1,5 @@
 suites:
+- assurance/tests/suites/external-standards.yaml
 - assurance/tests/suites/gap-management.yaml
 - assurance/tests/suites/traceability.yaml
 - assurance/tests/suites/time-control.yaml
@@ -39,8 +40,13 @@ hashes:
   - scripts/requirements.txt
   sources:
   - sources/download-manifest.json
+  - sources/external-manifest-2026-12-01.json
+  - sources/external-retrieval-2026-12-01.yaml
 manifests:
 - file: sources/download-manifest.json
+  pathKey: localPath
+  hashKey: sha256
+- file: sources/external-manifest-2026-12-01.json
   pathKey: localPath
   hashKey: sha256
 probes: assurance/tests/runner-probes.yaml

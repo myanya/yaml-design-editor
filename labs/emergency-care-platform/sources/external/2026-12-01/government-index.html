@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>政府機関対策関連 - 国家サイバー統括室</title>
+    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
+    <meta name="description" content="国家サイバー統括室の分析集約統括グループの業務概要について掲載しています。">
+    <script>
+      var meta = document.createElement('meta');
+      meta.setAttribute("property","og:url");
+      meta.content = location.origin + location.pathname;
+      document.getElementsByTagName('head')[0].appendChild(meta);
+    </script>
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:title" content="政府機関総合対策グループ - 国家サイバー統括室">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="政府機関総合対策グループ - 国家サイバー統括室">
+    <meta property="og:image" content="https://www.cyber.go.jp/img/ogp.png">
+    <meta property="og:description" content="国家サイバー統括室の分析集約統括グループの業務概要について掲載しています。">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="政府機関総合対策グループ - 国家サイバー統括室">
+    <meta name="twitter:description" content="国家サイバー統括室の分析集約統括グループの業務概要について掲載しています。">
+    <meta name="twitter:image" content="https://www.cyber.go.jp/img/ogp.png">
+    <link rel="stylesheet" href="/css/style.css" media="all">
+    <link rel="stylesheet" href="//digitalgojp.sharepoint.com///c.marsflag.com/mf/mfx/1.0-latest/css/mfx-sbox.css" media="all">
+  </head>
+  <body>
+    <header class="container max-w-[1360px] px-8 xl:px-6 lg:px-6 md:px-4 sm:px-2"> 
+      <div class="container flex justify-between items-end h-[60px] md:h-[50px]"><a class="h-full md:h-auto py-[4px]" href="/"><img class="h-full md:w-full md:h-auto" src="/img/logo.png" alt="国家サイバー統括室"></a>
+        <div class="flex justify-end gap-4 md:hidden mb-1">
+          <div class="flex items-center gap-4">
+            <p class="underline cursor-pointer underline-offset-2 hover:text-nisc-link-hover" id="move-content">本文へ</p>
+            <div class="flex w-[1px] h-[1rem] bg-gray-300"></div>
+            <div class="flex gap-2 items-center" id="resize">
+              <p>文字サイズ</p><span class="flex items-center justify-center text-white w-[1.2rem] h-[1.2rem] cursor-pointer hover:bg-nisc-primary bg-nisc-gray" data-size="14">小</span><span class="flex items-center justify-center text-white w-[1.2rem] h-[1.2rem] cursor-pointer hover:bg-nisc-primary bg-nisc-gray" data-size="16">中</span><span class="flex items-center justify-center text-white w-[1.2rem] h-[1.2rem] cursor-pointer hover:bg-nisc-primary bg-nisc-gray" data-size="18">大</span>
+            </div>
+            <div class="flex w-[1px] h-[1rem] bg-gray-300"></div>
+            <div class="flex gap-2 items-center"><a class="underline underline-offset-2 hover:text-nisc-link-hover" href="/eng/index.html">English </a></div>
+          </div>
+          <button class="flex items-center justify-center flex-col  bg-nisc-primary text-white pb-1 pt-2 px-2 min-w-[60px]" id="showSearchPanel"><img class="w-6 h-6" src="/img/icons/search.png" alt="search icon"><span class="text-sm text-center w-full">検索</span></button>
+        </div>
+        <div class="md:hidden w-screen left-0 bg-[#ECEEFA] absolute z-50 flex items-center justify-center shadow-xl max-h-0 transition-all duration-300" id="searchPanel" style="top:60px;">
+          <div class="mf_finder_container flex items-stretch">
+            <mf-search-box submit-text="検索" ajax-url="//mf2apg02.marsflag.com/NISC__jp__customelement/x_search.x" serp-url="/search-result/#/" doctype-hidden options-hidden></mf-search-box>
+          </div>
+        </div>
+        <div class="menuBtn hidden md:inline-block" id="menuBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <title></title>
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M80 160h352M80 256h352M80 352h352"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="hidden justify-center items-center md:flex gap-4">
+        <p class="underline cursor-pointer underline-offset-2 hover:text-nisc-link-hover" id="mb-move-content">本文へ</p>
+        <div class="flex w-[1px] h-[1rem] bg-gray-300"></div><a class="underline underline-offset-2 hover:text-nisc-link-hover" href="/eng/index.html">English </a>
+        <div class="hidden md:flex w-[1px] h-[1rem] bg-gray-300"></div><a class="hidden md:flex underline underline-offset-2 hover:text-nisc-link-hover" href="/search-result">検索 </a>
+      </div>
+      <div class="hidden fixed top-0 right-0 w-screen h-screen bg-white z-[999]" id="mobileMenu">
+        <div class="flex flex-col max-h-screen">
+          <button class="bg-nisc-primary text-white text-center leading-10" id="close-menu">閉じる</button>
+          <div class="flex flex-col overflow-y-auto overflow-x-hidden" id="mobileMenuContainer"></div>
+        </div>
+      </div>
+    </header>
+    <div class="bg-nisc-primary text-white relative">
+      <nav class="container h-10 md:hidden max-w-[1360px] px-8 xl:px-6 lg:px-6 md:px-4 sm:px-2 flex" id="menuTop">
+        <div class="flex items-center w-full h-full pt-1 before:content-[''] before:bg-nisc-gray before:w-[1px] before:h-[1.5rem] last:after:content-[''] last:after:bg-nisc-gray last:after:w-[1px] last:after:h-[1.5rem]"><a class="whitespace-nowrap flex items-center justify-center h-full w-full px-4 hover:bg-white hover:text-nisc-primary" href="/">ホーム</a></div>
+      </nav>
+    </div>
+    <div class="bg-indigo-50 py-2">
+      <div class="container max-w-[1360px] px-8 xl:px-6 lg:px-6 md:px-4 sm:px-2">
+        <ul class="flex items-center flex-wrap gap-2">
+          <li><a class="text-nisc-link underline underline-offset-1 hover:text-nisc-link-hover after:inline-block after:content-[''] after:w-2 after:h-2 after:border-t-2 after:border-r-2 after:border-gray-800 after:rotate-45 flex items-center flex-wrap gap-2" href="/">ホーム</a></li>
+          <li class="after:inline-block after:content-[''] after:w-2 after:h-2 after:border-t-2 after:border-r-2 after:border-gray-800 after:rotate-45 flex items-center flex-wrap gap-2"> <a class="text-nisc-link underline underline-offset-1 hover:text-nisc-link-hover" href="/policy">政策</a></li>
+          <li class="after:inline-block after:content-[''] after:w-2 after:h-2 after:border-t-2 after:border-r-2 after:border-gray-800 after:rotate-45 flex items-center flex-wrap gap-2"> <a class="text-nisc-link underline underline-offset-1 hover:text-nisc-link-hover" href="/policy/group">各ユニットの概要</a></li>
+          <li class="after:inline-block after:content-[''] after:w-2 after:h-2 after:border-t-2 after:border-r-2 after:border-gray-800 after:rotate-45 flex items-center flex-wrap gap-2"> <a class="text-nisc-link underline underline-offset-1 hover:text-nisc-link-hover" href="/policy/group#general">政府機関対策関連</a></li>
+          <li class="after:inline-block after:content-[''] after:w-2 after:h-2 after:border-t-2 after:border-r-2 after:border-gray-800 after:rotate-45 flex items-center flex-wrap gap-2"> <a class="text-nisc-link underline underline-offset-1 hover:text-nisc-link-hover" href="/policy/group/general/policy.html">詳細</a></li>
+          <li class="flex items-center flex-wrap gap-2">「政府機関等のサイバーセキュリティ対策のための統一基準群」</li>
+        </ul>
+        <h1 class="mt-4 text-3xl font-bold mb-4">「政府機関等のサイバーセキュリティ対策のための統一基準群」</h1>
+      </div>
+    </div>
+    <main class="container py-2 max-w-[1360px] px-8 xl:px-6 lg:px-6 md:px-4 sm:px-2" id="main-content">
+      <h2 class="heading1">「政府機関等のサイバーセキュリティ対策のための統一基準群」</h2>
+      <div class="my-4 indent-4">
+        <p>サイバーセキュリティ戦略本部は、サイバーセキュリティ基本法（平成26年法律第104号）第25条第１項第２号において、国の行政機関等のサイバーセキュリティに関する対策の基準を作成することとされています。これに基づき、令和７年６月27日、「政府機関等のサイバーセキュリティ対策のための統一基準群」（以下「統一基準群」という。）を決定しました。</p>
+        <p>統一基準群は、国の行政機関及び独立行政法人等（以下「政府機関等」という。）の情報セキュリティ水準を向上させるための統一的な枠組みであり、政府機関等の情報セキュリティのベースラインや、より高い水準の情報セキュリティを確保するための対策事項を規定しています。統一基準群の運用により、政府機関等それぞれの組織のPDCAサイクルや政府機関等全体のPDCAサイクルを適切に回し、政府機関等全体としての情報セキュリティの確保を図ります。</p>
+      </div>
+      
+       <div class="my-4 max-w-5xl mx-auto"> <img width="100%" src="/img/policy/group/general/information-security-baseline.png" alt="政府機関等の情報セキュリティのベースラインの図"></div>             
+    
+    
+      <div class="mt-4">
+        <h3 class="title1 my-4 py-1 px-2">概要</h3>
+        <div class="flex-c px-2">
+          <div>
+            <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyungun-gaiyor7.pdf">統一基準群の概要</a></div>
+          </div>
+        </div>
+      </div>
+      
+      
+      <div class="mt-4">
+        <h3 class="title1 my-4 py-1 px-2">統一基準群</h3>
+        <p class="mt-3">統一基準群を構成する文書の最新版は以下のとおりです。</p>
+        <div class="flex-c px-2">
+          <div>
+           <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihanr7.pdf">政府機関等のサイバーセキュリティ対策のための統一規範</a></div>
+           <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyunr7.pdf">政府機関等のサイバーセキュリティ対策のための統一基準（令和７年度版）</a></div>
+           <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guider8_6_01.pdf">政府機関等の対策基準策定のためのガイドライン（令和７年度版） 表紙～第２部</a></div>
+           <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guider8_6_02.pdf">政府機関等の対策基準策定のためのガイドライン（令和７年度版） 第３部～付録</a></div>
+            <p class="text-content mt-2">本ガイドラインは、統一基準の遵守事項を満たすためにとるべき基本的な対策事項の例示と、対策基準の策定及び実施に際しての考え方等を解説するものであり、政府機関等が、統一基準を遵守するための対策事項として、本ガイドラインを参照しつつ、対策基準を定められるようにするためのものです。</p>
+          </div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/rev_pointr8_6.pdf">政府機関等の対策基準策定のためのガイドライン（令和７年度版）の一部改定（令和８年６月）のポイント</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="file link" target="_blank" href="/files/kijyungun-tougour8_6_w.zip"> 政府機関等のサイバーセキュリティ対策のための統一基準群（令和７年度版） Word版</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="file link" target="_blank" href="/files/reference-guider8_6.xlsx">（参考）政府機関等の対策基準策定のためのガイドライン（令和７年度版） Excel版</a></div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <h3 class="title1 my-4 py-1 px-2">統一基準適用個別マニュアル群</h3>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i>対策推進計画策定マニュアル<a class="pdf link" target="_blank" href="/pdf/policy/general/sakutei-manual.pdf">（PDF版）</a><a class="word link" target="_blank" href="/files/sakutei-manual.docx">（Word版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/R8_AuditManual.pdf">政府機関等のサイバーセキュリティ対策のための統一基準群に基づく情報セキュリティ監査の実施手引書（令和８年10月）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="link" target="_blank" href="/policy/group/general/sbd_sakutei.html">情報システムに係る政府調達におけるセキュリティ要件策定マニュアル</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/risktaiour7.pdf">外部委託等における情報セキュリティ上のサプライチェーン・リスク対応のための仕様書策定手引書</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="link" target="_blank" href="/policy/group/general/itbcp-guideline.html">政府機関等における情報システム運用継続計画ガイドライン</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/smartphoner7.pdf">スマートフォン等の業務利用における情報セキュリティ対策の実施手順策定手引書</a></div>
+        </div>
+      </div>
+      <div class="mt-4" id="reiwa3">
+        <h3 class="title1 my-4 py-1 px-2">統一基準群の教材</h3>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/R0807-kijyun-study.pdf">統一基準群学習資料</a></div>
+          <p class="text-content mt-2">本学習資料は、統一基準群の役割や位置づけ、文書体系等の説明や統一基準の各部に記載されている内容を分かりやすく説明し、新たに情報セキュリティ関係の業務に携わる担当者等に対して、統一基準群の理解を促すための教材です。</p>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="link" href="/policy/group/general/kyozai-booklet.html">サイバーセキュリティ小冊子（国の行政機関、独立行政法人及び指定法人の職員用教材）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/rev_pointr7_9.pdf">政府機関等の対策基準策定のためのガイドライン（令和７年度版）の一部改定（令和７年９月）のポイント</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/rev_pointr6.pdf">政府機関等の対策基準策定のためのガイドライン（令和５年度版）の一部改定（令和６年７月）のポイント</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/rev_pointr5.pdf">統一基準群改定のポイント（令和５年度版）</a></div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <h3 class="title1 my-4 py-1 px-2">統一基準群の英訳版</h3>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyungun-gaiyor7-en.pdf">統一基準群の概要　英訳版</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihanr7-en.pdf">政府機関等のサイバーセキュリティ対策のための統一規範　英訳版</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyunr7-en.pdf">政府機関等のサイバーセキュリティ対策のための統一基準（令和７年度版）英訳版</a></div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <h3 class="heading3 mt-2 py-1 px-2">改定履歴</h3>
+       <div class="mt-4">
+        <h4 class="title1 my-4 py-1 px-2">統一基準群（令和７年度版）</h4>
+        <div class="flex-c px-2">
+          <div>
+            <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guider7.pdf">政府機関等の対策基準策定のためのガイドライン（令和７年度版）</a></div>
+            <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guider7_9.pdf">政府機関等の対策基準策定のためのガイドライン（令和７年度版）の一部改定（令和７年９月）</a></div>
+         </div>
+       </div>
+       <div class="mt-4">
+        <h4 class="title1 my-4 py-1 px-2">統一基準群（令和５年度版）</h4>
+        <div class="flex-c px-2">
+          <div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihanr5.pdf"> 政府機関等のサイバーセキュリティ対策のための統一規範 </a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyunr5.pdf">政府機関等のサイバーセキュリティ対策のための統一基準（令和５年度版）</a></div>
+            <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guider5.pdf">政府機関等の対策基準策定のためのガイドライン（令和５年度版）</a></div>
+            <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guider6.pdf">政府機関等の対策基準策定のためのガイドライン（令和５年度版）の一部改定（令和６年７月）</a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihanr5-en.pdf">政府機関等のサイバーセキュリティ対策のための統一規範　英訳版</a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyunr5-en.pdf">政府機関等のサイバーセキュリティ対策のための統一基準（令和５年度版）　英訳版</a></div>
+         </div>
+       </div>
+       
+       <div class="mt-4">
+        <h4 class="title1 my-4 py-1 px-2">統一基準群（令和３年度版）</h4>
+        <div class="flex-c px-2">
+          <div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihanr3.pdf"> 政府機関等のサイバーセキュリティ対策のための統一規範 </a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishinr3.pdf">政府機関等のサイバーセキュリティ対策の運用等に関する指針</a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyunr3.pdf">政府機関等のサイバーセキュリティ対策のための統一基準（令和３年度版）</a></div>
+            <div class="flex text-primary flex-nowrap items-center mt-3"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guider3_2.pdf">政府機関等の対策基準策定のためのガイドライン（令和３年度版）改定版</a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihanr3-en.pdf">政府機関等のサイバーセキュリティ対策のための統一規範　英訳版</a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishinr3-en.pdf">政府機関等のサイバーセキュリティ対策の運用等に関する指針　英訳版</a></div>
+            <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyunr3-en.pdf">政府機関等のサイバーセキュリティ対策のための統一基準（令和３年度版）英訳版</a></div>
+         </div>
+       </div>
+       
+       
+        <h4 class="title1 my-4 py-1 px-2" id="heisei30">統一基準群（平成30年度版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihan30.pdf">政府機関等の情報セキュリティ対策のための統一規範</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishin30.pdf">政府機関等の情報セキュリティ対策の運用等に関する指針</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyun30.pdf">政府機関等の情報セキュリティ対策のための統一基準（平成30年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guide30.pdf">政府機関等の対策基準策定のためのガイドライン（平成30年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihan30-en.pdf">政府機関等の情報セキュリティ対策のための統一規範　英訳版</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishin30-en.pdf">政府機関等の情報セキュリティ対策の運用等に関する指針　英訳版</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyun30-en.pdf">政府機関等の情報セキュリティ対策のための統一基準（平成30年度版）英訳版</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準群（平成28年度版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihan28.pdf">政府機関の情報セキュリティ対策のための統一規範</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishin28.pdf">政府機関等の情報セキュリティ対策の運用等に関する指針</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyun28.pdf">政府機関の情報セキュリティ対策のための統一基準（平成28年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guide28.pdf">府省庁対策基準策定のためのガイドライン（平成28年度版）</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準群（平成26年度版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihan26.pdf">政府機関の情報セキュリティ対策のための統一規範</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishin26.pdf">政府機関の情報セキュリティ対策のための統一基準の策定と運用等に関する指針</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijyun26.pdf">政府機関の情報セキュリティ対策のための統一基準（平成26年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/guide26.pdf">府省庁対策基準策定のためのガイドライン（平成26年度版）</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準群（平成24年度版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihan24.pdf">政府機関の情報セキュリティ対策のための統一規範</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishin24.pdf">政府機関の情報セキュリティ対策における政府機関統一管理基準及び政府機関統一技術基準の策定と運用等に関する指針</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k304-111.pdf">政府機関の情報セキュリティ対策のための統一管理基準（平成24年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k304-111C.pdf">政府機関の情報セキュリティ対策のための統一管理基準（平成24年度版）解説書</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k305-111.pdf">政府機関の情報セキュリティ対策のための統一技術基準（平成24年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k305-111C.pdf">政府機関の情報セキュリティ対策のための統一技術基準（平成24年度版）解説書 </a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準群（平成23年度版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kihan23.pdf">政府機関の情報セキュリティ対策のための統一規範</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishin23.pdf">政府機関の情報セキュリティ対策における政府機関統一管理基準及び政府機関統一技術基準の策定と運用等に関する指針</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K304-101.pdf">政府機関の情報セキュリティ対策のための統一管理基準（平成23年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K304-101C.pdf">政府機関の情報セキュリティ対策のための統一管理基準（平成23年度版）解説書</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K305-101.pdf">政府機関の情報セキュリティ対策のための統一技術基準（平成23年度版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K305-101C.pdf">政府機関の情報セキュリティ対策のための統一技術基準（平成23年度版）解説書</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準（第４版）（平成21年度修正）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K303-091.pdf">政府機関の情報セキュリティ対策のための統一基準（第４版）（平成21年度修正）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K303-091C.pdf">政府機関の情報セキュリティ対策のための統一基準（第４版）（平成21年度修正）解説書</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準（第４版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K303-081.pdf">政府機関の情報セキュリティ対策のための統一基準（第４版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/K303-081C.pdf">政府機関の情報セキュリティ対策のための統一基準（第４版）解説書</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準（第３版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k303-072.pdf">政府機関の情報セキュリティ対策のための統一基準（第３版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k303-072c.pdf">政府機関の情報セキュリティ対策のための統一基準（第３版）解説書</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準（第２版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k303-071.pdf">政府機関の情報セキュリティ対策のための統一基準（第２版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k303-071c.pdf">政府機関の情報セキュリティ対策のための統一基準（第２版）解説書</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準（2005年12月版［全体版初版］）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k303-052.pdf">政府機関の情報セキュリティ対策のための統一基準（2005年12月版［全体版初版］）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/k303-052c.pdf">政府機関の情報セキュリティ対策のための統一基準（2005年12月版［全体版初版］）解説書</a></div>
+        </div>
+        <h4 class="title1 my-4 py-1 px-2">統一基準（2005年項目限定版）</h4>
+        <div class="flex-c px-2">
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/2siryou04-1d.pdf">政府機関の情報セキュリティ対策の強化に関する基本方針</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/shishin17.pdf">政府機関の情報セキュリティ対策における政府機関統一基準の策定と運用等に関する指針</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/2siryou04-3d.pdf">政府機関の情報セキュリティ対策のための統一基準（2005年項目限定版）</a></div>
+          <div class="flex text-primary items-center mt-2"><i class="triangle-block-free mr-1"></i><a class="pdf link" target="_blank" href="/pdf/policy/general/kijun2005_add.pdf">政府機関の情報セキュリティ対策のための統一基準（2005年項目限定版）解説書 </a></div>
+        </div>
+      </div>
+      <div class="text-right"> <span class="link move-top">▲ このページの先頭へ</span></div>
+    </main>
+    <footer class="bg-nisc-primary py-2 text-white">
+      <div class="container max-w-[1360px] px-8 xl:px-6 lg:px-6 md:px-4 sm:px-2">
+        <div class="flex flex-wrap" id="footerTopMenu"></div>
+        <div class="flex items-center justify-center border-b mt-2 pb-4 pt-6 md:flex-col md:items-start md:gap-2 md:pt-4 md:border-t"> 
+          <div class="flex items-center justify-center before:content-[''] before:bg-current before:w-[1px] before:h-[0.9rem] first:before:hidden md:before:hidden"> <a class="hover:text-nisc-gray w-fit px-4 underline underline-offset-1 md:px-0" href="/sitemap.html">サイトマップ</a></div>
+          <div class="flex items-center justify-center before:content-[''] before:bg-current before:w-[1px] before:h-[0.9rem] first:before:hidden md:before:hidden"> <a class="hover:text-nisc-gray w-fit px-4 underline underline-offset-1 md:px-0" href="/rights.html">ご利用にあたって</a></div>
+          <div class="flex items-center justify-center before:content-[''] before:bg-current before:w-[1px] before:h-[0.9rem] first:before:hidden md:before:hidden"> <a class="hover:text-nisc-gray w-fit px-4 underline underline-offset-1 md:px-0" href="/privacy.html">個人情報保護方針</a></div>
+          <div class="flex items-center justify-center before:content-[''] before:bg-current before:w-[1px] before:h-[0.9rem] first:before:hidden md:before:hidden"> <a class="hover:text-nisc-gray w-fit px-4 underline underline-offset-1 md:px-0" href="/webaccessibility.html">ウェブアクセシビリティ</a></div>
+          <div class="flex items-center justify-center before:content-[''] before:bg-current before:w-[1px] before:h-[0.9rem] first:before:hidden md:before:hidden"> <a class="hover:text-nisc-gray w-fit px-4 underline underline-offset-1 md:px-0" href="/mail.html">ご意見・ご要望</a></div>
+        </div>
+        <div class="flex items-center justify-center py-4 text-sm md:flex-col md:items-start md:gap-4">
+          <div class="flex items-center justify-center"> <span class="px-4 md:px-0">内閣官房（法人番号3000012010001）</span></div>
+          <div class="flex items-center justify-center before:content-[''] before:bg-current before:w-[1px] before:h-[0.9rem] md:before:hidden"><span class="px-4 md:p-0">国家サイバー統括室</span></div>
+          <div class="flex items-center justify-center before:content-[''] before:bg-current before:w-[1px] before:h-[0.9rem] md:before:hidden"> <span class="px-4 md:p-0">〒100-0014　東京都千代田区永田町2-4-12、〒107-0052　東京都港区赤坂2-4-6</span></div>
+        </div>
+        <div class="flex justify-center items-center mb-4 text-sm"><span class="text-center">©National Cybersecurity Office.</span></div>
+      </div>
+    </footer>
+    <div class="move-top fixed bg-secondary text-white w-12 h-12 md:w-10 md:h-10 bottom-8 right-4 rounded-full shadow opacity-0 transition-opacity duration-300 cursor-pointer pointer-events-none" id="toTopBtn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="20" d="M112 328l144-144 144 144"></path>
+      </svg>
+    </div>
+    <script type="text/javascript" src="/js/app.js"></script>
+    <script src="//digitalgojp.sharepoint.com///c.marsflag.com/mf/mfx/1.0-latest/js/mfx-sbox.js" charset="UTF-8"> </script>
+  </body>
+</html>

@@ -5,33 +5,81 @@ match: catalog/sources/*.yaml
 description: 公開資料の取得情報とレビュー状態。原本と取得記録は保存したまま参照します。
 root:
   type: object
-  entity: { type: source-document, defines: true }
+  entity:
+    type: source-document
+    defines: true
   fields:
-    - { key: id, label: 資料ID, type: id, pattern: 'SRC-[0-9]{2}', required: true }
-    - { key: title, label: 資料名, type: line, role: title, required: true }
-    - key: kind
-      label: 資料種別
-      type: enum
-      required: true
-      values:
-        - { value: index, label: 掲載ページ }
-        - { value: report, label: 実証報告 }
-        - { value: specification, label: 仕様書案 }
-        - { value: appendix, label: 別紙 }
-    - { key: url, label: 出典URL, type: line, required: true }
-    - { key: publishedOn, label: 掲載案内の日付, type: date, required: true }
-    - { key: retrievedAt, label: 取得日時, type: line, required: true }
-    - { key: localPath, label: 原本ファイル, type: file, extensions: [pdf, html], required: true }
-    - { key: sha256, label: SHA-256, type: string, pattern: '[0-9a-f]{64}', required: true }
-    - { key: bytes, label: バイト数, type: int, required: true }
-    - { key: pages, label: PDFページ数, type: int }
-    - key: reviewStatus
-      label: 棚卸し状態
-      type: enum
-      required: true
-      values:
-        - { value: pending, label: 全件棚卸し前 }
-        - { value: reviewing, label: 棚卸し中 }
-        - { value: reviewed, label: 棚卸し済み }
-    - { key: use, label: 利用目的, type: text, required: true }
-    - { key: notes, label: 読み方と注意点, type: text }
+  - key: id
+    label: 資料ID
+    type: id
+    pattern: SRC-[0-9]{2}
+    required: true
+  - key: title
+    label: 資料名
+    type: line
+    role: title
+    required: true
+  - key: kind
+    label: 資料種別
+    type: enum
+    required: true
+    values:
+    - value: index
+      label: 掲載ページ
+    - value: report
+      label: 実証報告
+    - value: specification
+      label: 仕様書案
+    - value: appendix
+      label: 別紙
+    - value: external
+      label: 外部基準・調査資料
+  - key: url
+    label: 出典URL
+    type: line
+    required: true
+  - key: publishedOn
+    label: 掲載案内の日付
+    type: date
+    description: 掲載案内で確認できた日付のみ記入。取得日や本文の改訂日で補わない。
+  - key: retrievedAt
+    label: 取得日時
+    type: line
+    required: true
+  - key: localPath
+    label: 原本ファイル
+    type: file
+    extensions:
+    - pdf
+    - html
+    required: true
+  - key: sha256
+    label: SHA-256
+    type: string
+    pattern: '[0-9a-f]{64}'
+    required: true
+  - key: bytes
+    label: バイト数
+    type: int
+    required: true
+  - key: pages
+    label: PDFページ数
+    type: int
+  - key: reviewStatus
+    label: 棚卸し状態
+    type: enum
+    required: true
+    values:
+    - value: pending
+      label: 全件棚卸し前
+    - value: reviewing
+      label: 棚卸し中
+    - value: reviewed
+      label: 棚卸し済み
+  - key: use
+    label: 利用目的
+    type: text
+    required: true
+  - key: notes
+    label: 読み方と注意点
+    type: text

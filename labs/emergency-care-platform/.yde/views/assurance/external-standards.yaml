@@ -1,0 +1,55 @@
+id: external-standards
+name: 外部基準の版・適用判断
+rows:
+  idPattern: STD-*
+  schemaIds:
+  - external-baseline
+columns:
+- label: 要求仕様
+  path: specification
+  schemaId: external-baseline
+- label: 原仕様の箇所
+  path: originalSource
+  schemaId: external-baseline
+- label: 調査記録
+  path: research
+  schemaId: external-baseline
+- label: 実証時の探索候補
+  path: historicalCandidate
+  schemaId: external-baseline
+- label: 今回確認できた版
+  path: observedEdition
+  schemaId: external-baseline
+- label: 取得範囲と不足
+  path: acquisition
+  schemaId: external-baseline
+- label: 資料に記載された適用対象
+  path: scopeFromSource
+  schemaId: external-baseline
+- label: 取得済みの版候補
+  path: candidateSources
+  schemaId: external-baseline
+- label: 範囲・版の照合箇所
+  path: scopeEvidence
+  schemaId: external-baseline
+- label: 採用判断
+  path: selection
+  schemaId: external-baseline
+- label: 合意した資料
+  path: selectedSources
+  schemaId: external-baseline
+- label: 採用・対象外の合意
+  path: decision
+  schemaId: external-baseline
+- label: 採用判断の理由と未確定条件
+  path: decisionRationale
+  schemaId: external-baseline
+- label: 確認先
+  path: owner
+  schemaId: external-baseline
+- label: 確認すること
+  path: confirmation
+  schemaId: external-baseline
+- label: 次の作業
+  path: nextAction
+  schemaId: external-baseline

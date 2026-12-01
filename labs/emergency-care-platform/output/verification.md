@@ -14,6 +14,7 @@
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
+| TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 13 | 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。 |
 | TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
 | TEST-TIME 画像10分・事案48時間の時間条件 | 37 | 時計を明示して599/600/601秒、48時間境界、月・年・閏日境界を確認する。公開範囲の非表示を認証・データ削除と数えない。 |
 | TEST-TRACEABILITY ダッシュボードから要求仕様への追跡 | 13 | 全業務操作と閲覧区画を実際の定義へ照合する。未実現の条件、実験用追加、参照切れ、逆引き、YDEによる対応表の再生成を確認する。 |
@@ -221,6 +222,19 @@
 | [CHECK-S-024 QR削除後も初期レコードが残る](../assurance/tests/suites/support.yaml) | view | 1 | — | — |
 | [CHECK-S-025 新規登録入口のPF-01を維持](../assurance/tests/suites/support.yaml) | view | 1 | — | — |
 | [CHECK-S-026 全保守操作後の参照とファイルの整合](../assurance/tests/suites/support.yaml) | validate | 2 | — | — |
+| [CHECK-STD-001 基準台帳の構造・資料・判断参照を検証](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-002 4基準を確認待ちとして一覧化](../assurance/tests/suites/external-standards.yaml) | view | 2 | — | — |
+| [CHECK-STD-003 SPEC-R64から4基準へ逆引き](../assurance/tests/suites/external-standards.yaml) | view | 1 | — | — |
+| [CHECK-STD-004 基準一覧をYAMLから同じ内容に再生成](../assurance/tests/suites/external-standards.yaml) | report | 1 | — | — |
+| [CHECK-STD-005 未合意のまま採用資料を指定する矛盾を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-006 採用版の資料指定漏れを拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-007 採用判断の合意記録漏れを拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-008 調査記録を採用合意として使うことを拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-009 版候補以外の資料で採用を確定することを拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-010 コピー内で合意済み判断と候補資料を揃えれば採用状態を記録可能](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-011 対象外にも合意記録を必須とする](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-012 コピー内で合意済み判断があれば対象外を記録可能](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-013 採用模擬と負例を復元し原本の確認待ち状態で整合](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-T-001 操作26件と閲覧13件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-002 実際の全業務操作と対応台帳のモデル参照が一致する](../assurance/tests/suites/traceability.yaml) | action | 1 | — | — |
 | [CHECK-T-003 業務ダッシュボードの全閲覧区画と対応台帳が一致する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |

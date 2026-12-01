@@ -1,0 +1,12 @@
+id: SRC-12
+title: 政府統一基準群・対策基準策定ガイドライン（令和5年度版・令和6年改定）
+kind: external
+url: https://www.cyber.go.jp/pdf/policy/general/guider6.pdf
+retrievedAt: '2026-11-30T23:47:04+00:00'
+localPath: sources/external/2026-12-01/government-guide-r6.pdf
+sha256: f3b0858c014d987dff6ff5f6df23b4991effa10892aef6af75a8ccae37233255
+bytes: 5247026
+pages: 536
+reviewStatus: reviewing
+use: 外部基準の版・適用範囲・入手状況の調査。採用決定や準拠実績とは分ける。
+notes: 表紙は令和5年7月4日、令和6年7月24日一部改定。表紙・改訂履歴のみ確認。全536ページの条項照合は未実施。

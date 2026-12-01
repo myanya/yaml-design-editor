@@ -1,2 +1,3 @@
 # 取得時のSHA-256を維持するため、原資料は取得したままの成果物として保存する。
 sources/originals/** binary
+sources/external/** binary

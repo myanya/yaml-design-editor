@@ -1,0 +1,18 @@
+id: STD-02
+title: 厚生労働省情報セキュリティポリシー
+specification: SPEC-R64
+originalSource: FR-NF-64
+research: DEC-15
+historicalCandidate: 原仕様は名称だけを列挙。版・本文は未確認。
+observedEdition: 採用候補となる本文と版を確認できていない。
+acquisition: ポリシー本文は未取得。別調達の公開仕様書で非公開・開示条件に言及した例だけ保存。本件の条件を示す資料ではない。
+scopeFromSource: 本件の原仕様では準拠対象として列挙。ポリシー本文の適用対象・契約への組込み・委託先要件は未照合。
+candidateSources: []
+scopeEvidence:
+- FR-STD-07
+owner: 依頼者・厚生労働省の本件調達窓口・情報管理責任者
+confirmation: 本件で提供される版・契約条件・開示窓口と取扱条件を確認する。他案件の契約後開示を本件の確定条件としない。
+nextAction: 正規の取得経路と保管可能な範囲を確認し、許可された資料から対象条項を整理する。開示依頼は未実施。
+selection: pending
+selectedSources: []
+decisionRationale: 原仕様には参照版・適用条項の指定がない。取得・探索は調査であり、依頼者との採用合意・対象外合意・準拠判定はまだ行っていない。

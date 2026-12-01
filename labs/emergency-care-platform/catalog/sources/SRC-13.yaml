@@ -1,0 +1,12 @@
+id: SRC-13
+title: 政府統一基準（令和7年度版・令和8年9月改定）
+kind: external
+url: https://www.cyber.go.jp/pdf/policy/general/kijyunr7.pdf
+retrievedAt: '2026-11-30T23:47:04+00:00'
+localPath: sources/external/2026-12-01/government-r7.pdf
+sha256: f9b0b85ba07d69cd871415f250375e7f88341941f7453d7e9a727279b734f105
+bytes: 571910
+pages: 85
+reviewStatus: reviewing
+use: 外部基準の版・適用範囲・入手状況の調査。採用決定や準拠実績とは分ける。
+notes: 表紙は令和7年6月27日、令和8年9月14日一部改定。PDF5の適用範囲も確認。原仕様の参照版への自動置換はしない。

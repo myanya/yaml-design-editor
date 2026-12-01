@@ -1,0 +1,99 @@
+[
+  {
+    "name": "government-index",
+    "url": "https://www.cyber.go.jp/policy/group/general/kijun.html",
+    "resolvedUrl": "https://www.cyber.go.jp/policy/group/general/kijun.html",
+    "retrievedAt": "2026-11-30T23:44:44+00:00",
+    "bytes": 40027,
+    "sha256": "b3504f977ac1897a9965e8ee20896ad9595732b3a7f34e533597f9896b19ec1b",
+    "contentType": "text/html",
+    "localPath": "sources/external/2026-12-01/government-index.html"
+  },
+  {
+    "name": "medical-index",
+    "url": "https://www.mhlw.go.jp/stf/shingi/0000516275_00006.html",
+    "resolvedUrl": "https://www.mhlw.go.jp/stf/shingi/0000516275_00006.html",
+    "retrievedAt": "2026-11-30T23:44:44+00:00",
+    "bytes": 59594,
+    "sha256": "678b2667ea39b987d5c1540d449744d526cbaab97ca9a63d41c8b8701a9d3ee9",
+    "contentType": "text/html; charset=UTF-8",
+    "localPath": "sources/external/2026-12-01/medical-index.html"
+  },
+  {
+    "name": "government-r5",
+    "url": "https://www.cyber.go.jp/pdf/policy/general/kijyunr5.pdf",
+    "resolvedUrl": "https://www.cyber.go.jp/pdf/policy/general/kijyunr5.pdf",
+    "retrievedAt": "2026-11-30T23:47:00+00:00",
+    "bytes": 789972,
+    "sha256": "bcfe5beb4ed4469ece3d642be5bc88a2fc78beda0833c5afc42f17b75762e260",
+    "pages": 84,
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-01/government-r5.pdf"
+  },
+  {
+    "name": "government-guide-r6",
+    "url": "https://www.cyber.go.jp/pdf/policy/general/guider6.pdf",
+    "resolvedUrl": "https://www.cyber.go.jp/pdf/policy/general/guider6.pdf",
+    "retrievedAt": "2026-11-30T23:47:04+00:00",
+    "bytes": 5247026,
+    "sha256": "f3b0858c014d987dff6ff5f6df23b4991effa10892aef6af75a8ccae37233255",
+    "pages": 536,
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-01/government-guide-r6.pdf"
+  },
+  {
+    "name": "government-r7",
+    "url": "https://www.cyber.go.jp/pdf/policy/general/kijyunr7.pdf",
+    "resolvedUrl": "https://www.cyber.go.jp/pdf/policy/general/kijyunr7.pdf",
+    "retrievedAt": "2026-11-30T23:47:04+00:00",
+    "bytes": 571910,
+    "sha256": "f9b0b85ba07d69cd871415f250375e7f88341941f7453d7e9a727279b734f105",
+    "pages": 85,
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-01/government-r7.pdf"
+  },
+  {
+    "name": "government-guide-r8-part1",
+    "url": "https://www.cyber.go.jp/pdf/policy/general/guider8_6_01.pdf",
+    "resolvedUrl": "https://www.cyber.go.jp/pdf/policy/general/guider8_6_01.pdf",
+    "retrievedAt": "2026-11-30T23:47:07+00:00",
+    "bytes": 3834621,
+    "sha256": "0b16d6d22a89038f7cddeceb3f71ffb639e25e9e1bc4410ecfc441fbef9fee0c",
+    "pages": 115,
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-01/government-guide-r8-part1.pdf"
+  },
+  {
+    "name": "medical-v6-overview",
+    "url": "https://www.mhlw.go.jp/content/10808000/001102570.pdf",
+    "resolvedUrl": "https://www.mhlw.go.jp/content/10808000/001102570.pdf",
+    "retrievedAt": "2026-11-30T23:47:08+00:00",
+    "bytes": 1292954,
+    "sha256": "83a74473dd9ddcf17d7c0b4b5233fb37ca7423fa0c4e0a7d6067b41698157db1",
+    "pages": 13,
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-01/medical-v6-overview.pdf"
+  },
+  {
+    "name": "medical-v7-overview",
+    "url": "https://www.mhlw.go.jp/content/10808000/001716290.pdf",
+    "resolvedUrl": "https://www.mhlw.go.jp/content/10808000/001716290.pdf",
+    "retrievedAt": "2026-11-30T23:47:09+00:00",
+    "bytes": 821728,
+    "sha256": "e3d8c9b5f6cc178f6e4033c4f05900b9b4c42def9037cb6e9f00ac416320f85d",
+    "pages": 11,
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-01/medical-v7-overview.pdf"
+  },
+  {
+    "name": "policy-disclosure-example",
+    "url": "https://jsite.mhlw.go.jp/nara-roudoukyoku/content/contents/002546593.pdf",
+    "resolvedUrl": "https://jsite.mhlw.go.jp/nara-roudoukyoku/content/contents/002546593.pdf",
+    "retrievedAt": "2026-11-30T23:49:45+00:00",
+    "bytes": 207968,
+    "sha256": "2aec3e614044500ef353e585948f8d1ecaf8b78e43f90b5c3bce033bbd9f52b4",
+    "pages": 8,
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-01/policy-disclosure-example.pdf"
+  }
+]

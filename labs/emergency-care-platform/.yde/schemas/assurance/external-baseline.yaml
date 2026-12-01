@@ -1,0 +1,212 @@
+id: external-baseline
+name: 外部基準の版・適用判断
+kind: document
+match: catalog/standards/*.yaml
+filePattern: catalog/standards/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: external-baseline
+    defines: true
+  fields:
+  - key: id
+    label: 基準ID
+    type: id
+    pattern: STD-[0-9]{2}
+    required: true
+  - key: title
+    label: 対象文書
+    type: line
+    role: title
+    required: true
+  - key: specification
+    label: 要求仕様
+    type: ref
+    idPatterns:
+    - SPEC-*
+    relation: standard-specification
+    required: true
+  - key: originalSource
+    label: 原仕様の箇所
+    type: ref
+    idPatterns:
+    - FR-*
+    required: true
+  - key: research
+    label: 調査記録
+    type: ref
+    idPatterns:
+    - DEC-*
+    required: true
+  - key: historicalCandidate
+    label: 実証時の探索候補
+    type: text
+    required: true
+  - key: observedEdition
+    label: 今回確認できた版
+    type: text
+    required: true
+  - key: acquisition
+    label: 取得範囲と不足
+    type: text
+    required: true
+  - key: scopeFromSource
+    label: 資料に記載された適用対象
+    type: text
+    required: true
+  - key: candidateSources
+    label: 取得済みの版候補
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - SRC-*
+  - key: scopeEvidence
+    label: 範囲・版の照合箇所
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - FR-*
+  - key: selection
+    label: 採用判断
+    type: enum
+    values:
+    - value: pending
+      label: 確認待ち
+    - value: confirmed
+      label: 採用版を合意
+    - value: not-applicable
+      label: 対象外を合意
+    required: true
+  - key: selectedSources
+    label: 合意した資料
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - SRC-*
+  - key: decision
+    label: 採用・対象外の合意
+    type: ref
+    idPatterns:
+    - DEC-*
+  - key: decisionRationale
+    label: 採用判断の理由と未確定条件
+    type: text
+    required: true
+  - key: owner
+    label: 確認先
+    type: text
+    required: true
+  - key: confirmation
+    label: 確認すること
+    type: text
+    required: true
+  - key: nextAction
+    label: 次の作業
+    type: text
+    required: true
+constraints:
+- id: standard-pending-no-selection
+  match: &id001
+  - &id002
+    node:
+      entity: external-baseline
+      bind: b
+  where:
+  - of: b
+    path: selection
+    equals: pending
+  - of: b
+    path: selectedSources
+    empty: false
+  expect: absent
+  level: error
+  message: 確認待ちの基準に合意した資料を指定できません。
+- id: standard-confirmed-needs-source
+  match: *id001
+  where:
+  - of: b
+    path: selection
+    equals: confirmed
+  - of: b
+    path: selectedSources
+    empty: true
+  expect: absent
+  level: error
+  message: 採用版の合意には取得済み資料の指定が必要です。
+- id: standard-confirmed-needs-decision
+  match: *id001
+  where:
+  - of: b
+    path: selection
+    equals: confirmed
+  - of: b
+    path: decision
+    empty: true
+  expect: absent
+  level: error
+  message: 採用版または対象外の合意には判断記録が必要です。
+- id: standard-not-applicable-needs-decision
+  match: *id001
+  where:
+  - of: b
+    path: selection
+    equals: not-applicable
+  - of: b
+    path: decision
+    empty: true
+  expect: absent
+  level: error
+  message: 採用版または対象外の合意には判断記録が必要です。
+- id: standard-excluded-no-selection
+  match: *id001
+  where:
+  - of: b
+    path: selection
+    equals: not-applicable
+  - of: b
+    path: selectedSources
+    empty: false
+  expect: absent
+  level: error
+  message: 対象外の基準に合意した資料を指定できません。
+- id: standard-decision-agreed
+  match:
+  - *id002
+  - edge:
+      via: decision
+  - node:
+      entity: decision
+      bind: d
+  check:
+  - eq:
+    - of: d
+      path: status
+    - decided
+  level: error
+  message: 採用判断には依頼者と合意した判断記録を参照してください。調査記録だけでは確定できません。
+- id: standard-selected-candidate
+  match:
+  - *id002
+  - edge:
+      via: selectedSources
+  - node:
+      entity: source-document
+      bind: s
+  check:
+  - includes:
+    - of: b
+      path: candidateSources
+    - of: s
+      path: id
+  level: error
+  message: 合意した資料は取得済みの版候補から選んでください。

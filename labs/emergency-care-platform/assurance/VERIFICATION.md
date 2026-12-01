@@ -20,6 +20,7 @@
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
 | [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求92組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
+| [external-standards.yaml](tests/suites/external-standards.yaml) | 4基準の確認待ち状態・要求からの逆引き・一覧再生成・採用と対象外の合意条件を検査する13手順 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
 `assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全15計画を`verification-catalog`へ生成し、版照合にも含めます。
@@ -89,8 +90,10 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ## 現在の実行記録
 
-[RUN-YAML-08](runs/RUN-YAML-08.yaml)と[実行証跡](evidence/yaml-tests-08.json)に、249手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理22手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+[RUN-YAML-09](runs/RUN-YAML-09.yaml)と[実行証跡](evidence/yaml-tests-09.json)に、262手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理22手順、外部基準13手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
-既存74件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。新規15件は人による確認計画を持つ未評価・未実行です。89件の内訳は充足18・部分充足21・未充足27・保留8・未評価15です。22差異・89評価・15確認計画の構造検証を、実端末・利用者の操作確認、教材の配布・練習環境の提供・実演・動画公開・訓練、外部要求の試験や運用の実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)と旧証跡も当時の記録として保持しています。
+89件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。確認計画を持つ15仕様は未評価・未実行です。89件の内訳は充足18・部分充足21・未充足27・保留8・未評価15です。22差異・89評価・15確認計画の構造検証を、実端末・利用者の操作確認、教材の配布・練習環境の提供・実演・動画公開・訓練、外部要求の試験や運用の実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)と旧証跡も当時の記録として保持しています。
+
+外部基準4件の取得版・採用判断を管理し、全件確認待ちを保持しました。採用・対象外の模擬はテストのコピー内だけで行っています。元の9資料と追加9ファイルは取得記録のSHA-256で検証し、版照合には追加取得記録と取得失敗記録も含めています。本文・分冊の未取得と全条項の未照合は[基準一覧](../output/external-baselines.md)で確認できます。

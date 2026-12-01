@@ -1,0 +1,10 @@
+id: FR-STD-06
+title: 外部基準調査 医療情報システムの安全管理に関するガイドライン 第7.0版 概説編
+source: SRC-16
+pdfPage: 5
+location: 2 対象・3 構成（PDF5〜6）
+disposition: reference
+review: reviewed
+reason: 医療機関等・対象情報・対象システムを確認。第7.0版は保守委託機関編を含む5編構成。関係者の役割とデータの流れによる適用整理が必要。
+notes: DEC-15。記載した箇所だけの照合。採用版・条項別適用・準拠の決定ではない。
+printedPage: 2〜3

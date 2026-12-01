@@ -1,0 +1,21 @@
+id: STD-03
+title: 医療情報システムの安全管理に関するガイドライン
+specification: SPEC-R64
+originalSource: FR-NF-64
+research: DEC-15
+historicalCandidate: 第6.0版概説編を探索候補として保存。実証時の採用版を特定したものではない。
+observedEdition: 取得時の公式掲載ページは第7.0版（令和8年6月）。保存した概説編表紙も第7.0版。
+acquisition: 第6.0版・第7.0版の概説編と公式掲載ページを取得。経営管理・企画管理・システム運用等の他の編、対応表、全条項は未収集・未照合。
+scopeFromSource: 概説編は医療機関等と医療情報を扱うシステム・関係者を対象として説明する。第6.0版は4編、第7.0版は保守委託機関編を含む5編。救急隊・医療機関・管理運営者・委託先の役割とデータの流れを確定して範囲を照合する。
+candidateSources:
+- SRC-15
+- SRC-16
+scopeEvidence:
+- FR-STD-05
+- FR-STD-06
+owner: 依頼者・医療機関の情報管理責任者・システム運用担当
+confirmation: 各参加者の役割、患者情報の保存・共有・委託の境界、採用版と経過措置、必要な編を確認する。
+nextAction: 対象版と役割を合意して必要な編を追加取得し、要求・担当・実施証跡を条項別に整理する。
+selection: pending
+selectedSources: []
+decisionRationale: 原仕様には参照版・適用条項の指定がない。取得・探索は調査であり、依頼者との採用合意・対象外合意・準拠判定はまだ行っていない。

@@ -6,8 +6,8 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 89仕様の判定を管理する。既存74判定・39件の実行状態を維持し、追加15件は確認計画だけの未評価・未実行として区別した。
-nextAction: WP-20の残条件の分解に合わせ、モデル・外部確認・未着手を区別して評価する。
+summary: 89仕様の判定と39件の実行状態を維持。外部基準の取得・台帳検査を充足と扱わず、SPEC-R64は保留・未実行のまま採用判断4件へ辿れる。
+nextAction: 原仕様の残条件の分解に合わせて評価を追加し、外部基準は採用版・適用範囲の合意後に条項別評価へ進む。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml
@@ -16,9 +16,12 @@ evidence:
 - assurance/decisions/DEC-14.yaml
 - assurance/reviews/REVIEW-84.yaml
 - output/verification.md
+- assurance/decisions/DEC-15.yaml
+- output/external-baselines.md
 references:
 - GAP-21
 - GAP-22
+- GAP-17
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 全対象仕様へ評価を広げる

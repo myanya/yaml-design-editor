@@ -55,3 +55,23 @@ sections:
       path: recording
     - label: 確認範囲の限界
       path: limitation
+- label: 外部基準の版・適用判断
+  backlinks:
+    relation: standard-specification
+    schemaIds:
+    - external-baseline
+    columns:
+    - label: 実証時の探索候補
+      path: historicalCandidate
+    - label: 今回確認できた版
+      path: observedEdition
+    - label: 取得範囲と不足
+      path: acquisition
+    - label: 採用判断
+      path: selection
+    - label: 合意した資料
+      path: selectedSources
+    - label: 確認先
+      path: owner
+    - label: 次の作業
+      path: nextAction

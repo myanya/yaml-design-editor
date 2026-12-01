@@ -1,0 +1,13 @@
+observedOn: '2026-12-01'
+timeZone: Asia/Tokyo
+successfulManifest: sources/external-manifest-2026-12-01.json
+unavailable:
+- url: https://www.meti.go.jp/policy/mono_info_service/healthcare/teikyoujigyousyagl.html
+  result: HTTP 403
+  localPath: null
+  nextAction: 公式の公開経路で再取得し、本文の版と範囲を照合する。
+- url: https://www.meti.go.jp/policy/mono_info_service/healthcare/01gl_20250328_rev1.pdf
+  result: HTTP 403
+  localPath: null
+  nextAction: 第2.0版の探索候補。本文を取得できるまでは採用候補の資料参照を作らない。
+limitations: 失敗時の応答をPDFとして保存しない。ポリシー本文の開示依頼・連絡は行っていない。取得していない分冊・編の全件一覧ではない。

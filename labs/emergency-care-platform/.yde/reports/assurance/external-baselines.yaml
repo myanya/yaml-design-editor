@@ -1,0 +1,58 @@
+id: external-baselines
+name: 外部基準の版と適用確認
+description: 取得版と採用合意を区別する。調査・台帳検証を準拠実績と扱わない。
+build:
+  standards:
+    $each:
+      $view: external-standards
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      specification:
+        $copy: values.要求仕様
+      originalSource:
+        $copy: values.原仕様の箇所
+      research:
+        $copy: values.調査記録
+      historicalCandidate:
+        $copy: values.実証時の探索候補
+      observedEdition:
+        $copy: values.今回確認できた版
+      acquisition:
+        $copy: values.取得範囲と不足
+      scopeFromSource:
+        $copy: values.資料に記載された適用対象
+      candidateSources:
+        $each: values.取得済みの版候補
+        $build:
+          value:
+            $copy: .
+      scopeEvidence:
+        $each: values.範囲・版の照合箇所
+        $build:
+          value:
+            $copy: .
+      selection:
+        $map:
+          $copy: values.採用判断
+        $using:
+          pending: 確認待ち
+          confirmed: 採用版を合意
+          not-applicable: 対象外を合意
+      selectedSources:
+        $each: values.合意した資料
+        $build:
+          value:
+            $copy: .
+      decisionRationale:
+        $copy: values.採用判断の理由と未確定条件
+      owner:
+        $copy: values.確認先
+      confirmation:
+        $copy: values.確認すること
+      nextAction:
+        $copy: values.次の作業
+template: external-baselines.md
+output: output/external-baselines.md

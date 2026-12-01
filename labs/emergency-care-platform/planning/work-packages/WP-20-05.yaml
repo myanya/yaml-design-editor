@@ -6,8 +6,8 @@ order: 2005
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 情報保護・非機能の26仕様に続き、表4-1からユーザビリティと導入支援15仕様を分解した。各仕様に未実施の確認計画を付け、数値基準・対象環境の未確定を残した。
-nextAction: 外部基準の参照版・適用範囲を確認し、関連する画面・機能・運用の細目と照合する。
+summary: 情報保護・非機能・運用の分解に加え、外部基準4件の版候補・取得範囲・適用判断を台帳化。9ファイルを保存し、全件の採用判断を確認待ちとした。提供事業者向け本文・省ポリシー本文と全条項の照合は残る。
+nextAction: 外部基準は各確認先と採用版・適用範囲を合意して追加取得へ進む。並行して画面・機能・運用の未分解条件を照合する。
 evidence:
 - assurance/decisions/DEC-12.yaml
 - catalog/specifications/SPEC-R52.yaml
@@ -19,6 +19,8 @@ evidence:
 - assurance/decisions/DEC-14.yaml
 - assurance/reviews/REVIEW-84.yaml
 - output/verification.md
+- assurance/decisions/DEC-15.yaml
+- output/external-baselines.md
 references:
 - SPEC-N01
 - SPEC-N02

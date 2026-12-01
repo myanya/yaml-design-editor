@@ -1,0 +1,12 @@
+id: RUN-YAML-09
+title: 外部基準の版・適用判断台帳追加後の業務モデル全件検証
+recordedAt: '2026-12-01T09:12:26'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-09.json
+command: scratchpad/emergency-care-standards/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py
+  --output scratchpad/emergency-care-standards/final.json
+scope: 外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計262手順と検証器の負例5ケース。外部基準4件の構造・参照・仕様からの逆引き・一覧生成と、採用/対象外に合意記録を要求する制約を確認。採用状態の正常例はコピー内だけで模擬し、原本は全4件確認待ち。元の9資料と追加9ファイルのハッシュを検証。sourcesHashは従来の取得記録そのもの、追加manifestと取得失敗記録の版はJSON証跡のhashes.sourcesで保持する。89判定と39件の実行状態を維持し、39評価の証跡を更新。充足18・部分充足21・未充足27・保留8・未評価15。26操作・13閲覧と要求117組、22差異・仕様92組は維持。資料取得・構造検査を外部基準への準拠や人による15確認計画の実施と扱わない。実SMS/GPS/認証、全条項照合、実端末での確認・訓練、追加一覧のGUIクリックは未検証。SDK要望は未実装のバックログであり本実行証跡の対象外。

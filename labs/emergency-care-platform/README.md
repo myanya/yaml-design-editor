@@ -124,6 +124,7 @@ py -3 -m venv scratchpad/emergency-care-checks/venv
 .\yde.cmd report labs/emergency-care-platform verification-catalog --out output/verification.md
 .\yde.cmd report labs/emergency-care-platform operation-traceability --out output/operation-traceability.md
 .\yde.cmd report labs/emergency-care-platform gap-response-plan --out output/gap-response-plan.md
+.\yde.cmd report labs/emergency-care-platform external-baselines --out output/external-baselines.md
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-checks/replay.json
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --check-evidence scratchpad/emergency-care-checks/replay.json
 ```
@@ -135,3 +136,5 @@ CLIで同じ定義の計画・適用・ビュー解決を検証します。GUI�
 
 新しい証跡は旧記録を残して別名で保存し、`assurance/runs/`と評価側の参照を更新します。版が一致しない証跡を現在の充足根拠にしません。
 過去の[入力・通知・マスタの確認記録](assurance/EXPANSION.md)、[代表モデルの確認記録](assurance/PILOT.md)、[進捗管理の確認記録](assurance/evidence/progress-01.json)は当時の記録として保持しています。
+
+外部基準の取得版・採用判断・確認先は[外部基準一覧](output/external-baselines.md)で確認できます。YDEでは「仕様・業務モデル・差異」の「外部基準の版・適用判断」から開きます。`SPEC-R64`の詳細からも4件へ逆引きできます。採用判断の合意と条項別評価はこれからです。

@@ -34,3 +34,6 @@ sections:
 - id: manual-reviews
   label: 人による確認計画（未実施）
   view: manual-review-plans
+- id: external-standards
+  label: 外部基準の版・適用判断
+  view: external-standards
