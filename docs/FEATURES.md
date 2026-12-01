@@ -213,7 +213,7 @@
 | A-01 | フィールド単位の生成（✨） | `ui/run/AiGenerationDialog.kt`・`ui/form/FormFields.kt` | 手動 | architecture/agents.md「AI 生成」 | manual/ai.md「AIによる作成支援」 |  |
 | A-02 | 配列への候補追加と全体置き換え | `ui/run/AiGenerationDialog.kt`（`combineProposal`） | `AiProposalTest` | architecture/agents.md「AI 生成」 | manual/ai.md「AIによる作成支援」 |  |
 | A-03 | 文書全体の生成（`_document` は保持） | `ui/run/AiGenerationDialog.kt`（`replaceInClone`） | `AiProposalTest` | architecture/agents.md「AI 生成」 | manual/ai.md「AIによる作成支援」 | UX-30 |
-| A-04 | JSON Schema による Structured Outputs（`map` / `any` を含むとプロンプト指示へ後退） | `tools/JsonSchemas.kt`（`fieldToJsonSchema`） | `OpenAiGeneratorTest`・`MetaSchemaTest`・`JsonSchemasTest`（再帰する型（自分を複数の項目で使う型・相互の再帰）の打ち切りと、再帰しない型の出力が変わらないこと） | architecture/agents.md「AI 生成」 | manual/ai.md「AIによる作成支援」 |  |
+| A-04 | JSON Schema による Structured Outputs（`map` / `any` を含むとプロンプト指示へ後退） | `tools/JsonSchemas.kt`（`fieldToJsonSchema`） | `OpenAiGeneratorTest`・`MetaSchemaTest`・`JsonSchemasTest`（再帰する型（自分を複数の項目で使う型・相互の再帰）の打ち切りと、再帰しない型の出力が変わらないこと） | architecture/agents.md「AI 生成」 | manual/ai.md「AIによる作成支援」 | UX-407 |
 | A-05 | 参照候補の enum 制約（200 件超は省略） | `tools/JsonSchemas.kt`（`refCandidateIds`） | `AiGeneratorTest` | architecture/agents.md「AI 生成」 | manual/ai.md「AIによる作成支援」 |  |
 | A-06 | 適用前の差分プレビューと適用後検証・Undo できる適用 | `ui/run/AiGenerationDialog.kt` | 手動 | architecture/agents.md「AI 生成」 | manual/ai.md「AIによる作成支援」 |  |
 | A-07 | プロバイダ切替（OpenAI Responses・Anthropic Messages・Azure）・API キーはメモリのみ | `agent/llm/OpenAiGenerator.kt`・`agent/llm/AnthropicGenerator.kt` | 単体（レスポンス解析） | architecture/agents.md「AI 接続」 | manual/ai.md「AIによる作成支援」 |  |

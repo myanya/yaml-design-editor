@@ -1,0 +1,19 @@
+id: UX-407
+title: メタスキーマ（builtin-schema）のルートの AI 生成用 JSON Schema が約 2.5 MB になる
+status: todo
+kind: usability
+origin_on: 2026-12-01
+origin: AI 生成用の JSON Schema の再帰の打ち切り（UX-404）のコードレビューの指摘の修正で、実際のスキーマの出力の大きさを測ったとき
+memo: |-
+  app-core の tools/JsonSchemas.kt の fieldToJsonSchema を、メタスキーマ builtin-schema のルートに適用すると、JSON Schema が 2,503,748 文字になる（約 0.3 秒。
+  UX-404 の最初の修正の時点では 3,529,307 文字。それより前は、深さ 16 の打ち切りだけなので、さらに大きい）。
+  原因: 定義 field と method が相互に再帰し（field の fields・item・value・cases・methods の params など、自分の組を使う項目が多い）、
+  判別の enum（type）の値ごとの anyOf が、object の項目のすべてを値の数だけ繰り返す。再入を経路の全体で 2 回までにしても、1 段ごとに「値の数 × 自分の組を使う項目の数」倍になる。
+  影響: スキーマ文書の項目で AI 生成を使うと、この大きさの JSON Schema をリクエストに入れる（メタスキーマは map を含むので構造化出力は無効で、スキーマは応答の形式の指定かプロンプトの文に入る）。
+  プロバイダが受け付けるか・実際に生成できるかは確かめていない（実際の API を呼んでいない）。
+  対応の候補: 判別の enum の値ごとの anyOf の中で、値によらない項目を繰り返さない形にする／再帰する型の展開の合計に上限を置く／スキーマ文書の AI 生成では JSON Schema を渡さない。
+  確認の方法: 一時のテストで、samples/todos のメタスキーマのルートの出力の文字数を測った（テストは残していない）。
+features:
+  - A-04
+related:
+  - UX-404
