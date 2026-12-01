@@ -7,6 +7,8 @@ implementation:
 tests:
 - name: OpenAiGeneratorTest
 - name: MetaSchemaTest
+- name: JsonSchemasTest
+  note: 再帰する型（自分を複数の項目で使う型・相互の再帰）の打ち切りと、再帰しない型の出力が変わらないこと
 design:
 - label: agents
   link: architecture/agents.md

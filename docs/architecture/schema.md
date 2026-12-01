@@ -55,7 +55,10 @@
 - `SchemaDef.resolve()` は参照先定義に呼び出し側の `key` / `label` / `required` などを合成して返す。フィールドを使う側は必ず `schema.resolve(field)` を通す。
 - ローカル参照は `$ref: definition`、横断参照は `$ref: moduleId#definition`。各 `FieldDef` は宣言元モジュールを保持するため、library から解決した定義の子の非修飾 `$ref` はその library を基準に解決する。definitions を利用側へマージしない。
 - enum の `cases`（値ごとの追加フィールド）を持ちうる object の子フィールドを列挙する側は、必ず `schema.effectiveFields(fields, node)` を通す。データノードの enum 値に応じて case フィールドが判別フィールドの直後に合成され、再帰的に展開される。いまの値では使えない case のキーの案内（`inactive`）は、読まれたときに作る（知らない項目の指摘とフォームの案内だけが使う。節ごとに作ると、選択肢と cases の多いメタスキーマの検証で時間の大半を占めた）。
-- `ai.fieldToJsonSchema` だけはデータノードが無いため `effectiveFields` を使わず、判別 enum が 1 つなら値ごとの `anyOf`、複数なら全 case の和集合に変換する。
+- `fieldToJsonSchema`（app-core の `tools/JsonSchemas.kt`）だけはデータノードが無いため `effectiveFields` を使わず、判別 enum が 1 つなら値ごとの `anyOf`、複数なら全 case の和集合に変換する。
+  結果は 1 つのオブジェクトに展開する（ツールの引数や構造化出力のスキーマの中に埋め込むので、定義と参照には分けない）。再帰する型は、展開の経路の上で同じ定義を使った回数を数え、
+  自分の中に `JSON_SCHEMA_RECURSION_LIMIT` 段まで展開して、その先は項目を持たない object で打ち切る（`containsMap` も同じ範囲を見る）。
+  全体の深さ（16）だけで打ち切ると、大きさが「自分を使う項目の数」の 16 乗になり、項目が 3 つで終わらない。再帰しない型の出力は、この打ち切りで変わらない。
 - `resolve` は浅いコピーで、`fields` / `item` / `value` / `cases` のインスタンスを再生成しない。リファクタリングがフィールドをインスタンス同一性で同定する前提なので、deep copy にするならそこを見直す。
 - 型の名前（`type: 名前`）は `$ref` と同じ解決（パーサが `FieldDef.ref` に同じ名前を入れ、`typeName` に書かれた名前を残す）。合成の規則は次の「型の連鎖と狭める規則」。
 - `FieldDef.declarations` は、元のキーの有無と値を `SchemaTreeParser` が保持した記録。共通型と等しい値の明記も残し、解決済みの値との差から逆算しない。`fields`・`item`・`value`・`cases` の子はそれぞれに原文の場所を持つ。合成後の値の意味は既存の狭める規則が決め、この記録では変えない。
