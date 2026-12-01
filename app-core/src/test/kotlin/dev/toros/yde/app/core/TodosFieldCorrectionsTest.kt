@@ -542,7 +542,7 @@ class TodosFieldCorrectionsTest {
 
     @Test
     fun `操作の名称と エンティティの区分のオーバーライドも レコードへ適用する`() = copy { dir ->
-        // 区分の割当は、方式の指定（entity-class）と同じ優先度なので、同じエンティティに両方を書くと競合になる。タグの指定を外して、オーバーライドで割り当てる
+        // タグの区分の指定（方式 entity-class）を外して、オーバーライドだけで割り当てる
         val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
         val original = Files.readString(input)
         val specification = Regex("""  - id: SPC-class-ENT-tag\n(    .*\n)+""").find(original)!!.value
@@ -558,13 +558,74 @@ class TodosFieldCorrectionsTest {
         assertEquals("CLS-transaction", tag["entityClass"])
         assertEquals(listOf("COR-202"), corrections(tag))
         assertEquals("CLS-master", records.getValue("ENT-category")["entityClass"])
-        // 方式の指定と違う区分をオーバーライドで割り当てると競合で止まり、作っていない区分を割り当てると対象の無い変更として止まる（部分生成でも）
+        // 区分で決まるもの（同時更新の版の項目の追加先）は、オーバーライドだけで割り当てた区分にも従う
+        assertEquals("SPC-optimistic-lock", records.getValue("FLD-tag.version")["addedBy"])
+    }
+
+    @Test
+    fun `区分の割当は オーバーライドが方式の指定より優先し 版の項目の追加先も確定した区分に従う`() = copy { dir ->
+        val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
+        val original = Files.readString(input)
+        fun candidates(record: Map<*, *>) = rows(record, "origins").filter { it["kind"] in setOf("correction", "rule") }
+            .map { Triple(it["kind"], it["source"], (it["value"] as Map<*, *>)["entityClass"]) }
+        // オーバーライドが無ければ、方式の指定の区分（タグはマスタ。版の項目は、区分 CLS-transaction のエンティティにだけ追加される）
+        val before = records(dir, "[]")
+        assertEquals("CLS-master", before.getValue("ENT-tag")["entityClass"])
+        assertFalse(before.containsKey("FLD-tag.version"))
+        assertEquals("SPC-optimistic-lock", before.getValue("FLD-todo.version")["addedBy"])
+        // 同じエンティティに、方式の指定と違う区分のオーバーライドを書くと、オーバーライドの区分になる（競合にならない）。
+        // 根拠には、採用したオーバーライドと、採用しなかった方式の指定の両方が、書いた区分と一緒に残る（採用したほうは、レコードの entityClass と同じ区分）
+        val plan = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-transaction}, reason: タグも取引にする}, " +
+            "{id: COR-203, target: ENT-todo, set: {entityClass: CLS-master}, reason: TODO を台帳にする}]", target = "basic-operations")
+        val records = records(plan)
+        val tag = records.getValue("ENT-tag")
+        assertEquals("CLS-transaction", tag["entityClass"])
+        assertEquals(listOf(Triple("correction", "COR-202", "CLS-transaction"), Triple("rule", "SPC-class-ENT-tag", "CLS-master")), candidates(tag))
+        // 版の項目の追加先は、確定した区分で決まる（方式の指定の設定ではない）: タグに追加し、TODO には追加しない
+        val version = records.getValue("FLD-tag.version")
+        assertEquals("SPC-optimistic-lock", version["addedBy"])
+        assertEquals("ENT-tag", version["owner"])
+        assertEquals(listOf("id", "name", "version"), rows(tag, "items").map { it["key"] })
+        val todo = records.getValue("ENT-todo")
+        assertEquals("CLS-master", todo["entityClass"])
+        assertEquals(listOf(Triple("correction", "COR-203", "CLS-master"), Triple("rule", "SPC-class-ENT-todo", "CLS-transaction")), candidates(todo))
+        assertFalse(records.containsKey("FLD-todo.version"))
+        assertTrue(rows(todo, "items").none { it["auto"] == "revision" })
+        // 子エンティティ（作業項目）は、版を追加する区分でも、版を持たない（追加しなかった理由が、根拠に残る）
+        val task = before.getValue("ENT-todo-task")
+        assertEquals("CLS-transaction", task["entityClass"])
+        assertFalse(before.containsKey("FLD-todo-task.version"))
+        assertTrue(rows(task, "origins").any { it["source"] == "SPC-optimistic-lock" && (it["value"] as Map<*, *>)["heldBy"] == "ENT-todo" })
+        // 子エンティティの区分をオーバーライドで変えると、版を追加する区分ではなくなるので、その根拠は付かない
+        val child = records(dir, "[{id: COR-204, target: ENT-todo-task, set: {entityClass: CLS-master}, reason: 作業項目を台帳にする}]").getValue("ENT-todo-task")
+        assertEquals("CLS-master", child["entityClass"])
+        assertTrue(rows(child, "origins").none { it["source"] == "SPC-optimistic-lock" })
+        // 方式の指定と同じ区分のオーバーライドは、そのまま通る（結果は同じ区分）
+        assertEquals("CLS-master", records(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-master}, reason: 同じ区分}]").getValue("ENT-tag")["entityClass"])
+        // 版の項目のキーの重なりの検査も、確定した区分に従う: キーを name にすると、区分を CLS-transaction にしたタグの項目 name と重なる
+        Files.writeString(input, original.replace("      key: version", "      key: name"))
+        assertEquals(emptyList(), plan(dir, "[]").errors, "タグがマスタのままなら、重ならない")
+        assertEquals(
+            listOf("basic-entities: 方式の指定 SPC-optimistic-lock（対象 CLS-transaction・方式 optimistic-lock）が追加する版の項目のキー「name」は、ENT-tag の項目 FLD-tag.name と同じです。" +
+                "設定 settings.key を、この区分のエンティティの項目に無いキーにします"),
+            plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-transaction}, reason: タグも取引にする}]").errors,
+        )
         Files.writeString(input, original)
-        val conflict = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-transaction}, reason: 区分の割当}]")
-        assertTrue(conflict.errors.any { "basic-entities" in it && "「ENT-tag」の entityClass に異なる個別指定" in it }, conflict.errors.toString())
+        // 違う区分のオーバーライド同士は、今までどおり競合で止まる（オーバーライドの間に優先は無い）
+        val conflict = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-transaction}, reason: A}, {id: COR-203, target: ENT-tag, set: {entityClass: CLS-master}, reason: B}]")
+        assertTrue(conflict.errors.any { "basic-entities" in it && "「ENT-tag」の entityClass に異なる個別指定" in it && "COR-202" in it && "COR-203" in it }, conflict.errors.toString())
+        assertTrue(conflict.transaction.operations.isEmpty())
+        // 作っていない区分と、区分でない ID は、今までどおり対象の無い変更として止まる（部分生成でも）
         val missing = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-nothing}, reason: 作っていない区分}]", target = "detail-tables")
         assertTrue(missing.errors.any { "basic-entities" in it && "変更対象「CLS-nothing」" in it && "COR-202" in it }, missing.errors.toString())
         assertTrue(missing.transaction.operations.isEmpty())
+        val notClass = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: ENT-todo}, reason: 区分でない ID}]")
+        assertTrue(notClass.errors.any { "basic-entities" in it && "変更対象「ENT-todo」" in it && "COR-202" in it }, notClass.errors.toString())
+        // 採用されない方式の指定の区分も、作った区分にあること（オーバーライドで別の区分にしても、指定の誤りは止まる）
+        Files.writeString(input, original.replace("    target: ENT-tag\n    rule: entity-class\n    settings:\n      entityClass: CLS-master", "    target: ENT-tag\n    rule: entity-class\n    settings:\n      entityClass: CLS-nothing"))
+        val unused = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-transaction}, reason: タグも取引にする}]")
+        assertTrue(unused.errors.any { "basic-entities" in it && "変更対象「CLS-nothing」" in it && "SPC-class-ENT-tag" in it }, unused.errors.toString())
+        assertTrue(unused.transaction.operations.isEmpty())
     }
 
     @Test

@@ -3,6 +3,7 @@ name: 基本設計のエンティティ（項目・操作と書込）
 description: >-
   業務モデルのエンティティ型（entities）と操作（actions）から、エンティティ（ENT-）・項目（FLD-）・操作（OPS-）・書込（CRUD-）のレコードを作る。
   項目へのオーバーライド（名称・説明と、型そのものを変えない値の制約）をレコードに適用し、方式の指定（区分の割当 entity-class・同時更新の版 optimistic-lock）を適用して、根拠（origins）を付ける。
+  区分は、オーバーライド（ENT- の entityClass）が、方式の指定（entity-class）より優先する。区分で決まるもの（版の項目の追加先）は、確定した区分で決める。
   入力エラーは、レコードを作る前の検査（checks）が止める。同じ対象への異なる値のオーバーライド、対象の無いオーバーライドと方式の指定、作っていない区分の割当、
   同じ項目を持つ側面の間の値の違い（agreement）は $compose が、項目の値の制約のオーバーライドの入力エラー（業務モデルより緩い値・基底の種類に合わない属性・逆転した範囲・書けない形の unique と default、
   正規表現として読めない形（pattern）、書式として読めない format、配列の要素の形に合わない unique、基底の種類と選択肢に合わない default）と、
@@ -743,7 +744,7 @@ rules:
                         root:
                           $format: 型 {values.record.name}
           # 方式（同時更新の版 optimistic-lock）が追加する項目のキーが、追加先のエンティティの項目のキーと重ならないこと。
-          # 追加先は、policy-entities と同じ（指定の対象の区分を、方式 entity-class で割り当てたエンティティ。子エンティティを除く）
+          # 追加先は、policy-entities と同じ（確定した区分が、指定の対象の区分であるエンティティ。子エンティティを除く）
           - $each: .
             $of: entities
             $bind: ent
@@ -753,51 +754,45 @@ rules:
                 - path: parent
                   exists: false
               $then:
-                $each:
-                  $view: basic-specifications-input
-                $bind: policy
-                $flatten: true
+                $let:
+                  entityClass:
+                    $apply: assigned-class
+                    $with:
+                      entity:
+                        $copy: id
                 $build:
-                  $when:
-                    - path: values.record.rule
-                      equals: optimistic-lock
-                  $then:
-                    $each:
-                      $view: basic-specifications-input
-                    $flatten: true
-                    $build:
-                      $when:
-                        - path: values.record.rule
-                          equals: entity-class
-                        - path: values.record.target
-                          equals:
-                            $copy: id
-                            $of: ent
-                        - path: values.record.settings.entityClass
-                          equals:
-                            $copy: values.record.target
-                            $of: policy
-                      $then:
-                        $each: items
-                        $of: ent
-                        $build:
-                          $when:
-                            - path: key
-                              equals:
-                                $copy: values.record.settings.key
-                                $of: policy
-                          $then:
-                            $format: '方式の指定 {s}（対象 {c}・方式 optimistic-lock）が追加する版の項目のキー「{key}」は、{e} の項目 {id} と同じです。設定 settings.key を、この区分のエンティティの項目に無いキーにします'
-                            $with:
-                              s:
-                                $copy: id
-                                $of: policy
-                              c:
-                                $copy: values.record.target
-                                $of: policy
-                              e:
-                                $copy: id
-                                $of: ent
+                  $each:
+                    $view: basic-specifications-input
+                  $bind: policy
+                  $flatten: true
+                  $build:
+                    $when:
+                      - path: values.record.rule
+                        equals: optimistic-lock
+                      - path: $entityClass
+                        equals:
+                          $copy: values.record.target
+                    $then:
+                      $each: items
+                      $of: ent
+                      $build:
+                        $when:
+                          - path: key
+                            equals:
+                              $copy: values.record.settings.key
+                              $of: policy
+                        $then:
+                          $format: '方式の指定 {s}（対象 {c}・方式 optimistic-lock）が追加する版の項目のキー「{key}」は、{e} の項目 {id} と同じです。設定 settings.key を、この区分のエンティティの項目に無いキーにします'
+                          $with:
+                            s:
+                              $copy: id
+                              $of: policy
+                            c:
+                              $copy: values.record.target
+                              $of: policy
+                            e:
+                              $copy: id
+                              $of: ent
   # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象が、作るレコードにあること（無ければ $compose が止める）。
   # entities は、エンティティのレコード（candidates の出力。ID だけを読む）
   - id: requested-records
@@ -1685,7 +1680,7 @@ rules:
                         $build:
                           $apply: agreement-value
                   - $copy: .
-  # 方式（全体の方針指定）が追加する項目。区分を対象にした指定「optimistic-lock」（同時更新を版で検出する）を、その区分のエンティティに適用する。
+  # 方式（全体の方針指定）が追加する項目。区分を対象にした指定「optimistic-lock」（同時更新を版で検出する）を、確定した区分（assigned-class）がその区分のエンティティに適用する。
   # 子エンティティ（親のあるエンティティ）には追加しない（親の版で守る）。追加した項目は addedBy に指定の ID を持ち、根拠（origins）に残る
   - id: policy-entities
     with:
@@ -1700,78 +1695,102 @@ rules:
           entity:
             $copy: .
           added:
-            $each:
-              $view: basic-specifications-input
-            $bind: policy
-            $flatten: true
+            $let:
+              entityClass:
+                $apply: assigned-class
+                $with:
+                  entity:
+                    $copy: id
             $build:
-              $when:
-                - path: values.record.rule
-                  equals: optimistic-lock
-                - of: ent
-                  path: parent
-                  exists: false
-              $then:
-                $each:
-                  $view: basic-specifications-input
-                $build:
-                  $when:
-                    - path: values.record.rule
-                      equals: entity-class
-                    - path: values.record.target
-                      equals:
-                        $copy: id
+              $each:
+                $view: basic-specifications-input
+              $bind: policy
+              $build:
+                $when:
+                  - path: values.record.rule
+                    equals: optimistic-lock
+                  - of: ent
+                    path: parent
+                    exists: false
+                  - path: $entityClass
+                    equals:
+                      $copy: values.record.target
+                $then:
+                  id:
+                    $format: FLD-{e}.{k}
+                    $with:
+                      e:
+                        $copy: source
                         $of: ent
-                    - path: values.record.settings.entityClass
-                      equals:
-                        $copy: values.record.target
+                      k:
+                        $copy: values.record.settings.key
                         $of: policy
-                  $then:
-                    id:
-                      $format: FLD-{e}.{k}
-                      $with:
-                        e:
-                          $copy: source
-                          $of: ent
-                        k:
-                          $copy: values.record.settings.key
-                          $of: policy
-                    key:
-                      $copy: values.record.settings.key
-                      $of: policy
-                    seq:
-                      $apply: next-seq
-                      $at: .
-                      $of: ent
-                    owner:
-                      $copy: id
-                      $of: ent
-                    label:
-                      $copy: values.record.settings.label
-                      $of: policy
-                    description: 更新のたびに 1 進む番号です。読んだときの版と保存するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が追加する項目で、業務モデルにはありません）。
-                    base: int
-                    required: true
-                    default: 0
-                    auto: revision
-                    addedBy:
-                      $copy: id
-                      $of: policy
-                    attributeStates:
-                      type: not-applicable
-                      base: present
-                      required: present
-                      default: present
-                      auto: present
-                      minLength: not-applicable
-                      maxLength: not-applicable
-                      pattern: not-applicable
-                      min: unconstrained
-                      max: unconstrained
-                      values: not-applicable
-                      unique: not-applicable
-                      multiline: not-applicable
-                      format: not-applicable
+                  key:
+                    $copy: values.record.settings.key
+                    $of: policy
+                  seq:
+                    $apply: next-seq
+                    $at: .
+                    $of: ent
+                  owner:
+                    $copy: id
+                    $of: ent
+                  label:
+                    $copy: values.record.settings.label
+                    $of: policy
+                  description: 更新のたびに 1 進む番号です。読んだときの版と保存するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が追加する項目で、業務モデルにはありません）。
+                  base: int
+                  required: true
+                  default: 0
+                  auto: revision
+                  addedBy:
+                    $copy: id
+                    $of: policy
+                  attributeStates:
+                    type: not-applicable
+                    base: present
+                    required: present
+                    default: present
+                    auto: present
+                    minLength: not-applicable
+                    maxLength: not-applicable
+                    pattern: not-applicable
+                    min: unconstrained
+                    max: unconstrained
+                    values: not-applicable
+                    unique: not-applicable
+                    multiline: not-applicable
+                    format: not-applicable
+  # エンティティ（entity は ENT- の ID）の確定した区分。オーバーライド（COR- の set.entityClass）があればその区分、無ければ方式の指定（entity-class）の区分。
+  # どちらも無ければ「無い」。根拠を付ける規則 complete の $compose（オーバーライド＝個別指定が、方式の指定＝規則の既定値より優先）と同じ結果になる。
+  # 区分で決まるもの（版の項目の追加先）は、方式の指定の設定を直接読まず、この規則で決める
+  - id: assigned-class
+    with:
+      - entity
+    build:
+      $let:
+        correction:
+          $view: basic-description-corrections-input
+          $where:
+            - path: values.correction.target
+              equals: $entity
+            - path: values.correction.set.entityClass
+              exists: true
+          $one: true
+        specification:
+          $view: basic-specifications-input
+          $where:
+            - path: values.record.rule
+              equals: entity-class
+            - path: values.record.target
+              equals: $entity
+          $one: true
+      $build:
+        $first:
+          - $copy: values.correction.set.entityClass
+            $of: correction
+          - $copy: values.record.settings.entityClass
+            $of: specification
   # 追加する項目の項番: いまの項目の数の次
   - id: next-seq
     build:
