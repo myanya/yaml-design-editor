@@ -9,8 +9,8 @@ import kotlin.test.assertFailsWith
 /**
  * 条件の比べる値に、配列・マップが届いたときの扱い（ローカルな名前＝`$名前` の with・`$let`・`$bind` と、場所の値＝`{$copy: パス, $of: 名前}`）。
  * - 値の配列を受け取る条件（oneOf・includesAny）は、どちらの配列も要素を並べて比べる。マップと、配列の中の配列・マップは定義のエラー
- * - 値 1 つと比べる条件（equals・notEquals・gt など）では、ローカルな名前の配列・マップは定義のエラー（黙って「成り立たない」にしない）。
- *   場所の値の配列・マップは、今までどおり決められない（既存の定義が、マップが届く条件が成り立たないことに依存している）
+ * - 値 1 つと比べる条件（equals・notEquals・gt など）では、ローカルな名前の配列・マップも、場所の値の配列・マップも、定義のエラー
+ *   （黙って「成り立たない」にしない。UX-399）。配列・マップになる値は、前に値の種類の条件（is）を並べて分ける
  * - 受け取った値（params）の配列は、今までどおり（要素を並べ、値 1 つと比べる条件は先頭の要素と比べる）
  */
 class TransformConditionOperandTest {
@@ -100,17 +100,33 @@ class TransformConditionOperandTest {
     }
 
     @Test
-    fun `値 1 つと比べる条件に 場所の値の配列やマップが届いても 今までどおり決められない`() {
-        // {$copy} の配列・マップは、エラーにならず、条件もその not も成り立たない（既存の定義が、マップが届く条件が成り立たないことに依存している）
-        for (operand in listOf("{ ${d}copy: allowed }", "{ ${d}copy: table }", "{ ${d}copy: allowed, ${d}of: settings }", "{ ${d}copy: ., ${d}of: table }")) {
-            for (key in listOf("equals", "notEquals", "gt", "lt", "contains")) {
-                assertEquals(null, holds("{ path: name, $key: $operand }"), "$key $operand")
-                assertEquals(null, holds("{ not: { path: name, $key: $operand } }"), "not $key $operand")
+    fun `値 1 つと比べる条件に 場所の値の配列やマップが届いても 定義のエラーになる`() {
+        // {$copy} の配列・マップも、ローカルな名前と同じ文面のエラー（比べる値は、書いたとおりの {$copy: パス, $of: 名前} で出す）。
+        // 今までは、エラーにならず、条件もその not も成り立たなかった（$fail の前の条件で、違反が黙って通った）
+        assertEquals(
+            "変換「t」: 条件 {path: name, equals: …} の比べる値 {${d}copy: allowed} が配列です。equals が比べるのは、値 1 つです（配列の要素のどれかと比べるときは oneOf と書きます）。" +
+                "配列・マップになる値と比べるときは、この条件の前に、値の種類の条件（is）を並べます",
+            error("{ path: name, equals: { ${d}copy: allowed } }"),
+        )
+        val operands = listOf(
+            "{ ${d}copy: allowed }" to "{${d}copy: allowed} が配列です",
+            "{ ${d}copy: table }" to "{${d}copy: table} がマップです",
+            "{ ${d}copy: allowed, ${d}of: settings }" to "{${d}copy: allowed, ${d}of: settings} が配列です",
+            "{ ${d}copy: ., ${d}of: table }" to "{${d}copy: ., ${d}of: table} がマップです",
+        )
+        for ((operand, found) in operands) {
+            for (key in listOf("equals", "notEquals", "gt", "gte", "lt", "lte", "startsWith", "endsWith", "contains", "matches")) {
+                assertEquals(true, "条件 {path: name, $key: …} の比べる値 $found。$key が比べるのは、値 1 つです" in error("{ path: name, $key: $operand }"), "$key $operand")
+                // 否定でも、path の値が無くても（条件が決められないときも）、同じエラー
+                assertEquals(true, "の比べる値 $found" in error("{ not: { path: name, $key: $operand } }"), "not $key $operand")
+                assertEquals(true, "条件 {path: missing, $key: …} の比べる値 $found" in error("{ path: missing, $key: $operand }"), "missing $key $operand")
             }
-            assertEquals(null, holds("{ path: tags, includes: $operand }"), operand)
+            // includes は値 1 つ（配列の要素のどれかは includesAny）
+            assertEquals(true, "の比べる値 $found。includes が比べるのは、値 1 つです（配列の要素のどれかと比べるときは includesAny と書きます）" in error("{ path: tags, includes: $operand }"), operand)
         }
-        // 「または」に並べたときは、ほかの条件が成り立てば成り立つ（ビューの行を、名前か元の名前で探す書き方）
-        assertEquals(true, holds("{ or: [{ path: name, equals: { ${d}copy: table } }, { path: name, equals: a }] }"))
+        // 「または」は、先に成り立つ条件があれば後ろを評価しないので、エラーにならない。先の条件が成り立たなければ、後ろの比べる値を読んでエラーになる
+        assertEquals(true, holds("{ or: [{ path: name, equals: a }, { path: name, equals: { ${d}copy: table } }] }"))
+        assertEquals(true, "{${d}copy: table} がマップです" in error("{ or: [{ path: name, equals: { ${d}copy: table } }, { path: name, equals: a }] }"))
     }
 
     @Test
@@ -119,6 +135,10 @@ class TransformConditionOperandTest {
         assertEquals(null, holds("{ path: ${d}allowed, is: [string, number, boolean] }, { path: name, equals: ${d}allowed }"))
         assertEquals(null, holds("{ path: ${d}table, is: string }, { path: name, equals: ${d}table }"))
         assertEquals(true, holds("{ path: ${d}limit, is: number }, { path: size, gt: ${d}limit }"))
+        // 場所の値も同じ（path で種類を調べてから、{$copy} で比べる）
+        assertEquals(null, holds("{ path: allowed, is: [string, number, boolean] }, { path: name, equals: { ${d}copy: allowed } }"))
+        assertEquals(null, holds("{ path: table, is: string }, { path: name, equals: { ${d}copy: table } }"))
+        assertEquals(true, holds("{ path: limit, is: number }, { path: size, gt: { ${d}copy: limit } }"))
         // or は、先に成り立つ条件があれば、後ろを評価しない
         assertEquals(true, holds("{ or: [{ path: name, equals: a }, { path: name, equals: ${d}allowed }] }"))
     }

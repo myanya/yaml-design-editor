@@ -1,6 +1,6 @@
 id: UX-399
 title: 変換の条件で、値 1 つと比べる条件（equals など）の比べる値 {$copy} に配列・マップが届いても、エラーにならず、黙って成り立たない（$名前 のローカルな名前は定義のエラー）
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-01
 origin: 条件の比べる値の配列の扱いを $名前 と {$copy} でそろえる修正（$let・$名前 のレビューの指摘）で、{$copy} の側をエラーにしたら、サンプルの生成が止まったとき
@@ -20,6 +20,11 @@ memo: |-
   確認の方法: テスト（TransformConditionOperandTest「値 1 つと比べる条件に 場所の値の配列やマップが届いても 今までどおり決められない」が、今の動作を固定している。直したら、このテストの期待値も直す）。
 features:
   - C-15
+closed_on: 2026-12-01
+resolutions:
+  - date: 2026-12-01
+    kind: 解決
+    note: "値 1 つと比べる条件（equals・notEquals・gt・gte・lt・lte・matches・startsWith・endsWith・contains・includes）の比べる値にした場所の値（{$copy: パス, $of: 名前}）に配列・マップが届いたら、ローカルな名前（$名前）と同じ文面の定義のエラーにした（SemanticTransform の Run.operands。比べる値は {$copy: allowed} のように出す。既存の挙動の変更）。先に、依存していたサンプル todos-sysdev の 2 つの定義を直した: detail-table-access の規則 physical-find-table は、名前（文字・数）のときだけ探す（規則の when に is の条件）。application-access の規則 access-table・access-column-name は、ID（文字）のときだけ探す。生成物は変わらない。リポジトリのすべてのワークスペース（samples・templates・devtrack・test-fixtures・labs の 22 個）で、generate --check と validate の出力が、変更の前後で同じことを確かめた（生成の定義があるのは samples/todos-sysdev だけ）。テスト: TransformConditionOperandTest（場所の値の配列・マップが定義のエラーになる・否定でも path の値が無くても同じ・is の条件を前に並べると分けられる）。"
 spec:
   - KW-condition.equals
   - KW-condition.notEquals

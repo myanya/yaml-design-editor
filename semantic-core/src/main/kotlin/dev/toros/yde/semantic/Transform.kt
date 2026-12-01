@@ -690,8 +690,8 @@ object SemanticTransform {
          * - 決まった値は、その文字。受け取った値（params）と繰り返しの名前は、今までどおり（配列は要素を並べ、値 1 つと比べる条件は先頭の要素と比べる）
          * - ローカルな名前（with・`$let`・`$bind`）の `$名前` と、場所の値（`{$copy: パス, $of: 名前}`）のスカラーは、その文字
          * - list の条件では、どちらの配列も、要素（スカラー）を並べる。マップと、配列の中の配列・マップは、比べられないので定義のエラー
-         * - 値 1 つと比べる条件では、ローカルな名前の配列・マップは定義のエラー（黙って「成り立たない」にすると、`$fail` の前の条件で違反が通る）。
-         *   場所の値の配列・マップは、今までどおり「決められない」（既存の定義が、マップが届く条件が成り立たないことに依存している）
+         * - 値 1 つと比べる条件では、どちらの配列・マップも定義のエラー（黙って「成り立たない」にすると、`$fail` の前の条件で違反が通る。UX-399）。
+         *   配列・マップになるかもしれない値と比べる定義は、前に値の種類の条件（`is`）を並べる
          */
         private fun operands(
             test: TemplateTest, key: String, here: TemplatePlace?, loop: Map<String, Any?>,
@@ -731,11 +731,8 @@ object SemanticTransform {
                             else -> listOf(v?.toString())
                         }
                     } else terms(operand, localBindings[operand.name]?.node)
-                    // 別の場所の値（外側の要素の ID など）。値 1 つと比べる条件では、配列・マップは今までどおり「決められない」
-                    // （エラーにすると、マップが届く条件が成り立たないことに依存している既存の定義の結果が変わる）
-                    is Template.Copy -> place(operand.site, here, loop)?.node.let { found ->
-                        if (list) terms(operand, found) else listOf(found?.let(::scalarText))
-                    }
+                    // 別の場所の値（外側の要素の ID など）。ローカルな名前と同じ扱い（値 1 つと比べる条件では、配列・マップは定義のエラー）
+                    is Template.Copy -> terms(operand, place(operand.site, here, loop)?.node)
                     else -> listOf(null)
                 }
             }
