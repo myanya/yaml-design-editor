@@ -5,4 +5,4 @@ order: 3
 status: stable
 forms:
   - value: "名前の配列"
-    meaning: "当てる側が $with で渡す値の名前。規則の中では $of: 名前 で読みます。名前は英字で始まる英数字で書きます。予約名（繰り返しの中で使う key・index・position と、呼び出し側が渡す場所の名前。生成の定義では model・element）は使えません。"
+    meaning: "当てる側が $with で渡す値の名前。規則の中では $of: 名前 で読みます。値をそのまま読むだけなら $名前 とも書けます（変換の params に同じ名前があるときは、今までどおり params の値を読みます）。名前は英字で始まる英数字で書きます。予約名（繰り返しの中で使う key・index・position と、呼び出し側が渡す場所の名前。生成の定義では model・element）は使えません。"

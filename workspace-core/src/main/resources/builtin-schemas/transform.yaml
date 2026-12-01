@@ -62,7 +62,7 @@ root:
       label: 文書の中身（変換のひな型）
       type: any
       required: true
-      description: "変換のひな型（$copy / $format / $value / $each / $case / $compose / $schemaModel / $fail など）。$compose は候補を合成し競合で止める。$fail は文面を指定してエラーで止める。$schemaModel はスキーマ文書の配列、または schemas と任意の views のマップから型とビューを解き、定義の誤りで止める。いまの場所は要素（each を省けば業務モデル全体）。全体は $of: model、いまの要素は $of: element で読める"
+      description: "変換のひな型（$copy / $format / $value / $each / $case / $compose / $schemaModel / $fail / $let など）。$compose は候補を合成し競合で止める。$fail は文面を指定してエラーで止める。$let は値に名前を付け、$build の中で $of: 名前・$名前・パスの [$名前] で読む。$schemaModel はスキーマ文書の配列、または schemas と任意の views のマップから型とビューを解き、定義の誤りで止める。いまの場所は要素（each を省けば業務モデル全体）。全体は $of: model、いまの要素は $of: element で読める"
     - key: rules
       label: 名前を付けた組み立て
       type: array
@@ -72,5 +72,5 @@ root:
         fields:
           - { key: id, label: 規則名, type: string, required: true }
           - { key: when, label: 条件, type: any, description: "検査の where と同じ書き方の並び。省くといつでも合う" }
-          - { key: with, label: 受け取る値, type: array, item: { type: string }, description: "適用する側が $with で渡す値の名前（規則の中で $of: 名前 で読む）。ネストした要素をたどる規則が、外側の値（親の名前など）を必要とするときに使う" }
+          - { key: with, label: 受け取る値, type: array, item: { type: string }, description: "適用する側が $with で渡す値の名前（規則の中で $of: 名前 か $名前 で読む）。ネストした要素をたどる規則が、外側の値（親の名前など）を必要とするときに使う" }
           - { key: build, label: ひな型, type: any, required: true }

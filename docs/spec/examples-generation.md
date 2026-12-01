@@ -409,6 +409,86 @@ build:
     $fail: {$copy: violations}
 ```
 
+## $let で値に名前を付け、$名前 で読む（規則を 2 つに分けずに、途中の値を条件に使う）
+
+- ID: EX-generate-let
+- 示す仕様: KW-template.$let・KW-template.$build・KW-template-rule.with・KW-template.$with・KW-template.$first
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/final.yaml`
+
+```yaml
+loosened:
+  - "FLD-title の maxLength: 300 は、業務モデルの 200 より緩い値です（いまより小さい値にします）"
+  - "FLD-count の min: -1 は、業務モデルの 0 より緩い値です（いまより大きい値にします）"
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  fields:
+    - {id: FLD-title, maxLength: 200, override: {maxLength: 300}}
+    - {id: FLD-memo, maxLength: 200, override: {maxLength: 100}}
+    - {id: FLD-count, min: 0, override: {min: -1}}
+    - {id: FLD-name, maxLength: 50}
+build:
+  loosened:
+    $each: fields
+    $bind: field
+    $flatten: true
+    $build:
+      $eachEntry: override
+      $bind: value
+      $flatten: true
+      $build:
+        - $apply: loosened
+          $with: {field: {$copy: id, $of: field}, attribute: $key, value: $value, limit: {$copy: '[$key]', $of: field}}
+rules:
+  # 業務モデルより緩い値。value はオーバーライドの値、limit は業務モデルの値
+  - id: loosened
+    with: [field, attribute, value, limit]
+    build:
+      $let:
+        direction:                    # 狭める向き（緩める指定でなければ「無い」）
+          $first:
+            - $when: [{path: $attribute, oneOf: [maxLength, max]}, {path: $value, gt: $limit}]
+              $then: 小さい
+            - $when: [{path: $attribute, oneOf: [minLength, min]}, {path: $value, lt: $limit}]
+              $then: 大きい
+      $build:
+        $when: [{path: $direction, exists: true}]
+        $then:
+          $format: '{f} の {a}: {v} は、業務モデルの {b} より緩い値です（いまより{d}値にします）'
+          $with: {f: $field, a: $attribute, v: $value, b: $limit, d: $direction}
+```
+
+## $let の名前を、規則が受け取る値の名前と同じにするとエラーになる
+
+- ID: EX-generate-let-clash
+- 示す仕様: KW-template.$let・KW-template-rule.with
+- 結果: 検証のエラーになる（文面に「生成の定義を読み込めません: final.yaml: 規則「titled」の $let の名前「target」は、規則が受け取る値（with）の名前と重なります。別の名前にします」を含む）
+
+生成は誤りになる（文面に「規則「titled」の $let の名前「target」は、規則が受け取る値（with）の名前と重なります」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+build:
+  title: {$apply: titled, $with: {target: 一覧}}
+rules:
+  # target は、規則が受け取る値の名前なので、$let の名前にできない
+  - id: titled
+    with: [target]
+    build:
+      $let: {target: {$format: '{t} の表', $with: {t: $target}}}
+      $build: $target
+```
+
 ## 規則ライブラリの規則は、取り込む定義の規則を呼べない（単体で検査する）
 
 - ID: EX-generate-library-closed
@@ -644,6 +724,52 @@ build:
   all: { $apply: all-actions }
 rules:
   - { id: method, build: { $case: { $copy: id }, $as: camel } }
+```
+
+## [$名前] で、$let に書いた表を名前の値のキーで読む
+
+- ID: EX-generate-lookup
+- 示す仕様: KW-template.$copy・KW-template.$let・KW-template.$eachEntry・KW-template.$bind
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/final.yaml`
+
+```yaml
+unsupported:
+  - "FLD-title の min は指定できません（基底の種類は string）"
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  fields:
+    - {id: FLD-title, base: string, set: {maxLength: 100, min: 1}}
+    - {id: FLD-count, base: int, set: {min: 0, format: '#,##0', label: 件数}}
+build:
+  $let:
+    table:                       # 属性 → 指定できる基底の種類
+      maxLength: {bases: [string]}
+      min: {bases: [int, number]}
+      format: {bases: [int, number, date]}
+  $build:
+    unsupported:
+      $each: fields
+      $bind: field
+      $flatten: true
+      $build:
+        $eachEntry: set
+        $flatten: true
+        $build:
+          # 表に無い属性（label）は対象にしない。'[$key]' は、table のうち、キーがいまの属性のもの
+          - $when:
+              - {of: table, path: '[$key]', exists: true}
+              - {not: {of: table, path: '[$key].bases', includes: {$copy: base, $of: field}}}
+            $then:
+              $format: '{id} の {a} は指定できません（基底の種類は {b}）'
+              $with: {id: {$copy: id, $of: field}, a: $key, b: {$copy: base, $of: field}}
 ```
 
 ## 生成の定義に output を書かないと、文書の検証で output の場所にエラーが出る

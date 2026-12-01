@@ -1,0 +1,53 @@
+id: EX-generate-let
+title: "$let で値に名前を付け、$名前 で読む（規則を 2 つに分けずに、途中の値を条件に使う）"
+area: generation
+illustrates: [KW-template.$let, KW-template.$build, KW-template-rule.with, KW-template.$with, KW-template.$first]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        fields:
+          - {id: FLD-title, maxLength: 200, override: {maxLength: 300}}
+          - {id: FLD-memo, maxLength: 200, override: {maxLength: 100}}
+          - {id: FLD-count, min: 0, override: {min: -1}}
+          - {id: FLD-name, maxLength: 50}
+      build:
+        loosened:
+          $each: fields
+          $bind: field
+          $flatten: true
+          $build:
+            $eachEntry: override
+            $bind: value
+            $flatten: true
+            $build:
+              - $apply: loosened
+                $with: {field: {$copy: id, $of: field}, attribute: $key, value: $value, limit: {$copy: '[$key]', $of: field}}
+      rules:
+        # 業務モデルより緩い値。value はオーバーライドの値、limit は業務モデルの値
+        - id: loosened
+          with: [field, attribute, value, limit]
+          build:
+            $let:
+              direction:                    # 狭める向き（緩める指定でなければ「無い」）
+                $first:
+                  - $when: [{path: $attribute, oneOf: [maxLength, max]}, {path: $value, gt: $limit}]
+                    $then: 小さい
+                  - $when: [{path: $attribute, oneOf: [minLength, min]}, {path: $value, lt: $limit}]
+                    $then: 大きい
+            $build:
+              $when: [{path: $direction, exists: true}]
+              $then:
+                $format: '{f} の {a}: {v} は、業務モデルの {b} より緩い値です（いまより{d}値にします）'
+                $with: {f: $field, a: $attribute, v: $value, b: $limit, d: $direction}
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/final.yaml"
+        text: |-
+          loosened:
+            - "FLD-title の maxLength: 300 は、業務モデルの 200 より緩い値です（いまより小さい値にします）"
+            - "FLD-count の min: -1 は、業務モデルの 0 より緩い値です（いまより大きい値にします）"

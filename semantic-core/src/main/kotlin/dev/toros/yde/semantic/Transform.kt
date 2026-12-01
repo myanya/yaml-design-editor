@@ -8,9 +8,9 @@ import dev.toros.yde.yaml.model.pretty
 import dev.toros.yde.yaml.model.scalarText
 import dev.toros.yde.semantic.schema.DerivationSelector
 import dev.toros.yde.semantic.schema.NameCase
+import dev.toros.yde.semantic.schema.ParamIndex
 import dev.toros.yde.semantic.schema.Projection
 import dev.toros.yde.semantic.schema.QueryNodeKind
-import dev.toros.yde.semantic.schema.StepPaths
 import dev.toros.yde.semantic.schema.Template
 import dev.toros.yde.semantic.schema.TemplateCondition
 import dev.toros.yde.semantic.schema.TemplateSite
@@ -221,13 +221,43 @@ object SemanticTransform {
                 ?.let { error("変換「${def.id}」は「$it」を受け取りません（受け取る値: ${def.params.joinToString(", ").ifEmpty { "なし" }}）") }
         }
 
-        private fun place(site: TemplateSite, here: TemplatePlace?): TemplatePlace? {
-            val base = if (site.of == null) here else if (site.of in localBindings) {
+        /**
+         * `$名前`・`[$名前]`・条件の `path: $名前` が読む、名前の値。読む順は、繰り返しの名前（key・index・position）→ 受け取った値（params）→
+         * ローカルな名前（規則が受け取った値＝with・`$let`・`$bind`）。前の 2 つは、ローカルな名前より先に読む
+         * （規則の with と params に同じ名前がある既存の定義は、今までどおり params を読む）。
+         */
+        private fun named(name: String, loop: Map<String, Any?>): YNode? = when {
+            name in loop -> loop[name]?.let { YamlIO.fromAny(it) }
+            name in def.params -> params[name]?.let { YamlIO.fromAny(it) }
+            else -> localBindings[name]?.node
+        }
+
+        private fun place(site: TemplateSite, here: TemplatePlace?, loop: Map<String, Any?>): TemplatePlace? {
+            val base = (if (site.of == null) here else if (site.of in localBindings) {
                 localBindings[site.of].takeIf { site.inDoc == null }
-            } else bindings[site.of]?.invoke(site.inDoc)
-            // 受け取った値の番号（comments[$row]）は、その値の番号に置き換えて読む。値が無い・整数でないなら「無い」
-            val path = StepPaths.resolve(site.path, params) ?: return null
-            return base?.at(path)
+            } else bindings[site.of]?.invoke(site.inDoc)) ?: return null
+            if (site.path.none { it is ParamIndex }) return base.at(site.path)
+            // [$名前]: パスをたどりながら、名前の値で次の区切りを決める。その場所が配列なら 0 以上の整数（インデックス）、
+            // マップならスカラーの文字（キー）。場所がスカラー・値が配列やマップ・値が無い・合う要素が無いなら「無い」。
+            // 行を合成した場所（$zip の行）でも動くように、区切りごとに at を呼ぶ
+            var current: TemplatePlace = base
+            val pending = mutableListOf<Any>()
+            for (segment in site.path) {
+                if (segment !is ParamIndex) {
+                    pending += segment
+                    continue
+                }
+                current = current.at(pending.toList()) ?: return null
+                pending.clear()
+                val text = (named(segment.name, loop) as? YNode.Scalar)?.let(::scalarText)?.trim() ?: return null
+                val step: Any = when (current.node) {
+                    is YNode.Seq -> text.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+                    is YNode.Map -> text
+                    is YNode.Scalar -> return null
+                }
+                current = current.at(listOf(step)) ?: return null
+            }
+            return current.at(pending.toList())
         }
 
         /** 繰り返しの略記（`$each … $apply … $with`）で規則へ渡す値（繰り返しの外側で計算したもの）。入れ子で同じ略記に入るときは、戻ったら元の値に戻す。 */
@@ -259,7 +289,11 @@ object SemanticTransform {
         /** ひな型を、いまの場所（here）で組み立てる。out は出力の中の場所（出どころの記録用）。loop は繰り返しの中の `$key` / `$index`。 */
         fun build(t: Template, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? = when (t) {
             is Template.Literal -> YNode.Scalar(t.value)
-            is Template.Param -> (if (t.name in loop) loop[t.name] else params[t.name])?.let { YamlIO.fromAny(it) }
+            // ローカルな名前は {$copy: ., $of: 名前} と同じ（部分木のコピーと来歴）。繰り返しの名前と受け取った値は、その値
+            is Template.Param -> if (t.name in loop || t.name in def.params) named(t.name, loop) else localBindings[t.name]?.let { found ->
+                origins += found.copyOrigins(out)
+                copyOf(found.node)
+            }
             is Template.MapOf -> {
                 val entries = LinkedHashMap<String, YNode>()
                 for ((key, child) in t.entries) build(child, here, out + key, loop)?.let { entries[key] = it }
@@ -270,7 +304,7 @@ object SemanticTransform {
                 for (child in t.items) build(child, here, out + items.size, loop)?.let { items += it }
                 YNode.Seq(items)
             }
-            is Template.Copy -> place(t.site, here)?.let { found ->
+            is Template.Copy -> place(t.site, here, loop)?.let { found ->
                 origins += found.copyOrigins(out)
                 copyOf(found.node)
             }
@@ -290,7 +324,7 @@ object SemanticTransform {
             is Template.CaseOf -> build(t.input, here, out, loop)?.let { input ->
                 scalarText(input)?.let { NameCase.convert(it, t.style) }?.takeIf { it.isNotEmpty() }?.let { YNode.Scalar(it) }
             }
-            is Template.ValueOf -> valueOf(t.expr, here, out)
+            is Template.ValueOf -> valueOf(t.expr, here, out, loop)
             // ビューの行（レポートの $view）: 呼び出し側が渡した行の配列を、条件で絞って写す（解決した行は派生なので出どころは持たない）
             is Template.ViewRows -> {
                 val rows = views(t.view) ?: error("変換「${def.id}」: ビュー「${t.view}」の行を受け取れません（ビューが無いか、行の供給元が渡されていません）")
@@ -316,10 +350,10 @@ object SemanticTransform {
                 if (t.rows != null) {
                     // ビューの行を 1 行ずつ、いまの場所にする（行は原本の座標を持たない）
                     build(t.rows, here, out, loop)?.let { rows -> each(t, TemplatePlace(rows, null, emptyList()), out, loop) }
-                } else place(t.site, here)?.let { found -> each(t, found, out, loop) }
+                } else place(t.site, here, loop)?.let { found -> each(t, found, out, loop) }
             }
             is Template.Zip -> passingOuter(t.body, here, out, loop) { zip(t, here, out, loop) }
-            is Template.Apply -> place(t.site, here)?.let { found ->
+            is Template.Apply -> place(t.site, here, loop)?.let { found ->
                 // 渡す値は書いた場所で計算する（規則の中では、当てる側の名前を読めないため）。繰り返しの略記は、繰り返しの外側で計算済み
                 val passed = if (t.outer) outerPassed[t].orEmpty() else passedValues(t.with, here, out, loop)
                 apply(t.rule, found, out, loop, passed)
@@ -382,6 +416,7 @@ object SemanticTransform {
                 checker(input)
             }
             is Template.Fail -> fail(t, here, out, loop)
+            is Template.Let -> let(t, here, out, loop)
             is Template.Guarded -> if (t.conditions.all { holds(it, here, loop) }) build(t.inner, here, out, loop) else null
         }
 
@@ -390,7 +425,7 @@ object SemanticTransform {
          * 「無い」にすると違反が黙って落ちるので、定義のエラーにする（違反が無いことは、`$when` か空の配列で書く）。
          */
         private fun format(t: Template.Format, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
-            val found = place(t.site, here)
+            val found = place(t.site, here, loop)
             if (found == null) {
                 if (failMessage) error("変換「${def.id}」: \$fail の文面を作れません（\$format が読む場所がありません。ひな型: ${t.template}）")
                 return null
@@ -440,6 +475,31 @@ object SemanticTransform {
             }.distinct()
             if (messages.isNotEmpty()) throw TransformFailure(messages)
             return null
+        }
+
+        /**
+         * 値に名前を付ける（`$let`）。値は、書いた順に 1 回ずつ、いまの場所で組み立てる（本体が読まない値も組み立てるので、値の中の
+         * `$fail`・`$validate` はここで止まる）。後の値は前の名前を読める。値が「無い」名前は束縛しない（読むと「無い」）。
+         * 名前は本体の中だけで読め、本体の後で外す。値は出力ではないので、値を組み立てる間の来歴は捨てる（名前から読んだ値の来歴は、
+         * `$with` で渡した値と同じく文書を持たない）。名前が、渡された束縛（クエリの束縛名・渡される場所・操作の受け手）や受け取った値と
+         * 重なる定義は、読み込みの検査を通らない入口（操作のひな型）でも黙って読み替えないように、ここでもエラーにする。
+         */
+        private fun let(t: Template.Let, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
+            val previous = LinkedHashMap<String, TemplatePlace?>()
+            try {
+                for ((name, value) in t.bindings) {
+                    if (name in bindings || name in def.params) {
+                        error("変換「${def.id}」: \$let の名前「$name」は、${if (name in bindings) "束縛名" else "受け取る値"}と重なります。別の名前にします")
+                    }
+                    val recordedBefore = origins.size
+                    val built = build(value, here, out, loop)
+                    while (origins.size > recordedBefore) origins.removeAt(origins.size - 1)
+                    previous[name] = if (built != null) localBindings.put(name, TemplatePlace(built, null, emptyList())) else localBindings.remove(name)
+                }
+                return build(t.body, here, out, loop)
+            } finally {
+                for ((name, before) in previous) if (before == null) localBindings.remove(name) else localBindings[name] = before
+            }
         }
 
         /**
@@ -538,7 +598,7 @@ object SemanticTransform {
          * どの名前も配列でなければ「無い」。
          */
         private fun zip(t: Template.Zip, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
-            val columns = t.sites.mapNotNull { (name, site) -> place(site, here)?.takeIf { it.node is YNode.Seq }?.let { name to it } }
+            val columns = t.sites.mapNotNull { (name, site) -> place(site, here, loop)?.takeIf { it.node is YNode.Seq }?.let { name to it } }
             if (columns.isEmpty()) return null
             val size = columns.maxOf { (_, found) -> (found.node as YNode.Seq).items.size }
             val items = mutableListOf<YNode>()
@@ -578,18 +638,23 @@ object SemanticTransform {
             }
 
         private fun evaluate(test: TemplateTest, here: TemplatePlace?, loop: Map<String, Any?>): Boolean? {
-            // path: $名前 は、受け取った値・繰り返しの番号を比べる
-            val node = if (test.param != null) (if (test.param in loop) loop[test.param] else params[test.param])?.let { YamlIO.fromAny(it) }
-                else place(test.site, here)?.node
+            // path: $名前 は、名前の値（繰り返しの番号・受け取った値・ローカルな名前）を比べる
+            val node = if (test.param != null) named(test.param, loop) else place(test.site, here, loop)?.node
             fun operands(): List<String?> = test.operands.flatMap { operand ->
                 when (operand) {
                     is Template.Literal -> listOf(operand.value?.toString())
-                    is Template.Param -> when (val v = if (operand.name in loop) loop[operand.name] else params[operand.name]) {
-                        is Collection<*> -> v.map { it?.toString() }
-                        else -> listOf(v?.toString())
+                    is Template.Param -> if (operand.name in loop || operand.name in def.params) {
+                        when (val v = if (operand.name in loop) loop[operand.name] else params[operand.name]) {
+                            is Collection<*> -> v.map { it?.toString() }
+                            else -> listOf(v?.toString())
+                        }
+                    } else when (val v = localBindings[operand.name]?.node) {
+                        // ローカルな名前: スカラーはその文字、配列は要素を並べる（受け取った値の配列と同じ）。マップと「無い」は比べられない
+                        is YNode.Seq -> v.items.map { scalarText(it) }
+                        else -> listOf(v?.let(::scalarText))
                     }
                     // 別の場所の値（外側の要素の ID など）
-                    is Template.Copy -> listOf(place(operand.site, here)?.node?.let(::scalarText))
+                    is Template.Copy -> listOf(place(operand.site, here, loop)?.node?.let(::scalarText))
                     else -> listOf(null)
                 }
             }
@@ -625,7 +690,7 @@ object SemanticTransform {
          * `$fail` の値を組み立てている最中は、式の中の format が埋まらなければ、`$format` と同じく定義のエラーにする
          * （式の first の最後でない選択肢の中は除く。いまの場所が無いときも、format が埋まるかどうかまで評価する）。
          */
-        private fun valueOf(expr: ValueExpr, here: TemplatePlace?, out: YPath): YNode? {
+        private fun valueOf(expr: ValueExpr, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
             if (here == null && !failMessage) return null
             val docs = HashMap<DocumentId, YNode>()
             val hereDoc = DocumentId("\$here")
@@ -633,7 +698,7 @@ object SemanticTransform {
             val nodes = HashMap<String, SemanticQueryNodeRef>()
             val assignment = HashMap<ValueExpr.ScopeRef, SemanticExpression.Occurrence?>()
             for (name in expr.binds()) {
-                val place = place(TemplateSite(of = name), here) ?: continue
+                val place = place(TemplateSite(of = name), here, loop) ?: continue
                 val doc = DocumentId("\$bind:$name")
                 docs[doc] = place.node
                 nodes[name] = SemanticQueryNodeRef(QueryNodeKind.ENTITY, name, null, null, doc, emptyList())

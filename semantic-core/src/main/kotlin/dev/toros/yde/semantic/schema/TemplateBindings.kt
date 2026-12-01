@@ -1,7 +1,7 @@
 package dev.toros.yde.semantic.schema
 
 /**
- * ひな型が外から受け取る束縛名。繰り返しの局所的な名前は、その中だけで解決する。
+ * ひな型が外から受け取る束縛名。繰り返しの局所的な名前（`$bind`）と `$let` の名前は、その中だけで解決する。
  * onApply は、ひな型が `$apply` する規則名を受け取る（規則の中までたどる呼び出し側が使う）。
  */
 internal fun Template.bindNames(onApply: (String) -> Unit = {}): Set<String> {
@@ -9,7 +9,7 @@ internal fun Template.bindNames(onApply: (String) -> Unit = {}): Set<String> {
     fun site(s: TemplateSite, local: Set<String>) {
         s.of?.let { name ->
             if (name !in local) out += name
-            else require(s.inDoc == null) { "\$bind の「$name」は入力中の場所です。\$in / in で別の出現は選べません" }
+            else require(s.inDoc == null) { "\$bind・\$let の「$name」は入力中の場所か、組み立てた値です。\$in / in で別の出現は選べません" }
         }
     }
     fun conditions(cs: List<TemplateCondition>, local: Set<String>) =
@@ -40,6 +40,15 @@ internal fun Template.bindNames(onApply: (String) -> Unit = {}): Set<String> {
             is Template.SchemaModel -> walk(t.input, local)
             is Template.Validate -> walk(t.input, local)
             is Template.Fail -> walk(t.input, local)
+            // 値は書いた順に組み立てる（後の値は前の名前を読める）。名前は本体の中だけで読める
+            is Template.Let -> {
+                var scope = local
+                for ((name, value) in t.bindings) {
+                    walk(value, scope)
+                    scope = scope + name
+                }
+                walk(t.body, scope)
+            }
             is Template.Guarded -> { conditions(t.conditions, local); walk(t.inner, local) }
         }
     }

@@ -6,4 +6,4 @@ order: 22
 status: stable
 forms:
   - value: "ひな型"
-    meaning: "繰り返し（$each・$eachEntry・$zip・$group）の、要素ごとの中身。$apply とは一緒に書けません。"
+    meaning: "繰り返し（$each・$eachEntry・$zip・$group）の、要素ごとの中身。$apply とは一緒に書けません。$let では、名前を読む本体です。"

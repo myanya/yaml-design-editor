@@ -348,6 +348,7 @@ object Importer {
                 is Template.SchemaModel -> walk(t.input)
                 is Template.Validate -> walk(t.input)
                 is Template.Fail -> walk(t.input)
+                is Template.Let -> { t.bindings.forEach { walk(it.second) }; walk(t.body) }
                 is Template.Guarded -> { t.conditions.forEach(::condition); walk(t.inner) }
             }
         }

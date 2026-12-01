@@ -5,4 +5,4 @@ order: 29
 status: stable
 forms:
   - value: "名前（英字で始まる。key・index・position は使えません）"
-    meaning: "繰り返しの要素（$group ではまとまり）に名前を付け、中から $of で読めるようにします。"
+    meaning: "繰り返しの要素（$group ではまとまり）に名前を付け、中から $of: 名前・$名前・パスの [$名前] で読めるようにします。外側の $let の名前とは重ねられません。"

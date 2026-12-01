@@ -146,4 +146,56 @@ class ActionIndexTest {
         assertEquals("lines[${d}line].fees[0].amount", StepPaths.pretty(path))
         assertEquals(listOf<Any>("comments", 2), StepPaths.parse("comments[2]"))
     }
+
+    @Test
+    fun `操作のひな型でも let と名前の参照と 名前で指定するキーを使える`() {
+        val s = session(schema("""
+          - id: note-comment
+            label: コメントに注記する
+            target: { entity: memo }
+            params:
+              - { key: row, label: 番号, type: int, required: true }
+              - { key: field, label: 項目, type: string, required: true }
+            do:
+              # 条件の path の [${d}row]・[${d}field]（受け取った値で、配列要素とマップのキーを指定する）
+              - when: [ { of: self, path: "comments[${d}row][${d}field]", exists: true } ]
+                set:
+                  path: "comments[${d}row].body"
+                  value:
+                    ${d}let:
+                      current: { ${d}copy: "comments[${d}row]", ${d}of: self }
+                      label: { ${d}first: [ { ${d}when: [ { path: ${d}field, equals: date } ], ${d}then: 日付 }, 本文 ] }
+                    ${d}build:
+                      ${d}format: "{label}＝{value}"
+                      ${d}with: { label: ${d}label, value: { ${d}copy: "[${d}field]", ${d}of: current } }
+        """.trimIndent().prependIndent("  ") + "\n"))
+        assertEquals(emptyList(), s.schemaErrors)
+        val set = plan(s, "note-comment", "M-1", "row" to 1, "field" to "date").changeSet.changes.single().ops.single() as PatchOp.Set
+        assertEquals("comments[1].body", set.path.pretty())
+        assertEquals("日付＝2026-11-02", (set.value as dev.toros.yde.yaml.model.YNode.Scalar).value)
+        // 条件に合わない（その項目が書かれていない）ときは、手を飛ばす
+        assertTrue(plan(s, "note-comment", "M-1", "row" to 1, "field" to "author").changeSet.changes.isEmpty())
+    }
+
+    @Test
+    fun `操作のひな型の let の名前は 受け取る値や予約名と重ねられず 読めない名前は宣言のエラーになる`() {
+        fun errors(value: String, params: String = "- { key: row, type: int }") = session(schema("""
+          - id: bad
+            target: { entity: memo }
+            params:
+              $params
+            do:
+              - set: { path: "comments[0].body", value: $value }
+        """.trimIndent().prependIndent("  ") + "\n")).schemaErrors.map { it.toString() }
+        fun assertError(expected: String, errors: List<String>) = assertTrue(errors.any { expected in it }, errors.toString())
+        assertError("${d}let の名前「row」は、操作が受け取る値（params）の名前と重なります", errors("{ ${d}let: { row: 1 }, ${d}build: ${d}row }"))
+        assertError("${d}let の名前「self」は、受け手の名前（予約名）と重なります", errors("{ ${d}let: { self: 1 }, ${d}build: 1 }"))
+        assertError("${d}let の名前「index」は、繰り返しの中で使う名前（予約名）と重なります", errors("{ ${d}let: { index: 1 }, ${d}build: 1 }"))
+        assertError("${d}let の名前「v」は、外側の ${d}let の名前と重なります", errors("{ ${d}let: { v: 1 }, ${d}build: { ${d}let: { v: 2 }, ${d}build: 1 } }"))
+        // ローカルな名前（${d}let・${d}bind）は宣言が要らない。受け取る値でもローカルな名前でもない名前は、今までどおり宣言のエラー
+        assertEquals(emptyList(), errors("{ ${d}let: { v: 1 }, ${d}build: { ${d}each: comments, ${d}of: self, ${d}bind: c, ${d}build: [${d}v, ${d}c, ${d}row] } }"))
+        assertError("受け取る値「${d}v」が params に宣言されていません", errors("{ a: { ${d}let: { v: 1 }, ${d}build: 1 }, b: ${d}v }"))
+        assertError("受け取る値「${d}name」が params に宣言されていません", errors("{ ${d}copy: \"comments[${d}name]\", ${d}of: self }"))
+        assertError("受け取る値「${d}name」が params に宣言されていません", errors("{ ${d}each: \"comments[${d}name]\", ${d}of: self, ${d}build: 1 }"))
+    }
 }

@@ -1,0 +1,44 @@
+id: EX-generate-lookup
+title: "[$名前] で、$let に書いた表を名前の値のキーで読む"
+area: generation
+compare_with: [EX-generate-let]
+illustrates: [KW-template.$copy, KW-template.$let, KW-template.$eachEntry, KW-template.$bind]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        fields:
+          - {id: FLD-title, base: string, set: {maxLength: 100, min: 1}}
+          - {id: FLD-count, base: int, set: {min: 0, format: '#,##0', label: 件数}}
+      build:
+        $let:
+          table:                       # 属性 → 指定できる基底の種類
+            maxLength: {bases: [string]}
+            min: {bases: [int, number]}
+            format: {bases: [int, number, date]}
+        $build:
+          unsupported:
+            $each: fields
+            $bind: field
+            $flatten: true
+            $build:
+              $eachEntry: set
+              $flatten: true
+              $build:
+                # 表に無い属性（label）は対象にしない。'[$key]' は、table のうち、キーがいまの属性のもの
+                - $when:
+                    - {of: table, path: '[$key]', exists: true}
+                    - {not: {of: table, path: '[$key].bases', includes: {$copy: base, $of: field}}}
+                  $then:
+                    $format: '{id} の {a} は指定できません（基底の種類は {b}）'
+                    $with: {id: {$copy: id, $of: field}, a: $key, b: {$copy: base, $of: field}}
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/final.yaml"
+        text: |-
+          unsupported:
+            - "FLD-title の min は指定できません（基底の種類は string）"

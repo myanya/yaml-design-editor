@@ -1,5 +1,5 @@
 id: C-15
-title: YAML から YAML への変換（選ぶ × 組み立てる × 規則・`$date`・`$number`・`$trim`・`$value`・`$zip`・`$compose` による候補合成・`$fail` によるエラー停止・出どころつき・CLI `transform`）
+title: YAML から YAML への変換（選ぶ × 組み立てる × 規則・`$date`・`$number`・`$trim`・`$value`・`$zip`・`$compose` による候補合成・`$fail` によるエラー停止・`$let` と名前の値（`$名前`・`[$名前]`）・値の種類の条件 `is`・出どころつき・CLI `transform`）
 implementation:
 - path: semantic-core/schema/TransformDef.kt
   module: semantic-core
@@ -22,6 +22,10 @@ tests:
     note: 生成の errors と --allow-errors でも書き込まないこと、単発の変換とレポートが文面のエラーで終わること
   - name: TransformConditionKindTest
     note: 条件の is（値の種類）。6 種類の判定、文字と真偽値・数の区別、表記で変わらないこと、not と値が無いとき、読み込みエラー、既存の条件の結果の固定
+  - name: TransformLetTest
+    note: $let の値と本体、1 回ずつの組み立て、値が無い名前、読める範囲、名前の衝突の読み込みエラー、$fail の中の値、来歴
+  - name: TransformLookupTest
+    note: パスの [$名前]（マップのキーと配列要素）、読めないときの「無い」、条件の path、宣言していない名前の読み込みエラー
   - name: TemplateValueTest
   - name: StructuralDerivationTransformTest
 design:
@@ -39,3 +43,5 @@ manual:
     heading: 入力エラーで生成を止める
   - link: manual/generate.md
     heading: 値の種類で分ける
+  - link: manual/generate.md
+    heading: 値に名前を付ける

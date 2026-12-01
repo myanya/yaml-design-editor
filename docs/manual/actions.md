@@ -33,7 +33,7 @@ object の定義（`definitions` の名前付きの型でも、配列の要素�
 
 - `params` は受け取る値の宣言で、項目の定義と同じ書き方です（`type`・`required`・`values`・`default` など。[schema.md](schema.md)）。名前は英字で始まる英数字にします（`$名前` で参照するため）。
 - `do` は手の並びです。書けるのは `set`（値を入れる）・`insert`（配列へ足す）・`delete`（消す）・`each: {path, do}`（自分の配列の要素ごとに）。`path` は受け手からの相対で、受け手の外（親・兄弟・他の文書）には触れません。
-- 値は変換のひな型で書きます（[views.md](views.md)「変換」）。文字列 `$名前` は受け取った値そのもの、`{$format: "廃止: {reason}"}` は受け取った値で穴を埋めた文字、`{$copy: name, $of: self}` は受け手の値です。計算した値は `{$value: 値の式}`（例 `{$value: {multiply: [{path: unitPrice}, {path: quantity}]}}`。受け手の値は式の `of: self`）で書きます。
+- 値は変換のひな型で書きます（[views.md](views.md)「変換」）。文字列 `$名前` は受け取った値そのもの（ひな型の中の `$let`・`$bind` で付けた名前も読めます。[generate.md「値に名前を付ける」](generate.md#値に名前を付ける)）、`{$format: "廃止: {reason}"}` は受け取った値で穴を埋めた文字、`{$copy: name, $of: self}` は受け手の値です。計算した値は `{$value: 値の式}`（例 `{$value: {multiply: [{path: unitPrice}, {path: quantity}]}}`。受け手の値は式の `of: self`）で書きます。
 - **受け取った値の一式が「いまの場所」**です。`$copy: reason` や条件の `path: reason` は受け取った値を読みます。受け手の要素は `$of: self`（条件なら `of: self`）で指します。
 - 型を使う側（`type: 名前` で項目を足した型）は操作を引き継ぎます。同じ名前を書けば置き換え、`create` だけは定義側の上に重ねます。
 
@@ -124,6 +124,7 @@ input:
 
 入力名は `params` へ宣言します。対象は `target.bind`（省略時 `self`）で指し、同じIDの一覧と個票を読み分ける場合は `$in` を指定します。出現・項目が無ければ初期値を作りません。
 並びの 1 件を番号で指す操作では、`$copy` のパスにも `[$名前]` を書けます（例 `{ $copy: "comments[$row].body", $of: self, $in: { schemaId: todo-detail } }`）。
+読み出しのパス（`$copy`・`$each`・条件の `path`）の `[$名前]` は、その場所がマップなら、値の文字をキーにして読みます（`{ $copy: "labels[$kind]", $of: self }`）。
 行の「⋯」から始めると番号が先に渡るので、選んだ行の今の値が初期表示されます。番号がまだ無いときは、その初期値を作りません。
 `context.today` は操作開始時のローカル日付、`context.now` は同じ時点の日時です。`context` はこの初期設定内の予約名で、対象の束縛名には使えません。
 優先順は `params.default` → `initial` → 検査の対応などから明示された値です。初期値同士は順番に依存せず、同じ入力一式から組み立てます。

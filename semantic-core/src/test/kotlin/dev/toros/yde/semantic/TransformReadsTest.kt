@@ -68,4 +68,50 @@ class TransformReadsTest {
         assertTrue("actions[*].effects[*].entity" in r && "actions[*].effects[*].path" in r, "まとまりの items[n] はまとめた要素: $r")
         assertTrue(r.none { "key" in it }, "まとまりのキーは計算した値なので数えない: $r")
     }
+
+    @Test
+    fun `let の値の読み取りを数え 名前を通した読み取りは値の場所として数える`() {
+        val r = reads(
+            """
+            id: t
+            build:
+              ${'$'}let:
+                subject: { ${'$'}copy: subject }
+                label: { ${'$'}format: "{label}" }
+                entities: { ${'$'}copy: entities, ${'$'}of: model }
+              ${'$'}build:
+                # 値がコピー 1 つの名前は、その場所を指す（名前からのパスも、その場所からのパス）
+                kind: { ${'$'}copy: kind, ${'$'}of: subject }
+                named: ${'$'}subject
+                when: { ${'$'}when: [{ path: ${'$'}subject, exists: true }, { of: subject, path: id, equals: x }], ${'$'}then: 1 }
+                each: { ${'$'}each: ., ${'$'}of: entities, ${'$'}build: { ${'$'}copy: name } }
+                # 計算した値の名前を通した読み取りは、数えない（値を作るところで数えている）
+                text: ${'$'}label
+                # パスの名前の指定は、どの子を読むかが実行時に決まるので [*]
+                looked: { ${'$'}copy: 'params[${'$'}index].type' }
+            """,
+        )
+        assertEquals(
+            listOf(
+                "actions[*].subject", "actions[*].label", "entities", "actions[*].subject.kind", "actions[*].subject.id",
+                "entities[*].name", "actions[*].params[*].type",
+            ),
+            r,
+        )
+    }
+
+    @Test
+    fun `規則の中の名前の参照は 渡した値の場所として数える`() {
+        val r = reads(
+            """
+            id: t
+            build: { ${'$'}each: effects, ${'$'}apply: effect, ${'$'}with: { action: { ${'$'}copy: . }, title: { ${'$'}format: "{label}" } } }
+            rules:
+              - id: effect
+                with: [action, title]
+                build: { whole: ${'$'}action, title: ${'$'}title, field: { ${'$'}copy: 'fields[${'$'}key]', ${'$'}of: action } }
+            """,
+        )
+        assertEquals(listOf("actions[*].effects", "actions[*]", "actions[*].label", "actions[*].fields[*]"), r)
+    }
 }

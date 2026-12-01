@@ -5,4 +5,4 @@ order: 26
 status: stable
 forms:
   - value: "名前 → ひな型 のマップ"
-    meaning: "$format では、計算した値を穴へ入れます。$apply では、規則へ渡す値です。"
+    meaning: "$format では、計算した値を穴へ入れます。$apply では、規則へ渡す値です。規則が受け取った値・$let・$bind の名前の値をそのまま渡すときは、$with: {target: $target} のように $名前 で書けます。"

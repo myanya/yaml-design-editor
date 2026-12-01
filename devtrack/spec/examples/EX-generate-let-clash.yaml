@@ -1,0 +1,24 @@
+id: EX-generate-let-clash
+title: "$let の名前を、規則が受け取る値の名前と同じにするとエラーになる"
+area: generation
+compare_with: [EX-generate-let]
+illustrates: [KW-template.$let, KW-template-rule.with]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      build:
+        title: {$apply: titled, $with: {target: 一覧}}
+      rules:
+        # target は、規則が受け取る値の名前なので、$let の名前にできない
+        - id: titled
+          with: [target]
+          build:
+            $let: {target: {$format: '{t} の表', $with: {t: $target}}}
+            $build: $target
+expect:
+  result: error
+  message: "生成の定義を読み込めません: final.yaml: 規則「titled」の $let の名前「target」は、規則が受け取る値（with）の名前と重なります。別の名前にします"
+  generate:
+    fails: "規則「titled」の $let の名前「target」は、規則が受け取る値（with）の名前と重なります"

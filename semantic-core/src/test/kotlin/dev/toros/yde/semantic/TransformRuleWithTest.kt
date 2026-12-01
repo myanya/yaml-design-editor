@@ -211,4 +211,121 @@ class TransformRuleWithTest {
             "一覧に無い番号の要素には、条件つきの項目ごと出ない",
         )
     }
+
+    private fun out(def: TransformDef, input: String, params: Map<String, Any?> = emptyMap()): Any? =
+        SemanticTransform.runAt(def, SemanticTransform.TemplatePlace(YamlIO.parseFirst(input)!!, null, emptyList()), params).term?.let(YamlIO::toAny)
+
+    @Test
+    fun `名前の参照は 規則が受け取った値と let と bind の名前も読む`() {
+        val def = parse(
+            """
+            id: t
+            build:
+              ${d}let: { label: { ${d}copy: label } }
+              ${d}build:
+                ${d}each: items
+                ${d}bind: item
+                ${d}build:
+                  ${d}apply: row
+                  ${d}with: { item: ${d}item, label: ${d}label, tags: { ${d}copy: tags } }
+            rules:
+              - id: row
+                with: [item, label, tags]
+                build:
+                  # スカラー・配列・マップのどれも、{${d}copy: ., ${d}of: 名前} と同じ値になる
+                  label: ${d}label
+                  tags: ${d}tags
+                  item: ${d}item
+                  same: { ${d}copy: ., ${d}of: item }
+                  text: { ${d}format: '{l}: {n}', ${d}with: { l: ${d}label, n: { ${d}copy: name, ${d}of: item } } }
+                  first: { ${d}first: [{ ${d}number: ${d}label }, ${d}label] }
+            """.trimIndent(),
+        )
+        val item = mapOf("name" to "a", "tags" to listOf("x", "y"))
+        assertEquals(
+            listOf(mapOf("label" to "見出し", "tags" to listOf("x", "y"), "item" to item, "same" to item, "text" to "見出し: a", "first" to "見出し")),
+            out(def, "label: 見出し\nitems: [{ name: a, tags: [x, y] }]"),
+        )
+        // 渡されなかった値（「無い」）を読むと「無い」
+        assertEquals(listOf(mapOf("item" to mapOf("name" to "b"), "same" to mapOf("name" to "b"))), out(def, "items: [{ name: b }]"))
+    }
+
+    @Test
+    fun `params と同じ名前の with は 今までどおり params を読む`() {
+        val def = parse(
+            """
+            id: t
+            params: [mode]
+            build: { ${d}apply: r, ${d}with: { mode: 渡した値 } }
+            rules:
+              - id: r
+                with: [mode]
+                build:
+                  named: ${d}mode
+                  local: { ${d}copy: ., ${d}of: mode }
+                  when: { ${d}when: [{ path: ${d}mode, equals: 受け取った値 }], ${d}then: params }
+            """.trimIndent(),
+        )
+        assertEquals(mapOf("named" to "受け取った値", "local" to "渡した値", "when" to "params"), out(def, "a: 1", mapOf("mode" to "受け取った値")))
+        // 受け取った値が無ければ「無い」（ローカルな名前へは進まない）
+        assertEquals(mapOf("local" to "渡した値"), out(def, "a: 1"))
+    }
+
+    @Test
+    fun `条件の比べる値と path にも ローカルな名前を書ける`() {
+        val def = TransformDef.parse(YamlIO.parseToRaw(
+            """
+            id: t
+            build:
+              ${d}each: items
+              ${d}build:
+                ${d}apply: judge
+                ${d}with: { value: { ${d}copy: value }, limit: { ${d}copy: limit, ${d}of: settings }, allowed: { ${d}copy: allowed, ${d}of: settings }, table: { ${d}copy: ., ${d}of: settings } }
+            rules:
+              - id: judge
+                with: [value, limit, allowed, table]
+                build:
+                  over: { ${d}when: [{ path: ${d}value, gt: ${d}limit }], ${d}then: true }
+                  same: { ${d}when: [{ path: name, equals: ${d}value }], ${d}then: true }
+                  allowed: { ${d}when: [{ path: name, oneOf: ${d}allowed }], ${d}then: true }
+                  listed: { ${d}when: [{ path: name, oneOf: [z, ${d}allowed] }], ${d}then: true }
+                  array: { ${d}when: [{ path: ${d}allowed, is: array }], ${d}then: true }
+                  # マップは比べられない（成り立たない。否定でも成り立たない）
+                  map: { ${d}when: [{ path: name, equals: ${d}table }], ${d}then: true }
+                  notMap: { ${d}when: [{ not: { path: name, equals: ${d}table } }], ${d}then: true }
+                  has: { ${d}when: [{ of: allowed, path: ., includes: ${d}value }], ${d}then: true }
+            """.trimIndent(),
+        ), places = setOf("settings"))
+        assertEquals(
+            listOf(
+                mapOf("over" to true, "array" to true),
+                mapOf("same" to true, "allowed" to true, "listed" to true, "array" to true, "has" to true),
+                mapOf("listed" to true, "array" to true),
+            ),
+            SemanticTransform.runAt(
+                def, SemanticTransform.TemplatePlace(YamlIO.parseFirst("items: [{ name: n, value: 12 }, { name: a, value: a }, { name: z }]")!!, null, emptyList()),
+                places = mapOf("settings" to SemanticTransform.TemplatePlace(YamlIO.parseFirst("limit: 10\nallowed: [a, b]")!!, null, emptyList())),
+            ).term?.let(YamlIO::toAny),
+        )
+    }
+
+    @Test
+    fun `読めない名前の参照は読み込みエラーになる`() {
+        fun error(text: String) = assertFailsWith<RuntimeException> { parse(text) }.message!!
+        // 規則の中で、受け取っていない名前（呼び出し側の with ではない）
+        val undeclared = error("id: t\nbuild: { ${d}apply: r, ${d}with: { a: 1 } }\nrules:\n  - id: r\n    with: [a]\n    build: { v: ${d}b }")
+        assertEquals("transform: 受け取る値「${d}b」が params に宣言されていません（ここで読める名前: a。繰り返しの中では key・index・position。文字 ${d} で始まる値は ${d}${d} と書きます）", undeclared)
+        // 渡される場所とクエリの束縛名は、${d}名前 では読めない（${d}of で読む）
+        assertTrue("受け取る値「${d}model」が params に宣言されていません" in assertFailsWith<RuntimeException> {
+            TransformDef.parse(YamlIO.parseToRaw("id: t\nbuild: { v: ${d}model }"), places = setOf("model"))
+        }.message!!)
+        // 条件の比べる値と path
+        assertTrue("条件の「${d}b」が params に宣言されていません" in error("id: t\nbuild: { ${d}when: [{ path: x, equals: ${d}b }], ${d}then: 1 }"))
+        assertTrue("条件の「${d}b」が params に宣言されていません" in error("id: t\nbuild: 1\nrules:\n  - { id: r, when: [{ path: ${d}b, exists: true }], build: 1 }"))
+        // ${d}bind の名前は、繰り返しの中だけで読める
+        assertTrue("受け取る値「${d}item」が params に宣言されていません" in error("id: t\nbuild: { a: { ${d}each: items, ${d}bind: item, ${d}build: 1 }, b: ${d}item }"))
+        // 繰り返しの略記の ${d}with は、繰り返しを書いた場所で計算するので、その ${d}bind は読めない
+        assertTrue("受け取る値「${d}item」が params に宣言されていません" in
+            error("id: t\nbuild: { ${d}each: items, ${d}bind: item, ${d}apply: r, ${d}with: { a: ${d}item } }\nrules:\n  - { id: r, with: [a], build: 1 }"))
+    }
 }

@@ -534,4 +534,56 @@ class RuleLibraryTest {
         val scaffold = DocumentScaffolds.scaffold(".yde/transforms/{id}.yaml", "new", loaded.schemas)
         assertEquals(setOf("id", "output", "build"), (scaffold.root as YNode.Map).entries.keys)
     }
+
+    @Test
+    fun `規則ライブラリの規則と checks の中でも let と名前の参照と 名前で指定するキーを使える`() {
+        val lookup = """
+            kind: library
+            id: action-rules
+            rules:
+              # 表を let に書き、渡された名前のキーで読む
+              - id: kind-label
+                with: [kind]
+                build:
+                  ${d}let:
+                    table: { set: { label: 書き込み }, delete: { label: 削除 } }
+                    entry: { ${d}copy: '[${d}kind]', ${d}of: table }
+                  ${d}build:
+                    ${d}first:
+                      - { ${d}when: [{ path: ${d}entry, exists: true }], ${d}then: { ${d}format: '{k}={l}', ${d}with: { k: ${d}kind, l: { ${d}copy: label, ${d}of: entry } } } }
+                      - { ${d}format: '{k}=不明', ${d}with: { k: ${d}kind } }
+        """.trimIndent()
+        val generatorText = """
+            id: specs
+            each: actions
+            uses: [action-rules]
+            output: "design/{id}.yaml"
+            checks:
+              - ${d}let:
+                  known: [note-task, clear-task]
+                ${d}build:
+                  ${d}fail:
+                    ${d}each: actions
+                    ${d}build: { ${d}when: [{ not: { path: id, oneOf: ${d}known } }], ${d}then: { ${d}format: '操作 {id} は対象外です' } }
+            build:
+              id: { ${d}copy: id }
+              kinds:
+                ${d}each: effects
+                ${d}build: { ${d}apply: kind-label, ${d}with: { kind: { ${d}copy: op } } }
+        """.trimIndent()
+        val plan = Generators.plan(WorkspaceSession(store(generatorText = generatorText, libraryText = lookup)))
+        assertEquals(emptyList(), plan.errors)
+        val outputs = plan.outputs.associate { it.document.value to YamlIO.parseToRaw(it.text) }
+        assertEquals(mapOf("id" to "note-task", "kinds" to listOf("set=書き込み")), outputs["design/note-task.yaml"])
+        assertEquals(mapOf("id" to "clear-task", "kinds" to listOf("delete=削除")), outputs["design/clear-task.yaml"])
+        // checks の let の名前で止める
+        val stopped = Generators.plan(WorkspaceSession(store(generatorText = generatorText.replace("known: [note-task, clear-task]", "known: [note-task]"), libraryText = lookup)))
+        assertEquals(listOf("specs: 操作 clear-task は対象外です"), stopped.errors)
+        // 宣言していない名前の [${d}名前] は、定義の読み込みエラー（黙って「無い」にしない）
+        val undeclared = errorsOf(generatorText = generatorText, libraryText = lookup.replace("'[${d}kind]'", "'[${d}kinds]'"))
+        assertTrue(undeclared.any { "lib/action-rules.yaml（規則ライブラリ）: パスの [${d}kinds] の名前「kinds」が宣言されていません（ここで読める名前: kind・table。" in it }, undeclared.toString())
+        // ライブラリの規則は、取り込む定義の let の名前を読めない
+        val leaked = errorsOf(generatorText = generatorText, libraryText = lookup.replace("with: { k: ${d}kind } }", "with: { k: ${d}known } }"))
+        assertTrue(leaked.any { "受け取る値「${d}known」が params に宣言されていません" in it }, leaked.toString())
+    }
 }

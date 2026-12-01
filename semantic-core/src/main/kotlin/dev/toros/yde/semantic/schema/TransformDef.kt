@@ -53,16 +53,23 @@ import java.text.DecimalFormat
  *                                         「無い」と空の配列では何もしない（結果は「無い」）。条件は `$when` で書く。
  *                                         `$fail` の値を組み立てる間の `$format` と `$value` の format は、プレースホルダが埋まらなければ
  *                                         「無い」にせずエラーにする（`$first` の最後でない選択肢の中を除く）。操作のひな型には書けない
+ *   {$let: {名前: ひな型, …}, $build: ひな型}  値に名前を付ける。値は上から順に 1 回ずつ、いまの場所で組み立て（後の値は前の名前を読める）、
+ *                                         名前は本体（`$build`）の中だけで `$of: 名前`・`$名前`・`[$名前]` で読める。値が「無い」名前は束縛しない
+ *                                         （読むと「無い」）。名前は、予約名・受け取る値・クエリの束縛名・外側の `$let` / `$bind` と重ねられない
  *   {$when: 条件, $then: ひな型}          条件に合うときだけ、その値
  * 場所の指定には、`$of: 束縛名`（クエリで付けた名前。省略＝いまの場所）と `$in: {schemaId, fileGlob}`（どの文書の出現か）を添えられる。
- * 文字列 `$名前` は受け取った値（params）への参照。`$$` は文字 `$`（出力のキーや値を `$` で始めたいとき）。
+ * 文字列 `$名前` は、名前の値への参照。読む順は、繰り返しの名前（下）→ 受け取った値（params）→ ローカルな名前（規則が受け取った値＝with・
+ * `$let`・`$bind`）。ローカルな名前は `{$copy: ., $of: 名前}` と同じで、配列・マップは部分木をコピーする。`$$` は文字 `$`（出力のキーや値を `$` で始めたいとき）。
+ * パスの `[$名前]` は、同じ順で読んだ名前の値で、配列要素（0 以上の整数）かマップのキー（スカラーの文字）を指定する（`{$copy: 'current[$key]', $of: target}`）。
+ * 読めない名前の `$名前` と `[$名前]` は、定義のエラー。
  * 繰り返しの中では `$key`（マップの項目のキー）と `$index`（配列の番号。0 始まり）と `$position`（何番目か。1 始まり）が使える。
  * 入力が並びの 1 件のとき（skill の取り込みの行）も、呼び出し側が渡せば `$index` / `$position` でその番号を読める（SemanticTransform.run の loop）。
  *
  * 条件は、クエリの where と同じ書き方（path ＋ equals / notEquals / exists / empty / is / oneOf / matches / startsWith / endsWith /
  * contains / lt / lte / gt / gte。`{not: 条件}`・`{or: [条件, …]}`。並べて書けば「かつ」）。`of` は省略できる（いまの場所）。
  * `is` は値の種類（string・number・boolean・null・array・map。1 つか配列）で、値があれば必ず決まる（値が無ければ、`not` でも成り立たない）。
- * `path` に `$名前` を書くと、場所の値の代わりに受け取った値・繰り返しの番号を比べる（例 `{path: $index, gt: 0}`）。
+ * `path` に `$名前` を書くと、場所の値の代わりに名前の値（受け取った値・繰り返しの番号・ローカルな名前）を比べる（例 `{path: $index, gt: 0}`）。
+ * 比べる値の `$名前` がローカルな名前のとき、スカラーはその文字、配列は要素を並べたもの（oneOf など）、マップは比べられない（成り立たない）。
  */
 
 /** 値を読む場所の指定: どの束縛の（null＝いまの場所）・どの文書の出現の・どのパスか。 */
@@ -73,7 +80,7 @@ sealed interface Template {
     /** 決まった値（スカラー）。 */
     data class Literal(val value: Any?) : Template
 
-    /** 受け取った値（params）・繰り返しの中の `$key` / `$index`。 */
+    /** 名前の値（`$名前`）: 繰り返しの中の `$key` / `$index` / `$position`・受け取った値（params）・ローカルな名前（with・`$let`・`$bind`）。 */
     data class Param(val name: String) : Template
 
     /** 書いたとおりのマップ（値が「無い」項目は出力から落ちる）。 */
@@ -170,13 +177,19 @@ sealed interface Template {
      */
     data class Fail(val input: Template) : Template
 
+    /**
+     * 値に名前を付ける（`$let`）。bindings は、名前 → 値のひな型（書いた順に、いまの場所で 1 回ずつ組み立てる。後の値は前の名前を読める）。
+     * 名前は body の中だけで読める（`$of: 名前`・`$名前`・`[$名前]`）。`$apply` で呼んだ規則の中からは読めない（規則へは `$with` で渡す）。
+     */
+    data class Let(val bindings: List<Pair<String, Template>>, val body: Template) : Template
+
     /** 条件に合うときだけ出す。 */
     data class Guarded(val conditions: List<TemplateCondition>, val inner: Template) : Template
 }
 
 /**
  * 条件1つ（where と同じ書き方）。operands は比べる値（決まった値か、受け取った値への参照）。
- * param があれば、場所（site）の値の代わりに、その受け取った値・繰り返しの番号（`path: $index`）を比べる。
+ * param があれば、場所（site）の値の代わりに、その名前の値（受け取った値・繰り返しの番号・ローカルな名前。`path: $index`）を比べる。
  */
 data class TemplateTest(
     val site: TemplateSite,
@@ -264,7 +277,8 @@ data class TransformDef(
         private const val SCHEMA_USES = "\$schemaUses"
         private const val VALIDATE = "\$validate"
         private const val FAIL = "\$fail"
-        private val PRIMARY = listOf(COPY, FORMAT, MAP, FIRST, EACH, EACH_ENTRY, ZIP, GROUP, APPLY, CONCAT, THEN, DATE, NUMBER, TRIM, CASE, VALUE, VIEW, ENTRIES, COMPOSE, SCHEMA_MODEL, SCHEMA_USES, VALIDATE, FAIL)
+        private const val LET = "\$let"
+        private val PRIMARY = listOf(COPY, FORMAT, MAP, FIRST, EACH, EACH_ENTRY, ZIP, GROUP, APPLY, CONCAT, THEN, DATE, NUMBER, TRIM, CASE, VALUE, VIEW, ENTRIES, COMPOSE, SCHEMA_MODEL, SCHEMA_USES, VALIDATE, FAIL, LET)
         private val DIRECTIVE_KEYS = PRIMARY + listOf(OF, IN, USING, BUILD, AT, WHEN, AS, WITH, WHERE, ONE, BIND, FLATTEN, BY)
 
         /** `$as`（日付の出力の形）に書ける文字: 年 y・月 M・日 d と区切り。 */
@@ -317,7 +331,7 @@ data class TransformDef(
                 require(with.toSet().size == with.size) { "$where.rules[$i].with: ${ruleLabel}受け取る値の名前に、同じ名前が 2 回あります" }
                 TransformRule(
                     id = rm["id"]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where.rules[$i].id が必要です"),
-                    conditions = parseConditions(rm["when"], "$where.rules[$i].when"),
+                    conditions = parseConditions(rm["when"], "$where.rules[$i].when", indexNames = true),
                     build = parseTemplate(rm["build"] ?: error("$where.rules[$i].build が必要です"), "$where.rules[$i].build"),
                     with = with,
                 )
@@ -360,7 +374,7 @@ data class TransformDef(
             val directives = keys.filter { it.startsWith("\$") && !it.startsWith("\$\$") }
             directives.firstOrNull { it !in DIRECTIVE_KEYS }
                 ?.let { error("$where: 未知の指示です: $it（使える指示: ${DIRECTIVE_KEYS.joinToString(", ")}。出力のキーを \$ で始めるときは \$\$ と書きます）") }
-            val conditions = parseConditions(m[WHEN], "$where.$WHEN")
+            val conditions = parseConditions(m[WHEN], "$where.$WHEN", indexNames = true)
             fun guarded(t: Template): Template = if (conditions.isEmpty()) t else Template.Guarded(conditions, t)
 
             val primary = directives.filter { it in PRIMARY }
@@ -381,7 +395,7 @@ data class TransformDef(
             }
             fun site(pathRaw: Any?, pathWhere: String): TemplateSite {
                 val text = pathRaw?.toString() ?: ""
-                // 並びの 1 件を、受け取った値の番号で読める（comments[$row].body。操作の初期値で、選んだ行の今の値を読むのに使う）
+                // [$名前]: 名前の値で、配列要素かマップのキーを指定する（comments[$row].body・current[$key]）
                 val path = if (text == "." || text.isBlank()) emptyList() else runCatching { StepPaths.parse(unescape(text), strict = false) }
                     .getOrElse { error("$pathWhere: パスとして読めません: $text") }
                 return TemplateSite(
@@ -432,6 +446,18 @@ data class TransformDef(
                     SCHEMA_MODEL -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_MODEL], "$where.$SCHEMA_MODEL")) }
                     SCHEMA_USES -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_USES], "$where.$SCHEMA_USES"), uses = true) }
                     VALIDATE -> { allow(); Template.Validate(parseTemplate(m[VALIDATE], "$where.$VALIDATE")) }
+                    LET -> {
+                        allow(BUILD)
+                        val raw = (m[LET] as? Map<*, *>)?.takeIf { it.isNotEmpty() }
+                            ?: error("$where.$LET は {名前: ひな型, …}（1つ以上）で書きます")
+                        val bindings = raw.entries.map { (k, v) ->
+                            val name = k.toString()
+                            require(PARAM_NAME.matches(name)) { "$where.$LET: 名前は英字で始まる英数字で書きます: $name" }
+                            name to parseTemplate(v, "$where.$LET.$name")
+                        }
+                        if (!m.containsKey(BUILD)) error("$where: $LET には、$BUILD（名前を読む本体のひな型）が必要です")
+                        Template.Let(bindings, parseTemplate(m[BUILD], "$where.$BUILD"))
+                    }
                     FAIL -> { allow(); Template.Fail(parseTemplate(m[FAIL], "$where.$FAIL").also { requireMessage(m[FAIL], "$where.$FAIL") }) }
                     CASE -> {
                         allow(AS)
@@ -448,7 +474,7 @@ data class TransformDef(
                             is Boolean -> o
                             else -> error("$where.$ONE は true / false で書きます")
                         }
-                        val conditions = parseConditions(m[WHERE], "$where.$WHERE")
+                        val conditions = parseConditions(m[WHERE], "$where.$WHERE", indexNames = true)
                         // $where の条件は、絞り込むビューの行を「いまの場所」にして調べる。比較値の {$copy: パス} も、$of が無ければその行から読む。
                         // 行の中のパス（values.列名 など）は同じ行の列との比較で、正しい書き方。行に無い名前（{$copy: ref}）と行そのもの（{$copy: .}）は、
                         // 行の外の値（規則が受け取った値・繰り返しの要素）を読むつもりの書き方で、条件に合う行が黙って 0 件になる。読み込みの段階で止める
@@ -581,31 +607,35 @@ data class TransformDef(
         private fun ruleName(raw: Any?, where: String): String =
             raw?.toString()?.takeIf { it.isNotBlank() } ?: error("$where には規則名を書きます")
 
-        /** 条件（1つ、または並べて「かつ」）。 */
-        fun parseConditions(raw: Any?, where: String): List<TemplateCondition> = when (raw) {
+        /**
+         * 条件（1つ、または並べて「かつ」）。indexNames は、条件の path に `[$名前]`（名前の値で配列要素・マップのキーを指定する）を書けるか。
+         * 書けるのは、名前の宣言を検査する入口（変換定義と操作）だけ。名前を受け取らない入口（レンズの絞り込み・列の each.where）では、
+         * 今までどおりパスとして読めないエラーにする（読めない名前を、黙って「無い」にしない）。
+         */
+        fun parseConditions(raw: Any?, where: String, indexNames: Boolean = false): List<TemplateCondition> = when (raw) {
             null -> emptyList()
-            is List<*> -> raw.mapIndexed { i, e -> parseCondition(e, "$where[$i]") }
-            else -> listOf(parseCondition(raw, where))
+            is List<*> -> raw.mapIndexed { i, e -> parseCondition(e, "$where[$i]", indexNames) }
+            else -> listOf(parseCondition(raw, where, indexNames))
         }
 
-        private fun parseCondition(raw: Any?, where: String): TemplateCondition {
+        private fun parseCondition(raw: Any?, where: String, indexNames: Boolean): TemplateCondition {
             val m = raw as? Map<*, *> ?: error("$where は条件のobjectである必要があります")
             if (m.containsKey("or")) {
                 if (m.size != 1) error("$where: or は単独で書きます（{or: [条件, ...]}）")
                 val list = (m["or"] as? List<*>)?.takeIf { it.size >= 2 } ?: error("$where.or は条件の配列（2つ以上）である必要があります")
-                return TemplateCondition(list.mapIndexed { i, e -> parseLeaf(e, "$where.or[$i]") })
+                return TemplateCondition(list.mapIndexed { i, e -> parseLeaf(e, "$where.or[$i]", indexNames) })
             }
-            return TemplateCondition(listOf(parseLeaf(raw, where)))
+            return TemplateCondition(listOf(parseLeaf(raw, where, indexNames)))
         }
 
-        private fun parseLeaf(raw: Any?, where: String): TemplateTest {
+        private fun parseLeaf(raw: Any?, where: String, indexNames: Boolean): TemplateTest {
             val m = raw as? Map<*, *> ?: error("$where は条件のobjectである必要があります")
             if (m.containsKey("or")) error("$where: or の入れ子は書けません（入れ子は1段まで）")
             if (m.containsKey("not")) {
                 if (m.size != 1) error("$where: not は単独で書きます（{not: 条件}）")
                 val inner = m["not"] as? Map<*, *> ?: error("$where.not は条件のobjectである必要があります")
                 if (inner.containsKey("not") || inner.containsKey("or")) error("$where.not の中に not / or は書けません（入れ子は1段まで）")
-                return parseLeaf(inner, "$where.not").copy(negated = true)
+                return parseLeaf(inner, "$where.not", indexNames).copy(negated = true)
             }
             val allowed = setOf("of", "in", "path") + CONDITION_KEYS
             m.keys.map { it.toString() }.firstOrNull { it !in allowed }
@@ -613,13 +643,18 @@ data class TransformDef(
             val given = CONDITION_KEYS.filter { ValueKind.written(m, it) }
             if (given.size != 1) error("$where: 条件（${CONDITION_KEYS.joinToString(" / ")}）のいずれか一つが必要です")
             val pathText = m["path"]?.toString() ?: ""
-            // path: $名前 は、場所の値の代わりに受け取った値・繰り返しの番号を比べる
+            // path: $名前 は、場所の値の代わりに名前の値（受け取った値・繰り返しの番号・ローカルな名前）を比べる
             val param = (parseString(pathText) as? Template.Param)?.name
             if (param != null && (m["of"] != null || m["in"] != null)) error("$where: path に \$$param を書くときは of / in を書きません")
             val site = TemplateSite(
                 of = m["of"]?.toString()?.takeIf { it.isNotBlank() },
                 inDoc = ValueExpr.parseSelector(m["in"], "$where.in"),
-                path = if (param != null || pathText == "." || pathText.isBlank()) emptyList() else parseYPath(unescape(pathText)),
+                path = when {
+                    param != null || pathText == "." || pathText.isBlank() -> emptyList()
+                    // パスの [$名前]（名前の値で配列要素・マップのキーを指定する）は、名前の宣言を検査する入口でだけ読む
+                    indexNames -> StepPaths.parse(unescape(pathText), strict = false)
+                    else -> parseYPath(unescape(pathText))
+                },
             )
             fun flag(key: String): Boolean = m[key] as? Boolean ?: error("$where.$key は true / false で書きます")
             // 比べる値: 決まった値・受け取った値（$名前）・別の場所の値（{$copy: パス, $of: 名前}。例 外側の要素の ID と比べる）
@@ -651,7 +686,11 @@ data class TransformDef(
         }
     }
 
-    /** 使っている規則名と受け取る値の名前が、すべて宣言されていること（定義の段階で点検する）。 */
+    /**
+     * 使っている規則名と名前が、すべて宣言されていること（定義の段階で点検する）。名前は、その場所で読める範囲で調べる:
+     * `$of` は、クエリの束縛名・渡される場所・ローカルな名前（with・`$let`・`$bind`）。`$名前` と `[$名前]` は、繰り返しの名前・params・ローカルな名前。
+     * `$let` の名前が、既に読める名前と重ならないことも、ここで調べる。
+     */
     private fun requireClosed(where: String) {
         val ruleIds = rules.map { it.id }.toSet()
         // 同じ名前の規則は、同じ名前の値を受け取る（当てる側は、どれが選ばれても同じ値を渡す）
@@ -660,57 +699,68 @@ data class TransformDef(
             rs.firstOrNull { it.with.toSet() != first }?.let { error("$where: 規則「$id」は、同じ名前の規則で受け取る値（with）が違います（${first.joinToString(", ").ifEmpty { "なし" }} と ${it.with.joinToString(", ").ifEmpty { "なし" }}）") }
             first
         }
-        val binds = from?.binds.orEmpty().toSet() + places
+        val queryBinds = from?.binds.orEmpty().toSet()
+        val binds = queryBinds + places
         fun checkBindings(t: Template, received: Set<String> = emptySet()) {
             (t.bindNames() - received).forEach { name ->
-                require(name in binds) { "$where: \$of / of の「$name」は、from のクエリで付けた名前ではありません（渡される場所の名前: ${places.joinToString("・").ifEmpty { "なし" }}。繰り返しの \$bind はその中だけで使えます）" }
+                require(name in binds) { "$where: \$of / of の「$name」は、from のクエリで付けた名前ではありません（渡される場所の名前: ${places.joinToString("・").ifEmpty { "なし" }}。繰り返しの \$bind と \$let の名前は、その中だけで使えます）" }
             }
         }
-        fun walk(t: Template) {
-            when (t) {
-                is Template.Literal -> Unit
-                is Template.Param -> require(t.name in params || t.name in LOOP_NAMES) {
-                    "$where: 受け取る値「\$${t.name}」が params に宣言されていません（文字 \$ で始まる値は \$\$ と書きます）"
+        fun readable(name: String, local: LocalNames): Boolean = name in params || name in LOOP_NAMES || name in local
+        fun localHint(local: LocalNames): String =
+            "ここで読める名前: ${(params + local.names).distinct().joinToString("・").ifEmpty { "なし" }}。繰り返しの中では key・index・position"
+        fun requireIndexNames(names: List<String>, local: LocalNames) = names.forEach { name ->
+            require(readable(name, local)) {
+                "$where: パスの [\$$name] の名前「$name」が宣言されていません（${localHint(local)}。[\$名前] は、名前の値で配列要素かマップのキーを指定します）"
+            }
+        }
+        fun conditions(list: List<TemplateCondition>, local: LocalNames) = list.forEach { c ->
+            c.alternatives.forEach { test ->
+                (test.operands.filterIsInstance<Template.Param>().map { it.name } + listOfNotNull(test.param)).forEach { name ->
+                    require(readable(name, local)) { "$where: 条件の「\$$name」が params に宣言されていません（${localHint(local)}）" }
                 }
-                is Template.MapOf -> t.entries.forEach { walk(it.second) }
-                is Template.ListOf -> t.items.forEach(::walk)
-                is Template.Copy -> Unit
-                is Template.Format -> t.with.forEach { walk(it.second) }
-                is Template.MapValue -> walk(t.input)
-                is Template.First -> t.options.forEach(::walk)
-                is Template.DateOf -> walk(t.input)
-                is Template.NumberOf -> walk(t.input)
-                is Template.TrimOf -> walk(t.input)
-                is Template.CaseOf -> walk(t.input)
-                is Template.ValueOf -> Unit
-                is Template.ViewRows -> t.conditions.forEach(::condition)
-                is Template.Each -> { t.rows?.let(::walk); walk(t.body) }
-                is Template.Zip -> walk(t.body)
-                is Template.Apply -> {
-                    require(t.rule in ruleIds) { "$where: 規則「${t.rule}」が rules にありません（ある規則: ${ruleIds.joinToString(", ").ifEmpty { "なし" }}）" }
-                    val expected = ruleWith.getValue(t.rule)
-                    val given = t.with.map { it.first }.toSet()
-                    require(given == expected) {
-                        "$where: 規則「${t.rule}」へ渡す値（\$with）が、規則の受け取る値（with）と合いません（渡す: ${given.joinToString(", ").ifEmpty { "なし" }}・受け取る: ${expected.joinToString(", ").ifEmpty { "なし" }}）"
+                requireIndexNames(test.site.path.filterIsInstance<ParamIndex>().map { it.name }, local)
+                test.operands.filterIsInstance<Template.Copy>().forEach { requireIndexNames(it.indexNames(), local) }
+            }
+        }
+        fun check(t: Template, start: LocalNames, label: String) {
+            t.forEachNested(start) { node, local ->
+                when (node) {
+                    is Template.Param -> require(readable(node.name, local)) {
+                        "$where: 受け取る値「\$${node.name}」が params に宣言されていません（${localHint(local)}。文字 \$ で始まる値は \$\$ と書きます）"
                     }
-                    t.with.forEach { walk(it.second) }
+                    is Template.ViewRows -> conditions(node.conditions, local)
+                    is Template.Guarded -> conditions(node.conditions, local)
+                    is Template.Apply -> {
+                        require(node.rule in ruleIds) { "$where: 規則「${node.rule}」が rules にありません（ある規則: ${ruleIds.joinToString(", ").ifEmpty { "なし" }}）" }
+                        val expected = ruleWith.getValue(node.rule)
+                        val given = node.with.map { it.first }.toSet()
+                        require(given == expected) {
+                            "$where: 規則「${node.rule}」へ渡す値（\$with）が、規則の受け取る値（with）と合いません（渡す: ${given.joinToString(", ").ifEmpty { "なし" }}・受け取る: ${expected.joinToString(", ").ifEmpty { "なし" }}）"
+                        }
+                    }
+                    else -> Unit
                 }
-                is Template.Concat -> t.parts.forEach(::walk)
-                is Template.Group -> { walk(t.input); walk(t.by); walk(t.body) }
-                is Template.EntriesOf -> walk(t.input)
-                is Template.Compose -> walk(t.input)
-                is Template.SchemaModel -> walk(t.input)
-                is Template.Validate -> walk(t.input)
-                is Template.Fail -> walk(t.input)
-                is Template.Guarded -> { t.conditions.forEach(::condition); walk(t.inner) }
+                requireIndexNames(node.indexNames(), local)
+            }
+            // $let の名前は、予約名・受け取る値・クエリの束縛名・外側のローカルな名前と重ねられない
+            t.requireLetNames("$where: $label", start) { name ->
+                when (name) {
+                    in LOOP_NAMES -> "繰り返しの中で使う名前（予約名）"
+                    in places -> "渡される場所の名前（予約名）"
+                    in params -> "変換が受け取る値（params）の名前"
+                    in queryBinds -> "from のクエリで付けた束縛名"
+                    else -> null
+                }
             }
         }
         checkBindings(build)
-        walk(build)
+        check(build, LocalNames(), "")
         rules.forEach { r ->
+            val received = LocalNames.received(r.with)
             checkBindings(Template.Guarded(r.conditions, r.build), r.with.toSet())
-            r.conditions.forEach(::condition)
-            walk(r.build)
+            conditions(r.conditions, received)
+            check(r.build, received, "規則「${r.id}」の ")
         }
     }
 
@@ -731,13 +781,5 @@ data class TransformDef(
             rules.filter { it.id == id }.forEach { visit(Template.Guarded(it.conditions, it.build), it.with.toSet()) }
         }
         return read.filterTo(LinkedHashSet()) { it in places }
-    }
-
-    private fun condition(c: TemplateCondition) {
-        c.alternatives.forEach { test ->
-            (test.operands.filterIsInstance<Template.Param>().map { it.name } + listOfNotNull(test.param)).forEach { name ->
-                require(name in params || name in LOOP_NAMES) { "条件の「\$$name」が params に宣言されていません" }
-            }
-        }
     }
 }

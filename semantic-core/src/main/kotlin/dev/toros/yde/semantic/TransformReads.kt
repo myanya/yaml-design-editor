@@ -1,6 +1,7 @@
 package dev.toros.yde.semantic
 
 import dev.toros.yde.semantic.schema.AnyIndex
+import dev.toros.yde.semantic.schema.ParamIndex
 import dev.toros.yde.semantic.schema.PathPattern
 import dev.toros.yde.semantic.schema.Projection
 import dev.toros.yde.semantic.schema.Template
@@ -20,6 +21,9 @@ import dev.toros.yde.yaml.model.parseYPath
  * - 規則（`$apply`）は、当てる場所をいまの場所にして、同じ名前の規則をすべて読む（条件で選ばれるものが実行時に決まるため）
  * - まとめ（`$group`）は、入力が場所なら、まとまりの `items[n]` をその要素として読む。入力が計算した値なら、その中の読み取りは数えない
  * - 計算した値の中（`$group` のキーなど）からの読み取りは、入力の場所に結びつかないので数えない（入力を作るところで数えている）
+ * - `$let` の値の読み取りは数える。値が `$copy` 1 つなら、名前はその場所を指す（`$with` で渡した値と同じ扱い）。それ以外は計算した値
+ * - `$名前` がローカルな名前（with・`$let`・`$bind`）を読むときは、`{$copy: ., $of: 名前}` と同じに数える
+ * - パスの `[$名前]`（名前の値で配列要素・マップのキーを指定する）は、どの子を読むかが実行時に決まるので、`[*]` として数える
  * 同じ規則が入れ子で自分を呼ぶ（値の式の組み立てなど）ときは、3 段までたどる。
  */
 object TransformReads {
@@ -37,7 +41,7 @@ object TransformReads {
     /** いまの場所。path が null なら計算した値（場所に結びつかない）。group はまとまりの要素の場所（`items[n]` が指す）。 */
     private data class Here(val path: YPath?, val group: YPath? = null)
 
-    private class Walker(def: TransformDef, private val places: Map<String, YPath>) {
+    private class Walker(private val def: TransformDef, private val places: Map<String, YPath>) {
         val reads = LinkedHashSet<String>()
         private val rules = def.rules.groupBy { it.id }
         private val active = HashMap<String, Int>()
@@ -45,7 +49,8 @@ object TransformReads {
         /** outerHere / outerBinds は、繰り返しの略記（`$each … $apply … $with`）の渡す値を計算する外側の場所。 */
         fun walk(t: Template, here: Here, binds: Map<String, Here>, outerHere: Here = here, outerBinds: Map<String, Here> = binds) {
             when (t) {
-                is Template.Literal, is Template.Param, is Template.ViewRows -> Unit
+                is Template.Literal, is Template.ViewRows -> Unit
+                is Template.Param -> named(t.name, here, binds)
                 is Template.MapOf -> t.entries.forEach { walk(it.second, here, binds) }
                 is Template.ListOf -> t.items.forEach { walk(it, here, binds) }
                 is Template.Copy -> resolve(t.site, here, binds)?.let(::record)
@@ -72,6 +77,14 @@ object TransformReads {
                 is Template.Validate -> walk(t.input, here, binds)
                 // 止めるかどうかを決める読み取りも、定義が読む場所（条件と同じ扱い）
                 is Template.Fail -> walk(t.input, here, binds)
+                is Template.Let -> {
+                    var scope = binds
+                    for ((name, value) in t.bindings) {
+                        walk(value, here, scope)
+                        scope = scope + (name to Here((value as? Template.Copy)?.let { resolve(it.site, here, scope) }))
+                    }
+                    walk(t.body, here, scope)
+                }
                 is Template.ValueOf -> t.expr.reads().forEach { g ->
                     val base = g.of?.let { binds[it]?.path ?: places[it] } ?: here.path
                     base?.let { record(it + g.path) }
@@ -126,9 +139,15 @@ object TransformReads {
 
         private fun condition(c: TemplateCondition, here: Here, binds: Map<String, Here>) {
             c.alternatives.forEach { test ->
-                if (test.param == null) resolve(test.site, here, binds)?.let(::record)
+                if (test.param == null) resolve(test.site, here, binds)?.let(::record) else named(test.param!!, here, binds)
                 test.operands.forEach { walk(it, here, binds) }
             }
+        }
+
+        /** `$名前` の読み取り: ローカルな名前（繰り返しの名前と受け取った値でないもの）は、その名前が指す場所を読む。 */
+        private fun named(name: String, here: Here, binds: Map<String, Here>) {
+            if (name in TransformDef.LOOP_NAMES || name in def.params || name !in binds) return
+            resolve(TemplateSite(of = name), here, binds)?.let(::record)
         }
 
         /** 場所の指定を、入れ物からのパスへ。計算した値の中なら null（まとまりの items[n] は、まとめた要素へ読み替える）。 */
@@ -153,7 +172,7 @@ object TransformReads {
             return element + path.drop(2).normalize()
         }
 
-        private fun YPath.normalize(): YPath = map { if (it is Int) AnyIndex else it }
+        private fun YPath.normalize(): YPath = map { if (it is Int || it is ParamIndex) AnyIndex else it }
 
         private fun record(path: YPath) {
             reads += PathPattern.pretty(path)

@@ -23,7 +23,7 @@ internal object SchemaValueForms {
         "equals" to "等しい値", "notEquals" to "等しくない値", "exists" to "存在する", "empty" to "空である", "is" to "値の種類",
         "or" to "いずれか", "not" to "否定", "\$copy" to "コピーする項目", "\$of" to "コピー元の束縛名",
         "\$in" to "コピー元の文書", "\$format" to "文字列のひな型", "\$when" to "使用条件",
-        "\$bind" to "要素に付ける名前", "\$flatten" to "子配列を連結",
+        "\$bind" to "要素に付ける名前", "\$flatten" to "子配列を連結", "\$let" to "名前を付ける値",
         "port" to "ポート名", "portSide" to "接続する面", "sourcePort" to "始点のポート", "targetPort" to "終点のポート")
     /** 表示名を持つ語（仕様の語と突き合わせるテストが読む）。 */
     val labelKeys: Set<String> get() = labels.keys
@@ -83,6 +83,7 @@ internal object SchemaValueForms {
         preset("ひな型", "数値の表記を揃える", "\$number" to "1"),
         preset("ひな型", "前後の空白を除く", "\$trim" to " 値 "),
         preset("ひな型", "条件を満たすときだけ使う", "\$when" to leaf, "\$then" to "値"),
+        preset("ひな型", "値に名前を付ける（\$let）", "\$let" to obj("name" to obj("\$copy" to "title")), "\$build" to obj("title" to "\$name")),
         preset("ひな型", "ポート付きの行", "kind" to "group", "port" to obj("\$copy" to "name"), "portSide" to "auto",
             "children" to listOf(obj("kind" to "text", "text" to obj("\$copy" to "name")))),
         preset("ひな型", "ポート間の線", "stroke" to "solid", "sourcePort" to obj("\$copy" to "column"),
@@ -105,6 +106,8 @@ internal object SchemaValueForms {
 
     fun groupFor(path: YPath): String {
         if ("initial" in path && path.lastOrNull() !in setOf("\$when", "where", "when")) return "ひな型"
+        // \$let の名前の値は、ひな型
+        if (path.size >= 2 && path[path.size - 2] == "\$let") return "ひな型"
         val key = path.lastOrNull { it is String }
         return when (key) {
             "do" -> "手順"
@@ -158,7 +161,7 @@ internal object SchemaValueForms {
 
     fun propertyNode(key: String): YNode = YamlIO.fromAny(when (key) {
         "when", "where", "\$when", "do", "match", "check", "responses" -> emptyList<Any?>()
-        "params", "in", "\$in", "\$with", "count", "not", "row" -> emptyMap<String, Any?>()
+        "params", "in", "\$in", "\$with", "\$let", "count", "not", "row" -> emptyMap<String, Any?>()
         "exists", "empty", "typed", "contains", "repeat", "\$flatten" -> true
         "limit" -> 100
         "portSide" -> "auto"

@@ -21,8 +21,11 @@ import dev.toros.yde.yaml.model.parseYPath
  */
 
 /**
- * パスの中の「受け取った値の番号」（`comments[$row]` の `[$row]`）。並びの 1 件を、操作が受け取った値で指す。
- * 番号は 0 から数える（`comments[0]` と同じ数え方）。計画のとき、その値の番号に置き換える（ActionPlanner）。
+ * パスの中の「名前の値で指定する区切り」（`comments[$row]`・`current[$key]` の `[$名前]`）。
+ * - 手のパス（書き込み。set・insert・delete・each の場所）では、操作が受け取った値のインデックス（0 から数える）で、配列要素を指定する。
+ *   計画のとき、その値のインデックスに置き換える（ActionPlanner）。
+ * - ひな型と条件の読み出しのパスでは、名前（繰り返しの名前 → 受け取った値 → ローカルな名前の順）の値で、配列要素（0 以上の整数）か
+ *   マップのキー（スカラーの文字）を指定する。たどるときに、その場所の項の種類で読む（SemanticTransform）。
  */
 data class ParamIndex(val name: String) {
     override fun toString(): String = "[\$$name]"
@@ -37,7 +40,7 @@ data class StepSite(val of: String? = null, val inDoc: DerivationSelector? = nul
     val indexParams: List<String> get() = path.filterIsInstance<ParamIndex>().map { it.name }
 }
 
-/** 手のパスの読み書き: `[$名前]`（受け取った値の番号）を含むパス。 */
+/** `[$名前]`（名前の値で指定する区切り）を含むパスの読み書き。 */
 object StepPaths {
     private val INDEX_PARAM = Regex("""\[\$([A-Za-z][A-Za-z0-9_]*)]""")
     // 読むあいだだけ、受け取った値の番号を大きな番号に置き換えて、ふつうのパスとして読む
@@ -53,16 +56,6 @@ object StepPaths {
         val plain = INDEX_PARAM.replace(text) { m -> names += m.groupValues[1]; "[${PLACEHOLDER + names.size - 1}]" }
         if (strict) require('$' !in plain) { "番号を受け取った値で指すときは [\$名前] と書きます（例 comments[\$row]）" }
         return parseYPath(plain).map { seg -> if (seg is Int && seg >= PLACEHOLDER) ParamIndex(names[seg - PLACEHOLDER]) else seg }
-    }
-
-    /**
-     * 受け取った値の番号を、その値（0 から数える整数）に置き換えたパス。値が無い・整数でないときは null（読み出しなら「無い」）。
-     */
-    fun resolve(path: YPath, params: Map<String, Any?>): YPath? {
-        if (path.none { it is ParamIndex }) return path
-        return path.map { seg ->
-            if (seg is ParamIndex) params[seg.name]?.toString()?.trim()?.toIntOrNull()?.takeIf { it >= 0 } ?: return null else seg
-        }
     }
 
     /** 読める形のパス（受け取った値の番号は `[$名前]` のまま）。 */
@@ -157,7 +150,7 @@ object ActionSteps {
             ?.let { error("$where: 未知のキーです: $it（使えるキー: ${(KINDS + "when").joinToString(", ")}）") }
         val kinds = KINDS.filter { m.containsKey(it) }
         require(kinds.size == 1) { "$where: 手の種類（${KINDS.joinToString(" / ")}）をちょうど 1 つ書きます" }
-        val conditions = TransformDef.parseConditions(m["when"], "$where.when")
+        val conditions = TransformDef.parseConditions(m["when"], "$where.when", indexNames = true)
         val kind = kinds.single()
         val body = m[kind] as? Map<*, *> ?: error("$where.$kind はobjectである必要があります")
         fun keys(vararg allowed: String) {
@@ -242,12 +235,7 @@ object ActionSteps {
     /** 手の中で受け取った値として参照している名前（宣言の点検に使う）。 */
     fun paramNames(steps: List<ActionStep>): Set<String> {
         val out = LinkedHashSet<String>()
-        fun conditions(list: List<TemplateCondition>) = list.forEach { c ->
-            c.alternatives.forEach { t ->
-                t.operands.filterIsInstance<Template.Param>().forEach { out += it.name }
-                t.param?.takeIf { it !in TransformDef.LOOP_NAMES }?.let { out += it }
-            }
-        }
+        fun conditions(list: List<TemplateCondition>) = out.addAll(list.namesRead(LocalNames()))
         fun walk(s: ActionStep) {
             conditions(s.conditions)
             when (s) {
@@ -263,6 +251,28 @@ object ActionSteps {
         steps.forEach(::walk)
         return out
     }
+
+    /** 手のひな型の中の `$let` が付けた名前（操作が受け取る値の名前と重ならないことの検査に使う）。 */
+    fun letNames(steps: List<ActionStep>): Set<String> {
+        val out = LinkedHashSet<String>()
+        fun walk(s: ActionStep) {
+            when (s) {
+                is ActionStep.Set -> out += s.value.letNames()
+                is ActionStep.Insert -> listOfNotNull(s.params, s.value).forEach { out += it.letNames() }
+                is ActionStep.Delete -> Unit
+                is ActionStep.Create -> out += s.params.letNames()
+                is ActionStep.Call -> out += s.params.letNames()
+                is ActionStep.EachMatch -> s.steps.forEach(::walk)
+                is ActionStep.EachPath -> s.steps.forEach(::walk)
+            }
+        }
+        steps.forEach(::walk)
+        return out
+    }
+
+    /** `$let` の名前が、操作が受け取る値の名前（declared）と重なっていれば、そのエラーの文。 */
+    fun letNameConflict(names: Set<String>, declared: Set<String>, where: String): String? =
+        names.firstOrNull { it in declared }?.let { "$where: \$let の名前「$it」は、操作が受け取る値（params）の名前と重なります。別の名前にします" }
 
     /**
      * 手の中で使っている束縛名（`of` / `from`。宣言の点検に使う）。中の each が付ける名前と、前の create が bind で付けた名前
@@ -314,61 +324,166 @@ object ActionSteps {
     }
 }
 
-/** ひな型と、その中に書かれたひな型を、書いた順にすべて訪ねる（条件の比較値は訪ねない）。 */
-internal fun Template.forEachNested(visit: (Template) -> Unit) {
-    visit(this)
-    when (this) {
-        is Template.Literal, is Template.Param, is Template.Copy, is Template.ValueOf, is Template.ViewRows -> Unit
-        is Template.MapOf -> entries.forEach { it.second.forEachNested(visit) }
-        is Template.ListOf -> items.forEach { it.forEachNested(visit) }
-        is Template.Format -> with.forEach { it.second.forEachNested(visit) }
-        is Template.MapValue -> input.forEachNested(visit)
-        is Template.First -> options.forEach { it.forEachNested(visit) }
-        is Template.DateOf -> input.forEachNested(visit)
-        is Template.NumberOf -> input.forEachNested(visit)
-        is Template.TrimOf -> input.forEachNested(visit)
-        is Template.CaseOf -> input.forEachNested(visit)
-        is Template.Each -> body.forEachNested(visit)
-        is Template.Zip -> body.forEachNested(visit)
-        is Template.Apply -> with.forEach { it.second.forEachNested(visit) }
-        is Template.Concat -> parts.forEach { it.forEachNested(visit) }
-        is Template.Group -> { input.forEachNested(visit); by.forEachNested(visit); body.forEachNested(visit) }
-        is Template.EntriesOf -> input.forEachNested(visit)
-        is Template.Compose -> input.forEachNested(visit)
-        is Template.SchemaModel -> input.forEachNested(visit)
-        is Template.Validate -> input.forEachNested(visit)
-        is Template.Fail -> input.forEachNested(visit)
-        is Template.Guarded -> inner.forEachNested(visit)
+/**
+ * その場所で読めるローカルな名前（`$of: 名前`・`$名前`・`[$名前]` で読む）: 規則が受け取る値（with）・繰り返しの `$bind`・`$let`。
+ * どこで付けた名前かを持つ（`$let` の名前は、ほかの名前と重ねられない。エラーの文面にも使う）。
+ */
+internal data class LocalNames(val origins: Map<String, Origin> = emptyMap()) {
+    enum class Origin(val label: String) { WITH("規則が受け取る値（with）の名前"), BIND("外側の \$bind の名前"), LET("外側の \$let の名前") }
+
+    operator fun contains(name: String): Boolean = name in origins
+    val names: Set<String> get() = origins.keys
+
+    /** 繰り返しの `$bind`（無ければそのまま）。同名は内側が優先する。 */
+    fun bound(name: String?): LocalNames = if (name == null) this else LocalNames(origins + (name to Origin.BIND))
+    fun let(name: String): LocalNames = LocalNames(origins + (name to Origin.LET))
+
+    companion object {
+        fun received(with: Collection<String>): LocalNames = LocalNames(with.associateWith { Origin.WITH })
     }
 }
 
-/** ひな型の中の、受け取った値への参照の名前。 */
+/**
+ * ひな型と、その中に書かれたひな型を、書いた順にすべて訪ねる（条件の比較値は訪ねない）。訪ねる先には、その場所で読めるローカルな名前を渡す
+ * （`$bind` は繰り返す中身、`$let` は後の値と本体。繰り返しの略記の `$with` は、繰り返しを書いた場所の名前＝outer）。
+ */
+internal fun Template.forEachNested(local: LocalNames = LocalNames(), outer: LocalNames = local, visit: (Template, LocalNames) -> Unit) {
+    visit(this, local)
+    fun Template.inner() = forEachNested(local, local, visit)
+    when (this) {
+        is Template.Literal, is Template.Param, is Template.Copy, is Template.ValueOf, is Template.ViewRows -> Unit
+        is Template.MapOf -> entries.forEach { it.second.inner() }
+        is Template.ListOf -> items.forEach { it.inner() }
+        is Template.Format -> with.forEach { it.second.inner() }
+        is Template.MapValue -> input.inner()
+        is Template.First -> options.forEach { it.inner() }
+        is Template.DateOf -> input.inner()
+        is Template.NumberOf -> input.inner()
+        is Template.TrimOf -> input.inner()
+        is Template.CaseOf -> input.inner()
+        is Template.Each -> { rows?.inner(); body.forEachNested(local.bound(bind), local, visit) }
+        is Template.Zip -> body.forEachNested(local, local, visit)
+        is Template.Apply -> with.forEach { it.second.forEachNested(if (this.outer) outer else local, visit = visit) }
+        is Template.Concat -> parts.forEach { it.inner() }
+        is Template.Group -> { input.inner(); by.inner(); body.forEachNested(local.bound(bind), local, visit) }
+        is Template.EntriesOf -> input.inner()
+        is Template.Compose -> input.inner()
+        is Template.SchemaModel -> input.inner()
+        is Template.Validate -> input.inner()
+        is Template.Fail -> input.inner()
+        is Template.Let -> {
+            var scope = local
+            for ((name, value) in bindings) {
+                value.forEachNested(scope, scope, visit)
+                scope = scope.let(name)
+            }
+            body.forEachNested(scope, scope, visit)
+        }
+        is Template.Guarded -> inner.inner()
+    }
+}
+
+/** ひな型 1 つ（中は見ない）が読み出しのパスに書いた `[$名前]` の名前。 */
+internal fun Template.indexNames(): List<String> {
+    fun names(site: TemplateSite) = site.path.filterIsInstance<ParamIndex>().map { it.name }
+    return when (this) {
+        is Template.Copy -> names(site)
+        is Template.Format -> names(site)
+        is Template.Each -> names(site)
+        is Template.Zip -> sites.flatMap { names(it.second) }
+        is Template.Apply -> names(site)
+        else -> emptyList()
+    }
+}
+
+/**
+ * 条件が名前で読む値（比べる値の `$名前`・`path: $名前`・パスの `[$名前]`）のうち、受け取った値として宣言が要る名前
+ * （操作の宣言の検査に使う）。その場所で読めるローカルな名前は除く。繰り返しの名前は、`path: $名前` とパスの `[$名前]` でだけ除く
+ * （比べる値に書いた繰り返しの名前は、今までどおり宣言が要る）。
+ */
+internal fun List<TemplateCondition>.namesRead(local: LocalNames): Set<String> {
+    val out = LinkedHashSet<String>()
+    forEach { c ->
+        c.alternatives.forEach { test ->
+            out += test.operands.filterIsInstance<Template.Param>().map { it.name }
+            val places = listOfNotNull(test.param) + test.site.path.filterIsInstance<ParamIndex>().map { it.name } +
+                test.operands.filterIsInstance<Template.Copy>().flatMap { it.indexNames() }
+            out += places.filter { it !in TransformDef.LOOP_NAMES }
+        }
+    }
+    return out.filterTo(LinkedHashSet()) { it !in local }
+}
+
+/**
+ * ひな型の中の、受け取った値への参照の名前（`$名前`・パスの `[$名前]`・条件が名前で読む値）。繰り返しの名前（key・index・position）と、
+ * その場所で読めるローカルな名前（`$bind`・`$let`）は、受け取った値ではないので除く。
+ */
 internal fun Template.paramNames(): Set<String> {
     val out = LinkedHashSet<String>()
-    forEachNested { t ->
+    forEachNested { t, local ->
+        fun use(name: String) { if (name !in TransformDef.LOOP_NAMES && name !in local) out += name }
         when (t) {
-            is Template.Param -> if (t.name !in TransformDef.LOOP_NAMES) out += t.name
-            is Template.Copy -> out += t.site.path.filterIsInstance<ParamIndex>().map { it.name }
-            is Template.Guarded -> t.conditions.forEach { c ->
-                c.alternatives.forEach { a ->
-                    a.operands.filterIsInstance<Template.Param>().forEach { out += it.name }
-                    a.param?.takeIf { it !in TransformDef.LOOP_NAMES }?.let { out += it }
+            is Template.Param -> use(t.name)
+            is Template.Guarded -> out += t.conditions.namesRead(local)
+            else -> Unit
+        }
+        t.indexNames().forEach(::use)
+    }
+    return out
+}
+
+/** ひな型の中の `$let` が付けた名前（操作が受け取る値の名前と重ならないことの検査に使う）。 */
+internal fun Template.letNames(): Set<String> {
+    val out = LinkedHashSet<String>()
+    forEachNested { t, _ -> if (t is Template.Let) out += t.bindings.map { it.first } }
+    return out
+}
+
+/**
+ * `$let` の名前が、その場所で既に読める名前と重ならないこと（変換定義と操作のひな型が共有する検査）。taken は、ローカルな名前のほかに
+ * 使われている名前 → 何の名前か（予約名・受け取る値・クエリの束縛名など。無ければ null）。`$let` の本体の中の `$bind` が、`$let` の名前と
+ * 同じ場合もエラーにする（`$bind` どうし・`$bind` と with の重なりは、内側が優先する）。label は、エラーの文面の頭（場所と規則名）。
+ */
+internal fun Template.requireLetNames(label: String, start: LocalNames = LocalNames(), taken: (String) -> String? = { null }) {
+    forEachNested(start) { t, local ->
+        when (t) {
+            is Template.Let -> {
+                var scope = local
+                for ((name, _) in t.bindings) {
+                    val clash = taken(name) ?: scope.origins[name]?.label
+                    if (clash != null) error("$label\$let の名前「$name」は、${clash}と重なります。別の名前にします")
+                    scope = scope.let(name)
                 }
             }
+            is Template.Each -> requireBindFree(t.bind, local, label)
+            is Template.Group -> requireBindFree(t.bind, local, label)
             else -> Unit
         }
     }
-    return out
+}
+
+private fun requireBindFree(bind: String?, local: LocalNames, label: String) {
+    if (bind != null && local.origins[bind] == LocalNames.Origin.LET) {
+        error("$label\$bind の名前「$bind」は、外側の \$let の名前と重なります。別の名前にします")
+    }
 }
 
 /**
  * 操作のひな型（手の値・初期値・採番の接頭辞・型の create の build・遷移の記録の値）を読む。`$fail` は書けない
  * （変換定義を止める語。操作を拒否する条件は require が持つ）。条件つきの `$fail` は、条件が成り立つ入力が届くまで評価されないので、
- * 届いたときではなく読み取りの段階で止める。
+ * 届いたときではなく読み取りの段階で止める。`$let` の名前は、繰り返しの名前・受け手（self）・外側のローカルな名前と重ねられない
+ * （操作が受け取る値の名前との重なりは、宣言を読む側が [letNames] で調べる）。
  */
 internal fun parseActionTemplate(raw: Any?, where: String): Template = TransformDef.parseTemplate(raw, where).also { template ->
-    template.forEachNested {
+    template.forEachNested { it, _ ->
         if (it is Template.Fail) error("$where: 操作のひな型では \$fail を使えません（変換定義の build・rules・checks で使います。操作を拒否する条件は require に書きます）")
+    }
+    template.requireLetNames("$where: ") { name ->
+        when (name) {
+            in TransformDef.LOOP_NAMES -> "繰り返しの中で使う名前（予約名）"
+            MethodDef.SELF -> "受け手の名前（予約名）"
+            else -> null
+        }
     }
 }
 
@@ -473,6 +588,7 @@ data class MethodDef(
             val steps = if (name == CREATE) emptyList() else ActionSteps.parse(m["do"] ?: error("$where.do（手の並び）が必要です"), "$where.do", StepScope.METHOD)
             val used = (builds.flatMap { it.paramNames() } + ActionSteps.paramNames(steps)).toSet()
             used.firstOrNull { it !in declared }?.let { error("$where: 受け取る値「\$$it」が params に宣言されていません") }
+            ActionSteps.letNameConflict((builds.flatMap { it.letNames() } + ActionSteps.letNames(steps)).toSet(), declared, where)?.let { error(it) }
             (builds.flatMap { it.bindNames() } + ActionSteps.bindNames(steps)).firstOrNull { it != SELF }
                 ?.let { error("$where: 型の操作で指せる要素は受け手（$SELF）だけです: $it") }
             return MethodDef(
@@ -710,6 +826,7 @@ data class ActionDef(
                 ?: if (lifecycle != null) emptyList() else error("$where.do（手の並び）が必要です")
             (ActionSteps.paramNames(steps) + lifecycle?.history?.paramNames().orEmpty()).firstOrNull { it !in declared }
                 ?.let { error("$where: 受け取る値「\$$it」が params に宣言されていません") }
+            ActionSteps.letNameConflict(ActionSteps.letNames(steps) + lifecycle?.history?.letNames().orEmpty(), declared, where)?.let { error(it) }
             lifecycle?.history?.bindNames()?.firstOrNull { it != (target?.bind ?: MethodDef.SELF) }
                 ?.let { error("$where.lifecycle.history: 指せる要素は受け手（${target?.bind ?: MethodDef.SELF}）だけです: $it") }
             val binds = setOfNotNull(target?.bind)
