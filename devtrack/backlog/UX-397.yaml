@@ -1,0 +1,19 @@
+id: UX-397
+title: 操作のひな型の宣言の検査が、$view の $where の中の $名前 を見ない（宣言していない名前を書いても、読み込みエラーにならない）
+status: todo
+kind: bug
+origin_on: 2026-12-01
+origin: 変換の $名前 がローカルな名前を読めるようにするときに、操作のひな型の宣言の検査（受け取る値の名前の検査）を調べたとき（レビューで事実と確認）
+memo: |-
+  事実（コードを読んだ範囲）: 操作のひな型が受け取った値として読む名前を集める Template.paramNames（semantic-core の schema/Action.kt）は、
+  条件の中の名前を Template.Guarded（$when）でだけ集める。Template.ViewRows（$view の $where）の条件は見ない。
+  変換定義の検査（TransformDef.requireClosed）は、ViewRows の条件も見ている。
+  このため、操作の手の値に { $view: 一覧, $where: [{ path: id, equals: $typo }] } と書いても、「受け取る値「$typo」が params に宣言されていません」にならない。
+  影響: 黙って通る経路は無い。操作のひな型を評価する入口（ActionPlanner）は、ビューの行の供給元を渡さないので、$view は評価のときに必ず
+  「ビュー「…」の行を受け取れません」のエラーになる（条件を評価する前に止まる）。操作のひな型に $view を書けること自体が、使えない書き方になっている。
+  対応の候補: (1) paramNames が ViewRows の条件の名前も集める（変換定義の検査と同じにする）。
+  (2) 操作のひな型では $view を読み込みエラーにする（$fail と同じく、使えない語を読み取りで止める。parseActionTemplate）。評価のときに必ずエラーになる語なので、(2) のほうが早く分かる。
+  確認の方法: 未確認（テストも CLI も無い。直すときに ActionPlannerTest か ActionIndexTest に追加する）。
+features:
+  - OP-02
+  - OP-01

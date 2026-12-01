@@ -26,7 +26,7 @@ class TransformConditionKindTest {
     private fun holds(condition: String, input: String): Boolean =
         run(definition("id: t\nbuild: { hit: { ${d}when: [$condition], ${d}then: true } }"), input) == mapOf("hit" to true)
 
-    /** 値の例（YAML の文字で書く。読み込みが決めた値の型で判定されることを確かめるため、YamlIO.parse を通す）。 */
+    /** 値の例（YAML の文字で書く。読み込みが決めた値の型で判定されることを検証するため、YamlIO.parse を通す）。 */
     private val samples = linkedMapOf(
         "abc" to "string", "''" to "string", "'true'" to "string", "'1'" to "string", "'null'" to "string", "2026-08-21" to "string", "09:30" to "string",
         "1" to "number", "0" to "number", "1.5" to "number", "-3" to "number",
@@ -135,6 +135,47 @@ class TransformConditionKindTest {
         )
         // 受け取った値が文字なら、数ではない（受け取った値の型で決まる）
         assertEquals(null, result("set: {}\nitems: []", "3")["limit"])
+    }
+
+    @Test
+    fun `レンズの絞り込みの where にも書ける`() {
+        // レンズの絞り込みは、名前を受け取らない入口（parseConditions の indexNames なし）で条件を読む
+        fun box(id: String, data: String) = LensFilters.Candidate(id, "item") {
+            SemanticTransform.TemplatePlace(YamlIO.fromAny(mapOf("id" to id, "entityType" to "item", "data" to YamlIO.parseToRaw(data))), null, emptyList())
+        }
+        val boxes = listOf(box("A", "tags: [x]"), box("B", "tags: x"), box("C", "tags: null"), box("D", "{}"))
+        fun hidden(where: String) = LensFilters.hidden(
+            listOf(LensFilter("f", "f", LensFilterMode.HIDE, TransformDef.parseConditions(YamlIO.parseToRaw(where), "filters[0].where"))), "entity", boxes,
+        )
+        assertEquals(setOf("A"), hidden("{ path: data.tags, is: array }"))
+        assertEquals(setOf("B", "C"), hidden("{ path: data.tags, is: [string, null] }"))
+        // 値が無い箱（D）は、is も not is も成り立たないので隠れない
+        assertEquals(setOf("B", "C"), hidden("{ not: { path: data.tags, is: array } }"))
+        val error = assertFailsWith<IllegalStateException> { TransformDef.parseConditions(YamlIO.parseToRaw("{ path: data.tags, is: list }"), "filters[0].where") }
+        assertTrue("filters[0].where.is は、値の種類" in error.message!!, error.message)
+    }
+
+    @Test
+    fun `段の規則の where にも書ける`() {
+        val term = YamlIO.fromAny(YamlIO.parseToRaw("entities:\n  - { id: a, tags: [x] }\n  - { id: b, tags: x }\n  - { id: c }\n  - { id: d, tags: null }"))
+        fun marked(where: String): List<Any?> {
+            val rule = TermChanges.parse(
+                YamlIO.parseToRaw("id: r\nstage: basic\nkind: rule\nchanges:\n  - each: entities\n    where: [$where]\n    set: { marked: true }"), "r.yaml",
+            )
+            val applied = TermChanges.apply(term, rule, mapOf("stage" to "basic", "by" to "r"))
+            assertEquals(emptyList(), applied.errors)
+            @Suppress("UNCHECKED_CAST")
+            val entities = (YamlIO.toAny(applied.term) as Map<String, Any?>)["entities"] as List<Map<String, Any?>>
+            return entities.filter { it["marked"] == true }.map { it["id"] }
+        }
+        assertEquals(listOf("a"), marked("{ path: tags, is: array }"))
+        assertEquals(listOf("b", "d"), marked("{ not: { path: tags, is: array } }"))
+        assertEquals(listOf("d"), marked("{ path: tags, is: null }"))
+        assertEquals(listOf("c"), marked("{ path: tags, exists: false }"))
+        val error = assertFailsWith<IllegalStateException> {
+            TermChanges.parse(YamlIO.parseToRaw("id: r\nstage: basic\nkind: rule\nchanges:\n  - each: entities\n    where: [{ path: tags, is: list }]\n    set: { marked: true }"), "r.yaml")
+        }
+        assertTrue("値の種類（string・number・boolean・null・array・map）か、その配列（1つ以上）で書きます: list" in error.message!!, error.message)
     }
 
     @Test

@@ -1,0 +1,31 @@
+id: EX-generate-condition-operand-array
+title: "equals の比べる値にしたローカルな名前が配列だと、定義のエラーになる（is の条件を前に並べると分けられる）"
+area: generation
+compare_with: [EX-generate-condition-operand-list]
+illustrates: [KW-condition.equals, KW-condition.is, KW-template.$let]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        corrections:
+          - {id: COR-001, target: FLD-title, same: FLD-title}
+          - {id: COR-002, target: FLD-memo, same: [FLD-memo]}
+      build:
+        # same が文字のものだけを比べる（is の条件が成り立たなければ、後ろの条件は評価しない）
+        guarded:
+          $each: corrections
+          $build:
+            $let: {same: {$copy: same}}
+            $build: {$when: [{path: $same, is: string}, {path: target, equals: $same}], $then: {$copy: id}}
+        # is を並べないと、COR-002 の same（配列）が equals に届いて、定義のエラーになる
+        unguarded:
+          $each: corrections
+          $build:
+            $let: {same: {$copy: same}}
+            $build: {$when: [{path: target, equals: $same}], $then: {$copy: id}}
+expect:
+  result: ok
+  generate:
+    fails: "条件 {path: target, equals: …} の比べる値 $same が配列です。equals が比べるのは、値 1 つです（配列の要素のどれかと比べるときは oneOf と書きます）"

@@ -106,6 +106,97 @@ build:
   first: {$copy: 'records[0].id'}
 ```
 
+## equals の比べる値にしたローカルな名前が配列だと、定義のエラーになる（is の条件を前に並べると分けられる）
+
+- ID: EX-generate-condition-operand-array
+- 示す仕様: KW-condition.equals・KW-condition.is・KW-template.$let
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「条件 {path: target, equals: …} の比べる値 $same が配列です。equals が比べるのは、値 1 つです（配列の要素のどれかと比べるときは oneOf と書きます）」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  corrections:
+    - {id: COR-001, target: FLD-title, same: FLD-title}
+    - {id: COR-002, target: FLD-memo, same: [FLD-memo]}
+build:
+  # same が文字のものだけを比べる（is の条件が成り立たなければ、後ろの条件は評価しない）
+  guarded:
+    $each: corrections
+    $build:
+      $let: {same: {$copy: same}}
+      $build: {$when: [{path: $same, is: string}, {path: target, equals: $same}], $then: {$copy: id}}
+  # is を並べないと、COR-002 の same（配列）が equals に届いて、定義のエラーになる
+  unguarded:
+    $each: corrections
+    $build:
+      $let: {same: {$copy: same}}
+      $build: {$when: [{path: target, equals: $same}], $then: {$copy: id}}
+```
+
+## oneOf の比べる値の配列は、$名前 でも {$copy} でも、要素を並べて比べる
+
+- ID: EX-generate-condition-operand-list
+- 示す仕様: KW-condition.oneOf・KW-condition.includesAny・KW-template.$let
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/final.yaml`
+
+```yaml
+byName:
+  - FLD-title
+  - FLD-memo
+byNameInList:
+  - FLD-title
+  - FLD-memo
+byCopy:
+  - FLD-title
+  - FLD-memo
+byCopyInList:
+  - FLD-title
+  - FLD-memo
+withLiteral:
+  - FLD-title
+  - FLD-count
+  - FLD-memo
+others:
+  - FLD-count
+tagged:
+  - FLD-title
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  allowed: [string, text]
+  fields:
+    - {id: FLD-title, type: string, tags: [text, key]}
+    - {id: FLD-count, type: int, tags: [number]}
+    - {id: FLD-memo, type: text}
+build:
+  # 4 つの書き方は同じ結果（型が allowed のどれかである項目）
+  byName:
+    $let: {allowed: {$copy: allowed}}
+    $build: {$each: fields, $build: {$when: [{path: type, oneOf: $allowed}], $then: {$copy: id}}}
+  byNameInList:
+    $let: {allowed: {$copy: allowed}}
+    $build: {$each: fields, $build: {$when: [{path: type, oneOf: [$allowed]}], $then: {$copy: id}}}
+  byCopy: {$each: fields, $build: {$when: [{path: type, oneOf: {$copy: allowed, $of: model}}], $then: {$copy: id}}}
+  byCopyInList: {$each: fields, $build: {$when: [{path: type, oneOf: [{$copy: allowed, $of: model}]}], $then: {$copy: id}}}
+  # 決まった値と並べて書ける。not も成り立つ
+  withLiteral: {$each: fields, $build: {$when: [{path: type, oneOf: [int, {$copy: allowed, $of: model}]}], $then: {$copy: id}}}
+  others: {$each: fields, $build: {$when: [{not: {path: type, oneOf: {$copy: allowed, $of: model}}}], $then: {$copy: id}}}
+  # includesAny（配列の値が、どれかを要素に持つ）。tags を書いていない FLD-memo は、決められないので選ばれない
+  tagged: {$each: fields, $build: {$when: [{path: tags, includesAny: {$copy: allowed, $of: model}}], $then: {$copy: id}}}
+```
+
 ## 依存先の定義が読み込みエラーのときは、定義が無い場合と区別して報告する
 
 - ID: EX-generate-depends-on-load-error

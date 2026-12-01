@@ -274,6 +274,31 @@ object ActionSteps {
     fun letNameConflict(names: Set<String>, declared: Set<String>, where: String): String? =
         names.firstOrNull { it in declared }?.let { "$where: \$let の名前「$it」は、操作が受け取る値（params）の名前と重なります。別の名前にします" }
 
+    /** 手のひな型の中の、繰り返しの `$bind` が付けた名前（操作が受け取る値の名前と重ならないことの検査に使う）。 */
+    fun loopBindNames(steps: List<ActionStep>): Set<String> {
+        val out = LinkedHashSet<String>()
+        fun walk(s: ActionStep) {
+            when (s) {
+                is ActionStep.Set -> out += s.value.loopBindNames()
+                is ActionStep.Insert -> listOfNotNull(s.params, s.value).forEach { out += it.loopBindNames() }
+                is ActionStep.Delete -> Unit
+                is ActionStep.Create -> out += s.params.loopBindNames()
+                is ActionStep.Call -> out += s.params.loopBindNames()
+                is ActionStep.EachMatch -> s.steps.forEach(::walk)
+                is ActionStep.EachPath -> s.steps.forEach(::walk)
+            }
+        }
+        steps.forEach(::walk)
+        return out
+    }
+
+    /**
+     * 繰り返しの `$bind` の名前が、操作が受け取る値の名前（declared）と重なっていれば、そのエラーの文。同じ名前だと、`$名前` は受け取った値を、
+     * `$of: 名前` は `$bind` の値を読む。値が渡されなかったときは `$名前` も `$bind` の値を読むので、宣言の検査で止める。
+     */
+    fun bindNameConflict(names: Set<String>, declared: Set<String>, where: String): String? =
+        names.firstOrNull { it in declared }?.let { "$where: \$bind の名前「$it」は、操作が受け取る値（params）の名前と重なります。別の名前にします" }
+
     /**
      * 手の中で使っている束縛名（`of` / `from`。宣言の点検に使う）。中の each が付ける名前と、前の create が bind で付けた名前
      * （同じ並びの後の手と、その中の手で使える）は除く。
@@ -440,12 +465,28 @@ internal fun Template.letNames(): Set<String> {
     return out
 }
 
+/** ひな型の中の、繰り返しの `$bind`（`$each`・`$eachEntry`・`$group`）が付けた名前（操作が受け取る値の名前と重ならないことの検査に使う）。 */
+internal fun Template.loopBindNames(): Set<String> {
+    val out = LinkedHashSet<String>()
+    forEachNested { t, _ ->
+        when (t) {
+            is Template.Each -> t.bind?.let { out += it }
+            is Template.Group -> t.bind?.let { out += it }
+            else -> Unit
+        }
+    }
+    return out
+}
+
 /**
  * `$let` の名前が、その場所で既に読める名前と重ならないこと（変換定義と操作のひな型が共有する検査）。taken は、ローカルな名前のほかに
  * 使われている名前 → 何の名前か（予約名・受け取る値・クエリの束縛名など。無ければ null）。`$let` の本体の中の `$bind` が、`$let` の名前と
  * 同じ場合もエラーにする（`$bind` どうし・`$bind` と with の重なりは、内側が優先する）。label は、エラーの文面の頭（場所と規則名）。
+ * bindTaken は、繰り返しの `$bind` の名前と重ねられない名前 → 何の名前か（変換が受け取る値。無ければ null）。
  */
-internal fun Template.requireLetNames(label: String, start: LocalNames = LocalNames(), taken: (String) -> String? = { null }) {
+internal fun Template.requireLetNames(
+    label: String, start: LocalNames = LocalNames(), bindTaken: (String) -> String? = { null }, taken: (String) -> String? = { null },
+) {
     forEachNested(start) { t, local ->
         when (t) {
             is Template.Let -> {
@@ -456,24 +497,24 @@ internal fun Template.requireLetNames(label: String, start: LocalNames = LocalNa
                     scope = scope.let(name)
                 }
             }
-            is Template.Each -> requireBindFree(t.bind, local, label)
-            is Template.Group -> requireBindFree(t.bind, local, label)
+            is Template.Each -> requireBindFree(t.bind, local, label, bindTaken)
+            is Template.Group -> requireBindFree(t.bind, local, label, bindTaken)
             else -> Unit
         }
     }
 }
 
-private fun requireBindFree(bind: String?, local: LocalNames, label: String) {
-    if (bind != null && local.origins[bind] == LocalNames.Origin.LET) {
-        error("$label\$bind の名前「$bind」は、外側の \$let の名前と重なります。別の名前にします")
-    }
+private fun requireBindFree(bind: String?, local: LocalNames, label: String, taken: (String) -> String?) {
+    if (bind == null) return
+    val clash = taken(bind) ?: "外側の \$let の名前".takeIf { local.origins[bind] == LocalNames.Origin.LET }
+    if (clash != null) error("$label\$bind の名前「$bind」は、${clash}と重なります。別の名前にします")
 }
 
 /**
  * 操作のひな型（手の値・初期値・採番の接頭辞・型の create の build・遷移の記録の値）を読む。`$fail` は書けない
  * （変換定義を止める語。操作を拒否する条件は require が持つ）。条件つきの `$fail` は、条件が成り立つ入力が届くまで評価されないので、
- * 届いたときではなく読み取りの段階で止める。`$let` の名前は、繰り返しの名前・受け手（self）・外側のローカルな名前と重ねられない
- * （操作が受け取る値の名前との重なりは、宣言を読む側が [letNames] で調べる）。
+ * 届いたときではなく読み取りの段階で止める。`$let` の名前は、繰り返しの名前・対象エンティティ（self）・外側のローカルな名前と重ねられない
+ * （操作が受け取る値の名前と、`$let`・`$bind` の名前の重なりは、宣言を読む側が [letNames]・[loopBindNames] で調べる）。
  */
 internal fun parseActionTemplate(raw: Any?, where: String): Template = TransformDef.parseTemplate(raw, where).also { template ->
     template.forEachNested { it, _ ->
@@ -482,7 +523,7 @@ internal fun parseActionTemplate(raw: Any?, where: String): Template = Transform
     template.requireLetNames("$where: ") { name ->
         when (name) {
             in TransformDef.LOOP_NAMES -> "繰り返しの中で使う名前（予約名）"
-            MethodDef.SELF -> "受け手の名前（予約名）"
+            MethodDef.SELF -> "対象エンティティの名前（予約名）"
             else -> null
         }
     }
@@ -590,6 +631,7 @@ data class MethodDef(
             val used = (builds.flatMap { it.paramNames() } + ActionSteps.paramNames(steps)).toSet()
             used.firstOrNull { it !in declared }?.let { error("$where: 受け取る値「\$$it」が params に宣言されていません") }
             ActionSteps.letNameConflict((builds.flatMap { it.letNames() } + ActionSteps.letNames(steps)).toSet(), declared, where)?.let { error(it) }
+            ActionSteps.bindNameConflict((builds.flatMap { it.loopBindNames() } + ActionSteps.loopBindNames(steps)).toSet(), declared, where)?.let { error(it) }
             (builds.flatMap { it.bindNames() } + ActionSteps.bindNames(steps)).firstOrNull { it != SELF }
                 ?.let { error("$where: 型の操作で指せる要素は受け手（$SELF）だけです: $it") }
             return MethodDef(
@@ -828,6 +870,7 @@ data class ActionDef(
             (ActionSteps.paramNames(steps) + lifecycle?.history?.paramNames().orEmpty()).firstOrNull { it !in declared }
                 ?.let { error("$where: 受け取る値「\$$it」が params に宣言されていません") }
             ActionSteps.letNameConflict(ActionSteps.letNames(steps) + lifecycle?.history?.letNames().orEmpty(), declared, where)?.let { error(it) }
+            ActionSteps.bindNameConflict(ActionSteps.loopBindNames(steps) + lifecycle?.history?.loopBindNames().orEmpty(), declared, where)?.let { error(it) }
             lifecycle?.history?.bindNames()?.firstOrNull { it != (target?.bind ?: MethodDef.SELF) }
                 ?.let { error("$where.lifecycle.history: 指せる要素は受け手（${target?.bind ?: MethodDef.SELF}）だけです: $it") }
             val binds = setOfNotNull(target?.bind)

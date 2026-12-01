@@ -1,0 +1,25 @@
+id: UX-399
+title: 変換の条件で、値 1 つと比べる条件（equals など）の比べる値 {$copy} に配列・マップが届いても、エラーにならず、黙って成り立たない（$名前 のローカルな名前は定義のエラー）
+status: todo
+kind: spec
+origin_on: 2026-12-01
+origin: 条件の比べる値の配列の扱いを $名前 と {$copy} でそろえる修正（$let・$名前 のレビューの指摘）で、{$copy} の側をエラーにしたら、サンプルの生成が止まったとき
+memo: |-
+  今の動作: 値 1 つと比べる条件（equals・notEquals・gt・gte・lt・lte・matches・startsWith・endsWith・contains・includes）の比べる値について、
+  - ローカルな名前（$名前。規則の with・$let・$bind）が配列・マップなら、定義のエラー（「条件 {path: …, equals: …} の比べる値 $名前 が配列です。…」）。
+  - 場所の値（{$copy: パス, $of: 名前}）が配列・マップなら、エラーにならず、条件は決められない（成り立たない。not でも成り立たない）。今までどおり。
+  値の配列を受け取る条件（oneOf・includesAny）は、どちらの書き方でも、配列は要素を並べ、マップと配列の中の配列・マップは定義のエラーにそろえた。
+  そろえなかった理由（事実）: {$copy} の側もエラーにすると、samples/todos-sysdev の生成が定義のエラーで止まる（サンプルの結合テスト 11 件が失敗した）。
+  比べる値にマップが届く条件が、成り立たないことに依存している定義が 2 つある（配列が届く条件は無かった。samples の generate --check とサンプルのテスト全体で調べた）。
+  - .yde/transforms/design/detail/detail-table-access.yaml の規則 physical-find-table: { path: values.record.originalName, equals: { $copy: ., $of: name } } と
+    { path: values.record.name, equals: { $copy: ., $of: name } }。木をたどる規則 physical-walk が、counts・via の値（テーブルの名前のほかに、マップのこともある）を name として渡す。
+  - .yde/transforms/design/detail/application-access.yaml の input: { path: id, equals: { $copy: ., $of: ref } }（ref にマップが届く）。
+  影響: {$copy} を比べる値にした条件を $fail の前に書くと、値が配列・マップのときに、違反が黙って通る。マニュアルと語の仕様には、値の種類の条件（is）を前に並べると書いた。
+  対応の候補: 上の 2 つの定義で、マップを渡さないようにするか、is の条件を前に並べる（サンプルの修正）。そのあとで、{$copy} の側も定義のエラーにする
+  （SemanticTransform の Run.operands。Template.Copy の、値 1 つと比べる条件の分岐を terms に通すだけ）。
+  確認の方法: テスト（TransformConditionOperandTest「値 1 つと比べる条件に 場所の値の配列やマップが届いても 今までどおり決められない」が、今の動作を固定している。直したら、このテストの期待値も直す）。
+features:
+  - C-15
+spec:
+  - KW-condition.equals
+  - KW-condition.notEquals

@@ -61,8 +61,9 @@ import java.text.DecimalFormat
  *                                         （読むと「無い」）。名前は、予約名・受け取る値・クエリの束縛名・外側の `$let` / `$bind` と重ねられない
  *   {$when: 条件, $then: ひな型}          条件に合うときだけ、その値
  * 場所の指定には、`$of: 束縛名`（クエリで付けた名前。省略＝いまの場所）と `$in: {schemaId, fileGlob}`（どの文書の出現か）を添えられる。
- * 文字列 `$名前` は、名前の値への参照。読む順は、繰り返しの名前（下）→ 受け取った値（params）→ ローカルな名前（規則が受け取った値＝with・
- * `$let`・`$bind`）。ローカルな名前は `{$copy: ., $of: 名前}` と同じで、配列・マップは部分木をコピーする。`$$` は文字 `$`（出力のキーや値を `$` で始めたいとき）。
+ * 文字列 `$名前` は、名前の値への参照。読めるのは、繰り返しの名前（下）・受け取った値（params）・ローカルな名前（規則が受け取った値＝with・
+ * `$let`・`$bind`）。ローカルな名前は、前の 2 つと重ねられない（定義のエラー）。ローカルな名前は `{$copy: ., $of: 名前}` と同じで、配列・マップは
+ * 部分木をコピーする。`$$` は文字 `$`（出力のキーや値を `$` で始めたいとき）。
  * パスの `[$名前]` は、同じ順で読んだ名前の値で、配列要素（0 以上の整数）かマップのキー（スカラーの文字）を指定する（`{$copy: 'current[$key]', $of: target}`）。
  * 読めない名前の `$名前` と `[$名前]` は、定義のエラー。
  * 繰り返しの中では `$key`（マップの項目のキー）と `$index`（配列の番号。0 始まり）と `$position`（何番目か。1 始まり）が使える。
@@ -72,7 +73,11 @@ import java.text.DecimalFormat
  * contains / lt / lte / gt / gte。`{not: 条件}`・`{or: [条件, …]}`。並べて書けば「かつ」）。`of` は省略できる（いまの場所）。
  * `is` は値の種類（string・number・boolean・null・array・map。1 つか配列）で、値があれば必ず決まる（値が無ければ、`not` でも成り立たない）。
  * `path` に `$名前` を書くと、場所の値の代わりに名前の値（受け取った値・繰り返しの番号・ローカルな名前）を比べる（例 `{path: $index, gt: 0}`）。
- * 比べる値の `$名前` がローカルな名前のとき、スカラーはその文字、配列は要素を並べたもの（oneOf など）、マップは比べられない（成り立たない）。
+ * 比べる値のローカルな名前（`$名前`）と場所の値（`{$copy: パス, $of: 名前}`）は、スカラーならその文字。値の配列を受け取る条件（oneOf・includesAny）では、
+ * どちらの配列も要素を並べる（`oneOf: $allowed`・`oneOf: [{$copy: allowed}]`）。マップと、配列の中の配列・マップは、評価のときに定義のエラー。
+ * 値 1 つと比べる条件（equals・notEquals・gt など）では、ローカルな名前の配列・マップは定義のエラー、場所の値の配列・マップは、今までどおり
+ * 決められない（成り立たない）。配列・マップになる値は、値の種類の条件 is を前に並べて分ける。受け取った値（params）の配列は、今までどおり
+ * 要素を並べ、値 1 つと比べる条件は先頭の要素と比べる。
  */
 
 /** 値を読む場所の指定: どの束縛の（null＝いまの場所）・どの文書の出現の・どのパスか。 */
@@ -219,7 +224,8 @@ data class TemplateCondition(val alternatives: List<TemplateTest>)
 
 /**
  * 名前を付けた規則。同じ名前の規則を複数書くと、上から順に条件（when）を調べ、最初に合ったものを使う。
- * with は受け取る値の名前（当てる側が `$with` で渡す。規則の中と条件で `$of: 名前` で読む）。同じ名前の規則は同じ名前を受け取る。
+ * with は受け取る値の名前（適用する側が `$with` で渡す。規則の中と条件で `$of: 名前`・`$名前` で読む）。同じ名前の規則は同じ名前を受け取る。
+ * 変換が受け取る値（params）と同じ名前にはできない。
  */
 data class TransformRule(val id: String, val conditions: List<TemplateCondition>, val build: Template, val with: List<String> = emptyList())
 
@@ -337,6 +343,10 @@ data class TransformDef(
                         "$where.rules[$i].with: ${ruleLabel}受け取る値の名前「$name」は予約名です（予約名: ${(LOOP_NAMES + places).joinToString("・")}）。別の名前にします"
                     }
                     require(PARAM_NAME.matches(name)) { "$where.rules[$i].with: ${ruleLabel}受け取る値の名前は、英字で始まる英数字で書きます: $name" }
+                    // 同じ名前だと、$名前 は params の値を、$of: 名前 は with の値を読む（黙って別の値を読む書き方を止める）
+                    require(name !in params) {
+                        "$where.rules[$i].with: ${ruleLabel}受け取る値の名前「$name」は、変換が受け取る値（params）の名前と重なります。別の名前にします"
+                    }
                 }
                 require(with.toSet().size == with.size) { "$where.rules[$i].with: ${ruleLabel}受け取る値の名前に、同じ名前が 2 回あります" }
                 TransformRule(
@@ -706,7 +716,8 @@ data class TransformDef(
     /**
      * 使っている規則名と名前が、すべて宣言されていること（定義の段階で点検する）。名前は、その場所で読める範囲で調べる:
      * `$of` は、クエリの束縛名・渡される場所・ローカルな名前（with・`$let`・`$bind`）。`$名前` と `[$名前]` は、繰り返しの名前・params・ローカルな名前。
-     * `$let` の名前が、既に読める名前と重ならないことも、ここで調べる。
+     * `$let` の名前が、既に読める名前と重ならないことと、繰り返しの `$bind` の名前が params と重ならないことも、ここで調べる
+     * （規則の with と params の重なりは、規則を読むところで調べる）。
      */
     private fun requireClosed(where: String) {
         val ruleIds = rules.map { it.id }.toSet()
@@ -760,8 +771,11 @@ data class TransformDef(
                 }
                 requireIndexNames(node.indexNames(), local)
             }
-            // $let の名前は、予約名・受け取る値・クエリの束縛名・外側のローカルな名前と重ねられない
-            t.requireLetNames("$where: $label", start) { name ->
+            // $let の名前は、予約名・受け取る値・クエリの束縛名・外側のローカルな名前と重ねられない。$bind の名前は、受け取る値と重ねられない
+            t.requireLetNames(
+                "$where: $label", start,
+                bindTaken = { name -> if (name in params) "変換が受け取る値（params）の名前" else null },
+            ) { name ->
                 when (name) {
                     in LOOP_NAMES -> "繰り返しの中で使う名前（予約名）"
                     in places -> "渡される場所の名前（予約名）"

@@ -103,7 +103,11 @@ object SchemaModels {
      *
      * 型の解決は、渡した定義と組込みの型だけで行う（ワークスペースの型は補わない。名前付きの型を使う定義は schemas に渡す）。
      * ほかの文書を読む検査（参照先の存在・ID の重複・ファイルの存在）と、型の constraints（要素ごとの検査）は行わない。
-     * 入力の誤り（field が無い・未知のキー）と、schemas の側のエラーは、項目の違反として返さず、定義のエラー（例外）にする。
+     * 属性の値が配列・マップのとき（`maxLength: [1]`・`pattern: [a]`）は、本体の読み取りとメタスキーマの検証が指摘しないので、この検査も指摘しない
+     * （人が書いた値を検査する定義は、先に値の種類の条件 `is` で止める）。
+     * 入力エラー（field が無い・未知のキー）と、schemas の側のエラーは、項目の違反として返さず、定義のエラー（例外）にする。
+     * 項目の定義の読み込みエラーのうち、1〜3 の文面にできないもの（スキーマをまとめて読むときの検査。例 where の state が指す State が無い）も、
+     * 定義のエラーにする（文面は「項目の定義（field）を読み込めません」）。
      */
     fun fieldIssues(input: YNode): YNode {
         val op = "\$fieldIssues"
@@ -135,9 +139,16 @@ object SchemaModels {
             "root" to linkedMapOf("type" to "object", "fields" to listOf(fieldRaw)),
         )
 
-        // 1) 読み取り: 読み取れない定義（unique: abc など）は、その文面 1 件で終わる
-        runCatching { SchemaDocuments.parseRaw(schemaRaw, FIELD_SCHEMA_ID, FIELD_SCHEMA_FILE, null, BuiltinSchemaResources.metaSchemaTree) }
-            .onFailure { return messages(listOf(it.message ?: it.toString())) }
+        // 1) 読み取り: 読み取れない定義（unique: abc など）は、その文面 1 件で終わる。違反の文面にするのは、読み取りが定義のエラーとして
+        //    投げる例外（error＝IllegalStateException・require＝IllegalArgumentException）だけ。それ以外（NullPointerException など）は
+        //    内部の不具合なので、項目の違反にせず、そのまま投げる
+        try {
+            SchemaDocuments.parseRaw(schemaRaw, FIELD_SCHEMA_ID, FIELD_SCHEMA_FILE, null, BuiltinSchemaResources.metaSchemaTree)
+        } catch (e: IllegalStateException) {
+            return messages(listOf(e.message ?: e.toString()))
+        } catch (e: IllegalArgumentException) {
+            return messages(listOf(e.message ?: e.toString()))
+        }
 
         // 渡したスキーマ文書と一緒に、既存の読み込み（型のリンク・定義の検査）へ渡す
         val sources = mutableListOf<Pair<DocumentId, String>>()
@@ -161,7 +172,15 @@ object SchemaModels {
         val fieldPath = "root.$FIELD_KEY"
         val (inField, outside) = own.partition { it.path == fieldPath || it.path.startsWith("$fieldPath.") }
         val others = built.errors.filter { it !in ownErrors } + outside.map { "${it.path}: ${it.message}" }
-        require(schema != null && others.isEmpty()) { "$op: schemas を解決できません\n${others.joinToString("\n")}" }
+        require(schema != null && others.isEmpty()) {
+            // schemas を渡していないか、どのエラーも検査用のスキーマ文書のものなら、項目の定義の側の読み込みエラー
+            // （スキーマの定義の検査のほかの、読み込みの検査。例 where の state が指す State が無い）。検査用のスキーマ文書の場所は、文面から外す
+            val ownSide = given.isEmpty() || (others.isNotEmpty() && others.all { FIELD_SCHEMA_FILE in it })
+            if (ownSide) {
+                val own = others.map { it.removePrefix("$FIELD_SCHEMA_PATH: ").removePrefix("$FIELD_SCHEMA_FILE: ") }
+                "$op: 項目の定義（field）を読み込めません\n${own.joinToString("\n")}".trimEnd()
+            } else "$op: schemas を解決できません\n${others.joinToString("\n")}"
+        }
         val found = mutableListOf<String>()
         found += inField.map { issue ->
             // 項目の子の定義の違反には、項目からの相対の場所を付ける（項目そのものの違反には付けない）

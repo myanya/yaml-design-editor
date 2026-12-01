@@ -11,6 +11,7 @@ import dev.toros.yde.semantic.schema.NameCase
 import dev.toros.yde.semantic.schema.ParamIndex
 import dev.toros.yde.semantic.schema.Projection
 import dev.toros.yde.semantic.schema.QueryNodeKind
+import dev.toros.yde.semantic.schema.StepPaths
 import dev.toros.yde.semantic.schema.Template
 import dev.toros.yde.semantic.schema.TemplateCondition
 import dev.toros.yde.semantic.schema.TemplateSite
@@ -230,8 +231,8 @@ object SemanticTransform {
 
         /**
          * `$名前`・`[$名前]`・条件の `path: $名前` が読む、名前の値。読む順は、繰り返しの名前（key・index・position）→ 受け取った値（params）→
-         * ローカルな名前（規則が受け取った値＝with・`$let`・`$bind`）。前の 2 つは、ローカルな名前より先に読む
-         * （規則の with と params に同じ名前がある既存の定義は、今までどおり params を読む）。
+         * ローカルな名前（規則が受け取った値＝with・`$let`・`$bind`）。ローカルな名前は、前の 2 つと重ねられない
+         * （読み込みの検査が止める。検査を通らない入口では、[let]・[requireBindFree] が評価のときに止める）。
          */
         private fun named(name: String, loop: Map<String, Any?>): YNode? = when {
             name in loop -> loop[name]?.let { YamlIO.fromAny(it) }
@@ -284,9 +285,18 @@ object SemanticTransform {
             return try { run() } finally { if (previous == null) outerPassed.remove(a) else outerPassed[a] = previous }
         }
 
+        /**
+         * `$bind` の名前が、受け取った値と重ならないこと。重なると、`$名前` は受け取った値を、`$of: 名前` は `$bind` の値を読む。
+         * 読み込みの検査（変換定義と操作の宣言）が止めるが、検査を通らない入口でも、黙って別の値を読まないように、ここでもエラーにする。
+         */
+        private fun requireBindFree(name: String) {
+            if (name in def.params) error("変換「${def.id}」: \$bind の名前「$name」は、受け取る値と重なります。別の名前にします")
+        }
+
         /** 局所的な名前は繰り返す中身だけで有効。同名の外側の場所は、評価後に戻す。 */
         private fun boundBody(t: Template.Each, child: TemplatePlace, out: YPath, loop: Map<String, Any?>): YNode? {
             val name = t.bind ?: return build(t.body, child, out, loop)
+            requireBindFree(name)
             val previous = localBindings.put(name, child)
             return try { build(t.body, child, out, loop) } finally {
                 if (previous == null) localBindings.remove(name) else localBindings[name] = previous
@@ -497,7 +507,7 @@ object SemanticTransform {
          * 値に名前を付ける（`$let`）。値は、書いた順に 1 回ずつ、いまの場所で組み立てる（本体が読まない値も組み立てるので、値の中の
          * `$fail`・`$validate` はここで止まる）。後の値は前の名前を読める。値が「無い」名前は束縛しない（読むと「無い」）。
          * 名前は本体の中だけで読め、本体の後で外す。値は出力ではないので、値を組み立てる間の来歴は捨てる（名前から読んだ値の来歴は、
-         * `$with` で渡した値と同じく文書を持たない）。名前が、渡された束縛（クエリの束縛名・渡される場所・操作の受け手）や受け取った値と
+         * `$with` で渡した値と同じく文書を持たない）。名前が、渡された束縛（クエリの束縛名・渡される場所・操作の対象エンティティ）や受け取った値と
          * 重なる定義は、読み込みの検査を通らない入口（操作のひな型）でも黙って読み替えないように、ここでもエラーにする。
          */
         private fun let(t: Template.Let, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): YNode? {
@@ -537,7 +547,7 @@ object SemanticTransform {
             val items = mutableListOf<YNode>()
             groups.values.forEachIndexed { i, (key, members) ->
                 val place = TemplatePlace(YNode.Map(linkedMapOf("key" to key, "items" to YNode.Seq(members))), null, emptyList())
-                val previous = t.bind?.let { localBindings.put(it, place) }
+                val previous = t.bind?.let { requireBindFree(it); localBindings.put(it, place) }
                 try {
                     build(t.body, place, out + items.size, loop + ("index" to i) + ("position" to i + 1))?.let { items += it }
                 } finally {
@@ -656,7 +666,63 @@ object SemanticTransform {
         private fun evaluate(test: TemplateTest, here: TemplatePlace?, loop: Map<String, Any?>): Boolean? {
             // path: $名前 は、名前の値（繰り返しの番号・受け取った値・ローカルな名前）を比べる
             val node = if (test.param != null) named(test.param, loop) else place(test.site, here, loop)?.node
-            fun operands(): List<String?> = test.operands.flatMap { operand ->
+            return when (test.kind) {
+                TemplateTest.Kind.EXISTS -> (node != null) == test.flag
+                TemplateTest.Kind.EMPTY -> SemanticExpression.isEmpty(node) == test.flag
+                // 値の種類: 値があれば必ず決まる（配列・マップ・null・空文字でも）。値が無ければ決められない（否定でも成り立たない）
+                TemplateTest.Kind.IS -> node?.let { ValueKind.of(it) in test.kinds }
+                // 比べる値は、path の値が決められないときも先に読む（ローカルな名前の配列・マップが届く定義を、path の値によらず定義のエラーにする）
+                TemplateTest.Kind.EQUALS -> operands(test, "equals", here, loop).firstOrNull().let { right -> scalarText(node)?.let { text -> right?.let { text == it } } }
+                TemplateTest.Kind.NOT_EQUALS -> operands(test, "notEquals", here, loop).firstOrNull().let { right -> scalarText(node)?.let { text -> right?.let { text != it } } }
+                TemplateTest.Kind.TEST -> {
+                    val op = test.op!!
+                    val rights = operands(test, op.id, here, loop, list = op.listRight, any = if (op.arrayLeft) "includesAny" else "oneOf")
+                    // 配列を受け取る条件（includes / includesAny）は、場所の配列の要素で比べる（where・check と同じ）
+                    if (op.arrayLeft) (node as? YNode.Seq)?.let { seq -> SemanticExpression.testArray(seq.items.map { scalarText(it) }, rights) }
+                    else scalarText(node)?.let { text -> SemanticExpression.test(op, text, rights) }
+                }
+            }
+        }
+
+        /**
+         * 条件の比べる値（文字。「無い」・null・空文字は null＝決められない）。key は条件のキー（エラーの文面に出す）、list は値の配列を受け取る条件か
+         * （oneOf・includesAny）。
+         * - 決まった値は、その文字。受け取った値（params）と繰り返しの名前は、今までどおり（配列は要素を並べ、値 1 つと比べる条件は先頭の要素と比べる）
+         * - ローカルな名前（with・`$let`・`$bind`）の `$名前` と、場所の値（`{$copy: パス, $of: 名前}`）のスカラーは、その文字
+         * - list の条件では、どちらの配列も、要素（スカラー）を並べる。マップと、配列の中の配列・マップは、比べられないので定義のエラー
+         * - 値 1 つと比べる条件では、ローカルな名前の配列・マップは定義のエラー（黙って「成り立たない」にすると、`$fail` の前の条件で違反が通る）。
+         *   場所の値の配列・マップは、今までどおり「決められない」（既存の定義が、マップが届く条件が成り立たないことに依存している）
+         */
+        private fun operands(
+            test: TemplateTest, key: String, here: TemplatePlace?, loop: Map<String, Any?>,
+            list: Boolean = false,
+            /** 配列の要素のどれかと比べる条件のキー（エラーの文面に出す案内）。 */
+            any: String = "oneOf",
+        ): List<String?> {
+            fun written(operand: Template): String = when (operand) {
+                is Template.Param -> "\$${operand.name}"
+                is Template.Copy -> "{\$copy: " + (if (operand.site.path.isEmpty()) "." else StepPaths.pretty(operand.site.path)) +
+                    operand.site.of?.let { ", \$of: $it" }.orEmpty() + "}"
+                else -> operand.toString()
+            }
+            fun reject(operand: Template, found: String): Nothing {
+                val path = test.param?.let { "\$$it" } ?: if (test.site.path.isEmpty()) "." else StepPaths.pretty(test.site.path)
+                val accepts = if (list) "$key が比べるのは、値か、スカラーの値の配列です"
+                else "$key が比べるのは、値 1 つです（配列の要素のどれかと比べるときは $any と書きます）"
+                error(
+                    "変換「${def.id}」: 条件 {path: $path, $key: …} の比べる値 ${written(operand)} が${found}です。$accepts。" +
+                        "配列・マップになる値と比べるときは、この条件の前に、値の種類の条件（is）を並べます",
+                )
+            }
+            fun terms(operand: Template, node: YNode?): List<String?> = when (node) {
+                null -> listOf(null)
+                is YNode.Scalar -> listOf(scalarText(node))
+                is YNode.Seq -> if (!list) reject(operand, "配列") else node.items.map { item ->
+                    if (item is YNode.Scalar) scalarText(item) else reject(operand, if (item is YNode.Seq) "配列の中に配列がある値" else "配列の中にマップがある値")
+                }
+                is YNode.Map -> reject(operand, "マップ")
+            }
+            return test.operands.flatMap { operand ->
                 when (operand) {
                     is Template.Literal -> listOf(operand.value?.toString())
                     is Template.Param -> if (operand.name in loop || operand.name in def.params) {
@@ -664,26 +730,14 @@ object SemanticTransform {
                             is Collection<*> -> v.map { it?.toString() }
                             else -> listOf(v?.toString())
                         }
-                    } else when (val v = localBindings[operand.name]?.node) {
-                        // ローカルな名前: スカラーはその文字、配列は要素を並べる（受け取った値の配列と同じ）。マップと「無い」は比べられない
-                        is YNode.Seq -> v.items.map { scalarText(it) }
-                        else -> listOf(v?.let(::scalarText))
+                    } else terms(operand, localBindings[operand.name]?.node)
+                    // 別の場所の値（外側の要素の ID など）。値 1 つと比べる条件では、配列・マップは今までどおり「決められない」
+                    // （エラーにすると、マップが届く条件が成り立たないことに依存している既存の定義の結果が変わる）
+                    is Template.Copy -> place(operand.site, here, loop)?.node.let { found ->
+                        if (list) terms(operand, found) else listOf(found?.let(::scalarText))
                     }
-                    // 別の場所の値（外側の要素の ID など）
-                    is Template.Copy -> listOf(place(operand.site, here, loop)?.node?.let(::scalarText))
                     else -> listOf(null)
                 }
-            }
-            return when (test.kind) {
-                TemplateTest.Kind.EXISTS -> (node != null) == test.flag
-                TemplateTest.Kind.EMPTY -> SemanticExpression.isEmpty(node) == test.flag
-                // 値の種類: 値があれば必ず決まる（配列・マップ・null・空文字でも）。値が無ければ決められない（否定でも成り立たない）
-                TemplateTest.Kind.IS -> node?.let { ValueKind.of(it) in test.kinds }
-                TemplateTest.Kind.EQUALS -> scalarText(node)?.let { text -> operands().firstOrNull()?.let { text == it } }
-                TemplateTest.Kind.NOT_EQUALS -> scalarText(node)?.let { text -> operands().firstOrNull()?.let { text != it } }
-                // 配列を受け取る条件（includes / includesAny）は、場所の配列の要素で比べる（where・check と同じ）
-                TemplateTest.Kind.TEST -> if (test.op!!.arrayLeft) (node as? YNode.Seq)?.let { seq -> SemanticExpression.testArray(seq.items.map { scalarText(it) }, operands()) }
-                    else scalarText(node)?.let { text -> SemanticExpression.test(test.op, text, operands()) }
             }
         }
 

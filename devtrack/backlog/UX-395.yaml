@@ -12,7 +12,11 @@ memo: |-
   原因: SchemaTreeParser が (m["maxLength"] as? Number)?.toInt() のように読むので、数でない値は「書いていない」と同じになる（minLength・min・max も同じ）。
   影響: 読み込みエラーだけを見る入口（generate の $schemaModel・$validate の「スキーマを解決できません」）では、再現 1 が通る
   （$validate は、その後の文書の検証でメタスキーマのエラーを拾う。$fieldIssues は、メタスキーマの検証を行うので再現 1 を違反として返すが、再現 2 は既定では返さない。warnings: true で警告が返る）。
-  対応の候補: 読み取りで、数でない値を読み込みエラーにする（「maxLength は整数で書きます: abc」）。設計画面で値を入力している途中の文書が読み込みエラーになるかどうかを、先に確かめる。
+  対応の候補: 読み取りで、数でない値を読み込みエラーにする（「maxLength は整数で書きます: abc」）。設計画面で値を入力している途中の文書が読み込みエラーになるかどうかを、先に検証する。
   確認の方法: CLI（一時のワークスペースで validate）とテスト（GenerationFieldIssuesTest が、いまの動作を固定している）。画面では見ていない。
+  追記（2026-12-01。$fieldIssues のレビュー）: 値が配列・マップのときも、読み取りは同じく無視する（maxLength: [1]・min: [1]・minLength: { a: 1 }）。
+  このときは、メタスキーマの検証も指摘しない（UX-393。警告も出ない）ので、スキーマ文書の検証でも $fieldIssues でも、何も出ない（warnings: true でも空の配列）。
+  pattern は値を文字にして読むので、pattern: [a] は正規表現 [a] として読み（警告「「形式（正規表現）」はスカラー値を想定しています」だけ）、pattern: { a: 1 } は「pattern が正規表現として不正です: {a=1}」になる。
+  テスト: GenerationFieldIssuesTest「属性の値が配列やマップのときは 指摘しないことがある」。manual/generate.md「項目の定義を検査する」に、属性ごとに is で先に検査すると書いた。
 features:
   - S-04

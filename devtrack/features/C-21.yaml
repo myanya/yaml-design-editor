@@ -43,7 +43,7 @@ tests:
   - name: GenerationFailTest
     note: $fail の文面のエラーと依存する定義の停止・書き込まないこと、input・build・checks・規則ライブラリの規則・段の規則とオーバーライドでの停止、checks の評価の回数と順・失敗をすべて集めること・値を使わないこと・element の拒否、系譜
   - name: GenerationFieldIssuesTest
-    note: $fieldIssues の定義の違反（読み取り・定義の検査・メタスキーマ）と値の違反の文面、子の定義の相対の場所、warnings、型の解決と schemas、入力の誤りと schemas の側のエラーが定義のエラーになること、checks・build・input・規則ライブラリの規則での使用
+    note: $fieldIssues の定義の違反（読み取り・定義の検査・メタスキーマ）と値の違反の文面、子の定義の相対の場所、warnings、型の解決と schemas、入力エラーと schemas の側のエラーが定義のエラーになること、属性の値が配列・マップのとき、結果の使い回しが値の型を区別すること、checks・build・input・規則ライブラリの規則での使用
   - name: GeneratorLoadIssuesTest
     note: 読み込めない生成の定義が、アプリの検証の指摘と生成の errors に同じ文面で出ること
   - name: OpenDocumentLoadErrorsTest

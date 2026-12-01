@@ -251,24 +251,46 @@ class TransformRuleWithTest {
     }
 
     @Test
-    fun `params と同じ名前の with は 今までどおり params を読む`() {
+    fun `params と同じ名前の with と bind は 読み込みエラーになる`() {
+        fun error(text: String) = assertFailsWith<RuntimeException> { parse(text.trimIndent()) }.message!!
+        // 同じ名前だと、${d}名前 は params の値を、${d}of: 名前 は with の値を読む。黙って別の値を読む書き方なので、読み込みで止める
+        assertEquals(
+            "transform.rules[0].with: 規則「r」の受け取る値の名前「mode」は、変換が受け取る値（params）の名前と重なります。別の名前にします",
+            error(
+                """
+                id: t
+                params: [mode]
+                build: { ${d}apply: r, ${d}with: { mode: 渡した値 } }
+                rules:
+                  - { id: r, with: [mode], build: { named: ${d}mode, local: { ${d}copy: ., ${d}of: mode } } }
+                """,
+            ),
+        )
+        // 繰り返しの ${d}bind（${d}each・${d}eachEntry・${d}group）も同じ。build の中でも、規則の中でも
+        assertEquals(
+            "transform: ${d}bind の名前「mode」は、変換が受け取る値（params）の名前と重なります。別の名前にします",
+            error("id: t\nparams: [mode]\nbuild: { ${d}each: items, ${d}bind: mode, ${d}build: ${d}mode }"),
+        )
+        assertEquals(
+            "transform: 規則「r」の ${d}bind の名前「mode」は、変換が受け取る値（params）の名前と重なります。別の名前にします",
+            error("id: t\nparams: [mode]\nbuild: { ${d}apply: r }\nrules:\n  - { id: r, build: { ${d}group: items, ${d}by: { ${d}copy: kind }, ${d}bind: mode, ${d}build: { ${d}copy: key } } }"),
+        )
+        assertTrue("${d}bind の名前「mode」は、変換が受け取る値（params）の名前と重なります" in
+            error("id: t\nparams: [mode]\nbuild: { ${d}eachEntry: table, ${d}bind: mode, ${d}build: 1 }"))
+        // params と重ならない名前は、今までどおり読める（${d}bind どうし・${d}bind と with の重なりも、内側が優先するまま）
         val def = parse(
             """
             id: t
             params: [mode]
-            build: { ${d}apply: r, ${d}with: { mode: 渡した値 } }
+            build: { ${d}each: items, ${d}bind: item, ${d}build: { ${d}apply: r, ${d}with: { item: ${d}item } } }
             rules:
-              - id: r
-                with: [mode]
-                build:
-                  named: ${d}mode
-                  local: { ${d}copy: ., ${d}of: mode }
-                  when: { ${d}when: [{ path: ${d}mode, equals: 受け取った値 }], ${d}then: params }
+              - { id: r, with: [item], build: { mode: ${d}mode, name: { ${d}copy: name, ${d}of: item }, inner: { ${d}each: tags, ${d}bind: item, ${d}build: ${d}item } } }
             """.trimIndent(),
         )
-        assertEquals(mapOf("named" to "受け取った値", "local" to "渡した値", "when" to "params"), out(def, "a: 1", mapOf("mode" to "受け取った値")))
-        // 受け取った値が無ければ「無い」（ローカルな名前へは進まない）
-        assertEquals(mapOf("local" to "渡した値"), out(def, "a: 1"))
+        assertEquals(
+            listOf(mapOf("mode" to "受け取った値", "name" to "a", "inner" to listOf("x", "y"))),
+            out(def, "items: [{ name: a, tags: [x, y] }]", mapOf("mode" to "受け取った値")),
+        )
     }
 
     @Test
@@ -290,9 +312,8 @@ class TransformRuleWithTest {
                   allowed: { ${d}when: [{ path: name, oneOf: ${d}allowed }], ${d}then: true }
                   listed: { ${d}when: [{ path: name, oneOf: [z, ${d}allowed] }], ${d}then: true }
                   array: { ${d}when: [{ path: ${d}allowed, is: array }], ${d}then: true }
-                  # マップは比べられない（成り立たない。否定でも成り立たない）
-                  map: { ${d}when: [{ path: name, equals: ${d}table }], ${d}then: true }
-                  notMap: { ${d}when: [{ not: { path: name, equals: ${d}table } }], ${d}then: true }
+                  # マップになる値は、値の種類の条件を前に並べて分ける（並べないと定義のエラー。TransformConditionOperandTest）
+                  map: { ${d}when: [{ path: ${d}table, is: string }, { path: name, equals: ${d}table }], ${d}then: true }
                   has: { ${d}when: [{ of: allowed, path: ., includes: ${d}value }], ${d}then: true }
             """.trimIndent(),
         ), places = setOf("settings"))

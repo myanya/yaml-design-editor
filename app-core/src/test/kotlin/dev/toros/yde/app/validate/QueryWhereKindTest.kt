@@ -189,4 +189,37 @@ class QueryWhereKindTest {
         val schemaErrors = Workspace.open(dir).schemaErrors
         assertTrue(schemaErrors.any { "のいずれか一つが必要です" in it }, schemaErrors.toString())
     }
+
+    @Test
+    fun `値の種類の条件に 順序の比較の種類の type は書けない`() {
+        // type（date・number）は、順序の比較（lt・lte・gt・gte）の読み方を決めるキー。値の種類の条件（is）と一緒に書くと、読み込みエラー
+        val expected = Regex("""type は順序の比較（.*）にだけ書けます""")
+        write(
+            "_views/kinds.yaml",
+            """
+            id: kinds
+            name: 種類
+            rows:
+              match:
+                - node: { entity: task, bind: t }
+              where:
+                - { of: t, path: extra, is: string, type: date }
+            columns:
+              - { label: 題, path: title }
+            """,
+        )
+        val ws = Workspace.open(dir)
+        assertEquals(emptyList(), ws.schemaErrors)
+        val errors = Views.load(dir, ws.schemas).errors
+        assertTrue(errors.any { expected.containsMatchIn(it) }, errors.toString())
+
+        // スキーマの検査の where と、型の検査の where でも同じ
+        val schema = Files.readString(dir.resolve("_schemas/task.yaml"))
+        Files.writeString(dir.resolve("_schemas/task.yaml"), schema.replace("{ of: t, path: extra, is: [array, map] }", "{ of: t, path: extra, is: [array, map], type: number }"))
+        val schemaErrors = Workspace.open(dir).schemaErrors
+        assertTrue(schemaErrors.any { expected.containsMatchIn(it) }, schemaErrors.toString())
+        Files.writeString(dir.resolve("_schemas/task.yaml"), schema.replace("where: [ { path: value, is: [array, map] } ]", "where: [ { path: value, is: [array, map], type: date } ]"))
+        val typeErrors = Workspace.open(dir).schemaErrors
+        assertTrue(typeErrors.any { expected.containsMatchIn(it) }, typeErrors.toString())
+    }
 }

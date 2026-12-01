@@ -1,0 +1,23 @@
+id: UX-396
+title: 条件の notEquals は、値が配列・マップ・null・空文字のときの結果が、条件を書く場所で違う（クエリの where は成り立ち、型の検査の where と変換の条件は成り立たない）
+status: todo
+kind: spec
+origin_on: 2026-12-01
+origin: 条件の is（値の種類）を追加するときに、既存の条件が値を文字にして比べる動作を調べたとき（レビューで事実と確認）
+memo: |-
+  事実（コードを読んだ範囲。CLI では見ていない）: 同じ書き方 { path: v, notEquals: a } の結果が、入口で違う。
+  - クエリの条件（スキーマの constraints の where・ビューの rows.where）: SemanticQuery の pred.notEquals は、値のある出現が 1 つ以上あり、
+    どの出現の値の文字も指定の値でなければ成り立つ。スカラーでない値（配列・マップ）と null・空文字は、文字が無いので「指定の値でない」に数える。v: [a] でも成り立つ。
+  - 型の検査（型の constraints）の where: SemanticElementChecks の predValue は、値の文字が無ければ判定保留（text?.let）。v: [a] では成り立たない。
+  - 変換の条件（$when・規則の when・操作の手の when など）: SemanticTransform の NOT_EQUALS も、値の文字が無ければ決められない（否定でも成り立たない）。
+  equals と oneOf は、3 つの入口とも「スカラーでなければ決められない」でそろっている。違うのは notEquals だけ。
+  影響: 「値が a でない要素」を選ぶ条件が、ビューの行と型の検査とで違う集まりになる。値の種類で分けるときは is と not を使う（語の仕様に書いた）。
+  今回は直していない。クエリの側を変換の側にそろえると、既存のワークスペースの検査とビューの行が変わる（notEquals で配列・null の値を選んでいる定義が、選ばなくなる）。
+  変換の側をクエリにそろえると、$fail の前の条件の結果が変わる。
+  対応の候補: どちらにそろえるかを決める。そろえる前に、samples/・templates/・devtrack の定義で、notEquals の path が配列・マップ・null になる文書があるかを調べる。
+  確認の方法: テスト（TransformConditionKindTest「既存の条件の結果は変わらない」が、変換の側の動作を固定している。クエリの側の、配列の値での notEquals を固定するテストがあるかは未確認）。
+features:
+  - V-09
+  - C-15
+spec:
+  - KW-condition.notEquals

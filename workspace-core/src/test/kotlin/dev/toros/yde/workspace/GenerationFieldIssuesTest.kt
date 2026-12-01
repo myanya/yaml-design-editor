@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 /**
  * 生成の `$fieldIssues`（項目の定義 1 つと、その値 1 つの検査）: 本体と同じ検査（読み取り・スキーマの定義の検査・メタスキーマによる定義の検証・
- * 構造の検証）の違反の文面を、前置きを付けずに配列で返す。入力の誤りと schemas の側のエラーは、項目の違反にせず、定義のエラーにする。
+ * 構造の検証）の違反の文面を、前置きを付けずに配列で返す。入力エラーと schemas の側のエラーは、項目の違反にせず、定義のエラーにする。
  */
 class GenerationFieldIssuesTest {
     private val d = "$"
@@ -115,7 +115,7 @@ class GenerationFieldIssuesTest {
     }
 
     @Test
-    fun `schemas の側のエラーと 入力の誤りは 項目の違反にせず 定義のエラーにする`() {
+    fun `schemas の側のエラーと 入力エラーは 項目の違反にせず 定義のエラーにする`() {
         // 渡したスキーマの定義のエラー
         assertEquals(
             "${d}fieldIssues: schemas を解決できません\n0.yaml [definitions.title]: pattern が正規表現として不正です: (",
@@ -133,6 +133,81 @@ class GenerationFieldIssuesTest {
         assertEquals("${d}fieldIssues: 未知のキーです: scopes（使えるキー: field, value, schemas, warnings）", definitionError("field: { type: string }\nscopes: [a]"))
         assertEquals("${d}fieldIssues: warnings は true / false で書きます", definitionError("field: { type: string }\nwarnings: all"))
         assertTrue("入力は {field: 項目の定義" in definitionError("[a]"))
+    }
+
+    @Test
+    fun `項目の定義の側の読み込みエラーは schemas のエラーとは別の文面になる`() {
+        // スキーマの定義の検査のほかの、読み込みの検査のエラー（where の state が指す State が無い）。schemas を渡していないので、schemas のエラーではない
+        val field = "field: { type: object, fields: [{ key: a, type: string }], constraints: [{ id: c, where: [{ state: Open }], expect: absent }] }"
+        val expected = "${d}fieldIssues: 項目の定義（field）を読み込めません\nwhere の state「Open」は、enum から作った State か、その詳細化の親ではありません（見つからないか、述語で定義された State です）"
+        assertEquals(expected, definitionError(field))
+        // 正しい schemas を渡していても、項目の定義の側のエラーだけなら同じ文面
+        assertEquals(expected, definitionError("$field\n$common"))
+        // schemas の側にもエラーがあれば、schemas のエラーとして、両方の文面を出す
+        val both = definitionError("$field\nschemas: [{ id: common, kind: library, definitions: { title: { type: string, pattern: '(' } } }]")
+        assertTrue(both.startsWith("${d}fieldIssues: schemas を解決できません\n") && "pattern が正規表現として不正です: (" in both && "state「Open」" in both, both)
+    }
+
+    @Test
+    fun `属性の値が配列やマップのときは 指摘しないことがある`() {
+        // 本体の読み取りは、数でない maxLength・min を読まず、メタスキーマの検証も配列・マップを指摘しない（警告も出ない）。値の検証にも効かない
+        for (attribute in listOf("maxLength: [1]", "maxLength: { a: 1 }", "minLength: [1]")) {
+            assertEquals(emptyList(), issues("field: { type: string, $attribute }\nwarnings: true"), attribute)
+            assertEquals(emptyList(), issues("field: { type: string, $attribute }\nvalue: abcdef\nwarnings: true"), attribute)
+        }
+        assertEquals(emptyList(), issues("field: { type: int, min: [1] }\nvalue: 0\nwarnings: true"))
+        assertEquals(emptyList(), issues("field: { type: string, required: [true] }\nwarnings: true"))
+        // pattern の配列は、文字にした正規表現（[a]）として読む。エラーにはならず、警告だけ
+        assertEquals(emptyList(), issues("field: { type: string, pattern: [a] }"))
+        assertEquals(listOf("「形式（正規表現）」はスカラー値を想定しています"), issues("field: { type: string, pattern: [a] }\nwarnings: true"))
+        assertEquals(listOf("「値」は形式（[a]）に一致していません（現在値: b）"), issues("field: { type: string, pattern: [a] }\nvalue: b"))
+        // pattern のマップは、文字にした {a=1} が正規表現として読めないので、たまたま違反になる
+        assertEquals(listOf("pattern が正規表現として不正です: {a=1}"), issues("field: { type: string, pattern: { a: 1 } }"))
+        // 人が書いた値を検査する定義は、先に値の種類の条件（is）で止める
+        val definition = """
+            id: final
+            output: design/final.yaml
+            input:
+              corrections:
+                - { id: COR-001, set: { maxLength: [1] } }
+                - { id: COR-002, set: { maxLength: 20 } }
+                - { id: COR-003, set: {} }
+            checks:
+              - ${d}fail:
+                  ${d}each: corrections
+                  ${d}build:
+                    ${d}when: [{ path: set.maxLength, exists: true }, { not: { path: set.maxLength, is: number } }]
+                    ${d}then: { ${d}format: 'オーバーライド {id} の maxLength は数で書きます' }
+              - ${d}fail:
+                  ${d}each: corrections
+                  ${d}flatten: true
+                  ${d}build: { ${d}fieldIssues: { field: { type: string, maxLength: { ${d}copy: set.maxLength } } } }
+            build: { ok: true }
+        """
+        assertEquals(listOf("final: オーバーライド COR-001 の maxLength は数で書きます"), plan(definition).errors)
+    }
+
+    @Test
+    fun `同じ入力の結果の使い回しは 値の型を区別する`() {
+        // 結果は、同じ入力なら 1 回の計画の間使い回す。文字の 'true' と真偽値の true は別の入力（表記ではなく、値の型で分かれる）
+        val planned = plan(
+            """
+            id: final
+            output: design/final.yaml
+            build:
+              plainFirst: { ${d}fieldIssues: { field: { type: boolean }, value: true } }
+              quoted: { ${d}fieldIssues: { field: { type: boolean }, value: 'true' } }
+              plainAgain: { ${d}fieldIssues: { field: { type: boolean }, value: true } }
+              quotedAgain: { ${d}fieldIssues: { field: { type: boolean }, value: "true" } }
+            """,
+        )
+        assertEquals(emptyList(), planned.errors)
+        val violation = listOf("「値」は真偽値である必要があります（現在値: true）")
+        val result = YamlIO.parseToRaw(planned.outputs.single().text) as Map<*, *>
+        assertEquals(emptyList<String>(), result["plainFirst"])
+        assertEquals(violation, result["quoted"])
+        assertEquals(emptyList<String>(), result["plainAgain"])
+        assertEquals(violation, result["quotedAgain"])
     }
 
     // ---- 生成の定義から使う ----
@@ -203,7 +278,7 @@ class GenerationFieldIssuesTest {
     }
 
     @Test
-    fun `入力の誤りは 違反なしにならず 定義のエラーで止まる`() {
+    fun `入力エラーは 違反なしにならず 定義のエラーで止まる`() {
         val missing = plan("id: final\noutput: design/final.yaml\nchecks:\n  - { ${d}fail: { ${d}fieldIssues: { value: 1 } } }\nbuild: { ok: true }")
         assertEquals(1, missing.errors.size, missing.errors.toString())
         assertTrue("final.checks:" in missing.errors.single() && "\$fieldIssues: field（項目の定義のマップ）が必要です" in missing.errors.single(), missing.errors.single())

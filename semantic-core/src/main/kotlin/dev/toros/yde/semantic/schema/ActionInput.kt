@@ -34,6 +34,7 @@ data class ActionInput(val initial: Map<String, Template>, val submit: String = 
                 val template = parseActionTemplate(value, "$where.initial.$name")
                 require(template.paramNames().all { it in declared }) { "$where.initial.$name: 未宣言の入力を参照しています" }
                 ActionSteps.letNameConflict(template.letNames(), declared, "$where.initial.$name")?.let { error(it) }
+                ActionSteps.bindNameConflict(template.loopBindNames(), declared, "$where.initial.$name")?.let { error(it) }
                 require(template.bindNames().all { it == CONTEXT || it == receiver }) { "$where.initial.$name: 対象またはcontextだけを参照できます" }
                 name to template
             }, submit)

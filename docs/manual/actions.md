@@ -33,7 +33,7 @@ object の定義（`definitions` の名前付きの型でも、配列の要素�
 
 - `params` は受け取る値の宣言で、項目の定義と同じ書き方です（`type`・`required`・`values`・`default` など。[schema.md](schema.md)）。名前は英字で始まる英数字にします（`$名前` で参照するため）。
 - `do` は手の並びです。書けるのは `set`（値を入れる）・`insert`（配列へ足す）・`delete`（消す）・`each: {path, do}`（自分の配列の要素ごとに）。`path` は受け手からの相対で、受け手の外（親・兄弟・他の文書）には触れません。
-- 値は変換のひな型で書きます（[views.md](views.md)「変換」）。文字列 `$名前` は受け取った値そのもの（ひな型の中の `$let`・`$bind` で付けた名前も読めます。[generate.md「値に名前を付ける」](generate.md#値に名前を付ける)）、`{$format: "廃止: {reason}"}` は受け取った値で穴を埋めた文字、`{$copy: name, $of: self}` は受け手の値です。計算した値は `{$value: 値の式}`（例 `{$value: {multiply: [{path: unitPrice}, {path: quantity}]}}`。受け手の値は式の `of: self`）で書きます。
+- 値は変換のひな型で書きます（[views.md](views.md)「変換」）。文字列 `$名前` は受け取った値そのもの（ひな型の中の `$let`・`$bind` で付けた名前も読めます。`$let`・`$bind` の名前は、受け取る値（`params`）の名前と同じにできません。[generate.md「値に名前を付ける」](generate.md#値に名前を付ける)）、`{$format: "廃止: {reason}"}` は受け取った値でプレースホルダを埋めた文字、`{$copy: name, $of: self}` は対象エンティティの値です。計算した値は `{$value: 値の式}`（例 `{$value: {multiply: [{path: unitPrice}, {path: quantity}]}}`。対象エンティティの値は式の `of: self`）で書きます。
 - **受け取った値の一式が「いまの場所」**です。`$copy: reason` や条件の `path: reason` は受け取った値を読みます。受け手の要素は `$of: self`（条件なら `of: self`）で指します。
 - 型を使う側（`type: 名前` で項目を足した型）は操作を引き継ぎます。同じ名前を書けば置き換え、`create` だけは定義側の上に重ねます。
 

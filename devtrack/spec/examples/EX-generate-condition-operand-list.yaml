@@ -1,0 +1,57 @@
+id: EX-generate-condition-operand-list
+title: "oneOf の比べる値の配列は、$名前 でも {$copy} でも、要素を並べて比べる"
+area: generation
+compare_with: [EX-generate-condition-operand-array]
+illustrates: [KW-condition.oneOf, KW-condition.includesAny, KW-template.$let]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        allowed: [string, text]
+        fields:
+          - {id: FLD-title, type: string, tags: [text, key]}
+          - {id: FLD-count, type: int, tags: [number]}
+          - {id: FLD-memo, type: text}
+      build:
+        # 4 つの書き方は同じ結果（型が allowed のどれかである項目）
+        byName:
+          $let: {allowed: {$copy: allowed}}
+          $build: {$each: fields, $build: {$when: [{path: type, oneOf: $allowed}], $then: {$copy: id}}}
+        byNameInList:
+          $let: {allowed: {$copy: allowed}}
+          $build: {$each: fields, $build: {$when: [{path: type, oneOf: [$allowed]}], $then: {$copy: id}}}
+        byCopy: {$each: fields, $build: {$when: [{path: type, oneOf: {$copy: allowed, $of: model}}], $then: {$copy: id}}}
+        byCopyInList: {$each: fields, $build: {$when: [{path: type, oneOf: [{$copy: allowed, $of: model}]}], $then: {$copy: id}}}
+        # 決まった値と並べて書ける。not も成り立つ
+        withLiteral: {$each: fields, $build: {$when: [{path: type, oneOf: [int, {$copy: allowed, $of: model}]}], $then: {$copy: id}}}
+        others: {$each: fields, $build: {$when: [{not: {path: type, oneOf: {$copy: allowed, $of: model}}}], $then: {$copy: id}}}
+        # includesAny（配列の値が、どれかを要素に持つ）。tags を書いていない FLD-memo は、決められないので選ばれない
+        tagged: {$each: fields, $build: {$when: [{path: tags, includesAny: {$copy: allowed, $of: model}}], $then: {$copy: id}}}
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/final.yaml"
+        text: |-
+          byName:
+            - FLD-title
+            - FLD-memo
+          byNameInList:
+            - FLD-title
+            - FLD-memo
+          byCopy:
+            - FLD-title
+            - FLD-memo
+          byCopyInList:
+            - FLD-title
+            - FLD-memo
+          withLiteral:
+            - FLD-title
+            - FLD-count
+            - FLD-memo
+          others:
+            - FLD-count
+          tagged:
+            - FLD-title

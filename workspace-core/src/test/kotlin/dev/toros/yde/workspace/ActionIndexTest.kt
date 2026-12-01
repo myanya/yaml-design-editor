@@ -189,7 +189,7 @@ class ActionIndexTest {
         """.trimIndent().prependIndent("  ") + "\n")).schemaErrors.map { it.toString() }
         fun assertError(expected: String, errors: List<String>) = assertTrue(errors.any { expected in it }, errors.toString())
         assertError("${d}let の名前「row」は、操作が受け取る値（params）の名前と重なります", errors("{ ${d}let: { row: 1 }, ${d}build: ${d}row }"))
-        assertError("${d}let の名前「self」は、受け手の名前（予約名）と重なります", errors("{ ${d}let: { self: 1 }, ${d}build: 1 }"))
+        assertError("${d}let の名前「self」は、対象エンティティの名前（予約名）と重なります", errors("{ ${d}let: { self: 1 }, ${d}build: 1 }"))
         assertError("${d}let の名前「index」は、繰り返しの中で使う名前（予約名）と重なります", errors("{ ${d}let: { index: 1 }, ${d}build: 1 }"))
         assertError("${d}let の名前「v」は、外側の ${d}let の名前と重なります", errors("{ ${d}let: { v: 1 }, ${d}build: { ${d}let: { v: 2 }, ${d}build: 1 } }"))
         // ローカルな名前（${d}let・${d}bind）は宣言が要らない。受け取る値でもローカルな名前でもない名前は、今までどおり宣言のエラー
@@ -197,5 +197,92 @@ class ActionIndexTest {
         assertError("受け取る値「${d}v」が params に宣言されていません", errors("{ a: { ${d}let: { v: 1 }, ${d}build: 1 }, b: ${d}v }"))
         assertError("受け取る値「${d}name」が params に宣言されていません", errors("{ ${d}copy: \"comments[${d}name]\", ${d}of: self }"))
         assertError("受け取る値「${d}name」が params に宣言されていません", errors("{ ${d}each: \"comments[${d}name]\", ${d}of: self, ${d}build: 1 }"))
+    }
+
+    @Test
+    fun `操作のひな型の bind の名前は 受け取る値と重ねられない`() {
+        // 同じ名前だと、${d}名前 は受け取った値を、${d}of: 名前 は ${d}bind の値を読む。値が渡されなかったときは ${d}名前 も ${d}bind の値を読むので、
+        // 評価のときではなく、宣言の検査（読み込み）で止める
+        fun errors(body: String) = WorkspaceSession(InMemoryDocumentStore(mapOf(
+            "_schemas/memo.yaml" to "id: memo\nmatch: \"memos/*.yaml\"\nentity: { type: memo, idPattern: \"M-*\", defines: true }\n" + body.trimIndent() + "\n",
+        ))).schemaErrors.map { it.toString() }
+        fun assertError(expected: String, errors: List<String>) = assertTrue(errors.any { expected in it }, errors.toString())
+        val fields = """
+            root:
+              type: object
+              fields:
+                - { key: id, type: id, required: true }
+                - { key: body, type: string }
+                - { key: comments, type: array, item: { type: object, fields: [{ key: body, type: string }] } }
+        """.trimIndent()
+        // 手の値（${d}each・${d}eachEntry・${d}group の ${d}bind）
+        for (template in listOf(
+            "{ ${d}each: comments, ${d}of: self, ${d}bind: row, ${d}build: ${d}row }",
+            "{ ${d}eachEntry: ., ${d}of: self, ${d}bind: row, ${d}build: 1 }",
+            "{ ${d}group: comments, ${d}of: self, ${d}by: { ${d}copy: body }, ${d}bind: row, ${d}build: { ${d}copy: key } }",
+        )) {
+            assertError(
+                "actions[0]: ${d}bind の名前「row」は、操作が受け取る値（params）の名前と重なります。別の名前にします",
+                errors("$fields\nactions:\n  - id: bad\n    target: { entity: memo }\n    params:\n      - { key: row, type: int }\n    do:\n      - set: { path: body, value: $template }"),
+            )
+        }
+        // 初期値のひな型と、Lifecycle の記録の値と、型の操作でも同じ
+        assertError(
+            "input.initial.body: ${d}bind の名前「row」は、操作が受け取る値（params）の名前と重なります",
+            errors(
+                "$fields\nactions:\n  - id: bad\n    target: { entity: memo }\n    params:\n      - { key: row, type: int }\n      - { key: body, type: string }\n" +
+                    "    input:\n      initial:\n        body: { ${d}first: [{ ${d}each: comments, ${d}of: self, ${d}bind: row, ${d}build: 1 }] }\n    do:\n      - set: { path: body, value: ${d}body }",
+            ),
+        )
+        assertError(
+            "methods.note: ${d}bind の名前「row」は、操作が受け取る値（params）の名前と重なります",
+            errors(
+                fields.replace("type: object\n", "type: object\n  methods:\n    note:\n      params:\n        - { key: row, type: int }\n      do:\n" +
+                    "        - set: { path: body, value: { ${d}each: comments, ${d}bind: row, ${d}build: 1 } }\n"),
+            ),
+        )
+        // 受け取る値と重ならない ${d}bind は、今までどおり読める
+        assertEquals(
+            emptyList(),
+            errors("$fields\nactions:\n  - id: ok\n    target: { entity: memo }\n    params:\n      - { key: row, type: int }\n    do:\n" +
+                "      - set: { path: body, value: { ${d}each: comments, ${d}of: self, ${d}bind: c, ${d}build: [${d}c, ${d}row] } }"),
+        )
+    }
+
+    @Test
+    fun `手の when に 値の種類の条件を書ける`() {
+        val s = session(schema("""
+          - id: tidy-comment
+            label: コメントを整える
+            target: { entity: memo }
+            params:
+              - { key: row, label: 番号, type: int, required: true }
+              - { key: body, label: 本文, type: any }
+            do:
+              # 受け取った値の種類（文字のときだけ書く）と、対象エンティティの値の種類（配列のときだけ書く）
+              - when: [ { path: ${d}body, is: string }, { of: self, path: comments, is: array } ]
+                set: { path: "comments[${d}row].body", value: ${d}body }
+              - when: [ { not: { path: body, is: [string, number] } } ]
+                delete: { path: "comments[${d}row].body" }
+        """.trimIndent().prependIndent("  ") + "\n"))
+        assertEquals(emptyList(), s.schemaErrors)
+        fun ops(target: String, body: Any?) = plan(s, "tidy-comment", target, "row" to 1, "body" to body).changeSet.changes.flatMap { it.ops }
+        // 文字なら書き込む（配列の comments を持つ M-1 だけ）
+        assertEquals("comments[1].body", (ops("M-1", "直した").single() as PatchOp.Set).path.pretty())
+        // 配列・真偽値は、文字でも数でもないので、2 手目が消す。数は、どちらの手も当たらない
+        assertEquals("comments[1].body", (ops("M-1", listOf("a")).single() as PatchOp.Delete).path.pretty())
+        assertEquals("comments[1].body", (ops("M-1", true).single() as PatchOp.Delete).path.pretty())
+        assertEquals(emptyList(), ops("M-1", 3))
+        // 値が渡されなければ、is も not is も成り立たない（どちらの手も当たらない）
+        assertEquals(emptyList(), plan(s, "tidy-comment", "M-1", "row" to 1).changeSet.changes.flatMap { it.ops })
+        // 種類の名前でない値は、読み込みエラー
+        val bad = session(schema("""
+          - id: bad
+            target: { entity: memo }
+            do:
+              - when: [ { of: self, path: comments, is: list } ]
+                delete: { path: "comments[0]" }
+        """.trimIndent().prependIndent("  ") + "\n"))
+        assertTrue(bad.schemaErrors.any { "値の種類（string・number・boolean・null・array・map）か、その配列（1つ以上）で書きます: list" in it.toString() }, bad.schemaErrors.toString())
     }
 }
