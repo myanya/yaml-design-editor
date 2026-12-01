@@ -1,0 +1,16 @@
+id: UX-406
+title: todos-sysdev で、子エンティティの区分が版を追加する区分で、親のエンティティの区分が違うと、子の根拠に「版は親が持つ」と出るのに、親に版の項目が無い
+status: todo
+kind: spec
+origin_on: 2026-12-01
+origin: エンティティの区分の割当で、オーバーライドを方式の指定より優先するようにしたときに、親と子の区分が違う入力を試したとき
+memo: |-
+  対象: samples/todos-sysdev の方式の指定 optimistic-lock（区分を対象にして、その区分のエンティティに版の項目を追加する。子エンティティには追加せず、根拠に「版は、集約のルートに持ちます」を残す）。
+  再現: 親（ENT-todo）の区分をオーバーライドで CLS-master にし、子（ENT-todo-task）は CLS-transaction のままにする（版の指定の対象は CLS-transaction）。
+  結果: ENT-todo に版の項目は追加されない（区分が違う）。ENT-todo-task にも追加されない（子エンティティ）。ENT-todo-task の根拠には {kind: rule, source: SPC-optimistic-lock, value: {heldBy: ENT-todo}} が付く。
+  子エンティティの操作は、親の版で守る前提（basic-operations の revision-items）なので、この組み合わせでは、子の更新を守る版がどこにも無い。エラーにも警告にもならない。
+  区分の割当の優先を変える前から、方式の指定だけでも書ける組み合わせである（子と親に、違う区分の entity-class を指定する）。
+  判断が要る点: 子エンティティの区分を、親と同じ区分に限るか（違えば止める）。版を追加するかどうかを、子ではなく、集約のルートの区分で決めるか。
+  確認の方法: テスト（TodosFieldCorrectionsTest「区分の割当は オーバーライドが方式の指定より優先し…」と同じ形で入力を書く）。
+features:
+  - C-21
