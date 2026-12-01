@@ -638,6 +638,13 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     要素がマップの配列と文字の配列の `unique`、`null`・数・マップ・空文字の `unique`、要素が `null`・空白・数の一覧、数・真偽値・日時・時刻・選択肢の `default`、複数の入力エラーをまとめて報告すること、競合と一緒に報告すること）。
   - 系譜（`generate --lineage`）は、`concepts` は変わらず、`reads` の順が変わった（`basic-entities` の `entities[*].aspects[*].fields[*]` と `…schema` の位置）。
   - 定義の行数: `basic-entities` 2,460 → 1,824、`basic-values` 1,189 → 945、`basic-types` 265 → 263。
+- 基本設計の操作の変換定義（`basic-operations`）も、同じ語で書き直した（2026-12-01）。挙動は変えていない（生成物も、止める入力とエラーの文面も同じ。上と同じ 211 通りの入力で比べた）。
+  - `looser-input`／`looser-input-message` を、`$let` で 1 つにした。`write-violations` の、属性名だけが違う 4 つのブロックを、属性と緩い向きの表（`$let`）と `$eachEntry` 1 つにした（報告の順は、変更前と同じ maxLength・max・minLength・min）。
+  - はじめの値を入力のキーで取得する規則 `initial` を、`[$名前]` で読む形にした（`$eachEntry` で探す 12 行 → 2 行）。引数をそのまま渡す `{$copy: ., $of: 名前}` を `$名前` にした。
+  - 書き込み先の項目の値（`limit`）は、項目へのオーバーライドの値（人が書いた値）のことがある。条件の比べる値をローカルな名前（`$limit`）にしたので、値の種類の条件
+    （`{not: {path: $limit, is: [array, map]}}`）を前に並べて、配列・マップが届いたときも、今までと同じ結果（比べない）にした。
+  - 系譜（`generate --lineage`）は、`concepts` は変わらず、`reads` から、ローカルな名前を通して読む場所（`documents[*].document.inputs[*].maxLength` など 7 つ）が出なくなった。
+  - 定義の行数: `basic-operations` 1,389 → 1,259。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

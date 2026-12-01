@@ -66,9 +66,7 @@ rules:
       source:
         $copy: id
       # 業務モデルでの並び順（参照元が、操作を業務モデルと同じ順に並べるのに使う）
-      seq:
-        $copy: .
-        $of: seq
+      seq: $seq
       kind:
         $copy: kind
       label:
@@ -147,12 +145,8 @@ rules:
           added:
             $apply: revision-input
             $with:
-              act:
-                $copy: .
-                $of: act
-              revision:
-                $copy: .
-                $of: revision
+              act: $act
+              revision: $revision
           list:
             $each: params
             $build:
@@ -170,12 +164,8 @@ rules:
           added:
             $apply: revision-precondition
             $with:
-              act:
-                $copy: .
-                $of: act
-              revision:
-                $copy: .
-                $of: revision
+              act: $act
+              revision: $revision
           list:
             $apply: preconditions
             $with:
@@ -187,12 +177,8 @@ rules:
           added:
             $apply: revision-effect
             $with:
-              act:
-                $copy: .
-                $of: act
-              revision:
-                $copy: .
-                $of: revision
+              act: $act
+              revision: $revision
           list:
             $apply: effects
             $with:
@@ -248,22 +234,18 @@ rules:
       - list
       - added
     when:
-      - of: added
-        path: .
+      - path: $added
         exists: true
     build:
       $concat:
-        - $copy: .
-          $of: list
+        - $list
         - - $copy: .
             $of: added
   - id: with-added
     with:
       - list
       - added
-    build:
-      $copy: .
-      $of: list
+    build: $list
   # 対象エンティティが守られている版の項目（方式が追加した、自動で入る値が revision の項目）。
   # 対象エンティティそのものが持つ場合と、対象エンティティが子エンティティで親が持つ場合（nested）がある。無ければ、何も追加しない
   - id: revision-items
@@ -277,9 +259,7 @@ rules:
           $build:
             $when:
               - path: values.record.source
-                equals:
-                  $copy: .
-                  $of: receiver
+                equals: $receiver
             $then:
               $each: values.record.items
               $build:
@@ -297,9 +277,7 @@ rules:
                     $copy: label
                   addedBy:
                     $copy: addedBy
-                  holder:
-                    $copy: .
-                    $of: receiver
+                  holder: $receiver
         - $each:
             $view: basic-model-entities
           $bind: child
@@ -307,9 +285,7 @@ rules:
           $build:
             $when:
               - path: values.record.source
-                equals:
-                  $copy: .
-                  $of: receiver
+                equals: $receiver
               - path: values.record.parent
                 exists: true
             $then:
@@ -515,9 +491,7 @@ rules:
         id:
           $format: PRE-{a}.{p}
           $with:
-            a:
-              $copy: .
-              $of: action
+            a: $action
             p:
               $copy: id
         source:
@@ -535,9 +509,7 @@ rules:
         id:
           $format: EFF-{a}.{n}
           $with:
-            a:
-              $copy: .
-              $of: action
+            a: $action
             'n':
               $number: $position
               $as: '00'
@@ -595,9 +567,7 @@ rules:
           $then:
             $format: PRM-{a}.{p}
             $with:
-              a:
-                $copy: .
-                $of: action
+              a: $action
               p:
                 $copy: row.param
         when:
@@ -637,9 +607,7 @@ rules:
       id:
         $format: PRM-{a}.{key}
         $with:
-          a:
-            $copy: .
-            $of: action
+          a: $action
       key:
         $copy: key
       label:
@@ -733,29 +701,15 @@ rules:
         $with:
           inputKey:
             $copy: key
-          initials:
-            $copy: .
-            $of: initials
+          initials: $initials
   # はじめの値（業務モデルの input.initial を、入力のキーで取得する）
   - id: initial
     with:
       - inputKey
       - initials
     build:
-      $apply: first
-      $with:
-        items:
-          $eachEntry: .
-          $of: initials
-          $flatten: true
-          $build:
-            $when:
-              - path: $key
-                equals:
-                  $copy: .
-                  $of: inputKey
-            $then:
-              - $copy: .
+      $copy: '[$inputKey]'
+      $of: initials
   # 値の制約: 名前の付いた型は ID で参照し、この入力で有効な制約を持つ。配列要素と、グループの項目（キーと名称を持つ）にも同じ規則を適用する
   - id: definition
     build:
@@ -901,20 +855,15 @@ rules:
                 $with:
                   correction:
                     $copy: .
-                  items:
-                    $copy: .
-                    $of: items
+                  items: $items
   - id: correction-changes
     with:
       - correction
       - matches
     when:
-      - of: matches
-        path: .
+      - path: $matches
         empty: false
-    build:
-      $copy: .
-      $of: matches
+    build: $matches
   - id: correction-changes
     with:
       - correction
@@ -954,9 +903,7 @@ rules:
               $then:
                 $apply: member-entries
                 $with:
-                  correction:
-                    $copy: .
-                    $of: correction
+                  correction: $correction
                   owner:
                     $copy: id
                     $of: owner
@@ -974,14 +921,10 @@ rules:
       $of: correction
       $flatten: true
       $build:
-        - target:
-            $copy: .
-            $of: owner
+        - target: $owner
           path:
-            - $copy: .
-              $of: collection
-            - $copy: .
-              $of: at
+            - $collection
+            - $at
             - $key
           value:
             $copy: .
@@ -1031,8 +974,7 @@ rules:
       - value
       - decisions
     when:
-      - of: decisions
-        path: .
+      - path: $decisions
         empty: false
     build:
       $apply: decided-result
@@ -1041,18 +983,14 @@ rules:
           $compose:
             derived:
               - id: record
-                value:
-                  $copy: .
-                  $of: value
+                value: $value
                 source:
                   id: composed
             additions: []
             changes:
               - target: record
                 set:
-                  decisions:
-                    $copy: .
-                    $of: decisions
+                  decisions: $decisions
                 priority: individual
                 source:
                   id: decisions
@@ -1060,9 +998,7 @@ rules:
     with:
       - value
       - decisions
-    build:
-      $copy: .
-      $of: value
+    build: $value
   - id: decided-result
     with:
       - combined
@@ -1109,9 +1045,7 @@ rules:
               $then:
                 $apply: write-violations
                 $with:
-                  inputs:
-                    $copy: .
-                    $of: inputs
+                  inputs: $inputs
                   param:
                     $apply: input-key
                   item:
@@ -1127,9 +1061,7 @@ rules:
             $first:
               - $apply: write-violations
                 $with:
-                  inputs:
-                    $copy: .
-                    $of: inputs
+                  inputs: $inputs
                   param:
                     $apply: input-key
                   item:
@@ -1138,9 +1070,7 @@ rules:
                       id:
                         $apply: written-item
                         $with:
-                          effect:
-                            $copy: .
-                            $of: effect
+                          effect: $effect
               - []
   # 値（value）が入力 1 つをそのまま読む式（$入力のキー か、{$copy: 入力のキー}）なら、その入力のキー。前提: いまの場所は、効果か、書く項目（written の要素）
   - id: input-key
@@ -1204,9 +1134,7 @@ rules:
                   - ^ENT-(.*)$
         - $format: '{a}.item.{key}'
           $with:
-            a:
-              $copy: .
-              $of: arrayId
+            a: $arrayId
   # 項目のレコード（FLD-。basic-entities が作ったものをビューで読む。無ければ「無い」）
   - id: item-record
     with:
@@ -1220,9 +1148,7 @@ rules:
           $build:
             $when:
               - path: id
-                equals:
-                  $copy: .
-                  $of: id
+                equals: $id
             $then:
               $copy: values.record
   # 入力（キーが param）と、書き込み先の項目（item）の、文字数と数の範囲を比べる。入力を読まない値と、レコードの無い項目は、対象にしない
@@ -1232,72 +1158,50 @@ rules:
       - param
       - item
     when:
-      - of: param
-        path: .
+      - path: $param
         exists: true
       - of: item
         path: id
         exists: true
     build:
-      $each: .
-      $of: inputs
-      $flatten: true
+      $let:
+        # 比べる属性 → 緩い向き（upper＝入力の値のほうが大きい、lower＝入力の値のほうが小さい）
+        bounds:
+          maxLength: upper
+          max: upper
+          minLength: lower
+          min: lower
       $build:
-        $when:
-          - path: key
-            equals:
-              $copy: .
-              $of: param
-        $then:
-          - $apply: looser-input
-            $with:
-              item:
-                $copy: id
-                $of: item
-              attribute: maxLength
-              bound: upper
-              value:
-                $copy: maxLength
-              limit:
-                $copy: maxLength
-                $of: item
-          - $apply: looser-input
-            $with:
-              item:
-                $copy: id
-                $of: item
-              attribute: max
-              bound: upper
-              value:
-                $copy: max
-              limit:
-                $copy: max
-                $of: item
-          - $apply: looser-input
-            $with:
-              item:
-                $copy: id
-                $of: item
-              attribute: minLength
-              bound: lower
-              value:
-                $copy: minLength
-              limit:
-                $copy: minLength
-                $of: item
-          - $apply: looser-input
-            $with:
-              item:
-                $copy: id
-                $of: item
-              attribute: min
-              bound: lower
-              value:
-                $copy: min
-              limit:
-                $copy: min
-                $of: item
-  # 入力の制約 1 つが、項目より緩いか。項目に制約（limit）があり、入力に無いか、入力の値（value）のほうが緩いとき、文面を作る。前提: いまの場所は入力
+        $each: .
+        $of: inputs
+        $bind: input
+        $flatten: true
+        $build:
+          $when:
+            - path: key
+              equals: $param
+          $then:
+            $eachEntry: .
+            $of: bounds
+            $flatten: true
+            $build:
+              - $apply: looser-input
+                $at: .
+                $of: input
+                $with:
+                  item:
+                    $copy: id
+                    $of: item
+                  attribute: $key
+                  bound:
+                    $copy: .
+                  value:
+                    $copy: '[$key]'
+                    $of: input
+                  limit:
+                    $copy: '[$key]'
+                    $of: item
+  # 入力の制約 1 つ（attribute）が、項目より緩ければ、その文面。項目に制約（limit）があり、入力に無いか、入力の値（value）のほうが緩いとき。前提: いまの場所は入力
   - id: looser-input
     with:
       - item
@@ -1306,84 +1210,50 @@ rules:
       - value
       - limit
     build:
-      $apply: looser-input-message
-      $with:
-        item:
-          $copy: .
-          $of: item
-        attribute:
-          $copy: .
-          $of: attribute
-        value:
-          $first:
-            - $copy: .
-              $of: value
-            - 指定なし
-        limit:
-          $copy: .
-          $of: limit
+      $let:
         looser:
           $first:
             - $when:
-                - of: limit
-                  path: .
+                - path: $limit
                   exists: true
-                - of: value
-                  path: .
+                - path: $value
                   exists: false
               $then: true
+            # 配列とマップは、数として比べられない
             - $when:
-                - of: bound
-                  path: .
+                - path: $bound
                   equals: upper
-                - of: value
-                  path: .
-                  gt:
-                    $copy: .
-                    $of: limit
+                - not:
+                    path: $limit
+                    is: [array, map]
+                - path: $value
+                  gt: $limit
               $then: true
             - $when:
-                - of: bound
-                  path: .
+                - path: $bound
                   equals: lower
-                - of: value
-                  path: .
-                  lt:
-                    $copy: .
-                    $of: limit
+                - not:
+                    path: $limit
+                    is: [array, map]
+                - path: $value
+                  lt: $limit
               $then: true
-  # 数は $number を通す（業務モデルの数の範囲は小数の項なので、そのままでは 0 が 0.0 と出る）
-  - id: looser-input-message
-    with:
-      - item
-      - attribute
-      - value
-      - limit
-      - looser
-    when:
-      - of: looser
-        path: .
-        exists: true
-    build:
-      $format: '操作の入力 {id}（{a}: {v}）が、書き込み先の項目 {f}（{a}: {l}）より緩い制約です。入力が通した値を、項目に保存できません。項目の値の制約のオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 {id}）でも、{a} を {l} に狭めます'
-      $with:
-        f:
-          $copy: .
-          $of: item
-        a:
-          $copy: .
-          $of: attribute
-        v:
-          $first:
-            - $number:
-                $copy: .
-                $of: value
-            - $copy: .
-              $of: value
-        l:
-          $first:
-            - $number:
-                $copy: .
-                $of: limit
-            - $copy: .
-              $of: limit
+      $build:
+        $when:
+          - path: $looser
+            exists: true
+        $then:
+          # 数は $number を通す（業務モデルの数の範囲は小数の項なので、そのままでは 0 が 0.0 と出る）
+          $format: '操作の入力 {id}（{a}: {v}）が、書き込み先の項目 {f}（{a}: {l}）より緩い制約です。入力が通した値を、項目に保存できません。項目の値の制約のオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 {id}）でも、{a} を {l} に狭めます'
+          $with:
+            f: $item
+            a: $attribute
+            v:
+              $first:
+                - $number: $value
+                - $value
+                - 指定なし
+            l:
+              $first:
+                - $number: $limit
+                - $limit
