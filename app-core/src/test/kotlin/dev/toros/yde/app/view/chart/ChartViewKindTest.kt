@@ -69,6 +69,7 @@ class ChartViewKindTest {
         write("_views/bad-scatter.yaml", "id: bad-scatter\nkind: chart\nchart: scatter\nview: month-by-status\n")
         write("_views/bad-label.yaml", "id: bad-label\nkind: chart\nchart: bar\nview: month-by-status\nlabel: 未処理\n")
         write("_views/bad-scale.yaml", "id: bad-scale\nkind: chart\nchart: bar\nview: month-by-status\nscale: {x: log}\n")
+        write("_views/bad-order.yaml", "id: bad-order\nkind: chart\nchart: bar\nview: month-by-status\norder: [{direction: desc}]\n")
         write(
             "_views/order-by-month-labeled.yaml",
             """
@@ -143,6 +144,8 @@ class ChartViewKindTest {
         assertTrue(loaded.errors.any { "bad-scatter" in it && "x" in it }, loaded.errors.toString())
         assertTrue(loaded.errors.any { "bad-label" in it && "label" in it }, loaded.errors.toString())
         assertTrue(loaded.errors.any { "bad-scale" in it && "scale" in it }, loaded.errors.toString())
+        // チャートの order は {series, direction} の 1 つだけ（並びの鍵の配列は、グリッドとクロス集計の行の order にだけ書ける）
+        assertTrue(loaded.errors.any { "bad-order" in it && "order は {series, direction} で書きます" in it }, loaded.errors.toString())
         val chart = chart(loaded, "monthly-chart")
         val data = assertNotNull(resolve(chart, loaded, workspace.index, workspace::treeOf, workspace::schemaFor))
         assertEquals(listOf("2026-08", "2026-09", "2026-10"), data.categories.map { it.label })

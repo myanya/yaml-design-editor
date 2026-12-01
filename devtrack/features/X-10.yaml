@@ -1,5 +1,5 @@
 id: X-10
-title: 'クエリ行（`rows: match:` の束縛行・結合先の値をセルに・上限 `limit`・受け取る値 `params`〔where に `$名前`〕・並び `order`）'
+title: 'クエリ行（`rows: match:` の束縛行・結合先の値をセルに・上限 `limit`・受け取る値 `params`〔where に `$名前`〕・並び `order`〔鍵の `of` で、束縛した親の要素の値でも並べる〕）'
 implementation:
 - path: core/Views.kt
   detail: '`rowsQuery`'
@@ -8,6 +8,8 @@ implementation:
   module: app-core
 tests:
 - name: ViewsTest
+- name: ViewOrderKeysTest
+  note: 親の値の順 → 文書の中の順（鍵の of）
 design:
 - label: views
   link: architecture/views.md

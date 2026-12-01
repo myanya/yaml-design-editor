@@ -310,4 +310,85 @@ class ViewDefinitionsTest {
         assertTrue(ViewDefinitions.load(listOf(DocumentId("_views/l.yaml") to head + "    keepIfLinked: { via: [{ name: x }] }\n"), schemas()).errors
             .any { "via" in it })
     }
+
+    private val queryRows = """
+        rows:
+          match:
+            - node: { id: "SCR-*", bind: s }
+            - edge: { contains: true }
+            - node: { id: "ITM-*", bind: i }
+          also: { from: s, steps: [{ edge: { relation: uses, bind: line } }, { node: { kind: document, bind: doc } }] }
+          rowKey: i
+        columns:
+          - { label: 名前, path: label }
+    """.trimIndent()
+
+    @Test
+    fun `order は並びの鍵 1 つか鍵の配列で読め 配列の of は行の照合の要素の束縛名`() {
+        fun load(text: String) = ViewDefinitions.load(listOf(DocumentId("_views/x.yaml") to text.trimIndent()), schemas())
+        val listed = load("id: x\n$queryRows\norder:\n  - { of: s, schemaId: screen, path: name, type: number, direction: desc }\n  - { fileGlob: \"screens/*.yaml\" }\n")
+        assertEquals(emptyList(), listed.errors)
+        val (first, second) = listed.views.single().order
+        assertEquals("s", first.of)
+        assertEquals("screen", first.source?.schemaId)
+        assertEquals(listOf<Any>("name"), first.value?.path)
+        assertEquals(dev.toros.yde.semantic.schema.ValueExpr.OrderKind.NUMBER, first.value?.kind)
+        assertTrue(first.value!!.descending)
+        assertEquals(null, second.of)
+        assertEquals("screens/*.yaml", second.source?.fileGlob)
+        assertEquals(null, second.value, "path の無い鍵は、文書の中の順の鍵")
+        // マップ 1 つは、鍵 1 つの配列と同じ。order を省けば鍵なし
+        assertEquals(load("id: x\n$queryRows\norder: [{ schemaId: screen, path: name }]\n").views.single().order, load("id: x\n$queryRows\norder: { schemaId: screen, path: name }\n").views.single().order)
+        assertEquals(emptyList(), load("id: x\n$queryRows\n").views.single().order)
+        // スキーマの存在は鍵ごとに見る
+        assertEquals(listOf("x.yaml: order のスキーマ「nosuch」が見つかりません"), load("id: x\n$queryRows\norder: [{ schemaId: screen }, { of: s, schemaId: nosuch, path: name }]\n").errors)
+    }
+
+    @Test
+    fun `order の読めない鍵と 知らない束縛名は 定義のエラーになる`() {
+        fun errorOf(order: String, body: String = queryRows) =
+            ViewDefinitions.load(listOf(DocumentId("_views/x.yaml") to "id: x\n$body\norder: $order\n"), schemas()).errors.joinToString("\n")
+        // 束縛名: 照合に無い名前・線の束縛・文書のノードの束縛・空の名前
+        assertTrue("order[0].of の束縛「e」が rows.match に見つかりません" in errorOf("[{ of: e, path: name }]"), errorOf("[{ of: e, path: name }]"))
+        assertTrue("order[1].of の束縛「line」は線（edge）の束縛です" in errorOf("[{ path: name }, { of: line, path: name }]"))
+        assertTrue("order[0].of の束縛「doc」は kind: entity である必要があります" in errorOf("[{ of: doc, path: name }]"))
+        assertTrue("order.of の束縛「e」が rows.match に見つかりません" in errorOf("{ of: e, path: name }"), "マップ 1 つの書き方でも同じ")
+        assertTrue("order[0].of は行の照合（rows.match）の束縛名で書きます" in errorOf("[{ of: \"\", path: name }]"))
+        // 照合を書かない行のビューには of を書けない
+        val plainRows = "rows: { idPattern: \"SCR-*\" }\ncolumns:\n  - { label: 名前, path: name }"
+        assertTrue("order[0].of は rows: match のビューでのみ使えます" in errorOf("[{ of: s, path: name }]", plainRows))
+        // 鍵として読めない要素
+        assertTrue("order[0] には path（値の順）か、schemaId・fileGlob（その出現の文書の中の順）が必要です" in errorOf("[{ of: s }]"))
+        assertTrue("order の配列には、並びの鍵" in errorOf("[]"))
+        assertTrue("order[1] は並びの鍵" in errorOf("[{ path: name }, name]"))
+        assertTrue("order は並びの鍵" in errorOf("name"))
+        assertTrue("order[0].direction は order[0].path（並びの値）と一緒に書きます" in errorOf("[{ schemaId: screen, direction: desc }]"))
+        assertTrue("order.type は order.path（並びの値）と一緒に書きます" in errorOf("{ schemaId: screen, type: number }"), "今までと同じ文面")
+        assertTrue("order[0].direction は asc / desc のどちらかです: down" in errorOf("[{ path: name, direction: down }]"))
+        assertTrue("order[0]: 未知のキーです: by（使えるキー: of, schemaId, fileGlob, path, type, direction）" in errorOf("[{ by: name }]"))
+        assertTrue("order: 未知のキーです: series" in errorOf("{ series: 件数, direction: desc }"), "チャートの書き方は、グリッドでは定義のエラー")
+        assertTrue("order には path（値の順）か" in errorOf("{}"))
+    }
+
+    @Test
+    fun `列を広げる each とクロス集計の order の配列`() {
+        fun load(text: String) = ViewDefinitions.load(listOf(DocumentId("_views/x.yaml") to text.trimIndent()), schemas())
+        fun each(inner: String) = "id: x\nrows: { idPattern: \"SCR-*\" }\ncolumns:\n  - each:\n" + inner.trimIndent().prependIndent("      ") + "\n      bind: item\n    value: { path: name }\n"
+        val eachRows = "rows:\n  match:\n    - node: { id: \"SCR-*\", bind: s }\n    - edge: { contains: true }\n    - node: { id: \"ITM-*\", bind: i }\n  rowKey: i\n"
+        // each.rows と一緒なら、行と同じ読み取り（鍵の配列・of）
+        val selection = load(each(eachRows + "order: [{ of: s, path: name }, { schemaId: screen }]")).also { assertEquals(emptyList(), it.errors) }
+            .views.single().columns.single().each!!.selection!!
+        assertEquals(listOf("s", null), selection.order.map { it.of })
+        assertTrue("columns[0].each.order[0].of の束縛「e」が rows.match に見つかりません" in load(each(eachRows + "order: [{ of: e, path: name }]")).errors.joinToString("\n"))
+        // each.rows を書かない each.order は並び基準の出現（{schemaId, fileGlob}）だけ。配列は定義のエラー（黙って無視しない）
+        assertEquals(emptyList(), load(each("idPattern: \"ITM-*\"\norder: { schemaId: screen }")).errors)
+        assertTrue("columns[0].each.order は {schemaId, fileGlob} で書きます" in load(each("idPattern: \"ITM-*\"\norder: [{ schemaId: screen }]")).errors.joinToString("\n"))
+        // クロス集計: 行の order は鍵の配列で書ける（行は照合を書かないので of は書けない）。列の軸の order は配列にできない
+        fun matrix(order: String, columnsOrder: String = "") = "id: x\nkind: matrix\nrows: { idPattern: \"SCR-*\" }\n$order\ncells:\n  match: [{ node: { id: \"SCR-*\" } }, { edge: { contains: true } }, { node: { id: \"ITM-*\", bind: i } }]\n  of: i\n  columns: { via: target, idPattern: \"SCR-*\"$columnsOrder }\n"
+        val rows = load(matrix("order: [{ path: name, direction: desc }, { schemaId: screen }]")).also { assertEquals(emptyList(), it.errors) }.views.single()
+        assertEquals(2, rows.order.size)
+        assertTrue("order[0].of は rows: match のビューでのみ使えます" in load(matrix("order: [{ of: i, path: name }]")).errors.joinToString("\n"))
+        assertEquals(emptyList(), load(matrix("", ", order: { schemaId: screen }")).errors)
+        assertTrue("cells.columns.order は {schemaId, fileGlob} で書きます" in load(matrix("", ", order: [{ schemaId: screen }]")).errors.joinToString("\n"))
+    }
 }

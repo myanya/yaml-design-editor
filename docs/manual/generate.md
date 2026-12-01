@@ -61,7 +61,7 @@ entity: { type: yde-action, defines: false }
   どの決まりをどう確かめるか（設計書の上の確かめ方）は、生成の定義が決めます（`samples/todos-sysdev` のエラー定義書と処理設計書）。
 - `types`: 名前付きの型（スキーマの `definitions`。エンティティ型を持つ object は除く）です。名前（`name`。`スキーマID#型の名前`）と、項目と同じ形の型を解いた値（基底の種類・文字数・形・表示形式・選択肢・参照先・行の項目）を持ちます。
   設計の論理型（`samples/todos-sysdev` の基本設計項目一覧（論理型））は、ここから作ります。
-- `views`・`dashboards`: ビュー（ID・名前・種類 grid / matrix / chart・行の型 `rows`・行の条件 `where`・並び `order`・列の見出しと読む項目と、項目の型を解いた `field`・
+- `views`・`dashboards`: ビュー（ID・名前・種類 grid / matrix / chart・行の型 `rows`・行の条件 `where`・並び `order`〔定義に書かれたまま。並びの鍵 1 つのマップか、鍵の配列〕・列の見出しと読む項目と、項目の型を解いた `field`・
   計算の列の値の式 `value`。集計は数える要素の型 `counts` と、そこへの線 `match`）と、ダッシュボード（絞り込みの入力と、その型を解いた `field`・
   上部の操作・区画・区画の条件が基準日を使うか `usesToday`）です。条件の State の名前は、値の条件（`{path: status, oneOf: [OPEN, …]}`）へ置き換えて持ちます。
   スコープを書いたときは、そのスコープのビューだけを読みます。

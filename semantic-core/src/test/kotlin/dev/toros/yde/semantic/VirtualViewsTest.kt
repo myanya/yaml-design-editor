@@ -108,7 +108,7 @@ class VirtualViewsTest {
     }
 
     @Test
-    fun `orderByは出現の文書内順でschemaIdsは行を絞る`() {
+    fun `orderの文書の中の順の鍵は出現の文書内順でschemaIdsは行を絞る`() {
         val z = ScannedId("ZZ-01", aDoc, emptyList(), null, "item", "items/a.yaml")
         val a2 = ScannedId("AA-02", bDoc, emptyList(), null, "item", "items/b.yaml")
         val other = ScannedId("XX-03", DocumentId("notes/x.yaml"), emptyList(), null, "note", "notes/x.yaml")
@@ -117,7 +117,7 @@ class VirtualViewsTest {
             id = "v", name = "一覧",
             rows = VirtualRowsDef(idPattern = "*", schemaIds = listOf("item")),
             columns = listOf(VirtualViewColumn(label = "T", path = listOf("title"))),
-            orderBy = orderBy,
+            order = listOfNotNull(orderBy?.let { VirtualOrderKey(source = it) }),
             source = DocumentId("_views/v.yaml"),
         )
         assertEquals(
@@ -128,7 +128,7 @@ class VirtualViewsTest {
         assertEquals(
             listOf("ZZ-01", "AA-02"),
             resolve(view(VirtualViewSource(fileGlob = "items/*")), ids, emptyList()).map { it.id },
-            "orderBy はファイル順（a.yaml → b.yaml）",
+            "文書の中の順の鍵はファイル順（a.yaml → b.yaml）",
         )
     }
 
@@ -286,7 +286,7 @@ class VirtualViewsTest {
             id = "v", name = "一覧",
             rows = VirtualRowsDef(idPattern = "IT-*"),
             columns = listOf(VirtualViewColumn(label = "A", path = listOf(path))),
-            orderValue = VirtualOrderValue(path = listOf(path), kind = kind),
+            order = listOf(VirtualOrderKey(value = VirtualOrderValue(path = listOf(path), kind = kind))),
             source = DocumentId("_views/v.yaml"),
         )
         val fields = mapOf(
@@ -304,6 +304,46 @@ class VirtualViewsTest {
         assertEquals(listOf("IT-P", "IT-Q", "IT-R"), order(view("amount", dev.toros.yde.semantic.schema.ValueExpr.OrderKind.NUMBER), typed = false))
         // 日付の項目は日付の順（降順も）
         assertEquals(listOf("IT-Q", "IT-R", "IT-P"), order(view("day"), typed = true))
-        assertEquals(listOf("IT-P", "IT-R", "IT-Q"), order(view("day").copy(orderValue = VirtualOrderValue(listOf("day"), null, descending = true)), typed = true))
+        assertEquals(listOf("IT-P", "IT-R", "IT-Q"), order(view("day").copy(order = listOf(VirtualOrderKey(value = VirtualOrderValue(listOf("day"), null, descending = true)))), typed = true))
+    }
+
+    @Test
+    fun `並びの鍵は上から順に比べ 向きは鍵ごとで 値の無い行は後ろに回って次の鍵で並ぶ`() {
+        // size が同じ行（P・Q）と、size の無い行（S・T）がある。ID の順は P → Q → R → S → T
+        val docs = mapOf(
+            "items/p.yaml" to YamlIO.parse("id: IT-P\nsize: 5\nname: b"),
+            "items/q.yaml" to YamlIO.parse("id: IT-Q\nsize: 5\nname: a"),
+            "items/r.yaml" to YamlIO.parse("id: IT-R\nsize: 10\nname: c"),
+            "items/s.yaml" to YamlIO.parse("id: IT-S\nname: e"),
+            "items/t.yaml" to YamlIO.parse("id: IT-T\nname: d"),
+        )
+        val ids = docs.keys.associate { rel ->
+            val id = "IT-" + rel.substringAfter("items/").substringBefore(".yaml").uppercase()
+            id to listOf(ScannedId(id, DocumentId(rel), emptyList(), null, "item", rel))
+        }
+        val number = dev.toros.yde.semantic.schema.ValueExpr.OrderKind.NUMBER
+        fun value(path: String, descending: Boolean = false, numeric: Boolean = false) =
+            VirtualOrderKey(value = VirtualOrderValue(listOf(path), number.takeIf { numeric }, descending))
+        fun order(vararg keys: VirtualOrderKey) = VirtualViews.resolve(
+            VirtualGridDef(
+                id = "v", name = "一覧", rows = VirtualRowsDef(idPattern = "IT-*"),
+                columns = listOf(VirtualViewColumn(label = "名前", path = listOf("name"))),
+                order = keys.toList(), source = DocumentId("_views/v.yaml"),
+            ),
+            ids, emptyList(), graphOf(ids, emptyList()), rel = { it.value }, tree = { docs[it.value] },
+        ).map { it.id.removePrefix("IT-") }
+        // 1 つ目の鍵（size の数の順）が同じ行だけを、2 つ目の鍵（name）で並べる。size の無い行は後ろで、その中も name の順
+        assertEquals(listOf("Q", "P", "R", "T", "S"), order(value("size", numeric = true), value("name")))
+        // 向きは鍵ごと: size は大きい順、name は小さい順のまま。値の無い行は、向きによらず後ろ
+        assertEquals(listOf("R", "Q", "P", "T", "S"), order(value("size", descending = true, numeric = true), value("name")))
+        assertEquals(listOf("P", "Q", "R", "S", "T"), order(value("size", numeric = true), value("name", descending = true)))
+        // type を書かず、項目の型も分からなければ文字の順（"10" < "5"）
+        assertEquals(listOf("R", "Q", "P", "T", "S"), order(value("size"), value("name")))
+        // 文書の中の順の鍵: 合う出現が無い行は後ろに回り、次の鍵で並ぶ（合う行どうしは、ファイルの順）
+        val onlyRS = VirtualOrderKey(source = VirtualViewSource(fileGlob = "items/{r,s}.yaml"))
+        assertEquals(listOf("R", "S", "T", "P", "Q"), order(onlyRS, value("name", descending = true)))
+        // 鍵 1 つの配列は、今までの order（マップ 1 つ）と同じ。すべての鍵が同じ行は ID の順
+        assertEquals(listOf("P", "Q", "R", "S", "T"), order(value("size", numeric = true)))
+        assertEquals(listOf("P", "Q", "R", "S", "T"), order())
     }
 }

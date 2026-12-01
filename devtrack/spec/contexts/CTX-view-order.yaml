@@ -3,11 +3,11 @@ title: "並び（order）"
 language: view
 guide: GUIDE-views
 order: 4
-description: "グリッドとクロス集計の order。条件に合う出現の文書の中の順か、path の値の順で並べます。"
+description: "グリッドとクロス集計の order の、並びの鍵。鍵 1 つか、鍵の配列で書きます。path を書いた鍵は値の順、書かない鍵は、条件に合う出現の文書の中の順です。配列は上から順に比べ、前の鍵が同じ行だけを次の鍵で比べます。"
 meta:
   schema: view
-  path: [root, order]
+  path: [root, order, item]
 features: [X-05]
 evidence:
-  metaschema: "builtin-schemas/view.yaml の root.order"
-  reader: "workspace-core/workspace/ViewDefinitions.kt の parseOrderValue"
+  metaschema: "builtin-schemas/view.yaml の root.order.item"
+  reader: "workspace-core/workspace/ViewDefinitions.kt の parseOrderKey"

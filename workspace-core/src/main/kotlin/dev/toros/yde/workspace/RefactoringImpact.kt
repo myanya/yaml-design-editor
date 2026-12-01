@@ -79,7 +79,7 @@ object RefactoringImpact {
             val hits = mutableListOf<String>()
             if (view.newRow?.file == oldRel) hits += "newRow.file"
             if (view.columns.any { leaves(it.from.fileGlob) }) hits += "columns の fileGlob"
-            if (leaves(view.orderBy?.fileGlob)) hits += "orderBy.fileGlob"
+            if (view.order.any { leaves(it.source?.fileGlob) }) hits += "order の fileGlob"
             if (leaves(view.detail?.source?.fileGlob)) hits += "detail.fileGlob"
             if (hits.isNotEmpty()) warnings += "ビュー「${view.id}」の ${hits.joinToString("・")} がこのファイルを対象にしなくなります"
         }

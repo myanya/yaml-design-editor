@@ -1758,6 +1758,91 @@ name: 例
 rows: { idPattern: "TASK-*" }
 ```
 
+## order の配列で、親の要素の値の順 → 文書の中の順に並べる
+
+- ID: EX-view-grid-order-parent
+- 示す仕様: CTX-view-order・KW-view-order.of・KW-view-grid.order・KW-view-rows.match
+- 結果: 通る（誤りも警告も無い）
+- ビュー `example` の行（並びの順）:
+  - `FLD-category.id`: エンティティ＝カテゴリ、項目＝ID
+  - `FLD-category.name`: エンティティ＝カテゴリ、項目＝カテゴリ名
+  - `FLD-todo.title`: エンティティ＝TODO、項目＝タイトル
+  - `FLD-todo.due`: エンティティ＝TODO、項目＝期限
+  - `FLD-todo-task.title`: エンティティ＝作業項目、項目＝作業名
+
+`.yde/schemas/entity.yaml`
+
+```yaml
+id: entity
+match: "entities/*.yaml"
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: label, type: string, role: title }
+    - { key: seq, type: int }
+    - key: items
+      type: array
+      item:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: label, type: string, role: title }
+```
+
+`entities/category.yaml`
+
+```yaml
+id: ENT-category
+label: カテゴリ
+seq: 1
+items:
+  - { id: FLD-category.id, label: ID }
+  - { id: FLD-category.name, label: カテゴリ名 }
+```
+
+`entities/todo-task.yaml`
+
+```yaml
+id: ENT-todo-task
+label: 作業項目
+seq: 3
+items:
+  - { id: FLD-todo-task.title, label: 作業名 }
+```
+
+`entities/todo.yaml`
+
+```yaml
+id: ENT-todo
+label: TODO
+seq: 2
+items:
+  - { id: FLD-todo.title, label: タイトル }
+  - { id: FLD-todo.due, label: 期限 }
+```
+
+`.yde/views/example.yaml`
+
+```yaml
+id: example
+name: 例
+rows:
+  match:
+    - node: { id: "ENT-*", bind: e }
+    - edge: { contains: true }
+    - node: { id: "FLD-*", bind: f }
+  rowKey: f
+# 1 つ目の鍵: 親（束縛 e）の seq の順。2 つ目の鍵: 行の要素の、文書の中の順。
+# order: { schemaId: entity } だけだと、親の間がファイルの名前の順（category → todo-task → todo）になる
+order:
+  - { of: e, path: seq }
+  - { schemaId: entity }
+columns:
+  - { label: エンティティ, of: e, path: label }
+  - { label: 項目, path: label }
+```
+
 ## グリッドは ID の形で行を選び、order の値の順に並べる
 
 - ID: EX-view-grid-path-order
@@ -1921,6 +2006,58 @@ cells:
     - node: { entity: task, bind: c }
   of: c
   columns: { path: status, values: [todo, doing, done] }
+```
+
+## order の of に、行の照合に無い束縛名を書くと定義のエラーになる
+
+- ID: EX-view-order-unknown-bind
+- 示す仕様: KW-view-order.of
+- 結果: ビューの定義の誤りになる（文面に「order[0].of の束縛「parent」が rows.match に見つかりません」を含む）
+
+`.yde/schemas/entity.yaml`
+
+```yaml
+id: entity
+match: "entities/*.yaml"
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: seq, type: int }
+    - key: items
+      type: array
+      item:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: label, type: string, role: title }
+```
+
+`entities/todo.yaml`
+
+```yaml
+id: ENT-todo
+seq: 1
+items:
+  - { id: FLD-todo.title, label: タイトル }
+```
+
+`.yde/views/example.yaml`
+
+```yaml
+id: example
+name: 例
+rows:
+  match:
+    - node: { id: "ENT-*", bind: e }
+    - edge: { contains: true }
+    - node: { id: "FLD-*", bind: f }
+  rowKey: f
+order:
+  - { of: parent, path: seq }
+  - { schemaId: entity }
+columns:
+  - { label: 項目, path: label }
 ```
 
 ## クエリの行は、解が行になり、of でほかの束縛の値を列にする

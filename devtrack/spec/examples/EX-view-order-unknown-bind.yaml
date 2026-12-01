@@ -1,0 +1,45 @@
+id: EX-view-order-unknown-bind
+title: "order の of に、行の照合に無い束縛名を書くと定義のエラーになる"
+area: views
+illustrates: [KW-view-order.of]
+files:
+  - path: ".yde/schemas/entity.yaml"
+    text: |-
+      id: entity
+      match: "entities/*.yaml"
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: seq, type: int }
+          - key: items
+            type: array
+            item:
+              type: object
+              fields:
+                - { key: id, type: id, required: true }
+                - { key: label, type: string, role: title }
+  - path: "entities/todo.yaml"
+    text: |-
+      id: ENT-todo
+      seq: 1
+      items:
+        - { id: FLD-todo.title, label: タイトル }
+  - path: ".yde/views/example.yaml"
+    text: |-
+      id: example
+      name: 例
+      rows:
+        match:
+          - node: { id: "ENT-*", bind: e }
+          - edge: { contains: true }
+          - node: { id: "FLD-*", bind: f }
+        rowKey: f
+      order:
+        - { of: parent, path: seq }
+        - { schemaId: entity }
+      columns:
+        - { label: 項目, path: label }
+expect:
+  result: view-error
+  message: "order[0].of の束縛「parent」が rows.match に見つかりません"

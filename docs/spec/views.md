@@ -33,7 +33,8 @@
 |---|---|---|---|---|
 | `rows` |  | {idPattern, schemaIds} か {match, also, where, rowKey, limit} |  | 行になるもの。必ず書きます。 |
 | `columns` |  | 列の配列 |  | 一覧の列。必ず書きます。 |
-| `order` |  | {schemaId, fileGlob, path, type, direction} | ID の順（クエリの行はクエリの順） | 行の並び。 |
+| `order` |  | {of, schemaId, fileGlob, path, type, direction} | ID の順（クエリの行はクエリの順） | 行の並び（並びの鍵 1 つ）。鍵 1 つの配列と同じです。 |
+| `order` |  | 並びの鍵の配列 |  | 複数の鍵で並べます。上から順に比べ、前の鍵が同じ行だけを次の鍵で比べます。すべての鍵が同じ行は、ID の順（クエリの行はクエリの順）です。空の配列・鍵として読めない要素（path も schemaId・fileGlob も無い）・知らないキーは、定義のエラーです。 |
 | `params` |  | 名前の配列 |  | 受け取る値の名前。rows.where に $名前 で書きます。ダッシュボードの inputs から渡り、値が無ければその条件は外れます。 |
 | `detail` |  | {schemaId, fileGlob, filePattern} |  | 詳細の文書。行の ID の詳細と見なす出現と、「作成」の作り先です。 |
 | `newRow` |  | {file, path} か {filePattern} |  | 新しい行の入口。一覧の文書の配列へ要素を足すか、新しい文書を作ります。 |
@@ -61,20 +62,21 @@
 
 ## 並び（order）
 
-グリッドとクロス集計の order。条件に合う出現の文書の中の順か、path の値の順で並べます。
+グリッドとクロス集計の order の、並びの鍵。鍵 1 つか、鍵の配列で書きます。path を書いた鍵は値の順、書かない鍵は、条件に合う出現の文書の中の順です。配列は上から順に比べ、前の鍵が同じ行だけを次の鍵で比べます。
 
-- メタスキーマ: builtin-schemas/view.yaml の root.order
-- 読む実装: workspace-core/workspace/ViewDefinitions.kt の parseOrderValue
+- メタスキーマ: builtin-schemas/view.yaml の root.order.item
+- 読む実装: workspace-core/workspace/ViewDefinitions.kt の parseOrderKey
 - 実装する機能（[FEATURES.md](../FEATURES.md) の ID）: X-05
 
 | 語 | 必須 | 値の形 | 省いたとき | 意味 |
 |---|---|---|---|---|
+| `of` |  | 束縛の名前 | 行の鍵 | クエリの行だけ。この鍵が読む要素（行の照合で束縛した、要素のノード）。行の要素を含む親の値で並べるときに書きます。rows.match に無い名前・線の束縛・文書のノードの束縛と、クエリの行でないビューに書いた of は、定義のエラーです。 |
 | `schemaId` |  | スキーマ ID |  | 出現のスキーマ。 |
 | `fileGlob` |  | glob の文字列 |  | 出現のファイル。 |
-| `path` |  | パスの文字列 | 出現の文書の中の順 | 並びの基準にする値の場所。 |
-| `type` |  | number か date | 文字の順 | 値の比べ方。 |
-| `direction` |  | asc か desc | asc | 向き。desc は大きい順・新しい順です。値の無い行は、どちらでも後ろです。 |
-| `series` |  | 系列の名前 | 最初の系列 | チャートだけ。この系列の値の順に項目を並べます。 |
+| `path` |  | パスの文字列 | 出現の文書の中の順（schemaId か fileGlob が要ります） | 並びの基準にする値の場所。値を読めない行は、その鍵では後ろに回り、次の鍵で比べます。 |
+| `type` |  | number か date | 読む項目の型から決まる順。決まらなければ文字の順 | 値の比べ方。path と一緒に書きます。 |
+| `direction` |  | asc か desc | asc | 向き。desc は大きい順・新しい順です。値の無い行は、どちらでも後ろです。配列では、その鍵だけを逆にします。path と一緒に書きます。 |
+| `series` |  | 系列の名前 | 最初の系列 | チャートだけ。この系列の値の順に項目を並べます。チャートの order は {series, direction} の 1 つだけで、配列にはできません。 |
 
 ## 列（columns の要素）
 
@@ -111,7 +113,8 @@
 |---|---|---|---|---|
 | `idPattern` |  | glob の文字列 |  | 列にする要素の ID の形。rows を書かないときに書きます。 |
 | `schemaIds` |  | スキーマ ID の配列 |  | 列にする要素が現れるスキーマ。 |
-| `order` |  | {schemaId, fileGlob} |  | 列の並びの基準にする出現。 |
+| `order` |  | {schemaId, fileGlob} |  | 列の並びの基準にする出現（idPattern で列を選ぶとき。配列にはできません）。 |
+| `order` |  | 並びの鍵か、その配列 |  | rows で列を選ぶときは、グリッドの order と同じ書き方です。鍵の of は、each.rows の照合の束縛名です。 |
 | `bind` | 必須 | 名前 |  | value の式の中で、列の要素の ID を指す名前。 |
 | `rows` |  | {match, rowKey, where} |  | 列にする要素をクエリで選びます（グリッドの rows と同じ書き方。共有の入力も使えます）。idPattern・schemaIds とは一緒に書きません。 |
 
@@ -182,7 +185,8 @@
 |---|---|---|---|---|
 | `rows` |  | {idPattern, schemaIds} か {value, unclassified} |  | 行の軸。cells.series を書かないときは必須です。 |
 | `cells` |  | {match, where, also, of, in, path, aggregate, type, series, columns} |  | セルに集めるもの。必ず書きます。 |
-| `order` |  | {schemaId, fileGlob, path, type, direction} |  | 行の並び。 |
+| `order` |  | {schemaId, fileGlob, path, type, direction} |  | 行の並び（並びの鍵 1 つ）。 |
+| `order` |  | 並びの鍵の配列 |  | 複数の鍵で並べます（グリッドの order と同じ）。クロス集計の行は照合を書かないので、鍵の of は書けません。 |
 | `params` |  | 名前の配列 |  | 受け取る値の名前。cells.where に $名前 で書きます。 |
 | `totals` |  | 真偽値 | true | 合計の行と列を出します。 |
 | `cumulative` |  | 真偽値 |  | 行の順に、各列のセルをそれまでの行と合わせて畳みます（件数なら足し上げ）。行が値の軸のときだけ書けます。合計の行は出しません。 |

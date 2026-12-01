@@ -50,12 +50,18 @@
   置き換え前の式でも `$cat` は決まった ID の文字として読めるので、定義の文書の検証（メタスキーマの式の点検）とリントはそのまま通る（`{same: …}` は「前のステップの束縛」の点検に引っかかるので使わない）。列の集まりの並べ方（`entitiesOf`）はクロス集計と共有。
 - **列幅と見出しの印は画面だけ**（`ViewGridPane`・`GridWidths`）: 列幅は見出しと値の文字の幅から決める（表示だけの列・編集できる列は値の型ごとの飾りと最小幅・被参照の列・ID の列）。見出しは編集できる列に鉛筆、被参照の列に ← の印（以前の「（参照）」「（被参照）」の文字の代わり）。状態の列は、行の要素のスキーマに状態を出す検査（`Validator.reportsStatus`）があるときだけ。
 - **セルの併記は画面だけ**（`ViewGridPane`）: 編集できない列の enum は `FieldDef.optionFor` のラベル、参照は索引のタイトルを「値（ラベル）」「ID（名前）」で添える。編集できる参照のセルは入力欄の下に名前を出す。セルの値・CLI・書き出し・`read_view` は変えない（`read_view` は元から「ID（タイトル）」を注記する）。
-- **行の並びは 3 段**（`VirtualViews.sortRows`）: `order.path`（`VirtualOrderValue`）があれば並び基準の出現から読んだ値の順、無ければ `order` の出現の文書内順、どちらも無ければ ID 順。値の読み出しは `resolve` の木の読み込みを共有する。
-  値の順の種類は `type` の宣言か、読む項目の型（`resolve` に渡す `fieldAt` で引く）。数値は `SemanticExpression.numberOf`・日付などは `ValueSemantics.orderKey`・決まらなければ文字の順。読めない行は後ろ、同値は ID 順（クエリ行ではクエリの順。安定な並べ替えで、元の並びを残す）。
+- **行の並びは鍵の列**（`VirtualViews.sortRows`。宣言は `VirtualGridDef.order`＝`VirtualOrderKey` の列で、マップ 1 つで書いた `order` は鍵 1 つの列）: 鍵を上から順に比べ、前の鍵が同じ行だけを次の鍵で比べる。鍵が無ければ ID 順。
+  鍵は 2 種類で、`path` を書いた鍵（`VirtualOrderValue`）は並び基準の出現から読んだ値の順、書かない鍵は条件に合う出現の（ファイル → 文書の中の場所）の順。値の読み出しは `resolve` の木の読み込みを共有する。
+  値の順の種類は `type` の宣言か、読む項目の型（`resolve` に渡す `fieldAt` で取得する）。数値は `SemanticExpression.numberOf`・日付などは `ValueSemantics.orderKey`・決まらなければ文字の順。
+  値を読めない行・合う出現が無い行は、その鍵では向きによらず後ろ。すべての鍵が同じ行は ID 順（クエリ行ではクエリの順。安定な並べ替えで、元の並びを残す）。
+  鍵の `of`（`VirtualOrderKey.of`）は、行の照合の束縛名で、その鍵が読む要素を、行キーの要素から束縛の要素（`VirtualRow.bindings` の ID の出現）に替える。新しいたどり方は追加しない（親は、クエリが既に束縛している）。
+  行の順を決めるのはここだけで、画面・CLI `view`・書き出し・`read_view`・変換の `$view`・レポートは、`resolveDetailed` の結果の順をそのまま使う。
+  読み取り（`ViewDefinitions` の `parseOrder`）は、読めない鍵（`path` も `schemaId`・`fileGlob` も無い・知らないキー・空の配列）と、`of` に書けない名前（照合に無い名前・線や文書のノードの束縛・照合を書かない行の `of`）を定義のエラーにする。
+  列を広げる `each.rows` の `order` とクロス集計の行の `order` は同じ読み取りを通る。`rows` を書かない `each.order` と列の軸の `cells.columns.order` は、並び基準の出現（`{schemaId, fileGlob}`）だけで、配列は定義のエラー。
 - **項目の型を知るのは呼び出し側**: `VirtualViews.resolve` の `fieldAt`（文書とパス → 解決済みの項目）はアプリの `Views.resolve` が `schemaFor` から組み立てて渡す（CLI・エクスポート・エージェント・グリッドの全経路）。値の式の列の順序の種類（`SemanticCheckSide.kind`）と合計の行の畳み方（`VirtualCell.kind`）もこれで決まる。
 - **桁区切りと表示の形は見せ方だけ**: 列の `display: grouped` / `format`（`VirtualViewColumn.display` / `format`）か、`path` の列の項目のヒント（`FieldHints.numberDisplay` / `format`）で、グリッドのセルの文字を `ValueFormat.display` に通す（値の式の列は値が数か日付として読めれば整形）。セルの値・`read_view`・CLI `view`・エクスポートは元のまま。編集できる列はエディタに同じヒントを渡す。
 - **クエリ行**（`rows: match:`。`rows: idPattern` と排他）: 行＝クエリの束縛行（`limit` を書かなければ上限なし。書けば打ち切り、全行数は `ResolvedRows.total` で一覧・ダッシュボード・CLI に示す）。行キーは `rowKey:`（省略時は先頭の束縛。kind: entity 限定）。列の `of:` で結合先ノードの値をセル化でき、セルは各束縛ノードの原本座標へ解決される。バックリンク列・値の式の列も `of` の束縛 ID を対象にでき、値の式は行の束縛を式の `of` で読める。行の同一性は `ViewRow.key`（束縛値の組）。
-  並びは、`order` が無ければクエリの決定的順序で `sortRows` を通さない。`order` があれば行キーの要素の出現で `sortRows` に通し、`limit` は並べた後で切る（照合は上限なしで回す）。
+  並びは、`order` が無ければクエリの決定的順序で `sortRows` を通さない。`order` があれば、鍵ごとの要素（行キーか、鍵の `of` の束縛）の出現で `sortRows` に通し、`limit` は並べた後で切る（照合は上限なしで回す）。
 - **新規行の入口は 2 モード**: `newRow` は配列モード（`file` ＋ `path`: 一覧文書の配列へ要素追加＝未保存編集として積む）とファイルモード（`filePattern`: 詳細文書をスキャフォールドしてディスクへ書込＝索引更新で行が現れる）の排他。スキャフォールドは `detail.filePattern` の「作成」と共通（[schema.md「ひな型」](schema.md)）。`newRow.filePattern` に書ける穴は `{id}` だけ。ビューが宣言するのは「新しい原本がどこで生まれるか」だけ。
 
 ## 文書ビュー

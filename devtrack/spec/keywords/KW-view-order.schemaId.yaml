@@ -1,7 +1,7 @@
 id: KW-view-order.schemaId
 key: "schemaId"
 context: CTX-view-order
-order: 1
+order: 2
 status: stable
 forms:
   - value: "スキーマ ID"

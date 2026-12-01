@@ -1,7 +1,7 @@
 id: KW-view-order.fileGlob
 key: "fileGlob"
 context: CTX-view-order
-order: 2
+order: 3
 status: stable
 forms:
   - value: "glob の文字列"

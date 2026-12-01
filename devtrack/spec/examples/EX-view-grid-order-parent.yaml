@@ -1,0 +1,78 @@
+id: EX-view-grid-order-parent
+title: "order の配列で、親の要素の値の順 → 文書の中の順に並べる"
+area: views
+illustrates: [CTX-view-order, KW-view-order.of, KW-view-grid.order, KW-view-rows.match]
+files:
+  - path: ".yde/schemas/entity.yaml"
+    text: |-
+      id: entity
+      match: "entities/*.yaml"
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: label, type: string, role: title }
+          - { key: seq, type: int }
+          - key: items
+            type: array
+            item:
+              type: object
+              fields:
+                - { key: id, type: id, required: true }
+                - { key: label, type: string, role: title }
+  - path: "entities/category.yaml"
+    text: |-
+      id: ENT-category
+      label: カテゴリ
+      seq: 1
+      items:
+        - { id: FLD-category.id, label: ID }
+        - { id: FLD-category.name, label: カテゴリ名 }
+  - path: "entities/todo-task.yaml"
+    text: |-
+      id: ENT-todo-task
+      label: 作業項目
+      seq: 3
+      items:
+        - { id: FLD-todo-task.title, label: 作業名 }
+  - path: "entities/todo.yaml"
+    text: |-
+      id: ENT-todo
+      label: TODO
+      seq: 2
+      items:
+        - { id: FLD-todo.title, label: タイトル }
+        - { id: FLD-todo.due, label: 期限 }
+  - path: ".yde/views/example.yaml"
+    text: |-
+      id: example
+      name: 例
+      rows:
+        match:
+          - node: { id: "ENT-*", bind: e }
+          - edge: { contains: true }
+          - node: { id: "FLD-*", bind: f }
+        rowKey: f
+      # 1 つ目の鍵: 親（束縛 e）の seq の順。2 つ目の鍵: 行の要素の、文書の中の順。
+      # order: { schemaId: entity } だけだと、親の間がファイルの名前の順（category → todo-task → todo）になる
+      order:
+        - { of: e, path: seq }
+        - { schemaId: entity }
+      columns:
+        - { label: エンティティ, of: e, path: label }
+        - { label: 項目, path: label }
+expect:
+  result: ok
+  view:
+    id: example
+    rows:
+      - id: "FLD-category.id"
+        values: { "エンティティ": "カテゴリ", "項目": "ID" }
+      - id: "FLD-category.name"
+        values: { "エンティティ": "カテゴリ", "項目": "カテゴリ名" }
+      - id: "FLD-todo.title"
+        values: { "エンティティ": "TODO", "項目": "タイトル" }
+      - id: "FLD-todo.due"
+        values: { "エンティティ": "TODO", "項目": "期限" }
+      - id: "FLD-todo-task.title"
+        values: { "エンティティ": "作業項目", "項目": "作業名" }

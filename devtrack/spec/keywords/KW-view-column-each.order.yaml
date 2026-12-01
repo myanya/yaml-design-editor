@@ -1,8 +1,11 @@
 id: KW-view-column-each.order
 key: "order"
 context: CTX-view-column-each
+value_contexts: [CTX-view-order]
 order: 3
 status: stable
 forms:
   - value: "{schemaId, fileGlob}"
-    meaning: "列の並びの基準にする出現。"
+    meaning: "列の並びの基準にする出現（idPattern で列を選ぶとき。配列にはできません）。"
+  - value: "並びの鍵か、その配列"
+    meaning: "rows で列を選ぶときは、グリッドの order と同じ書き方です。鍵の of は、each.rows の照合の束縛名です。"

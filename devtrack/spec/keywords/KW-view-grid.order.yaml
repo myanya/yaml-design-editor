@@ -5,6 +5,8 @@ value_contexts: [CTX-view-order]
 order: 3
 status: stable
 forms:
-  - value: "{schemaId, fileGlob, path, type, direction}"
+  - value: "{of, schemaId, fileGlob, path, type, direction}"
     default: "ID の順（クエリの行はクエリの順）"
-    meaning: "行の並び。"
+    meaning: "行の並び（並びの鍵 1 つ）。鍵 1 つの配列と同じです。"
+  - value: "並びの鍵の配列"
+    meaning: "複数の鍵で並べます。上から順に比べ、前の鍵が同じ行だけを次の鍵で比べます。すべての鍵が同じ行は、ID の順（クエリの行はクエリの順）です。空の配列・鍵として読めない要素（path も schemaId・fileGlob も無い）・知らないキーは、定義のエラーです。"

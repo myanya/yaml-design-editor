@@ -1,9 +1,9 @@
 id: KW-view-order.path
 key: "path"
 context: CTX-view-order
-order: 3
+order: 4
 status: stable
 forms:
   - value: "パスの文字列"
-    default: "出現の文書の中の順"
-    meaning: "並びの基準にする値の場所。"
+    default: "出現の文書の中の順（schemaId か fileGlob が要ります）"
+    meaning: "並びの基準にする値の場所。値を読めない行は、その鍵では後ろに回り、次の鍵で比べます。"

@@ -129,6 +129,20 @@ data class VirtualOrderValue(
     val descending: Boolean = false,
 )
 
+/**
+ * 行の並びの鍵 1 つ（order の配列の要素。マップ 1 つで書いた order は、鍵 1 つの配列と同じ）。
+ * - of: 読む要素を決める、行の照合（rows.match）の束縛名。null＝行キーの要素（照合を書かない行では、行の要素）
+ * - source: 並び基準の出現の選び方（schemaId / fileGlob。null＝どの出現でも）
+ * - value: 値の鍵（path を書いた鍵）。null＝文書の中の順の鍵（source に合う出現のファイル → 文書の中の場所の順）
+ *
+ * 鍵は上から順に比べ、前の鍵が同じ行だけを次の鍵で比べる。値を読めない行・合う出現が無い行は、その鍵では向きによらず後ろ。
+ */
+data class VirtualOrderKey(
+    val of: String? = null,
+    val source: VirtualViewSource? = null,
+    val value: VirtualOrderValue? = null,
+)
+
 // ---------------------------------------------------------------- クロス集計（kind: matrix）
 
 /** 列の軸への対応: セルの要素の参照先（via）を列にするか、要素の値（path）を列にするか。 */
@@ -245,9 +259,8 @@ data class VirtualGridDef(
     /** クエリ行の行キーの束縛名（rowsQuery 非null のとき非null）。 */
     val rowKey: String? = null,
     val columns: List<VirtualViewColumn>,
-    val orderBy: VirtualViewSource? = null,
-    /** 値の順（order.path）。orderBy は並び基準の出現の選び方として使う。 */
-    val orderValue: VirtualOrderValue? = null,
+    /** 行の並びの鍵（order。上から順に比べる。空＝ID の順、クエリ行ではクエリの順）。 */
+    val order: List<VirtualOrderKey> = emptyList(),
     val detail: VirtualDetailDef? = null,
     val newRow: VirtualNewRowDef? = null,
     override val source: DocumentId,
@@ -661,11 +674,11 @@ object VirtualViews {
         )
 
         // クエリ行（rows: match）: 行 = パターン照合の束縛行。並びはクエリの決定的順序で、order を書いたときだけ
-        // 行キーの要素の出現で並べ直す（sortRows。同じ並びの行はクエリの順のまま）
+        // 鍵の要素（行キーか、鍵の of の束縛）の出現で並べ直す（sortRows。同じ並びの行はクエリの順のまま）
         val query = view.rowsQuery
         if (query != null) {
             val rowKeyName = view.rowKey ?: query.binds.first()
-            val ordered = view.orderBy != null || view.orderValue != null
+            val ordered = view.order.isNotEmpty()
             // limit を書いたときだけ打ち切りがありうる（書かなければ上限なし＝Int.MAX_VALUE）。order があれば並べてから切る
             val result = SemanticQuery.run(ids, refs, graph, if (ordered) query.copy(limit = Int.MAX_VALUE) else query, fieldAt, ::cachedTree)
             val rows = result.rows.map { qr ->
@@ -706,7 +719,7 @@ object VirtualViews {
                     bindings = qr.bindings.mapValues { it.value.id },
                 )
             }
-            val shown = if (ordered) sortRows(view, rows, rel, ::cachedTree, fieldAt).take(query.limit) else rows
+            val shown = if (ordered) sortRows(view, rows, rel, ::cachedTree, fieldAt, ::occurrencesOf).take(query.limit) else rows
             return ResolvedRows(shown, result.total, query.limit.takeIf { it != Int.MAX_VALUE })
         }
 
@@ -743,7 +756,7 @@ object VirtualViews {
                 )
             }
             .toList()
-        return ResolvedRows(withTotals(view, sortRows(view, rows, rel, ::cachedTree, fieldAt)))
+        return ResolvedRows(withTotals(view, sortRows(view, rows, rel, ::cachedTree, fieldAt, ::occurrencesOf)))
     }
 
     // ---------------------------------------------------------------- クロス集計（kind: matrix）の展開
@@ -1082,7 +1095,7 @@ object VirtualViews {
                 val unclassifiedRow = groups[null]?.takeIf { it.items.isNotEmpty() && matrix.rowsUnclassified != null }
                 accumulated.map(::rowOf) + listOfNotNull(unclassifiedRow?.let(::rowOf))
             }
-            else -> sortRows(lowered, groups.values.map(::rowOf), rel, tree, fieldAt)
+            else -> sortRows(lowered, groups.values.map(::rowOf), rel, tree, fieldAt) { ids[it].orEmpty() }
         }
         return withTotals(lowered, rows)
     }
@@ -1352,10 +1365,14 @@ object VirtualViews {
     }
 
     /**
-     * 行の並び。order.path があれば、並び基準の出現（orderBy に合う出現。無ければどの出現でも）から読んだ値の順
-     * （type: number / date か文字の順。読めない行は向きによらず後ろ）。
-     * 無ければ orderBy 出現の（ファイル→文書内パス）順 → 合う出現の無い行は後ろに。
-     * 同じ並びの行は、クエリ行ではクエリの決定的順序のまま、それ以外は ID 順。
+     * 行の並び。order の鍵を上から順に比べる（前の鍵が同じ行だけを、次の鍵で比べる）。
+     * - 値の鍵（path あり）: 並び基準の出現（鍵の schemaId / fileGlob に合う出現。無ければどの出現でも）から読んだ値の順
+     *   （type: number / date か、読む項目の型か、文字の順。direction: desc はその鍵だけを逆にする）
+     * - 文書の中の順の鍵（path なし）: 鍵に合う出現の（ファイル → 文書の中の場所）の順
+     * - 読む要素は、鍵の of（行の照合の束縛名）の要素。of が無ければ行キーの要素（行の出現）
+     * - 値を読めない行・合う出現が無い行は、その鍵では向きによらず後ろ（後ろに回った行どうしは、次の鍵で比べる）
+     *
+     * すべての鍵が同じ行は、クエリ行ではクエリの決定的順序のまま、それ以外は ID 順。
      */
     private fun sortRows(
         view: VirtualGridDef,
@@ -1363,45 +1380,58 @@ object VirtualViews {
         rel: (DocumentId) -> String,
         tree: (DocumentId) -> YNode?,
         fieldAt: FieldResolver,
+        occurrencesOf: (String) -> List<ScannedId>,
     ): List<VirtualRow> {
-        // sortedWith は安定なので、同じ並びの行は base の順に残る
+        // sortedWith は安定なので、すべての鍵が同じ行は base の順に残る
         val base = if (view.rowsQuery != null) rows else rows.sortedBy { it.id }
-        val orderValue = view.orderValue
-        if (orderValue != null) {
-            val source = view.orderBy
-            fun occurrencesOf(row: VirtualRow) = row.occurrences.asSequence()
-                .filter { occ -> source == null || source.matches(occ, rel(occ.document)) }
-            // 順序の種類: 宣言（type）か、並びの値を読む項目の型（行のどれかの出現から。決まらなければ文字の順）
-            val kind = orderValue.kind ?: base.asSequence().flatMap(::occurrencesOf)
-                .firstNotNullOfOrNull { occ -> fieldAt(occ.document, occ.path + orderValue.path)?.let { dev.toros.yde.semantic.schema.ValueExpr.OrderKind.ofType(it.type) } }
-            // 鍵は、数値なら数・意味の基底型なら値の表現・それ以外は文字（読めない行は鍵なし＝後ろ）
-            data class Keyed(val row: VirtualRow, val key: Comparable<Any>?)
-            @Suppress("UNCHECKED_CAST")
-            fun keyOf(row: VirtualRow): Keyed {
-                val text = occurrencesOf(row)
-                    .mapNotNull { occ -> tree(occ.document)?.let { scalarText(getAt(it, occ.path + orderValue.path)) } }
-                    .firstOrNull()
-                val key: Comparable<Any>? = when {
-                    text == null -> null
-                    kind == null -> text as Comparable<Any>
-                    kind.value != null -> kind.value.orderKey(text)
-                    else -> SemanticExpression.numberOf(text) as Comparable<Any>?
-                }
-                return Keyed(row, key)
-            }
-            val byValue: Comparator<Keyed> = compareBy { it.key }
-            val comparator = compareBy<Keyed> { if (it.key == null) 1 else 0 }
-                .then(if (orderValue.descending) byValue.reversed() else byValue)
-            return base.map(::keyOf).sortedWith(comparator).map { it.row }
+        if (view.order.isEmpty()) return base
+        // 鍵の値は行ごとに 1 回だけ読む（比較のたびに木を読まない）。行は base の中の位置で見分ける
+        val comparator = view.order.map { key -> orderComparator(key, base, rel, tree, fieldAt, occurrencesOf) }.reduce { a, b -> a.then(b) }
+        return base.indices.sortedWith(comparator).map { base[it] }
+    }
+
+    /** 並びの鍵 1 つの比較（rows の中の位置どうしを比べる）。 */
+    private fun orderComparator(
+        key: VirtualOrderKey,
+        rows: List<VirtualRow>,
+        rel: (DocumentId) -> String,
+        tree: (DocumentId) -> YNode?,
+        fieldAt: FieldResolver,
+        occurrencesOf: (String) -> List<ScannedId>,
+    ): Comparator<Int> {
+        val source = key.source
+        // 鍵が読む要素の出現（of の束縛の要素。無ければ行の要素）のうち、並び基準に合うもの
+        fun occurrences(row: VirtualRow): List<ScannedId> {
+            val all = if (key.of == null) row.occurrences else row.bindings?.get(key.of)?.let(occurrencesOf).orEmpty()
+            return if (source == null) all else all.filter { occ -> source.matches(occ, rel(occ.document)) }
         }
-        val orderBy = view.orderBy ?: return base
-        fun anchor(row: VirtualRow): ScannedId? = row.occurrences.firstOrNull { orderBy.matches(it, rel(it.document)) }
-        val comparator = compareBy<Pair<VirtualRow, ScannedId?>>(
-            { (_, a) -> if (a == null) 1 else 0 },
-            { (_, a) -> a?.let { rel(it.document) } ?: "" },
-            { (_, a) -> a?.path?.let(::pathSortKey) ?: "" },
-        )
-        return base.map { it to anchor(it) }.sortedWith(comparator).map { it.first }
+        val matched = rows.map(::occurrences)
+        val value = key.value
+        if (value == null) {
+            // 文書の中の順: 合う出現の（ファイル → 文書の中の場所）。合う出現が無い行は後ろ
+            val anchors = matched.map { it.firstOrNull() }
+            return compareBy(
+                { i -> if (anchors[i] == null) 1 else 0 },
+                { i -> anchors[i]?.let { rel(it.document) } ?: "" },
+                { i -> anchors[i]?.path?.let(::pathSortKey) ?: "" },
+            )
+        }
+        // 順序の種類: 宣言（type）か、並びの値を読む項目の型（行のどれかの出現から。決まらなければ文字の順）
+        val kind = value.kind ?: matched.asSequence().flatten()
+            .firstNotNullOfOrNull { occ -> fieldAt(occ.document, occ.path + value.path)?.let { ValueExpr.OrderKind.ofType(it.type) } }
+        // 比べる値は、数値なら数・意味の基底型なら値の表現・それ以外は文字（読めない行は値なし＝後ろ）
+        @Suppress("UNCHECKED_CAST")
+        val keys: List<Comparable<Any>?> = matched.map { occurrences ->
+            val text = occurrences.firstNotNullOfOrNull { occ -> tree(occ.document)?.let { scalarText(getAt(it, occ.path + value.path)) } }
+            when {
+                text == null -> null
+                kind == null -> text as Comparable<Any>
+                kind.value != null -> kind.value.orderKey(text)
+                else -> SemanticExpression.numberOf(text) as Comparable<Any>?
+            }
+        }
+        val byValue: Comparator<Int> = compareBy { keys[it] }
+        return compareBy<Int> { if (keys[it] == null) 1 else 0 }.then(if (value.descending) byValue.reversed() else byValue)
     }
 
     /** YPath の文書内順を保つソートキー（配列インデックスはゼロ詰めで桁を揃える）。 */

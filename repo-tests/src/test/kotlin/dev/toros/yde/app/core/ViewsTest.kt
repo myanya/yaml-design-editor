@@ -167,7 +167,7 @@ class ViewsTest {
         assertEquals("画面カタログ", view.name)
         assertEquals("SCR-*", view.rows?.idPattern)
         assertEquals(listOf("画面名", "種別", "エリア"), view.columns.map { it.label })
-        assertEquals("screen-list", view.orderBy?.schemaId)
+        assertEquals("screen-list", view.order.single().source?.schemaId)
         assertEquals("screens/detail/{id}.yaml", view.detail?.filePattern?.text)
         assertEquals(parseYPath("screens"), view.newRow?.path)
     }

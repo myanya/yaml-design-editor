@@ -1,0 +1,9 @@
+id: KW-view-order.of
+key: "of"
+context: CTX-view-order
+order: 1
+status: stable
+forms:
+  - value: "束縛の名前"
+    default: "行の鍵"
+    meaning: "クエリの行だけ。この鍵が読む要素（行の照合で束縛した、要素のノード）。行の要素を含む親の値で並べるときに書きます。rows.match に無い名前・線の束縛・文書のノードの束縛と、クエリの行でないビューに書いた of は、定義のエラーです。"

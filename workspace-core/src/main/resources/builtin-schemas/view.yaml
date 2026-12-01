@@ -599,34 +599,41 @@ root:
           description: クエリ行の上限（省略すると上限なし。書いたときは超過を決定的に打ち切る）
     - key: order
       label: 行の並び（chart では項目の並び）
-      type: object
-      fields:
-        - key: series
-          label: 並びの系列（chart）
-          type: string
-          description: "kind: chart のみ。この系列の値の順に項目を並べる（省略すると最初の系列。direction で向き）"
-        - key: schemaId
-          label: 並び基準の出現スキーマ
-          type: string
-        - key: fileGlob
-          label: 並び基準の出現ファイル（glob）
-          type: string
-        - key: path
-          label: 並びの値（相対パス）
-          type: string
-          description: 並び基準の出現の要素から読む値で並べる（例 date）。省略時は出現の文書内順
-        - key: type
-          label: 順序の種類
-          type: enum
-          values: [number, date]
-          description: 値を数として／日付として比べる（省略時は文字の順）。path と一緒に書く
-        - key: direction
-          label: 向き
-          type: enum
-          values: [asc, desc]
-          default: asc
-          description: desc は大きい順・新しい順（値の無い行はどちらでも後ろ）。path と一緒に書く
-      description: 条件に一致する出現の文書内順、または path の値の順で並べる（省略時はID順）。クエリ行では行キーの要素の出現で並べ、省略時はクエリの順
+      type: array
+      allowSingle: true
+      description: "並びの鍵 1 つ（{schemaId, fileGlob, path, type, direction}）か、鍵の配列。配列は上から順に比べ、前の鍵が同じ行だけを次の鍵で比べる（例 [{of: e, path: seq}, {schemaId: entity-list}]＝親の要素の seq の順 → 文書の中の順）。path を書いた鍵は値の順、書かない鍵は schemaId / fileGlob に合う出現の文書の中の順。値を読めない行・合う出現が無い行は、その鍵では後ろ。省略時は ID 順（クエリ行ではクエリの順）。chart は {series, direction} の 1 つだけ"
+      item:
+        type: object
+        fields:
+          - key: of
+            label: 並びの要素の束縛名
+            type: string
+            description: "クエリ行（rows: match）のみ: この鍵が読む要素の束縛名（要素のノード。省略時は行キーの要素）。行の要素を含む親の値で並べるときに書く（例 {of: e, path: seq}）"
+          - key: series
+            label: 並びの系列（chart）
+            type: string
+            description: "kind: chart のみ。この系列の値の順に項目を並べる（省略すると最初の系列。direction で向き）"
+          - key: schemaId
+            label: 並び基準の出現スキーマ
+            type: string
+          - key: fileGlob
+            label: 並び基準の出現ファイル（glob）
+            type: string
+          - key: path
+            label: 並びの値（相対パス）
+            type: string
+            description: 並び基準の出現の要素から読む値で並べる（例 date）。省略時は出現の文書内順（schemaId か fileGlob が要る）
+          - key: type
+            label: 順序の種類
+            type: enum
+            values: [number, date]
+            description: 値を数として／日付として比べる（省略時は読む項目の型から決め、決まらなければ文字の順）。path と一緒に書く
+          - key: direction
+            label: 向き
+            type: enum
+            values: [asc, desc]
+            default: asc
+            description: desc は大きい順・新しい順（値の無い行はどちらでも後ろ）。配列では、その鍵だけを逆にする。path と一緒に書く
     - key: columns
       label: 列の定義
       type: array
@@ -687,10 +694,18 @@ root:
                 item: { type: string }
               - key: order
                 label: 列の並び
-                type: object
-                fields:
-                  - { key: schemaId, label: 並び基準の出現スキーマ, type: string }
-                  - { key: fileGlob, label: 並び基準の出現ファイル（glob）, type: string }
+                type: array
+                allowSingle: true
+                description: "idPattern で列を選ぶときは {schemaId, fileGlob}（並び基準の出現の文書の中の順）の 1 つだけ。rows で列を選ぶときは、行の order と同じ（並びの鍵 1 つか、鍵の配列。of は each.rows の照合の束縛名）"
+                item:
+                  type: object
+                  fields:
+                    - { key: of, label: 並びの要素の束縛名, type: string, description: "each.rows の照合の束縛名（要素のノード。省略時は行キーの要素）" }
+                    - { key: schemaId, label: 並び基準の出現スキーマ, type: string }
+                    - { key: fileGlob, label: 並び基準の出現ファイル（glob）, type: string }
+                    - { key: path, label: 並びの値（相対パス）, type: string }
+                    - { key: type, label: 順序の種類, type: enum, values: [number, date] }
+                    - { key: direction, label: 向き, type: enum, values: [asc, desc], default: asc }
               - key: bind
                 label: 列の要素を指す名前
                 type: string
