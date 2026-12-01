@@ -677,7 +677,8 @@ object Generators {
      *
      * 定義のエラーがある計画（[GenerationPlan.errors]）は適用しない（取引は空）。失敗した定義の既存の生成物は、作らなかった文書として
      * deleted に入るが、削除するわけではないので、削除する文書として検証に渡さない（渡すと、残る文書からの参照切れが大量に出て、
-     * 原因の定義のエラーが埋もれる）。このときは、成功した定義が作成・置き換える文書だけを重ねて検証する（無ければ、指摘なし）。
+     * 原因の定義のエラーが埋もれる）。このときは、計画が作れた文書のうち、作成・置き換えるものだけを重ねて検証する（無ければ、指摘なし）。
+     * 作れた文書には、成功した定義の出力のほかに、each の一部の要素だけが失敗した定義の、作れた要素の出力も入る（[GenerationPlan.outputs]）。
      */
     fun validate(session: WorkspaceSession, plan: GenerationPlan): Map<DocumentId, List<CheckIssue>> {
         val overlays = plan.outputs.filter { it.document in plan.created || it.document in plan.updated }

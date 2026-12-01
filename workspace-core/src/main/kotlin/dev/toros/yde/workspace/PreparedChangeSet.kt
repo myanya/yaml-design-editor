@@ -1,6 +1,7 @@
 package dev.toros.yde.workspace
 
 import dev.toros.yde.workspace.validate.CheckIssue
+import dev.toros.yde.semantic.schema.FilePath
 import dev.toros.yde.semantic.schema.RefTarget
 import dev.toros.yde.yaml.model.DocumentId
 import dev.toros.yde.yaml.model.YDocument
@@ -27,6 +28,7 @@ object ChangeSetValidation {
      * 削除する文書は適用後には存在しないので、検証の対象にも結果にも入れない（その文書の中の指摘で適用を止めない）。
      * 残る文書が、削除する文書の ID や文書そのものを参照していれば、その文書を影響先として検証し、参照切れのエラーにする。
      * 削除する文書を場所で参照する値（file 型）も、適用後には無いファイルとして検査する（「ファイルがありません」）。
+     * 作成する文書を場所で参照する値は、適用後にあるファイルとして検査する（ストアにまだ無いことを理由に、適用を止めない）。
      */
     fun validate(
         base: WorkspaceSession,
@@ -40,9 +42,15 @@ object ChangeSetValidation {
         overlays.forEach { (id, doc) -> documents[id] = WorkspaceDocument(
             doc, null, WorkspaceReader.assignSchemaId(id.value, doc, base.schemas, base.layout), base.layout.inLedger(id.value),
         ) }
-        // 適用後にファイルがあるか（file 型の値の存在の検査）: 削除する文書は、ストアにまだあっても、無いものとして扱う
+        // 適用後にファイルがあるか（file 型の値の存在の検査）: 作成・置き換える文書は、ストアにまだ無くても、あるものとして扱う。
+        // 削除する文書は、ストアにまだあっても、無いものとして扱う。検査が渡す場所は、ワークスペースのルートからの相対パス（FilePath で畳んだもの）。
+        // 絶対パスの値は、ワークスペースの中を指していても「ワークスペースの外」の扱い（FilePolicy.outsideLevel）なので、文書の場所とは照合しない
         val fileExistsAfter: (String) -> Boolean =
-            if (removed.isEmpty()) base::fileExists else { path -> DocumentId(path.replace('\\', '/')) !in removed && base.fileExists(path) }
+            if (removed.isEmpty() && overlays.isEmpty()) base::fileExists
+            else { path ->
+                val id = DocumentId(FilePath.normalize(path))
+                id in overlays || (id !in removed && base.fileExists(path))
+            }
         val targets = overlays.keys.toMutableSet()
         if (includeAffected) {
             val before = base.derived.semantic

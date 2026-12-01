@@ -272,7 +272,16 @@ class GenerationTest {
         ))
         val first = WorkspaceSession(store)
         val created = Generators.plan(first)
-        // 作る前は、まだ無いファイル（この計画が作る）。作って保存すると、指摘は無くなる
+        // 最初の計画: 参照先のファイルは、まだストアに無いが、この計画が作る。適用後にはあるファイルなので、エラーにしない
+        assertTrue(DocumentId("design/usages/clear-task.yaml") in created.created)
+        assertEquals(emptyMap(), errorsOf(first, created), "計画が作成する文書は、適用後に存在するファイルとして扱う")
+        // 計画が作らない場所への参照は、今までどおり「ファイルがありません」
+        store.write(DocumentId("design/memos/missing.yaml"), "id: MEMO-missing\nusage: USE-note-task\nsheet: ./none.yaml\n")
+        val withMissing = WorkspaceSession(store)
+        val missing = errorsOf(withMissing, Generators.plan(withMissing))
+        assertEquals(setOf("design/memos/missing.yaml"), missing.keys, missing.toString())
+        assertTrue(missing.values.single().single().let { "ファイルがありません" in it && "./none.yaml" in it }, missing.toString())
+        store.delete(DocumentId("design/memos/missing.yaml"))
         assertTrue(first.apply(created.transaction).ok && first.save().ok)
         val saved = WorkspaceSession(store)
         assertEquals(emptyMap(), errorsOf(saved, Generators.plan(saved)))
