@@ -167,6 +167,68 @@ class KernelOnlyChecksTest {
     }
 
     @Test
+    fun `型を省いて上書きした子の関係名も 利用箇所の順によらず 宣言のない関係名の点検が見る`() {
+        // 型 holder の子（link・links の要素）を、利用箇所で型を省いて上書きし、関係名だけを書く。
+        // 上書きした子は、定義の子と合成して初めて参照の項目になる（書かれた子だけを見ると、型は既定の string）
+        fun schema(vararg uses: String) = """
+            id: uses
+            name: 利用
+            match: "uses.yaml"
+            definitions:
+              holder:
+                type: object
+                fields:
+                  - { key: link, type: ref, idPattern: "VT-*" }
+                  - { key: links, type: array, item: { type: ref, idPattern: "VT-*" } }
+                  - { key: byKey, type: map, value: { type: ref, idPattern: "VT-*" } }
+              kind:
+                type: enum
+                values: [x, y]
+                cases:
+                  x: [{ key: target, type: ref, idPattern: "VT-*", relation: typed-as }]
+            root:
+              type: object
+              fields:
+        """.trimIndent() + uses.joinToString("") { "\n    - $it" }
+        fun errors(vararg uses: String) =
+            load(mapOf("_schemas/relations.yaml" to relations, "_schemas/uses.yaml" to schema(*uses))).schemaErrors
+        val plain = "{ key: a, type: holder }"
+        fun undeclared(name: String) = listOf("uses.yaml: 関係「$name」は関係レジストリに宣言されていません")
+        val overrides = mapOf(
+            "linked-to" to "{ key: b, type: holder, fields: [{ key: link, relation: linked-to }] }",
+            "item-of" to "{ key: b, type: holder, fields: [{ key: links, item: { relation: item-of } }] }",
+            "value-of" to "{ key: b, type: holder, fields: [{ key: byKey, value: { relation: value-of } }] }",
+        )
+        for ((name, use) in overrides) {
+            assertEquals(undeclared(name), errors(use, plain), "上書きした利用箇所が 1 つ目: $name")
+            assertEquals(undeclared(name), errors(plain, use), "上書きした利用箇所が 2 つ目: $name")
+        }
+        // 宣言のある名前なら、どちらの順でも出ない
+        val declared = "{ key: b, type: holder, fields: [{ key: link, relation: typed-as }] }"
+        assertEquals(emptyList(), errors(plain, declared))
+        assertEquals(emptyList(), errors(declared, plain))
+        // 型に cases があるとき、利用箇所の cases は合成で捨てられる（定義の cases が勝つ）。捨てられる cases の関係名は、どちらの順でも見ない
+        val kindPlain = "{ key: k1, type: kind }"
+        val kindCases = "{ key: k2, type: kind, cases: { y: [{ key: other, type: ref, idPattern: \"VT-*\", relation: dropped }] } }"
+        // （この書き方そのものは「cases は型…に既にあるため書けません」のエラー。関係名の指摘を重ねない）
+        for (uses in listOf(listOf(kindPlain, kindCases), listOf(kindCases, kindPlain))) {
+            val found = errors(*uses.toTypedArray())
+            assertTrue(found.any { "cases は型「uses#kind」に既にあるため書けません" in it }, found.toString())
+            assertEquals(emptyList(), found.filter { "dropped" in it }, "捨てられる cases の関係名は見ない: $uses")
+        }
+        // 型に cases が無ければ、利用箇所の cases が採られる。その中の関係名は、どちらの順でも見る
+        val flagPlain = "{ key: f1, type: flag }"
+        val flagCases = "{ key: f2, type: flag, cases: { on: [{ key: via, type: ref, idPattern: \"VT-*\", relation: case-of }] } }"
+        val withFlag = "\n  flag: { type: enum, values: [on, off] }"
+        fun flagErrors(vararg uses: String) = load(mapOf(
+            "_schemas/relations.yaml" to relations,
+            "_schemas/uses.yaml" to schema(*uses).replace("definitions:", "definitions:$withFlag"),
+        )).schemaErrors
+        assertEquals(undeclared("case-of"), flagErrors(flagPlain, flagCases))
+        assertEquals(undeclared("case-of"), flagErrors(flagCases, flagPlain))
+    }
+
+    @Test
     fun `点検の窓口は 1件のスキーマにも使える`() {
         val ws = load(mapOf("_schemas/concepts.yaml" to concepts("\n          - { key: kind, type: string, cases: { a: [] } }")))
         val schema = ws.schemas.single { it.id == "concepts" }

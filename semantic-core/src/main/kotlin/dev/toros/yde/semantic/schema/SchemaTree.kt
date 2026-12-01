@@ -33,26 +33,43 @@ data class SchemaTree(
      * visit は、書かれた項目（written）と、型を解決して利用箇所の内容を合成した項目（effective）を受け取り、false を返すと走査を止める。
      * - 名前付きの型（定義への参照）は、定義の中身を 1 回だけたどる（再帰する型でも終わる）。
      * - 2 つ目以降の利用箇所でも、その利用箇所の項目そのもの（effective。利用箇所で書いた属性を含む）は必ず訪ね、
-     *   利用箇所に書いた子（追加・上書きした fields / item / value / cases）はたどる。たどらないのは、定義の側の中身だけ。
+     *   利用箇所に書いた子（追加・上書きした fields / item / value）はたどる。たどらないのは、定義の側の中身だけ。
+     * - 2 つ目以降の利用箇所に書いた子は、合成済みの子（effective の同じキーの子・item・value）と対にして訪ねる。
+     *   型を省いて上書きした子は、定義の子と合成して初めて型が決まる（書かれた子だけを解決すると、既定の string になる）。
+     *   この対の走査は、書かれた子の側だけをたどる（定義の側の中身には入らないので、走査は終わる）。
+     * - cases は合成しない（定義に cases があれば、利用箇所の cases は捨てる。narrowOnto）。利用箇所の cases は、合成した項目に残ったものだけをたどる。
      * 「定義を 1 度見たら、その型の利用箇所を丸ごと飛ばす」形にすると、2 つ目以降の利用箇所に書いた内容（関係名・式の印など）を見落とす。
      */
     fun walkUseSites(visit: (written: FieldDef, effective: FieldDef) -> Boolean) {
         val seen = mutableSetOf<DefinitionKey>()
         var stopped = false
-        fun walk(written: FieldDef) {
+        // composed は、written を外側の利用箇所の定義の子と合成した項目（外側が上書きしていなければ written そのもの）
+        fun walk(written: FieldDef, composed: FieldDef) {
             if (stopped) return
-            val effective = resolve(written) ?: written
+            val effective = resolve(composed) ?: composed
             if (!visit(written, effective)) { stopped = true; return }
-            // 定義の中身をたどるのは、その定義を初めて見た利用箇所だけ。2 つ目以降は、利用箇所に書いた子だけをたどる
-            val repeated = definitionTarget(written)?.let { (key, _) -> !seen.add(key) } ?: false
-            val children = if (repeated) written else effective
-            children.fields.forEach(::walk)
-            children.item?.let(::walk)
-            children.value?.let(::walk)
-            children.cases.values.forEach { list -> list.forEach(::walk) }
+            val key = definitionTarget(composed)?.first
+            val firstUse = key != null && seen.add(key)
+            if (firstUse || (key == null && composed === written)) {
+                // 定義を初めて見た利用箇所と、定義を使わない項目: 合成した中身をすべてたどる
+                effective.fields.forEach { walk(it, it) }
+                effective.item?.let { walk(it, it) }
+                effective.value?.let { walk(it, it) }
+                effective.cases.values.forEach { list -> list.forEach { walk(it, it) } }
+            } else {
+                // 2 つ目以降の利用箇所と、その中で上書きした子: 書かれた子だけを、合成済みの子と対にしてたどる
+                written.fields.forEach { child -> walk(child, child.key?.let { k -> effective.fields.firstOrNull { it.key == k } } ?: child) }
+                written.item?.let { walk(it, effective.item ?: it) }
+                written.value?.let { walk(it, effective.value ?: it) }
+                // cases は合成しないので、合成した項目に残った（定義に cases が無く、利用箇所のものが採られた）ときだけたどる
+                written.cases.forEach { (value, list) ->
+                    val kept = effective.cases[value].orEmpty()
+                    list.forEach { child -> if (kept.any { it === child }) walk(child, child) }
+                }
+            }
         }
-        walk(root)
-        definitions.values.forEach(::walk)
+        walk(root, root)
+        definitions.values.forEach { walk(it, it) }
     }
 
     /**

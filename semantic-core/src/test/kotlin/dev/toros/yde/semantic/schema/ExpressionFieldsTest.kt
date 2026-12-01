@@ -105,6 +105,58 @@ class ExpressionFieldsTest {
     }
 
     @Test
+    fun `利用箇所の走査は 上書きした子を合成した型で訪ね 相互に再帰する型と型の連鎖でも終わる`() {
+        fun treeOf(fields: List<Map<String, Any?>>, definitions: Map<String, Any?>) = SchemaTree(
+            "t", SchemaTreeParser.parseRoot(mapOf("type" to "object", "fields" to fields), SchemaKind.DOCUMENT, "t", false),
+            SchemaTreeParser.parseDefinitions(definitions, "t"), null,
+        )
+        /** 訪ねた項目のうち、キーが key のものの、合成した型の一覧（訪ねた順）。 */
+        fun typesOf(tree: SchemaTree, key: String): List<FieldType> {
+            val out = mutableListOf<FieldType>()
+            tree.walkUseSites { written, effective -> if (written.key == key) out += effective.type; true }
+            return out
+        }
+        val box = mapOf("box" to mapOf("type" to "object", "fields" to listOf(
+            mapOf("key" to "count", "type" to "int"),
+            mapOf("key" to "sizes", "type" to "array", "item" to mapOf("type" to "number")),
+        )))
+        val plain = mapOf("key" to "a", "\$ref" to "box")
+        // 型を省いて上書きした子（count）と、上書きした配列の要素（sizes の item）
+        val narrowed = mapOf("key" to "b", "\$ref" to "box", "fields" to listOf(
+            mapOf("key" to "count", "min" to 1),
+            mapOf("key" to "sizes", "item" to mapOf("min" to 0)),
+        ))
+        for (uses in listOf(listOf(plain, narrowed), listOf(narrowed, plain))) {
+            val tree = treeOf(uses, box)
+            // 1 回は定義の側（root の走査と definitions の走査）、利用箇所 b の上書きは合成した型（int）で訪ねる。既定の string では訪ねない
+            assertTrue(typesOf(tree, "count").all { it == FieldType.INT }, "${uses.map { it["key"] }}: ${typesOf(tree, "count")}")
+            // 上書きした要素（min: 0 を書いた項目）は、定義の要素と合成した型（number）で 1 回訪ねる
+            val items = mutableListOf<FieldType>()
+            tree.walkUseSites { _, effective -> if (effective.key == null && effective.min == 0.0) items += effective.type; true }
+            assertEquals(listOf(FieldType.NUMBER), items, uses.map { it["key"] }.toString())
+        }
+        // 相互に再帰する型（a ⇄ b）が、互いを使う箇所で子を型を省いて上書きし、型の連鎖（alias → a）も通る
+        val mutual = mapOf(
+            "a" to mapOf("type" to "object", "fields" to listOf(
+                mapOf("key" to "n", "type" to "int"),
+                mapOf("key" to "bs", "type" to "array", "item" to mapOf("\$ref" to "b", "fields" to listOf(mapOf("key" to "m", "label" to "上書き")))),
+            )),
+            "b" to mapOf("type" to "object", "fields" to listOf(
+                mapOf("key" to "m", "type" to "int"),
+                mapOf("key" to "as", "type" to "array", "item" to mapOf("\$ref" to "alias", "fields" to listOf(mapOf("key" to "n", "label" to "上書き")))),
+            )),
+            "alias" to mapOf("\$ref" to "a"),
+        )
+        val recursive = treeOf(listOf(mapOf("key" to "top", "\$ref" to "alias"), mapOf("key" to "again", "\$ref" to "b")), mutual)
+        assertFalse(ExpressionFields.declares(recursive), "印が無ければ、すべて訪ねて終わる")
+        assertTrue(typesOf(recursive, "n").all { it == FieldType.INT }, typesOf(recursive, "n").toString())
+        assertTrue(typesOf(recursive, "m").all { it == FieldType.INT }, typesOf(recursive, "m").toString())
+        var visits = 0
+        recursive.walkUseSites { _, _ -> visits++; true }
+        assertTrue(visits < 200, "訪ねる数は、書かれた項目の数の程度: $visits")
+    }
+
+    @Test
     fun `印のある項目の値だけを集め 入れ子と ref で合成した印も同じ`() {
         val doc = YamlIO.parse(
             """
