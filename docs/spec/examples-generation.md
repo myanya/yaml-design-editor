@@ -409,6 +409,149 @@ build:
     $fail: {$copy: violations}
 ```
 
+## $fieldIssues で項目の定義を検査し、違反を 1 件ずつ文面にして止める
+
+- ID: EX-generate-field-issues
+- 示す仕様: KW-template.$fieldIssues・KW-template.$fail・KW-template.$let・KW-generator.checks
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「final: オーバーライド COR-003（対象 FLD-task.tags）は受け付けません。unique のキーは、要素が object の配列で比べる項目を書きます（要素がスカラーなら unique: true）」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  corrections:
+    - {id: COR-001, target: FLD-task.title, base: string, set: {pattern: '[A-Z].*'}}
+    - {id: COR-002, target: FLD-task.code, base: string, set: {pattern: '('}}
+    - {id: COR-003, target: FLD-task.tags, base: array, item: {type: string}, set: {unique: [name]}}
+checks:
+  - $fail:
+      $each: corrections
+      $flatten: true
+      $build:
+        $let:
+          correction: {$copy: .}
+          issues:
+            $fieldIssues:
+              field:
+                type: {$copy: base}
+                item: {$copy: item}
+                pattern: {$copy: set.pattern}
+                unique: {$copy: set.unique}
+        $build:
+          $each: .
+          $of: issues
+          $build:
+            $format: 'オーバーライド {id}（対象 {target}）は受け付けません。{issue}'
+            $of: correction
+            $with: {issue: {$copy: .}}
+build:
+  title: 確定した設計
+```
+
+## 違反が無ければ $fieldIssues は空の配列を返し、$fail は止まらない
+
+- ID: EX-generate-field-issues-pass
+- 示す仕様: KW-template.$fieldIssues・KW-template.$fail
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/final.yaml`
+
+```yaml
+issues: []
+broken:
+  - "pattern が正規表現として不正です: ("
+  - "「最大文字数」は整数である必要があります（現在値: many）"
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  set: {pattern: '[A-Z].*', maxLength: 20}
+checks:
+  - $fail:
+      $fieldIssues:
+        field: {type: string, pattern: {$copy: set.pattern}, maxLength: {$copy: set.maxLength}, format: {$copy: set.format}}
+build:
+  # 結果は配列の値（違反なしは空の配列）。書いていない属性（format）は、キーごと落ちる
+  issues:
+    $fieldIssues:
+      field: {type: string, pattern: {$copy: set.pattern}, maxLength: {$copy: set.maxLength}, format: {$copy: set.format}}
+  broken:
+    $fieldIssues:
+      field: {type: string, pattern: '(', maxLength: many}
+```
+
+## $fieldIssues の value で、初期値を項目の定義で検証する（名前付きの型は schemas で渡す）
+
+- ID: EX-generate-field-issues-value
+- 示す仕様: KW-template.$fieldIssues
+- 結果: 通る（誤りも警告も無い）
+
+生成する `design/final.yaml`
+
+```yaml
+number:
+  - "「初期値」は整数である必要があります（現在値: abc）"
+choice:
+  - "「status」の値「doing」は選択肢 [todo, done] に含まれていません"
+typed:
+  - "「値」は 5 文字以内で入力してください（現在 7 文字）"
+unset: []
+empty:
+  - "必須項目「値」が未設定です"
+warned:
+  - "「値」はスカラー値を想定しています"
+```
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  types:
+    - id: common
+      kind: library
+      definitions:
+        title: {type: string, maxLength: 5}
+build:
+  number:
+    $fieldIssues:
+      field: {label: 初期値, type: int, min: 0}
+      value: abc
+  choice:
+    $fieldIssues:
+      field: {key: status, type: enum, values: [todo, done]}
+      value: doing
+  # 名前付きの型は、schemas に渡したスキーマ文書から解決する（ワークスペースの型は補わない）
+  typed:
+    $fieldIssues:
+      field: {type: common#title}
+      value: 長すぎる題です
+      schemas: {$copy: types}
+  # value のキーが無ければ、定義の検査だけ。value: null は、必須の違反
+  unset:
+    $fieldIssues:
+      field: {type: string, required: true}
+  empty:
+    $fieldIssues:
+      field: {type: string, required: true}
+      value: null
+  # 警告は、warnings: true と書いたときだけ返る
+  warned:
+    $fieldIssues:
+      field: {type: string}
+      value: [a, b]
+      warnings: true
+```
+
 ## $let で値に名前を付け、$名前 で読む（規則を 2 つに分けずに、途中の値を条件に使う）
 
 - ID: EX-generate-let

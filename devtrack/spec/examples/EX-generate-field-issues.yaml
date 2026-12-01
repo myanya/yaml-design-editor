@@ -1,0 +1,42 @@
+id: EX-generate-field-issues
+title: "$fieldIssues で項目の定義を検査し、違反を 1 件ずつ文面にして止める"
+area: generation
+compare_with: [EX-generate-validate]
+illustrates: [KW-template.$fieldIssues, KW-template.$fail, KW-template.$let, KW-generator.checks]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        corrections:
+          - {id: COR-001, target: FLD-task.title, base: string, set: {pattern: '[A-Z].*'}}
+          - {id: COR-002, target: FLD-task.code, base: string, set: {pattern: '('}}
+          - {id: COR-003, target: FLD-task.tags, base: array, item: {type: string}, set: {unique: [name]}}
+      checks:
+        - $fail:
+            $each: corrections
+            $flatten: true
+            $build:
+              $let:
+                correction: {$copy: .}
+                issues:
+                  $fieldIssues:
+                    field:
+                      type: {$copy: base}
+                      item: {$copy: item}
+                      pattern: {$copy: set.pattern}
+                      unique: {$copy: set.unique}
+              $build:
+                $each: .
+                $of: issues
+                $build:
+                  $format: 'オーバーライド {id}（対象 {target}）は受け付けません。{issue}'
+                  $of: correction
+                  $with: {issue: {$copy: .}}
+      build:
+        title: 確定した設計
+expect:
+  result: ok
+  generate:
+    fails: "final: オーバーライド COR-003（対象 FLD-task.tags）は受け付けません。unique のキーは、要素が object の配列で比べる項目を書きます（要素がスカラーなら unique: true）"

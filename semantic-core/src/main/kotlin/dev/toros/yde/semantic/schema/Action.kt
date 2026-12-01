@@ -370,6 +370,7 @@ internal fun Template.forEachNested(local: LocalNames = LocalNames(), outer: Loc
         is Template.Compose -> input.inner()
         is Template.SchemaModel -> input.inner()
         is Template.Validate -> input.inner()
+        is Template.FieldIssues -> input.inner()
         is Template.Fail -> input.inner()
         is Template.Let -> {
             var scope = local

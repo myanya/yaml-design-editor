@@ -67,10 +67,15 @@ object SemanticTransform {
         schemaModel: ((YNode) -> YNode)? = null,
         schemaUses: ((YNode) -> YNode)? = null,
         validate: ((YNode) -> YNode)? = null,
+        /** 項目の定義 1 つを検査して、違反の文面の配列を返す供給元（`$fieldIssues`。生成が渡す）。未提供の入口では使用を拒否する。 */
+        fieldIssues: ((YNode) -> YNode)? = null,
     ): TransformResult {
         require(def.from == null) { "変換「${def.id}」はクエリで入力を選ぶ定義です（from.match）。索引を渡して実行してください" }
         loop.keys.firstOrNull { it !in TransformDef.LOOP_NAMES }?.let { error("変換「${def.id}」: 繰り返しの名前ではありません: $it") }
-        return runAt(def, TemplatePlace(input, document, emptyList()), params, views, loop, schemaModel = schemaModel, schemaUses = schemaUses, validate = validate)
+        return runAt(
+            def, TemplatePlace(input, document, emptyList()), params, views, loop,
+            schemaModel = schemaModel, schemaUses = schemaUses, validate = validate, fieldIssues = fieldIssues,
+        )
     }
 
     /** 合成した入力の来歴を保つ入口。図の入力なども同じ Construct と規則を使う。 */
@@ -82,11 +87,12 @@ object SemanticTransform {
         schemaModel: ((YNode) -> YNode)? = null,
         schemaUses: ((YNode) -> YNode)? = null,
         validate: ((YNode) -> YNode)? = null,
+        fieldIssues: ((YNode) -> YNode)? = null,
     ): TransformResult {
         require(def.from == null) { "変換「${def.id}」はクエリで入力を選ぶ定義です" }
         require(loop.keys.all { it in TransformDef.LOOP_NAMES }) { "繰り返しの名前ではない入力があります" }
         def.places.firstOrNull { it !in places }?.let { error("変換「${def.id}」: 場所「$it」が渡されていません") }
-        val run = Run(def, params, bindings = places.mapValues { (_, place) -> { _: DerivationSelector? -> place } }, views = views, schemaModel = schemaModel, schemaUses = schemaUses, validate = validate, allowFail = true)
+        val run = Run(def, params, bindings = places.mapValues { (_, place) -> { _: DerivationSelector? -> place } }, views = views, schemaModel = schemaModel, schemaUses = schemaUses, validate = validate, fieldIssues = fieldIssues, allowFail = true)
         return TransformResult(run.build(def.build, input, emptyList(), loop), run.origins)
     }
 
@@ -201,6 +207,7 @@ object SemanticTransform {
         val schemaModel: ((YNode) -> YNode)? = null,
         val schemaUses: ((YNode) -> YNode)? = null,
         val validate: ((YNode) -> YNode)? = null,
+        val fieldIssues: ((YNode) -> YNode)? = null,
         /** `$fail` を使える入口か（変換定義を評価する入口。ひな型だけを評価する入口＝操作の計画では使えない。操作を拒否する条件は require が持つ）。 */
         val allowFail: Boolean = false,
     ) {
@@ -412,6 +419,15 @@ object SemanticTransform {
                 val checker = requireNotNull(validate) { "変換「${def.id}」: この入口では \$validate を使えません（生成の input・build で使います）" }
                 val recordedBefore = origins.size
                 val input = requireNotNull(build(t.input, here, out, loop)) { "変換「${def.id}」: \$validate の入力がありません" }
+                while (origins.size > recordedBefore) origins.removeAt(origins.size - 1)
+                checker(input)
+            }
+            is Template.FieldIssues -> {
+                val checker = requireNotNull(fieldIssues) { "変換「${def.id}」: この入口では \$fieldIssues を使えません（生成の input・checks・build で使います）" }
+                val recordedBefore = origins.size
+                // 入力が「無い」ときに、違反なし（空の配列）にしない。検査する項目の定義が無いのは、定義の誤り
+                val input = requireNotNull(build(t.input, here, out, loop)) { "変換「${def.id}」: \$fieldIssues の入力がありません" }
+                // 結果は検査が作った文面で、入力の場所に結びつかない
                 while (origins.size > recordedBefore) origins.removeAt(origins.size - 1)
                 checker(input)
             }

@@ -1,0 +1,253 @@
+package dev.toros.yde.workspace
+
+import dev.toros.yde.yaml.YamlIO
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+/**
+ * 生成の `$fieldIssues`（項目の定義 1 つと、その値 1 つの検査）: 本体と同じ検査（読み取り・スキーマの定義の検査・メタスキーマによる定義の検証・
+ * 構造の検証）の違反の文面を、前置きを付けずに配列で返す。入力の誤りと schemas の側のエラーは、項目の違反にせず、定義のエラーにする。
+ */
+class GenerationFieldIssuesTest {
+    private val d = "$"
+
+    private fun issues(input: String): List<Any?> = (YamlIO.toAny(SchemaModels.fieldIssues(YamlIO.parse(input.trimIndent())!!)) as List<*>)
+
+    private fun definitionError(input: String): String = assertFailsWith<RuntimeException> { issues(input) }.message!!
+
+    private val common = "schemas: [{ id: common, kind: library, definitions: { title: { type: string, maxLength: 200 } } }]"
+
+    @Test
+    fun `定義の違反は 本体の文面のまま 前置きなしで返る`() {
+        assertEquals(emptyList(), issues("field: { type: string, pattern: '[a-z]+', maxLength: 20 }"))
+        // スキーマの定義の検査
+        assertEquals(listOf("pattern が正規表現として不正です: ("), issues("field: { type: string, pattern: '(' }"))
+        assertEquals(listOf("format が数の形（DecimalFormat）として読めません: #,##0.0.0"), issues("field: { type: int, format: '#,##0.0.0' }"))
+        assertEquals(listOf("format が日付の形（DateTimeFormatter）として読めません: yyyy-QQ-bb{"), issues("field: { type: date, format: 'yyyy-QQ-bb{' }"))
+        assertEquals(
+            listOf("unique のキーは、要素が object の配列で比べる項目を書きます（要素がスカラーなら unique: true）"),
+            issues("field: { type: array, item: { type: string }, unique: [name] }"),
+        )
+        assertEquals(listOf("min が max を超えています"), issues("field: { type: int, min: 5, max: 1 }"))
+        assertEquals(listOf("minLength / maxLength は string / text 型でのみ使用できます"), issues("field: { type: int, maxLength: 3 }"))
+        // 読み取りのエラー（読み取れない定義は、その 1 件で終わる）
+        assertEquals(listOf("unique は true か、比べる項目のキーの一覧で書きます: abc"), issues("field: { type: array, item: { type: string }, unique: abc, pattern: '(' }"))
+        // メタスキーマによる定義の検証（読み取りは、数でない maxLength を黙って無視する）
+        assertEquals(listOf("「最大文字数」は整数である必要があります（現在値: abc）"), issues("field: { type: string, maxLength: abc }"))
+        // 違反は、すべて集める（定義の検査 → メタスキーマの順）
+        assertEquals(
+            listOf("min / max は int / number 型でのみ使用できます", "pattern が正規表現として不正です: (", "「最大文字数」は整数である必要があります（現在値: abc）"),
+            issues("field: { type: string, pattern: '(', min: 1, maxLength: abc }"),
+        )
+        // 書いた key は読まない（内部の固定のキーで検査する）。key が無くても、長い説明の文字でも同じ
+        assertEquals(listOf("pattern が正規表現として不正です: ("), issues("field: { key: 'オーバーライド COR-900 の pattern', type: string, pattern: '(' }"))
+    }
+
+    @Test
+    fun `子の定義の違反には 項目からの相対の場所が付く`() {
+        assertEquals(
+            listOf("item.name: pattern が正規表現として不正です: (", "item.fields[1]: 「最大文字数」は整数である必要があります（現在値: x）"),
+            issues("field: { type: array, item: { type: object, fields: [{ key: name, type: string, pattern: '(' }, { key: n, type: string, maxLength: x }] } }"),
+        )
+        assertEquals(listOf("values: enumには選択肢が必要です"), issues("field: { type: enum }"))
+        assertEquals(listOf("value: mapには値定義が必要です"), issues("field: { type: map }"))
+    }
+
+    @Test
+    fun `value を書くと 定義に違反が無いときだけ 値を検証する`() {
+        // 文面の項目名は label、無ければ書いた key、どちらも無ければ「値」
+        assertEquals(listOf("「初期値」は整数である必要があります（現在値: abc）"), issues("field: { label: 初期値, type: int }\nvalue: abc"))
+        assertEquals(listOf("「count」は整数である必要があります（現在値: abc）"), issues("field: { key: count, type: int }\nvalue: abc"))
+        assertEquals(listOf("「値」は整数である必要があります（現在値: abc）"), issues("field: { type: int }\nvalue: abc"))
+        assertEquals(listOf("「値」の値「z」は選択肢 [a, b] に含まれていません"), issues("field: { type: enum, values: [a, b] }\nvalue: z"))
+        assertEquals(listOf("「値」は 3 文字以内で入力してください（現在 6 文字）"), issues("field: { type: string, maxLength: 3 }\nvalue: abcdef"))
+        assertEquals(listOf("「値」は形式（[a-z]+）に一致していません（現在値: ABC）"), issues("field: { type: string, pattern: '[a-z]+' }\nvalue: ABC"))
+        assertEquals(listOf("「値」に同じ値「a」があります（1 件目と同じ）"), issues("field: { type: array, item: { type: string }, unique: true }\nvalue: [a, a]"))
+        assertEquals(listOf("必須項目「名前」が未設定です"), issues("field: { type: object, fields: [{ key: name, label: 名前, type: string, required: true }] }\nvalue: {}"))
+        assertEquals(emptyList(), issues("field: { type: int, min: 0 }\nvalue: 3"))
+        // value: null は「値がある」ので検証する（必須なら違反）。value のキーが無ければ、定義の検査だけ
+        assertEquals(listOf("必須項目「値」が未設定です"), issues("field: { type: string, required: true }\nvalue: null"))
+        assertEquals(emptyList(), issues("field: { type: string }\nvalue: null"))
+        assertEquals(emptyList(), issues("field: { type: string, required: true }"))
+        // 定義に違反があれば、値は検証しない（読めない定義で値を判定しない）
+        assertEquals(listOf("pattern が正規表現として不正です: ("), issues("field: { type: string, pattern: '(', maxLength: 1 }\nvalue: abc"))
+        assertEquals(listOf("「最大文字数」は整数である必要があります（現在値: x）"), issues("field: { type: string, maxLength: x, pattern: '[0-9]+' }\nvalue: abc"))
+    }
+
+    @Test
+    fun `warnings を書いたときだけ 警告の文面も返る`() {
+        // 値の検証の警告
+        assertEquals(emptyList(), issues("field: { type: string }\nvalue: [a]"))
+        assertEquals(listOf("「値」はスカラー値を想定しています"), issues("field: { type: string }\nvalue: [a]\nwarnings: true"))
+        assertEquals(emptyList(), issues("field: { type: string }\nvalue: [a]\nwarnings: false"))
+        // 定義の検証（メタスキーマ）の警告: 知らない属性
+        assertEquals(emptyList(), issues("field: { type: string, maxLenght: 3 }"))
+        assertEquals(listOf("スキーマに定義されていない項目です: maxLenght"), issues("field: { type: string, maxLenght: 3 }\nwarnings: true"))
+        // 警告だけの定義は、値の検証を止めない
+        assertEquals(
+            listOf("スキーマに定義されていない項目です: maxLenght", "「値」は整数である必要があります（現在値: abc）"),
+            issues("field: { type: int, maxLenght: 3 }\nvalue: abc\nwarnings: true"),
+        )
+        // 本体が指摘しない値は、この語も指摘しない（本体と同じ厳しさ）: int の項目の配列・数でない maxLength を書いた int の項目
+        assertEquals(emptyList(), issues("field: { type: int }\nvalue: [1]\nwarnings: true"))
+        assertEquals(emptyList(), issues("field: { type: int, maxLength: abc }"))
+    }
+
+    @Test
+    fun `型は 渡した schemas と組込みの型だけで解決する`() {
+        // 組込みの型（text・line・word）は解決できる
+        assertEquals(1, issues("field: { type: word }\nvalue: a b").size, "空白を含む値は、1 語の型の違反")
+        assertEquals(emptyList(), issues("field: { type: word }\nvalue: ab"))
+        assertEquals(emptyList(), issues("field: { type: text, maxLength: 10 }"))
+        // schemas を渡さない名前付きの型は、未知の型（ワークスペースに同じ名前の型があっても補わない。この関数はワークスペースを読まない）
+        val unknown = issues("field: { type: common#title }")
+        assertEquals("未知の型です: common#title（基底の種類か、definitions に定義した型の名前を書きます）", unknown.first())
+        // schemas を渡すと解決し、狭める規則の違反を返す。値の検証にも、型の制約が効く
+        assertEquals(emptyList(), issues("field: { type: common#title, maxLength: 100 }\n$common"))
+        assertEquals(listOf("maxLength 300 は型「common#title」の 200 より緩いため書けません（型は狭めるだけ）"), issues("field: { type: common#title, maxLength: 300 }\n$common"))
+        assertEquals(listOf("「値」は 200 文字以内で入力してください（現在 201 文字）"), issues("field: { type: common#title }\n$common\nvalue: ${"x".repeat(201)}"))
+        // 関係レジストリを渡したときは、宣言のない関係名も違反
+        val registry = "schemas: [{ id: rel, kind: relations, relations: [{ name: uses }] }]"
+        assertEquals(listOf("関係「owns」は関係レジストリに宣言されていません"), issues("field: { type: ref, relation: owns }\n$registry"))
+        assertEquals(emptyList(), issues("field: { type: ref, relation: uses }\n$registry"))
+    }
+
+    @Test
+    fun `schemas の側のエラーと 入力の誤りは 項目の違反にせず 定義のエラーにする`() {
+        // 渡したスキーマの定義のエラー
+        assertEquals(
+            "${d}fieldIssues: schemas を解決できません\n0.yaml [definitions.title]: pattern が正規表現として不正です: (",
+            definitionError("field: { type: string }\nschemas: [{ id: common, kind: library, definitions: { title: { type: string, pattern: '(' } } }]"),
+        )
+        assertTrue("schemas を解決できません" in definitionError("field: { type: string }\nschemas: [{ id: broken, kind: nothing }]"))
+        assertEquals("${d}fieldIssues: schemas[1]: スキーマ ID「common」が重複しています", definitionError("field: { type: string }\nschemas: [{ id: common, kind: library, definitions: { a: { type: string } } }, { id: common, kind: library, definitions: { b: { type: string } } }]"))
+        assertEquals("${d}fieldIssues: schemas[0]: 空でない文字の id が必要です", definitionError("field: { type: string }\nschemas: [{ kind: library }]"))
+        assertEquals("${d}fieldIssues: schemas[0]: スキーマ文書はマップです", definitionError("field: { type: string }\nschemas: [abc]"))
+        assertEquals("${d}fieldIssues: schemas はスキーマ文書の配列です", definitionError("field: { type: string }\nschemas: { id: x }"))
+        // 入力の形の誤り（違反なしにしない）
+        assertEquals("${d}fieldIssues: field（項目の定義のマップ）が必要です", definitionError("value: 1"))
+        assertEquals("${d}fieldIssues: field（項目の定義のマップ）が必要です（マップではない値が渡されました）", definitionError("field: abc"))
+        assertEquals("${d}fieldIssues: field（項目の定義のマップ）が必要です（マップではない値が渡されました）", definitionError("field: [{ type: string }]"))
+        assertEquals("${d}fieldIssues: 未知のキーです: scopes（使えるキー: field, value, schemas, warnings）", definitionError("field: { type: string }\nscopes: [a]"))
+        assertEquals("${d}fieldIssues: warnings は true / false で書きます", definitionError("field: { type: string }\nwarnings: all"))
+        assertTrue("入力は {field: 項目の定義" in definitionError("[a]"))
+    }
+
+    // ---- 生成の定義から使う ----
+
+    private fun plan(transform: String, extra: Map<String, String> = emptyMap()) = Generators.plan(
+        WorkspaceSession(InMemoryDocumentStore(mapOf(".yde/workspace.yaml" to "ledger: [design]\n", ".yde/transforms/final.yaml" to transform.trimIndent() + "\n") + extra)),
+    )
+
+    private val corrections = """
+        input:
+          corrections:
+            - { id: COR-001, target: FLD-task.title, base: string, set: { pattern: '[A-Z].*', default: Abc } }
+            - { id: COR-002, target: FLD-task.code, base: string, set: { pattern: '(' } }
+            - { id: COR-003, target: FLD-task.count, base: int, set: { default: many } }
+            - { id: COR-004, target: FLD-task.memo, base: string, set: { label: メモ } }
+    """.trimIndent()
+
+    /** オーバーライドごとに、項目の定義と default を検査して、1 件ずつ文面にする検査。 */
+    private val check = """
+        ${d}fail:
+          ${d}each: corrections
+          ${d}flatten: true
+          ${d}build:
+            ${d}let:
+              correction: { ${d}copy: . }
+              issues:
+                ${d}fieldIssues:
+                  field: { label: { ${d}copy: target }, type: { ${d}copy: base }, pattern: { ${d}copy: set.pattern } }
+                  value: { ${d}copy: set.default }
+            ${d}build:
+              ${d}each: .
+              ${d}of: issues
+              ${d}build: { ${d}format: 'オーバーライド {id}（対象 {target}）は受け付けません。{issue}', ${d}of: correction, ${d}with: { issue: { ${d}copy: . } } }
+    """.trimIndent()
+
+    @Test
+    fun `checks の中で fail と組み合わせると 違反が 1 件ずつ 定義のエラーになる`() {
+        val definition = "id: final\noutput: design/final.yaml\n$corrections\nchecks:\n  - " + check.replace("\n", "\n    ") + "\nbuild: { ok: true }"
+        assertEquals(
+            listOf(
+                "final: オーバーライド COR-002（対象 FLD-task.code）は受け付けません。pattern が正規表現として不正です: (",
+                "final: オーバーライド COR-003（対象 FLD-task.count）は受け付けません。「FLD-task.count」は整数である必要があります（現在値: many）",
+            ),
+            plan(definition).errors,
+        )
+        // 違反が無ければ止まらず、文書を作る。build と input の中でも使える（結果は配列の値）
+        val passing = definition.replace("pattern: '('", "pattern: '[a-z]+'").replace("default: many", "default: 3")
+        val ok = plan(passing)
+        assertEquals(emptyList(), ok.errors)
+        assertEquals(mapOf("ok" to true), YamlIO.parseToRaw(ok.outputs.single().text))
+        val inBuild = plan(
+            """
+            id: final
+            output: design/final.yaml
+            input:
+              found: { ${d}fieldIssues: { field: { type: string, pattern: '(' } } }
+            build:
+              fromInput: { ${d}copy: found }
+              direct: { ${d}fieldIssues: { field: { type: int }, value: x } }
+              none: { ${d}fieldIssues: { field: { type: int }, value: 1 } }
+            """,
+        )
+        assertEquals(emptyList(), inBuild.errors)
+        assertEquals(
+            mapOf("fromInput" to listOf("pattern が正規表現として不正です: ("), "direct" to listOf("「値」は整数である必要があります（現在値: x）"), "none" to emptyList<String>()),
+            YamlIO.parseToRaw(inBuild.outputs.single().text),
+        )
+    }
+
+    @Test
+    fun `入力の誤りは 違反なしにならず 定義のエラーで止まる`() {
+        val missing = plan("id: final\noutput: design/final.yaml\nchecks:\n  - { ${d}fail: { ${d}fieldIssues: { value: 1 } } }\nbuild: { ok: true }")
+        assertEquals(1, missing.errors.size, missing.errors.toString())
+        assertTrue("final.checks:" in missing.errors.single() && "\$fieldIssues: field（項目の定義のマップ）が必要です" in missing.errors.single(), missing.errors.single())
+        assertTrue(missing.outputs.isEmpty())
+        // schemas の側のエラーも、項目の違反の文面としては出ない
+        val broken = plan(
+            """
+            id: final
+            output: design/final.yaml
+            build:
+              check:
+                ${d}fail:
+                  ${d}fieldIssues:
+                    field: { type: common#title }
+                    schemas: [{ id: common, kind: library, definitions: { title: { type: string, pattern: '(' } } }]
+            """,
+        )
+        assertTrue("\$fieldIssues: schemas を解決できません" in broken.errors.single() && broken.errors.single().startsWith("final"), broken.errors.single())
+    }
+
+    @Test
+    fun `規則ライブラリの規則の中でも使え 生成の定義でない入口では使えない`() {
+        val library = """
+            kind: library
+            id: field-rules
+            rules:
+              - id: definition-violations
+                with: [correction]
+                build:
+                  ${d}let:
+                    issues:
+                      ${d}fieldIssues:
+                        field: { type: { ${d}copy: base, ${d}of: correction }, pattern: { ${d}copy: set.pattern, ${d}of: correction } }
+                  ${d}build:
+                    ${d}each: .
+                    ${d}of: issues
+                    ${d}build: { ${d}format: '{c}: {issue}', ${d}with: { c: { ${d}copy: id, ${d}of: correction }, issue: { ${d}copy: . } } }
+        """.trimIndent() + "\n"
+        val definition = "id: final\nuses: [field-rules]\noutput: design/final.yaml\n$corrections\nchecks:\n" +
+            "  - { ${d}fail: { ${d}each: corrections, ${d}flatten: true, ${d}build: { ${d}apply: definition-violations, ${d}with: { correction: { ${d}copy: . } } } } }\nbuild: { ok: true }"
+        assertEquals(listOf("final: COR-002: pattern が正規表現として不正です: ("), plan(definition, mapOf(".yde/transforms/lib/field-rules.yaml" to library)).errors)
+        // 段の規則（stages ゾーン）のように、検査を渡さない入口では、黙って空にせず、使えないエラーにする
+        val def = dev.toros.yde.semantic.schema.TransformDef.parse(YamlIO.parseToRaw("id: t\nbuild: { ${d}fieldIssues: { field: { type: string } } }"))
+        val error = assertFailsWith<IllegalArgumentException> { dev.toros.yde.semantic.SemanticTransform.run(def, YamlIO.parse("a: 1")!!) }
+        assertTrue("この入口では \$fieldIssues を使えません" in error.message!!, error.message)
+    }
+}

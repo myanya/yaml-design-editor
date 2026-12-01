@@ -1,0 +1,62 @@
+id: EX-generate-field-issues-value
+title: "$fieldIssues の value で、初期値を項目の定義で検証する（名前付きの型は schemas で渡す）"
+area: generation
+compare_with: [EX-generate-field-issues]
+illustrates: [KW-template.$fieldIssues]
+files:
+  - path: ".yde/transforms/final.yaml"
+    text: |-
+      id: final
+      output: design/final.yaml
+      input:
+        types:
+          - id: common
+            kind: library
+            definitions:
+              title: {type: string, maxLength: 5}
+      build:
+        number:
+          $fieldIssues:
+            field: {label: 初期値, type: int, min: 0}
+            value: abc
+        choice:
+          $fieldIssues:
+            field: {key: status, type: enum, values: [todo, done]}
+            value: doing
+        # 名前付きの型は、schemas に渡したスキーマ文書から解決する（ワークスペースの型は補わない）
+        typed:
+          $fieldIssues:
+            field: {type: common#title}
+            value: 長すぎる題です
+            schemas: {$copy: types}
+        # value のキーが無ければ、定義の検査だけ。value: null は、必須の違反
+        unset:
+          $fieldIssues:
+            field: {type: string, required: true}
+        empty:
+          $fieldIssues:
+            field: {type: string, required: true}
+            value: null
+        # 警告は、warnings: true と書いたときだけ返る
+        warned:
+          $fieldIssues:
+            field: {type: string}
+            value: [a, b]
+            warnings: true
+expect:
+  result: ok
+  generate:
+    files:
+      - path: "design/final.yaml"
+        text: |-
+          number:
+            - "「初期値」は整数である必要があります（現在値: abc）"
+          choice:
+            - "「status」の値「doing」は選択肢 [todo, done] に含まれていません"
+          typed:
+            - "「値」は 5 文字以内で入力してください（現在 7 文字）"
+          unset: []
+          empty:
+            - "必須項目「値」が未設定です"
+          warned:
+            - "「値」はスカラー値を想定しています"

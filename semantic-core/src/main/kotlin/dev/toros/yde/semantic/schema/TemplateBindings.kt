@@ -39,6 +39,7 @@ internal fun Template.bindNames(onApply: (String) -> Unit = {}): Set<String> {
             is Template.Compose -> walk(t.input, local)
             is Template.SchemaModel -> walk(t.input, local)
             is Template.Validate -> walk(t.input, local)
+            is Template.FieldIssues -> walk(t.input, local)
             is Template.Fail -> walk(t.input, local)
             // 値は書いた順に組み立てる（後の値は前の名前を読める）。名前は本体の中だけで読める
             is Template.Let -> {

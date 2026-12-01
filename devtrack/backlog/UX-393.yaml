@@ -1,0 +1,18 @@
+id: UX-393
+title: 構造の検証が、int・number・boolean・enum の項目に書いた配列とマップを指摘しない（string・date の項目は警告が出る）
+status: todo
+kind: bug
+origin_on: 2026-12-01
+origin: 変換の語 $fieldIssues（項目の定義 1 つと値 1 つの検査）を追加するときに、値の検証の厳しさを本体と比べたとき
+memo: |-
+  再現: 項目 { key: n, type: int } の文書に n: [1] と書く（マップ n: { a: 1 } でも同じ）。検証の指摘は出ない。number・boolean・enum の項目でも出ない。
+  string・date の項目に配列を書くと、警告「「…」はスカラー値を想定しています」が出る。
+  原因（コードを読んだ範囲）: yaml-core の StructureValidator は、INT・NUMBER・BOOLEAN・ENUM の検証で、値を (node as? YNode.Scalar)?.value で読む。
+  スカラーでない項は null になり、「値が無い」ときと同じに扱われる（必須でなければ、何も指摘しない）。STRING は node !is YNode.Scalar を先に見て、警告にしている。
+  影響: 値を 1 つ書く型の項目に、配列やマップが書かれていても気づけない。$fieldIssues の value の検証も、同じ検証を使うので指摘しない
+  （manual/generate.md「項目の定義を検査する」に、条件の is で先に止めると書いた）。
+  対応の候補: INT・NUMBER・BOOLEAN・ENUM でも、スカラーでない項を指摘する。重さは、string と同じ警告にするか、型の違いのエラーにするかを決める
+  （既存のワークスペースの検証の結果が変わる。samples/ と templates/ に、この指摘が新しく出る文書があるかは未確認）。
+  確認の方法: テスト（GenerationFieldIssuesTest の「本体が指摘しない値は、この語も指摘しない」で、いまの動作を固定している。直したら、このテストの期待値も直す）。画面では見ていない。
+features:
+  - V-01

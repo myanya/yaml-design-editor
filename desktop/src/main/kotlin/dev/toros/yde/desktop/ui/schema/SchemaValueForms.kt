@@ -83,6 +83,7 @@ internal object SchemaValueForms {
         preset("ひな型", "数値の表記を揃える", "\$number" to "1"),
         preset("ひな型", "前後の空白を除く", "\$trim" to " 値 "),
         preset("ひな型", "条件を満たすときだけ使う", "\$when" to leaf, "\$then" to "値"),
+        preset("ひな型", "項目の定義を検査する（\$fieldIssues）", "\$fieldIssues" to obj("field" to obj("type" to "string", "pattern" to obj("\$copy" to "pattern")))),
         preset("ひな型", "値に名前を付ける（\$let）", "\$let" to obj("name" to obj("\$copy" to "title")), "\$build" to obj("title" to "\$name")),
         preset("ひな型", "ポート付きの行", "kind" to "group", "port" to obj("\$copy" to "name"), "portSide" to "auto",
             "children" to listOf(obj("kind" to "text", "text" to obj("\$copy" to "name")))),

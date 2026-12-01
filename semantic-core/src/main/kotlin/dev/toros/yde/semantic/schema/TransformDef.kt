@@ -53,6 +53,9 @@ import java.text.DecimalFormat
  *                                         「無い」と空の配列では何もしない（結果は「無い」）。条件は `$when` で書く。
  *                                         `$fail` の値を組み立てる間の `$format` と `$value` の format は、プレースホルダが埋まらなければ
  *                                         「無い」にせずエラーにする（`$first` の最後でない選択肢の中を除く）。操作のひな型には書けない
+ *   {$fieldIssues: {field: 項目の定義, value: 値, schemas: […], warnings: true}}
+ *                                         項目の定義 1 つ（と、その項目の値 1 つ）を、スキーマの定義の検査と構造の検証で検査し、違反の文面の配列を返す
+ *                                         （違反が無ければ空の配列。止めない）。検査は呼び出し側が渡す（生成の input・checks・build で使える）
  *   {$let: {名前: ひな型, …}, $build: ひな型}  値に名前を付ける。値は上から順に 1 回ずつ、いまの場所で組み立て（後の値は前の名前を読める）、
  *                                         名前は本体（`$build`）の中だけで `$of: 名前`・`$名前`・`[$名前]` で読める。値が「無い」名前は束縛しない
  *                                         （読むと「無い」）。名前は、予約名・受け取る値・クエリの束縛名・外側の `$let` / `$bind` と重ねられない
@@ -172,6 +175,12 @@ sealed interface Template {
     data class Validate(val input: Template) : Template
 
     /**
+     * 項目の定義 1 つを検査して、違反の文面の配列を返す（`$fieldIssues`）。input は {field, value, schemas, warnings} になるひな型。
+     * `$validate` と違って止めない（結果を `$fail` に渡すか、`$let` で名前を付けて 1 件ずつ文面にする）。検査は呼び出し側が渡す。
+     */
+    data class FieldIssues(val input: Template) : Template
+
+    /**
      * 文面を指定して変換を止める（`$fail`）。input は文面（文字）か文面の配列になるひな型で、「無い」と空の配列では何もしない。
      * 条件は外側の `$when` で書く。文面を作る `$format`・`$value` の format が埋まらないときは、黙って通さずエラーにする（評価器 SemanticTransform）。
      */
@@ -278,7 +287,8 @@ data class TransformDef(
         private const val VALIDATE = "\$validate"
         private const val FAIL = "\$fail"
         private const val LET = "\$let"
-        private val PRIMARY = listOf(COPY, FORMAT, MAP, FIRST, EACH, EACH_ENTRY, ZIP, GROUP, APPLY, CONCAT, THEN, DATE, NUMBER, TRIM, CASE, VALUE, VIEW, ENTRIES, COMPOSE, SCHEMA_MODEL, SCHEMA_USES, VALIDATE, FAIL, LET)
+        private const val FIELD_ISSUES = "\$fieldIssues"
+        private val PRIMARY = listOf(COPY, FORMAT, MAP, FIRST, EACH, EACH_ENTRY, ZIP, GROUP, APPLY, CONCAT, THEN, DATE, NUMBER, TRIM, CASE, VALUE, VIEW, ENTRIES, COMPOSE, SCHEMA_MODEL, SCHEMA_USES, VALIDATE, FAIL, LET, FIELD_ISSUES)
         private val DIRECTIVE_KEYS = PRIMARY + listOf(OF, IN, USING, BUILD, AT, WHEN, AS, WITH, WHERE, ONE, BIND, FLATTEN, BY)
 
         /** `$as`（日付の出力の形）に書ける文字: 年 y・月 M・日 d と区切り。 */
@@ -446,6 +456,13 @@ data class TransformDef(
                     SCHEMA_MODEL -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_MODEL], "$where.$SCHEMA_MODEL")) }
                     SCHEMA_USES -> { allow(); Template.SchemaModel(parseTemplate(m[SCHEMA_USES], "$where.$SCHEMA_USES"), uses = true) }
                     VALIDATE -> { allow(); Template.Validate(parseTemplate(m[VALIDATE], "$where.$VALIDATE")) }
+                    FIELD_ISSUES -> {
+                        allow()
+                        // 書いた時点で分かる形の誤り（マップでない入力）は、読み込みの段階で止める。キーの検査は、組み立てた後に検査の側が行う
+                        val raw = m[FIELD_ISSUES]
+                        if (raw !is Map<*, *>) error("$where.$FIELD_ISSUES は {field: 項目の定義, value: 値, schemas: […], warnings: true} で書きます（field は必須）")
+                        Template.FieldIssues(parseTemplate(raw, "$where.$FIELD_ISSUES"))
+                    }
                     LET -> {
                         allow(BUILD)
                         val raw = (m[LET] as? Map<*, *>)?.takeIf { it.isNotEmpty() }

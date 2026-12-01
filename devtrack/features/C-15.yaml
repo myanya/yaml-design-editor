@@ -26,6 +26,8 @@ tests:
     note: $let の値と本体、1 回ずつの組み立て、値が無い名前、読める範囲、名前の衝突の読み込みエラー、$fail の中の値、来歴
   - name: TransformLookupTest
     note: パスの [$名前]（マップのキーと配列要素）、読めないときの「無い」、条件の path、宣言していない名前の読み込みエラー
+  - name: TransformFieldIssuesTest
+    note: $fieldIssues の入力の組み立てと結果の受け渡し、$fail・$let との組み合わせ、入力が無いとき・検査を渡さない入口・マップでない書き方の拒否、系譜
   - name: TemplateValueTest
   - name: StructuralDerivationTransformTest
 design:

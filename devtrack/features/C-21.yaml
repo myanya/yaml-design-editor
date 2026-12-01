@@ -1,5 +1,5 @@
 id: C-21
-title: 生成（業務モデルの項・原文と宣言・dependsOn と input・規則ライブラリ・候補合成・型解決・利用箇所の指定・$validate による文書の検査・$fail と checks による入力エラーでの停止・系譜・CLI generate）
+title: 生成（業務モデルの項・原文と宣言・dependsOn と input・規則ライブラリ・候補合成・型解決・利用箇所の指定・$validate による文書の検査・$fieldIssues による項目の定義の検査・$fail と checks による入力エラーでの停止・系譜・CLI generate）
 implementation:
   - path: workspace-core/workspace/BusinessModel.kt
     module: workspace-core
@@ -42,6 +42,8 @@ tests:
     note: 規則の with の予約名・YAML の構文エラー・文字列で書くキーの型の違いのエラーの文面、依存先と uses の規則ライブラリが読み込みエラーのときの区別、ID の分かる文書を無い依存先に挙げないこと、文書の検証の指摘
   - name: GenerationFailTest
     note: $fail の文面のエラーと依存する定義の停止・書き込まないこと、input・build・checks・規則ライブラリの規則・段の規則とオーバーライドでの停止、checks の評価の回数と順・失敗をすべて集めること・値を使わないこと・element の拒否、系譜
+  - name: GenerationFieldIssuesTest
+    note: $fieldIssues の定義の違反（読み取り・定義の検査・メタスキーマ）と値の違反の文面、子の定義の相対の場所、warnings、型の解決と schemas、入力の誤りと schemas の側のエラーが定義のエラーになること、checks・build・input・規則ライブラリの規則での使用
   - name: GeneratorLoadIssuesTest
     note: 読み込めない生成の定義が、アプリの検証の指摘と生成の errors に同じ文面で出ること
   - name: OpenDocumentLoadErrorsTest
@@ -129,5 +131,7 @@ manual:
     heading: 利用箇所に個別の指定を書く
   - link: manual/generate.md
     heading: 組み立てた文書を検査する
+  - link: manual/generate.md
+    heading: 項目の定義を検査する
   - link: manual/generate.md
     heading: 入力エラーで生成を止める

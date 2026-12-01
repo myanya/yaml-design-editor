@@ -542,6 +542,13 @@ object Generators {
         // キーが null のものは、どのスコープにも入らない定義
         val scopeDefinitions = HashMap<String?, ScopeDefinitions>()
         val validate = { input: YNode -> SchemaModels.validate(input) { scope -> scopeDefinitions.getOrPut(scope) { BusinessModel.scopeDefinitions(session, scope) } } }
+        // $fieldIssues（項目の定義 1 つの検査）の結果は、同じ入力なら 1 回の計画の間使い回す（同じ定義を、要素ごとに検査し直さない）。
+        // 定義のエラー（例外）は覚えない。結果の項は、呼び出しごとに新しく作る（出力の木どうしで共有しない）
+        val fieldIssueResults = HashMap<String, List<Any?>>()
+        val fieldIssues = { input: YNode ->
+            val found = fieldIssueResults.getOrPut(YamlIO.dumpPlain(input)) { (SchemaModels.fieldIssues(input) as YNode.Seq).items.map { (it as YNode.Scalar).value } }
+            YNode.Seq(found.mapTo(mutableListOf()) { YNode.Scalar(it) }) as YNode
+        }
         val outputs = mutableListOf<GeneratedDocument>()
         val completed = mutableSetOf<String>()
         val snapshot = session.snapshot
@@ -595,7 +602,7 @@ object Generators {
             }
             val model = if (def.input == null) stagedModel else runCatching {
                 val place = SemanticTransform.TemplatePlace(stagedModel, null, emptyList())
-                SemanticTransform.runAt(def.input, place, views = ::viewRows, places = mapOf(MODEL to place, ELEMENT to place), schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate).term?.let { input ->
+                SemanticTransform.runAt(def.input, place, views = ::viewRows, places = mapOf(MODEL to place, ELEMENT to place), schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate, fieldIssues = fieldIssues).term?.let { input ->
                     if (def.stage == null) input else Stages.term(session, input, def.stage).let { staged ->
                         errors += staged.errors
                         staged.term.takeIf { staged.errors.isEmpty() }
@@ -611,7 +618,7 @@ object Generators {
                     val failure = runCatching {
                         SemanticTransform.runAt(
                             checks.copy(build = check), modelPlace, views = ::viewRows, places = mapOf(MODEL to modelPlace, ELEMENT to modelPlace),
-                            schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate,
+                            schemaModel = SchemaModels::resolve, schemaUses = SchemaUses::prepare, validate = validate, fieldIssues = fieldIssues,
                         )
                     }.exceptionOrNull() ?: return@flatMap emptyList()
                     failures(def, ".checks", failure, libraries).filter { failure !is TransformFailure || failed.add(it) }
@@ -630,6 +637,7 @@ object Generators {
                         schemaModel = SchemaModels::resolve,
                         schemaUses = SchemaUses::prepare,
                         validate = validate,
+                        fieldIssues = fieldIssues,
                         loop = mapOf("index" to index, "position" to index + 1),
                         places = mapOf(MODEL to modelPlace, ELEMENT to SemanticTransform.TemplatePlace(node, null, path)),
                     ).term

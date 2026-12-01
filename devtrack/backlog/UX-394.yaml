@@ -1,0 +1,17 @@
+id: UX-394
+title: "スキーマの定義の検査が、項目の default を見ない（type が int の項目に default: abc と書いても読み込める）"
+status: todo
+kind: spec
+origin_on: 2026-12-01
+origin: 変換の語 $fieldIssues を追加するときに、default をスキーマの定義の検査に追加するかを判断したとき
+memo: |-
+  再現: スキーマに { key: n, type: int, default: abc } と書く。読み込みエラーにも、スキーマ文書の検証の指摘にもならない（メタスキーマの default は、型を決めていない値）。
+  選択肢に無い値を default に書いた enum、maxLength を超える default、pattern に合わない default も同じ。
+  default は、新しい文書・要素の初期値と、操作の受け取る値の初期値に使う（SchemaScaffold・ActionPlanner）。合わない値は、作った直後の文書の検証で初めて指摘される。
+  対応の候補: スキーマの定義の検査（SchemaDefinitionChecks）で、default を、その項目の構造の検証にかける。既存のワークスペースのスキーマに新しい読み込みエラーが出るので、
+  重さ（読み込みエラーか、スキーマ文書の警告か）と、値の式を受け取る項目（expression: true）・auto の項目の扱いを決めてから行う。
+  いまの回避: 変換定義では、$fieldIssues の value に default を渡すと、同じ検証ができる（{$fieldIssues: {field: {…}, value: {$copy: set.default}}}）。
+  スキーマの定義の検査に default の検査を追加すれば、$fieldIssues は同じ検査を使っているので、field に default を書くだけで検査される。
+  確認の方法: CLI（一時のワークスペースで validate）。画面では見ていない。
+features:
+  - S-04
