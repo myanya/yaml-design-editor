@@ -2299,9 +2299,14 @@ rules:
     build:
       $copy: '[0]'
       $of: matches
+  # 物理名か、元の名前が name のテーブルのレコード（無ければ「無い」）。木をたどる規則 physical-walk は、テーブルの名前でない値（counts・via のマップなど）も
+  # name に渡すので、名前（スカラー）のときだけ探す（値 1 つと比べる条件 equals に、配列・マップを渡すと定義のエラーになる）
   - id: physical-find-table
     with:
       - name
+    when:
+      - path: $name
+        is: [string, number]
     build:
       $apply: contract-first
       $with:
@@ -2312,13 +2317,9 @@ rules:
             $when:
               - or:
                   - path: values.record.originalName
-                    equals:
-                      $copy: .
-                      $of: name
+                    equals: $name
                   - path: values.record.name
-                    equals:
-                      $copy: .
-                      $of: name
+                    equals: $name
             $then:
               $copy: values.record
   - id: physical-read-name

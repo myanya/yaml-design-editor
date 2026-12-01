@@ -68,9 +68,14 @@ rules:
                   $copy: table
       designId:
         $copy: id
+  # テーブルの ID（ref）のレコード。ref が ID でない値（マップなど）のときは「無い」
+  # （値 1 つと比べる条件 equals に、配列・マップを渡すと定義のエラーになるので、ID（文字）のときだけ探す）
   - id: access-table
     with:
       - ref
+    when:
+      - path: $ref
+        is: string
     build:
       $apply: record
       $with:
@@ -78,9 +83,7 @@ rules:
           $view: application-physical-table-input
           $where:
             - path: id
-              equals:
-                $copy: .
-                $of: ref
+              equals: $ref
           $one: true
   - id: access-table-name
     with:
@@ -107,9 +110,13 @@ rules:
           $of: table
         - $copy: .
           $of: fallback
+  # カラムの ID（ref）の物理名。ref が ID でない値（マップなど）のときは「無い」
   - id: access-column-name
     with:
       - ref
+    when:
+      - path: $ref
+        is: string
     build:
       $apply: access-column-record
       $with:
@@ -117,9 +124,7 @@ rules:
           $view: application-columns-input
           $where:
             - path: id
-              equals:
-                $copy: .
-                $of: ref
+              equals: $ref
           $one: true
   - id: access-column-record
     with:
