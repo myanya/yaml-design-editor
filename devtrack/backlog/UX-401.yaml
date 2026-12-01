@@ -1,0 +1,16 @@
+id: UX-401
+title: 生成の定義が失敗した計画で、その定義の今までの生成物が deleted（消す文書）に並ぶ
+status: todo
+kind: usability
+origin_on: 2026-12-01
+origin: generate の検証（UX-391）のコードレビューの指摘の修正で、失敗した定義を含む計画の出力を調べたとき
+memo: |-
+  Generators.plan は、作らなかった生成物（出力の場所にある、その定義の見出しを持つ文書）を deleted にする。定義が失敗すると（checks の $fail・$validate・定義のエラー・依存先の失敗）、
+  その定義は文書を 1 つも作らないので、今までの生成物がすべて deleted に並ぶ。計画にエラーがあれば何も書かないので、削除はされないが、
+  CLI の出力は「deleted: 68 件」のように見え、--check の文面にも「消す 68」と出る。
+  再現: samples/todos-sysdev の作業用コピーで、basic-entities の checks に $fail を 1 行追加して generate（errors 32 件・deleted 68 件）。以前からの動作である。
+  検証（Generators.validate）は、定義のエラーがある計画の deleted を、削除する文書として扱わない（UX-391 の 2026-12-01 の記録）。
+  対応の候補: deleted を、成功した定義の出力の場所だけから作る（失敗した定義の生成物は、変更なしでも削除でもない「作れなかった」として、別に数えるか、出さない）。
+  確認の方法: CLI の出力（作業用コピー）。画面には、生成の入口が無い。
+features:
+  - C-21

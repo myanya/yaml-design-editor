@@ -26,6 +26,7 @@ object ChangeSetValidation {
      * 変更を適用した後の状態を検証する。overlays は作成・置き換える文書、removed は削除する文書。
      * 削除する文書は適用後には存在しないので、検証の対象にも結果にも入れない（その文書の中の指摘で適用を止めない）。
      * 残る文書が、削除する文書の ID や文書そのものを参照していれば、その文書を影響先として検証し、参照切れのエラーにする。
+     * 削除する文書を場所で参照する値（file 型）も、適用後には無いファイルとして検査する（「ファイルがありません」）。
      */
     fun validate(
         base: WorkspaceSession,
@@ -39,6 +40,9 @@ object ChangeSetValidation {
         overlays.forEach { (id, doc) -> documents[id] = WorkspaceDocument(
             doc, null, WorkspaceReader.assignSchemaId(id.value, doc, base.schemas, base.layout), base.layout.inLedger(id.value),
         ) }
+        // 適用後にファイルがあるか（file 型の値の存在の検査）: 削除する文書は、ストアにまだあっても、無いものとして扱う
+        val fileExistsAfter: (String) -> Boolean =
+            if (removed.isEmpty()) base::fileExists else { path -> DocumentId(path.replace('\\', '/')) !in removed && base.fileExists(path) }
         val targets = overlays.keys.toMutableSet()
         if (includeAffected) {
             val before = base.derived.semantic
@@ -56,14 +60,14 @@ object ChangeSetValidation {
             val oldResults = WorkspaceCheckRunner.validateAll(base.schemas, base.declarations, base.layout,
                 base.snapshot.documents, base.derived, indexedOf = { true }, fileExists = base::fileExists)
             val newResults = WorkspaceCheckRunner.validateAll(base.schemas, base.declarations, base.layout,
-                documents, derived, indexedOf = { true }, fileExists = base::fileExists)
+                documents, derived, indexedOf = { true }, fileExists = fileExistsAfter)
             targets += (oldResults.keys + newResults.keys).filter { oldResults[it] != newResults[it] }
             targets -= removed
             return newResults.filterKeys { it in targets }.mapValues { it.value.issues }
         }
         return WorkspaceCheckRunner.validateAll(
             base.schemas, base.declarations, base.layout, documents, derived,
-            only = targets, indexedOf = { true }, fileExists = base::fileExists,
+            only = targets, indexedOf = { true }, fileExists = fileExistsAfter,
         ).mapValues { it.value.issues }
     }
 }

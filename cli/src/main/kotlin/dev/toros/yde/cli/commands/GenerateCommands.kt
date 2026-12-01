@@ -49,7 +49,7 @@ internal fun generateCommand(rest: List<String>): CliResult = run {
     if (apply) {
         when {
             plan.errors.isNotEmpty() -> message = "生成の定義に誤りがあるので書きません"
-            errorCount > 0 && "--allow-errors" !in rest -> message = "作る文書に検証エラーがあるので書きません（--allow-errors で書きます）"
+            errorCount > 0 && "--allow-errors" !in rest -> message = "適用後の状態に検証エラーがあるので書きません（--allow-errors で書きます）"
             plan.transaction.operations.isEmpty() -> message = "生成物は最新です"
             else -> {
                 val result = session.apply(plan.transaction)

@@ -54,7 +54,7 @@ class GenerateDeleteCliTest {
         write(".yde/schemas/task.yaml", task(note))
         write("design/memos/broken.yaml", "id: MEMO-broken\nusage: USE-clear-task")
         val stopped = runCli(arrayOf("generate", root.toString(), "--apply"))
-        assertTrue("applied: false" in stopped && "作る文書に検証エラーがあるので書きません" in stopped, stopped)
+        assertTrue("applied: false" in stopped && "適用後の状態に検証エラーがあるので書きません" in stopped, stopped)
         assertTrue("file: design/memos/broken.yaml" in stopped && "USE-clear-task" in stopped, stopped)
         assertFalse("file: design/usages/clear-task.yaml" in stopped, stopped)
         assertTrue(Files.exists(root.resolve("design/usages/clear-task.yaml")))

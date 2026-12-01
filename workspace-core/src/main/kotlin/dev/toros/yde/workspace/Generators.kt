@@ -673,13 +673,18 @@ object Generators {
     /**
      * 計画を適用した後の状態の検証（適用してよいかを決める。入口は、この結果のエラーの有無だけを見る）。
      * 作成・置き換える文書を重ね、削除する文書を除いて、変更セットの適用と同じ検証（[ChangeSetValidation]）を通す。
-     * 削除する文書の中の指摘は出さない。残る文書が、削除する文書の ID を参照していれば、その文書の参照切れのエラーになる。
+     * 削除する文書の中の指摘は出さない。残る文書が、削除する文書の ID や場所（file 型の値）を参照していれば、その文書の参照切れのエラーになる。
+     *
+     * 定義のエラーがある計画（[GenerationPlan.errors]）は適用しない（取引は空）。失敗した定義の既存の生成物は、作らなかった文書として
+     * deleted に入るが、削除するわけではないので、削除する文書として検証に渡さない（渡すと、残る文書からの参照切れが大量に出て、
+     * 原因の定義のエラーが埋もれる）。このときは、成功した定義が作成・置き換える文書だけを重ねて検証する（無ければ、指摘なし）。
      */
     fun validate(session: WorkspaceSession, plan: GenerationPlan): Map<DocumentId, List<CheckIssue>> {
         val overlays = plan.outputs.filter { it.document in plan.created || it.document in plan.updated }
             .associate { it.document to DefaultYamlCodec.parse(it.document, it.text) }
-        if (overlays.isEmpty() && plan.deleted.isEmpty()) return emptyMap()
-        return ChangeSetValidation.validate(session, overlays, includeAffected = true, removed = plan.deleted.toSet())
+        val removed = if (plan.errors.isEmpty()) plan.deleted.toSet() else emptySet()
+        if (overlays.isEmpty() && removed.isEmpty()) return emptyMap()
+        return ChangeSetValidation.validate(session, overlays, includeAffected = true, removed = removed)
     }
 
     private val HOLE = Regex("""\{[^}]*\}""")

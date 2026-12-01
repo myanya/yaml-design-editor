@@ -237,6 +237,79 @@ class GenerationTest {
     }
 
     @Test
+    fun `定義のエラーがある計画は 失敗した定義の生成物を削除する文書として検証しない`() {
+        val store = referencingStore()
+        val first = WorkspaceSession(store)
+        assertTrue(first.apply(Generators.plan(first).transaction).ok && first.save().ok)
+        // 操作ごとの文書の定義を、検査（checks）で止める。その定義の今までの生成物は、作らなかった文書として deleted に並ぶ（削除はしない）
+        store.write(
+            DocumentId(".yde/transforms/usages.yaml"),
+            "id: usages\nname: 操作ごとの文書\neach: actions\noutput: 'design/usages/{id}.yaml'\nchecks:\n  - { ${'$'}fail: 入力が足りません }\n" +
+                "build: { id: { ${'$'}format: 'USE-{id}' }, spec: { ${'$'}format: 'SPEC-{id}' } }\n",
+        )
+        val second = WorkspaceSession(store)
+        val failed = Generators.plan(second)
+        assertEquals(listOf("usages: 入力が足りません"), failed.errors)
+        assertEquals(listOf("design/usages/clear-task.yaml", "design/usages/note-task.yaml"), failed.deleted.map { it.value })
+        assertTrue(failed.transaction.operations.isEmpty(), "エラーのある計画は、何も書かない")
+        // 残る文書（memos/kept.yaml）は、deleted に並んだ文書の ID（USE-note-task）を参照しているが、削除しないので参照切れにしない
+        assertEquals(emptyMap(), Generators.validate(second, failed), "作成・置き換えが無ければ、指摘は無い（原因の定義のエラーだけが出る）")
+        // 成功した定義が置き換える文書は、今までどおり重ねて検証する（失敗した定義の生成物は、残ったものとして参照を解決する）
+        store.write(DocumentId(".yde/schemas/task.yaml"), schema.replace("label: メモを書く", "label: メモを記す"))
+        val third = WorkspaceSession(store)
+        val partly = Generators.plan(third)
+        assertEquals(listOf("usages: 入力が足りません"), partly.errors)
+        assertEquals(listOf("design/list.yaml"), partly.updated.map { it.value })
+        assertEquals(emptyMap(), errorsOf(third, partly))
+        assertTrue(Generators.validate(third, partly).keys.none { it.value.startsWith("design/memos/") || it.value.startsWith("design/usages/") })
+    }
+
+    @Test
+    fun `削除する文書を場所で参照する file 型の値は ファイルがありませんのエラーになる`() {
+        val store = referencingStore(mapOf(
+            ".yde/schemas/memo.yaml" to "id: memo\nmatch: 'design/memos/*.yaml'\nroot: {type: object, fields: [{key: id, type: id}, {key: usage, type: ref}, {key: sheet, type: file}]}\n",
+            "design/memos/kept.yaml" to "id: MEMO-kept\nusage: USE-note-task\nsheet: design/usages/clear-task.yaml\n",
+        ))
+        val first = WorkspaceSession(store)
+        val created = Generators.plan(first)
+        // 作る前は、まだ無いファイル（この計画が作る）。作って保存すると、指摘は無くなる
+        assertTrue(first.apply(created.transaction).ok && first.save().ok)
+        val saved = WorkspaceSession(store)
+        assertEquals(emptyMap(), errorsOf(saved, Generators.plan(saved)))
+        // 操作を削除すると、計画が usages/clear-task.yaml を削除する。場所で参照している残る文書は、適用後には無いファイルのエラーになる
+        store.write(DocumentId(".yde/schemas/task.yaml"), schema.replace(Regex("""  - id: clear-task[\s\S]*"""), ""))
+        val second = WorkspaceSession(store)
+        val removing = Generators.plan(second)
+        assertEquals(listOf("design/usages/clear-task.yaml"), removing.deleted.map { it.value })
+        val errors = errorsOf(second, removing)
+        assertEquals(setOf("design/memos/kept.yaml"), errors.keys, errors.toString())
+        assertTrue(errors.values.single().single().let { "ファイルがありません" in it && "design/usages/clear-task.yaml" in it }, errors.toString())
+    }
+
+    @Test
+    fun `削除する文書と作成する文書が同じ ID を定義し直す計画は 残る文書の参照を切らず ID の重複にもしない`() {
+        // 操作ごとの文書の場所を、操作の名称で決める。名称を変えると、同じ ID（USE-note-task）の文書を、削除して別の場所に作る
+        val store = referencingStore(mapOf(
+            ".yde/transforms/usages.yaml" to "id: usages\nname: 操作ごとの文書\neach: actions\noutput: 'design/usages/{label}.yaml'\n" +
+                "build: { id: { ${'$'}format: 'USE-{id}' }, spec: { ${'$'}format: 'SPEC-{id}' } }\n",
+        ))
+        val first = WorkspaceSession(store)
+        assertTrue(first.apply(Generators.plan(first).transaction).ok && first.save().ok)
+        assertTrue(store.read(DocumentId("design/usages/メモを書く.yaml")) != null)
+        store.write(DocumentId(".yde/schemas/task.yaml"), schema.replace("label: メモを書く", "label: メモを記す"))
+        val second = WorkspaceSession(store)
+        val moving = Generators.plan(second)
+        assertEquals(emptyList(), moving.errors)
+        assertEquals(listOf("design/usages/メモを記す.yaml"), moving.created.map { it.value })
+        assertEquals(listOf("design/usages/メモを書く.yaml"), moving.deleted.map { it.value })
+        // 残る文書（memos/kept.yaml）の USE-note-task への参照は、作成する文書が定義するので解決できる。削除する文書と重複にもならない
+        assertEquals(emptyMap(), Generators.validate(second, moving).filterValues { it.isNotEmpty() }.mapKeys { it.key.value }.mapValues { e -> e.value.map { it.message } })
+        assertTrue(second.apply(moving.transaction).ok && second.save().ok)
+        assertEquals(null, store.read(DocumentId("design/usages/メモを書く.yaml")))
+        assertTrue(Generators.plan(WorkspaceSession(store)).upToDate)
+    }
+
+    @Test
     fun `定義の誤りと 同じ場所に 2 つ作る誤り`() {
         val dup = store(mapOf(".yde/transforms/specs.yaml" to generator.replace("design/{id}.yaml", "design/{kind}.yaml")))
         assertTrue(Generators.plan(WorkspaceSession(dup)).errors.any { "同じ場所「design/action.yaml」に 2 つ" in it })
