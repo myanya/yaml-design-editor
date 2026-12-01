@@ -1,0 +1,19 @@
+id: UX-400
+title: 読み込めないビュー定義の原因が、画面の全体の検証と、カーネルの検証（workspace validate）には出ない
+status: todo
+kind: usability
+origin_on: 2026-12-01
+origin: ビューの order のコードレビューの指摘の修正で、定義のエラーで読み込めないビューの原因を CLI の view と validate に出したとき
+memo: |-
+  定義のエラーで読み込めないビュー（例 order に読めないソートキーを書いた）の原因は、CLI の view <ws>（一覧の errors）・view <ws> <id>・validate（その文書の指摘
+  「ビューの定義を読み込めません: …」。ViewDefinitions.loadIssue を Workspace.validateDetailed が追加する）と、画面でその定義の文書を開いたときの検証パネル（lintDocument）に出る。
+  出ない所:
+  - 画面の全体の検証（DocumentSession.validateWorkspace）と、開いている文書の指摘の一覧（validateDocument。ステータスバーの件数・ソースの行の印）。
+    検証パネルは、同じ内容をリントの行として別に出しているので、指摘に追加するなら、パネルの 2 重の表示を無くす変更が要る（画面で確かめる必要がある）。
+  - カーネルの検証（WorkspaceCheckRunner.validate。CLI workspace validate・devtrackValidate）。拡張の種類（chart・flow など。ViewKind）は入口が登録するので、
+    カーネルだけでは、拡張の種類のビューと、それを埋め込む文書ビューを読み込めるかを決められない。
+  対応の候補: 生成の定義の読み込みエラー（Workspace.definitionIssues）と同じ経路に、views ゾーンの読み込みエラーを追加する（保存した内容が基準）。
+  カーネルの検証には、中核の種類（grid・matrix・document・lens・dashboard）だけを判定する形で追加できる。
+  確認の方法: コードを読んだ。CLI は ViewOrderCliTest で確認した。画面では見ていない。
+features:
+  - X-05

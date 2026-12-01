@@ -4,6 +4,6 @@ context: CTX-view-cells
 order: 8
 status: stable
 forms:
-  - value: "number か date"
+  - value: "number・date・time・datetime のどれか"
     default: "number"
     meaning: "min・max の比べ方。"

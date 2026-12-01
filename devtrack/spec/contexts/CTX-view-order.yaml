@@ -3,7 +3,7 @@ title: "並び（order）"
 language: view
 guide: GUIDE-views
 order: 4
-description: "グリッドとクロス集計の order の、並びの鍵。鍵 1 つか、鍵の配列で書きます。path を書いた鍵は値の順、書かない鍵は、条件に合う出現の文書の中の順です。配列は上から順に比べ、前の鍵が同じ行だけを次の鍵で比べます。"
+description: "グリッドとクロス集計の order の、ソートキー。ソートキー 1 つか、ソートキーの配列で書きます。path を書いたソートキーは値の順、書かないソートキーは、条件に合う出現の文書の中の順です。配列は上から順に比べ、前のソートキーが同じ行だけを次のソートキーで比べます。"
 meta:
   schema: view
   path: [root, order, item]

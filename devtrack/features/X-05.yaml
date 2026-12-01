@@ -1,5 +1,5 @@
 id: X-05
-title: 'ビュー定義 `_views`（行・列・並び〔鍵 1 つか鍵の配列〕・詳細文書・新規行・バックリンク・補正後の木を読む `corrections`・照合で列を選ぶ `columns.each.rows`・`kind: document`）'
+title: 'ビュー定義 `_views`（行・列・並び〔ソートキー 1 つかソートキーの配列〕・詳細文書・新規行・バックリンク・補正後の木を読む `corrections`・照合で列を選ぶ `columns.each.rows`・`kind: document`）'
 implementation:
 - path: core/Views.kt
   module: app-core
@@ -11,11 +11,11 @@ tests:
 - name: ViewsTest
 - name: VirtualViewsTest
 - name: ViewDefinitionsTest
-  note: order の並びの鍵（マップ 1 つ・配列）の読み取りと、読めない鍵・知らない束縛名の定義のエラー、each とクロス集計の order
+  note: order のソートキー（マップ 1 つ・配列）の読み取りと、読めないソートキー・知らない束縛名の定義のエラー、each とクロス集計の order
 - name: ViewOrderKeysTest
-  note: 並びの鍵の配列（親の値の順 → 文書の中の順・鍵ごとの向き・値の無い行・limit・each.rows・クロス集計・変換の $view の行の順）
+  note: ソートキーの配列（親の値の順 → 文書の中の順・ソートキーごとの向き・値の無い行・limit・each.rows・クロス集計・変換の $view の行の順）
 - name: ViewOrderCliTest
-  note: CLI view の行の順と、定義のエラー
+  note: CLI view の行の順と、定義のエラー（ID を指定したときの原因・validate の指摘）
 - name: TodosEntityFoundationTest
   note: 項目・C/U の出力照合と、補正から詳細生成・DDL まで
 design:

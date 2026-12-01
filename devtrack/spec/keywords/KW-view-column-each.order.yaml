@@ -6,6 +6,6 @@ order: 3
 status: stable
 forms:
   - value: "{schemaId, fileGlob}"
-    meaning: "列の並びの基準にする出現（idPattern で列を選ぶとき。配列にはできません）。"
-  - value: "並びの鍵か、その配列"
-    meaning: "rows で列を選ぶときは、グリッドの order と同じ書き方です。鍵の of は、each.rows の照合の束縛名です。"
+    meaning: "列の並びの基準にする出現（idPattern で列を選ぶとき）。schemaId か fileGlob のどちらかが要ります。配列と、path・of・type・direction（rows と一緒に書くソートキーのキー）と、空のマップは、定義のエラーです。"
+  - value: "ソートキーか、その配列"
+    meaning: "rows で列を選ぶときは、グリッドの order と同じ書き方です。ソートキーの of は、each.rows の照合の束縛名です（each.rows.match に無い名前は、定義のエラーです）。"

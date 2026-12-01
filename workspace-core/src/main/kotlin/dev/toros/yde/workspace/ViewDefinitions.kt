@@ -71,6 +71,16 @@ import dev.toros.yde.semantic.ExtensionViewDef
 import dev.toros.yde.semantic.VirtualDocEmbed
 import dev.toros.yde.semantic.VirtualViewSource
 import dev.toros.yde.yaml.YamlIO
+import dev.toros.yde.yaml.validate.Severity
+import dev.toros.yde.workspace.validate.CheckIssue
+import dev.toros.yde.workspace.validate.CodedChecks
+import dev.toros.yde.workspace.validate.IssueDelivery
+
+/**
+ * 定義のエラーで読み込めなかったビュー定義の文書 1 つ。id は文書に書かれた id（読めなければ null）、
+ * message はファイル名を付けない文面（一覧の errors には、ファイル名を付けて入る）。
+ */
+data class ViewLoadFailure(val source: DocumentId, val id: String?, val message: String)
 
 /** 読み込んだビュー定義の一式（エラー収集つき）。 */
 data class ViewCatalog(
@@ -83,6 +93,8 @@ data class ViewCatalog(
     /** 拡張の種類のビュー（chart など。ADR-0014）。読めるのは入口が登録した種類だけ。 */
     val extensionViews: List<ExtensionViewDef> = emptyList(),
     val notations: List<VirtualDiagramNotationDef> = emptyList(),
+    /** 定義のエラーで読み込めなかった文書（errors にも同じ文面が入る。ID を指定されたときに、原因を答えるのに使う）。 */
+    val failures: List<ViewLoadFailure> = emptyList(),
 ) {
     fun view(id: String): VirtualGridDef? = views.firstOrNull { it.id == id }
 
@@ -118,13 +130,20 @@ object ViewDefinitions {
     fun load(sources: List<Pair<DocumentId, String>>, schemas: List<WorkspaceSchema> = emptyList(), kinds: List<ViewKind> = emptyList()): ViewCatalog {
         val all = mutableListOf<VirtualViewDefinition>().apply { addAll(DiagramDefinitions.builtins) }
         val errors = mutableListOf<String>()
+        val failures = mutableListOf<ViewLoadFailure>()
         sources.forEach { (source, text) ->
+            var writtenId: String? = null
             runCatching {
                 val raw = YamlIO.parseToRaw(text) as? Map<*, *>
                     ?: error("ルートはobjectである必要があります")
+                writtenId = raw["id"]?.toString()
                 parseView(raw, source, schemas, kinds)
             }.onSuccess { all += it }
-                .onFailure { errors += "${fileName(source)}: ${it.message ?: it::class.simpleName}" }
+                .onFailure {
+                    val message = it.message ?: it::class.simpleName.orEmpty()
+                    failures += ViewLoadFailure(source, writtenId, message)
+                    errors += "${fileName(source)}: $message"
+                }
         }
         all.groupBy { it.id }.filterValues { it.size > 1 }.forEach { (id, duplicates) ->
             errors += "ビューID「$id」が重複しています（${duplicates.joinToString(", ") { fileName(it.source) }}）"
@@ -209,7 +228,7 @@ object ViewDefinitions {
             doc.sections.forEachIndexed { i, section -> check(section, "sections[$i]") }
         }
         return ViewCatalog(
-            views = views, docViews = docViews, errors = errors, lensViews = lensViews, dashboards = dashboards,
+            views = views, docViews = docViews, errors = errors, failures = failures, lensViews = lensViews, dashboards = dashboards,
             extensionViews = extensionViews, notations = notations,
         )
     }
@@ -234,6 +253,26 @@ object ViewDefinitions {
             // 拡張の種類: 定義 1 件で分かる点検だけ（チャートの元の表の有無のような一式を見る点検は load で行う）
             is ExtensionViewDef -> kinds.firstOrNull { it.id == def.viewKind }?.lintDefinition(def, schemas).orEmpty()
         }
+    }
+
+    /**
+     * ビュー定義 1 件の読み込みエラー（定義のエラーで読み込めない）を、文書の指摘にしたもの。読み込めれば null。
+     * 文書の検証（CLI validate）に出す: 読み込めないビューは一覧にも出ず、ID を指定しても「見つかりません」になるので、原因を文書の指摘として出す。
+     * 文面は、ビューの一覧の errors と同じ（ファイル名つき）。指摘の場所は、文面の先頭の場所（`order[0].of`・`columns[1].each.order`）のうち、
+     * 文書の中にある所まで（無ければルート）。リント（ビュー → スキーマの整合。読み込みは止めない）は含めない。
+     * kinds は入口が登録した拡張の種類。YAML の構文エラー（root が null）は、文書の検証が指摘する。
+     */
+    fun loadIssue(root: YNode?, source: DocumentId, schemas: List<WorkspaceSchema>, kinds: List<ViewKind> = emptyList()): CheckIssue? {
+        if (root == null) return null
+        val message = runCatching {
+            val raw = YamlIO.parseToRaw(YamlIO.dumpPlain(root)) as? Map<*, *> ?: error("ルートはobjectである必要があります")
+            parseView(raw, source, schemas, kinds)
+        }.exceptionOrNull()?.let { it.message ?: it::class.simpleName.orEmpty() } ?: return null
+        val path = writtenPathIn(message.substringBefore(": ").substringBefore(" "), root)
+        return CheckIssue(
+            Severity.ERROR, "ビューの定義を読み込めません: ${fileName(source)}: $message", path,
+            source = CodedChecks.source(CodedChecks.DEFINITION, "view-load", IssueDelivery.VALUE, emptyList(), path),
+        )
     }
 
     /**
@@ -608,7 +647,7 @@ object ViewDefinitions {
             idPattern = rowsMap["idPattern"]?.toString()?.takeIf { it.isNotBlank() } ?: error("rows.idPattern か rows.value が必要です"),
             schemaIds = stringList(rowsMap["schemaIds"]),
         )
-        // 行の並び（鍵 1 つか、鍵の配列）。行は照合を書かないので、鍵の of は書けない
+        // 行の並び（ソートキー 1 つか、ソートキーの配列）。行は照合を書かないので、ソートキーの of は書けない
         val order = parseOrder(raw["order"], null, "order")
         val cellsMap = raw["cells"] as? Map<*, *> ?: error("cells（セルの集計）が必要です")
         val params = parseParams(raw, cellsMap, "matrix")
@@ -724,8 +763,11 @@ object ViewDefinitions {
             if (m.containsKey("values")) error("cells.columns の values は path と一緒に書きます")
             val idPattern = m["idPattern"]?.toString()?.takeIf { it.isNotBlank() } ?: error("cells.columns.idPattern（列にする ID の形）が必要です")
             val order = m["order"]?.let { o ->
-                parseSource(o as? Map<*, *> ?: error("cells.columns.order は {schemaId, fileGlob} で書きます（via の列の並び基準の出現。鍵の配列は行の order にだけ書けます）"))
-            }?.takeIf { !it.isEmpty }
+                parseOrderSource(
+                    o as? Map<*, *> ?: error("cells.columns.order は {schemaId, fileGlob} で書きます（via の列の並び基準の出現。ソートキーの配列は行の order にだけ書けます）"),
+                    "cells.columns.order", "via の列の並び基準の出現。値の順や of のソートキーは、行の order にだけ書けます",
+                )
+            }
             return VirtualMatrixKey.Ref(via = via, idPattern = idPattern, schemaIds = stringList(m["schemaIds"]), order = order)
         }
         listOf("idPattern", "schemaIds", "order").firstOrNull { m.containsKey(it) }?.let { error("cells.columns の $it は via と一緒に書きます") }
@@ -747,6 +789,8 @@ object ViewDefinitions {
         schemas: List<WorkspaceSchema>,
         /** order のエラーの文面に出す場所（列を広げる each.rows から呼ぶときは columns[i].each.order）。 */
         orderWhere: String = "order",
+        /** order の of のエラーの文面に出す、行の照合の場所（列を広げる each.rows から呼ぶときは columns[i].each.rows）。 */
+        orderRowsWhere: String = "rows",
     ): VirtualGridDef {
         val id = raw["id"]?.toString()?.takeIf { it.isNotBlank() } ?: error("id が必要です")
         if (raw.containsKey("sections")) error("sections は kind: document のビューでのみ使えます")
@@ -801,14 +845,18 @@ object ViewDefinitions {
                 val selection = e["rows"]?.let { rows ->
                     require(e["idPattern"] == null && e["schemaIds"] == null) { "columns[$i].each.rows と idPattern / schemaIds は併用できません" }
                     parseGridView(mapOf("id" to "$id-columns-$i", "rows" to rows, "order" to e["order"], "params" to raw["params"],
-                        "columns" to listOf(mapOf("label" to "ID", "path" to "id"))), source, schemas, orderWhere = "columns[$i].each.order")
+                        "columns" to listOf(mapOf("label" to "ID", "path" to "id"))), source, schemas,
+                        orderWhere = "columns[$i].each.order", orderRowsWhere = "columns[$i].each.rows")
                 }
                 val idPattern = e["idPattern"]?.toString()?.takeIf { it.isNotBlank() } ?: if (selection != null) "*" else error("columns[$i].each.idPattern か rows（列にする要素）が必要です")
                 val bind = e["bind"]?.toString()?.takeIf { it.isNotBlank() } ?: error("columns[$i].each.bind（式の中で列の要素を指す名前）が必要です")
                 // each.rows があれば、列の並びは行と同じ読み取り（上の parseGridView の order）。無ければ並び基準の出現だけ
                 val order = if (selection != null) null else e["order"]?.let { o ->
-                    parseSource(o as? Map<*, *> ?: error("columns[$i].each.order は {schemaId, fileGlob} で書きます（列の並び基準の出現。鍵の配列は each.rows と一緒に書きます）"))
-                }?.takeIf { !it.isEmpty }
+                    parseOrderSource(
+                        o as? Map<*, *> ?: error("columns[$i].each.order は {schemaId, fileGlob} で書きます（列の並び基準の出現。ソートキーの配列は each.rows と一緒に書きます）"),
+                        "columns[$i].each.order", "列の並び基準の出現。path・of などのソートキーは、列にする要素を each.rows で書いて、一緒に書きます",
+                    )
+                }
                 val value = expressions[listOf("columns", i, "value")] ?: error("columns[$i].value を読めません")
                 return@flatMapIndexed listOf(
                     VirtualViewColumn(
@@ -901,7 +949,7 @@ object ViewDefinitions {
             rowsQuery = rowsQuery,
             rowKey = rowKey,
             columns = columns,
-            order = parseOrder(raw["order"], rowsQuery, orderWhere),
+            order = parseOrder(raw["order"], rowsQuery, orderWhere, orderRowsWhere),
             detail = detail,
             newRow = newRow,
             source = source,
@@ -1179,33 +1227,34 @@ object ViewDefinitions {
     private val ORDER_KEYS = listOf("of", "schemaId", "fileGlob", "path", "type", "direction")
 
     /**
-     * 行の並び（order）: 鍵のマップ 1 つか、鍵の配列（上から順に比べる）。マップ 1 つは、鍵 1 つの配列と同じ。
-     * query は行の照合（rows.match。null＝照合を書かない行で、鍵の of は書けない）。where はエラーの文面に出す場所。
+     * 行の並び（order）: ソートキーのマップ 1 つか、ソートキーの配列（上から順に比べる）。マップ 1 つは、ソートキー 1 つの配列と同じ。
+     * query は行の照合（rows.match。null＝照合を書かない行で、ソートキーの of は書けない）。where はエラーの文面に出す場所、
+     * rowsWhere は of のエラーの文面に出す、行の照合の場所（行は rows、列を広げる each は columns[i].each.rows）。
      */
-    private fun parseOrder(raw: Any?, query: QuerySpec?, where: String): List<VirtualOrderKey> = when (raw) {
+    private fun parseOrder(raw: Any?, query: QuerySpec?, where: String, rowsWhere: String = "rows"): List<VirtualOrderKey> = when (raw) {
         null -> emptyList()
-        is Map<*, *> -> listOf(parseOrderKey(raw, query, where))
+        is Map<*, *> -> listOf(parseOrderKey(raw, query, where, rowsWhere))
         is List<*> -> {
-            if (raw.isEmpty()) error("$where の配列には、並びの鍵（{${ORDER_KEYS.joinToString(", ")}}）を 1 つ以上書きます")
+            if (raw.isEmpty()) error("$where の配列には、ソートキー（{${ORDER_KEYS.joinToString(", ")}}）を 1 つ以上書きます")
             raw.mapIndexed { i, entry ->
-                parseOrderKey(entry as? Map<*, *> ?: error("$where[$i] は並びの鍵（{${ORDER_KEYS.joinToString(", ")}}）で書きます"), query, "$where[$i]")
+                parseOrderKey(entry as? Map<*, *> ?: error("$where[$i] はソートキー（{${ORDER_KEYS.joinToString(", ")}}）で書きます"), query, "$where[$i]", rowsWhere)
             }
         }
-        else -> error("$where は並びの鍵（{${ORDER_KEYS.joinToString(", ")}}）か、鍵の配列で書きます")
+        else -> error("$where はソートキー（{${ORDER_KEYS.joinToString(", ")}}）か、ソートキーの配列で書きます")
     }
 
     /**
-     * 並びの鍵 1 つ。path があれば値の鍵（type・direction を添えられる）、無ければ文書の中の順の鍵（schemaId / fileGlob が要る）。
-     * of は、鍵が読む要素を決める行の照合の束縛名（要素のノードだけ。省くと行キーの要素）。
+     * ソートキー 1 つ。path があれば値のソートキー（type・direction を添えられる）、無ければ文書の中の順のソートキー（schemaId / fileGlob が要る）。
+     * of は、ソートキーが読む要素を決める行の照合の束縛名（要素のノードだけ。省くと行キーの要素）。
      */
-    private fun parseOrderKey(m: Map<*, *>, query: QuerySpec?, where: String): VirtualOrderKey {
+    private fun parseOrderKey(m: Map<*, *>, query: QuerySpec?, where: String, rowsWhere: String): VirtualOrderKey {
         m.keys.map { it.toString() }.firstOrNull { it !in ORDER_KEYS }
             ?.let { error("$where: 未知のキーです: $it（使えるキー: ${ORDER_KEYS.joinToString(", ")}）") }
-        val of = m["of"]?.let { v -> v.toString().takeIf { it.isNotBlank() } ?: error("$where.of は行の照合（rows.match）の束縛名で書きます") }
+        val of = m["of"]?.let { v -> v.toString().takeIf { it.isNotBlank() } ?: error("$where.of は行の照合（$rowsWhere.match）の束縛名で書きます") }
         if (of != null) {
-            if (query == null) error("$where.of は rows: match のビューでのみ使えます")
-            if (of in query.edgeBinds && of !in query.binds) error("$where.of の束縛「$of」は線（edge）の束縛です（並びの鍵に書けるのは、要素のノードの束縛）")
-            require(of in query.binds) { "$where.of の束縛「$of」が rows.match に見つかりません" }
+            if (query == null) error(if (rowsWhere == "rows") "$where.of は rows: match のビューでのみ使えます" else "$where.of は、列にする要素を照合（$rowsWhere.match）で書いたときだけ使えます")
+            if (of in query.edgeBinds && of !in query.binds) error("$where.of の束縛「$of」は線（edge）の束縛です（ソートキーに書けるのは、要素のノードの束縛）")
+            require(of in query.binds) { "$where.of の束縛「$of」が $rowsWhere.match に見つかりません" }
             require(query.bindStep(of)?.kind == QueryNodeKind.ENTITY) { "$where.of の束縛「$of」は kind: entity である必要があります（文書のノードの値では並べられません）" }
         }
         val source = parseSource(m).takeIf { !it.isEmpty }
@@ -1216,7 +1265,19 @@ object ViewDefinitions {
         return VirtualOrderKey(of = of, source = source, value = value)
     }
 
-    /** 並びの鍵の値（path・type・direction）。path が無ければ文書の中の順の鍵で、type / direction は書けない。 */
+    /**
+     * 列の並び基準の出現（rows を書かない each.order と、クロス集計の列の軸 cells.columns.order）: {schemaId, fileGlob} だけ。
+     * ほかのキー（行の order のソートキーに書く path・of・type・direction を含む）と、schemaId も fileGlob も無いマップは、
+     * 定義のエラーにする（黙って無視すると、列が ID 順のままになる）。hint は、書ける先の案内。
+     */
+    private fun parseOrderSource(m: Map<*, *>, where: String, hint: String): VirtualViewSource {
+        m.keys.map { it.toString() }.firstOrNull { it != "schemaId" && it != "fileGlob" }
+            ?.let { error("$where に $it は書けません（書けるのは schemaId・fileGlob＝$hint）") }
+        return parseSource(m).takeIf { !it.isEmpty }
+            ?: error("$where には schemaId か fileGlob が必要です（$hint）")
+    }
+
+    /** ソートキーの値（path・type・direction）。path が無ければ文書の中の順のソートキーで、type / direction は書けない。 */
     private fun parseOrderValue(m: Map<*, *>, where: String): dev.toros.yde.semantic.VirtualOrderValue? {
         val pathText = m["path"]?.toString()?.takeIf { it.isNotBlank() }
         if (pathText == null) {
@@ -1293,6 +1354,9 @@ object ViewDefinitions {
             fun report(msg: String) { errors += "${fileName(v.source)}: $msg" }
             v.rows?.schemaIds?.filterNot { it in ids }?.forEach { report("rows.schemaIds のスキーマ「$it」が見つかりません") }
             v.order.mapNotNull { it.source?.schemaId }.distinct().filterNot { it in ids }.forEach { report("order のスキーマ「$it」が見つかりません") }
+            // 列を広げる each の並び（rows を書かない each.order の出現と、each.rows と一緒に書いた order のソートキー）も同じに見る
+            v.columns.mapNotNull { it.each }.flatMap { each -> listOfNotNull(each.order?.schemaId) + each.selection?.order.orEmpty().mapNotNull { it.source?.schemaId } }
+                .distinct().filterNot { it in ids }.forEach { report("each.order のスキーマ「$it」が見つかりません") }
             v.detail?.source?.schemaId?.let { if (it !in ids) report("detail のスキーマ「$it」が見つかりません") }
             v.columns.forEach { col ->
                 col.backlinks?.schemaIds?.filterNot { it in ids }?.forEach {

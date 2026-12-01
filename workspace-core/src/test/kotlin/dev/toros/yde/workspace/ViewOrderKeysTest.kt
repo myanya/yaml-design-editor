@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * ビューの order の配列の形（並びの鍵を上から順に比べる。鍵の of で、行の照合の束縛の要素の値を読む）。
+ * ビューの order の配列の形（ソートキーを上から順に比べる。ソートキーの of で、行の照合の束縛の要素の値を読む）。
  * 親を 1 件 1 ファイルに分けると、ファイルの名前の順と、親に書いた並び順（seq）が食い違う。子を行にするビューを、
  * 親の seq の順 → 文書の中の順 で並べられることと、行の順が変換の `$view` でも同じになることを確かめる。
  */
@@ -83,7 +83,7 @@ class ViewOrderKeysTest {
     private fun ids(session: WorkspaceSession, id: String) = resolve(session, id).rows.map { it.id.removePrefix("ITM-") }
 
     @Test
-    fun `親の値の順から文書の中の順で並び 親の値の無い行は後ろ 向きは鍵ごと`() {
+    fun `親の値の順から文書の中の順で並び 親の値の無い行は後ろ 向きはソートキーごと`() {
         val s = session(
             view("plain", ""),
             view("by-doc", "{ schemaId: group }"),
@@ -99,18 +99,18 @@ class ViewOrderKeysTest {
         assertEquals(listOf("A2", "A1", "B1", "D1", "C1"), ids(s, "by-doc"))
         // 親の seq の順（項目の型が int なので数の順: 2 → 3 → 10）→ 文書の中の順。seq の無い親の行は後ろ
         assertEquals(listOf("B1", "C1", "A2", "A1", "D1"), ids(s, "by-parent"))
-        // 向きはその鍵だけ: 親は大きい順、親の中は文書の中の順のまま。値の無い行は、向きによらず後ろ
+        // 向きはそのソートキーだけ: 親は大きい順、親の中は文書の中の順のまま。値の無い行は、向きによらず後ろ
         assertEquals(listOf("A2", "A1", "C1", "B1", "D1"), ids(s, "by-parent-desc"))
-        // 値の鍵を 2 つ: 親の名前の大きい順 → 行の名前の大きい順
+        // 値のソートキーを 2 つ: 親の名前の大きい順 → 行の名前の大きい順
         assertEquals(listOf("D1", "C1", "B1", "A1", "A2"), ids(s, "by-parent-text"))
-        // 行の値 → 親の値 → 行の値: size の無い行（C1・D1）は後ろに回り、その中は次の鍵（親の seq。無い D1 が後ろ）で並ぶ
+        // 行の値 → 親の値 → 行の値: size の無い行（C1・D1）は後ろに回り、その中は次のソートキー（親の seq。無い D1 が後ろ）で並ぶ
         assertEquals(listOf("B1", "A1", "A2", "C1", "D1"), ids(s, "by-size"))
         // of に行キーの束縛を書くと、省いたときと同じ
         assertEquals(ids(s, "by-doc"), ids(s, "by-own-doc"))
     }
 
     @Test
-    fun `マップ 1 つの order は鍵 1 つの配列と同じ結果になる`() {
+    fun `マップ 1 つの order はソートキー 1 つの配列と同じ結果になる`() {
         val s = session(
             view("doc-map", "{ schemaId: group }"), view("doc-list", "[{ schemaId: group }]"),
             view("value-map", "{ schemaId: group, path: name, direction: desc }"), view("value-list", "[{ schemaId: group, path: name, direction: desc }]"),
@@ -121,7 +121,7 @@ class ViewOrderKeysTest {
     }
 
     @Test
-    fun `limit は すべての鍵で並べてから切る`() {
+    fun `limit は すべてのソートキーで並べてから切る`() {
         val s = session(view("limited", "[{ of: g, path: seq }, { schemaId: group }]", limit = 3))
         val resolved = resolve(s, "limited")
         assertEquals(listOf("ITM-B1", "ITM-C1", "ITM-A2"), resolved.rows.map { it.id })
@@ -130,7 +130,7 @@ class ViewOrderKeysTest {
     }
 
     @Test
-    fun `列を広げる each の rows の order も鍵の配列で並び クロス集計の行も鍵の配列で並ぶ`() {
+    fun `列を広げる each の rows の order もソートキーの配列で並び クロス集計の行もソートキーの配列で並ぶ`() {
         val columns = ".yde/views/columns.yaml" to """
             id: columns
             rows: { idPattern: "GRP-*", schemaIds: [group] }
@@ -167,7 +167,7 @@ class ViewOrderKeysTest {
     }
 
     @Test
-    fun `変換の view の行の順も 同じ鍵の順になる`() {
+    fun `変換の view の行の順も 同じソートキーの順になる`() {
         val s = session(
             view("by-parent", "[{ of: g, path: seq }, { schemaId: group }]"),
             extra = mapOf(

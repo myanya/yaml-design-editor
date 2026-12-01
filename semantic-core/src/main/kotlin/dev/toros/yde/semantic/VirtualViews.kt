@@ -130,12 +130,12 @@ data class VirtualOrderValue(
 )
 
 /**
- * 行の並びの鍵 1 つ（order の配列の要素。マップ 1 つで書いた order は、鍵 1 つの配列と同じ）。
+ * 行のソートキー 1 つ（order の配列の要素。マップ 1 つで書いた order は、ソートキー 1 つの配列と同じ）。
  * - of: 読む要素を決める、行の照合（rows.match）の束縛名。null＝行キーの要素（照合を書かない行では、行の要素）
  * - source: 並び基準の出現の選び方（schemaId / fileGlob。null＝どの出現でも）
- * - value: 値の鍵（path を書いた鍵）。null＝文書の中の順の鍵（source に合う出現のファイル → 文書の中の場所の順）
+ * - value: 値のソートキー（path を書いたソートキー）。null＝文書の中の順のソートキー（source に合う出現のファイル → 文書の中の場所の順）
  *
- * 鍵は上から順に比べ、前の鍵が同じ行だけを次の鍵で比べる。値を読めない行・合う出現が無い行は、その鍵では向きによらず後ろ。
+ * ソートキーは上から順に比べ、前のソートキーが同じ行だけを次のソートキーで比べる。値を読めない行・合う出現が無い行は、そのソートキーでは向きによらず後ろ。
  */
 data class VirtualOrderKey(
     val of: String? = null,
@@ -259,7 +259,7 @@ data class VirtualGridDef(
     /** クエリ行の行キーの束縛名（rowsQuery 非null のとき非null）。 */
     val rowKey: String? = null,
     val columns: List<VirtualViewColumn>,
-    /** 行の並びの鍵（order。上から順に比べる。空＝ID の順、クエリ行ではクエリの順）。 */
+    /** 行のソートキー（order。上から順に比べる。空＝ID の順、クエリ行ではクエリの順）。 */
     val order: List<VirtualOrderKey> = emptyList(),
     val detail: VirtualDetailDef? = null,
     val newRow: VirtualNewRowDef? = null,
@@ -674,7 +674,7 @@ object VirtualViews {
         )
 
         // クエリ行（rows: match）: 行 = パターン照合の束縛行。並びはクエリの決定的順序で、order を書いたときだけ
-        // 鍵の要素（行キーか、鍵の of の束縛）の出現で並べ直す（sortRows。同じ並びの行はクエリの順のまま）
+        // ソートキーの要素（行キーか、ソートキーの of の束縛）の出現で並べ直す（sortRows。同じ並びの行はクエリの順のまま）
         val query = view.rowsQuery
         if (query != null) {
             val rowKeyName = view.rowKey ?: query.binds.first()
@@ -1365,14 +1365,14 @@ object VirtualViews {
     }
 
     /**
-     * 行の並び。order の鍵を上から順に比べる（前の鍵が同じ行だけを、次の鍵で比べる）。
-     * - 値の鍵（path あり）: 並び基準の出現（鍵の schemaId / fileGlob に合う出現。無ければどの出現でも）から読んだ値の順
-     *   （type: number / date か、読む項目の型か、文字の順。direction: desc はその鍵だけを逆にする）
-     * - 文書の中の順の鍵（path なし）: 鍵に合う出現の（ファイル → 文書の中の場所）の順
-     * - 読む要素は、鍵の of（行の照合の束縛名）の要素。of が無ければ行キーの要素（行の出現）
-     * - 値を読めない行・合う出現が無い行は、その鍵では向きによらず後ろ（後ろに回った行どうしは、次の鍵で比べる）
+     * 行の並び。order のソートキーを上から順に比べる（前のソートキーが同じ行だけを、次のソートキーで比べる）。
+     * - 値のソートキー（path あり）: 並び基準の出現（ソートキーの schemaId / fileGlob に合う出現。無ければどの出現でも）から読んだ値の順
+     *   （type: number / date / time / datetime か、読む項目の型か、文字の順。direction: desc はそのソートキーだけを逆にする）
+     * - 文書の中の順のソートキー（path なし）: ソートキーに合う出現の（ファイル → 文書の中の場所）の順
+     * - 読む要素は、ソートキーの of（行の照合の束縛名）の要素。of が無ければ行キーの要素（行の出現）
+     * - 値を読めない行・合う出現が無い行は、そのソートキーでは向きによらず後ろ（後ろに回った行どうしは、次のソートキーで比べる）
      *
-     * すべての鍵が同じ行は、クエリ行ではクエリの決定的順序のまま、それ以外は ID 順。
+     * すべてのソートキーが同じ行は、クエリ行ではクエリの決定的順序のまま、それ以外は ID 順。
      */
     private fun sortRows(
         view: VirtualGridDef,
@@ -1382,15 +1382,15 @@ object VirtualViews {
         fieldAt: FieldResolver,
         occurrencesOf: (String) -> List<ScannedId>,
     ): List<VirtualRow> {
-        // sortedWith は安定なので、すべての鍵が同じ行は base の順に残る
+        // sortedWith は安定なので、すべてのソートキーが同じ行は base の順に残る
         val base = if (view.rowsQuery != null) rows else rows.sortedBy { it.id }
         if (view.order.isEmpty()) return base
-        // 鍵の値は行ごとに 1 回だけ読む（比較のたびに木を読まない）。行は base の中の位置で見分ける
+        // ソートキーの値は行ごとに 1 回だけ読む（比較のたびに木を読まない）。行は base の中の位置で見分ける
         val comparator = view.order.map { key -> orderComparator(key, base, rel, tree, fieldAt, occurrencesOf) }.reduce { a, b -> a.then(b) }
         return base.indices.sortedWith(comparator).map { base[it] }
     }
 
-    /** 並びの鍵 1 つの比較（rows の中の位置どうしを比べる）。 */
+    /** ソートキー 1 つの比較（rows の中の位置どうしを比べる）。 */
     private fun orderComparator(
         key: VirtualOrderKey,
         rows: List<VirtualRow>,
@@ -1400,7 +1400,7 @@ object VirtualViews {
         occurrencesOf: (String) -> List<ScannedId>,
     ): Comparator<Int> {
         val source = key.source
-        // 鍵が読む要素の出現（of の束縛の要素。無ければ行の要素）のうち、並び基準に合うもの
+        // ソートキーが読む要素の出現（of の束縛の要素。無ければ行の要素）のうち、並び基準に合うもの
         fun occurrences(row: VirtualRow): List<ScannedId> {
             val all = if (key.of == null) row.occurrences else row.bindings?.get(key.of)?.let(occurrencesOf).orEmpty()
             return if (source == null) all else all.filter { occ -> source.matches(occ, rel(occ.document)) }

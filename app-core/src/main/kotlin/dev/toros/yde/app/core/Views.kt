@@ -114,6 +114,8 @@ object Views {
         /** 拡張の種類のビュー（chart など。ADR-0014）。読めるのは入口が登録した種類だけ。 */
         val extensionViews: List<ExtensionViewDef> = emptyList(),
         val notations: List<dev.toros.yde.semantic.VirtualDiagramNotationDef> = dev.toros.yde.workspace.DiagramDefinitions.builtins,
+        /** 定義のエラーで読み込めなかった文書（errors にも同じ文面が入る。ID を指定されたときに、原因を答えるのに使う）。 */
+        val failures: List<dev.toros.yde.workspace.ViewLoadFailure> = emptyList(),
     ) {
         fun dashboard(id: String): dev.toros.yde.semantic.VirtualDashboardDef? =
             (views + docViews + lensViews + dashboards + extensionViews + notations).singleOrNull { it.id == id } as? dev.toros.yde.semantic.VirtualDashboardDef
@@ -178,7 +180,7 @@ object Views {
             document to if (loader == null) Files.readString(file) else loader(document)?.let(YamlIO::dumpPlain).orEmpty()
         }
         val catalog = ViewDefinitions.load(sources, schemas.map { it.kernel }, Extensions.viewKinds)
-        return LoadResult(catalog.views, catalog.docViews, catalog.errors, catalog.lensViews, catalog.dashboards, catalog.extensionViews, catalog.notations)
+        return LoadResult(catalog.views, catalog.docViews, catalog.errors, catalog.lensViews, catalog.dashboards, catalog.extensionViews, catalog.notations, catalog.failures)
     }
 
     /**
@@ -245,6 +247,13 @@ object Views {
      */
     fun lintDocument(root: YNode?, source: Path, schemas: List<SchemaDef>): List<String> =
         ViewDefinitions.lintDocument(root, documentIdOf(null, source), schemas.map { it.kernel }, Extensions.viewKinds)
+
+    /**
+     * ビュー定義 1 件の読み込みエラー（定義のエラーで読み込めない）を、文書の指摘にしたもの（読み込めれば null。文面はビューの一覧の errors と同じ）。
+     * 判定はカーネルの ViewDefinitions.loadIssue で、ここは入口が登録した拡張の種類を渡すだけ。
+     */
+    fun loadIssue(root: YNode?, source: DocumentId, schemas: List<SchemaDef>): dev.toros.yde.workspace.validate.CheckIssue? =
+        ViewDefinitions.loadIssue(root, source, schemas.map { it.kernel }, Extensions.viewKinds)
 
     /**
      * ビュー定義1件のパース（kind で分岐）。ステージングの定義ゲート（Staging）からも使う。

@@ -53,7 +53,7 @@ files:
           - edge: { contains: true }
           - node: { id: "FLD-*", bind: f }
         rowKey: f
-      # 1 つ目の鍵: 親（束縛 e）の seq の順。2 つ目の鍵: 行の要素の、文書の中の順。
+      # 1 つ目のソートキー: 親（束縛 e）の seq の順。2 つ目のソートキー: 行の要素の、文書の中の順。
       # order: { schemaId: entity } だけだと、親の間がファイルの名前の順（category → todo-task → todo）になる
       order:
         - { of: e, path: seq }

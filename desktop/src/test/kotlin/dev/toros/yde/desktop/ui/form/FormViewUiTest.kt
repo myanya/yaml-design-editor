@@ -49,7 +49,7 @@ import dev.toros.yde.desktop.ui.common.Slot
  * - file 型の欄とスキーマを書くときの欄は、差し込み口（FormSlots）に渡された部品で描く（form は ui.file・ui.schema を import しない）
  * - 規則ライブラリ（transforms ゾーンの kind: library）は規則ライブラリのメタスキーマの項目だけ、生成の定義は必須の印つきの項目でフォームと構成ツリーに出る
  * - 新しい生成の定義の初期値は、必須の項目（id・output・build）。kind を書き換えて保存すると、その種類のメタスキーマに切り替わる
- * - ビューの定義の order は、並びの鍵 1 つならそのままの欄、鍵の配列なら鍵ごとの欄で出る（メタスキーマの allowSingle）。どちらも検証で指摘されない
+ * - ビューの定義の order は、ソートキー 1 つならそのままの欄、ソートキーの配列ならソートキーごとの欄で出る（メタスキーマの allowSingle）。どちらも検証で指摘されない
  * fixture は test-fixtures/workspaces/todos を一時ディレクトリへ写して使う（読み取り専用の決まり）。
  */
 // 時間: 続けて回すと 6 本で約 4 秒（2026-10-30）。クラスを作り直した直後の 1 回目だけ、最初のテストが 10〜16 秒かかることがある（手元の Windows。順には依らない）
@@ -212,7 +212,7 @@ class FormViewUiTest {
     }
 
     @Test
-    fun `ビューの定義の order は 鍵 1 つならそのままの欄で 鍵の配列なら鍵ごとの欄で出て どちらも検証で指摘されない`() {
+    fun `ビューの定義の order は ソートキー 1 つならそのままの欄で ソートキーの配列ならソートキーごとの欄で出て どちらも検証で指摘されない`() {
         val rows = "rows:\n  match:\n    - node: { entity: category, bind: cat }\n    - edge: { via: category, dir: in }\n    - node: { entity: todo, bind: t }\n  rowKey: t\n"
         val columns = "columns:\n  - { label: 題, path: title }\n"
         Files.writeString(dir.resolve(".yde/views/order-single.yaml"), "id: order-single\n${rows}order: { schemaId: todo-detail, path: due_on }\n$columns")
@@ -220,21 +220,21 @@ class FormViewUiTest {
         runComposeUiTest {
             val (state, doc) = open(".yde/views/order-single.yaml")
             assertEquals("builtin-view", doc.schema?.id)
-            assertEquals(emptyList(), issuesOf(state, "order-single.yaml"), "鍵 1 つの order（今までの書き方）は検証で指摘されない")
+            assertEquals(emptyList(), issuesOf(state, "order-single.yaml"), "ソートキー 1 つの order（今までの書き方）は検証で指摘されない")
             setContent { FormView(state, doc) }
-            // 鍵 1 つは、並びにせず、鍵の項目の欄でそのまま編集できる
+            // ソートキー 1 つは、並びにせず、ソートキーの項目の欄でそのまま編集できる
             for (text in listOf("行の並び（chart では項目の並び）", "並び基準の出現スキーマ", "todo-detail", "並びの値（相対パス）", "due_on")) assertTrue(shows(text), "「$text」が出ていません")
-            assertTrue(shows("並びにする（要素を足せるようにする）"), "鍵を追加できるように、並びにする入口が出ていません")
+            assertTrue(shows("並びにする（要素を足せるようにする）"), "ソートキーを追加できるように、並びにする入口が出ていません")
             // 欄が画面の外にあっても押せるように、位置でなく部品の操作（OnClick）で押す
             onNodeWithText("並びにする（要素を足せるようにする）").performSemanticsAction(SemanticsActions.OnClick)
             waitForIdle()
             val order = (doc.root as YNode.Map).entries["order"]
-            assertTrue(order is YNode.Seq && order.items.size == 1, "並びにすると、鍵 1 つの配列になる: $order")
+            assertTrue(order is YNode.Seq && order.items.size == 1, "並びにすると、ソートキー 1 つの配列になる: $order")
             assertEquals(mapOf<String, Any?>("schemaId" to "todo-detail", "path" to "due_on"), YamlIO.toAny((order as YNode.Seq).items.single()))
         }
         runComposeUiTest {
             val (state, doc) = open(".yde/views/order-keys.yaml")
-            assertEquals(emptyList(), issuesOf(state, "order-keys.yaml"), "鍵の配列の order は検証で指摘されない")
+            assertEquals(emptyList(), issuesOf(state, "order-keys.yaml"), "ソートキーの配列の order は検証で指摘されない")
             assertEquals(emptyList(), state.viewCatalog()?.errors.orEmpty().filter { "order-" in it }, "ビューの読み取りでも定義のエラーにならない")
             setContent { FormView(state, doc) }
             for (text in listOf("行の並び（chart では項目の並び）", "並びの要素の束縛名", "cat", "name", "todo-list")) assertTrue(shows(text), "「$text」が出ていません")

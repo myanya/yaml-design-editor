@@ -6,6 +6,6 @@ order: 3
 status: stable
 forms:
   - value: "{schemaId, fileGlob, path, type, direction}"
-    meaning: "行の並び（並びの鍵 1 つ）。"
-  - value: "並びの鍵の配列"
-    meaning: "複数の鍵で並べます（グリッドの order と同じ）。クロス集計の行は照合を書かないので、鍵の of は書けません。"
+    meaning: "行の並び（ソートキー 1 つ）。"
+  - value: "ソートキーの配列"
+    meaning: "複数のソートキーで並べます（グリッドの order と同じ）。クロス集計の行は照合を書かないので、ソートキーの of は書けません。"

@@ -5,4 +5,4 @@ order: 6
 status: stable
 forms:
   - value: "{schemaId, fileGlob} か、値の配列"
-    meaning: "列の並び。via では並びの基準の出現、value では先に並べる値です。"
+    meaning: "列の並び。via では並びの基準の出現（schemaId か fileGlob のどちらかが要ります。ほかのキーと空のマップは、定義のエラーです。path・of などのソートキーは、行の order に書きます）、value では先に並べる値です。"

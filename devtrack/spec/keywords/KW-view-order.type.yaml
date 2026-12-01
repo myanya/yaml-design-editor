@@ -4,6 +4,6 @@ context: CTX-view-order
 order: 5
 status: stable
 forms:
-  - value: "number か date"
+  - value: "number・date・time・datetime のどれか"
     default: "読む項目の型から決まる順。決まらなければ文字の順"
     meaning: "値の比べ方。path と一緒に書きます。"

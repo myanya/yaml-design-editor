@@ -108,7 +108,7 @@ class VirtualViewsTest {
     }
 
     @Test
-    fun `orderの文書の中の順の鍵は出現の文書内順でschemaIdsは行を絞る`() {
+    fun `orderの文書の中の順のソートキーは出現の文書内順でschemaIdsは行を絞る`() {
         val z = ScannedId("ZZ-01", aDoc, emptyList(), null, "item", "items/a.yaml")
         val a2 = ScannedId("AA-02", bDoc, emptyList(), null, "item", "items/b.yaml")
         val other = ScannedId("XX-03", DocumentId("notes/x.yaml"), emptyList(), null, "note", "notes/x.yaml")
@@ -128,7 +128,7 @@ class VirtualViewsTest {
         assertEquals(
             listOf("ZZ-01", "AA-02"),
             resolve(view(VirtualViewSource(fileGlob = "items/*")), ids, emptyList()).map { it.id },
-            "文書の中の順の鍵はファイル順（a.yaml → b.yaml）",
+            "文書の中の順のソートキーはファイル順（a.yaml → b.yaml）",
         )
     }
 
@@ -308,7 +308,7 @@ class VirtualViewsTest {
     }
 
     @Test
-    fun `並びの鍵は上から順に比べ 向きは鍵ごとで 値の無い行は後ろに回って次の鍵で並ぶ`() {
+    fun `ソートキーは上から順に比べ 向きはソートキーごとで 値の無い行は後ろに回って次のソートキーで並ぶ`() {
         // size が同じ行（P・Q）と、size の無い行（S・T）がある。ID の順は P → Q → R → S → T
         val docs = mapOf(
             "items/p.yaml" to YamlIO.parse("id: IT-P\nsize: 5\nname: b"),
@@ -332,17 +332,17 @@ class VirtualViewsTest {
             ),
             ids, emptyList(), graphOf(ids, emptyList()), rel = { it.value }, tree = { docs[it.value] },
         ).map { it.id.removePrefix("IT-") }
-        // 1 つ目の鍵（size の数の順）が同じ行だけを、2 つ目の鍵（name）で並べる。size の無い行は後ろで、その中も name の順
+        // 1 つ目のソートキー（size の数の順）が同じ行だけを、2 つ目のソートキー（name）で並べる。size の無い行は後ろで、その中も name の順
         assertEquals(listOf("Q", "P", "R", "T", "S"), order(value("size", numeric = true), value("name")))
-        // 向きは鍵ごと: size は大きい順、name は小さい順のまま。値の無い行は、向きによらず後ろ
+        // 向きはソートキーごと: size は大きい順、name は小さい順のまま。値の無い行は、向きによらず後ろ
         assertEquals(listOf("R", "Q", "P", "T", "S"), order(value("size", descending = true, numeric = true), value("name")))
         assertEquals(listOf("P", "Q", "R", "S", "T"), order(value("size", numeric = true), value("name", descending = true)))
         // type を書かず、項目の型も分からなければ文字の順（"10" < "5"）
         assertEquals(listOf("R", "Q", "P", "T", "S"), order(value("size"), value("name")))
-        // 文書の中の順の鍵: 合う出現が無い行は後ろに回り、次の鍵で並ぶ（合う行どうしは、ファイルの順）
+        // 文書の中の順のソートキー: 合う出現が無い行は後ろに回り、次のソートキーで並ぶ（合う行どうしは、ファイルの順）
         val onlyRS = VirtualOrderKey(source = VirtualViewSource(fileGlob = "items/{r,s}.yaml"))
         assertEquals(listOf("R", "S", "T", "P", "Q"), order(onlyRS, value("name", descending = true)))
-        // 鍵 1 つの配列は、今までの order（マップ 1 つ）と同じ。すべての鍵が同じ行は ID の順
+        // ソートキー 1 つの配列は、今までの order（マップ 1 つ）と同じ。すべてのソートキーが同じ行は ID の順
         assertEquals(listOf("P", "Q", "R", "S", "T"), order(value("size", numeric = true)))
         assertEquals(listOf("P", "Q", "R", "S", "T"), order())
     }

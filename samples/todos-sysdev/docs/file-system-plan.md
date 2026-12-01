@@ -556,9 +556,9 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
       下流（詳細設計のテーブル・テーブルアクセスほか）は、`basic-model-entities` の行の順でエンティティを読むので、並びは変わらない。
     - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビュー 7 本（`entity-definition-items`・`-review-items`・`-operations`・`-review-operations`・`-crud`・`-children` と、生成用の `basic-model-fields`）は、
       `order` を、親のエンティティの `seq` の順 → 文書の中の順（`[{ of: e, path: seq }, { schemaId: basic-entity-list }]`）にした。エンティティで絞らないときも、エンティティの間の順は、業務モデルでの並び順（`category`・`tag`・`todo`・`todo-task`）である。
-      `entity-definition-crud`・`-children` の操作の列（`each.order`）も同じ形である。`basic-model-fields` は、親のエンティティを並びの鍵に書くために、行を照合（`rows.match`。配列の要素・ネストした項目の中の項目も含めるので、線に `repeat: true`）で書いた。
+      `entity-definition-crud`・`-children` の操作の列（`each.order`）も同じ形である。`basic-model-fields` は、親のエンティティをソートキーに書くために、行を照合（`rows.match`。配列の要素・ネストした項目の中の項目も含めるので、線に `repeat: true`）で書いた。
       - 5-4 の時点では、7 本とも `order: { schemaId: basic-entity-list }` のままで、絞らないときのエンティティの間の順が、ファイルのパスの文字の順（`category`・`tag`・`todo-task`・`todo`）になっていた。
-        ビューの `order` が、行の要素の値か、出現のファイルと文書の中の順のどちらか 1 つでしか並べられなかったためである。本体に、`order` の鍵の配列と、行の照合の束縛を読む `of` を追加して直した（devtrack UX-390）。
+        ビューの `order` が、行の要素の値か、出現のファイルと文書の中の順のどちらか 1 つでしか並べられなかったためである。本体に、`order` のソートキーの配列と、行の照合の束縛を読む `of` を追加して直した（devtrack UX-390）。
       - 直した後の 7 本の行（`-crud`・`-children` は列の順も）は、エンティティを 1 ファイルに持っていたとき（5-3）と同じである（セルの座標の、ファイルと文書の中の場所をそろえて比べた）。
         エンティティを受け取る値（`entity`）で絞った結果（6 本 × エンティティ 4 つ）と、ほかのビュー 151 本の結果は、直す前と同じである。`basic-model-fields` を読む変換定義 8 本の結果（生成物）も変わらない（`generate --check` が `upToDate: true`）。
     - 操作の入力を並べるビュー（`operation-definition-inputs`。`order: { schemaId: basic-operation }`）は、操作の間がファイルの名前の順のままである（以前から）。

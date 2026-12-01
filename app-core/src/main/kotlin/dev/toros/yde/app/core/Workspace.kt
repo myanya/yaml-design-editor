@@ -404,7 +404,18 @@ class Workspace private constructor(val root: Path) {
             shareEvaluations = true,
             files = layout.files, fileExists = ::fileExists, layout = layout,
         )
-        return WorkspaceCheckRunner.withDefinitionIssues(result, definitionIssues(documentOf(doc.file)))
+        return WorkspaceCheckRunner.withDefinitionIssues(result, definitionIssues(documentOf(doc.file)) + viewLoadIssues(doc))
+    }
+
+    /**
+     * ビュー定義（views ゾーンの文書）の読み込みエラー。定義のエラーで読み込めないビューは、一覧にも出ず、ID を指定しても解決できないので、
+     * 文書の検証（CLI validate）に、ビューの一覧の errors と同じ文面で出す。判定はカーネルの ViewDefinitions.loadIssue
+     * （リント＝ビュー → スキーマの整合は含めない。読み込みは止めないため）。画面は、開いているビュー定義の文書のリントを検証パネルに出している。
+     */
+    private fun viewLoadIssues(doc: LoadedDocument): List<Issue> {
+        val document = documentOf(doc.file)
+        if (layout.zoneOf(document.value) != WorkspaceLayout.Zone.VIEWS) return emptyList()
+        return listOfNotNull(Views.loadIssue(doc.root, document, schemas))
     }
 
     /** 読み込みエラーの覚え書き（どのセッションの、どの版のものか）。 */

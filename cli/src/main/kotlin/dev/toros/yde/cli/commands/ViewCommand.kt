@@ -220,8 +220,15 @@ internal fun viewCommand(rest: List<String>): CliResult = run {
             ).filterValues { it != null }
         )
     }
-    val view = loaded.view(viewId)
-        ?: error("ビュー「$viewId」が見つかりません（view コマンドで一覧を確認できます）")
+    val view = loaded.view(viewId) ?: run {
+        // 定義のエラーで読み込めなかったビューは、「見つかりません」ではなく、その定義のエラーを答える（一覧の errors と同じ文面）
+        val failed = loaded.failures.filter { it.id == viewId }
+        if (failed.isNotEmpty()) {
+            error("ビュー「$viewId」は、定義のエラーで読み込めません: " +
+                failed.joinToString(" / ") { "${dev.toros.yde.workspace.layout.WorkspaceLayout.nameInZone(it.source.value)}: ${it.message}" })
+        }
+        error("ビュー「$viewId」が見つかりません（view コマンドで一覧を確認できます）")
+    }
     // 受け取る値（表の params）: --param 名前=値（画面のビュータブの上の欄と同じ。渡さない・空文字＝その値では絞らない）
     val params = stringFlags(rest, "--param").associate { raw ->
         val at = raw.indexOf('=').takeIf { it > 0 } ?: error("--param は 名前=値 で書きます: $raw")

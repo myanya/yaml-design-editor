@@ -343,8 +343,8 @@ root:
         - key: type
           label: 順序の種類
           type: enum
-          values: [number, date]
-          description: min / max を日付で比べるなら date
+          values: [number, date, time, datetime]
+          description: min / max を日付で比べるなら date（時刻は time、日時は datetime）
         - key: series
           label: 列ごとの行の鍵
           type: array
@@ -376,7 +376,7 @@ root:
             - key: order
               label: 列の並び（via / value）
               type: any
-              description: "via なら {schemaId, fileGlob}（並び基準の出現）、value なら先に並べる値の配列（書かない値はその後ろに値の順）"
+              description: "via なら {schemaId, fileGlob}（並び基準の出現。書けるのはこの 2 つだけで、どちらかが要る。path・of などのソートキーは行の order に書く）、value なら先に並べる値の配列（書かない値はその後ろに値の順）"
             - { key: path, label: 値の項目（値が列）, type: string }
             - key: values
               label: 列にする値の並び（path）
@@ -601,14 +601,14 @@ root:
       label: 行の並び（chart では項目の並び）
       type: array
       allowSingle: true
-      description: "並びの鍵 1 つ（{schemaId, fileGlob, path, type, direction}）か、鍵の配列。配列は上から順に比べ、前の鍵が同じ行だけを次の鍵で比べる（例 [{of: e, path: seq}, {schemaId: entity-list}]＝親の要素の seq の順 → 文書の中の順）。path を書いた鍵は値の順、書かない鍵は schemaId / fileGlob に合う出現の文書の中の順。値を読めない行・合う出現が無い行は、その鍵では後ろ。省略時は ID 順（クエリ行ではクエリの順）。chart は {series, direction} の 1 つだけ"
+      description: "ソートキー 1 つ（{schemaId, fileGlob, path, type, direction}）か、ソートキーの配列。配列は上から順に比べ、前のソートキーが同じ行だけを次のソートキーで比べる（例 [{of: e, path: seq}, {schemaId: entity-list}]＝親の要素の seq の順 → 文書の中の順）。path を書いたソートキーは値の順、書かないソートキーは schemaId / fileGlob に合う出現の文書の中の順。値を読めない行・合う出現が無い行は、そのソートキーでは後ろ。省略時は ID 順（クエリ行ではクエリの順）。chart は {series, direction} の 1 つだけ"
       item:
         type: object
         fields:
           - key: of
             label: 並びの要素の束縛名
             type: string
-            description: "クエリ行（rows: match）のみ: この鍵が読む要素の束縛名（要素のノード。省略時は行キーの要素）。行の要素を含む親の値で並べるときに書く（例 {of: e, path: seq}）"
+            description: "クエリ行（rows: match）のみ: このソートキーが読む要素の束縛名（要素のノード。省略時は行キーの要素）。行の要素を含む親の値で並べるときに書く（例 {of: e, path: seq}）"
           - key: series
             label: 並びの系列（chart）
             type: string
@@ -626,14 +626,14 @@ root:
           - key: type
             label: 順序の種類
             type: enum
-            values: [number, date]
-            description: 値を数として／日付として比べる（省略時は読む項目の型から決め、決まらなければ文字の順）。path と一緒に書く
+            values: [number, date, time, datetime]
+            description: 値を数として／日付・時刻・日時として比べる（省略時は読む項目の型から決め、決まらなければ文字の順）。path と一緒に書く
           - key: direction
             label: 向き
             type: enum
             values: [asc, desc]
             default: asc
-            description: desc は大きい順・新しい順（値の無い行はどちらでも後ろ）。配列では、その鍵だけを逆にする。path と一緒に書く
+            description: desc は大きい順・新しい順（値の無い行はどちらでも後ろ）。配列では、そのソートキーだけを逆にする。path と一緒に書く
     - key: columns
       label: 列の定義
       type: array
@@ -696,16 +696,16 @@ root:
                 label: 列の並び
                 type: array
                 allowSingle: true
-                description: "idPattern で列を選ぶときは {schemaId, fileGlob}（並び基準の出現の文書の中の順）の 1 つだけ。rows で列を選ぶときは、行の order と同じ（並びの鍵 1 つか、鍵の配列。of は each.rows の照合の束縛名）"
+                description: "idPattern で列を選ぶときは {schemaId, fileGlob}（並び基準の出現の文書の中の順）の 1 つだけで、どちらかが要る（of・path・type・direction と配列は定義のエラー）。rows で列を選ぶときは、行の order と同じ（ソートキー 1 つか、ソートキーの配列。of は each.rows の照合の束縛名）"
                 item:
                   type: object
                   fields:
-                    - { key: of, label: 並びの要素の束縛名, type: string, description: "each.rows の照合の束縛名（要素のノード。省略時は行キーの要素）" }
+                    - { key: of, label: 並びの要素の束縛名（rows と一緒に）, type: string, description: "each.rows と一緒に書くときだけ: each.rows の照合の束縛名（要素のノード。省略時は行キーの要素）" }
                     - { key: schemaId, label: 並び基準の出現スキーマ, type: string }
                     - { key: fileGlob, label: 並び基準の出現ファイル（glob）, type: string }
-                    - { key: path, label: 並びの値（相対パス）, type: string }
-                    - { key: type, label: 順序の種類, type: enum, values: [number, date] }
-                    - { key: direction, label: 向き, type: enum, values: [asc, desc], default: asc }
+                    - { key: path, label: 並びの値（相対パス。rows と一緒に）, type: string, description: "each.rows と一緒に書くときだけ: 並び基準の出現の要素から読む値で並べる" }
+                    - { key: type, label: 順序の種類（rows と一緒に）, type: enum, values: [number, date, time, datetime], description: "each.rows と一緒に書くときだけ: path の値の比べ方" }
+                    - { key: direction, label: 向き（rows と一緒に）, type: enum, values: [asc, desc], default: asc, description: "each.rows と一緒に書くときだけ: path の値の向き" }
               - key: bind
                 label: 列の要素を指す名前
                 type: string

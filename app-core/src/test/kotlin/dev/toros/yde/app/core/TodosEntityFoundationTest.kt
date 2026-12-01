@@ -281,7 +281,7 @@ class TodosEntityFoundationTest {
         assertEquals(listOf("ENT-category", "ENT-tag", "ENT-todo", "ENT-todo-task"), entities.map { it["id"] })
         val items = entities.flatMap { list(it, "items") }
         val operations = entities.flatMap { list(it, "operations") }
-        // 項目・操作を行にするビュー: エンティティの seq の順 → レコードの中の順（ビューの order の鍵の配列。1 つ目の鍵が親のエンティティの seq）
+        // 項目・操作を行にするビュー: エンティティの seq の順 → レコードの中の順（ビューの order のソートキーの配列。1 つ目のソートキーが親のエンティティの seq）
         for (view in listOf("entity-definition-items", "entity-definition-review-items", "entity-definition-crud")) {
             assertEquals(items.map { it["id"] }, rows(ws, view).map { it.id }, view)
         }

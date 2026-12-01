@@ -1,0 +1,34 @@
+id: EX-view-each-order-path
+title: "rows を書かない each.order に path を書くと定義のエラーになる"
+area: views
+illustrates: [KW-view-column-each.order]
+compare_with: [EX-view-grid-order-parent]
+files:
+  - path: ".yde/schemas/entity.yaml"
+    text: |-
+      id: entity
+      match: "entities/*.yaml"
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          - { key: seq, type: int }
+          - { key: label, type: string, role: title }
+  - path: "entities/todo.yaml"
+    text: |-
+      id: ENT-todo
+      seq: 1
+      label: TODO
+  - path: ".yde/views/example.yaml"
+    text: |-
+      id: example
+      name: 例
+      rows: { idPattern: "ENT-*" }
+      columns:
+        - { label: 名前, path: label }
+        # 列を seq の順に並べるときは、列にする要素を each.rows で書く（rows を書かない each.order は schemaId・fileGlob だけ）
+        - each: { idPattern: "ENT-*", bind: other, order: { schemaId: entity, path: seq } }
+          value: { path: label }
+expect:
+  result: view-error
+  message: "columns[1].each.order に path は書けません"

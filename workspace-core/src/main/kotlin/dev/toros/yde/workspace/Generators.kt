@@ -431,26 +431,12 @@ object Generators {
         return out
     }
 
-    private val PATH_SEGMENT = Regex("""\[(\d+)\]|([^.\[\]]+)""")
-
     /** エラーの文面の先頭の場所（`文書名.rules[0].with: …`・`文書名（規則ライブラリ）.rules[2].build: …`）を、文書の中の場所にする。 */
     private fun pathIn(message: String, document: DocumentId, root: YNode?): YPath {
         val name = WorkspaceLayout.nameInZone(document.value)
         val rest = listOf("$name（規則ライブラリ）", name).firstOrNull { message.startsWith(it) }?.let { message.removePrefix(it) } ?: return emptyList()
         if (!rest.startsWith(".")) return emptyList()
-        val written = rest.substringBefore(": ").substringBefore(" ")
-        val path = mutableListOf<Any>()
-        var node = root
-        for (segment in PATH_SEGMENT.findAll(written)) {
-            val step: Any = segment.groupValues[1].toIntOrNull() ?: segment.groupValues[2]
-            node = when {
-                node is YNode.Map && step is String -> node.entries[step]
-                node is YNode.Seq && step is Int -> node.items.getOrNull(step)
-                else -> null
-            } ?: break
-            path += step
-        }
-        return path
+        return writtenPathIn(rest.removePrefix(".").substringBefore(": ").substringBefore(" "), root)
     }
 
     /** セッションの transforms ゾーンの生成の定義（下のフォルダも。ID の重複はエラー）。規則ライブラリは含めない（生成の対象ではない）。 */

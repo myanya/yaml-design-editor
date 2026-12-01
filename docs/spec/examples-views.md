@@ -1686,6 +1686,46 @@ columns:
 cells: { of: c }
 ```
 
+## rows を書かない each.order に path を書くと定義のエラーになる
+
+- ID: EX-view-each-order-path
+- 示す仕様: KW-view-column-each.order
+- 結果: ビューの定義の誤りになる（文面に「columns[1].each.order に path は書けません」を含む）
+
+`.yde/schemas/entity.yaml`
+
+```yaml
+id: entity
+match: "entities/*.yaml"
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: seq, type: int }
+    - { key: label, type: string, role: title }
+```
+
+`entities/todo.yaml`
+
+```yaml
+id: ENT-todo
+seq: 1
+label: TODO
+```
+
+`.yde/views/example.yaml`
+
+```yaml
+id: example
+name: 例
+rows: { idPattern: "ENT-*" }
+columns:
+  - { label: 名前, path: label }
+  # 列を seq の順に並べるときは、列にする要素を each.rows で書く（rows を書かない each.order は schemaId・fileGlob だけ）
+  - each: { idPattern: "ENT-*", bind: other, order: { schemaId: entity, path: seq } }
+    value: { path: label }
+```
+
 ## グリッドには columns が必要
 
 - ID: EX-view-grid-needs-columns
@@ -1833,7 +1873,7 @@ rows:
     - edge: { contains: true }
     - node: { id: "FLD-*", bind: f }
   rowKey: f
-# 1 つ目の鍵: 親（束縛 e）の seq の順。2 つ目の鍵: 行の要素の、文書の中の順。
+# 1 つ目のソートキー: 親（束縛 e）の seq の順。2 つ目のソートキー: 行の要素の、文書の中の順。
 # order: { schemaId: entity } だけだと、親の間がファイルの名前の順（category → todo-task → todo）になる
 order:
   - { of: e, path: seq }
