@@ -274,6 +274,39 @@ class TodosEntityFoundationTest {
     }
 
     @Test
+    fun `エンティティで絞らないときも 項目と操作はエンティティの seq の順から文書の中の順で並ぶ`() {
+        val ws = Workspace.open(root)
+        // レコードの seq の順（業務モデルでの並び順）。エンティティのファイルの名前の順（category・tag・todo-task・todo）とは違う
+        val entities = TodosSysdevFiles.entities(root)
+        assertEquals(listOf("ENT-category", "ENT-tag", "ENT-todo", "ENT-todo-task"), entities.map { it["id"] })
+        val items = entities.flatMap { list(it, "items") }
+        val operations = entities.flatMap { list(it, "operations") }
+        // 項目・操作を行にするビュー: エンティティの seq の順 → レコードの中の順（ビューの order の鍵の配列。1 つ目の鍵が親のエンティティの seq）
+        for (view in listOf("entity-definition-items", "entity-definition-review-items", "entity-definition-crud")) {
+            assertEquals(items.map { it["id"] }, rows(ws, view).map { it.id }, view)
+        }
+        for (view in listOf("entity-definition-operations", "entity-definition-review-operations")) {
+            assertEquals(operations.map { it["id"] }, rows(ws, view).map { it.id }, view)
+        }
+        assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, rows(ws, "entity-definition-children").map { it.id })
+        // 操作の列（columns の each.rows の order）も同じ順
+        val labels = operations.map { it["label"] }
+        assertEquals(listOf("項番", "項目", "名称") + labels, rows(ws, "entity-definition-crud").first().cells.map { it.column.label })
+        assertEquals(listOf("項番", "子要素") + labels, rows(ws, "entity-definition-children").first().cells.map { it.column.label })
+        // 生成用のビュー: 行は確定項目一覧の項目（FLD-）のすべて（配列の要素・ネストした項目の中の項目も含む）で、
+        // エンティティの seq の順にグループになり、レコードの直下の項目はレコードの中の順
+        val fields = rows(ws, "basic-model-fields")
+        assertEquals(
+            ws.index.entries.filter { (id, occurrences) -> id.startsWith("FLD-") && occurrences.any { it.schemaId == "basic-entity-list" } }.keys,
+            fields.map { it.id }.toSet(),
+        )
+        assertEquals(fields.size, fields.map { it.id }.distinct().size, "項目 1 つが 1 行")
+        val owners = fields.map { it.bindings?.get("e") }
+        assertEquals(entities.map { it["id"] }, owners.filterIndexed { i, owner -> i == 0 || owners[i - 1] != owner })
+        assertEquals(items.map { it["id"] }, fields.map { it.id }.filter { id -> items.any { it["id"] == id } })
+    }
+
+    @Test
     fun `項目固有の制限と共通型を分けて保持し オーバーライドは参照と詳細生成にも届く`() = copy { dir ->
         val common = dir.resolve(".yde/schemas/business/common.yaml")
         val title = "      - key: title\n        label: タイトル\n        type: 一行の文\n"

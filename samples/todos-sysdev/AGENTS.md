@@ -12,9 +12,9 @@
     `basic-entities` は `each: entities` で、全エンティティのレコードを組み立ててから、その要素のレコードを取り出します（方式の適用と根拠が、ほかのエンティティを読むため）。検査（`checks`）は、`each` の展開の前に 1 回だけ評価されます。
     - ファイルに分けると配列の順が無いので、エンティティの並び順は、レコードの `seq`（業務モデルでの並び順。`'01'` から）で持ちます。エンティティ（`ENT-`）を行にするビューは、`order: { path: seq }` で並べます
       （`order: { schemaId: basic-entity-list }` だと、ファイルのパスの文字の順になり、`todo-task` が `todo` より先になります）。全エンティティを 1 ファイルにまとめる形に戻しません。
-    - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビューは、`order: { schemaId: basic-entity-list }` のままです。エンティティを受け取る値（`entity`）で絞れば、1 ファイルの中の順（変更前と同じ）です。
-      絞らないときのエンティティの間の順は、ファイルの名前の順です（業務モデルでの並び順ではありません。ビューの `order` は、行の要素の値か、ファイルと文書の中の順でしか並べられないため）。
-      エンティティの間の順が要る参照元は、ビュー `basic-model-entities`（`seq` の順）の行から、レコードの中の `items`・`operations` を読みます。ビュー `basic-model-fields` は、ID で 1 件を取得するときにだけ使います。
+    - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビューは、行を照合（`rows.match`。エンティティを `e` に束縛する）で書き、`order: [{ of: e, path: seq }, { schemaId: basic-entity-list }]` で並べます
+      （親のエンティティの `seq` の順 → 文書の中の順。列を広げる `each.rows` の `order` も同じ形）。`order: { schemaId: basic-entity-list }` だけにすると、エンティティで絞らないときのエンティティの間の順が、ファイルの名前の順になります。
+      ビュー `basic-model-fields` は、ID で 1 件を取得するときに使います（行の順は、エンティティの `seq` の順 → 文書の中の順）。
     - 確定値の検証（`basic-final`・`system-final`）は、検証する文書の場所を、レコードの `source` から組み立てます（`$entries`）。ファイル名の規則を変えるときは、`basic-entities` の `output` と一緒に直します。
   - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本の変換定義 10 本）と、中間ファイル（`design/basic/derived/` と、`composed/` の `final.yaml` と `documents/` 以外）、そのスキーマとビューは、削除しました（ステップ 5-3）。
     業務モデルをコピーしたファイル、宣言の対応付けのファイル、候補のファイルを、作り直しません（`design/basic/composed/` に置くのは、検証結果だけです）。

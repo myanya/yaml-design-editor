@@ -555,17 +555,19 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     - エンティティ（`ENT-`）を行にするビュー 3 本（`basic-model-entities`・`entity-definition-list`・`entity-definition-summary`）の `order` を、`{ schemaId: basic-entity-list }` から `{ path: seq }` にした。
       下流（詳細設計のテーブル・テーブルアクセスほか）は、`basic-model-entities` の行の順でエンティティを読むので、並びは変わらない。
     - エンティティの中の要素（`FLD-`・`OPS-`）を行にするビュー 7 本（`entity-definition-items`・`-review-items`・`-operations`・`-review-operations`・`-crud`・`-children` と、生成用の `basic-model-fields`）は、
-      `order: { schemaId: basic-entity-list }` のままである。**エンティティで絞らないときの、エンティティの間の順が変わった**（`category`・`tag`・`todo`・`todo-task` → `category`・`tag`・`todo-task`・`todo`。ファイルのパスの文字の順）。
-      行の集合と、エンティティの中の順は同じである。エンティティを受け取る値（`entity`）で絞ったとき（ダッシュボード「エンティティ定義書」と個票の使い方）は、行も順も変更前と同じである。
-      `entity-definition-crud`・`-children` の操作の列（`each.order`）も、絞らないときは、ファイルの名前の順になる。
-    - これは、`seq` と `order: { path: seq }` では保てない。ビューの `order` は、行の要素の値か、出現のファイルと文書の中の順のどちらか 1 つで並べるので、行の要素を含むエンティティの `seq` では並べられない（本体の変更が要る。devtrack UX-390）。
-      操作の入力を並べるビュー（`operation-definition-inputs`）も、同じ理由で、操作の間はファイルの名前の順である（以前から）。`basic-model-fields` は、参照元 8 本がどれも ID で 1 件を取得するので、行の順は使われていない。
+      `order` を、親のエンティティの `seq` の順 → 文書の中の順（`[{ of: e, path: seq }, { schemaId: basic-entity-list }]`）にした。エンティティで絞らないときも、エンティティの間の順は、業務モデルでの並び順（`category`・`tag`・`todo`・`todo-task`）である。
+      `entity-definition-crud`・`-children` の操作の列（`each.order`）も同じ形である。`basic-model-fields` は、親のエンティティを並びの鍵に書くために、行を照合（`rows.match`。配列の要素・ネストした項目の中の項目も含めるので、線に `repeat: true`）で書いた。
+      - 5-4 の時点では、7 本とも `order: { schemaId: basic-entity-list }` のままで、絞らないときのエンティティの間の順が、ファイルのパスの文字の順（`category`・`tag`・`todo-task`・`todo`）になっていた。
+        ビューの `order` が、行の要素の値か、出現のファイルと文書の中の順のどちらか 1 つでしか並べられなかったためである。本体に、`order` の鍵の配列と、行の照合の束縛を読む `of` を追加して直した（devtrack UX-390）。
+      - 直した後の 7 本の行（`-crud`・`-children` は列の順も）は、エンティティを 1 ファイルに持っていたとき（5-3）と同じである（セルの座標の、ファイルと文書の中の場所をそろえて比べた）。
+        エンティティを受け取る値（`entity`）で絞った結果（6 本 × エンティティ 4 つ）と、ほかのビュー 151 本の結果は、直す前と同じである。`basic-model-fields` を読む変換定義 8 本の結果（生成物）も変わらない（`generate --check` が `upToDate: true`）。
+    - 操作の入力を並べるビュー（`operation-definition-inputs`。`order: { schemaId: basic-operation }`）は、操作の間がファイルの名前の順のままである（以前から）。
   - 確定値の検証（`basic-final`・`system-final`）: `$validate` に渡す文書の場所を、エンティティのレコードの `source` から組み立てる形にした（`$entries`）。検証したファイルの一覧（`validated`）は、`$validate` の結果（場所 → 内容）のキーから作る。
     - 生成物の変化: `design/basic/composed/final.yaml` と `design/detail/composed/review.yaml` の `validated` が、`design/basic/final/entities.yaml` の 1 行から、エンティティのファイル 4 行（`seq` の順）になった。
       `review.yaml` は詳細設計の下にあるが、検証したファイルの場所の一覧なので、場所を変えると変わる。ほかの生成物（`design/basic/final/` の `entities/` 以外、`design/detail/**`、プログラム設計）と `app/` は、変更前と同じである。
   - 確認したこと:
     - `generate --apply` は `errors: []`、`--check` は `upToDate: true`。`validate` はエラー 0・警告 24（変更前と同じ）。`scripts/generate-app.py --check` は終了コード 0。
-    - ビュー: 全 158 本を、変更前と変更後で解決して比べた（セルの座標の、ファイルと文書の中の場所の違いは、そろえてから比べる）。151 本は行も順も同じ。違うのは、上の 7 本だけである。
+    - ビュー: 全 158 本を、変更前と変更後で解決して比べた（セルの座標の、ファイルと文書の中の場所の違いは、そろえてから比べる）。151 本は行も順も同じ。違うのは、上の 7 本だけである（5-4 の時点。7 本は、その後 `order` を直して、変更前と同じになった）。
       エンティティを受け取るビュー 8 本（上の 7 本のうち `basic-model-fields` を除く 6 本と、`entity-definition-review-nested`・`-summary`）を、エンティティ 4 つで絞って比べると、32 通りとも同じだった。
     - 不正な入力（`FLD-todo.due_on` に `maxLength: 5`、`FLD-todo.tags` に `unique: [name]`、存在しない対象 `FLD-nothing.x`、`ENT-todo` に `entityClass: CLS-nothing`）は、作業用コピーで、全体の生成と部分生成（`generate <ws> detail-tables --apply`）の両方が、
       変更前と同じエラーの文面で止まり、ファイルを変えない。入力を削除した後の部分生成は、今までどおり動く（`upToDate: true`）。

@@ -1,7 +1,16 @@
 id: basic-model-fields
 name: 基本設計の生成入力（項目）
-description: 確定項目一覧の項目（FLD-）を 1 件ずつ読む。ID で 1 件を取得するときに使う（行の順は、エンティティのファイルの名前の順で、業務モデルでの並び順ではない。参照元は、行の順を使わない）
-rows: { idPattern: "FLD-*", schemaIds: [basic-entity-list] }
-order: { schemaId: basic-entity-list }
+description: 確定項目一覧の項目（FLD-）を 1 件ずつ読む。ID で 1 件を取得するときに使う（行の順は、エンティティの seq の順 → 文書の中の順）
+# 行は、エンティティ（ENT-）の中の項目（FLD-。配列の要素・ネストした項目の中の項目も含むので、線に repeat: true）。
+# 並びの鍵に親のエンティティ（束縛 e）を書くために、行を照合で書く
+rows:
+  match:
+    - node: { id: "ENT-*", bind: e }
+    - edge: { contains: true, repeat: true }
+    - node: { id: "FLD-*", bind: f }
+  rowKey: f
+order:
+  - { of: e, path: seq }
+  - { schemaId: basic-entity-list }
 columns:
   - { label: record, path: . }
