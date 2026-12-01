@@ -1,5 +1,6 @@
 package dev.toros.yde.semantic.schema
 
+import dev.toros.yde.yaml.model.YNode
 import dev.toros.yde.yaml.model.YPath
 import dev.toros.yde.yaml.model.parseYPath
 
@@ -241,6 +242,8 @@ data class QueryBranch(val from: String, val hops: List<QueryHop>)
  *   （書かれていない・空文字・null・空の配列・空の object を「空」とみなす）
  * - 値の条件（check と同じ演算子・同じ判定。test）: oneOf（選択肢のどれか）・matches（正規表現の全体一致）・
  *   startsWith / endsWith / contains・lt / lte / gt / gte（数値として読めない値は成立しない）
+ * - is: 値の種類（[ValueKind]。1 つか、その配列）。値のある出現のどれかの種類が合えば成立し、値のある出現があってどれも合わなければ
+ *   不成立（値があれば必ず決まる）。値のある出現が無ければ判定できない
  */
 data class QueryWhere(
     val of: String,
@@ -260,6 +263,8 @@ data class QueryWhere(
      * （値の項目の equals / oneOf）へ置き換える（workspace.StateConditions）。置き換わらずに残った条件は評価しない（判定保留）。
      */
     val states: List<String> = emptyList(),
+    /** 値の種類の条件（`is`）。値の種類が、このどれかであること。 */
+    val kinds: List<ValueKind>? = null,
 ) {
     companion object {
         /** 「いまの要素」を指す束縛名（型の検査＝要素ごとの検査で `of` を省いたとき。利用者の束縛名とは重ならない綴り）。 */
@@ -268,7 +273,7 @@ data class QueryWhere(
         /** where に書ける値の条件（eq / ne は equals / notEquals が担う）。 */
         private val TEST_OPS = CheckOp.entries.filter { it != CheckOp.EQ && it != CheckOp.NE }
         private val ORDER_OPS = setOf(CheckOp.LT, CheckOp.LTE, CheckOp.GT, CheckOp.GTE)
-        private val CONDITION_KEYS = listOf("equals", "notEquals", "exists", "empty") + TEST_OPS.map { it.id }
+        private val CONDITION_KEYS = listOf("equals", "notEquals", "exists", "empty", ValueKind.KEY) + TEST_OPS.map { it.id }
         private val KEYS = setOf("of", "path", "type", "state") + CONDITION_KEYS
 
         /** current は「いまの要素」のある場面（型の検査）: `of` を省くといまの要素（SELF）。 */
@@ -290,7 +295,7 @@ data class QueryWhere(
                 return QueryWhere(of = of, path = emptyList(), states = states)
             }
             val path = parseYPath(m["path"]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where.path が必要です"))
-            val given = CONDITION_KEYS.filter { m[it] != null }
+            val given = CONDITION_KEYS.filter { ValueKind.written(m, it) }
             if (given.size != 1) error("$where: 条件（${CONDITION_KEYS.joinToString(" / ")}）のいずれか一つが必要です")
             fun flag(key: String): Boolean? = m[key]?.let { it as? Boolean ?: error("$where.$key は true / false で書きます") }
             val test = TEST_OPS.firstOrNull { m[it.id] != null }?.let { op ->
@@ -313,7 +318,57 @@ data class QueryWhere(
                 of = of, path = path,
                 equals = m["equals"]?.toString(), exists = flag("exists"), notEquals = m["notEquals"]?.toString(),
                 empty = flag("empty"), test = test, kind = kind,
+                kinds = if (m.containsKey(ValueKind.KEY)) ValueKind.parse(m[ValueKind.KEY], "$where.${ValueKind.KEY}") else null,
             )
+        }
+    }
+}
+
+/**
+ * 値の種類（条件の `is`。クエリの where と、変換の条件の両方が使う）。判定に使うのは、項の種類（配列・マップ・スカラー）と
+ * スカラーの値の型だけで、表記（引用符の有無・フローとブロック）は読まない。`'true'`（文字）と `true`（真偽値）は、表記が違う同じ値ではなく、
+ * YAML の読み込みが別の型の値として持つ違う値（構造の検証の boolean の判定と同じ区別）。空の配列・空のマップ・空文字も、それぞれの種類。
+ */
+enum class ValueKind(val id: String) {
+    STRING("string"), NUMBER("number"), BOOLEAN("boolean"), NULL("null"), ARRAY("array"), MAP("map");
+
+    companion object {
+        /** 条件のキー。 */
+        const val KEY = "is"
+
+        /** 項の種類。 */
+        fun of(node: YNode): ValueKind = when (node) {
+            is YNode.Seq -> ARRAY
+            is YNode.Map -> MAP
+            is YNode.Scalar -> when (node.value) {
+                null -> NULL
+                is Boolean -> BOOLEAN
+                is Number -> NUMBER
+                else -> STRING
+            }
+        }
+
+        /**
+         * 条件のマップに、その条件のキーが書かれているか。ほかの条件は値が null なら「書かれていない」と読むが、`is` だけは
+         * `is: null`（null の種類）と書くので、キーがあれば書かれている（値を書き忘れた `is:` も null の種類として読む）。
+         */
+        fun written(m: Map<*, *>, key: String): Boolean = if (key == KEY) m.containsKey(KEY) else m[key] != null
+
+        /**
+         * `is` の値を読む: 種類の名前 1 つか、その配列（1 つ以上）。YAML の null（`is: null`・`is:`・配列の中の null）は null の種類。
+         * 種類の名前でない値（未知の名前・真偽値・数・マップ・`$名前`）と空の配列は、定義のエラー。
+         */
+        fun parse(raw: Any?, where: String): List<ValueKind> {
+            fun expected(): String = "値の種類（${entries.joinToString("・") { it.id }}）か、その配列（1つ以上）で書きます"
+            fun one(v: Any?): ValueKind = when (v) {
+                null -> NULL
+                is String -> entries.firstOrNull { it.id == v } ?: error("$where は、${expected()}: $v")
+                else -> error("$where は、${expected()}: $v")
+            }
+            return when (raw) {
+                is List<*> -> raw.map(::one).distinct().takeIf { it.isNotEmpty() } ?: error("$where は、${expected()}（配列が空です）")
+                else -> listOf(one(raw))
+            }
         }
     }
 }

@@ -16,6 +16,7 @@ import dev.toros.yde.semantic.schema.TemplateCondition
 import dev.toros.yde.semantic.schema.TemplateSite
 import dev.toros.yde.semantic.schema.TemplateTest
 import dev.toros.yde.semantic.schema.TransformDef
+import dev.toros.yde.semantic.schema.ValueKind
 import dev.toros.yde.semantic.schema.ValueExpr
 import dev.toros.yde.yaml.YamlIO
 import java.math.BigDecimal
@@ -595,6 +596,8 @@ object SemanticTransform {
             return when (test.kind) {
                 TemplateTest.Kind.EXISTS -> (node != null) == test.flag
                 TemplateTest.Kind.EMPTY -> SemanticExpression.isEmpty(node) == test.flag
+                // 値の種類: 値があれば必ず決まる（配列・マップ・null・空文字でも）。値が無ければ決められない（否定でも成り立たない）
+                TemplateTest.Kind.IS -> node?.let { ValueKind.of(it) in test.kinds }
                 TemplateTest.Kind.EQUALS -> scalarText(node)?.let { text -> operands().firstOrNull()?.let { text == it } }
                 TemplateTest.Kind.NOT_EQUALS -> scalarText(node)?.let { text -> operands().firstOrNull()?.let { text != it } }
                 // 配列を受け取る条件（includes / includesAny）は、場所の配列の要素で比べる（where・check と同じ）

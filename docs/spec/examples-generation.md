@@ -1218,6 +1218,43 @@ input:
 build: {$copy: .}
 ```
 
+## $when の is で、配列・マップ・null を区別して入力エラーにする
+
+- ID: EX-generate-when-is
+- 示す仕様: KW-condition.is・KW-template.$when・KW-template.$fail・KW-template.$first
+- 結果: 通る（誤りも警告も無い）
+
+生成は誤りになる（文面に「final: オーバーライド COR-005: unique は、true・false か、項目のキーの配列で書きます（値が書かれていません）」を含む）。
+
+`.yde/transforms/final.yaml`
+
+```yaml
+id: final
+output: design/final.yaml
+input:
+  corrections:
+    - {id: COR-001, set: {unique: true}}
+    - {id: COR-002, set: {unique: 'true'}}
+    - {id: COR-003, set: {unique: [name]}}
+    - {id: COR-004, set: {unique: {key: name}}}
+    - {id: COR-005, set: {unique: }}
+    - {id: COR-006, set: {label: 件名}}
+build:
+  $fail:
+    $each: corrections
+    $build:
+      # unique を書いていない COR-006 は、is も not is も成り立たないので、対象にならない
+      $when: [{not: {path: set.unique, is: [boolean, array]}}]
+      $then:
+        $format: 'オーバーライド {id}: unique は、true・false か、項目のキーの配列で書きます（{reason}）'
+        $with:
+          reason:
+            $first:
+              - {$when: [{path: set.unique, is: string}], $then: 文字が書かれています。true・false には引用符を付けません}
+              - {$when: [{path: set.unique, is: null}], $then: 値が書かれていません}
+              - マップは書けません
+```
+
 ## each を省くと、業務モデル全体から 1 文書を作る
 
 - ID: EX-generate-whole-model

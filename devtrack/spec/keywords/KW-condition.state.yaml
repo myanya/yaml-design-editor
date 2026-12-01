@@ -1,7 +1,7 @@
 id: KW-condition.state
 key: "state"
 context: CTX-condition
-order: 19
+order: 20
 status: stable
 forms:
   - value: "State の ID か、その配列"

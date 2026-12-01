@@ -777,7 +777,7 @@ filePattern:                                          # ドメインごとのデ
 配列をまとめる `$group`（`{$group: パスかひな型, $by: キーのひな型, $build: ひな型}`。キーが同じ要素ごとに、まとまり `{key, items}` をいまの場所にして組み立てる。まとまりの順はキーが初めて出た順で、キーが無い要素は入らない。`$bind` でまとまりに名前を付けられる）/ `$entries`（`{key, value}` の並びからマップを作る。同じキーは後の値で置き換える）、
 変更候補の競合を検査して合成する `$compose`（[generate.md「変更候補を合成する」](generate.md#変更候補を合成する)）、
 文面を指定してエラーで止める `$fail`（[generate.md「入力エラーで生成を止める」](generate.md#入力エラーで生成を止める)）、
-条件には配列を受け取る `includes` / `includesAny`（`{path: creates, includes: todo}`）も書けます、
+条件には配列を受け取る `includes` / `includesAny`（`{path: creates, includes: todo}`）と、値の種類の `is`（`{path: tags, is: array}`。[generate.md「値の種類で分ける」](generate.md#値の種類で分ける)）も書けます、
 値の式で計算する `$value`（検査の `check` やビューの列と同じ値の式を、いまの場所で計算する。例 `{$value: {multiply: [{path: unitPrice}, {path: quantity}]}}`・`{$value: {sum: {each: {path: lines}, value: {multiply: [{path: unitPrice}, {path: quantity}]}}}}`。四則演算・集計・日付の部分など。線を辿る `all` などは使えません）。
 繰り返し（`$each`・`$zip`）の中では `$index`（0 始まり）と `$position`（1 始まり。`{$number: $position, $as: "00"}` で `01`）が使え、条件の `path` にも書けます（`{$when: {path: $index, gt: 0}, $then: …}`）。いまの場所＝元の要素。[cli.md](cli.md)・skill の取り込みの `build` は [ai.md](ai.md)）です。ルート直下の ID の項目には、今までどおり ID が入ります。
 

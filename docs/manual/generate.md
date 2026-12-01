@@ -132,6 +132,8 @@ build:                                        # 文書の中身（変換のひ�
       action: { $copy: id }
   ```
 
+- 条件の `is` は、値の種類（`string`・`number`・`boolean`・`null`・`array`・`map`。1 つか、その配列）で判定します（下の「値の種類で分ける」）。`equals`・`oneOf` は値を文字にして比べるので、配列・マップ・null を区別するときは `is` を使います。
+
 - ビューの行を絞る `$where` の比較値の `$copy` は、`$of` が無ければ絞り込む行の中のパス（`values.列名` など）を読みます。行の外の値と比べるには `$of` が必要です（[reports.md](reports.md) の `$view`）。
   `$of` が無く、行の中のパスでもない書き方（`{$copy: ref}`・`{$copy: .}`）は、読み込み時のエラーになります。
 
@@ -470,6 +472,30 @@ build:
                 $format: 'オーバーライド {id}: 属性 {attribute} は変えられません'
                 $with: {id: {$copy: id, $of: correction}, attribute: $key}
 ```
+
+### 値の種類で分ける
+
+人が書いた値が、配列か、マップか、null か、文字か、数か、真偽値かで分けるときは、条件の `is` を使います。
+
+```yaml
+$fail:
+  $each: corrections
+  $build:
+    $when: [{not: {path: set.unique, is: [boolean, array]}}]   # unique が、真偽値でも配列でもない
+    $then: {$format: 'オーバーライド {id}: unique は、true・false か、項目のキーの配列で書きます'}
+```
+
+- 種類は `string`・`number`・`boolean`・`null`・`array`・`map` の 6 つで、1 つか、その配列（どれか）を書きます。値の型と項の種類だけで決まり、引用符の有無や、フローとブロックの書き方では変わりません。
+  空の配列は `array`、空のマップは `map`、空文字は `string` です。
+- `'true'`（文字）と `true`（真偽値）は、YAML が別の型の値として読む違う値で、種類も違います（`'1'` と `1` も同じ）。YAML の読み方に従うので、`yes`・`no`・`on`・`off` は真偽値、引用符なしの日付と時刻（`2026-08-21`・`09:30`）は文字です。
+- 値があれば、必ず決まります。`{not: {path: …, is: …}}` は、配列・マップ・null・空文字でも成り立ちます。
+  `equals`・`notEquals`・`oneOf` は、値を文字にして比べ、値が配列・マップ・null・空文字のときは決められないので、`not` でも成り立ちません（`{path: v, notEquals: false}` は、配列では成り立ちません）。
+- 値が無い（キーが書かれていない）ときは決められず、`is` も、その `not` も成り立ちません。上の例は、`unique` を書いていないオーバーライドを対象にしません。書かれていないことは `exists: false` で書きます。
+- null の種類は `is: null` と書きます。値を書き忘れた `is:` も、YAML が null と読むので、null の種類として読まれます（読み込みエラーになりません）。
+  種類の名前でない値（未知の名前・真偽値・数・マップ・`$名前`）と空の配列は、読み込みエラーです。
+- ほかの条件とは、並べて「かつ」にします。空文字だけ＝`[{path: v, is: string}, {path: v, empty: true}]`、真偽値の true だけ＝`[{path: v, is: boolean}, {path: v, equals: true}]`、
+  文字の `'true'`・`'false'`＝`[{path: v, is: string}, {path: v, oneOf: ['true', 'false']}]`。
+- `path: $key`・`path: $index` のような受け取った値・繰り返しの名前にも使えます（`$key` は `string`、`$index` は `number`）。
 
 ### 文面を作れないとき
 

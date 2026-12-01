@@ -1,0 +1,16 @@
+id: KW-condition.is
+key: "is"
+context: CTX-condition
+order: 7
+status: stable
+forms:
+  - value: "値の種類（string・number・boolean・null・array・map）か、その配列"
+    meaning: >-
+      値の種類が、書いた種類のどれかであること。種類は、値の型と項の種類だけで決まります（array は配列、map はマップ、null は値が null、boolean は真偽値、number は数、string はそれ以外の文字）。
+      空の配列は array、空のマップは map、空文字は string です。引用符の有無や、フローとブロックの書き方では変わりません。
+      'true'（文字）と true（真偽値）、'1'（文字）と 1（数）は、YAML が別の型の値として読む違う値で、種類も違います。YAML の読み方に従うので、yes・no・on・off は真偽値、引用符なしの日付と時刻（2026-08-21・09:30）は文字です。
+      値があれば、必ず決まります。{not: {path: …, is: …}} は、配列・マップ・null・空文字でも成り立ちます。値が無い（キーが書かれていない）ときは決められず、is も、その not も成り立ちません。書かれていないことは exists: false で書きます。
+      同じ ID が複数の文書に書かれているときは、値のある出現のどれかの種類が合えば成り立ちます。
+      null の種類は is: null と書きます（配列の中でも書けます）。値を書き忘れた is: も、YAML が null と読むので、null の種類として読まれます（読み込みエラーになりません）。
+      種類の名前でない値（未知の名前・真偽値・数・マップ・$名前）と空の配列は、読み込みエラーです。ほかの条件（equals など）と 1 つの条件に並べることはできません（where に並べて「かつ」にします）。
+      空文字だけを選ぶときは empty と並べます（[{path: v, is: string}, {path: v, empty: true}]）。真偽値の true だけを選ぶときは equals と並べます（[{path: v, is: boolean}, {path: v, equals: true}]）。

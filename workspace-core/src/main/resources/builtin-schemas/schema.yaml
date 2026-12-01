@@ -744,7 +744,7 @@ root:
           - key: where
             label: プロパティ述語
             type: any
-            description: "ノードを値で絞る条件。{not: 条件}（条件が成り立たない。値が無く判定できないときは選ばれない）と {or: [条件, ...]}（どれか。同じ束縛の条件どうし）も書ける（入れ子は1段まで。「かつ」は並べて書く）。1件につき条件を一つ（例 {of: br, path: status, notEquals: approved}）。equals / notEquals（値があり指定値でないとき成立。値がなければ黙る）・exists（項目が書かれているか）・empty（false = 中身のある値がある／true = 書かれていないか空）・oneOf: [値, ...]（選択肢のどれか）・matches（正規表現の全体一致）・startsWith / endsWith / contains・lt / lte / gt / gte（数値として読めない値は成立しない）・includes: 値（項目の配列がその値を要素に持つ）・includesAny: [値, ...]（項目の配列が並びのどれかを持つ）・state: State の ID（State の条件に置き換える）"
+            description: "ノードを値で絞る条件。{not: 条件}（条件が成り立たない。値が無く判定できないときは選ばれない）と {or: [条件, ...]}（どれか。同じ束縛の条件どうし）も書ける（入れ子は1段まで。「かつ」は並べて書く）。1件につき条件を一つ（例 {of: br, path: status, notEquals: approved}）。equals / notEquals（値があり指定値でないとき成立。値がなければ黙る）・exists（項目が書かれているか）・empty（false = 中身のある値がある／true = 書かれていないか空）・is: 値の種類（string / number / boolean / null / array / map か、その配列。値があれば必ず決まり、値がなければ黙る）・oneOf: [値, ...]（選択肢のどれか）・matches（正規表現の全体一致）・startsWith / endsWith / contains・lt / lte / gt / gte（数値として読めない値は成立しない）・includes: 値（項目の配列がその値を要素に持つ）・includesAny: [値, ...]（項目の配列が並びのどれかを持つ）・state: State の ID（State の条件に置き換える）"
           - key: limit
             label: 照合上限
             type: int

@@ -65,7 +65,7 @@
 | 多段トレースの義務（経路の存在） | `expect: exists` | ti-covered（除外でないテスト項目は消化されること） |
 | レイヤ規約・禁止経路 | `expect: absent` | screen-no-ext-api（画面は外部APIを直接呼ばない） |
 | 解の件数の範囲 | `count: {min, max}` | proc-unit-min2（処理は単体テスト項目2件以上） |
-| 条件付きの義務・免除 | 起点や途中の `where:`（equals / notEquals / exists / empty と、値の条件 oneOf / matches / startsWith / endsWith / contains / lt / lte / gt / gte） | br-unapproved-referenced（未承認BRの参照検出） |
+| 条件付きの義務・免除 | 起点や途中の `where:`（equals / notEquals / exists / empty / is＝値の種類 と、値の条件 oneOf / matches / startsWith / endsWith / contains / lt / lte / gt / gte） | br-unapproved-referenced（未承認BRの参照検出） |
 | 2経路が同一ノードで合流すること（型不一致検出） | `node: {same: 束縛名}` | col-type-consistent（カラムの型 ≠ 実装属性の型を error） |
 | 束縛間の値比較（大小・等値の整合） | `check: [{lte: [{of,path},{of,path}]}]`（lte/gte/lt/gt/eq/ne） | spi-length-within-dtype（入力制約が業務型の制約からはみ出さない）・dtype-bounds-ordered（同一束縛内の min≦max） |
 | 値が決められた選択肢のどれかであること（文書をまたぐ・条件つき） | `check: [{oneOf: [{of,path}, [値, ...]]}]` | — |

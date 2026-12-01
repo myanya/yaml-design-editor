@@ -1,7 +1,7 @@
 id: KW-condition.or
 key: "or"
 context: CTX-condition
-order: 21
+order: 22
 status: stable
 forms:
   - value: "条件の配列"

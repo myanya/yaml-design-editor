@@ -1,8 +1,8 @@
 id: KW-condition.oneOf
 key: "oneOf"
 context: CTX-condition
-order: 7
+order: 8
 status: stable
 forms:
   - value: "値の配列"
-    meaning: "値が選択肢のどれかであること。"
+    meaning: "値が選択肢のどれかであること。値を文字にして比べます。値が配列・マップ・null・空文字のときは決められず、成り立ちません（値の種類で分けるときは is を使います）。"

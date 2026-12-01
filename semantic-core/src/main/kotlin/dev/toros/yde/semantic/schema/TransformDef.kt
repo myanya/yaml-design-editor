@@ -59,8 +59,9 @@ import java.text.DecimalFormat
  * 繰り返しの中では `$key`（マップの項目のキー）と `$index`（配列の番号。0 始まり）と `$position`（何番目か。1 始まり）が使える。
  * 入力が並びの 1 件のとき（skill の取り込みの行）も、呼び出し側が渡せば `$index` / `$position` でその番号を読める（SemanticTransform.run の loop）。
  *
- * 条件は、クエリの where と同じ書き方（path ＋ equals / notEquals / exists / empty / oneOf / matches / startsWith / endsWith /
+ * 条件は、クエリの where と同じ書き方（path ＋ equals / notEquals / exists / empty / is / oneOf / matches / startsWith / endsWith /
  * contains / lt / lte / gt / gte。`{not: 条件}`・`{or: [条件, …]}`。並べて書けば「かつ」）。`of` は省略できる（いまの場所）。
+ * `is` は値の種類（string・number・boolean・null・array・map。1 つか配列）で、値があれば必ず決まる（値が無ければ、`not` でも成り立たない）。
  * `path` に `$名前` を書くと、場所の値の代わりに受け取った値・繰り返しの番号を比べる（例 `{path: $index, gt: 0}`）。
  */
 
@@ -185,8 +186,10 @@ data class TemplateTest(
     val flag: Boolean = true,
     val negated: Boolean = false,
     val param: String? = null,
+    /** 値の種類の条件（`is`）で、合う種類。 */
+    val kinds: List<ValueKind> = emptyList(),
 ) {
-    enum class Kind { EQUALS, NOT_EQUALS, EXISTS, EMPTY, TEST }
+    enum class Kind { EQUALS, NOT_EQUALS, EXISTS, EMPTY, IS, TEST }
 }
 
 /** 条件の「または」（1つなら単独の条件）。 */
@@ -268,7 +271,7 @@ data class TransformDef(
         private val DATE_PATTERN = Regex("""[yMd\-/.]+""")
 
         private val CONDITION_OPS = CheckOp.entries.filter { it != CheckOp.EQ && it != CheckOp.NE }
-        private val CONDITION_KEYS = listOf("equals", "notEquals", "exists", "empty") + CONDITION_OPS.map { it.id }
+        private val CONDITION_KEYS = listOf("equals", "notEquals", "exists", "empty", ValueKind.KEY) + CONDITION_OPS.map { it.id }
 
         /**
          * buildWhere は、エラーの文面に出す build の場所（既定は `where.build`）。build を別のキーに書く呼び出し側
@@ -607,7 +610,7 @@ data class TransformDef(
             val allowed = setOf("of", "in", "path") + CONDITION_KEYS
             m.keys.map { it.toString() }.firstOrNull { it !in allowed }
                 ?.let { error("$where: 未知のキーです: $it（使えるキー: ${allowed.joinToString(", ")}）") }
-            val given = CONDITION_KEYS.filter { m[it] != null }
+            val given = CONDITION_KEYS.filter { ValueKind.written(m, it) }
             if (given.size != 1) error("$where: 条件（${CONDITION_KEYS.joinToString(" / ")}）のいずれか一つが必要です")
             val pathText = m["path"]?.toString() ?: ""
             // path: $名前 は、場所の値の代わりに受け取った値・繰り返しの番号を比べる
@@ -632,6 +635,7 @@ data class TransformDef(
                 "notEquals" -> TemplateTest(site, TemplateTest.Kind.NOT_EQUALS, operands = listOf(operand(m[key])), param = param)
                 "exists" -> TemplateTest(site, TemplateTest.Kind.EXISTS, flag = flag(key), param = param)
                 "empty" -> TemplateTest(site, TemplateTest.Kind.EMPTY, flag = flag(key), param = param)
+                ValueKind.KEY -> TemplateTest(site, TemplateTest.Kind.IS, param = param, kinds = ValueKind.parse(m[key], "$where.$key"))
                 else -> {
                     val op = CheckOp.parse(key, where)
                     val v = m[key]

@@ -1,7 +1,7 @@
 id: KW-condition.gt
 key: "gt"
 context: CTX-condition
-order: 16
+order: 17
 status: stable
 forms:
   - value: "値"

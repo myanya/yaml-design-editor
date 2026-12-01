@@ -1,7 +1,7 @@
 id: KW-condition.lt
 key: "lt"
 context: CTX-condition
-order: 14
+order: 15
 status: stable
 forms:
   - value: "値"

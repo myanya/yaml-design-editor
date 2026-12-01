@@ -1,7 +1,7 @@
 id: KW-condition.includesAny
 key: "includesAny"
 context: CTX-condition
-order: 13
+order: 14
 status: stable
 forms:
   - value: "値か、値の配列"

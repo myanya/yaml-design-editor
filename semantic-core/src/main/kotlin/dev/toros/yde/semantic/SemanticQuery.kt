@@ -20,6 +20,7 @@ import dev.toros.yde.semantic.schema.QueryNodeKind
 import dev.toros.yde.semantic.schema.QueryNodeStep
 import dev.toros.yde.semantic.schema.QuerySpec
 import dev.toros.yde.semantic.schema.QueryWhere
+import dev.toros.yde.semantic.schema.ValueKind
 import dev.toros.yde.semantic.schema.FieldType
 import dev.toros.yde.semantic.schema.RefTarget
 
@@ -832,6 +833,8 @@ object SemanticQuery {
                 pred.exists != null -> nodes.any { it != null } == pred.exists
                 // empty: false = 中身のある値がどこかに書かれている／true = どの出現にも中身のある値がない
                 pred.empty != null -> nodes.all { SemanticExpression.isEmpty(it) } == pred.empty
+                // is: 値のある出現のどれかの種類が合えば成立。値のある出現が無ければ判定保留（値があれば必ず決まる）
+                pred.kinds != null -> nodes.filterNotNull().takeIf { it.isNotEmpty() }?.any { ValueKind.of(it) in pred.kinds }
                 // 値の条件（check と同じ判定）: どれかの出現の値が条件を満たせば成立。満たす値がなく、
                 // 評価できない値（書かれていない・数値として読めない）が残れば判定保留
                 test != null -> {

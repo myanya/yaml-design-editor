@@ -1,7 +1,7 @@
 id: KW-condition.startsWith
 key: "startsWith"
 context: CTX-condition
-order: 9
+order: 10
 status: stable
 forms:
   - value: "文字列"

@@ -1,7 +1,7 @@
 id: KW-condition.type
 key: "type"
 context: CTX-condition
-order: 18
+order: 19
 status: stable
 forms:
   - value: "number・date・time・datetime のどれか"

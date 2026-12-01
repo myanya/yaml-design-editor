@@ -420,6 +420,8 @@ Or(p...)
 `OneOf` は「どれかと等しければ True・等しい選択肢がなく Unknown の選択肢が残れば Unknown」、`Matches` は全体一致で、
 正規表現として読めなければ Unknown。`Exists` / `IsEmpty` は値そのものの有無を問うため、選択（`where`）でだけ使う
 （判定では、値が得られない組は Unknown として飛ばされるため）。
+値の種類の条件（`is`）は、Term の種類（配列・マップ・スカラーの値の型）を問う原子で、選択（`where`）と変換の条件でだけ使う。値があれば True か False に必ず決まり、
+値が無いときだけ Unknown になる（`Exists` と違い、`Not` と組み合わせて「この種類でない値」を選べる）。
 `Not` / `Or` は、選択（`where`）・判定（`check`）・ノードの条件（node の `not`・型の並び）に入れた。
 入れ子は1段まで・`And` は並べて書く。3値で評価し、`Not(Unknown)` は `Unknown`、`Or` は「どれかが True なら True・True がなく
 Unknown が残れば Unknown・すべて False なら False」。
@@ -809,6 +811,7 @@ Core Calculus = 定義を実行する
 | 変更候補の合成（`$compose`） | Construct が組んだ Term を対象と場所でまとめ、Rewrite の競合を検査して `YamlOperation` へ落とす。式・型解決を複製せず、原本の書込経路を持たない |
 | 変換のエラー停止（`$fail`） | Construct の中断。条件は既存の Predicate（`$when`）、文面は Construct が組んだ Term で、変換の失敗として返すだけ（値を作らず、評価器・書込経路を追加しない）。文面を作れないとき（Unknown）は違反なしと区別し、定義のエラーにする |
 | 生成前の検査（生成の定義の `checks`） | Construct を `build` の前に評価して値を捨てる接続。評価器は `build` と同じで、検査を 1 つずつ評価し、失敗（`$fail`・`$validate`・`$compose` と評価中の定義のエラー）だけを、検査ごとに集めて生成の計画へ伝える |
+| 値の種類の条件（`is`） | Predicate の原子。Term の種類（スカラーの値の型・配列・マップ）の判定で、既存の原子（文字にして比べる `equals`・有無の `exists`・空の `empty`）の組合せでは書けない。変換の条件とクエリの `where` が `ValueKind` を共有し、評価器を追加しない。値が無いときだけ Unknown |
 
 この分類で実装の重複を点検する。
 

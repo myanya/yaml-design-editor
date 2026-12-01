@@ -9,6 +9,8 @@ tests:
 - name: QueryConstraintTest
 - name: CheckConstraintTest
 - name: TypeDefinitionsTest
+- name: QueryWhereKindTest
+  note: where の is（値の種類）。スキーマの検査・型の検査・ビューの行、複数の出現、値が無いときの判定保留、読み込みエラー
 design:
 - label: checks
   link: architecture/checks.md

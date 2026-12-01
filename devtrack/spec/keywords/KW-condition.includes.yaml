@@ -1,7 +1,7 @@
 id: KW-condition.includes
 key: "includes"
 context: CTX-condition
-order: 12
+order: 13
 status: stable
 forms:
   - value: "値"

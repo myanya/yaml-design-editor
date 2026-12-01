@@ -7,6 +7,7 @@ import dev.toros.yde.semantic.schema.FieldDef
 import dev.toros.yde.semantic.schema.FieldType
 import dev.toros.yde.semantic.schema.QueryNodeKind
 import dev.toros.yde.semantic.schema.QueryWhere
+import dev.toros.yde.semantic.schema.ValueKind
 import dev.toros.yde.semantic.schema.SchemaTree
 import dev.toros.yde.semantic.schema.ValueExpr
 import dev.toros.yde.yaml.model.DocumentId
@@ -123,6 +124,8 @@ object SemanticElementChecks {
                 pred.notEquals != null -> text?.let { it != pred.notEquals }
                 pred.exists != null -> (node != null) == pred.exists
                 pred.empty != null -> SemanticExpression.isEmpty(node) == pred.empty
+                // is: 値があれば、その種類で必ず決まる。値が無ければ判定保留
+                pred.kinds != null -> node?.let { ValueKind.of(it) in pred.kinds }
                 test != null -> text?.let { SemanticExpression.test(test.first, it, test.second, kind) }
                 else -> null
             }

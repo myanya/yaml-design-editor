@@ -6,6 +6,84 @@
 結果は repo-tests の `SpecTest` が実際に開いて確かめているので、ここに書いてあるとおりに動く。
 **原本は [devtrack/](../../devtrack/README.md) の `spec/examples/`**（1 例 1 ファイルの YAML）。足す・直すときは YAML を書き、`./gradlew devtrackDocs` で作り直す。
 
+## 条件の is は、値の種類（配列・マップ・null・文字・数・真偽値）で絞る
+
+- ID: EX-condition-is
+- 示す仕様: KW-condition.is・KW-condition.not
+- 結果: 通る（誤りも警告も無い）
+- ビュー `example` の行（並びの順）:
+  - `TASK-2`: 題＝真偽値
+  - `TASK-3`: 題＝配列
+  - `TASK-5`: 題＝値が null
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: extra, type: any }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+title: 文字
+extra: "true"
+```
+
+`tasks/b.yaml`
+
+```yaml
+id: TASK-2
+title: 真偽値
+extra: true
+```
+
+`tasks/c.yaml`
+
+```yaml
+id: TASK-3
+title: 配列
+extra: []
+```
+
+`tasks/d.yaml`
+
+```yaml
+id: TASK-4
+title: 書いていない
+```
+
+`tasks/e.yaml`
+
+```yaml
+id: TASK-5
+title: 値が null
+extra:
+```
+
+`.yde/views/example.yaml`
+
+```yaml
+id: example
+name: 例
+rows:
+  match:
+    - node: { entity: task, bind: t }
+  where:
+    # 文字でも数でもない値。書いていない TASK-4 は、決められないので選ばれない
+    - { not: { of: t, path: extra, is: [string, number] } }
+columns:
+  - { label: 題, path: title }
+```
+
 ## 条件の oneOf と、順序の比較（項目の型で比べる）
 
 - ID: EX-condition-oneof-order
