@@ -588,7 +588,7 @@ class TodosEntityFoundationTest {
         assertEquals(emptySet(), concepts("basic-classes"))
         assertEquals(emptySet(), concepts("basic-final"))
         assertEquals(listOf("basic-values"), lineage.getValue("basic-types")["uses"])
-        assertEquals(listOf("basic-values", "basic-choices"), lineage.getValue("basic-entities")["uses"])
+        assertEquals(listOf("basic-values", "basic-choices", "basic-attributes"), lineage.getValue("basic-entities")["uses"])
         // 確定の後の検証までの部分生成の計画は、この 5 本だけ（中間ファイルを作る定義は無い）
         val plan = Generators.plan(session, setOf("basic-final"))
         assertEquals(emptyList(), plan.errors)

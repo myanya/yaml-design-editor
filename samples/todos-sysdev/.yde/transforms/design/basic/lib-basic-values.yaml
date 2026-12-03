@@ -508,6 +508,9 @@ rules:
                 $copy: min
               max:
                 $copy: max
+              # 形（1 つか、配列）。適用後の初期値の検査が読む
+              pattern:
+                $copy: pattern
               # 選択肢と、配列の要素の形（基底の種類・エンティティ・再帰する型・項目のキー）。初期値（default）と重複の禁止（unique）のオーバーライドの検査が読む。
               # 業務モデルは、同じ型に戻る箇所の要素を recursiveType で打ち切り、その型の項目を要素に持たせない（fields は、利用箇所に明記した項目だけ）
               values:

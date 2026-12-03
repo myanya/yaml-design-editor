@@ -1,0 +1,68 @@
+kind: library
+id: basic-attributes
+name: オーバーライドの属性の値の種類を検査する規則
+description: >-
+  項目（FLD-）へのオーバーライドと、操作・入力（ACT-・PRM-）へのオーバーライドの set に書いた属性の値が、その属性の値の種類（数・文字・真偽値）であることを、
+  基本設計の変換定義（basic-entities・basic-operations）が検査するときに共有する規則。
+  人が書く入力のスキーマは、set の値を型で止められない（本体の検証は、スカラーの項目に入れた配列・マップを指摘しない）ので、条件の is で検査する。
+  値の種類が合わない値は、後ろの検査（業務モデルより緩い値・逆転した範囲・項目の定義として読めるか）が比べられないので、先に、この検査だけを報告する。
+  入力エラーの検査（$fail）は、取り込む定義の checks に書く（規則ライブラリには checks を書けない）。
+  $of: model は読まない。必要な値は引数で受け取る
+rules:
+  # 属性 1 つの値の種類の違反の文面（配列。違反が無ければ空）。前提: いまの場所は、属性の値（set の要素）。
+  # attribute は属性の名前、entry は文面の先頭（例 オーバーライド COR-900（対象 FLD-todo.title の maxLength））。
+  # 表に無い属性（unique・default・values・initial など。値の形は、属性ごとの検査が調べる）では、文面を作らない
+  - id: kind-violations
+    with:
+      - entry
+      - attribute
+    build:
+      $let:
+        # 書き方（値の種類が合えば「無い」）。null と空文字は、どの属性でも受け付けない（属性を外す指定は、オーバーライドでは書けない）
+        expected:
+          $first:
+            # 文字数と数の範囲
+            - $when:
+                - path: $attribute
+                  oneOf: [minLength, maxLength, min, max]
+                - not:
+                    path: .
+                    is: number
+              $then: 数で書きます（引用符を付けた文字・配列・マップ・null は書けません）
+            # 形と書式は、文字のある文字列
+            - $when:
+                - path: $attribute
+                  oneOf: [pattern, format]
+                - or:
+                    - not:
+                        path: .
+                        is: string
+                    - path: .
+                      empty: true
+              $then: 文字で書きます（空文字・数・真偽値・配列・マップ・null は書けません）
+            # 必須と複数行
+            - $when:
+                - path: $attribute
+                  oneOf: [required, multiline]
+                - not:
+                    path: .
+                    is: boolean
+              $then: true か false で書きます（引用符を付けた文字・配列・マップ・null は書けません）
+            # 名称・説明・入力の送り方（空の名称は、入力バリデーションが止める）
+            - $when:
+                - path: $attribute
+                  oneOf: [label, description, submit]
+                - not:
+                    path: .
+                    is: string
+              $then: 文字で書きます（数・真偽値・配列・マップ・null は書けません）
+      $build:
+        - $when:
+            - path: $expected
+              exists: true
+          $then:
+            $format: '{e}は受け付けません。{a} は、{x}'
+            $with:
+              e: $entry
+              a: $attribute
+              x: $expected

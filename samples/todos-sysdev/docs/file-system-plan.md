@@ -681,6 +681,16 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 絞った項目が無ければ、追加した検査は何も評価しない。現在の入力（オーバーライドは 0 件）では、生成物は変わらない。リポジトリの入力には、`values` のオーバーライドを追加していない。
   - テスト: `TodosFieldCorrectionsTest` に 4 件を追加した（レコードの `values` と後段への反映・操作の入力・止める入力・外した値を使う設計）。
   - 定義の行数: `basic-entities` 1,843 → 2,020、`basic-operations` 1,259 → 1,601、`basic-queries` 151 → 241、`basic-rules` 68 → 106、`basic-choices` 337（新規）。
+- 項目へのオーバーライドの、値の種類が合わない属性と、値の制約に合わない初期値を止めるようにした（2026-12-03。UX-405。既存の挙動の変更）。
+  - 値の種類が合わない属性（`maxLength: [1]`・`maxLength: abc`・`pattern: [a]`・`format: [a]`・`required: [true]` など）は、基本設計の検査を通っていた
+    （全体の生成では、一部が後ろの段で、原因の分からない文面で止まり、残りはレコードに入っていた）。
+    規則ライブラリ `basic-attributes`（新規）の規則 `kind-violations` が、条件の `is` で検査する（文字数と数の範囲は数、`pattern`・`format` は文字のある文字列、`required` は真偽値）。
+    `basic-entities` の `attribute-violations` と、`basic-operations` の検査（`attribute-kind-checks`。操作と入力へのオーバーライド）が呼ぶ。
+    名称・説明・区分の割当（`label`・`description`・`entityClass`）に書いた、文字でない値は、入力バリデーション（スキーマ `basic-entity-input-gate` の `text-label`・`text-description`・`text-entity-class`）が止める。
+  - 文面が変わる入力: `pattern` と `format` に書いたマップ・配列・真偽値は、「文字にした形が読めない」という項目の定義の検査の文面で止まっていた。値の種類の検査の文面になる。
+  - 初期値（`default`）: 配列の項目に配列でない値、マップ・object の項目にマップでない値、string の項目に数・真偽値、int・number の項目に引用符を付けた数を、受け付けない。
+    オーバーライドを適用した後の値の制約（文字数・数の範囲・形）に合わない初期値も止める（`field-checks` の `defaults`）。業務モデルの初期値が、狭めた制約に合わなくなる場合も止まる。
+  - 現在の入力（オーバーライドは 0 件）では、生成物は変わらない。テスト: `TodosFieldCorrectionsTest` に 2 件を追加し、既存の期待値 4 件（`pattern`・`format` のマップ・配列・真偽値）を直した。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

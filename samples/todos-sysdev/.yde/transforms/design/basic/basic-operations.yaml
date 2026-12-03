@@ -7,6 +7,7 @@ description: >-
   操作への個別のオーバーライド（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す。
   入力の選択肢を絞るオーバーライド（set の values＝残す値の一覧）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順と表示名のまま残す。
   レコードを作る前の検査（checks）は、次を止める: 入力を項目へ直接書く効果で、入力の文字数と数の範囲・選択肢が、書き込み先の項目（FLD- のレコード）より緩い。
+  操作と入力へのオーバーライドの属性の値の種類の違い（例 maxLength に配列・文字。規則ライブラリ basic-attributes）。
   入力の選択肢を絞るオーバーライドの入力エラー（一覧でない値・空の一覧・重複・業務モデルの選択肢に無い値・enum でない入力・残す値に無い既定値）。
   項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、前提の条件か、項目へ書く固定の値が、名指しで使っている
 scope: business
@@ -17,6 +18,7 @@ dependsOn:
   - basic-rules
 uses:
   - basic-choices
+  - basic-attributes
 each: documents
 output: '{file}.yaml'
 input:
@@ -38,6 +40,8 @@ input:
             $build:
               $copy: values.correction
 checks:
+  # 操作と入力へのオーバーライドの属性の値の種類（文字数と数の範囲は数、pattern・format・名称・説明・入力の送り方は文字、required・multiline は真偽値）
+  - $apply: attribute-kind-checks
   # 入力を項目へ直接書く効果で、入力の制約（文字数と数の範囲・選択肢）が、書き込み先の項目より緩くないこと
   - $apply: inputs-within-items
   # 入力（PRM-）の選択肢を絞るオーバーライド（values）の入力エラー: 残す値の一覧の形、業務モデルの選択肢に無い値、enum でない入力、残す値に無い初期値
@@ -1331,6 +1335,34 @@ rules:
               $first:
                 - $number: $limit
                 - $limit
+  # 操作と入力へのオーバーライド（ACT-・PRM-）の属性の値の種類の入力エラー（規則ライブラリ basic-attributes）。入力のスキーマ（basic-operation-corrections）は、
+  # 属性の型を宣言しているが、本体の検証は、スカラーの項目に入れた配列・マップを指摘しないので、ここで検査する
+  - id: attribute-kind-checks
+    build:
+      $fail:
+        $each:
+          $view: basic-operation-corrections-input
+        $bind: row
+        $flatten: true
+        $build:
+          $when:
+            - path: values.correction.target
+              is: string
+          $then:
+            $eachEntry: values.correction.set
+            $flatten: true
+            $build:
+              $apply: kind-violations
+              $with:
+                entry:
+                  $format: オーバーライド {id}（対象 {t} の {a}）
+                  $of: row
+                  $with:
+                    t:
+                      $copy: values.correction.target
+                      $of: row
+                    a: $key
+                attribute: $key
   # 入力（PRM-）の選択肢を絞るオーバーライド（set の values）の入力エラー。前提: いまの場所は、input の結果
   # （documents＝オーバーライドを適用した操作のレコード、derivedInputs＝入力の、オーバーライド前の基底の種類と選択肢）
   - id: input-choice-checks

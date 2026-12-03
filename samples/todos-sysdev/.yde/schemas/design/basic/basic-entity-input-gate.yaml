@@ -16,6 +16,7 @@ definitions:
       - { key: target, label: 対象, type: string, required: true }
       - { key: attribute, label: 置き換える属性, type: string, required: true }
       - { key: empty, label: 値が空か, type: boolean, required: true }
+      - { key: text, label: 値が文字か, type: boolean, required: true }
     constraints:
       - id: no-empty-label
         description: 名称（label）は空にできない
@@ -23,6 +24,27 @@ definitions:
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}が空です。名称（label）は、空にできません'
+      - id: text-label
+        description: 名称（label）は文字で書く（空の名称は no-empty-label が止める。型と書込へのオーバーライドは、別の条件が止める）
+        where: [{ path: target, matches: '^(FLD|ENT|CLS|OPS)-.*' }, { path: attribute, equals: label }, { path: text, equals: false }, { path: empty, equals: false }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は受け付けません。名称（label）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-description
+        description: 説明（description）は文字で書く
+        where: [{ path: target, matches: '^(FLD|ENT|CLS|OPS)-.*' }, { path: attribute, equals: description }, { path: text, equals: false }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は受け付けません。説明（description）は、文字で書きます（数・真偽値・配列・マップ・null は書けません）'
+      - id: text-entity-class
+        description: エンティティの区分（entityClass）は、区分の ID を文字で書く
+        where:
+          - { path: target, startsWith: ENT- }
+          - { path: attribute, equals: entityClass }
+          - or: [{ path: text, equals: false }, { path: empty, equals: true }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は受け付けません。entityClass は、区分の ID（CLS-…）を文字で書きます（空文字・数・真偽値・配列・マップ・null は書けません）'
       - id: no-type-override
         description: 型（TYP-）へのオーバーライドは受け付けない
         where: [{ path: target, startsWith: TYP- }]

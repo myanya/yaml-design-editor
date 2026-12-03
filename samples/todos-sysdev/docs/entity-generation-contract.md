@@ -77,6 +77,8 @@
 - 配列（`item`）・マップ（`value`）・object（`fields`）・選択肢（`cases`）の中の項目も、`FLD-todo.comments.item.body` のような ID を対象にして、同じように置き換えられる。型から継承した選択肢の中の項目も対象にできる。
 - 文字数と数の範囲（`minLength`・`maxLength`・`min`・`max`）は、狭めるだけである。`maxLength`・`max` を大きくする、`minLength`・`min` を小さくするなど、業務モデルの制約より緩い値は受け付けない。
   `required: false`（必須を外す）と `unique: false`（重複の禁止を外す）は、緩める方向だが受け付ける。
+- 属性の値は、その属性の値の種類で書く。文字数と数の範囲（`minLength`・`maxLength`・`min`・`max`）は数、`pattern`・`format` は文字のある文字列、`required` は真偽値、`label`・`description` は文字である。
+  配列・マップ・`null` と、種類の違う値（`maxLength: abc`・`maxLength: '50'`・`required: 'true'`）は受け付けない。操作と入力へのオーバーライド（`ACT-`・`PRM-`）も同じである。
 - 属性は、項目の基底の種類に合うものだけを書ける。`minLength`・`maxLength` は string（text も基底の種類は string）、`min`・`max` は int・number、`format` は int・number・date・time・datetime、
   `unique` は array、`pattern` は string・id・ref・file・date・time・datetime。属性と基底の種類の対応は、スキーマの定義の検査と同じである。
 - 重複の禁止（`unique`）は、`true`・`false` か、比べる項目のキーの一覧（例 `[body]`）で書く。配列の要素の形に合うものだけを書ける（スキーマの定義の検査と同じ検査を使う）。
@@ -90,8 +92,13 @@
   - 値の形: 値が 1 つの基底の種類（string・int・number・boolean・enum・date・time・datetime・file・id・ref）の項目には、値を 1 つ書く。配列とマップ（空の `[]`・`{}` も）は受け付けない。
   - `default: null` は、どの項目でも受け付けない。オーバーライドでは、初期値を外せない（項目が初期値を持つかどうかは業務の事実なので、業務モデルを直す）。
   - 空文字（`default: ''`。空白だけの文字も）は、基底の種類が string の項目の初期値として受け付ける（file・id・ref の項目でも止めない）。int・number・boolean・enum・date・time・datetime の項目では受け付けない。
+  - 配列の項目の初期値は配列で、マップと object の項目の初期値はマップで書く（値 1 つは受け付けない）。
   - 値の中身（基底の種類に合う値か、選択肢の 1 つか）を検証するのは、基底の種類が string・int・number・boolean・date・time・datetime・enum の項目である。
-    配列・マップ・object の項目の初期値の中身と、参照・ID・ファイルの項目の初期値の中身（参照先があるか、など）は、検証しない。文字数・形・数の範囲との照合も、していない。
+    値の種類も合わせる。string の項目に数・真偽値（`default: 12345`）、int・number の項目に、引用符を付けた数（`default: '1'`）は受け付けない。
+    配列・マップ・object の項目の初期値の中身と、参照・ID・ファイルの項目の初期値の中身（参照先があるか、など）は、検証しない。
+  - 初期値は、オーバーライドを適用した後の値の制約（`minLength`・`maxLength`・`min`・`max`・`pattern`）に合うこと（基底の種類が string・int・number・date・time・datetime の項目）。
+    オーバーライドした初期値が業務モデルの制約に合わない場合（`min: 1` の項目に `default: 0`）も、業務モデルの初期値が、狭めた制約に合わなくなる場合（初期値 5 の項目に `min: 6`）も、生成が止まる。
+    後者は、初期値も一緒にオーバーライドする（`set: {min: 6, default: 7}`）。
 - 選択肢（`values`）は、絞るだけである。基底の種類が enum の項目に、残す値（選択肢の `value`）の一覧を書く（例 `set: {values: [HIGH, LOW]}`）。
   - レコードの `values` には、業務モデルの選択肢のうち、残す値だけが、業務モデルの順と表示名のまま残る（書いた順には並べ替えない。表示名と順は変えられない）。
     根拠（`origins`）には、書いた一覧がそのまま残る。型のレコードと、同じ型を使うほかの項目は変わらない。
@@ -123,12 +130,15 @@
 | 方式に必須の設定が無い指定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`） | `basic-document-input-gate` |
 | 区分以外の追加（`kind` が `class` でないもの） | `basic-document-input-gate` |
 | 空の名称（`label: ''`）、同時更新の版（`optimistic-lock`）の未対応の設定（`key`・`label` 以外） | `basic-document-input-gate` |
+| 文字でない名称・説明（`label`・`description` に数・真偽値・配列・マップ。`FLD-`・`ENT-`・`CLS-`・`OPS-`）、文字でない区分の割当（`ENT-` の `entityClass`） | `basic-document-input-gate` |
 | 同じ ID の入力（`COR-`・`SPC-`・`ADD-`。ファイルが違っても） | `basic-document-input-gate` の検査（`$fail`） |
 | 同じエンティティへの区分の割当（`entity-class`）が 2 つ以上、同じ区分への版（`optimistic-lock`）が 2 つ以上（キーが違っても） | `basic-document-input-gate` の検査（`$fail`） |
 | 存在しない対象、同じ対象の同じ属性への異なる値、作っていない区分と、区分でない ID の割当（指定 `entity-class` と、オーバーライドの `entityClass`） | `basic-entities`（区分が対象なら `basic-classes`）の `$compose` |
 | 区分の名前（`name`）の重複、同じ ID の区分（`designId`）の追加 | `basic-classes` の `$compose` |
 | 業務モデルの制約より緩い値、基底の種類に合わない属性、適用後に最小が最大を超える範囲、`true`・`false`・キーの一覧のどれでもない `unique`（引用符を付けた `'true'`、配列の配列を含む） | `basic-entities` の検査（`$fail`） |
-| 値の形が合わない `default`（値が 1 つの基底の種類の項目への配列とマップ、`null`、int・number・boolean・enum・date・time・datetime の項目への空文字） | `basic-entities` の検査（`$fail`） |
+| 値の種類が合わない属性（数でない `minLength`・`maxLength`・`min`・`max`、文字のある文字列でない `pattern`・`format`、真偽値でない `required`） | `basic-entities` の検査（`$fail`。規則ライブラリ `basic-attributes`） |
+| 値の形が合わない `default`（値が 1 つの基底の種類の項目への配列とマップ、`null`、int・number・boolean・enum・date・time・datetime の項目への空文字、配列の項目への配列でない値、マップ・object の項目へのマップでない値、string の項目への数・真偽値、int・number の項目への文字） | `basic-entities` の検査（`$fail`） |
+| 適用後の値の制約（文字数・数の範囲・形）に合わない初期値（オーバーライドした初期値も、業務モデルの初期値も） | `basic-entities` の検査（`$fail`。文面は、本体と同じ検査 `$fieldIssues` が返す） |
 | 正規表現として読めない `pattern`、書式として読めない `format`、配列の要素の形に合わない `unique`、基底の種類と選択肢に合わない `default` | `basic-entities` の検査（`$fail`。文面は、本体と同じ検査 `$fieldIssues` が返す） |
 | 同時更新の版（`optimistic-lock`）が追加する項目のキー（`settings.key`）が、追加先のエンティティの項目のキーと同じ | `basic-entities` の検査（`$fail`） |
 | 違う名前から同じ ID ができる業務モデル（型・型の中の項目・エンティティの項目） | `basic-types`・`basic-entities` の検査（`$fail`） |
@@ -139,6 +149,7 @@
 | 同: 操作の前提の条件・操作が項目へ書く固定の値（配列に追加する要素の項目も） | `basic-operations` の検査（`$fail`） |
 | 項目へ直接書く操作の入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、項目より緩い。入力の選択肢に、項目の選択肢に無い値がある | `basic-operations` の検査（`$fail`） |
 | 操作の入力（`PRM-`）の選択肢を絞る指定の入力エラー（項目と同じ。enum でない入力、残す値に無い既定値も） | `basic-operations` の検査（`$fail`） |
+| 操作と入力へのオーバーライド（`ACT-`・`PRM-`）の、値の種類が合わない属性（項目と同じ。配列とマップ。種類の違う値 1 つは、入力のスキーマが止める） | `basic-operations` の検査（`$fail`。規則ライブラリ `basic-attributes`） |
 
 - `$fail` で止めたエラーは「定義 ID: 文面」の形で、文面は入力の ID・対象・属性と、直し方を示す。`$compose` で止めたエラーは「定義 ID.checks: …」の形になる。
 - 正規表現として読めるか、書式として読めるか、`unique` が配列の要素の形に合うか、`default` が基底の種類と選択肢に合うかは、変換の条件では検査できない。
@@ -177,7 +188,14 @@
     値の比較（`check`）の式の中の値、配列の要素を束縛して比べる条件（条件の `of` が、照合 `match` のノードでないもの）、
     ほかの項目からコピーして書く値（例 状態の履歴の「前の状態」は、実行時の状態を写す。選択肢に無い値は、テーブルの CHECK 制約が実行時に止める）。
   - これらの検査は、`basic-rules`・`basic-queries`・`basic-operations` にあるので、その定義に依存しない部分生成（例 `generate <ws> basic-entities`）では実行されない。全体の生成では止まる。
-- 値の型の違い（例 `maxLength: abc`）は、全体の生成では `basic-final` が止める。部分生成では、作る文書の検証エラーになる（`--allow-errors` を付けなければ書かない）。
+- 属性の値の種類（例 `maxLength: abc`・`maxLength: [1]`・`pattern: [a]`・`required: [true]`）は、規則ライブラリ `basic-attributes` の規則 `kind-violations` が、条件の `is` で検査する
+  （例 `basic-entities: オーバーライド COR-900（対象 FLD-todo.title の maxLength）は受け付けません。maxLength は、数で書きます（引用符を付けた文字・配列・マップ・null は書けません）`）。
+  値の種類が合わない属性では、その属性のほかの検査（業務モデルより緩い値・基底の種類・項目の定義として読めるか）を行わない（値を比べられないため。文面は 1 件になる）。
+  人が書く入力のスキーマは、項目へのオーバーライドの `set` を、値の型を決めないマップで受け取る。操作へのオーバーライドのスキーマは属性の型を宣言しているが、
+  本体の検証は、スカラーの項目に入れた配列・マップを指摘しない。どちらも、変換定義の検査が止める。
+- 適用後の初期値の検査（`field-checks` の `defaults`。規則 `default-fit`）は、オーバーライドを合成した結果の値の制約を持つ項目の定義を組み立てて、初期値を本体の検査（`$fieldIssues`）に渡す
+  （例 `basic-entities: オーバーライド COR-900（対象 FLD-extra.qty）を適用すると、初期値が、項目の値の制約に合わなくなります: 「初期値」は 6 以上で入力してください（現在値: 5）。初期値（default）か、値の制約のオーバーライドを直します`）。
+  形（`pattern`）は、業務モデルの形とオーバーライドの形の 1 つずつで検査する。選択肢を絞った結果との照合は、選択肢の検査（上）が行う。
 
 方式の指定には、次の制限がある。
 

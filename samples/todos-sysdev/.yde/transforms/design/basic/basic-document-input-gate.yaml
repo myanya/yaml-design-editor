@@ -103,6 +103,14 @@ input:
                           empty: true
                       $then: true
                     - false
+                # 値が文字か（名称・説明・区分の ID に書いた、数・真偽値・配列・マップを、スキーマの条件で止める）
+                text:
+                  $first:
+                    - $when:
+                        - path: .
+                          is: string
+                      $then: true
+                    - false
         specifications:
           $each:
             $view: basic-specifications-input

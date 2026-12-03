@@ -24,6 +24,7 @@ dependsOn:
 uses:
   - basic-values
   - basic-choices
+  - basic-attributes
 each: entities
 output: design/basic/final/entities/{id}.yaml
 checks:
@@ -178,83 +179,100 @@ rules:
             - $copy: base
               $of: current
             - 指定なし
+        # 値の種類が合わない属性（規則ライブラリ basic-attributes。文字数と数の範囲は数、pattern・format は文字、required は真偽値）。
+        # あれば、この属性のほかの検査（緩い値・基底の種類・項目の定義として読めるか）は、値を比べられないので行わない
+        kind:
+          $apply: kind-violations
+          $with:
+            entry:
+              $format: オーバーライド {id}（対象 {target} の {a}）
+              $of: correction
+              $with:
+                a: $attribute
+            attribute: $attribute
       $build:
-        $concat:
-          - - $apply: loosened
-              $with:
-                correction: $correction
-                attribute: $attribute
-                limit:
-                  $copy: '[$attribute]'
-                  $of: current
-            - $apply: unsupported-base
-              $with:
-                correction: $correction
-                attribute: $attribute
-                base: $base
+        $first:
           - $when:
-              - path: $attribute
-                equals: unique
-            $then:
-              $apply: unique-violations
-              $with:
-                correction: $correction
-                current: $current
-          - $when:
-              - path: $attribute
-                equals: default
-            $then:
-              $apply: default-violations
-              $with:
-                correction: $correction
-                current: $current
-                base: $base
-          # 選択肢を絞る指定（values）。残す値の一覧の形と、業務モデルの選択肢にある値か（規則ライブラリ basic-choices）。enum でない項目の values は、unsupported-base が止める
-          - $when:
-              - path: $attribute
-                equals: values
-            $then:
-              $apply: choice-list-violations
-              $with:
-                entry:
-                  $format: オーバーライド {id}（対象 {target} の values）
-                  $of: correction
-                choices:
-                  $copy: values
-                  $of: current
-          # 正規表現として読めない pattern。その形を持つ string の項目の定義として検査する（基底の種類に合わない pattern は、unsupported-base も止める）
-          - $when:
-              - path: $attribute
-                equals: pattern
-            $then:
-              $apply: definition-violations
-              $with:
-                correction: $correction
-                attribute: $attribute
-                issues:
-                  $fieldIssues:
-                    field:
-                      type: string
-                      pattern:
-                        $copy: .
-          # 書式として読めない format。対象の項目と同じ基底の種類の項目の定義として検査する（数は DecimalFormat、日付・時刻・日時は DateTimeFormatter。
-          # format を書けない基底の種類は、unsupported-base が止めるので、ここでは検査しない）
-          - $when:
-              - path: $attribute
-                equals: format
-              - path: $base
-                oneOf: [int, number, date, time, datetime]
-            $then:
-              $apply: definition-violations
-              $with:
-                correction: $correction
-                attribute: $attribute
-                issues:
-                  $fieldIssues:
-                    field:
-                      type: $base
-                      format:
-                        $copy: .
+              - of: kind
+                path: '[0]'
+                exists: true
+            $then: $kind
+          - $concat:
+              - - $apply: loosened
+                  $with:
+                    correction: $correction
+                    attribute: $attribute
+                    limit:
+                      $copy: '[$attribute]'
+                      $of: current
+                - $apply: unsupported-base
+                  $with:
+                    correction: $correction
+                    attribute: $attribute
+                    base: $base
+              - $when:
+                  - path: $attribute
+                    equals: unique
+                $then:
+                  $apply: unique-violations
+                  $with:
+                    correction: $correction
+                    current: $current
+              - $when:
+                  - path: $attribute
+                    equals: default
+                $then:
+                  $apply: default-violations
+                  $with:
+                    correction: $correction
+                    current: $current
+                    base: $base
+              # 選択肢を絞る指定（values）。残す値の一覧の形と、業務モデルの選択肢にある値か（規則ライブラリ basic-choices）。enum でない項目の values は、unsupported-base が止める
+              - $when:
+                  - path: $attribute
+                    equals: values
+                $then:
+                  $apply: choice-list-violations
+                  $with:
+                    entry:
+                      $format: オーバーライド {id}（対象 {target} の values）
+                      $of: correction
+                    choices:
+                      $copy: values
+                      $of: current
+              # 正規表現として読めない pattern。その形を持つ string の項目の定義として検査する（基底の種類に合わない pattern は、unsupported-base も止める）
+              - $when:
+                  - path: $attribute
+                    equals: pattern
+                $then:
+                  $apply: definition-violations
+                  $with:
+                    correction: $correction
+                    attribute: $attribute
+                    issues:
+                      $fieldIssues:
+                        field:
+                          type: string
+                          pattern:
+                            $copy: .
+              # 書式として読めない format。対象の項目と同じ基底の種類の項目の定義として検査する（数は DecimalFormat、日付・時刻・日時は DateTimeFormatter。
+              # format を書けない基底の種類は、unsupported-base が止めるので、ここでは検査しない）
+              - $when:
+                  - path: $attribute
+                    equals: format
+                  - path: $base
+                    oneOf: [int, number, date, time, datetime]
+                $then:
+                  $apply: definition-violations
+                  $with:
+                    correction: $correction
+                    attribute: $attribute
+                    issues:
+                      $fieldIssues:
+                        field:
+                          type: $base
+                          format:
+                            $copy: .
   # 業務モデルより緩い値（文字数と数の範囲）。前提: いまの場所は、オーバーライドの値。limit は業務モデルの値（無ければ、緩める指定にならない）
   - id: loosened
     with:
@@ -570,6 +588,27 @@ rules:
               $of: correction
               $with:
                 b: $base
+          # 配列の項目に、配列でない値。マップと object の項目に、マップでない値（null は、上で止める）
+          - $when:
+              - path: $base
+                equals: array
+              - not:
+                  path: .
+                  is: [array, 'null']
+            $then:
+              $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が array の項目の初期値は、配列で書きます（値 1 つとマップは書けません）'
+              $of: correction
+          - $when:
+              - path: $base
+                oneOf: [map, object]
+              - not:
+                  path: .
+                  is: [map, 'null']
+            $then:
+              $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、マップで書きます（値 1 つと配列は書けません）'
+              $of: correction
+              $with:
+                b: $base
         # 値の中身。対象の項目と同じ基底の種類と選択肢を持つ項目の値として検査する（基底の種類に合う値で、選択肢のある項目では選択肢の 1 つであること）。
         # 検査するのは、値がスカラーの基底の種類の項目に書いた、文字のある値 1 つだけ（配列・マップ・object・参照・ID・ファイルの項目の初期値は、検査しない）
         - $when:
@@ -580,10 +619,7 @@ rules:
             - path: $base
               oneOf: [string, int, number, boolean, date, time, datetime, enum]
           $then:
-            $apply: definition-violations
-            $with:
-              correction: $correction
-              attribute: default
+            $let:
               issues:
                 $fieldIssues:
                   field:
@@ -594,6 +630,40 @@ rules:
                       $of: current
                   value:
                     $copy: .
+            $build:
+              $concat:
+                - $apply: definition-violations
+                  $with:
+                    correction: $correction
+                    attribute: default
+                    issues: $issues
+                # 本体の検査は、文字の項目に書いた数・真偽値と、数の項目に書いた、数として読める文字（'1'）を指摘しない。値の種類は、条件の is で検査する
+                - - $when:
+                      - of: issues
+                        path: '[0]'
+                        exists: false
+                      - path: $base
+                        equals: string
+                      - not:
+                          path: .
+                          is: string
+                    $then:
+                      $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が string の項目の初期値は、文字で書きます（数と真偽値は、引用符を付けて文字にします）'
+                      $of: correction
+                  - $when:
+                      - of: issues
+                        path: '[0]'
+                        exists: false
+                      - path: $base
+                        oneOf: [int, number]
+                      - not:
+                          path: .
+                          is: number
+                    $then:
+                      $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、数で書きます（引用符を付けた文字は書けません）'
+                      $of: correction
+                      $with:
+                        b: $base
   # 本体の検査（$fieldIssues）が返した違反の文面（issues）に、オーバーライド（correction）の ID・対象と、属性（attribute）を前に付ける
   - id: definition-violations
     with:
@@ -664,6 +734,60 @@ rules:
                         $copy: lower
                       upperName:
                         $copy: upper
+      # 適用後の初期値: オーバーライドを適用した項目の値の制約（文字数・数の範囲・形）に合うこと。初期値か、値の制約を書いたオーバーライドと、その対象の項目の組ごとに検査する
+      # （業務モデルの初期値が、狭めた制約に合わなくなる場合も止める）
+      defaults:
+        $fail:
+          $each:
+            $view: basic-description-corrections-input
+          $bind: correction
+          $flatten: true
+          $build:
+            $each: .
+            $of: targets
+            $bind: target
+            $flatten: true
+            $build:
+              $when:
+                - path: designId
+                  equals:
+                    $copy: values.correction.target
+                    $of: correction
+                - or:
+                    - of: correction
+                      path: values.correction.set.default
+                      exists: true
+                    - of: correction
+                      path: values.correction.set.minLength
+                      exists: true
+                    - of: correction
+                      path: values.correction.set.maxLength
+                      exists: true
+                    - of: correction
+                      path: values.correction.set.min
+                      exists: true
+                    - of: correction
+                      path: values.correction.set.max
+                      exists: true
+                    - of: correction
+                      path: values.correction.set.pattern
+                      exists: true
+              $then:
+                $apply: default-fit
+                $with:
+                  correction:
+                    $copy: values.correction
+                    $of: correction
+                  current:
+                    $copy: current
+                    $of: target
+                  applied:
+                    $apply: override-set
+                    $with:
+                      sets: $sets
+                      target:
+                        $copy: designId
+                        $of: target
       # 選択肢を絞った結果（values）と合わない設計: 初期値が残す値に無い、状態が使う値を外した、選択肢ごとの項目（cases）を持つ値を外した
       narrowed:
         $fail:
@@ -768,6 +892,150 @@ rules:
               $first:
                 - $number: $upper
                 - $upper
+  # 適用後の初期値が、適用後の値の制約に合わないときの文面（配列。無ければ空）。correction は、その項目の初期値か値の制約を書いたオーバーライド、
+  # current は、対象の項目の業務モデルでの形、applied は、その項目へのオーバーライドを合成した結果。
+  # 検査するのは、基底の種類が string・int・number・date・time・datetime の項目の、文字のある値 1 つの初期値。値の制約は、数（文字数・数の範囲）と文字（形）のものだけを渡す
+  # （値の種類が合わない属性と、基底の種類に合わない初期値は、attribute-checks が止める。その違反は、ここでは重ねて報告しない）
+  - id: default-fit
+    with:
+      - correction
+      - current
+      - applied
+    build:
+      $let:
+        base:
+          $copy: base
+          $of: current
+        value:
+          $first:
+            - $copy: default
+              $of: applied
+            - $copy: default
+              $of: current
+        # 適用後の値の制約（オーバーライドがあればその値、無ければ業務モデルの値）
+        limits:
+          minLength:
+            $first:
+              - $copy: minLength
+                $of: applied
+              - $copy: minLength
+                $of: current
+          maxLength:
+            $first:
+              - $copy: maxLength
+                $of: applied
+              - $copy: maxLength
+                $of: current
+          min:
+            $first:
+              - $copy: min
+                $of: applied
+              - $copy: min
+                $of: current
+          max:
+            $first:
+              - $copy: max
+                $of: applied
+              - $copy: max
+                $of: current
+        # 形: 業務モデルの形（1 つか、配列）と、オーバーライドの形の、どれも満たすこと
+        patterns:
+          $concat:
+            - $each: pattern
+              $of: current
+              $build:
+                $copy: .
+            - - $when:
+                  - of: current
+                    path: pattern
+                    is: string
+                $then:
+                  $copy: pattern
+                  $of: current
+              - $copy: pattern
+                $of: applied
+      $build:
+        $when:
+          - path: $base
+            oneOf: [string, int, number, date, time, datetime]
+          - path: $value
+            is: [string, number, boolean]
+          - path: $value
+            empty: false
+        $then:
+          $let:
+            # 値の制約を外した定義での違反（基底の種類に合わない値）。attribute-checks が報告するので、ここでは除く
+            plain:
+              $fieldIssues:
+                field:
+                  label: 初期値
+                  type: $base
+                value: $value
+            issues:
+              $concat:
+                - $fieldIssues:
+                    field:
+                      label: 初期値
+                      type: $base
+                      minLength:
+                        $apply: number-only
+                        $at: minLength
+                        $of: limits
+                      maxLength:
+                        $apply: number-only
+                        $at: maxLength
+                        $of: limits
+                      min:
+                        $apply: number-only
+                        $at: min
+                        $of: limits
+                      max:
+                        $apply: number-only
+                        $at: max
+                        $of: limits
+                    value: $value
+                - $each: .
+                  $of: patterns
+                  $flatten: true
+                  $build:
+                    $when:
+                      - path: .
+                        is: string
+                      - path: .
+                        empty: false
+                    $then:
+                      $fieldIssues:
+                        field:
+                          label: 初期値
+                          type: $base
+                          pattern:
+                            $copy: .
+                        value: $value
+          $build:
+            $each: .
+            $of: issues
+            $build:
+              $when:
+                # 値の違反だけ（文面は、項目名の「初期値」で始まる）。定義の違反（読めない正規表現・逆転した範囲）は、attribute-checks と reversed が報告する
+                - path: .
+                  startsWith: 「初期値」
+                - not:
+                    path: .
+                    oneOf: $plain
+              $then:
+                $format: 'オーバーライド {id}（対象 {target}）を適用すると、初期値が、項目の値の制約に合わなくなります: {issue}。初期値（default）か、値の制約のオーバーライドを直します'
+                $of: correction
+                $with:
+                  issue:
+                    $copy: .
+  # 数だけを通す（数でなければ「無い」）。前提: いまの場所は、その値。$number を通す（業務モデルの数の範囲は小数の項なので、そのままでは、整数の 1 が 1.0 になる）
+  - id: number-only
+    when:
+      - path: .
+        is: number
+    build:
+      $number:
+        $copy: .
   # 選択肢を絞るオーバーライド（correction。set の values が一覧）と合わない設計の文面（配列。無ければ空）。状態は、業務モデルの states（$of: model）から読む。
   # current は、対象の項目の業務モデルでの形（初期値 default・選択肢ごとの項目を持つ値 caseValues）、applied は、その項目へのオーバーライドを合成した結果。
   # 残す値は、値 1 つの要素だけを比べる（一覧の形の誤りは、attribute-checks が止める）

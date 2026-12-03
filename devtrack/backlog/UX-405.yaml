@@ -1,6 +1,6 @@
 id: UX-405
 title: todos-sysdev の項目へのオーバーライドで、値の種類が合わない属性（maxLength に配列・数でない文字、pattern・format に配列、required に真偽値でない値、label・description に配列・マップ）が、基本設計の検査を通る
-status: todo
+status: resolved
 kind: bug
 origin_on: 2026-12-01
 origin: 基本設計の変換定義を、is・$let・$fieldIssues で書き直すときに、変更前後の定義で 211 通りの入力のエラーを比べたとき（書き直しの前から通っていた入力。書き直しでは、結果を変えていない）
@@ -24,3 +24,8 @@ features:
 related:
   - UX-393
   - UX-395
+closed_on: 2026-12-03
+resolutions:
+  - date: 2026-12-03
+    kind: 解決
+    note: "値の種類が合わない属性を、基本設計の検査で止めるようにした（既存の挙動の変更）。項目（FLD-）の値の制約（minLength・maxLength・min・max は数、pattern・format は文字のある文字列、required は真偽値）は、basic-entities の attribute-violations が、規則ライブラリ basic-attributes（新規。規則 kind-violations。条件の is）で検査する。値の種類が合わない属性では、その属性のほかの検査（緩い値・基底の種類・項目の定義として読めるか）を行わない（文面は 1 件。例「basic-entities: オーバーライド COR-900（対象 FLD-todo.title の maxLength）は受け付けません。maxLength は、数で書きます（引用符を付けた文字・配列・マップ・null は書けません）」）。pattern・format のマップ・配列・真偽値は、文字にした形が読めないという文面で止まっていたが、この文面になる。操作と入力へのオーバーライド（ACT-・PRM-）は、basic-operations の検査 attribute-kind-checks が同じ規則で止める（種類の違う値 1 つは、今までどおり入力のスキーマが止める）。名称・説明・区分の割当（label・description・entityClass。FLD-・ENT-・CLS-・OPS-）の文字でない値は、入力バリデーション（スキーマ basic-entity-input-gate の text-label・text-description・text-entity-class）が止める。あわせて、初期値（default）の検査を足した: 配列の項目に配列でない値、マップ・object の項目にマップでない値、string の項目に数・真偽値、int・number の項目に引用符を付けた数を受け付けない。オーバーライドを適用した後の値の制約（文字数・数の範囲・形）に合わない初期値を、確定した項目の定義で $fieldIssues に渡して止める（field-checks の defaults。業務モデルの初期値が、狭めた制約に合わなくなる場合も止まる）。現在の入力では、生成物は変わらない。テスト: TodosFieldCorrectionsTest「値の種類が合わない属性は…」「適用後の値の制約に合わない初期値と…」。"
