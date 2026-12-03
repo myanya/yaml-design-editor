@@ -1101,6 +1101,81 @@ class TodosFieldCorrectionsTest {
         }
     }
 
+    @Test
+    fun `型に書いたデータ制約は その型を使う場所の項目で比べ 同じキーの別の項目を絞っても止まらない`() = copy { dir ->
+        // 試験用のエンティティ型 grid: 根・配列の要素（rows[*]）・その中の配列の要素（rows[*].cells[*]）・object の項目（frame）・マップの値（named.*）・配列の配列の要素（nested[*][*]）に、
+        // 同じキー kind（p・q・r）の項目があり、それぞれの型が、別の値を名指しする決まりを持つ
+        Files.writeString(dir.resolve(".yde/schemas/business/grid.yaml"), gridSchema + "\n")
+        fun used(rule: String, item: String, value: String) = "basic-rules: データ制約 RUL-$rule の条件が、項目 $item の値 $value を使っていますが、オーバーライド COR-900（対象 $item の values）が、この値を選択肢から外しています。" +
+            "外した値を使う設計は、成り立ちません。オーバーライドでこの値を残すか、業務モデル（.yde/schemas/business）で、この値を使わないようにします"
+        fun errors(target: String, kept: String) = plan(dir, "[{id: COR-900, target: $target, set: {values: $kept}, reason: 検査}]", target = "basic-rules").errors
+        // 決まりの場所（at）の項目から、決まりが名指しする値を外すと止まる（配列の要素・2 段の配列の要素・object の項目・マップの値）
+        assertEquals(listOf(used("row-not-q", "FLD-grid.rows.item.kind", "q")), errors("FLD-grid.rows.item.kind", "[p, r]"))
+        assertEquals(listOf(used("cell-r-has-note", "FLD-grid.rows.item.cells.item.kind", "r")), errors("FLD-grid.rows.item.cells.item.kind", "[p, q]"))
+        assertEquals(listOf(used("frame-not-p", "FLD-grid.frame.kind", "p")), errors("FLD-grid.frame.kind", "[q, r]"))
+        assertEquals(listOf(used("label-not-p", "FLD-grid.named.value.kind", "p")), errors("FLD-grid.named.value.kind", "[q]"))
+        assertEquals(listOf(used("grid-not-r", "FLD-grid.kind", "r")), errors("FLD-grid.kind", "[p, q]"))
+        // 同じキーの別の項目を絞っても、その項目を読まない決まりでは止まらない（根の kind から p・q を外しても、行・セル・枠の決まりは別の項目を読む）
+        assertEquals(emptyList(), errors("FLD-grid.kind", "[r]"))
+        assertEquals(emptyList(), errors("FLD-grid.rows.item.kind", "[q]"))
+        assertEquals(emptyList(), errors("FLD-grid.rows.item.cells.item.kind", "[r]"))
+        assertEquals(emptyList(), errors("FLD-grid.frame.kind", "[p]"))
+        // 場所から項目の ID を作れない形（配列の配列の要素）の決まりは、対象にしない（契約の「検査しないもの」。別の項目と取り違えて止めることもない）
+        assertEquals(emptyList(), errors("FLD-grid.nested.item.item.kind", "[q]"))
+    }
+
+    private val gridSchema = """
+        id: grid
+        kind: document
+        match: grid/*.yaml
+        entity: {type: grid, defines: true}
+        definitions:
+          セル:
+            type: object
+            fields:
+              - {key: kind, type: enum, values: [p, q, r]}
+              - {key: note, type: string}
+            constraints:
+              - {id: cell-r-has-note, description: 種類 r のセルには備考があること, where: [{path: kind, equals: r}, {path: note, exists: false}], expect: absent, level: error, message: 種類 r のセルに備考がありません}
+          行:
+            type: object
+            fields:
+              - {key: kind, type: enum, values: [p, q, r]}
+              - {key: cells, type: array, item: {type: セル}}
+            constraints:
+              - {id: row-not-q, description: 行の種類は q でないこと, where: [{path: kind, oneOf: [q]}], expect: absent, level: error, message: 行の種類が q です}
+          枠:
+            type: object
+            fields:
+              - {key: kind, type: enum, values: [p, q, r]}
+            constraints:
+              - {id: frame-not-p, description: 枠の種類は p でないこと, where: [{path: kind, equals: p}], expect: absent, level: error, message: 枠の種類が p です}
+          札:
+            type: object
+            fields:
+              - {key: kind, type: enum, values: [p, q, r]}
+            constraints:
+              - {id: label-not-p, description: 札の種類は p でないこと, where: [{path: kind, equals: p}], expect: absent, level: error, message: 札の種類が p です}
+          入れ子:
+            type: object
+            fields:
+              - {key: kind, type: enum, values: [p, q, r]}
+            constraints:
+              - {id: nested-not-p, description: 入れ子の種類は p でないこと, where: [{path: kind, equals: p}], expect: absent, level: error, message: 入れ子の種類が p です}
+          表の形:
+            type: object
+            fields:
+              - {key: id, type: id}
+              - {key: kind, type: enum, values: [p, q, r]}
+              - {key: rows, type: array, item: {type: 行}}
+              - {key: frame, type: 枠}
+              - {key: named, type: map, value: {type: 札}}
+              - {key: nested, type: array, item: {type: array, item: {type: 入れ子}}}
+            constraints:
+              - {id: grid-not-r, description: 表の種類は r でないこと, where: [{path: kind, equals: r}], expect: absent, level: error, message: 表の種類が r です}
+        root:
+          type: 表の形
+    """.trimIndent()
     private val choiceSchema = """
         id: choice
         kind: document

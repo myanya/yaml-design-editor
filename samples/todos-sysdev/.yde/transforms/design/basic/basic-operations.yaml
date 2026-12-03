@@ -1558,8 +1558,8 @@ rules:
                         $build:
                           $apply: named-values
                           $with:
-                            subject:
-                              $copy: document.subject
+                            own:
+                              $format: FLD-{document.subject}
                               $of: operation
                             match:
                               $copy: rule.match

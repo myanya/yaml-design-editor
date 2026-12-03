@@ -199,12 +199,13 @@ rules:
               by:
                 $copy: '[0]'
                 $of: by
-  # 条件 1 つ（業務モデルの where の要素）の中で、項目の値を名指ししている箇所（[{item, value, place}]。item は FLD-エンティティ.パス、place は、受け取った文面の場所）。前提: いまの場所は、条件。
-  # 読むのは、値と比べる条件（equals・notEquals・oneOf）と、その入れ子（or・not）。エンティティは、条件の of（束縛の名前）を、照合 match のノードから引く。
-  # of が無ければ subject（その条件の主体のエンティティ型の名前）。受け取る値（$名前）と比べる条件と、束縛を引けない条件は、対象にしない
+  # 条件 1 つ（業務モデルの where の要素）の中で、項目の値を名指ししている箇所（[{item, value, place}]。item は FLD- の ID、place は、受け取った文面の場所）。前提: いまの場所は、条件。
+  # 読むのは、値と比べる条件（equals・notEquals・oneOf）と、その入れ子（or・not）。項目の ID は、条件に of（束縛の名前）が無ければ、own（その条件を書いた要素の項目の ID の先頭。
+  # エンティティの根なら FLD-エンティティ、型に書いた決まりなら element-prefix の出力）に、条件のパスを続けたもの。of があれば、照合 match のノードから引いたエンティティの FLD-エンティティ.パス。
+  # 受け取る値（$名前）と比べる条件と、束縛を引けない条件と、own が「無い」ときの of の無い条件は、対象にしない
   - id: named-values
     with:
-      - subject
+      - own
       - match
       - place
     build:
@@ -214,21 +215,24 @@ rules:
               is: string
           $then:
             $let:
-              entity:
+              head:
                 $first:
                   - $when:
                       - path: of
                         exists: false
-                    $then: $subject
+                    $then: $own
                   - $when:
                       - path: of
                         is: string
                     $then:
-                      $apply: bound-entity
+                      $format: FLD-{e}
                       $with:
-                        match: $match
-                        name:
-                          $copy: of
+                        e:
+                          $apply: bound-entity
+                          $with:
+                            match: $match
+                            name:
+                              $copy: of
               compared:
                 $concat:
                   - - $copy: equals
@@ -238,14 +242,14 @@ rules:
                       $copy: .
             $build:
               $when:
-                - path: $entity
+                - path: $head
                   is: string
               $then:
                 $let:
                   item:
-                    $format: FLD-{e}.{path}
+                    $format: '{h}.{path}'
                     $with:
-                      e: $entity
+                      h: $head
                 $build:
                   $each: .
                   $of: compared
@@ -265,15 +269,69 @@ rules:
           $build:
             $apply: named-values
             $with:
-              subject: $subject
+              own: $own
               match: $match
               place: $place
         - $apply: named-values
           $at: not
           $with:
-            subject: $subject
+            own: $own
             match: $match
             place: $place
+  # 型に書いた決まりの場所（業務モデルの展開が決まりに付ける at。例 history[*]）から、その場所の要素の項目の ID の先頭を作る（例 FLD-todo.history.item）。
+  # 前提: いまの場所は、at の文字（再帰では、残りの段）。prefix は、そこまでの ID（最初は FLD-エンティティ）。
+  # 段は、名前（object の項目）・名前[*]（配列の要素 → .item）・名前.*（マップの値 → .value）で、. で続ける（何段でもよい）。この形でない at（番号で指す要素など）は「無い」
+  - id: element-prefix
+    with:
+      - prefix
+    build:
+      $let:
+        name:
+          $value:
+            extract:
+              - path: .
+              - ^([^.\[\]*]+)
+        kind:
+          $value:
+            map:
+              extract:
+                - path: .
+                - ^[^.\[\]*]+(\[\*\]|\.\*)
+            using:
+              '[*]': item
+              '.*': value
+        rest:
+          $value:
+            extract:
+              - path: .
+              - ^[^.\[\]*]+(?:\[\*\]|\.\*)?\.([^*].*)$
+      $build:
+        $let:
+          next:
+            $first:
+              - $format: '{p}.{n}.{k}'
+                $with:
+                  p: $prefix
+                  n: $name
+                  k: $kind
+              - $format: '{p}.{n}'
+                $with:
+                  p: $prefix
+                  n: $name
+        $build:
+          $first:
+            - $when:
+                - path: $rest
+                  is: string
+              $then:
+                $apply: element-prefix
+                $of: rest
+                $with:
+                  prefix: $next
+            - $when:
+                - path: .
+                  matches: ^[^.\[\]*]+(\[\*\]|\.\*)?$
+              $then: $next
   # 照合 match のノードのうち、束縛の名前が name のもののエンティティ型の名前（1 つに決まるとき）。無ければ「無い」
   - id: bound-entity
     with:

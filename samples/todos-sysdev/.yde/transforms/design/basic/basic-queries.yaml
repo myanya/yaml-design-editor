@@ -57,8 +57,8 @@ rules:
               $build:
                 $apply: named-values
                 $with:
-                  subject:
-                    $copy: subject
+                  own:
+                    $format: FLD-{subject}
                     $of: query
                   match:
                     $copy: match
@@ -71,8 +71,8 @@ rules:
               $build:
                 $apply: named-values
                 $with:
-                  subject:
-                    $copy: subject
+                  own:
+                    $format: FLD-{subject}
                     $of: query
                   match:
                     $copy: filter.match

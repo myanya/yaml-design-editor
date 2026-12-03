@@ -13,7 +13,9 @@ uses:
 output: design/basic/final/rules.yaml
 checks:
   # 選択肢を絞った項目（オーバーライドの values）の、外した値を、データ制約の条件が、名指しで使っていないこと。絞った項目が無ければ、何も評価しない。
-  # 読むのは、条件（rule.where）の equals・notEquals・oneOf。値の比較（check）の式と、配列の中の項目のパスは、対象にしない
+  # 読むのは、条件（rule.where）の equals・notEquals・oneOf。値の比較（check）の式と、配列の中の項目のパス（条件の path に [*] を書いたもの）は、対象にしない。
+  # 型に書いた決まり（場所 at を持つ。例 history[*]）の条件のパスは、その場所の要素からの相対なので、項目の ID の先頭を、場所から作る（element-prefix。例 FLD-todo.history.item）。
+  # 場所から ID を作れない形（配列の配列の要素など）の決まりは、対象にしない（別の項目と取り違えて止めない）
   - $fail:
       $let:
         narrowed:
@@ -37,9 +39,27 @@ checks:
                 $build:
                   $apply: named-values
                   $with:
-                    subject:
-                      $copy: entity
-                      $of: constraint
+                    own:
+                      $first:
+                        - $when:
+                            - of: constraint
+                              path: at
+                              exists: false
+                          $then:
+                            $format: FLD-{entity}
+                            $of: constraint
+                        - $when:
+                            - of: constraint
+                              path: at
+                              is: string
+                          $then:
+                            $apply: element-prefix
+                            $of: constraint
+                            $at: at
+                            $with:
+                              prefix:
+                                $format: FLD-{entity}
+                                $of: constraint
                     match:
                       $copy: rule.match
                       $of: constraint
