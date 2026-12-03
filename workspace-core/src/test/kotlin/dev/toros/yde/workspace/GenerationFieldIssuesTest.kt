@@ -77,6 +77,47 @@ class GenerationFieldIssuesTest {
     }
 
     @Test
+    fun `value の検証は 文書の検証と同じで 形式には合うが存在しない日付と時刻と日時も違反にする`() {
+        // 構造の検証は形式（^\d{4}-\d{2}-\d{2}$ など）だけを見る。その値として存在するかは、文書の検証と同じ検査（CodedDocumentChecks.valueIssues）が見る
+        for ((type, label, values) in listOf(
+            Triple("date", "日付", listOf("2026-02-30", "2026-00-10")),
+            Triple("time", "時刻", listOf("'24:00'", "'25:00'")),
+            Triple("datetime", "日時", listOf("'2026-02-30T10:00'", "'2026-01-01 24:00'", "'2026-12-31 23:59:60'")),
+        )) for (value in values) {
+            assertEquals(
+                listOf("「初期値」は${label}として読めません（現在値: ${value.trim('\'')}）"),
+                issues("field: { label: 初期値, type: $type }\nvalue: $value"), "$type $value",
+            )
+        }
+        // 存在する値は通る。形式に合わない値は、今までどおり形式の違反 1 件だけ（存在の違反を重ねない）
+        assertEquals(emptyList(), issues("field: { type: date }\nvalue: 2026-02-28"))
+        assertEquals(emptyList(), issues("field: { type: time }\nvalue: '23:59'"))
+        assertEquals(emptyList(), issues("field: { type: datetime }\nvalue: '2026-12-31 23:59:59'"))
+        assertEquals(1, issues("field: { type: date }\nvalue: abc").size)
+        // 配列の要素・object の子の項目の値も同じ
+        assertEquals(
+            listOf("「値[1]」は日付として読めません（現在値: 2026-02-30）"),
+            issues("field: { type: array, item: { type: date } }\nvalue: [2026-02-28, 2026-02-30]"),
+        )
+        assertEquals(
+            listOf("「期限」は日付として読めません（現在値: 2026-13-01）"),
+            issues("field: { type: object, fields: [{ key: due, label: 期限, type: date }] }\nvalue: { due: 2026-13-01 }"),
+        )
+        // 名前付きの型（schemas で渡した型）の値も同じ
+        assertEquals(
+            listOf("「値」は日付として読めません（現在値: 2026-02-30）"),
+            issues("field: { type: common#day }\nvalue: 2026-02-30\nschemas: [{ id: common, kind: library, definitions: { day: { type: date } } }]"),
+        )
+        // 式を受け取る項目（expression: true）の値が、式として読めるか
+        assertEquals(emptyList(), issues("field: { type: string, expression: true }\nvalue: '{id}.yaml'"))
+        assertTrue(issues("field: { type: string, expression: true }\nvalue: { bogus: 1 }").any { "式が読めません" in it.toString() })
+        // file 型の値の書き方と拡張子（ワークスペースの外かどうかと、ファイルの存在は見ない）
+        assertEquals(listOf("「値」は png / jpg のファイルを指定します（現在値: a.txt）"), issues("field: { type: file, extensions: [png, jpg] }\nvalue: a.txt"))
+        assertEquals(listOf("「値」のファイルの場所が読めません（現在値: images/）"), issues("field: { type: file }\nvalue: images/"))
+        assertEquals(emptyList(), issues("field: { type: file, extensions: [png] }\nvalue: /outside/none.png\nwarnings: true"))
+    }
+
+    @Test
     fun `warnings を書いたときだけ 警告の文面も返る`() {
         // 値の検証の警告
         assertEquals(emptyList(), issues("field: { type: string }\nvalue: [a]"))

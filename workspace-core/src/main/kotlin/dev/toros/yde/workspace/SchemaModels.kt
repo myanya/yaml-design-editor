@@ -1,6 +1,9 @@
 package dev.toros.yde.workspace
 
+import dev.toros.yde.workspace.layout.FilePolicy
+import dev.toros.yde.workspace.layout.FilePolicyLevel
 import dev.toros.yde.workspace.layout.WorkspaceLayout
+import dev.toros.yde.workspace.validate.CodedDocumentChecks
 import dev.toros.yde.yaml.YamlIO
 import dev.toros.yde.yaml.model.DocumentId
 import dev.toros.yde.yaml.model.YNode
@@ -90,6 +93,15 @@ object SchemaModels {
     private val fieldBuiltins: List<WorkspaceSchema> by lazy { BuiltinSchemaResources.kernelSchemas(fieldLayout) }
 
     /**
+     * 項目の値 1 つの検査に使う、文書の検証の検査（ほかの文書を読まないものだけを呼ぶ）。
+     * file 型の値は、書き方と拡張子だけを見る: ワークスペースの外かどうか（`.yde/workspace.yaml` の `files:` で決まる）は判定せず、ファイルの存在も見ない。
+     */
+    private val fieldValueChecks = CodedDocumentChecks(
+        schemas = emptyList(), ids = emptyMap(), rel = { it.value }, tree = { null },
+        files = FilePolicy(outside = FilePolicyLevel.ALLOW), fileExists = null,
+    )
+
+    /**
      * 項目の定義 1 つ（と、その項目の値 1 つ）を、本体と同じ検査で検査して、違反の文面の配列を返す（生成の `$fieldIssues`）。違反が無ければ空の配列。
      * 入力は {field: 項目の定義, value: 値, schemas: [スキーマ文書, …], warnings: true / false}（field は必須）。
      *
@@ -97,12 +109,17 @@ object SchemaModels {
      * 1. 読み取り（SchemaDocuments）のエラー。読み取れなければ、その 1 件で終わる
      * 2. スキーマの定義の検査（[SchemaDefinitionChecks.issuesOf] のうち、この項目とその子の指摘）と、宣言のない関係名
      * 3. メタスキーマによる、定義の構造の検証（属性の値の型など。読み取りが黙って無視する値を落とさない）
-     * 4. 値の検証（value のキーがあり、1〜3 にエラーが無いときだけ）: 導出した構造のスキーマによる検証（型・選択肢・文字数・範囲・pattern・unique・必須）
+     * 4. 値の検証（value のキーがあり、1〜3 にエラーが無いときだけ）: 文書の検証（DocumentValidator）が、項目の値 1 つについて行う検査と同じ
+     *    - 導出した構造のスキーマによる検証（型・選択肢・文字数・範囲・pattern・unique・必須）
+     *    - 式を受け取る項目（expression: true）の値が、式として読めるか（[CodedDocumentChecks.expressionIssues]）
+     *    - 意味の基底型（date / time / datetime）の値が、その値として存在するか（[CodedDocumentChecks.valueIssues]。形式には合う 2026-02-30 など）
+     *    - file 型の値の書き方と拡張子（[CodedDocumentChecks.fileIssues]。ワークスペースの外かどうかと、ファイルの存在は見ない）
      * 文面は本体の文面のままで、文書名や場所の前置きを付けない。項目の子（item・fields・value・cases）の定義の違反だけ、項目からの相対の場所を前に付ける。
      * warnings が true なら、3 と 4 の警告の文面も返す（既定はエラーだけ）。
      *
      * 型の解決は、渡した定義と組込みの型だけで行う（ワークスペースの型は補わない。名前付きの型を使う定義は schemas に渡す）。
-     * ほかの文書を読む検査（参照先の存在・ID の重複・ファイルの存在）と、型の constraints（要素ごとの検査）は行わない。
+     * ほかの文書を読む検査（参照先の存在・ID の重複・ファイルの存在）と、ワークスペースの設定で決まる検査（file 型の値がワークスペースの外か。
+     * `.yde/workspace.yaml` の `files:`）、型の constraints（要素ごとの検査）は行わない。
      * 属性の値が配列・マップのとき（`maxLength: [1]`・`pattern: [a]`）は、本体の読み取りとメタスキーマの検証が指摘しないので、この検査も指摘しない
      * （人が書いた値を検査する定義は、先に値の種類の条件 `is` で止める）。
      * 入力エラー（field が無い・未知のキー）と、schemas の側のエラーは、項目の違反として返さず、定義のエラー（例外）にする。
@@ -204,6 +221,13 @@ object SchemaModels {
         if (value != null && !definitionErrors) {
             val document = YNode.Map(linkedMapOf(FIELD_KEY to YamlIO.fromAny(YamlIO.toAny(value))))
             found += schema.structures.validate(document).filter { it.severity in severities }.map { it.message }
+            // 構造の検証のほかに、文書の検証が項目の値について行う検査（文書の検証と同じ関数。検査を書き写さない）。
+            // 形式には合うが、その値として存在しない日付・時刻・日時（2026-02-30 など）は、構造の検証（形式だけを見る）では違反にならない
+            val coded = fieldValueChecks
+            val checked = coded.expressionIssues(fieldDocument, schema, document, emptyList()) +
+                coded.valueIssues(fieldDocument, schema, document, emptyList()) +
+                coded.fileIssues(fieldDocument, schema, document, emptyList())
+            found += checked.filter { it.severity in severities }.map { it.message }
         }
         return messages(found)
     }

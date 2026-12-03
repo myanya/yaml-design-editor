@@ -397,6 +397,9 @@ class TodosFieldCorrectionsTest {
                 "basic-entities: オーバーライド COR-900（対象 FLD-todo.status）の default: 「初期値」の値「NOPE」は選択肢 [OPEN, IN_PROGRESS, SUSPENDED, CLOSED, CANCELED] に含まれていません",
             "[{id: COR-900, target: FLD-todo.due_on, set: {default: abc}, reason: 日付でない値}]" to
                 "basic-entities: オーバーライド COR-900（対象 FLD-todo.due_on）の default: 「初期値」は形式（^\\d{4}-\\d{2}-\\d{2}\$）に一致していません（現在値: abc）",
+            // 形式には合うが、日付として存在しない値（構造の検証は通る。文書の検証と同じ「値として読めるか」の検査が止める）
+            "[{id: COR-900, target: FLD-todo.due_on, set: {default: 2026-02-30}, reason: 存在しない日付}]" to
+                "basic-entities: オーバーライド COR-900（対象 FLD-todo.due_on）の default: 「初期値」は日付として読めません（現在値: 2026-02-30）",
         )
         for ((changes, expected) in inputs) {
             val plan = plan(dir, changes, target = "detail-tables")
@@ -423,6 +426,9 @@ class TodosFieldCorrectionsTest {
             Triple("FLD-extra.at", "abc", "は形式（^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}(:\\d{2})?\$）に一致していません（現在値: abc）"),
             Triple("FLD-extra.clock", "abc", "は形式（^\\d{2}:\\d{2}(:\\d{2})?\$）に一致していません（現在値: abc）"),
             Triple("FLD-extra.inline", "z", "の値「z」は選択肢 [a, b] に含まれていません"),
+            // 形式には合うが、時刻・日時として存在しない値
+            Triple("FLD-extra.clock", "'25:00'", "は時刻として読めません（現在値: 25:00）"),
+            Triple("FLD-extra.at", "'2026-02-30 10:00'", "は日時として読めません（現在値: 2026-02-30 10:00）"),
         )) {
             val plan = plan(dir, "[{id: COR-900, target: $target, set: {default: $value}, reason: 検査}]")
             assertEquals(listOf(stopped(target, issue)), plan.errors, "$target: $value")
