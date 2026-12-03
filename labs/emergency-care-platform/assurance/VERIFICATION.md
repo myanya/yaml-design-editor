@@ -18,14 +18,15 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
-| [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求108組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求120組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [external-standards.yaml](tests/suites/external-standards.yaml) | 4基準の確認待ち状態・要求からの逆引き・一覧再生成・採用と対象外の合意条件を検査する13手順 |
 | [input-mapping.yaml](tests/suites/input-mapping.yaml) | 患者入力20項目の構造・参照、業務モデルの入れ子の保持先、原画面と要求からの逆引き、一覧生成、欠落・矛盾の拒否を12手順で確認 |
-| [screen-contracts.yaml](tests/suites/screen-contracts.yaml) | 8画面契約の条件違い・データ段階・逆引き・一覧生成・表示と遷移の矛盾を13手順で検査 |
+| [screen-contracts.yaml](tests/suites/screen-contracts.yaml) | 12画面契約の条件違い・データ段階・逆引き・一覧生成・表示と遷移の矛盾を13手順で検査 |
+| [list-contracts.yaml](tests/suites/list-contracts.yaml) | 一覧・検索・回答状況の逆引き、再生成、回答項目の参照と表示矛盾を検査する8手順 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
-`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全31計画を`verification-catalog`へ生成し、版照合にも含めます。
+`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全43計画を`verification-catalog`へ生成し、版照合にも含めます。
 
 `assurance/scenarios/`は仕様に結び付いた受入シナリオの概要です。`verification`参照から実行スイートへ辿れます。
 具体的な入力と期待値はスイートの`steps`に置き、旧Pythonの何番目から移したかを`legacy`に残しています。
@@ -92,13 +93,13 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ## 現在の実行記録
 
-[RUN-YAML-11](runs/RUN-YAML-11.yaml)と[実行証跡](evidence/yaml-tests-11.json)に、287手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理22手順、外部基準13手順、入力対応12手順、画面契約13手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+[RUN-YAML-12](runs/RUN-YAML-12.yaml)と[実行証跡](evidence/yaml-tests-12.json)に、295手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理22手順、外部基準13手順、入力対応12手順、画面契約13手順、一覧対応8手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
 
-既存93件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。登録前後・状態別詳細等の12仕様を未充足・未実行で加え、全105件の内訳は充足18・部分充足21・未充足43・保留8・未評価15です。人による確認計画は31件とも未実施で、うちユーザビリティ・導入支援の15仕様は未評価です。22差異・105評価・31確認計画・8画面契約の構造検証を、実端末・利用者の操作確認、教材の配布・練習環境の提供・実演・動画公開・訓練、外部要求の試験や運用の実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)・[RUN-YAML-10](runs/RUN-YAML-10.yaml)と旧証跡も当時の記録として保持しています。
+既存105件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。患者一覧・検索・受入可否・自院の対応状況の12仕様を未充足・未実行で加え、全117件の内訳は充足18・部分充足21・未充足55・保留8・未評価15です。人による確認計画は43件とも未実施で、うちユーザビリティ・導入支援の15仕様は未評価です。22差異・117評価・43確認計画・12画面契約の構造検証を、専用検索・自動リロード・自院の表示連動、実端末・利用者の操作確認、教材配布・練習環境提供・実演・動画公開・訓練、外部要求の試験や運用の実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)・[RUN-YAML-10](runs/RUN-YAML-10.yaml)・[RUN-YAML-11](runs/RUN-YAML-11.yaml)と旧証跡も当時の記録として保持しています。
 
 外部基準4件の取得版・採用判断を管理し、全件確認待ちを保持しました。採用・対象外の模擬はテストのコピー内だけで行っています。元の9資料と追加9ファイルは取得記録のSHA-256で検証し、版照合には追加取得記録と取得失敗記録も含めています。本文・分冊の未取得と全条項の未照合は[基準一覧](../output/external-baselines.md)で確認できます。
 
-患者入力の17項目・3制御は[入力対応表](../output/input-field-mapping.md)で追跡し、18件の保持先をYDEが展開した業務モデルと照合しました。原画面7件の8条件を[画面対応表](../output/screen-contracts.md)で管理し、未登録入力・登録後・時間超過、調整中・自院確定後を区別しました。保持先や画面契約の対応は要求の充足や原画面の再現とは別です。操作・閲覧と要求は143組、差異と要求は108組で、追加12仕様はGAP-03と未実施の確認計画へ対応づけています。
+患者入力の17項目・3制御は[入力対応表](../output/input-field-mapping.md)で追跡し、18件の保持先をYDEが展開した業務モデルと照合しました。原画面11件の12条件を[画面対応表](../output/screen-contracts.md)で管理し、患者と回答の保持先、一覧の空欄と詳細の未回答文言、患者/自院/他院の文脈を区別しました。保持先や画面契約の対応は要求の充足や原画面の再現とは別です。操作・閲覧と要求は171組、差異と要求は120組で、追加12仕様はGAP-03と未実施の確認計画へ対応づけています。

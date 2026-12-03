@@ -1,0 +1,38 @@
+id: SCREEN-11
+title: 患者番号の検索結果一覧
+screen: ITEM-SCREEN-1-2-5-3
+audience: hospital
+dataStage: registered
+condition: 共通ヘッダーから患者番号で検索する。ガイドは末尾の数字を案内する。最小桁数・空入力・ゼロ件・並び順は未確定。
+display: 患者番号・状態・登録日時・年齢・性別・主訴/その他既往歴等・救急隊・搬送先医療機関。
+navigation: defined
+transitions:
+- trigger: 患者番号
+  target: ITEM-SCREEN-1-2-5-4
+  specification: SPEC-R116
+  retention: 選択した患者番号と閲覧医療機関の文脈を引き継ぐ。詳細の可視範囲は別途確認する。
+inputs: []
+visibleModelFields:
+- care-case.id
+- care-case.registeredAt
+- care-case.age
+- care-case.sex
+- care-case.complaint
+- care-case.team
+- care-case.status
+- care-case.destination
+hiddenModelFields: []
+specifications:
+- SPEC-R114
+- SPEC-R115
+- SPEC-R116
+capabilities:
+- CAP-V02
+- CAP-V03
+sources:
+- FR-F-1-2-5-3
+- FR-SCREEN-LISTS
+- FR-FIELD-ER
+- FR-GUIDE-MEDICAL-LIST
+remaining: 既存の調整中/確定済み一覧から事案を探す代替であり、ヘッダーの患者番号末尾検索と指定された結果一覧は未実装。検索結果にも可視範囲・48時間の原要求が残る。
+review: DEC-18

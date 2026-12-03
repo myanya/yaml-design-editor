@@ -5,8 +5,8 @@ order: 1
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 105末端仕様、患者入力20項目・制御、8件の画面契約を管理。同じ原画面の状態別表示と、登録前後のデータを区別した。全資料の残条件・外部基準の採用合意は未完了。
-nextAction: WP-20-03/04で一覧・検索・受入可否と残るER項目を照合する。
+summary: 117末端仕様、患者入力20項目・制御、12画面契約を管理。一覧と詳細、患者別回答と自院の対応状況を区別した。全資料の残条件・外部基準の採用合意は未完了。
+nextAction: WP-20-03/04で回答・確定・取り下げ画面と残るER項目を照合する。
 evidence: []
 references: []
 dependsOn: []

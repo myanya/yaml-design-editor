@@ -1,0 +1,11 @@
+id: RUN-YAML-12
+title: 患者一覧・検索・回答状況の12仕様追加後の業務モデル全件検証
+recordedAt: '2026-12-04T01:17:22'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-12.json
+command: scratchpad/emergency-care-lists/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-lists/final.json
+scope: 一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計295手順と検証器の負例5ケース。原画面11件を12契約で管理し、患者番号末尾検索・自院回答の空欄・患者別受入可否・現在の対応状況の逆引きと一覧生成を確認。患者/回答の異なる所有型への項目参照、対象外の型と表示/非表示の衝突の拒否を検証。モデルは変更せず、既存105判定・39件の実行状態を維持して39評価の証跡を更新。追加12仕様は未充足・未実行。全117件の内訳は充足18・部分充足21・未充足55・保留8・未評価15。26操作・13閲覧と要求171組、22差異・仕様120組を追跡する。人による43確認計画と外部基準4件の確認待ちを保持。元の9資料と追加9ファイルのハッシュを検証。sourcesHashは従来の取得記録そのもの、追加manifestと取得失敗記録の版はJSON証跡のhashes.sourcesに保持。資料照合と画面契約の構造検証は、原画面や検索・定期リロード・自院の表示連動の実行証跡ではない。実SMS/GPS/認証、実端末操作、外部基準全条項の照合、追加一覧のGUIクリックは未実施。SDK要望は未実装のバックログであり本実行証跡の対象外。

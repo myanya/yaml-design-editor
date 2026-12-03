@@ -109,7 +109,7 @@ steps:
     - current
     - rows
     operator: count
-    expected: 143
+    expected: 171
   - title: 画像期限は代替モデルの部分充足
     path:
     - projected

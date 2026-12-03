@@ -10,7 +10,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 |---|---|---|---|---|---|
 | [GAP-01 本人確認とアクセス制御](../assurance/gaps/GAP-01.yaml) | 認証・認可 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。 |
 | [GAP-02 SMS・サイト内通知](../assurance/gaps/GAP-02.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | SMSとサイト通知の接点・結果・失敗時の運用を設計する。 |
-| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 画面契約と31件の確認計画を基に端末・役割・初期化条件を確認する。患者一覧・検索・受入可否と現在の対応状況等の残条件はWP-20-03/04で分解する。 |
+| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 43件の未実施確認計画を基に端末・役割・検索・更新条件を確認する。回答・確定・取り下げ画面と共通エラー/戻りの残条件をWP-20-03/04で分解する。 |
 | [GAP-04 時刻による公開停止](../assurance/gaps/GAP-04.yaml) | 実行環境 | 外部基盤・運用が必要 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。 |
 | [GAP-05 位置情報と外部地図](../assurance/gaps/GAP-05.yaml) | 外部連携 | 詳細化・実装が未着手 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・後続設計担当 | GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。 |
 | [GAP-06 業務モデルの未実装範囲](../assurance/gaps/GAP-06.yaml) | 未実装 | 詳細化・実装が未着手  | 詳細化未着手 | 依頼者・後続設計担当 | WP-20-03の追加分をWP-40-06で再点検する。 |
@@ -85,7 +85,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 
-対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R108](../catalog/specifications/SPEC-R108.yaml)
+対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml)
 
 分類の根拠: 専用画面の全条件は未分解で、汎用フォームとの差がある。試していない条件をYDEの制約に分類しない。
 
@@ -93,9 +93,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: care-dashboard
 
-残る差異: 患者入力20項目に加え、登録前後・通知先・時間超過・状態別患者詳細・画像拡大の8画面契約を照合した。12条件を未充足・未実行の確認計画へ対応づけた。専用画面の表示・値の保持・遷移・画像表示は未実現または未検証。
+残る差異: 入力20項目と12画面契約を照合した。患者一覧・末尾検索・患者別回答・自院の対応状況の12条件を追加。既存の全回答一覧や状態別の射影と、原仕様の列・患者/自院の文脈・専用遷移・定期更新は一致していない。
 
-根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) [assurance/decisions/DEC-16.yaml](../assurance/decisions/DEC-16.yaml) [output/input-field-mapping.md](../output/input-field-mapping.md) [assurance/decisions/DEC-17.yaml](../assurance/decisions/DEC-17.yaml) [output/screen-contracts.md](../output/screen-contracts.md)
+根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) [assurance/decisions/DEC-16.yaml](../assurance/decisions/DEC-16.yaml) [output/input-field-mapping.md](../output/input-field-mapping.md) [assurance/decisions/DEC-17.yaml](../assurance/decisions/DEC-17.yaml) [output/screen-contracts.md](../output/screen-contracts.md) [assurance/decisions/DEC-18.yaml](../assurance/decisions/DEC-18.yaml)
 
 確認先: 依頼者・後続設計担当
 
@@ -103,7 +103,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 確認する内容と証跡: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
 
-次の作業: 画面契約と31件の確認計画を基に端末・役割・初期化条件を確認する。患者一覧・検索・受入可否と現在の対応状況等の残条件はWP-20-03/04で分解する。
+次の作業: 43件の未実施確認計画を基に端末・役割・検索・更新条件を確認する。回答・確定・取り下げ画面と共通エラー/戻りの残条件をWP-20-03/04で分解する。
 
 ### GAP-04 時刻による公開停止
 
@@ -595,6 +595,18 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) | true | 患者詳細の出動場所にGoogleMapのハイパーリンクを設ける。出動場所はGPS由来の目安として扱う。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) | true | 患者詳細に紐づく登録済み画像をサムネイル表示し、押下すると画像拡大表示画面を開く。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) | true | 患者に紐づく画像を、同一タブ内でページ遷移して拡大表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | true | 医療機関サイトのホームとナビゲーションから、状態が搬送先調整中の患者一覧を開く。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | true | 調整中一覧に患者番号・登録日時・年齢・性別・主訴/その他既往歴等・救急隊・自院の受入可否回答を表示する。未回答の場合は一覧の回答欄を空欄とする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) | true | 調整中一覧を継続して開いている間、可能な限り最新の状態を表示するため定期的に自動リロードする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) | true | ナビゲーションから自院が受入確定した患者一覧を開き、受入確定した医療機関が自院である患者を表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) | true | 自院確定一覧に患者番号・登録日時・年齢・性別・主訴/その他既往歴等・救急隊を表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) | true | 医療機関サイトのヘッダーから患者番号を入力して検索する。簡易ガイドでは患者番号の末尾の数字による検索を案内する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) | true | 検索結果一覧に患者番号・状態・登録日時・年齢・性別・主訴/その他既往歴等・救急隊・搬送先医療機関を表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) | true | 調整中一覧・自院確定一覧・検索結果一覧の患者番号を押すと、選んだ患者の詳細画面へ遷移する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) | true | 対象患者に紐づく受入可否レコードを一覧表示し、自院の回答と他院の回答をともに参照する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) | true | 患者詳細の「すべて表示」から、その患者の受入可否一覧へ進む。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) | true | 患者詳細に「現在の対応状況」を表示し、自院の受入可否回答と受入確定の登録状況に連動させる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) | true | 自院が受入可否を未回答で受入確定も未登録の場合、患者詳細の現在の対応状況に「受入可否未回答」を表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | true | 確定後は確定した医療機関だけが患者情報を参照できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | true | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) | false | 基本属性・主訴・既往歴・バイタルを入力する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |

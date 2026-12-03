@@ -2,6 +2,6 @@ id: ITEM-SCREEN-1-2-5-6
 title: 受入可否一覧画面
 kind: screen
 originalId: SRC-03:screen:1-2-5-6
-description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+description: DEC-18でSCREEN-12の表示・対象・遷移と対応づけた。実装や受入完了を意味しない。
 sources:
 - FR-F-1-2-5-8

@@ -2,6 +2,6 @@ id: ITEM-SCREEN-1-2-5-1
 title: 搬送先調整中の患者一覧画面
 kind: screen
 originalId: SRC-03:screen:1-2-5-1
-description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+description: DEC-18でSCREEN-09の表示・対象・遷移と対応づけた。実装や受入完了を意味しない。
 sources:
 - FR-F-1-2-5-1

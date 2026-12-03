@@ -3,7 +3,7 @@ title: 専用画面と表示条件
 kind: presentation
 impact: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 alternative: YDEのフォーム・操作・一覧で代表手順を再現する。
-remaining: 患者入力20項目に加え、登録前後・通知先・時間超過・状態別患者詳細・画像拡大の8画面契約を照合した。12条件を未充足・未実行の確認計画へ対応づけた。専用画面の表示・値の保持・遷移・画像表示は未実現または未検証。
+remaining: 入力20項目と12画面契約を照合した。患者一覧・末尾検索・患者別回答・自院の対応状況の12条件を追加。既存の全回答一覧や状態別の射影と、原仕様の列・患者/自院の文脈・専用遷移・定期更新は一致していない。
 owner: 依頼者・後続設計担当
 revisit: 画面仕様の全件分解と生成UIの設計時
 specifications:
@@ -34,6 +34,18 @@ specifications:
 - SPEC-R106
 - SPEC-R107
 - SPEC-R108
+- SPEC-R109
+- SPEC-R110
+- SPEC-R111
+- SPEC-R112
+- SPEC-R113
+- SPEC-R114
+- SPEC-R115
+- SPEC-R116
+- SPEC-R117
+- SPEC-R118
+- SPEC-R119
+- SPEC-R120
 causes:
 - not-started
 handling: alternative-model
@@ -46,5 +58,6 @@ basis:
 - output/input-field-mapping.md
 - assurance/decisions/DEC-17.yaml
 - output/screen-contracts.md
+- assurance/decisions/DEC-18.yaml
 confirmation: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
-nextAction: 画面契約と31件の確認計画を基に端末・役割・初期化条件を確認する。患者一覧・検索・受入可否と現在の対応状況等の残条件はWP-20-03/04で分解する。
+nextAction: 43件の未実施確認計画を基に端末・役割・検索・更新条件を確認する。回答・確定・取り下げ画面と共通エラー/戻りの残条件をWP-20-03/04で分解する。

@@ -1,0 +1,10 @@
+id: FR-GUIDE-MEDICAL-DETAIL
+title: 医療機関ガイドの現在の対応状況と受入可否表示
+source: SRC-07
+pdfPage: 4
+printedPage: 印刷頁番号なし（医療機関向けガイドのウラ）
+location: 医療機関向け簡易ガイド・ウラ／手順3・画面例・補足
+disposition: adopt
+review: reviewed
+reason: 未回答の表示、受入可否の関連一覧とすべて表示を確認。受入可と電話後の受入確定の違いを保持する。
+notes: DEC-18。本文とページ描画を照合。ガイド画面例の年代/消防本部・消防署は、機能一覧備考の2025-02-16変更で読み替える。

@@ -4,13 +4,17 @@ screen: ITEM-SCREEN-1-2-5-4
 audience: hospital
 dataStage: registered
 condition: 搬送先調整中の患者を対象にする。氏名・生年月日の非表示と全参照経路の認可を区別する。
-display: 患者番号・状態・登録日時・年齢・性別・出動場所（地図リンク）・主訴等・JCS/GCS・脈拍・呼吸・体温・SpO2・収縮期/拡張期血圧・救急隊・車両番号を表示し、氏名・生年月日は表示しない。
+display: 患者番号・状態・登録日時・年齢・性別・出動場所（地図リンク）・主訴等・JCS/GCS・脈拍・呼吸・体温・SpO2・収縮期/拡張期血圧・救急隊・車両番号を表示し、氏名・生年月日は表示しない。 現在の対応状況は自院の回答・確定に連動し、未回答かつ未確定では「受入可否未回答」。
 navigation: defined
 transitions:
 - trigger: 画像
   target: ITEM-SCREEN-1-2-5-5
   specification: SPEC-R107
   retention: 押下した登録済み画像を引き継ぐ。期限はSPEC-R51で別評価。
+- trigger: すべて表示
+  target: ITEM-SCREEN-1-2-5-6
+  specification: SPEC-R118
+  retention: 同じ患者の自院・他院の受入可否へ進む。別患者を混ぜない。
 inputs: []
 visibleModelFields:
 - care-case.id
@@ -29,14 +33,22 @@ specifications:
 - SPEC-R104
 - SPEC-R106
 - SPEC-R107
+- SPEC-R118
+- SPEC-R119
+- SPEC-R120
 capabilities:
 - CAP-V02
 - CAP-V13
+- CAP-V04
 sources:
 - FR-SCREEN-MEDICAL
 - FR-FIELD-ER
 - FR-F-1-2-5-4
 - FR-F-1-2-5-5
 - FR-F-1-2-5-6
-remaining: 既存の調整中一覧は一部項目を省いた射影で、原資料の詳細画面ではない。出動場所・地図リンク・全項目表示・実認可は未実現。受入可否一覧や現在の対応状況等の残条件は後続で分解する。
-review: DEC-17
+- FR-F-1-2-5-8
+- FR-F-1-2-5-9
+- FR-SCREEN-LISTS
+- FR-GUIDE-MEDICAL-DETAIL
+remaining: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。全表示文言と優先順は確認待ち。回答・確定・取り下げ画面の残条件は後続で分解する。
+review: DEC-18

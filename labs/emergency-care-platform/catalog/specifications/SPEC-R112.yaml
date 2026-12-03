@@ -1,0 +1,13 @@
+id: SPEC-R112
+title: 自院確定患者一覧の対象条件と入口
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-2
+sources:
+- FR-F-1-2-5-2
+- FR-SCREEN-LISTS
+statement: ナビゲーションから自院が受入確定した患者一覧を開き、受入確定した医療機関が自院である患者を表示する。
+acceptance: 自院・他院の確定患者と調整中患者を用意し、対象条件と入口を確認する。認証済みの所属医療機関を基準にし、任意の病院ID指定を認可と扱わない。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

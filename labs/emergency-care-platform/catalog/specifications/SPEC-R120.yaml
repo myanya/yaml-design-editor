@@ -1,0 +1,14 @@
+id: SPEC-R120
+title: 未回答かつ未確定の場合の対応状況の文言
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-9
+sources:
+- FR-F-1-2-5-9
+- FR-GUIDE-MEDICAL-LIST
+- FR-GUIDE-MEDICAL-DETAIL
+statement: 自院が受入可否を未回答で受入確定も未登録の場合、患者詳細の現在の対応状況に「受入可否未回答」を表示する。
+acceptance: 自院の未回答・未確定条件で文言を確認する。他院が回答済みでも自院の回答と取り違えず、一覧の未回答時の空欄とは分ける。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

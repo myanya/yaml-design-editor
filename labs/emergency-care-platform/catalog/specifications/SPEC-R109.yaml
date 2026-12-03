@@ -1,0 +1,13 @@
+id: SPEC-R109
+title: 調整中患者一覧のホーム表示と対象条件
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-1
+sources:
+- FR-F-1-2-5-1
+- FR-SCREEN-LISTS
+statement: 医療機関サイトのホームとナビゲーションから、状態が搬送先調整中の患者一覧を開く。
+acceptance: 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

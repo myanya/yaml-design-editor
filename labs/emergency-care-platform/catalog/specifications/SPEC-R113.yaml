@@ -1,0 +1,12 @@
+id: SPEC-R113
+title: 自院確定患者一覧の表示項目
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-2
+sources:
+- FR-F-1-2-5-2
+statement: 自院確定一覧に患者番号・登録日時・年齢・性別・主訴/その他既往歴等・救急隊を表示する。
+acceptance: 一覧の列を原行と照合する。詳細画面で必要な氏名・生年月日の表示条件を、一覧の指定列に自動で持ち込まない。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

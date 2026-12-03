@@ -1,0 +1,15 @@
+id: SPEC-R116
+title: 三つの患者一覧から同じ患者の詳細への遷移
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-2-5-1
+- FR-F-1-2-5-2
+- FR-F-1-2-5-3
+- FR-SCREEN-LISTS
+- FR-GUIDE-MEDICAL-LIST
+statement: 調整中一覧・自院確定一覧・検索結果一覧の患者番号を押すと、選んだ患者の詳細画面へ遷移する。
+acceptance: 三つの入口で別の患者を選び、遷移後の患者番号・状態・表示条件が選択した患者と一致することを確認する。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

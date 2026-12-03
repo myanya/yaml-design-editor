@@ -4,13 +4,17 @@ screen: ITEM-SCREEN-1-2-5-4
 audience: hospital
 dataStage: registered
 condition: 自院が受入確定した患者を対象にする。別医療機関の閲覧不可と48時間の期限は既存仕様で別評価。
-display: 調整中の詳細項目に加え氏名・生年月日を表示する。原資料の同じ画面IDでも状態と閲覧医療機関で表示条件が異なる。
+display: 調整中の詳細項目に加え氏名・生年月日を表示する。原資料の同じ画面IDでも状態と閲覧医療機関で表示条件が異なる。 現在の対応状況は自院の回答・確定に連動し、未回答かつ未確定では「受入可否未回答」。
 navigation: defined
 transitions:
 - trigger: 画像
   target: ITEM-SCREEN-1-2-5-5
   specification: SPEC-R107
   retention: 自院が閲覧できる患者の登録済み画像を対象にする。
+- trigger: すべて表示
+  target: ITEM-SCREEN-1-2-5-6
+  specification: SPEC-R118
+  retention: 同じ患者の自院・他院の受入可否へ進む。別患者を混ぜない。
 inputs: []
 visibleModelFields:
 - care-case.id
@@ -29,14 +33,22 @@ specifications:
 - SPEC-R105
 - SPEC-R106
 - SPEC-R107
+- SPEC-R118
+- SPEC-R119
+- SPEC-R120
 capabilities:
 - CAP-V03
 - CAP-V13
+- CAP-V04
 sources:
 - FR-SCREEN-MEDICAL
 - FR-FIELD-ER
 - FR-F-1-2-5-4
 - FR-F-1-2-5-5
 - FR-F-1-2-5-6
-remaining: hospitalパラメータによる既存一覧の絞込みは認可ではない。専用の詳細画面と実認証・全経路の権限制御は未実現。
-review: DEC-17
+- FR-F-1-2-5-8
+- FR-F-1-2-5-9
+- FR-SCREEN-LISTS
+- FR-GUIDE-MEDICAL-DETAIL
+remaining: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。全表示文言と優先順は確認待ち。回答・確定・取り下げ画面の残条件は後続で分解する。
+review: DEC-18

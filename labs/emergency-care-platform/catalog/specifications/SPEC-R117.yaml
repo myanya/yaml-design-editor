@@ -1,0 +1,14 @@
+id: SPEC-R117
+title: 患者別の自院・他院の受入可否一覧
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-8
+sources:
+- FR-F-1-2-5-8
+- FR-FIELD-ER
+- FR-GUIDE-MEDICAL-DETAIL
+statement: 対象患者に紐づく受入可否レコードを一覧表示し、自院の回答と他院の回答をともに参照する。
+acceptance: 二患者・二医療機関の回答を用意し、選択患者の自院・他院の回答が表示され、別患者の回答は混在しないことを確認する。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

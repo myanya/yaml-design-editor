@@ -14,6 +14,7 @@ UX試験・レビュー・開発中に見つかった「今のタスクとは本
 
 | ID | 種類 | 起点 | 指摘 | 技術メモ（対応の当たり） | 状態 | 対応先 | 関わる機能 |
 |---|---|---|---|---|---|---|---|
+| UX-395 | 🛠 開発の基盤 | 2026-12-04 救急医療ラボの患者一覧・検索・受入可否の照合 | 自院回答はcare-response.answerであり、care-caseの項目ではない。同じ回答でも一覧は未回答時に空欄、詳細は未回答かつ未確定で「受入可否未回答」となる。SDKには項目の所有型だけでなく、患者・閲覧医療機関での選別と表示場所を保持する構成部品が欲しい。検索末尾や更新周期の未確定値も、暗黙の既定値へ変換しない。 | T-05の12に入力・出力・診断・完了条件を記録。画面の表示条件と認可・定期更新の実装、受入可否と受入確定を混同しない。 | 📋 | — | C-21 |
 | UX-393 | 🛠 開発の基盤 | 2026-12-03 救急医療ラボの入力項目・ER図・業務モデルの照合 | care-case.vitalsはyde-fieldとして参照できるが、入れ子のjcsをcare-case.vitals.jcsというIDにすると参照先がない。入力対応台帳では親の定義参照、値の場所vitals.jcs、定義原本care-types.yamlを組で記録した。SDKでは存在する定義IDを使い、架空のIDを生成せず子項目の場所と来歴を保ちたい。 | テーマT-05の10に入力・出力・診断・完了条件を記載。生成モデルが持つdeclarationsと型解決を利用し、YDEの索引規則をSDKで再実装しない。値の保持先を紐づけても要求の充足へ自動変更しない。 | 📋 | — | C-21 |
 | UX-394 | 🛠 開発の基盤 | 2026-12-03 救急医療ラボの登録前後・状態別患者詳細の照合 | 原画面1-2-5-4は調整中に氏名・生年月日を隠し、自院確定後には表示する。同じ画面IDだけで辞書を作ると片方の条件を上書きする。確認画面の未登録入力と、登録完了の保存済みレコードも同じ保持先へ対応づけただけでは区別できない。SDKには画面IDと条件を分けた契約、データ段階、遷移先・値の保持・表示/非表示をYDEの参照・検査へ出す構成部品が欲しい。 | T-05の11に入力・出力・診断・完了条件を記録。画面契約を業務Lifecycleへ暗黙変換せず、実装済み・充足・実行済みの評価も自動変更しない。 | 📋 | — | C-21 |
 | UX-392 | 🛠 開発の基盤 | 2026-12-01 救急医療ラボの外部基準調査とYDE用共通SDKの要望収集 | 同じ公式URLが新しい版を案内し、PDFのURL名と本文の改訂月が異なる例もあった。HTTP 403で本文を取得できない場合もある。URL・取得日時・本文の版・採用合意を分け、raw bytesとSHA-256を固定する補助がほしい。 | 例と現物はテーマT-05の9を参照。失敗応答をPDFとして登録せず、不明な掲載日を取得日で補わない。改版は既存ファイルを上書きせず差分にし、採用版や評価結果は自動更新しない。通常のYAML・ファイル・manifestを出力しSDKランタイムを不要にする。API表記は提案で未実装。 | 📋 | — | C-21 |
@@ -551,6 +552,31 @@ hiddenModelFields: [care-case.patientName, care-case.birthDate]
 期待する診断: 同じ契約内で表示と非表示が重なる項目、参照切れの遷移先、遷移ボタンなしの画面に追加されたボタンをYDEで検出する。未指定の遷移と禁止された遷移を同じ空配列だけで表さない。画面契約IDの重複は拒否し、原画面IDが同じ条件違いは保持する。
 完了条件: 条件違いの契約と前へ戻る入力保持を通常のYAMLへ出力し、原画面・要求・代替モデルから逆引きできる。画面遷移を業務状態遷移や保存操作へ暗黙変換しない。既知の表示/非表示の衝突はネイティブ制約、未確定の初期化方針は判断待ちとして残す。SDKがない環境でも編集・検証・レポート生成ができる。
 現物: [調整中の患者詳細](../labs/emergency-care-platform/catalog/screens/SCREEN-06.yaml)、[自院確定後の患者詳細](../labs/emergency-care-platform/catalog/screens/SCREEN-07.yaml)、[画面契約のスキーマ](../labs/emergency-care-platform/.yde/schemas/assurance/screen-contract.yaml)。
+
+#### 12. 項目の所属と選択文脈・表示場所を分ける（UX-395）
+
+調整中一覧の「自院の回答」は患者の項目ではなく、患者と閲覧医療機関で選ぶ回答の項目。患者別の全回答一覧は他院の回答も含む。同じanswerへの参照だけでは区別できず、未回答時の表示も一覧は空欄、詳細は未回答かつ未確定なら「受入可否未回答」となる。
+
+```python
+# SDKの提案例。選別・表示・未確定条件を記録するもので、認可やUI実装の完了ではない。
+own_answer = responses.for_case(current_case).for_hospital(current_hospital)
+list_screen.column(own_answer.answer, when_missing='')
+detail.status.when(no_own_answer & no_own_confirmation, text='受入可否未回答')
+search.by_patient_number(suffix_digits=True, minimum_digits=Unresolved('原資料に指定なし'))
+```
+
+案件の既存YAMLへの出力例（他の必須項目は省略）:
+
+```yaml
+id: SCREEN-09
+visibleModelFields: [care-case.id, care-response.answer]
+condition: 調整中の患者と、閲覧医療機関の自院回答を対象にする。更新間隔は未指定。
+display: 自院の受入可否回答を表示し、未回答は空欄。
+```
+
+期待する診断: care-case.answerのような別型の架空項目、患者または医療機関の選別の欠落、受入可否と受入確定の取り違えを生成元へ示す。未回答を全画面で同じ文言に変えない。選別が表現できない場合は差異と未実施計画を出し、汎用一覧があるだけで充足としない。
+完了条件: 参照先の所有型と必要な文脈を保持し、モデル項目の改名・削除を診断できる。YDEで表せる選別・表示と、未確定の検索条件/更新間隔を区別する。未確定値を空・0・既定周期で置き換えず、画面の対象条件を認可と混同しない。SDKなしでもYAMLから追跡・再検証できる。
+現物: [調整中一覧](../labs/emergency-care-platform/catalog/screens/SCREEN-09.yaml)、[患者別回答一覧](../labs/emergency-care-platform/catalog/screens/SCREEN-12.yaml)、[未回答の詳細文言](../labs/emergency-care-platform/catalog/specifications/SPEC-R120.yaml)、[資料照合](../labs/emergency-care-platform/assurance/decisions/DEC-18.yaml)。
 
 #### 次に設計するときの判断点
 

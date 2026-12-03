@@ -239,6 +239,31 @@ body: |
   完了条件: 条件違いの契約と前へ戻る入力保持を通常のYAMLへ出力し、原画面・要求・代替モデルから逆引きできる。画面遷移を業務状態遷移や保存操作へ暗黙変換しない。既知の表示/非表示の衝突はネイティブ制約、未確定の初期化方針は判断待ちとして残す。SDKがない環境でも編集・検証・レポート生成ができる。
   現物: [調整中の患者詳細](../labs/emergency-care-platform/catalog/screens/SCREEN-06.yaml)、[自院確定後の患者詳細](../labs/emergency-care-platform/catalog/screens/SCREEN-07.yaml)、[画面契約のスキーマ](../labs/emergency-care-platform/.yde/schemas/assurance/screen-contract.yaml)。
 
+  #### 12. 項目の所属と選択文脈・表示場所を分ける（UX-395）
+
+  調整中一覧の「自院の回答」は患者の項目ではなく、患者と閲覧医療機関で選ぶ回答の項目。患者別の全回答一覧は他院の回答も含む。同じanswerへの参照だけでは区別できず、未回答時の表示も一覧は空欄、詳細は未回答かつ未確定なら「受入可否未回答」となる。
+
+  ```python
+  # SDKの提案例。選別・表示・未確定条件を記録するもので、認可やUI実装の完了ではない。
+  own_answer = responses.for_case(current_case).for_hospital(current_hospital)
+  list_screen.column(own_answer.answer, when_missing='')
+  detail.status.when(no_own_answer & no_own_confirmation, text='受入可否未回答')
+  search.by_patient_number(suffix_digits=True, minimum_digits=Unresolved('原資料に指定なし'))
+  ```
+
+  案件の既存YAMLへの出力例（他の必須項目は省略）:
+
+  ```yaml
+  id: SCREEN-09
+  visibleModelFields: [care-case.id, care-response.answer]
+  condition: 調整中の患者と、閲覧医療機関の自院回答を対象にする。更新間隔は未指定。
+  display: 自院の受入可否回答を表示し、未回答は空欄。
+  ```
+
+  期待する診断: care-case.answerのような別型の架空項目、患者または医療機関の選別の欠落、受入可否と受入確定の取り違えを生成元へ示す。未回答を全画面で同じ文言に変えない。選別が表現できない場合は差異と未実施計画を出し、汎用一覧があるだけで充足としない。
+  完了条件: 参照先の所有型と必要な文脈を保持し、モデル項目の改名・削除を診断できる。YDEで表せる選別・表示と、未確定の検索条件/更新間隔を区別する。未確定値を空・0・既定周期で置き換えず、画面の対象条件を認可と混同しない。SDKなしでもYAMLから追跡・再検証できる。
+  現物: [調整中一覧](../labs/emergency-care-platform/catalog/screens/SCREEN-09.yaml)、[患者別回答一覧](../labs/emergency-care-platform/catalog/screens/SCREEN-12.yaml)、[未回答の詳細文言](../labs/emergency-care-platform/catalog/specifications/SPEC-R120.yaml)、[資料照合](../labs/emergency-care-platform/assurance/decisions/DEC-18.yaml)。
+
   #### 次に設計するときの判断点
 
   - 言語と配布単位、対応するYDE版、未知の拡張語彙の扱い。

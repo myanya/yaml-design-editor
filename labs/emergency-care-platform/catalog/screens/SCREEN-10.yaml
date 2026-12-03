@@ -1,0 +1,34 @@
+id: SCREEN-10
+title: 自院が受入確定した患者一覧
+screen: ITEM-SCREEN-1-2-5-2
+audience: hospital
+dataStage: registered
+condition: ナビゲーションから自院が受入確定した患者を表示する。認証済み所属医療機関と病院IDのパラメータ指定を区別する。
+display: 患者番号・登録日時・年齢・性別・主訴/その他既往歴等・救急隊。詳細画面の氏名・生年月日を一覧の指定列へ自動追加しない。
+navigation: defined
+transitions:
+- trigger: 患者番号
+  target: ITEM-SCREEN-1-2-5-4
+  specification: SPEC-R116
+  retention: 選択した患者番号と閲覧医療機関の文脈を引き継ぐ。詳細の可視範囲は別途確認する。
+inputs: []
+visibleModelFields:
+- care-case.id
+- care-case.registeredAt
+- care-case.age
+- care-case.sex
+- care-case.complaint
+- care-case.team
+hiddenModelFields: []
+specifications:
+- SPEC-R112
+- SPEC-R113
+- SPEC-R116
+capabilities:
+- CAP-V03
+sources:
+- FR-F-1-2-5-2
+- FR-SCREEN-LISTS
+- FR-FIELD-ER
+remaining: 既存の確定済み一覧は病院ID指定で代替するが、登録日時・救急隊の列が不足し、氏名・生年月日等の詳細向け項目を含む。専用一覧・認可・原遷移の実現とは扱わない。
+review: DEC-18

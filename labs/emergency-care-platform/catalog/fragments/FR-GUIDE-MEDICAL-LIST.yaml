@@ -1,0 +1,10 @@
+id: FR-GUIDE-MEDICAL-LIST
+title: 医療機関ガイドの末尾検索と自院回答表示
+source: SRC-07
+pdfPage: 3
+printedPage: 印刷頁番号なし（医療機関向けガイドのオモテ）
+location: 医療機関向け簡易ガイド・オモテ／手順2・右側の吹き出し・脚注1
+disposition: adopt
+review: reviewed
+reason: 患者番号末尾の数字による検索、一覧の未回答は空欄、手動更新の案内を確認。手動更新の案内を自動リロード不要の根拠としない。
+notes: DEC-18。本文とページ描画を照合。ガイド画面例の年代/消防本部・消防署は、機能一覧備考の2025-02-16変更で読み替える。

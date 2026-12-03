@@ -6,8 +6,8 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 8画面契約の12仕様をGAP-03と未実施計画へ対応づけた。既存の26操作・13閲覧を変更せず、専用画面との差を明示した。
-nextAction: 次の一覧・検索・回答画面の条件をモデルまたは根拠・確認先付きの差異へ対応づける。
+summary: 追加12仕様をGAP-03と未実施計画へ対応づけた。26操作・13閲覧を維持し、患者番号末尾検索・自院回答の結合・定期更新・現在の対応状況の表示の不足を明示した。
+nextAction: 次の操作画面の条件をモデルまたは根拠・確認先付きの差異へ対応づける。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
@@ -20,6 +20,7 @@ evidence:
 - output/input-field-mapping.md
 - assurance/decisions/DEC-17.yaml
 - output/screen-contracts.md
+- assurance/decisions/DEC-18.yaml
 references:
 - GAP-03
 - GAP-06

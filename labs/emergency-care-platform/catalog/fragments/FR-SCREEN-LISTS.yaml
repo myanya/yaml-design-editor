@@ -1,0 +1,10 @@
+id: FR-SCREEN-LISTS
+title: 患者一覧・検索・受入可否一覧の遷移
+source: SRC-06
+pdfPage: 2
+printedPage: '2'
+location: 医療機関向け環境の画面遷移図／画面1-2-5-1〜3、6・共通の遷移
+disposition: adopt
+review: reviewed
+reason: 三つの一覧から患者番号で詳細へ、詳細のすべて表示から受入可否へ進む。検索アイコンは共通ヘッダー。
+notes: DEC-18。本文とページ描画を照合。ガイド画面例の年代/消防本部・消防署は、機能一覧備考の2025-02-16変更で読み替える。

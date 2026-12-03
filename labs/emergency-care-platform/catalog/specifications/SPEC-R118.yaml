@@ -1,0 +1,12 @@
+id: SPEC-R118
+title: 患者詳細のすべて表示から受入可否一覧への遷移
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-SCREEN-LISTS
+- FR-GUIDE-MEDICAL-DETAIL
+statement: 患者詳細の「すべて表示」から、その患者の受入可否一覧へ進む。
+acceptance: 一覧へ移っても選択患者が引き継がれることを確認する。×やブラウザバックによる戻りの共通注記を併せて確認する。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

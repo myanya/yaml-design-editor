@@ -1,0 +1,13 @@
+id: SPEC-R110
+title: 調整中一覧の表示項目と自院回答の空欄
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-1
+sources:
+- FR-F-1-2-5-1
+- FR-GUIDE-MEDICAL-LIST
+statement: 調整中一覧に患者番号・登録日時・年齢・性別・主訴/その他既往歴等・救急隊・自院の受入可否回答を表示する。未回答の場合は一覧の回答欄を空欄とする。
+acceptance: 二つの医療機関で回答を変え、自院の回答だけが受入可/受入不可として表示され、未回答時は空欄であることを確認する。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

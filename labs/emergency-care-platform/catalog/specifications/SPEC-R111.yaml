@@ -1,0 +1,13 @@
+id: SPEC-R111
+title: 調整中一覧の定期自動リロード
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-1
+sources:
+- FR-F-1-2-5-1
+- FR-GUIDE-MEDICAL-LIST
+statement: 調整中一覧を継続して開いている間、可能な限り最新の状態を表示するため定期的に自動リロードする。
+acceptance: 別の利用者による登録・回答・確定を、手動更新せず一覧へ反映できるか確認する。間隔・更新遅延の基準は原資料に数値がなく、設計時に合意する。
+notes: DEC-18。年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。ガイドの操作条件と例示画面の旧表記を区別し、一覧・詳細・回答・確定を同一視しない。

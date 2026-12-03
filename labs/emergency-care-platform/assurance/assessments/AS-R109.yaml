@@ -1,0 +1,11 @@
+id: AS-R109
+title: 調整中患者一覧のホーム表示と対象条件
+specification: SPEC-R109
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 原仕様の一覧・検索・表示連動・遷移を一体としては未実装または未検証。既存の一覧や操作による代替、画面契約の構造検証を、この要求の実行済み・充足の証跡と扱わない。

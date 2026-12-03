@@ -113,6 +113,7 @@ root:
       type: ref
       idPatterns:
       - care-case.*
+      - care-response.*
       relation: screen-visible-field
   - key: hiddenModelFields
     label: 原画面で非表示とする保持項目
@@ -123,6 +124,7 @@ root:
       type: ref
       idPatterns:
       - care-case.*
+      - care-response.*
       relation: screen-hidden-field
   - key: specifications
     label: 対応する要求
