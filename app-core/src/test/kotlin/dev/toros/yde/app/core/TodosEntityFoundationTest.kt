@@ -416,7 +416,7 @@ class TodosEntityFoundationTest {
             "corrections: [{id: COR-900, target: ENT-todo, set: {unknown: true}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "未対応の属性"),
             "corrections: [{id: COR-900, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "型（TYP-）の制約と説明は", "業務モデル"),
             "corrections: [{id: COR-900, target: FLD-common.コメント.body, set: {maxLength: 55}, reason: 検査}]" to listOf("basic-types", "COR-900", "型の中の項目は、型の定義の一部です", "業務モデル"),
-            "corrections: [{id: COR-900, target: FLD-todo.category, set: {type: TYP-common.タグ参照}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "項目の型（参照先・基底の種類・選択肢）の変更は", "業務モデル"),
+            "corrections: [{id: COR-900, target: FLD-todo.category, set: {type: TYP-common.タグ参照}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "項目の型（参照先・基底の種類）の変更は", "業務モデル"),
             "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 200}, reason: 検査}]" to listOf("basic-entities", "COR-900", "業務モデルの maxLength: 100 より緩い"),
             "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-901, target: FLD-todo.title, set: {maxLength: 80}, reason: B}]" to listOf("basic-entities", "「FLD-todo.title」の maxLength に異なる個別指定"),
             "specifications: [{id: SPC-900, target: ENT-todo, rule: unknown, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "対応していない方式"),
@@ -582,12 +582,13 @@ class TodosEntityFoundationTest {
         val lineage = Generators.lineage(session).associateBy { it["id"] }
         fun concepts(id: String) = (lineage.getValue(id)["concepts"] as List<*>).map { it.toString().substringBefore(".") }.toSet()
         assertEquals(setOf("types", "entities"), concepts("basic-types"))
-        // basic-entities が型（types）を読むのは、検査だけ（再帰する型の配列の unique のキーを、その型の項目と照合する）。レコードは、エンティティ型と操作から作る
-        assertEquals(setOf("entities", "types", "actions"), concepts("basic-entities"))
+        // basic-entities が型（types）と状態（states）を読むのは、検査だけ（再帰する型の配列の unique のキーを、その型の項目と照合する。
+        // 選択肢を絞るオーバーライドが、状態が使う値を外していないかを検査する）。レコードは、エンティティ型と操作から作る
+        assertEquals(setOf("entities", "types", "states", "actions"), concepts("basic-entities"))
         assertEquals(emptySet(), concepts("basic-classes"))
         assertEquals(emptySet(), concepts("basic-final"))
         assertEquals(listOf("basic-values"), lineage.getValue("basic-types")["uses"])
-        assertEquals(listOf("basic-values"), lineage.getValue("basic-entities")["uses"])
+        assertEquals(listOf("basic-values", "basic-choices"), lineage.getValue("basic-entities")["uses"])
         // 確定の後の検証までの部分生成の計画は、この 5 本だけ（中間ファイルを作る定義は無い）
         val plan = Generators.plan(session, setOf("basic-final"))
         assertEquals(emptyList(), plan.errors)

@@ -3,11 +3,49 @@ name: 基本設計項目一覧（データ制約）
 description: >-
   業務モデルのデータ制約から、抽象システムモデルの「データ制約」を ID 付きレコードで作る（ADR-0042）。
   制約に設計 ID を振り、エンティティと、関係を持つ項目は ID で参照する。値はすべて業務モデルからコピーし、設計のオーバーライドは入れない。
-  オーバーライド後の業務モデルを通さず、業務モデルを直接読む
+  オーバーライド後の業務モデルを通さず、業務モデルを直接読む。
+  項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、制約の条件が名指しで使っていれば、レコードを作る前の検査（checks）が止める
 scope: business
 dependsOn:
   - basic-entities
+uses:
+  - basic-choices
 output: design/basic/final/rules.yaml
+checks:
+  # 選択肢を絞った項目（オーバーライドの values）の、外した値を、データ制約の条件が、名指しで使っていないこと。絞った項目が無ければ、何も評価しない。
+  # 読むのは、条件（rule.where）の equals・notEquals・oneOf。値の比較（check）の式と、配列の中の項目のパスは、対象にしない
+  - $fail:
+      $let:
+        narrowed:
+          $apply: narrowed-choices
+      $build:
+        $when:
+          - of: narrowed
+            path: '[0]'
+            exists: true
+        $then:
+          $apply: removed-uses
+          $with:
+            narrowed: $narrowed
+            uses:
+              $each: constraints
+              $bind: constraint
+              $flatten: true
+              $build:
+                $each: rule.where
+                $flatten: true
+                $build:
+                  $apply: named-values
+                  $with:
+                    subject:
+                      $copy: entity
+                      $of: constraint
+                    match:
+                      $copy: rule.match
+                      $of: constraint
+                    place:
+                      $format: データ制約 RUL-{id} の条件
+                      $of: constraint
 build:
   documentId: SYS-basic-rules
   rules:

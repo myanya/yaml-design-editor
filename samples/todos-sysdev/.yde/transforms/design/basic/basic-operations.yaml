@@ -5,31 +5,45 @@ description: >-
   操作・入力・前提・効果に設計 ID を振り、同じ段の項目（エンティティ・項目・型・状態と遷移・データ制約）は ID で参照する。条件や値の式は業務モデルのまま持つ。
   オーバーライド適用後の業務モデルを通さず、業務モデルを直接読む（型の制約と項目の型は、オーバーライドではなく業務モデルを直す）。
   操作への個別のオーバーライド（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す。
-  入力を項目へ直接書く効果で、入力の文字数と数の範囲が、書き込み先の項目（FLD- のレコード）より緩いときは、レコードを作る前の検査（checks）が止める
+  入力の選択肢を絞るオーバーライド（set の values＝残す値の一覧）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順と表示名のまま残す。
+  レコードを作る前の検査（checks）は、次を止める: 入力を項目へ直接書く効果で、入力の文字数と数の範囲・選択肢が、書き込み先の項目（FLD- のレコード）より緩い。
+  入力の選択肢を絞るオーバーライドの入力エラー（一覧でない値・空の一覧・重複・業務モデルの選択肢に無い値・enum でない入力・残す値に無い既定値）。
+  項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、前提の条件か、項目へ書く固定の値が、名指しで使っている
 scope: business
 dependsOn:
   - basic-document-input-gate
   - basic-entities
   - basic-states
   - basic-rules
+uses:
+  - basic-choices
 each: documents
 output: '{file}.yaml'
 input:
-  $apply: documents
-  $with:
-    composed:
-      $apply: composed-items
-      $with:
-        items:
-          $apply: derived-items
-        corrections:
-          $each:
-            $view: basic-operation-corrections-input
-          $build:
-            $copy: values.correction
+  $let:
+    # オーバーライド前の項目（業務モデルの操作ごとのレコード）
+    items:
+      $apply: derived-items
+  $build:
+    $apply: documents
+    $with:
+      items: $items
+      composed:
+        $apply: composed-items
+        $with:
+          items: $items
+          corrections:
+            $each:
+              $view: basic-operation-corrections-input
+            $build:
+              $copy: values.correction
 checks:
-  # 入力を項目へ直接書く効果で、入力の制約（文字数と数の範囲）が、書き込み先の項目より緩くないこと
+  # 入力を項目へ直接書く効果で、入力の制約（文字数と数の範囲・選択肢）が、書き込み先の項目より緩くないこと
   - $apply: inputs-within-items
+  # 入力（PRM-）の選択肢を絞るオーバーライド（values）の入力エラー: 残す値の一覧の形、業務モデルの選択肢に無い値、enum でない入力、残す値に無い初期値
+  - $apply: input-choice-checks
+  # 選択肢を絞った項目（FLD- の values のオーバーライド）の、外した値を、操作の前提の条件と、項目へ書く固定の値が、名指しで使っていないこと
+  - $apply: removed-choice-uses
 build:
   $copy: document
 rules:
@@ -910,12 +924,18 @@ rules:
                   collection: inputs
                   at:
                     $number: $index
+                  choices:
+                    $copy: values
+  # 入力 1 つへのオーバーライドの変更（属性ごと）。choices は、その入力の業務モデルの選択肢（enum でなければ「無い」）。
+  # 選択肢を絞る指定（values＝残す値の一覧）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順に並べる（規則ライブラリ basic-choices の choice-values。
+  # 一覧の形の誤りと、enum でない入力は、検査 input-choice-checks が止める）
   - id: member-entries
     with:
       - correction
       - owner
       - collection
       - at
+      - choices
     build:
       $eachEntry: set
       $of: correction
@@ -927,18 +947,43 @@ rules:
             - $at
             - $key
           value:
-            $copy: .
+            $first:
+              - $when:
+                  - path: $key
+                    equals: values
+                $then:
+                  $apply: choice-values
+                  $with:
+                    choices: $choices
+                    kept:
+                      $copy: .
+              - $copy: .
           priority: individual
           source:
             id:
               $copy: id
               $of: correction
             document: design/basic/inputs/operations/corrections.yaml
-  # 確定した項目を 1 ファイルずつにする。適用したオーバーライドがあれば、レコードに残す
+  # 確定した項目を 1 ファイルずつにする。適用したオーバーライドがあれば、レコードに残す。items は、オーバーライド前の項目（derived-items の出力）
   - id: documents
     with:
+      - items
       - composed
     build:
+      # 入力（PRM-）の、オーバーライド前の基底の種類と選択肢。検査 input-choice-checks が、選択肢を絞るオーバーライド（values）を、業務モデルの選択肢と照合するのに読む（文書には出ない）
+      derivedInputs:
+        $each: .
+        $of: items
+        $flatten: true
+        $build:
+          $each: inputs
+          $build:
+            id:
+              $copy: id
+            base:
+              $copy: base
+            values:
+              $copy: values
       documents:
         $each: records
         $of: composed
@@ -1151,7 +1196,7 @@ rules:
                 equals: $id
             $then:
               $copy: values.record
-  # 入力（キーが param）と、書き込み先の項目（item）の、文字数と数の範囲を比べる。入力を読まない値と、レコードの無い項目は、対象にしない
+  # 入力（キーが param）と、書き込み先の項目（item）の、文字数と数の範囲・選択肢を比べる。入力を読まない値と、レコードの無い項目は、対象にしない
   - id: write-violations
     with:
       - inputs
@@ -1181,26 +1226,55 @@ rules:
             - path: key
               equals: $param
           $then:
-            $eachEntry: .
-            $of: bounds
-            $flatten: true
-            $build:
-              - $apply: looser-input
-                $at: .
-                $of: input
-                $with:
-                  item:
-                    $copy: id
-                    $of: item
-                  attribute: $key
-                  bound:
-                    $copy: .
-                  value:
-                    $copy: '[$key]'
+            $concat:
+              - $eachEntry: .
+                $of: bounds
+                $flatten: true
+                $build:
+                  - $apply: looser-input
+                    $at: .
                     $of: input
-                  limit:
-                    $copy: '[$key]'
-                    $of: item
+                    $with:
+                      item:
+                        $copy: id
+                        $of: item
+                      attribute: $key
+                      bound:
+                        $copy: .
+                      value:
+                        $copy: '[$key]'
+                        $of: input
+                      limit:
+                        $copy: '[$key]'
+                        $of: item
+              # 選択肢: 入力の選択肢の値が、書き込み先の項目の選択肢に無い（項目の選択肢を絞るオーバーライドは、操作の入力には届かない）
+              - $when:
+                  - of: item
+                    path: values[0]
+                    exists: true
+                $then:
+                  $let:
+                    allowed:
+                      $each: values
+                      $of: item
+                      $build:
+                        $copy: value
+                  $build:
+                    $each: values
+                    $build:
+                      $when:
+                        - not:
+                            path: value
+                            oneOf: $allowed
+                      $then:
+                        $format: '操作の入力 {i} の選択肢の値 {value} が、書き込み先の項目 {f} の選択肢にありません。入力が通した値を、項目に保存できません。項目の選択肢を絞るオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 {i}）の values でも、残す値を、項目の選択肢にある値に絞ります'
+                        $with:
+                          i:
+                            $copy: id
+                            $of: input
+                          f:
+                            $copy: id
+                            $of: item
   # 入力の制約 1 つ（attribute）が、項目より緩ければ、その文面。項目に制約（limit）があり、入力に無いか、入力の値（value）のほうが緩いとき。前提: いまの場所は入力
   - id: looser-input
     with:
@@ -1257,3 +1331,271 @@ rules:
               $first:
                 - $number: $limit
                 - $limit
+  # 入力（PRM-）の選択肢を絞るオーバーライド（set の values）の入力エラー。前提: いまの場所は、input の結果
+  # （documents＝オーバーライドを適用した操作のレコード、derivedInputs＝入力の、オーバーライド前の基底の種類と選択肢）
+  - id: input-choice-checks
+    build:
+      $fail:
+        $let:
+          result:
+            $copy: .
+        $build:
+          $each:
+            $view: basic-operation-corrections-input
+          $bind: row
+          $flatten: true
+          $build:
+            $when:
+              - path: values.correction.set.values
+                exists: true
+              - path: values.correction.target
+                is: string
+            $then:
+              $apply: input-choice-violations
+              $at: values.correction
+              $with:
+                derived:
+                  $apply: first
+                  $with:
+                    items:
+                      $each: derivedInputs
+                      $of: result
+                      $build:
+                        $when:
+                          - path: id
+                            equals:
+                              $copy: values.correction.target
+                              $of: row
+                        $then:
+                          $copy: .
+                record:
+                  $apply: first
+                  $with:
+                    items:
+                      $each: documents
+                      $of: result
+                      $flatten: true
+                      $build:
+                        $each: document.inputs
+                        $build:
+                          $when:
+                            - path: id
+                              equals:
+                                $copy: values.correction.target
+                                $of: row
+                          $then:
+                            $copy: .
+  # オーバーライド 1 件の違反の文面（配列）。前提: いまの場所は、オーバーライド（{id, target, set}。set に values がある）。
+  # derived は、対象の入力の、オーバーライド前の基底の種類と選択肢、record は、オーバーライドを適用した入力のレコード（対象の入力が無ければ、どちらも「無い」で、
+  # 対象の無いオーバーライドとして、input の $compose が止める）
+  - id: input-choice-violations
+    with:
+      - derived
+      - record
+    build:
+      $let:
+        correction:
+          $copy: .
+        kept:
+          $each: set.values
+          $build:
+            $when:
+              - path: .
+                is: [string, number, boolean]
+              - path: .
+                empty: false
+            $then:
+              $copy: .
+        # 一覧の要素のうち、値 1 つでないもの（あれば、一覧の形の誤りだけを報告する）
+        invalid:
+          $each: set.values
+          $build:
+            $when:
+              - or:
+                  - path: .
+                    is: [array, map, 'null']
+                  - path: .
+                    empty: true
+            $then: true
+      $build:
+        $concat:
+          # enum でない入力
+          - - $when:
+                - of: derived
+                  path: id
+                  exists: true
+                - not:
+                    of: derived
+                    path: base
+                    equals: enum
+              $then:
+                $format: 'オーバーライド {id}（対象 {target} の values）は受け付けません。values を指定できるのは、基底の種類が enum の入力です（この入力の基底の種類は {b}）'
+                $with:
+                  b:
+                    $first:
+                      - $copy: base
+                        $of: derived
+                      - 指定なし
+          # 残す値の一覧の形と、業務モデルの選択肢にある値か
+          - $apply: choice-list-violations
+            $at: set.values
+            $with:
+              entry:
+                $format: オーバーライド {id}（対象 {target} の values）
+              choices:
+                $when:
+                  - of: derived
+                    path: base
+                    equals: enum
+                $then:
+                  $copy: values
+                  $of: derived
+          # 既定値・はじめの値（決まった値のとき）が、残す値に無い
+          - $when:
+              - of: kept
+                path: '[0]'
+                exists: true
+              - of: invalid
+                path: '[0]'
+                exists: false
+            $then:
+              $let:
+                names:
+                  default: 既定値（default）
+                  initial: はじめの値（initial）
+              $build:
+                $eachEntry: .
+                $of: names
+                $flatten: true
+                $build:
+                  $let:
+                    value:
+                      $copy: '[$key]'
+                      $of: record
+                  $build:
+                    - $when:
+                        - path: $value
+                          is: [string, number, boolean]
+                        - path: $value
+                          empty: false
+                        - not:
+                            path: $value
+                            oneOf: $kept
+                      $then:
+                        $format: 'オーバーライド {i}（対象 {t} の values）を適用すると、入力の{n} {v} が、残す値に含まれなくなります。その値を残すか、{k} も、残す値のどれかにオーバーライドします'
+                        $with:
+                          i:
+                            $copy: id
+                            $of: correction
+                          t:
+                            $copy: target
+                            $of: correction
+                          'n':
+                            $copy: .
+                          v: $value
+                          k: $key
+  # 選択肢を絞った項目（FLD- の values のオーバーライド）の、外した値を、操作が名指しで使っていないこと。前提: いまの場所は、input の結果（documents）。
+  # 読むのは、前提の条件（rule.where の equals・notEquals・oneOf）と、効果が項目へ書く固定の値。項目からコピーする値・式で決まる値は、実行時に決まるので、対象にしない。
+  # 絞った項目が無ければ、何も評価しない
+  - id: removed-choice-uses
+    build:
+      $fail:
+        $let:
+          narrowed:
+            $apply: narrowed-choices
+        $build:
+          $when:
+            - of: narrowed
+              path: '[0]'
+              exists: true
+          $then:
+            $apply: removed-uses
+            $with:
+              narrowed: $narrowed
+              uses:
+                $each: documents
+                $bind: operation
+                $flatten: true
+                $build:
+                  $concat:
+                    - $each: document.preconditions
+                      $bind: precondition
+                      $flatten: true
+                      $build:
+                        $each: rule.where
+                        $flatten: true
+                        $build:
+                          $apply: named-values
+                          $with:
+                            subject:
+                              $copy: document.subject
+                              $of: operation
+                            match:
+                              $copy: rule.match
+                              $of: precondition
+                            place:
+                              $format: 操作 {o} の前提 {id} の条件
+                              $of: precondition
+                              $with:
+                                o:
+                                  $copy: document.id
+                                  $of: operation
+                    - $each: document.effects
+                      $flatten: true
+                      $build:
+                        $apply: fixed-writes
+                        $with:
+                          effect:
+                            $copy: .
+                          operation:
+                            $copy: document.id
+                            $of: operation
+  # 効果 1 つが、項目へ書く固定の値（[{item, value, place}]）。前提: いまの場所は効果（effect も同じ）。値が、文字・数・真偽値の定数のものだけ
+  # （受け取った値 $名前 と、式 {$copy…} は、対象にしない）。書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は item、書く項目の配列 written は、キーごとの項目）
+  - id: fixed-writes
+    with:
+      - effect
+      - operation
+    build:
+      $concat:
+        - - $when:
+              - path: op
+                equals: set
+              - path: item
+                exists: true
+              - path: written
+                exists: false
+              - path: value
+                is: [string, number, boolean]
+              - path: value
+                matches: ^[^$].*
+            $then:
+              item:
+                $copy: item
+              value:
+                $copy: value
+              place:
+                $format: 操作 {o} の効果 {id}
+                $with:
+                  o: $operation
+        - $each: written
+          $build:
+            $when:
+              - path: value
+                is: [string, number, boolean]
+              - path: value
+                matches: ^[^$].*
+            $then:
+              item:
+                $apply: written-item
+                $with:
+                  effect: $effect
+              value:
+                $copy: value
+              place:
+                $format: 操作 {o} の効果 {e}（書く項目 {key}）
+                $with:
+                  o: $operation
+                  e:
+                    $copy: id
+                    $of: effect

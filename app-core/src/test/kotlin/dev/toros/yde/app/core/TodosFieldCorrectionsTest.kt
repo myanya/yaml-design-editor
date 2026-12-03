@@ -9,6 +9,7 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -126,8 +127,8 @@ class TodosFieldCorrectionsTest {
     fun `型の中の項目と型の変更と緩める指定と競合と消えた対象では 原因の分かるエラーで止まる`() = copy(extra = true) { dir ->
         val inputs = listOf(
             "[{id: COR-200, target: FLD-extra.part.note, set: {maxLength: 80}, reason: 型の中の項目}]" to listOf("basic-types", "COR-200", "FLD-extra.part.note", "型の中の項目は、型の定義の一部です"),
-            "[{id: COR-200, target: FLD-todo.title, set: {type: TYP-common.文章}, reason: 型の変更}]" to listOf("basic-document-input-gate", "COR-200", "項目の型（参照先・基底の種類・選択肢）の変更は", "業務モデル"),
-            "[{id: COR-200, target: FLD-todo.status, set: {values: [OPEN]}, reason: 選択肢の変更}]" to listOf("basic-document-input-gate", "COR-200", "項目の型（参照先・基底の種類・選択肢）の変更は"),
+            "[{id: COR-200, target: FLD-todo.title, set: {type: TYP-common.文章}, reason: 型の変更}]" to listOf("basic-document-input-gate", "COR-200", "項目の型（参照先・基底の種類）の変更は", "業務モデル"),
+            "[{id: COR-200, target: FLD-todo.title, set: {base: text}, reason: 基底の種類の変更}]" to listOf("basic-document-input-gate", "COR-200", "項目の型（参照先・基底の種類）の変更は"),
             "[{id: COR-200, target: FLD-extra.left.note, set: {maxLength: 150}, reason: 型より広い}]" to listOf("basic-entities", "COR-200", "FLD-extra.left.note", "業務モデルの maxLength: 100 より緩い"),
             "[{id: COR-200, target: FLD-extra.code, set: {minLength: 2}, reason: 短くする}]" to listOf("basic-entities", "COR-200", "FLD-extra.code の minLength: 2", "業務モデルの minLength: 3 より緩い", "いまより大きい値にする"),
             "[{id: COR-200, target: FLD-extra.count, set: {min: 0}, reason: 下限を下げる}]" to listOf("basic-entities", "COR-200", "FLD-extra.count の min: 0", "業務モデルの min: 1 より緩い", "いまより大きい値にする"),
@@ -665,6 +666,283 @@ class TodosFieldCorrectionsTest {
         )) assertTrue(nested.errors.any { error -> expected.all { it in error } }, "$expected: ${nested.errors}")
     }
 
+    // --- 選択肢を絞るオーバーライド（set の values＝残す値の一覧） ---
+
+    /** 操作へのオーバーライド（人が書く入力）を、コピーに書く。 */
+    private fun operationCorrections(dir: Path, corrections: String) {
+        val file = dir.resolve("design/basic/inputs/operations/corrections.yaml")
+        val text = Files.readString(file)
+        assertTrue(Regex("(?m)^corrections: .*$").containsMatchIn(text))
+        Files.writeString(file, text.replace(Regex("(?m)^corrections: .*$"), Regex.escapeReplacement("corrections: $corrections")))
+    }
+    /** 試験用のエンティティ型 choice（選択肢の項目・データ制約・操作）と、それを読む一覧・クロス集計を、業務モデルに追加したコピー。 */
+    private fun copyChoice(block: (Path) -> Unit) = copy { dir ->
+        Files.writeString(dir.resolve(".yde/schemas/business/choice.yaml"), choiceSchema + "\n")
+        Files.writeString(dir.resolve(".yde/views/business/choice-by-level.yaml"), choiceView + "\n")
+        Files.writeString(dir.resolve(".yde/views/business/choice-level-matrix.yaml"), choiceMatrix + "\n")
+        val dashboard = dir.resolve(".yde/views/business/todo-dashboard.yaml")
+        val sections = Files.readString(dashboard)
+        assertTrue("  - id: all\n" in sections)
+        Files.writeString(dashboard, sections.replace("  - id: all\n", choiceSections + "\n  - id: all\n"))
+        block(dir)
+    }
+
+    @Test
+    fun `選択肢を絞るオーバーライドは 残す値だけを業務モデルの順と表示名でレコードに残し 詳細画面と DDL の CHECK まで届く`() = copy { dir ->
+        // 状態の履歴の「前の状態」（実行時に、いまの状態を写す値）を、遷移の元になる状態だけに絞る。残す値は、書いた順でなく、業務モデルの順に並ぶ
+        Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"),
+            "corrections: [{id: COR-201, target: FLD-todo.history.item.from, set: {values: [SUSPENDED, OPEN, IN_PROGRESS]}, reason: 遷移の元になる状態だけ}]\n")
+        val session = WorkspaceSession(FileSystemDocumentStore(dir))
+        val plan = Generators.plan(session, emptySet())
+        val records = records(plan)
+        val from = records.getValue("FLD-todo.history.item.from")
+        assertEquals(listOf("OPEN" to "未着手", "IN_PROGRESS" to "対応中", "SUSPENDED" to "中断"), rows(from, "values").map { it["value"] to it["label"] })
+        assertEquals("present", (from["attributeStates"] as Map<*, *>)["values"])
+        assertEquals(listOf("COR-201"), corrections(from))
+        assertEquals(mapOf("values" to listOf("SUSPENDED", "OPEN", "IN_PROGRESS")), rows(from, "origins").single { it["kind"] == "correction" }["value"], "根拠には、書いた一覧のまま残す")
+        assertEquals(5, rows(records.getValue("FLD-todo.history.item.to"), "values").size, "ほかの項目と、共有の型は変わらない")
+        // 後段: 変わるのは、エンティティのレコードと、選択肢の表示名を持つ詳細画面（画面設計と、Web の確定設定）だけ
+        assertEquals(
+            listOf("design/basic/final/entities/todo.yaml", "design/detail/final/application-web.yaml", "design/detail/final/screen-designs/details/todo.yaml"),
+            plan.updated.map { it.value }.sorted(),
+        )
+        assertEquals(emptyList(), plan.created + plan.deleted)
+        val screen = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/details/todo.yaml" }.text
+        assertTrue(Regex("""- item: from\n +label: 前の状態\n +labels:\n +- value: OPEN\n +label: 未着手\n +- value: IN_PROGRESS\n +label: 対応中\n +- value: SUSPENDED\n +label: 中断\n +- item: to\n""").containsMatchIn(screen), screen)
+        // テーブルの CHECK 制約は、テーブル設計書のビューが、導出元の項目のレコードから読む（テーブルの確定項目は変わらない）
+        assertTrue(session.apply(plan.transaction).ok)
+        assertTrue(session.save().ok)
+        val ws = Workspace.open(dir)
+        val ddl = Reports.run(assertNotNull(Reports.load(dir).report("ddl")), emptyMap(), Views.load(dir, ws.schemas), ws.index, ws::treeOf, ws::schemaFor).text
+        assertTrue("  from_ VARCHAR CHECK (from_ IN ('OPEN', 'IN_PROGRESS', 'SUSPENDED')),\n" in ddl, ddl)
+        assertTrue("  to_ VARCHAR NOT NULL CHECK (to_ IN ('OPEN', 'IN_PROGRESS', 'SUSPENDED', 'CLOSED', 'CANCELED')),\n" in ddl, ddl)
+    }
+
+    @Test
+    fun `操作の入力の選択肢を絞るオーバーライドは 入力のレコードに残り 項目だけを絞ると 入力が項目より広いので止まる`() = copyChoice { dir ->
+        fun inputs(plan: dev.toros.yde.workspace.GenerationPlan) = run {
+            assertEquals(emptyList(), plan.errors)
+            rows(raw(plan.outputs.single { it.generator == "basic-operations" && it.document.value.endsWith("/set-choice.yaml") }.text), "inputs").associateBy { it["key"] }
+        }
+        // 入力（PRM-）の選択肢: 残す値だけが、業務モデルの順と表示名で残る
+        operationCorrections(dir, "[{id: COR-801, target: PRM-set-choice.level, set: {values: [MID, HIGH]}, reason: 低は選ばせない}]")
+        val narrowed = plan(dir, "[]", target = "basic-operations")
+        assertEquals(listOf("HIGH" to "高", "MID" to "中"), rows(inputs(narrowed).getValue("level"), "values").map { it["value"] to it["label"] })
+        val document = raw(narrowed.outputs.single { it.generator == "basic-operations" && it.document.value.endsWith("/set-choice.yaml") }.text)
+        assertEquals(listOf(listOf("COR-801")), rows(document, "decisions").filter { (it["path"] as List<*>).last() == "values" }.map { it["by"] })
+        // 項目（FLD-）だけを絞ると、入力が通した値を項目に保存できないので、basic-operations の検査（checks）が止める
+        operationCorrections(dir, "[]")
+        val field = "[{id: COR-201, target: FLD-choice.plain, set: {values: [a, c]}, reason: b は使わない}]"
+        assertEquals(
+            listOf("basic-operations: 操作の入力 PRM-set-choice.plain の選択肢の値 b が、書き込み先の項目 FLD-choice.plain の選択肢にありません。入力が通した値を、項目に保存できません。" +
+                "項目の選択肢を絞るオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 PRM-set-choice.plain）の values でも、残す値を、項目の選択肢にある値に絞ります"),
+            plan(dir, field, target = "basic-operations").errors,
+        )
+        // 文面のとおりに、操作へのオーバーライドで入力も同じ値に絞ると通る
+        operationCorrections(dir, "[{id: COR-801, target: PRM-set-choice.plain, set: {values: [c, a]}, reason: 項目に合わせる}]")
+        assertEquals(listOf("a", "c"), rows(inputs(plan(dir, field, target = "basic-operations")).getValue("plain"), "values").map { it["value"] })
+    }
+
+    @Test
+    fun `選択肢を絞る指定の入力エラーは 部分生成でも 文面を指定して止まる`() = copyChoice { dir ->
+        fun stopped(target: String, reason: String) = "オーバーライド COR-900（対象 $target の values）は受け付けません。$reason"
+        val notList = "values は、残す値の一覧で書きます（例 [HIGH, LOW]。値 1 つ・マップ・null・真偽値は書けません）"
+        val notScalar = "values の一覧の要素は、残す値（選択肢の value）だけです（配列・マップ・null・空文字は書けません）"
+        val unknown = "は、業務モデルの選択肢にありません。values は、選択肢を絞るだけです（値の種類も、業務モデルの値と同じにします。選択肢が文字なら、文字で書きます）。" +
+            "選択肢を追加するときは、業務モデル（.yde/schemas/business）を直します"
+        // 項目（FLD-）: basic-entities の検査（checks）が止める
+        val fields = listOf(
+            "FLD-choice.level, set: {values: HIGH}" to stopped("FLD-choice.level", notList),
+            "FLD-choice.level, set: {values: {HIGH: true}}" to stopped("FLD-choice.level", notList),
+            "FLD-choice.level, set: {values: null}" to stopped("FLD-choice.level", notList),
+            "FLD-choice.level, set: {values: true}" to stopped("FLD-choice.level", notList),
+            "FLD-choice.level, set: {values: []}" to stopped("FLD-choice.level", "values には、残す値を 1 つ以上書きます（空の一覧は書けません。項目を使わないようにするときは、業務モデル（.yde/schemas/business）を直します）"),
+            "FLD-choice.level, set: {values: [HIGH, [MID]]}" to stopped("FLD-choice.level", notScalar),
+            "FLD-choice.level, set: {values: [HIGH, {value: MID}]}" to stopped("FLD-choice.level", notScalar),
+            "FLD-choice.level, set: {values: [HIGH, null]}" to stopped("FLD-choice.level", notScalar),
+            "FLD-choice.level, set: {values: [HIGH, '']}" to stopped("FLD-choice.level", notScalar),
+            "FLD-choice.level, set: {values: [HIGH, HIGH, MID]}" to stopped("FLD-choice.level", "values の一覧に、同じ値 HIGH が 2 回以上あります。残す値は、1 回ずつ書きます"),
+            // 選択肢の追加はできない。値の種類（文字と数）も、業務モデルの値と同じであること
+            "FLD-choice.level, set: {values: [HIGH, MID, TOP]}" to stopped("FLD-choice.level", "値 TOP $unknown"),
+            "FLD-choice.digit, set: {values: [1]}" to stopped("FLD-choice.digit", "値 1 $unknown"),
+            "FLD-choice.name, set: {values: [a]}" to stopped("FLD-choice.name", "values を指定できるのは、基底の種類が enum の項目です（この項目の基底の種類は string）"),
+            // 絞った結果と合わない設計: 残す値に無い初期値・選択肢ごとの項目（cases）を持つ値・状態が使う値
+            "FLD-choice.level, set: {values: [HIGH, LOW]}" to
+                "オーバーライド COR-900（対象 FLD-choice.level の values）を適用すると、初期値 MID が、残す値に含まれなくなります。初期値にしている値を残すか、default も、残す値のどれかにオーバーライドします",
+            "FLD-choice.level, set: {values: [HIGH, MID], default: LOW}" to
+                "オーバーライド COR-900（対象 FLD-choice.level の values）を適用すると、初期値 LOW が、残す値に含まれなくなります。初期値にしている値を残すか、default も、残す値のどれかにオーバーライドします",
+            "FLD-choice.mode, set: {values: [y]}" to stopped("FLD-choice.mode", "外す値 x には、その値のときだけの項目（cases）があります。選択肢ごとの項目を持つ値は、オーバーライドでは外せません。" +
+                "値を外すときは、業務モデル（.yde/schemas/business）を直します"),
+            "FLD-todo.status, set: {values: [OPEN, IN_PROGRESS, SUSPENDED, CLOSED]}" to stopped("FLD-todo.status", "FLD-todo.status は状態の項目で、状態 todo-CANCELED（値 CANCELED）が、外した値を使います。" +
+                "状態が使う値は、外せません（状態と遷移・履歴・操作の前提が、その値を使います）。状態を減らすときは、業務モデル（.yde/schemas/business）の振る舞いと選択肢を直します"),
+        )
+        for ((change, expected) in fields) {
+            val plan = plan(dir, "[{id: COR-900, target: $change, reason: 検査}]")
+            assertEquals(listOf("basic-entities: $expected"), plan.errors, change)
+            assertTrue(plan.transaction.operations.isEmpty(), change)
+        }
+        // 初期値も、残す値のどれかにすれば通る。値の種類が同じなら通る
+        val applied = records(dir, "[{id: COR-900, target: FLD-choice.level, set: {values: [HIGH, LOW], default: HIGH}, reason: 検査}, {id: COR-901, target: FLD-choice.digit, set: {values: ['2']}, reason: 検査}]")
+        assertEquals(listOf("HIGH", "LOW"), rows(applied.getValue("FLD-choice.level"), "values").map { it["value"] })
+        assertEquals(listOf("2"), rows(applied.getValue("FLD-choice.digit"), "values").map { it["value"] })
+        // 型（TYP-）と、型の中の項目への指定は、今までの検査が止める（型から作る共有の定義は、型のまま）
+        for ((change, expected) in listOf(
+            "TYP-common.ステータス, set: {values: [OPEN]}" to listOf("basic-document-input-gate", "COR-900", "型（TYP-）の制約と説明は"),
+            "FLD-choice.選択の形.level, set: {values: [HIGH]}" to listOf("basic-types", "COR-900", "型の中の項目は、型の定義の一部です"),
+        )) {
+            val errors = plan(dir, "[{id: COR-900, target: $change, reason: 検査}]").errors
+            assertTrue(errors.any { error -> expected.all { it in error } }, "$change: $errors")
+        }
+        // 操作の入力（PRM-）: basic-operations の検査（checks）が止める。操作（ACT-）への指定は、入力バリデーションが止める
+        val inputs = listOf(
+            "PRM-set-choice.plain, set: {values: a}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", notList)),
+            "PRM-set-choice.plain, set: {values: []}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", "values には、残す値を 1 つ以上書きます（空の一覧は書けません。項目を使わないようにするときは、業務モデル（.yde/schemas/business）を直します）")),
+            "PRM-set-choice.plain, set: {values: [a, [c]]}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", notScalar)),
+            "PRM-set-choice.plain, set: {values: [c, c]}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", "values の一覧に、同じ値 c が 2 回以上あります。残す値は、1 回ずつ書きます")),
+            "PRM-set-choice.plain, set: {values: [c, d]}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", "値 d $unknown")),
+            "PRM-set-choice.count, set: {values: [1]}" to listOf("basic-operations: " + stopped("PRM-set-choice.count", "values を指定できるのは、基底の種類が enum の入力です（この入力の基底の種類は int）")),
+            "PRM-set-choice.plain, set: {values: [a, b]}" to listOf("basic-operations: オーバーライド COR-900（対象 PRM-set-choice.plain の values）を適用すると、入力の既定値（default） c が、残す値に含まれなくなります。" +
+                "その値を残すか、default も、残す値のどれかにオーバーライドします"),
+        )
+        for ((change, expected) in inputs) {
+            operationCorrections(dir, "[{id: COR-900, target: $change, reason: 検査}]")
+            assertEquals(expected, plan(dir, "[]", target = "basic-operations").errors, change)
+        }
+        operationCorrections(dir, "[{id: COR-900, target: ACT-set-choice, set: {values: [a]}, reason: 検査}]")
+        assertTrue(plan(dir, "[]", target = "basic-operations").errors.any { "操作（ACT-）で置き換えられるのは、名称・説明・入力の送り方です（入力の制約と選択肢は、入力 PRM- を対象にします）" in it })
+    }
+
+    @Test
+    fun `外した値を名指しで使うデータ制約と一覧と操作は その値を読む段の検査が止める`() = copyChoice { dir ->
+        fun used(place: String, item: String, value: String) = "${place}が、項目 $item の値 $value を使っていますが、オーバーライド COR-900（対象 $item の values）が、この値を選択肢から外しています。" +
+            "外した値を使う設計は、成り立ちません。オーバーライドでこの値を残すか、業務モデル（.yde/schemas/business）で、この値を使わないようにします"
+        fun errors(change: String, target: String) = plan(dir, "[{id: COR-900, target: $change, reason: 検査}]", target = target).errors
+        // データ制約の条件（equals）
+        assertEquals(listOf("basic-rules: " + used("データ制約 RUL-low-has-name の条件", "FLD-choice.level", "LOW")), errors("FLD-choice.level, set: {values: [HIGH, MID]}", "basic-rules"))
+        // 一覧の条件（notEquals）・セクションの条件（equals）・クロス集計の軸・入れ子の条件（or と not の中の equals・oneOf）
+        assertEquals(
+            listOf("basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choices の条件", "FLD-choice.level", "LOW"),
+                "basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choice-levels の集計の軸", "FLD-choice.level", "LOW")),
+            errors("FLD-choice.level, set: {values: [HIGH, MID]}", "basic-queries"),
+        )
+        assertEquals(
+            listOf("basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choices のセクションの条件", "FLD-choice.level", "HIGH"),
+                "basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choice-levels の集計の軸", "FLD-choice.level", "HIGH")),
+            errors("FLD-choice.level, set: {values: [MID, LOW]}", "basic-queries"),
+        )
+        assertEquals(listOf("basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choices の条件", "FLD-choice.plain", "a")), errors("FLD-choice.plain, set: {values: [b, c]}", "basic-queries"))
+        assertEquals(listOf("basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choices の条件", "FLD-choice.plain", "c")), errors("FLD-choice.plain, set: {values: [a, b]}", "basic-queries"))
+        // 操作: 項目へ書く固定の値（配列に追加する要素の項目も）と、前提の条件。入力も同じ値に絞っておく（入力が項目より広い、という別のエラーを出さない）
+        assertEquals(listOf("basic-operations: " + used("操作 ACT-reset-choice の効果 EFF-reset-choice.02（書く項目 kind）", "FLD-choice.marks.item.kind", "q")), errors("FLD-choice.marks.item.kind, set: {values: [p, r]}", "basic-operations"))
+        assertEquals(listOf("basic-operations: " + used("操作 ACT-reset-choice の効果 EFF-reset-choice.03", "FLD-choice.digit", "2")), errors("FLD-choice.digit, set: {values: ['1']}", "basic-operations"))
+        operationCorrections(dir, "[{id: COR-801, target: PRM-set-choice.plain, set: {values: [a, b], default: a}, reason: 項目に合わせる}]")
+        assertEquals(listOf("basic-operations: " + used("操作 ACT-set-choice の前提 PRE-set-choice.not-plain-c の条件", "FLD-choice.plain", "c")), errors("FLD-choice.plain, set: {values: [a, b]}", "basic-operations"))
+        // 使っていない値だけを外すなら通る
+        operationCorrections(dir, "[]")
+        for (target in listOf("basic-rules", "basic-queries", "basic-operations")) {
+            assertEquals(emptyList(), errors("FLD-choice.marks.item.kind, set: {values: [q, p]}", target), target)
+        }
+    }
+
+    private val choiceSchema = """
+        id: choice
+        kind: document
+        match: choice/*.yaml
+        entity: {type: choice, defines: true}
+        definitions:
+          選択の形:
+            type: object
+            fields:
+              - {key: id, type: id}
+              - {key: name, type: string, maxLength: 20}
+              - {key: level, label: 水準, type: enum, values: [{value: HIGH, label: 高}, {value: MID, label: 中}, {value: LOW, label: 低}], default: MID}
+              - {key: plain, type: enum, values: [a, b, c]}
+              - {key: mode, type: enum, values: [x, y], cases: {x: [{key: note, type: string}]}}
+              - {key: digit, type: enum, values: ['1', '2']}
+              - {key: count, type: int, min: 1, max: 10}
+              - {key: marks, type: array, item: {type: object, fields: [{key: kind, type: enum, values: [p, q, r]}]}}
+            constraints:
+              - id: low-has-name
+                description: 低い水準には名前があること
+                where: [{path: level, equals: LOW}, {path: name, exists: false}]
+                expect: absent
+                level: error
+                message: "{id} に名前がありません"
+        root:
+          type: 選択の形
+        actions:
+          - id: set-choice
+            label: 水準を変える
+            target: {entity: choice}
+            params:
+              - {key: level, label: 水準, type: enum, values: [{value: HIGH, label: 高}, {value: MID, label: 中}, {value: LOW, label: 低}], required: true}
+              - {key: count, label: 数, type: int, min: 1, max: 10}
+              - {key: plain, label: 種類, type: enum, values: [a, b, c], default: c}
+            require:
+              - id: not-plain-c
+                match: [{node: {entity: choice, bind: c}}]
+                where: [{of: c, path: plain, oneOf: [a, c]}]
+                expect: exists
+                message: "{id} は変えられません"
+            do:
+              - set: {in: {schemaId: choice}, path: level, value: ${'$'}level, of: self}
+              - set: {in: {schemaId: choice}, path: count, value: ${'$'}count, of: self}
+              - set: {in: {schemaId: choice}, path: plain, value: ${'$'}plain, of: self}
+          - id: reset-choice
+            label: 水準を戻す
+            target: {entity: choice}
+            do:
+              - set: {in: {schemaId: choice}, path: level, value: LOW, of: self}
+              - insert: {in: {schemaId: choice}, path: marks, value: {kind: q}, of: self}
+              - set: {in: {schemaId: choice}, path: digit, value: '2', of: self}
+    """.trimIndent()
+    private val choiceView = """
+        id: choice-by-level
+        name: 水準別
+        rows:
+          match:
+            - node: {entity: choice, bind: c}
+          where:
+            - {of: c, path: level, notEquals: LOW}
+            - or:
+                - {of: c, path: plain, equals: a}
+                - {not: {of: c, path: plain, oneOf: [b, c]}}
+        columns:
+          - {label: 名前, schemaId: choice, path: name}
+    """.trimIndent()
+    private val choiceMatrix = """
+        id: choice-level-matrix
+        name: 選択×水準
+        kind: matrix
+        rows: { idPattern: "CH-*" }
+        unclassified: false
+        cells:
+          match:
+            - node: { entity: choice, bind: c }
+          of: c
+          columns:
+            path: level
+            values:
+              - { value: HIGH, label: 高 }
+              - { value: MID, label: 中 }
+              - { value: LOW, label: 低 }
+    """.trimIndent()
+    private val choiceSections = """
+        |  - id: choices
+        |    label: 選択
+        |    group: 全体
+        |    view: choice-by-level
+        |    filter:
+        |      match:
+        |        - node: {entity: choice, bind: c}
+        |      where:
+        |        - {of: c, path: level, equals: HIGH}
+        |      expect: exists
+        |  - id: choice-levels
+        |    label: 水準別
+        |    group: 全体
+        |    view: choice-level-matrix
+    """.trimMargin()
     private val extraSchema = """
         id: extra
         kind: document

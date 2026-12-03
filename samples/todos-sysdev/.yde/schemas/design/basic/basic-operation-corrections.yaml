@@ -3,7 +3,7 @@ name: 基本設計の操作への個別のオーバーライド
 kind: document
 description: >-
   基本設計の「操作」の項目への個別のオーバーライド（ADR-0042）。操作 ACT- と入力 PRM- を ID で参照して、値を置き換える。
-  エンティティの項目へのオーバーライドと同じ書き方（対象の ID と set）。置き換えられるのは、操作の名称・説明・入力の送り方と、入力の名称・制約・はじめの値。
+  エンティティの項目へのオーバーライドと同じ書き方（対象の ID と set）。置き換えられるのは、操作の名称・説明・入力の送り方と、入力の名称・制約・はじめの値と、入力の選択肢を絞る指定（values）。
   項目を識別する値（id・key・source・seq）と、操作の振る舞い（対象・状態と遷移・前提・効果・チェックする制約）は変えられない。振る舞いは業務の事実なので、業務モデルを直す。人が書く。
 match: design/basic/inputs/operations/corrections.yaml
 root:
@@ -72,6 +72,10 @@ root:
               - key: multiline
                 label: 複数行
                 type: boolean
+              - key: values
+                label: 選択肢（残す値の一覧）
+                type: any
+                description: 基底の種類が enum の入力の選択肢を絞る。残す値（value）の一覧を書く（例 [HIGH, LOW]）。表示名と順は、業務モデルのまま。一覧の形と、業務モデルの選択肢にある値かは、basic-operations の検査が検証する
               - key: initial
                 label: はじめの値
                 type: any
@@ -160,11 +164,13 @@ root:
                     exists: true
                   - path: set.multiline
                     exists: true
+                  - path: set.values
+                    exists: true
                   - path: set.initial
                     exists: true
             expect: absent
             level: error
-            message: 操作（ACT-）で置き換えられるのは、名称・説明・入力の送り方です（入力の制約は、入力 PRM- を対象にします）
+            message: 操作（ACT-）で置き換えられるのは、名称・説明・入力の送り方です（入力の制約と選択肢は、入力 PRM- を対象にします）
           - id: correction-fits-input
             where:
               - path: target

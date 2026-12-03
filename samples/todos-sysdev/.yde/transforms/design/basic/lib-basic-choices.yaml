@@ -1,0 +1,337 @@
+kind: library
+id: basic-choices
+name: 選択肢（values）を絞るオーバーライドの検査の規則
+description: >-
+  項目（FLD-）と操作の入力（PRM-）の選択肢を絞るオーバーライド（set の values＝残す値の一覧）を、
+  基本設計の変換定義（basic-entities・basic-operations・basic-queries・basic-rules）が検査するときに共有する規則。
+  残す値の一覧の形と、業務モデルの選択肢にある値かの検査（choice-list-violations）、絞った選択肢（choice-values）、
+  絞った項目の一覧（narrowed-choices。エンティティのレコードから読む）、条件の中で名指しされた値（named-values）、
+  外した値を使う設計の文面（removed-uses）を持つ。
+  入力エラーの検査（$fail）は、取り込む定義の checks に書く（規則ライブラリには checks を書けない）。
+  narrowed-choices はビュー basic-model-fields を読むので、取り込む定義の dependsOn に basic-entities を書く（basic-entities 自身は、この規則を呼ばない）。
+  $of: model は読まない。必要な値は引数で受け取る
+rules:
+  # 値の種類（string・number・boolean）。前提: いまの場所は、値 1 つ。配列・マップ・null では「無い」
+  - id: choice-kind
+    build:
+      $first:
+        - $when:
+            - path: .
+              is: string
+          $then: string
+        - $when:
+            - path: .
+              is: number
+          $then: number
+        - $when:
+            - path: .
+              is: boolean
+          $then: boolean
+  # 残す値の一覧（オーバーライドの set の values）の違反の文面（配列。無ければ空）。前提: いまの場所は、values の値。
+  # entry は文面の先頭（例 オーバーライド COR-900（対象 FLD-todo.status の values））。choices は、業務モデルの選択肢（[{value, label}]。
+  # 基底の種類が enum でなければ「無い」で、形だけを検査する）。値は、YAML の値の種類も含めて、業務モデルの値と同じであること
+  - id: choice-list-violations
+    with:
+      - entry
+      - choices
+    build:
+      $let:
+        # 一覧の要素のうち、値 1 つでないもの（配列・マップ・null・空文字）。値が配列でなければ「無い」
+        invalid:
+          $each: .
+          $build:
+            $when:
+              - or:
+                  - path: .
+                    is: [array, map, 'null']
+                  - path: .
+                    empty: true
+            $then: true
+        # 書けない形の理由。書ける形（値 1 つを並べた、空でない一覧）なら「無い」
+        reason:
+          $first:
+            - $when:
+                - not:
+                    path: .
+                    is: array
+              $then: values は、残す値の一覧で書きます（例 [HIGH, LOW]。値 1 つ・マップ・null・真偽値は書けません）
+            - $when:
+                - of: invalid
+                  path: '[0]'
+                  exists: true
+              $then: values の一覧の要素は、残す値（選択肢の value）だけです（配列・マップ・null・空文字は書けません）
+            - $when:
+                - path: '[0]'
+                  exists: false
+              $then: values には、残す値を 1 つ以上書きます（空の一覧は書けません。項目を使わないようにするときは、業務モデル（.yde/schemas/business）を直します）
+      $build:
+        $concat:
+          - - $when:
+                - path: $reason
+                  exists: true
+              $then:
+                $format: '{e}は受け付けません。{r}'
+                $with:
+                  e: $entry
+                  r: $reason
+          # 同じ値の重複
+          - $when:
+              - path: $reason
+                exists: false
+            $then:
+              $group:
+                $copy: .
+              $by:
+                $copy: .
+              $build:
+                $when:
+                  - path: items[1]
+                    exists: true
+                $then:
+                  $format: '{e}は受け付けません。values の一覧に、同じ値 {key} が 2 回以上あります。残す値は、1 回ずつ書きます'
+                  $with:
+                    e: $entry
+          # 業務モデルの選択肢に無い値（追加はできない）
+          - $when:
+              - path: $reason
+                exists: false
+              - path: $choices
+                exists: true
+            $then:
+              $each: .
+              $build:
+                $let:
+                  listed:
+                    $copy: .
+                  kind:
+                    $apply: choice-kind
+                  found:
+                    $each: .
+                    $of: choices
+                    $build:
+                      $let:
+                        choiceKind:
+                          $apply: choice-kind
+                          $at: value
+                      $build:
+                        $when:
+                          - path: value
+                            equals: $listed
+                          - path: $choiceKind
+                            equals: $kind
+                        $then: true
+                $build:
+                  $when:
+                    - of: found
+                      path: '[0]'
+                      exists: false
+                  $then:
+                    $format: '{e}は受け付けません。値 {v} は、業務モデルの選択肢にありません。values は、選択肢を絞るだけです（値の種類も、業務モデルの値と同じにします。選択肢が文字なら、文字で書きます）。選択肢を追加するときは、業務モデル（.yde/schemas/business）を直します'
+                    $with:
+                      e: $entry
+                      v: $listed
+  # 絞った選択肢: 業務モデルの選択肢 choices（[{value, label}]）のうち、残す値の一覧 kept にある値だけを、業務モデルの順に並べる（表示名は業務モデルのまま）。
+  # kept が一覧でなければ（「無い」も）、choices のまま（形の誤りは、検査が止める）。要素に配列・マップがあっても止まらないように、値 1 つの要素だけを比べる
+  - id: choice-values
+    with:
+      - choices
+      - kept
+    when:
+      - path: $kept
+        is: array
+    build:
+      $let:
+        scalars:
+          $each: .
+          $of: kept
+          $build:
+            $when:
+              - path: .
+                is: [string, number, boolean]
+            $then:
+              $copy: .
+      $build:
+        $each: .
+        $of: choices
+        $build:
+          $when:
+            - path: value
+              oneOf: $scalars
+          $then:
+            $copy: .
+  - id: choice-values
+    with:
+      - choices
+      - kept
+    build: $choices
+  # --- 絞った結果と合わない設計の検査 ---
+  # 選択肢を絞った項目の一覧（[{id, kept, by}]。id は FLD- の ID、kept は残した値の一覧、by は絞ったオーバーライドの ID）。
+  # エンティティのレコード（basic-entities が作ったもの）の根拠（origins）から読む。絞った項目が無ければ、空の配列
+  - id: narrowed-choices
+    build:
+      $each:
+        $view: basic-model-fields
+      $flatten: true
+      $build:
+        $let:
+          by:
+            $each: values.record.origins
+            $build:
+              $when:
+                - path: kind
+                  equals: correction
+                - path: value.values
+                  exists: true
+              $then:
+                $copy: source
+        $build:
+          - $when:
+              - of: by
+                path: '[0]'
+                exists: true
+            $then:
+              id:
+                $copy: id
+              kept:
+                $each: values.record.values
+                $build:
+                  $copy: value
+              by:
+                $copy: '[0]'
+                $of: by
+  # 条件 1 つ（業務モデルの where の要素）の中で、項目の値を名指ししている箇所（[{item, value, place}]。item は FLD-エンティティ.パス、place は、受け取った文面の場所）。前提: いまの場所は、条件。
+  # 読むのは、値と比べる条件（equals・notEquals・oneOf）と、その入れ子（or・not）。エンティティは、条件の of（束縛の名前）を、照合 match のノードから引く。
+  # of が無ければ subject（その条件の主体のエンティティ型の名前）。受け取る値（$名前）と比べる条件と、束縛を引けない条件は、対象にしない
+  - id: named-values
+    with:
+      - subject
+      - match
+      - place
+    build:
+      $concat:
+        - $when:
+            - path: path
+              is: string
+          $then:
+            $let:
+              entity:
+                $first:
+                  - $when:
+                      - path: of
+                        exists: false
+                    $then: $subject
+                  - $when:
+                      - path: of
+                        is: string
+                    $then:
+                      $apply: bound-entity
+                      $with:
+                        match: $match
+                        name:
+                          $copy: of
+              compared:
+                $concat:
+                  - - $copy: equals
+                    - $copy: notEquals
+                  - $each: oneOf
+                    $build:
+                      $copy: .
+            $build:
+              $when:
+                - path: $entity
+                  is: string
+              $then:
+                $let:
+                  item:
+                    $format: FLD-{e}.{path}
+                    $with:
+                      e: $entity
+                $build:
+                  $each: .
+                  $of: compared
+                  $build:
+                    $when:
+                      - path: .
+                        is: [string, number, boolean]
+                      - path: .
+                        matches: ^[^$].*
+                    $then:
+                      item: $item
+                      value:
+                        $copy: .
+                      place: $place
+        - $each: or
+          $flatten: true
+          $build:
+            $apply: named-values
+            $with:
+              subject: $subject
+              match: $match
+              place: $place
+        - $apply: named-values
+          $at: not
+          $with:
+            subject: $subject
+            match: $match
+            place: $place
+  # 照合 match のノードのうち、束縛の名前が name のもののエンティティ型の名前（1 つに決まるとき）。無ければ「無い」
+  - id: bound-entity
+    with:
+      - match
+      - name
+    build:
+      $let:
+        found:
+          $each: .
+          $of: match
+          $build:
+            $when:
+              - path: node.bind
+                equals: $name
+              - path: node.entity
+                is: string
+            $then:
+              $copy: node.entity
+      $build:
+        $copy: '[0]'
+        $of: found
+  # 外した値を使う設計の文面（配列。無ければ空）。narrowed は、選択肢を絞った項目の一覧（narrowed-choices の出力）、
+  # uses は、項目の値を名指しで使う箇所（[{item, value, place}]。place は、文面の先頭に出す場所。例 一覧の検索条件 QRY-… の条件）
+  - id: removed-uses
+    with:
+      - narrowed
+      - uses
+    build:
+      $each: .
+      $of: uses
+      $bind: use
+      $flatten: true
+      $build:
+        $each: .
+        $of: narrowed
+        $build:
+          $when:
+            - of: use
+              path: item
+              is: string
+            - path: id
+              equals:
+                $copy: item
+                $of: use
+            - of: use
+              path: value
+              is: [string, number, boolean]
+            - not:
+                of: use
+                path: value
+                oneOf:
+                  $copy: kept
+          $then:
+            $format: '{p}が、項目 {id} の値 {v} を使っていますが、オーバーライド {by}（対象 {id} の values）が、この値を選択肢から外しています。外した値を使う設計は、成り立ちません。オーバーライドでこの値を残すか、業務モデル（.yde/schemas/business）で、この値を使わないようにします'
+            $with:
+              p:
+                $copy: place
+                $of: use
+              v:
+                $copy: value
+                $of: use

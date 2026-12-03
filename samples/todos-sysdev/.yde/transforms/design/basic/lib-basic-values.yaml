@@ -32,8 +32,8 @@ rules:
         - $format: TYP-{type}
   # 項目の値。owner は所属先の ID、prefix は子の項目の ID の接頭辞、path は所属先からの場所。
   # set は、この項目へのオーバーライド（属性 → 値。無ければ {}）。sets は、項目の ID ごとのオーバーライドの一覧（[{id, value}]。子の項目が自分の分を取得する）。
-  # オーバーライドできるのは、名称・説明と、型そのものを変えない値の制約（required・default・minLength・maxLength・pattern・format・min・max・unique）。
-  # 型（type）・基底の種類（base）・選択肢（values）は、業務モデルの値のまま
+  # オーバーライドできるのは、名称・説明と、型そのものを変えない値の制約（required・default・minLength・maxLength・pattern・format・min・max・unique）と、選択肢を絞る指定（values）。
+  # 型（type）・基底の種類（base）は、業務モデルの値のまま。選択肢（values）は、絞るだけ（追加と、表示名・順の変更はできない）
   - id: value
     with:
       - owner
@@ -118,8 +118,34 @@ rules:
           - $copy: max
       multiline:
         $copy: multiline
+      # 選択肢を絞るオーバーライド（set の values＝残す値の一覧）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順に並べる（表示名は業務モデルのまま）。
+      # 一覧の形と、業務モデルに無い値は、basic-entities の検査が止める（ここでは、値 1 つの要素だけを比べる）。操作の入力（PRM-）の側の同じ規則は、規則ライブラリ basic-choices の choice-values
       values:
-        $copy: values
+        $first:
+          - $when:
+              - of: set
+                path: values
+                is: array
+            $then:
+              $let:
+                kept:
+                  $each: values
+                  $of: set
+                  $build:
+                    $when:
+                      - path: .
+                        is: [string, number, boolean]
+                    $then:
+                      $copy: .
+              $build:
+                $each: values
+                $build:
+                  $when:
+                    - path: value
+                      oneOf: $kept
+                  $then:
+                    $copy: .
+          - $copy: values
       # 重複の禁止（unique）を false にするオーバーライドは、指定を外す（業務モデルで指定が無いときと同じ形にする）。
       # 条件の notEquals は、スカラーの値でだけ成り立つ。キーの配列（unique: [body]）は、先頭の要素があるかで判定する
       unique:
@@ -458,7 +484,7 @@ rules:
                   $copy: value
         - {}
   # --- 宣言の対応付け ---
-  # 項目の ID（prefix.キー）に、業務モデルの宣言（declarations。明記と継承、原文の場所）と、業務モデルでの基底の種類・値の制約・選択肢・配列の要素の形（current）を対応付ける。
+  # 項目の ID（prefix.キー）に、業務モデルの宣言（declarations。明記と継承、原文の場所）と、業務モデルでの基底の種類・値の制約・選択肢・初期値・配列の要素の形（current）を対応付ける。
   # 前提: いまの場所は、業務モデルの項目。子の項目（fields・item・value・cases）も、同じ ID の規則で続ける。出力は [{designId, declarations, current}] の配列
   - id: target-field
     with:
@@ -486,6 +512,14 @@ rules:
               # 業務モデルは、同じ型に戻る箇所の要素を recursiveType で打ち切り、その型の項目を要素に持たせない（fields は、利用箇所に明記した項目だけ）
               values:
                 $copy: values
+              # 初期値と、選択肢ごとの項目（cases）を持つ値。選択肢を絞るオーバーライド（values）の検査が読む
+              default:
+                $copy: default
+              caseValues:
+                $eachEntry: cases
+                $flatten: true
+                $build:
+                  - $key
               item:
                 $when:
                   - path: item

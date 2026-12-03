@@ -662,6 +662,25 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   本体は、この条件の比べる値（`{$copy: …}`）に配列・マップが届くと、黙って「成り立たない」にしていた。2 本は、その動作に依存していた（本体は、この後で、定義のエラーにする）。
   - `detail-table-access` の規則 `physical-find-table`: 木をたどる規則 `physical-walk` が、テーブルの名前でない値（`counts`・`via` のマップなど）も渡す。規則の `when` に `{path: $name, is: [string, number]}` を書き、名前のときだけ探す。
   - `application-access` の規則 `access-table`・`access-column-name`: 規則の `when` に `{path: $ref, is: string}` を書き、ID（文字）のときだけ探す。
+- 項目の選択肢（`values`）を絞るオーバーライドを受け付けるようにした（2026-12-03。オーナーの決定。新しい機能）。
+  - 入力の形は `{id: COR-…, target: FLD-…, set: {values: [HIGH, LOW]}, reason: …}`。基底の種類が enum の項目（とその中の項目）に、残す値の一覧だけを書く。
+    レコードの `values` は、業務モデルの選択肢のうち、残す値だけになる（順と表示名は業務モデルのまま）。操作の入力（`PRM-`）へのオーバーライドにも、同じ指定を書ける。
+    型（`type`・`base`）の変更、型（`TYP-`）と型の中の項目への指定、選択肢の追加は、受け付けないままである。
+  - 入力バリデーション（スキーマ `basic-entity-input-gate`）の、`values` を止める条件を外した（`type`・`base` は止めたまま）。既存の挙動の変更は、この 1 点である
+    （`FLD-todo.status` に `values: [OPEN]` を書くと、入力バリデーションでなく、`basic-entities` の検査が「状態が使う値は、外せません」で止める）。
+  - 検査の規則は、規則ライブラリ `basic-choices`（`lib-basic-choices.yaml`。新規）に置いた。一覧の形と業務モデルの選択肢にある値か（`choice-list-violations`）、絞った選択肢（`choice-values`）、
+    絞った項目の一覧（`narrowed-choices`。エンティティのレコードの根拠から読む）、条件の中で名指しされた値（`named-values`）、外した値を使う設計の文面（`removed-uses`）。
+  - 止める入力（`$fail`）: 一覧でない値・空の一覧・値 1 つでない要素・重複・業務モデルの選択肢に無い値（値の種類も比べる）・enum でない項目への指定（`basic-entities`。入力は `basic-operations`）。
+  - 絞った結果と合わない設計の検査は、その値を読む段の定義の `checks` に書いた（ADR-0042）。残す値に無い初期値・`cases` を持つ値（`basic-entities`）、データ制約の条件（`basic-rules`）、
+    一覧の条件・セクションの条件・クロス集計の軸（`basic-queries`）、操作の前提の条件・項目へ書く固定の値・項目より広い入力の選択肢（`basic-operations`）。
+    状態の項目は、読み手（状態・遷移・履歴・操作の前提）が多いので、入口の `basic-entities` が、状態が使う値を外す指定を止める。
+    検査しないもの（値の比較 `check` の式・配列の要素を束縛して比べる条件・ほかの項目からコピーして書く値）は、`docs/entity-generation-contract.md` に書いた。
+  - 後段への反映を、試験用の入力（状態の履歴の「前の状態」`FLD-todo.history.item.from` を、遷移の元になる 3 つの状態に絞る）で確かめた。変わるのは、エンティティのレコード・詳細画面の画面設計・
+    Web の確定設定（選択肢の表示名）と、DDL の CHECK 制約（`from_ IN ('OPEN', 'IN_PROGRESS', 'SUSPENDED')`。テーブル設計書のビューが導出元の項目から読むので、テーブルの確定項目は変わらない）。
+    操作の入力の選択肢は、作業用コピーの操作に enum の入力を足して確かめた（入力画面の選択肢・処理フロー・Service の入力の検証・Web の確定設定に届く）。型から作る共有の定義は、型のままである。
+  - 絞った項目が無ければ、追加した検査は何も評価しない。現在の入力（オーバーライドは 0 件）では、生成物は変わらない。リポジトリの入力には、`values` のオーバーライドを追加していない。
+  - テスト: `TodosFieldCorrectionsTest` に 4 件を追加した（レコードの `values` と後段への反映・操作の入力・止める入力・外した値を使う設計）。
+  - 定義の行数: `basic-entities` 1,843 → 2,020、`basic-operations` 1,259 → 1,601、`basic-queries` 151 → 241、`basic-rules` 68 → 106、`basic-choices` 337（新規）。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

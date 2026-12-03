@@ -55,6 +55,7 @@
 6. `basic-final` が、3 種のレコードを、スキーマと ID 参照で検証する（業務モデルのスキーマとビュー定義は、`$validate` の `scopes: [business]` で検証にだけ追加する）。オーバーライドと指定の対象が、確定したレコードにあることも検証する。
 
 2〜4 が共有する規則（値の組み立て・宣言の対応付け・確定と根拠）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にある。
+選択肢を絞る指定（`values`）の検査の規則は、規則ライブラリ `basic-choices`（`lib-basic-choices.yaml`）にあり、`basic-entities`・`basic-operations`・`basic-queries`・`basic-rules` が取り込む。
 2〜4 の入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）にある。文面を指定して止める検査は `$fail`、対象の有無と競合は `$compose` を使う。正規表現・書式・`unique` の要素の形・`default` の値は、本体と同じ検査（`$fieldIssues`）に渡し、返った違反の文面を `$fail` で止める。
 1 にも `checks` があり、同じ ID の入力と、方式の指定の組み合わせを `$fail` で止める。
 依存関係は `dependsOn` で明示する（2〜4 は 1 に、4 は 2 と 3 に、6 は 2〜4 に依存する）。今回成功した依存出力だけを読み、前回の生成物を隠す。
@@ -69,7 +70,7 @@
 | 対象 | 置き換えられる属性 |
 |---|---|
 | エンティティ `ENT-` | `label`・`description`・`entityClass`（区分は、指定 `entity-class` でも決められる。両方を書くと、オーバーライドの区分が優先する） |
-| 項目 `FLD-`（エンティティの項目と、その中の項目） | `label`・`description`・`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique` |
+| 項目 `FLD-`（エンティティの項目と、その中の項目） | `label`・`description`・`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`・`values`（選択肢を絞る） |
 | 区分 `CLS-`・操作 `OPS-` | `label`・`description` |
 
 - 項目の値の制約は、その項目のレコードだけを変える。型のレコードと、同じ型を使うほかの項目は変わらない。テーブルのカラム・DDL まで反映される。操作の入力（`PRM-`）には反映されない（操作へのオーバーライドで変える）。
@@ -91,6 +92,18 @@
   - 空文字（`default: ''`。空白だけの文字も）は、基底の種類が string の項目の初期値として受け付ける（file・id・ref の項目でも止めない）。int・number・boolean・enum・date・time・datetime の項目では受け付けない。
   - 値の中身（基底の種類に合う値か、選択肢の 1 つか）を検証するのは、基底の種類が string・int・number・boolean・date・time・datetime・enum の項目である。
     配列・マップ・object の項目の初期値の中身と、参照・ID・ファイルの項目の初期値の中身（参照先があるか、など）は、検証しない。文字数・形・数の範囲との照合も、していない。
+- 選択肢（`values`）は、絞るだけである。基底の種類が enum の項目に、残す値（選択肢の `value`）の一覧を書く（例 `set: {values: [HIGH, LOW]}`）。
+  - レコードの `values` には、業務モデルの選択肢のうち、残す値だけが、業務モデルの順と表示名のまま残る（書いた順には並べ替えない。表示名と順は変えられない）。
+    根拠（`origins`）には、書いた一覧がそのまま残る。型のレコードと、同じ型を使うほかの項目は変わらない。
+  - 一覧には、値を 1 つ以上、1 回ずつ書く。業務モデルの選択肢に無い値は書けない（選択肢の追加はできない。業務モデルを直す）。
+    値の種類も、業務モデルの値と同じにする（選択肢が文字の `'1'` なら、数の `1` は別の値として止まる）。
+  - 絞った結果と合わない設計は、生成が止まる。残す値に無い初期値（業務モデルの `default` か、オーバーライドした `default`。`default` も一緒にオーバーライドすれば通る）、
+    状態の項目で、状態が使う値を外す指定、選択肢ごとの項目（`cases`）を持つ値を外す指定は、`basic-entities` が止める。
+    外した値を名指しで使う設計は、その値を読む段が止める（下の表）。
+  - 後段には、項目のレコードの `values` を読むところへ届く: 詳細画面と一覧の表示名（画面設計と、Web の確定設定）、テーブルの CHECK 制約（DDL。テーブル設計書のビューが、導出元の項目から読む）。
+    型（`TYP-`）から作る共有の定義（一覧の検索条件の入力の選択肢・状態の Java の enum）は、型のままである。
+  - 操作の入力（`PRM-`）には届かない。項目へ直接書く入力の選択肢が、項目より広いと、生成が止まる。操作へのオーバーライド（対象は `PRM-`）の `values` で、入力も同じ値に絞る。
+    入力の選択肢は、入力画面の選択肢・処理フローの入力のチェック・Service の入力の検証まで届く。
 - 適用後に、`minLength` が `maxLength` を、`min` が `max` を超える指定は受け付けない（別々のオーバーライドが書いた値も、合成した結果で比べる）。
 - 形（`pattern`）は、型の形に追加する（両方を満たす形の配列になる）。正規表現として読めない形は受け付けない。`unique: false` は、指定を外す。
 - 名称（`label`）は、空にできない（エンティティ・区分・操作の名称も同じ）。
@@ -103,7 +116,7 @@
 |---|---|
 | 型 `TYP-` へのオーバーライド（制約も説明も。組込み型も） | `basic-document-input-gate` |
 | 型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド | `basic-types` |
-| 項目の型・基底の種類・選択肢（`type`・`base`・`values`）の変更 | `basic-document-input-gate` |
+| 項目の型・基底の種類（`type`・`base`）の変更 | `basic-document-input-gate` |
 | 上の表に無い属性、書込 `CRUD-` へのオーバーライド | `basic-document-input-gate` |
 | 対応していない方式（`entity-class`・`optimistic-lock` 以外）、指定の `uses` | `basic-document-input-gate` |
 | 対象の種類が方式に合わない指定（`entity-class` の対象がエンティティでない、`optimistic-lock` の対象が区分でない） | `basic-document-input-gate` |
@@ -119,7 +132,13 @@
 | 正規表現として読めない `pattern`、書式として読めない `format`、配列の要素の形に合わない `unique`、基底の種類と選択肢に合わない `default` | `basic-entities` の検査（`$fail`。文面は、本体と同じ検査 `$fieldIssues` が返す） |
 | 同時更新の版（`optimistic-lock`）が追加する項目のキー（`settings.key`）が、追加先のエンティティの項目のキーと同じ | `basic-entities` の検査（`$fail`） |
 | 違う名前から同じ ID ができる業務モデル（型・型の中の項目・エンティティの項目） | `basic-types`・`basic-entities` の検査（`$fail`） |
-| 項目へ直接書く操作の入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、項目より緩い | `basic-operations` の検査（`$fail`） |
+| 選択肢を絞る指定（`values`）の入力エラー: 一覧でない値（値 1 つ・マップ・`null`・真偽値）、空の一覧、値 1 つでない要素（配列・マップ・`null`・空文字）、同じ値の重複、業務モデルの選択肢に無い値（値の種類の違いも）、enum でない項目への指定 | `basic-entities` の検査（`$fail`） |
+| 選択肢を絞った結果と合わない設計: 残す値に無い初期値、状態の項目で状態が使う値を外す指定、選択肢ごとの項目（`cases`）を持つ値を外す指定 | `basic-entities` の検査（`$fail`） |
+| 選択肢から外した値を、名指しで使う設計: データ制約の条件 | `basic-rules` の検査（`$fail`） |
+| 同: 一覧の条件・セクションの条件・クロス集計の軸 | `basic-queries` の検査（`$fail`） |
+| 同: 操作の前提の条件・操作が項目へ書く固定の値（配列に追加する要素の項目も） | `basic-operations` の検査（`$fail`） |
+| 項目へ直接書く操作の入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、項目より緩い。入力の選択肢に、項目の選択肢に無い値がある | `basic-operations` の検査（`$fail`） |
+| 操作の入力（`PRM-`）の選択肢を絞る指定の入力エラー（項目と同じ。enum でない入力、残す値に無い既定値も） | `basic-operations` の検査（`$fail`） |
 
 - `$fail` で止めたエラーは「定義 ID: 文面」の形で、文面は入力の ID・対象・属性と、直し方を示す。`$compose` で止めたエラーは「定義 ID.checks: …」の形になる。
 - 正規表現として読めるか、書式として読めるか、`unique` が配列の要素の形に合うか、`default` が基底の種類と選択肢に合うかは、変換の条件では検査できない。
@@ -145,9 +164,19 @@
   - `basic-final` は、ビューの行（ID ごとに 1 行）から文書を組み立て直して検証するので、同じ ID のレコード（`TYP-`・`ENT-`）が 2 件あっても、検証には 1 件しか入らず、重複を検出しない
     （1 つのレコードの中の項目の ID の重複は検出する）。重複は、レコードを作る定義の検査が止める。
 - 入力ビュー（`basic-description-corrections-input` ほか）の行も ID ごとに 1 つなので、同じ ID の入力が 2 つ以上あると、1 つだけが読まれる。入力バリデーションが、同じ ID の入力の数（ビューの列 `occurrences`）を読んで止める。
-- 最後の行は、項目の値の制約のオーバーライドが、操作の入力に届かないための検査である。項目だけを狭めると、入力が通した値を保存できなくなるので、
+- 「項目へ直接書く操作の入力」の行は、項目の値の制約と選択肢のオーバーライドが、操作の入力に届かないための検査である。項目だけを狭めると、入力が通した値を保存できなくなるので、
   操作へのオーバーライド（`design/basic/inputs/operations/corrections.yaml`。対象は `PRM-`）でも同じ値に狭める。エラーの文面が、狭める入力と値を示す。
   この検査は `basic-operations` にあるので、`basic-operations` に依存しない部分生成（例 `generate <ws> detail-tables`）では実行されない。全体の生成では止まる。
+- 選択肢を絞る指定（`values`）の検査の文面は、オーバーライドの ID・対象と、直し方を示す
+  （例 `basic-entities: オーバーライド COR-900（対象 FLD-todo.history.item.from の values）は受け付けません。値 DONE は、業務モデルの選択肢にありません。values は、選択肢を絞るだけです（…）。選択肢を追加するときは、業務モデル（.yde/schemas/business）を直します`、
+  `basic-operations: 操作 ACT-cancel-todo の効果 EFF-cancel-todo.03（書く項目 to）が、項目 FLD-todo.history.item.to の値 CANCELED を使っていますが、オーバーライド COR-900（対象 FLD-todo.history.item.to の values）が、この値を選択肢から外しています。…`）。
+  違反は、値ごとに 1 件のエラーになる（変換の語には、配列を 1 つの文字に連結するものが無いので、文面に、残す値の一覧は出さない）。
+  - 外した値を使う設計の検査は、「その値を読む段」の定義の `checks` にある（ADR-0042）。絞った項目は、エンティティのレコードの根拠（`origins`）から読む（規則 `narrowed-choices`）。
+    絞った項目が無ければ、何も評価しない。状態の項目だけは、状態（`STA-`）・遷移・履歴・操作の前提が広く使うので、入口の `basic-entities` が、状態が使う値を外す指定を止める。
+  - 読むのは、条件の `equals`・`notEquals`・`oneOf`（`or`・`not` の入れ子も）と、クロス集計の軸の値、操作が項目へ書く固定の値である。次のものは検査しない:
+    値の比較（`check`）の式の中の値、配列の要素を束縛して比べる条件（条件の `of` が、照合 `match` のノードでないもの）、
+    ほかの項目からコピーして書く値（例 状態の履歴の「前の状態」は、実行時の状態を写す。選択肢に無い値は、テーブルの CHECK 制約が実行時に止める）。
+  - これらの検査は、`basic-rules`・`basic-queries`・`basic-operations` にあるので、その定義に依存しない部分生成（例 `generate <ws> basic-entities`）では実行されない。全体の生成では止まる。
 - 値の型の違い（例 `maxLength: abc`）は、全体の生成では `basic-final` が止める。部分生成では、作る文書の検証エラーになる（`--allow-errors` を付けなければ書かない）。
 
 方式の指定には、次の制限がある。
@@ -164,6 +193,7 @@
   子エンティティに版を追加しなかった理由の根拠も、確定した区分で決める。
 
 受け付ける範囲は、スキーマ `basic-entity-input-gate`（`.yde/schemas/design/basic/`）の `constraints` に書いている。範囲を変えるときは、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査（`checks`）を一緒に直す。
+操作へのオーバーライドの範囲は、スキーマ `basic-operation-corrections` に書いている（`values` の中身は、`basic-operations` の検査が検証する）。
 
 ## 区分を追加して指定する例
 

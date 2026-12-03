@@ -45,8 +45,11 @@
   - エンティティの区分は、オーバーライド（`ENT-` の `entityClass`。`$compose` の個別指定 `individual`）が、方式の指定（`entity-class`。規則の既定値 `rule`）より優先します。同じ優先度に戻しません（両方を書くと競合で止まります）。
     区分で決まるもの（同時更新の版の項目の追加先・版の項目のキーの重なりの検査・子エンティティに版を追加しなかった理由の根拠）は、方式の指定の `settings.entityClass` を直接読まず、
     確定した区分（`basic-entities` の規則 `assigned-class`。根拠を付けた後は、レコードの `entityClass`）で決めます。
-  - オーバーライドできるのは、`ENT-` の `label`・`description`・`entityClass`、`CLS-`・`OPS-` の `label`・`description`、`FLD-` の `label`・`description` と値の制約（`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`）です。レコードへ直接適用します。
-  - 型（`TYP-`）と、型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド、項目の型・基底の種類・選択肢の変更は、受け付けません（生成が止まります）。業務モデルを直します。業務スキーマの原文を変えて解決し直す仕組みを、作り直しません。
+  - オーバーライドできるのは、`ENT-` の `label`・`description`・`entityClass`、`CLS-`・`OPS-` の `label`・`description`、`FLD-` の `label`・`description` と値の制約（`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`）と、選択肢を絞る指定（`values`＝残す値の一覧）です。レコードへ直接適用します。
+  - 選択肢を絞る指定（`values`）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順と表示名のまま残します（追加と、表示名・順の変更はできません）。検査の規則は、規則ライブラリ `basic-choices`（`lib-basic-choices.yaml`）にあります。
+    一覧の形・業務モデルに無い値・残す値に無い初期値・状態が使う値・`cases` を持つ値は `basic-entities` が、外した値を名指しで使う設計は、その値を読む段（`basic-rules`・`basic-queries`・`basic-operations`）の `checks` が止めます。
+    値を名指しで読む場所を足したときは、その定義の `checks` にも、規則 `named-values`・`removed-uses` の検査を足してください。操作の入力（`PRM-`）の選択肢は、操作へのオーバーライドの `values` で絞ります（`basic-operations` が検査します）。
+  - 型（`TYP-`）と、型の中の項目（`FLD-<スキーマ>.<型名>.…`）へのオーバーライド、項目の型・基底の種類の変更、選択肢の追加は、受け付けません（生成が止まります）。業務モデルを直します。業務スキーマの原文を変えて解決し直す仕組みを、作り直しません。
 - 既存のエンティティ定義書・横断ビュー・C/U とテーブル生成は、保存した確定値を読みます。ビューへ基本設計のオーバーライドや型継承の計算を戻しません。
 - 生成用ビューで確定項目を集めるときは、`rows.schemaIds` などで確定文書に限定します。`idPattern` だけだと、メタスキーマを注入しないカーネルのテストで、検索条件に書いた ID の文字まで対象になることがあります。
 - 設計書はすべて ID 付きレコードで、変換定義 1 本が、上流のレコードから直接作ります（導出と確定の 2 本立て・ドキュメント形式の設計書・設計書別のダッシュボード `design-review-<kind>` はありません）。個別のオーバーライドは `design/basic/inputs/decisions.yaml`・`design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。
