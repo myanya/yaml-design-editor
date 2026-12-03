@@ -1032,6 +1032,10 @@ class TodosFieldCorrectionsTest {
             "FLD-choice.ratio, set: {default: 1.5}" to "オーバーライド COR-900（対象 FLD-choice.ratio の default）は受け付けません。基底の種類が enum の項目の初期値は、選択肢の value を、文字か整数で書きます（真偽値と小数は、引用符を付けて、文字で書きます）",
             "FLD-choice.ratio, set: {default: true}" to "オーバーライド COR-900（対象 FLD-choice.ratio の default）は受け付けません。基底の種類が enum の項目の初期値は、選択肢の value を、文字か整数で書きます（真偽値と小数は、引用符を付けて、文字で書きます）",
             "FLD-choice.name, set: {values: [a]}" to stopped("FLD-choice.name", "values を指定できるのは、基底の種類が enum の項目です（この項目の基底の種類は string）"),
+            // enum でない項目への values は、この 1 件だけ（一覧の形と、残す値に無い初期値の文面は、重ねない）
+            "FLD-choice.name, set: {values: a}" to stopped("FLD-choice.name", "values を指定できるのは、基底の種類が enum の項目です（この項目の基底の種類は string）"),
+            "FLD-todo-task.done, set: {values: [true]}" to stopped("FLD-todo-task.done", "values を指定できるのは、基底の種類が enum の項目です（この項目の基底の種類は boolean）"),
+            "FLD-todo.category, set: {values: CAT-001}" to stopped("FLD-todo.category", "values を指定できるのは、基底の種類が enum の項目です（この項目の基底の種類は ref）"),
             // 絞った結果と合わない設計: 残す値に無い初期値・選択肢ごとの項目（cases）を持つ値・状態が使う値
             "FLD-choice.level, set: {values: [HIGH, LOW]}" to
                 "オーバーライド COR-900（対象 FLD-choice.level の values）を適用すると、初期値 MID が、残す値に含まれなくなります。初期値にしている値を残すか、default も、残す値のどれかにオーバーライドします",
@@ -1072,6 +1076,7 @@ class TodosFieldCorrectionsTest {
             "PRM-set-choice.plain, set: {values: [c, d]}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", "値 d $unknown")),
             "PRM-set-choice.rank, set: {values: [1, 2.0]}" to listOf("basic-operations: " + stopped("PRM-set-choice.rank", "値 2.0 $unknown")),
             "PRM-set-choice.count, set: {values: [1]}" to listOf("basic-operations: " + stopped("PRM-set-choice.count", "values を指定できるのは、基底の種類が enum の入力です（この入力の基底の種類は int）")),
+            "PRM-set-choice.count, set: {values: a}" to listOf("basic-operations: " + stopped("PRM-set-choice.count", "values を指定できるのは、基底の種類が enum の入力です（この入力の基底の種類は int）")),
             "PRM-set-choice.plain, set: {values: [a, b]}" to listOf("basic-operations: オーバーライド COR-900（対象 PRM-set-choice.plain の values）を適用すると、入力の既定値（default） c が、残す値に含まれなくなります。" +
                 "その値を残すか、default も、残す値のどれかにオーバーライドします"),
         )

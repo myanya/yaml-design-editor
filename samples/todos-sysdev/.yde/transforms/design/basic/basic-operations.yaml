@@ -1451,82 +1451,99 @@ rules:
                     empty: true
             $then: true
       $build:
-        $concat:
-          # enum でない入力
-          - - $when:
-                - of: derived
-                  path: id
-                  exists: true
-                - not:
-                    of: derived
-                    path: base
-                    equals: enum
-              $then:
-                $format: 'オーバーライド {id}（対象 {target} の values）は受け付けません。values を指定できるのは、基底の種類が enum の入力です（この入力の基底の種類は {b}）'
+        $first:
+          # enum でない入力（この文面の 1 件だけにする。一覧の形と、既定値は、enum の入力でだけ検査する）
+          - $when:
+              - of: derived
+                path: id
+                exists: true
+              - not:
+                  of: derived
+                  path: base
+                  equals: enum
+            $then:
+              - $format: 'オーバーライド {id}（対象 {target} の values）は受け付けません。values を指定できるのは、基底の種類が enum の入力です（この入力の基底の種類は {b}）'
                 $with:
                   b:
                     $first:
                       - $copy: base
                         $of: derived
                       - 指定なし
-          # 残す値の一覧の形と、業務モデルの選択肢にある値か
-          - $apply: choice-list-violations
-            $at: set.values
+          - $apply: input-choice-list-violations
             $with:
-              entry:
-                $format: オーバーライド {id}（対象 {target} の values）
-              choices:
-                $when:
-                  - of: derived
-                    path: base
-                    equals: enum
-                $then:
-                  $copy: values
-                  $of: derived
-          # 既定値・はじめの値（決まった値のとき）が、残す値に無い
-          - $when:
-              - of: kept
-                path: '[0]'
-                exists: true
-              - of: invalid
-                path: '[0]'
-                exists: false
-            $then:
-              $let:
-                names:
-                  default: 既定値（default）
-                  initial: はじめの値（initial）
+              derived: $derived
+              record: $record
+              correction: $correction
+              kept: $kept
+              invalid: $invalid
+  # enum の入力（か、対象の無い入力）への values の違反の文面（配列）。前提と引数は、input-choice-violations と同じ（kept は値 1 つの要素、invalid は値 1 つでない要素）
+  - id: input-choice-list-violations
+    with:
+      - derived
+      - record
+      - correction
+      - kept
+      - invalid
+    build:
+      $concat:
+        # 残す値の一覧の形と、業務モデルの選択肢にある値か
+        - $apply: choice-list-violations
+          $at: set.values
+          $with:
+            entry:
+              $format: オーバーライド {id}（対象 {target} の values）
+            choices:
+              $when:
+                - of: derived
+                  path: base
+                  equals: enum
+              $then:
+                $copy: values
+                $of: derived
+        # 既定値・はじめの値（決まった値のとき）が、残す値に無い
+        - $when:
+            - of: kept
+              path: '[0]'
+              exists: true
+            - of: invalid
+              path: '[0]'
+              exists: false
+          $then:
+            $let:
+              names:
+                default: 既定値（default）
+                initial: はじめの値（initial）
+            $build:
+              $eachEntry: .
+              $of: names
+              $flatten: true
               $build:
-                $eachEntry: .
-                $of: names
-                $flatten: true
+                $let:
+                  value:
+                    $copy: '[$key]'
+                    $of: record
                 $build:
-                  $let:
-                    value:
-                      $copy: '[$key]'
-                      $of: record
-                  $build:
-                    - $when:
-                        - path: $value
-                          is: [string, number, boolean]
-                        - path: $value
-                          empty: false
-                        - not:
-                            path: $value
-                            oneOf: $kept
-                      $then:
-                        $format: 'オーバーライド {i}（対象 {t} の values）を適用すると、入力の{n} {v} が、残す値に含まれなくなります。その値を残すか、{k} も、残す値のどれかにオーバーライドします'
-                        $with:
-                          i:
-                            $copy: id
-                            $of: correction
-                          t:
-                            $copy: target
-                            $of: correction
-                          'n':
-                            $copy: .
-                          v: $value
-                          k: $key
+                  - $when:
+                      - path: $value
+                        is: [string, number, boolean]
+                      - path: $value
+                        empty: false
+                      - not:
+                          path: $value
+                          oneOf: $kept
+                    $then:
+                      $format: 'オーバーライド {i}（対象 {t} の values）を適用すると、入力の{n} {v} が、残す値に含まれなくなります。その値を残すか、{k} も、残す値のどれかにオーバーライドします'
+                      $with:
+                        i:
+                          $copy: id
+                          $of: correction
+                        t:
+                          $copy: target
+                          $of: correction
+                        'n':
+                          $copy: .
+                        v: $value
+                        k: $key
   # 選択肢を絞った項目（FLD- の values のオーバーライド）の、外した値を、操作が使っていないこと。前提: いまの場所は、input の結果（documents）。
   # 読むのは、前提の条件（rule.where の equals・notEquals・oneOf）と、効果が項目へ書く固定の値（removed-fixed-uses）と、
   # 同じ文書のほかの項目からコピーして書く値（copied-choice-writes。書き込まれうる値を、遷移の元の状態か、コピー元の項目の選択肢から決める）。

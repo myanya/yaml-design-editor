@@ -261,9 +261,12 @@ rules:
                     current: $current
                     base: $base
               # 選択肢を絞る指定（values）。残す値の一覧の形と、業務モデルの選択肢にある値か（規則ライブラリ basic-choices）。enum でない項目の values は、unsupported-base が止める
+              # （その文面の 1 件だけにする。一覧の形は、enum の項目でだけ検査する）
               - $when:
                   - path: $attribute
                     equals: values
+                  - path: $base
+                    equals: enum
                 $then:
                   $apply: choice-list-violations
                   $with:
@@ -822,9 +825,12 @@ rules:
             $of: pairs
             $flatten: true
             $build:
+              # enum でない項目の values は、属性ごとの検査（unsupported-base）が止める。絞った結果の検査は、enum の項目でだけ行う
               $when:
                 - path: correction.set.values
                   is: array
+                - path: current.base
+                  equals: enum
               $then:
                 $apply: narrowed-violations
                 $with:
