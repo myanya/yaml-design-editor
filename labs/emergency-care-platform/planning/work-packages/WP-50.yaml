@@ -20,7 +20,7 @@ kind: phase
 parent: WP-G3
 order: 50
 breakdown: provisional
-summary: 117仕様の判定と22差異を管理。26操作・13閲覧と要求171組、差異と仕様120組を追跡し、43確認計画を実施証跡と区別する。
+summary: 124仕様の判定と22差異を管理。26操作・13閲覧と要求198組、差異と仕様127組を追跡し、51確認計画を実施証跡と区別する。
 nextAction: WP-50-03の全対象への展開と、WP-50-04の証跡鮮度・再評価運用を進める。
 evidence: []
 references: []

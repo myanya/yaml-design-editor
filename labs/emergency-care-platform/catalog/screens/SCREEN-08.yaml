@@ -14,11 +14,16 @@ visibleModelFields:
 hiddenModelFields: []
 specifications:
 - SPEC-R108
+- SPEC-R127
+- SPEC-R87
 capabilities:
 - CAP-V13
 sources:
 - FR-SCREEN-MEDICAL
 - FR-FIELD-ER
 - FR-F-1-2-5-7
-remaining: ファイル参照や時間区画を表示する既存一覧を、原画面のサムネイル・画像拡大の実現と扱わない。
-review: DEC-17
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+remaining: ファイル参照や時間区画を表示する既存一覧を、原画面のサムネイル・画像拡大の実現と扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+review: DEC-19
+commands: []

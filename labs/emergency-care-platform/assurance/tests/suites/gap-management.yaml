@@ -1,6 +1,6 @@
 id: TEST-GAPS
 title: 差異の理由・代替・再評価計画
-description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画31件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
+description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画51件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-G-001
@@ -311,6 +311,20 @@ steps:
       spec: SPEC-R119
     - gap: GAP-03
       spec: SPEC-R120
+    - gap: GAP-03
+      spec: SPEC-R121
+    - gap: GAP-03
+      spec: SPEC-R122
+    - gap: GAP-03
+      spec: SPEC-R123
+    - gap: GAP-03
+      spec: SPEC-R124
+    - gap: GAP-03
+      spec: SPEC-R125
+    - gap: GAP-03
+      spec: SPEC-R126
+    - gap: GAP-03
+      spec: SPEC-R127
   project:
     pairs:
       $each: current.rows
@@ -366,12 +380,12 @@ steps:
   args:
   - conformance
   checks:
-  - title: 全117評価
+  - title: 全124評価
     path:
     - current
     - ids
     operator: count
-    expected: 117
+    expected: 124
   - title: 未実行の対象を維持
     path:
     - projected
@@ -456,7 +470,14 @@ steps:
     - AS-R118
     - AS-R119
     - AS-R120
-  - title: 既存105判定を維持し一覧等の12件は未充足・未実行
+    - AS-R121
+    - AS-R122
+    - AS-R123
+    - AS-R124
+    - AS-R125
+    - AS-R126
+    - AS-R127
+  - title: 既存117判定を維持し画面条件7件は未充足・未実行
     path:
     - projected
     - results
@@ -695,6 +716,20 @@ steps:
     - id: AS-R119
       result: unfulfilled
     - id: AS-R120
+      result: unfulfilled
+    - id: AS-R121
+      result: unfulfilled
+    - id: AS-R122
+      result: unfulfilled
+    - id: AS-R123
+      result: unfulfilled
+    - id: AS-R124
+      result: unfulfilled
+    - id: AS-R125
+      result: unfulfilled
+    - id: AS-R126
+      result: unfulfilled
+    - id: AS-R127
       result: unfulfilled
   project:
     unexecuted:
@@ -950,7 +985,7 @@ steps:
     operator: equals
     expected: []
 - id: CHECK-G-017
-  title: 43仕様の人による確認計画を表示
+  title: 51仕様の人による確認計画を表示
   source: assurance/tests/suites/gap-management.yaml
   command: view
   args:
@@ -1005,6 +1040,14 @@ steps:
     - REVIEW-118
     - REVIEW-119
     - REVIEW-120
+    - REVIEW-26
+    - REVIEW-121
+    - REVIEW-122
+    - REVIEW-123
+    - REVIEW-124
+    - REVIEW-125
+    - REVIEW-126
+    - REVIEW-127
 - id: CHECK-G-018
   title: 仕様から人による確認計画を逆引き
   source: assurance/tests/suites/gap-management.yaml

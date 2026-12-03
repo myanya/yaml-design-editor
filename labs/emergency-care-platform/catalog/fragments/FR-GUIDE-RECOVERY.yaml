@@ -1,0 +1,10 @@
+id: FR-GUIDE-RECOVERY
+title: 医療機関向けガイドの困ったときの案内
+source: SRC-07
+pdfPage: 4
+printedPage: ウラ
+location: 医療機関の皆様向け簡易ガイド・ウラ／補足情報「困ったときは」
+disposition: adopt
+review: reviewed
+reason: ホームへ戻る等の画面案内に従い、読込中で進まない場合は更新する。利用不能時には通常の搬送調整へ切り替える。固定のエラー一覧や全エラーの自動復帰は指定しない。
+notes: DEC-19。本文とページ描画を照合。既存の業務操作、専用UI、利用者による判断を分けて扱う。

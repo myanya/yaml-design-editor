@@ -6,8 +6,8 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 既存105判定・39件の実行状態を維持し、一覧等の12仕様を未充足・未実行で追加。117仕様と43確認計画を管理する。
-nextAction: 回答・確定・取り下げ等の残条件の分解に合わせ、モデル・差異・評価を追加する。
+summary: 既存117判定・39件の実行状態を維持し、画面条件7件を未充足・未実行で追加。124仕様・51確認計画を管理し、SPEC-R26は保留、SPEC-R87は未評価のまま。
+nextAction: 認証・ポリシー画面等の残条件の分解に合わせ、モデル・差異・評価を追加する。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml
@@ -23,6 +23,7 @@ evidence:
 - assurance/decisions/DEC-17.yaml
 - output/screen-contracts.md
 - assurance/decisions/DEC-18.yaml
+- assurance/decisions/DEC-19.yaml
 references:
 - GAP-21
 - GAP-22

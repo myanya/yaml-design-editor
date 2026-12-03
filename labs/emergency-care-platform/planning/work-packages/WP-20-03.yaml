@@ -6,8 +6,8 @@ order: 2003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 患者一覧・末尾検索・患者別受入可否・自院の対応状況を12仕様に分解し、末端仕様は117件。本文・簡易ガイドの空欄/表示文言の違いを保持した。原機能全条件の分解は途中。
-nextAction: 回答・確定・取り下げ画面、共通エラー・戻りと残る機能条件を分解する。
+summary: 回答ボタン・確定/取り下げ確認・表示文言・共通の戻りを7仕様に分解し、末端仕様は124件。共通エラーは既存SPEC-R87を補足し、SPEC-R26の表記保留を維持した。全機能条件の分解は途中。
+nextAction: ログイン/パスワードリセット、プライバシーポリシーの導線と残る機能条件を分解する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml
 - catalog/specifications/SPEC-R48.yaml
@@ -19,6 +19,7 @@ evidence:
 - assurance/decisions/DEC-17.yaml
 - output/screen-contracts.md
 - assurance/decisions/DEC-18.yaml
+- assurance/decisions/DEC-19.yaml
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

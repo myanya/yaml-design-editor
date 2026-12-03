@@ -6,7 +6,8 @@ maturity: reviewable
 evaluationUnit: true
 sources:
 - FR-F-1-3-3-1
+- FR-SCREEN-ACTIONS
 statement: 取り下げの確認画面から操作の意味を識別できる。
 acceptance: 原資料のボタン表記を照合し、取り下げ時に確定と誤認しないことを確認する。
-notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。
+notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。 DEC-19で原文を再照合。SCREEN-14の実行ボタン対応に原文「受入確定」・表記判断待ち・CAP-A05を別項目で保持する。合意は未了で、REVIEW-26とDEC-04へ残す。
 parent: SPEC-F-1-3-3-1

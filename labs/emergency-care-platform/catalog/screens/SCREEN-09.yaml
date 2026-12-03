@@ -26,6 +26,8 @@ specifications:
 - SPEC-R110
 - SPEC-R111
 - SPEC-R116
+- SPEC-R127
+- SPEC-R87
 capabilities:
 - CAP-V02
 - CAP-V04
@@ -34,5 +36,8 @@ sources:
 - FR-SCREEN-LISTS
 - FR-FIELD-ER
 - FR-GUIDE-MEDICAL-LIST
-remaining: 調整中の射影はあるが、自院の回答の結合、専用の入口と遷移、定期自動リロードは未実現。YDEのファイル監視を原仕様の定期更新と同一視しない。
-review: DEC-18
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+remaining: 調整中の射影はあるが、自院の回答の結合、専用の入口と遷移、定期自動リロードは未実現。YDEのファイル監視を原仕様の定期更新と同一視しない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+review: DEC-19
+commands: []

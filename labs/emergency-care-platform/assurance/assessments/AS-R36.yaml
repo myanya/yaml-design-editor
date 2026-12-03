@@ -7,8 +7,8 @@ executed: true
 model:
 - care-case
 evidence:
-- RUN-YAML-12
+- RUN-YAML-13
 gaps:
 - GAP-09
 - GAP-03
-rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-12で確認した。 模擬モデルで実行した部分だけを評価し、認証・画面・未確定規則などは差異に残す。
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-13で確認した。 模擬モデルで実行した部分だけを評価し、認証・画面・未確定規則などは差異に残す。

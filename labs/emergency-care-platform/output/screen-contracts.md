@@ -2,6 +2,7 @@
 
 YAML原本からYDEで生成しています。直接編集しません。
 画面契約で、未登録の入力・登録後の情報・時間超過、調整中・自院確定後、一覧と詳細を分けています。
+記載済みの実行ボタンを画面遷移と分けています。ボタン対応の空欄は、操作がないとの判定ではありません。
 同じ画面IDに条件違いの契約があります。保持先・代替操作への対応は実装済みや充足を意味しません。
 
 | 画面契約 | 原画面 | 役割 | データ段階 | 遷移の記載 |
@@ -18,6 +19,8 @@ YAML原本からYDEで生成しています。直接編集しません。
 | [SCREEN-10 自院が受入確定した患者一覧](../catalog/screens/SCREEN-10.yaml) | [ITEM-SCREEN-1-2-5-2](../catalog/items/ITEM-SCREEN-1-2-5-2.yaml) | 医療機関 | 登録後の情報 | 遷移を指定 |
 | [SCREEN-11 患者番号の検索結果一覧](../catalog/screens/SCREEN-11.yaml) | [ITEM-SCREEN-1-2-5-3](../catalog/items/ITEM-SCREEN-1-2-5-3.yaml) | 医療機関 | 登録後の情報 | 遷移を指定 |
 | [SCREEN-12 患者別の受入可否一覧](../catalog/screens/SCREEN-12.yaml) | [ITEM-SCREEN-1-2-5-6](../catalog/items/ITEM-SCREEN-1-2-5-6.yaml) | 医療機関 | 登録後の情報 | 個別遷移は未指定 |
+| [SCREEN-13 受入確定の確認画面](../catalog/screens/SCREEN-13.yaml) | [ITEM-SCREEN-1-3-1-1](../catalog/items/ITEM-SCREEN-1-3-1-1.yaml) | 医療機関 | 登録後の情報 | 個別遷移は未指定 |
+| [SCREEN-14 受入確定の取り下げ確認画面](../catalog/screens/SCREEN-14.yaml) | [ITEM-SCREEN-1-3-3-1](../catalog/items/ITEM-SCREEN-1-3-3-1.yaml) | 医療機関 | 登録後の情報 | 個別遷移は未指定 |
 ## SCREEN-01 患者入力から確認・時間超過へ
 
 対象条件: 有効な入力で次へ。最初の画像から10分以上なら時間経過再起動要求画面へ進む。
@@ -37,6 +40,8 @@ YAML原本からYDEで生成しています。直接編集しません。
 - 次へ（入力と画像期限を満たす） → [ITEM-SCREEN-1-1-2-2](../catalog/items/ITEM-SCREEN-1-1-2-2.yaml) ／ [SPEC-R97](../catalog/specifications/SPEC-R97.yaml)。未登録の入力内容を確認画面へ渡す。
 
 - 次へ（画像10分以上） → [ITEM-SCREEN-1-1-2-5](../catalog/items/ITEM-SCREEN-1-1-2-5.yaml) ／ [SPEC-R16](../catalog/specifications/SPEC-R16.yaml)。再起動後の入力値等の初期化細目は未確定。
+
+業務操作への対応:
 
 代替の操作・閲覧: [CAP-A01](../assurance/capabilities/CAP-A01.yaml) [CAP-A25](../assurance/capabilities/CAP-A25.yaml) [CAP-A26](../assurance/capabilities/CAP-A26.yaml)
 
@@ -65,6 +70,8 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 - 登録（画像10分以上） → [ITEM-SCREEN-1-1-2-5](../catalog/items/ITEM-SCREEN-1-1-2-5.yaml) ／ [SPEC-R16](../catalog/specifications/SPEC-R16.yaml)。登録せず再起動を要求する。
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-A01](../assurance/capabilities/CAP-A01.yaml) [CAP-A25](../assurance/capabilities/CAP-A25.yaml) [CAP-A26](../assurance/capabilities/CAP-A26.yaml)
 
 残る差異: 操作入力フォームを閉じて開き直すことを原画面の「前へ」と同一視しない。確認画面・保持・エラーからの復帰は未実装。
@@ -90,6 +97,8 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 - 完了 → [ITEM-SCREEN-1-1-2-1](../catalog/items/ITEM-SCREEN-1-1-2-1.yaml) ／ [SPEC-R103](../catalog/specifications/SPEC-R103.yaml)。次患者の入力・画像・時刻・QR値の初期化は記載がなく判断待ち。
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-A01](../assurance/capabilities/CAP-A01.yaml) [CAP-A26](../assurance/capabilities/CAP-A26.yaml) [CAP-V05](../assurance/capabilities/CAP-V05.yaml)
 
 残る差異: 採番・保存は既存操作で実行できるが、原画面の完了表示・リンク・入力再開は未実現。
@@ -110,6 +119,8 @@ YAML原本からYDEで生成しています。直接編集しません。
 要求: [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml)
 
 遷移の記載: 個別遷移は未指定
+
+業務操作への対応:
 
 代替の操作・閲覧: [CAP-A01](../assurance/capabilities/CAP-A01.yaml) [CAP-A26](../assurance/capabilities/CAP-A26.yaml) [CAP-V05](../assurance/capabilities/CAP-V05.yaml)
 
@@ -132,6 +143,8 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 遷移の記載: 遷移ボタンなし
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-A25](../assurance/capabilities/CAP-A25.yaml) [CAP-A26](../assurance/capabilities/CAP-A26.yaml)
 
 残る差異: 時刻申告による拒否は実行できるが、遷移ボタンのない再起動画面と端末の再起動手順は未実現。
@@ -141,7 +154,7 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 対象条件: 搬送先調整中の患者を対象にする。氏名・生年月日の非表示と全参照経路の認可を区別する。
 
-原画面の表示: 患者番号・状態・登録日時・年齢・性別・出動場所（地図リンク）・主訴等・JCS/GCS・脈拍・呼吸・体温・SpO2・収縮期/拡張期血圧・救急隊・車両番号を表示し、氏名・生年月日は表示しない。 現在の対応状況は自院の回答・確定に連動し、未回答かつ未確定では「受入可否未回答」。
+原画面の表示: 患者番号・状態・登録日時・年齢・性別・出動場所（地図リンク）・主訴等・JCS/GCS・脈拍・呼吸・体温・SpO2・収縮期/拡張期血圧・救急隊・車両番号を表示し、氏名・生年月日は表示しない。 現在の対応状況は自院の回答・確定に連動し、未回答かつ未確定では「受入可否未回答」。 受入可・受入不可の実行ボタンと、受入確定の確認画面を開くボタンを区別する。
 
 表示に対応する保持先: care-case.id care-case.status care-case.registeredAt care-case.age care-case.sex care-case.complaint care-case.vitals care-case.team care-case.vehicle
 
@@ -149,7 +162,7 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 入力項目の対応:
 
-要求: [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml)
+要求: [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml) [SPEC-R121](../catalog/specifications/SPEC-R121.yaml) [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) [SPEC-R123](../catalog/specifications/SPEC-R123.yaml)
 
 遷移の記載: 遷移を指定
 
@@ -157,16 +170,28 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 - すべて表示 → [ITEM-SCREEN-1-2-5-6](../catalog/items/ITEM-SCREEN-1-2-5-6.yaml) ／ [SPEC-R118](../catalog/specifications/SPEC-R118.yaml)。同じ患者の自院・他院の受入可否へ進む。別患者を混ぜない。
 
-代替の操作・閲覧: [CAP-V02](../assurance/capabilities/CAP-V02.yaml) [CAP-V13](../assurance/capabilities/CAP-V13.yaml) [CAP-V04](../assurance/capabilities/CAP-V04.yaml)
+- 受入確定 → [ITEM-SCREEN-1-3-1-1](../catalog/items/ITEM-SCREEN-1-3-1-1.yaml) ／ [SPEC-R123](../catalog/specifications/SPEC-R123.yaml)。同じ患者・自院を引き継いで確認画面を開く。画面を開くことと確定の実行を区別する。
 
-残る差異: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。全表示文言と優先順は確認待ち。回答・確定・取り下げ画面の残条件は後続で分解する。
+業務操作への対応:
 
-出典: [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-F-1-2-5-4](../catalog/fragments/FR-F-1-2-5-4.yaml) [FR-F-1-2-5-5](../catalog/fragments/FR-F-1-2-5-5.yaml) [FR-F-1-2-5-6](../catalog/fragments/FR-F-1-2-5-6.yaml) [FR-F-1-2-5-8](../catalog/fragments/FR-F-1-2-5-8.yaml) [FR-F-1-2-5-9](../catalog/fragments/FR-F-1-2-5-9.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-GUIDE-MEDICAL-DETAIL](../catalog/fragments/FR-GUIDE-MEDICAL-DETAIL.yaml) ／ [照合記録](../assurance/decisions/DEC-18.yaml)
+- 原文「受入可」 ／ 原文を転記 ／ [DEC-19](../assurance/decisions/DEC-19.yaml) → [CAP-A02](../assurance/capabilities/CAP-A02.yaml) ／ [SPEC-R121](../catalog/specifications/SPEC-R121.yaml)。対象: 調整中の対象患者を受け手とし、自院の回答が未登録。 効果: 対象患者・自院・受入可の回答を登録し、現在の対応状況を「受入可」にする。原画面は未実現。
+
+- 原文「受入不可」 ／ 原文を転記 ／ [DEC-19](../assurance/decisions/DEC-19.yaml) → [CAP-A02](../assurance/capabilities/CAP-A02.yaml) ／ [SPEC-R121](../catalog/specifications/SPEC-R121.yaml)。対象: 調整中の対象患者を受け手とし、自院の回答が未登録。 効果: 対象患者・自院・受入不可の回答を登録し、現在の対応状況を「受入不可」にする。原画面は未実現。
+
+- 原文「受入可」 ／ 原文を転記 ／ [DEC-19](../assurance/decisions/DEC-19.yaml) → [CAP-A03](../assurance/capabilities/CAP-A03.yaml) ／ [SPEC-R122](../catalog/specifications/SPEC-R122.yaml)。対象: 調整中の対象患者に紐づく自院の登録済み回答を受け手とする。患者レコードとの受け手の違いを保持する。 効果: 異なる回答なら「受入可」へ更新し、現在の対応状況を連動させる。同じ回答なら回答レコードを更新しない。原画面は未実現。
+
+- 原文「受入不可」 ／ 原文を転記 ／ [DEC-19](../assurance/decisions/DEC-19.yaml) → [CAP-A03](../assurance/capabilities/CAP-A03.yaml) ／ [SPEC-R122](../catalog/specifications/SPEC-R122.yaml)。対象: 調整中の対象患者に紐づく自院の登録済み回答を受け手とする。患者レコードとの受け手の違いを保持する。 効果: 異なる回答なら「受入不可」へ更新し、現在の対応状況を連動させる。同じ回答なら回答レコードを更新しない。原画面は未実現。
+
+代替の操作・閲覧: [CAP-V02](../assurance/capabilities/CAP-V02.yaml) [CAP-V13](../assurance/capabilities/CAP-V13.yaml) [CAP-V04](../assurance/capabilities/CAP-V04.yaml) [CAP-A02](../assurance/capabilities/CAP-A02.yaml) [CAP-A03](../assurance/capabilities/CAP-A03.yaml) [CAP-A04](../assurance/capabilities/CAP-A04.yaml)
+
+残る差異: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。DEC-19で回答・確定・取り下げの明記された表示とボタンを追加照合した。通信中・失敗時・競合時の表示優先順は確認待ち。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+
+出典: [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-F-1-2-5-4](../catalog/fragments/FR-F-1-2-5-4.yaml) [FR-F-1-2-5-5](../catalog/fragments/FR-F-1-2-5-5.yaml) [FR-F-1-2-5-6](../catalog/fragments/FR-F-1-2-5-6.yaml) [FR-F-1-2-5-8](../catalog/fragments/FR-F-1-2-5-8.yaml) [FR-F-1-2-5-9](../catalog/fragments/FR-F-1-2-5-9.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-GUIDE-MEDICAL-DETAIL](../catalog/fragments/FR-GUIDE-MEDICAL-DETAIL.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) [FR-F-1-2-6-1](../catalog/fragments/FR-F-1-2-6-1.yaml) [FR-F-1-2-7-1](../catalog/fragments/FR-F-1-2-7-1.yaml) [FR-F-1-2-9-1](../catalog/fragments/FR-F-1-2-9-1.yaml) [FR-F-1-3-1-1](../catalog/fragments/FR-F-1-3-1-1.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
 ## SCREEN-07 自院確定後の患者詳細
 
 対象条件: 自院が受入確定した患者を対象にする。別医療機関の閲覧不可と48時間の期限は既存仕様で別評価。
 
-原画面の表示: 調整中の詳細項目に加え氏名・生年月日を表示する。原資料の同じ画面IDでも状態と閲覧医療機関で表示条件が異なる。 現在の対応状況は自院の回答・確定に連動し、未回答かつ未確定では「受入可否未回答」。
+原画面の表示: 調整中の詳細項目に加え氏名・生年月日を表示する。現在の対応状況は「受入確定」。受入確定の取り下げボタンで確認画面を開く。取り下げ実行後の3文言はSPEC-R126で扱う。
 
 表示に対応する保持先: care-case.id care-case.status care-case.registeredAt care-case.age care-case.sex care-case.complaint care-case.vitals care-case.team care-case.vehicle care-case.patientName care-case.birthDate
 
@@ -174,7 +199,7 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 入力項目の対応:
 
-要求: [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml)
+要求: [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml) [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) [SPEC-R126](../catalog/specifications/SPEC-R126.yaml)
 
 遷移の記載: 遷移を指定
 
@@ -182,11 +207,15 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 - すべて表示 → [ITEM-SCREEN-1-2-5-6](../catalog/items/ITEM-SCREEN-1-2-5-6.yaml) ／ [SPEC-R118](../catalog/specifications/SPEC-R118.yaml)。同じ患者の自院・他院の受入可否へ進む。別患者を混ぜない。
 
-代替の操作・閲覧: [CAP-V03](../assurance/capabilities/CAP-V03.yaml) [CAP-V13](../assurance/capabilities/CAP-V13.yaml) [CAP-V04](../assurance/capabilities/CAP-V04.yaml)
+- 受入確定の取り下げ → [ITEM-SCREEN-1-3-3-1](../catalog/items/ITEM-SCREEN-1-3-3-1.yaml) ／ [SPEC-R125](../catalog/specifications/SPEC-R125.yaml)。自院で確定した同じ患者を取り下げ確認画面へ引き継ぐ。開くだけでは取り下げない。
 
-残る差異: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。全表示文言と優先順は確認待ち。回答・確定・取り下げ画面の残条件は後続で分解する。
+業務操作への対応:
 
-出典: [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-F-1-2-5-4](../catalog/fragments/FR-F-1-2-5-4.yaml) [FR-F-1-2-5-5](../catalog/fragments/FR-F-1-2-5-5.yaml) [FR-F-1-2-5-6](../catalog/fragments/FR-F-1-2-5-6.yaml) [FR-F-1-2-5-8](../catalog/fragments/FR-F-1-2-5-8.yaml) [FR-F-1-2-5-9](../catalog/fragments/FR-F-1-2-5-9.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-GUIDE-MEDICAL-DETAIL](../catalog/fragments/FR-GUIDE-MEDICAL-DETAIL.yaml) ／ [照合記録](../assurance/decisions/DEC-18.yaml)
+代替の操作・閲覧: [CAP-V03](../assurance/capabilities/CAP-V03.yaml) [CAP-V13](../assurance/capabilities/CAP-V13.yaml) [CAP-V04](../assurance/capabilities/CAP-V04.yaml) [CAP-A05](../assurance/capabilities/CAP-A05.yaml)
+
+残る差異: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。DEC-19で回答・確定・取り下げの明記された表示とボタンを追加照合した。通信中・失敗時・競合時の表示優先順は確認待ち。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+
+出典: [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-F-1-2-5-4](../catalog/fragments/FR-F-1-2-5-4.yaml) [FR-F-1-2-5-5](../catalog/fragments/FR-F-1-2-5-5.yaml) [FR-F-1-2-5-6](../catalog/fragments/FR-F-1-2-5-6.yaml) [FR-F-1-2-5-8](../catalog/fragments/FR-F-1-2-5-8.yaml) [FR-F-1-2-5-9](../catalog/fragments/FR-F-1-2-5-9.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-GUIDE-MEDICAL-DETAIL](../catalog/fragments/FR-GUIDE-MEDICAL-DETAIL.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) [FR-F-1-3-1-1](../catalog/fragments/FR-F-1-3-1-1.yaml) [FR-F-1-3-3-1](../catalog/fragments/FR-F-1-3-3-1.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
 ## SCREEN-08 登録済み画像の拡大
 
 対象条件: 医療機関の閲覧範囲と画像公開期限を満たす場合に表示する。×やブラウザバックによる戻りは遷移図の共通脚注。
@@ -199,15 +228,17 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 入力項目の対応:
 
-要求: [SPEC-R108](../catalog/specifications/SPEC-R108.yaml)
+要求: [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
 
 遷移の記載: 個別遷移は未指定
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-V13](../assurance/capabilities/CAP-V13.yaml)
 
-残る差異: ファイル参照や時間区画を表示する既存一覧を、原画面のサムネイル・画像拡大の実現と扱わない。
+残る差異: ファイル参照や時間区画を表示する既存一覧を、原画面のサムネイル・画像拡大の実現と扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
 
-出典: [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-F-1-2-5-7](../catalog/fragments/FR-F-1-2-5-7.yaml) ／ [照合記録](../assurance/decisions/DEC-17.yaml)
+出典: [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-F-1-2-5-7](../catalog/fragments/FR-F-1-2-5-7.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
 ## SCREEN-09 搬送先調整中の患者一覧
 
 対象条件: ホーム/ナビゲーションから調整中の患者を表示する。継続表示中は定期自動リロードするが間隔は未指定。
@@ -220,17 +251,19 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 入力項目の対応:
 
-要求: [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml)
+要求: [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
 
 遷移の記載: 遷移を指定
 
 - 患者番号 → [ITEM-SCREEN-1-2-5-4](../catalog/items/ITEM-SCREEN-1-2-5-4.yaml) ／ [SPEC-R116](../catalog/specifications/SPEC-R116.yaml)。選択した患者番号と閲覧医療機関の文脈を引き継ぐ。詳細の可視範囲は別途確認する。
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-V02](../assurance/capabilities/CAP-V02.yaml) [CAP-V04](../assurance/capabilities/CAP-V04.yaml)
 
-残る差異: 調整中の射影はあるが、自院の回答の結合、専用の入口と遷移、定期自動リロードは未実現。YDEのファイル監視を原仕様の定期更新と同一視しない。
+残る差異: 調整中の射影はあるが、自院の回答の結合、専用の入口と遷移、定期自動リロードは未実現。YDEのファイル監視を原仕様の定期更新と同一視しない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
 
-出典: [FR-F-1-2-5-1](../catalog/fragments/FR-F-1-2-5-1.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-GUIDE-MEDICAL-LIST](../catalog/fragments/FR-GUIDE-MEDICAL-LIST.yaml) ／ [照合記録](../assurance/decisions/DEC-18.yaml)
+出典: [FR-F-1-2-5-1](../catalog/fragments/FR-F-1-2-5-1.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-GUIDE-MEDICAL-LIST](../catalog/fragments/FR-GUIDE-MEDICAL-LIST.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
 ## SCREEN-10 自院が受入確定した患者一覧
 
 対象条件: ナビゲーションから自院が受入確定した患者を表示する。認証済み所属医療機関と病院IDのパラメータ指定を区別する。
@@ -243,17 +276,19 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 入力項目の対応:
 
-要求: [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml)
+要求: [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
 
 遷移の記載: 遷移を指定
 
 - 患者番号 → [ITEM-SCREEN-1-2-5-4](../catalog/items/ITEM-SCREEN-1-2-5-4.yaml) ／ [SPEC-R116](../catalog/specifications/SPEC-R116.yaml)。選択した患者番号と閲覧医療機関の文脈を引き継ぐ。詳細の可視範囲は別途確認する。
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-V03](../assurance/capabilities/CAP-V03.yaml)
 
-残る差異: 既存の確定済み一覧は病院ID指定で代替するが、登録日時・救急隊の列が不足し、氏名・生年月日等の詳細向け項目を含む。専用一覧・認可・原遷移の実現とは扱わない。
+残る差異: 既存の確定済み一覧は病院ID指定で代替するが、登録日時・救急隊の列が不足し、氏名・生年月日等の詳細向け項目を含む。専用一覧・認可・原遷移の実現とは扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
 
-出典: [FR-F-1-2-5-2](../catalog/fragments/FR-F-1-2-5-2.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) ／ [照合記録](../assurance/decisions/DEC-18.yaml)
+出典: [FR-F-1-2-5-2](../catalog/fragments/FR-F-1-2-5-2.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
 ## SCREEN-11 患者番号の検索結果一覧
 
 対象条件: 共通ヘッダーから患者番号で検索する。ガイドは末尾の数字を案内する。最小桁数・空入力・ゼロ件・並び順は未確定。
@@ -266,17 +301,19 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 入力項目の対応:
 
-要求: [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml)
+要求: [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
 
 遷移の記載: 遷移を指定
 
 - 患者番号 → [ITEM-SCREEN-1-2-5-4](../catalog/items/ITEM-SCREEN-1-2-5-4.yaml) ／ [SPEC-R116](../catalog/specifications/SPEC-R116.yaml)。選択した患者番号と閲覧医療機関の文脈を引き継ぐ。詳細の可視範囲は別途確認する。
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-V02](../assurance/capabilities/CAP-V02.yaml) [CAP-V03](../assurance/capabilities/CAP-V03.yaml)
 
-残る差異: 既存の調整中/確定済み一覧から事案を探す代替であり、ヘッダーの患者番号末尾検索と指定された結果一覧は未実装。検索結果にも可視範囲・48時間の原要求が残る。
+残る差異: 既存の調整中/確定済み一覧から事案を探す代替であり、ヘッダーの患者番号末尾検索と指定された結果一覧は未実装。検索結果にも可視範囲・48時間の原要求が残る。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
 
-出典: [FR-F-1-2-5-3](../catalog/fragments/FR-F-1-2-5-3.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-GUIDE-MEDICAL-LIST](../catalog/fragments/FR-GUIDE-MEDICAL-LIST.yaml) ／ [照合記録](../assurance/decisions/DEC-18.yaml)
+出典: [FR-F-1-2-5-3](../catalog/fragments/FR-F-1-2-5-3.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-GUIDE-MEDICAL-LIST](../catalog/fragments/FR-GUIDE-MEDICAL-LIST.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
 ## SCREEN-12 患者別の受入可否一覧
 
 対象条件: 患者詳細のすべて表示から同じ患者の受入可否を参照する。自院と他院の回答を含み、別患者の回答を混ぜない。
@@ -289,12 +326,64 @@ YAML原本からYDEで生成しています。直接編集しません。
 
 入力項目の対応:
 
-要求: [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml)
+要求: [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
 
 遷移の記載: 個別遷移は未指定
 
+業務操作への対応:
+
 代替の操作・閲覧: [CAP-V04](../assurance/capabilities/CAP-V04.yaml)
 
-残る差異: 既存の全回答一覧は全患者を横断し、選択患者の引継ぎ・専用一覧ではない。受入可否の回答と受入確定は別の概念。
+残る差異: 既存の全回答一覧は全患者を横断し、選択患者の引継ぎ・専用一覧ではない。受入可否の回答と受入確定は別の概念。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
 
-出典: [FR-F-1-2-5-8](../catalog/fragments/FR-F-1-2-5-8.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-GUIDE-MEDICAL-DETAIL](../catalog/fragments/FR-GUIDE-MEDICAL-DETAIL.yaml) ／ [照合記録](../assurance/decisions/DEC-18.yaml)
+出典: [FR-F-1-2-5-8](../catalog/fragments/FR-F-1-2-5-8.yaml) [FR-SCREEN-LISTS](../catalog/fragments/FR-SCREEN-LISTS.yaml) [FR-FIELD-ER](../catalog/fragments/FR-FIELD-ER.yaml) [FR-GUIDE-MEDICAL-DETAIL](../catalog/fragments/FR-GUIDE-MEDICAL-DETAIL.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
+## SCREEN-13 受入確定の確認画面
+
+対象条件: 調整中の患者詳細の受入確定から開く。救急隊との電話で自院への搬送を確定した後に実行する。
+
+原画面の表示: 受入確定を登録するかの確認と「救急隊と電話し受入確定」ボタン。患者項目の列一覧は指定されていない。
+
+表示に対応する保持先:
+
+非表示にする保持項目:
+
+入力項目の対応:
+
+要求: [SPEC-R123](../catalog/specifications/SPEC-R123.yaml) [SPEC-R124](../catalog/specifications/SPEC-R124.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
+
+遷移の記載: 個別遷移は未指定
+
+業務操作への対応:
+
+- 原文「救急隊と電話し受入確定」 ／ 原文を転記 ／ [DEC-19](../assurance/decisions/DEC-19.yaml) → [CAP-A04](../assurance/capabilities/CAP-A04.yaml) ／ [SPEC-R124](../catalog/specifications/SPEC-R124.yaml)。対象: 同じ患者・自院を対象とし、救急隊との電話合意後に実行する。モデルの電話確認は申告。 効果: 搬送先確定・自院の搬送先を記録し、現在の対応状況を受入確定とする。実行後の遷移先は未指定。
+
+代替の操作・閲覧: [CAP-A04](../assurance/capabilities/CAP-A04.yaml)
+
+残る差異: 専用の確認画面と表示連動は未実現。共通の前画面への戻りはSPEC-R127で、履歴や保存効果を固定の遷移として捏造しない。処理エラーの表示・復帰案内はSPEC-R87。実通話・認証済みの所属は模擬していない。
+
+出典: [FR-F-1-3-1-1](../catalog/fragments/FR-F-1-3-1-1.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-MEDICAL-DETAIL](../catalog/fragments/FR-GUIDE-MEDICAL-DETAIL.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)
+## SCREEN-14 受入確定の取り下げ確認画面
+
+対象条件: 自院で確定した患者詳細の受入確定の取り下げから開く。
+
+原画面の表示: 取り下げるかを確認する。機能一覧の実行ボタンは原文「受入確定」で、正確な採用文言はSPEC-R26/DEC-04の判断待ち。
+
+表示に対応する保持先:
+
+非表示にする保持項目:
+
+入力項目の対応:
+
+要求: [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) [SPEC-R126](../catalog/specifications/SPEC-R126.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
+
+遷移の記載: 個別遷移は未指定
+
+業務操作への対応:
+
+- 原文「受入確定」 ／ 表記の判断待ち ／ [DEC-04](../assurance/decisions/DEC-04.yaml) → [CAP-A05](../assurance/capabilities/CAP-A05.yaml) ／ [SPEC-R26](../catalog/specifications/SPEC-R26.yaml)。対象: 自院で確定した同じ患者を対象とする。原文のボタン名からconfirm-caseを選ばない。 効果: 搬送先調整中へ戻し、搬送先を空にする。自院の回答により受入可否未回答・受入可・受入不可を表示する。実行後の遷移先と採用文言は未確定。
+
+代替の操作・閲覧: [CAP-A05](../assurance/capabilities/CAP-A05.yaml)
+
+残る差異: 専用の確認画面と表示連動は未実現。共通の前画面への戻りはSPEC-R127で、履歴や保存効果を固定の遷移として捏造しない。処理エラーの表示・復帰案内はSPEC-R87。実通話・認証済みの所属は模擬していない。
+
+出典: [FR-F-1-3-3-1](../catalog/fragments/FR-F-1-3-3-1.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) ／ [照合記録](../assurance/decisions/DEC-19.yaml)

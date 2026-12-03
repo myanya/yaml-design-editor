@@ -21,7 +21,7 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 代表業務・運用支援・時間条件を実行できる。一覧・検索・回答状況を追加した12画面契約で、原仕様と既存の代替モデルの差を追跡する。
+summary: 代表業務・運用支援・時間条件を実行できる。14画面契約で遷移と6件の実行ボタン対応を分け、専用画面・表記保留・戻り/エラーの不足を追跡する。
 nextAction: WP-20の残条件分解に合わせてWP-40-06でモデルと差異を再点検する。
 evidence: []
 references: []

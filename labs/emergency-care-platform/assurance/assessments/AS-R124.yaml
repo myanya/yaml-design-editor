@@ -1,0 +1,11 @@
+id: AS-R124
+title: 電話確認後の確定ボタンと確定後の表示
+specification: SPEC-R124
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 画面条件を原資料から分解したが、専用画面・表示連動・戻り操作は未実行。既存のデータ操作との対応だけで充足とは判定しない。

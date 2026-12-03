@@ -37,3 +37,4 @@ sources:
 - FR-F-1-1-2-16
 remaining: 採番・保存は既存操作で実行できるが、原画面の完了表示・リンク・入力再開は未実現。
 review: DEC-17
+commands: []

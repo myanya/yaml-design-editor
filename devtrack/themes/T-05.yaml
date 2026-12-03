@@ -20,6 +20,8 @@ body: |
   | UX-392 | URL名・取得時点・本文の版・採用版が混同される | 内容を固定した外部資料と改版差分 |
   | UX-393 | 入れ子の値の場所を定義IDと混同 | 実在する親参照・子の場所・来歴を保持 |
   | UX-394 | 同じ画面IDの条件違いと入力・保存を混同 | 状態別契約・データ段階・表示と遷移を保持 |
+  | UX-395 | 同じ項目でも患者・自院・他院の文脈が異なる | 所有型・選別・未確定の条件を保持 |
+  | UX-396 | ボタンの表記から処理や確定時点を推測 | 遷移・実行操作・原文の判断状態を分ける |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -263,6 +265,39 @@ body: |
   期待する診断: care-case.answerのような別型の架空項目、患者または医療機関の選別の欠落、受入可否と受入確定の取り違えを生成元へ示す。未回答を全画面で同じ文言に変えない。選別が表現できない場合は差異と未実施計画を出し、汎用一覧があるだけで充足としない。
   完了条件: 参照先の所有型と必要な文脈を保持し、モデル項目の改名・削除を診断できる。YDEで表せる選別・表示と、未確定の検索条件/更新間隔を区別する。未確定値を空・0・既定周期で置き換えず、画面の対象条件を認可と混同しない。SDKなしでもYAMLから追跡・再検証できる。
   現物: [調整中一覧](../labs/emergency-care-platform/catalog/screens/SCREEN-09.yaml)、[患者別回答一覧](../labs/emergency-care-platform/catalog/screens/SCREEN-12.yaml)、[未回答の詳細文言](../labs/emergency-care-platform/catalog/specifications/SPEC-R120.yaml)、[資料照合](../labs/emergency-care-platform/assurance/decisions/DEC-18.yaml)。
+
+  #### 13. 原文のボタン名と業務操作を分ける（UX-396）
+
+  取り下げ処理の説明に原文「受入確定」がある一方、明記された効果は搬送先調整中への復帰と搬送先の空白化。詳細画面の「受入確定」は確認画面を開く段階で、実行ボタンは「救急隊と電話し受入確定」。表示文字列から操作名や保存タイミングを推測できない。
+
+  ```python
+  # 提案用の疑似コード。採用文言を決定したり、画面を実装したりするAPIではない。
+  detail.navigate(label='受入確定', destination=confirmation_screen)
+  confirmation.command(label='救急隊と電話し受入確定', operation=confirm_case)
+  withdrawal.command(
+      label=SourceLabel('受入確定', decision=dec04, status='pending'),
+      operation=withdraw_case,
+  )
+  common.back(destination=PreviousScreen(), data_effect=Unresolved('資料に指定なし'))
+  ```
+
+  案件の既存YAMLへの出力例（他の必須項目は省略）:
+
+  ```yaml
+  id: SCREEN-14
+  commands:
+  - label: 受入確定
+    labelStatus: pending
+    labelReview: DEC-04
+    capability: CAP-A05
+    specification: SPEC-R26
+  navigation: unspecified
+  transitions: []
+  ```
+
+  期待する診断: 閲覧用CAP-Vを実行ボタンへ指定する誤り、原文の判断記録の欠落、表示文字列からconfirm-caseへ誤接続する生成を指摘する。画面を開くだけで保存する、前画面を固定の画面IDに置き換える、戻りを業務のUndoと扱う等を暗黙に補わない。
+  完了条件: 遷移と業務操作を別構成として出力し、原文・保留・対象の患者/自院/回答を保持する。採用文言の変更には判断記録が必要で、未確定条件は診断と差異へ残す。出力YAMLだけでも元資料・代替操作・未実施計画へ辿れる。
+  現物: [詳細画面](../labs/emergency-care-platform/catalog/screens/SCREEN-06.yaml)、[確定確認](../labs/emergency-care-platform/catalog/screens/SCREEN-13.yaml)、[取り下げ確認](../labs/emergency-care-platform/catalog/screens/SCREEN-14.yaml)、[表記の保留](../labs/emergency-care-platform/assurance/decisions/DEC-04.yaml)。
 
   #### 次に設計するときの判断点
 

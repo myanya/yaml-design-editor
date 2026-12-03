@@ -26,6 +26,9 @@ columns:
 - label: 原画面の遷移
   path: transitions
   schemaId: screen-contract
+- label: 業務操作への対応
+  path: commands
+  schemaId: screen-contract
 - label: 入力項目の対応
   path: inputs
   schemaId: screen-contract

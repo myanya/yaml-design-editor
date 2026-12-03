@@ -53,3 +53,4 @@ sources:
 - FR-F-1-1-2-7
 remaining: YDEは登録操作と画像期限の確認操作で代替。登録前に値を保持する専用WebフォームとGPS取得は未実現。
 review: DEC-17
+commands: []

@@ -1,0 +1,11 @@
+id: SPEC-R127
+title: 医療機関画面の共通の戻り操作
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-SCREEN-ACTIONS
+statement: 医療機関向け画面遷移図の注記に従い、×ボタンやブラウザバックによって前画面へ遷移可能とする。
+acceptance: 経路の異なる患者詳細・一覧・確認画面で前画面への復帰を確認する。各画面の×の配置、履歴がない場合、値の保持、保存や取り消しとの関係は未指定であり、固定の画面IDや業務のUndoへ読み替えない。
+notes: DEC-19。原文の画面条件と既存の業務操作を分ける。取り下げのボタン表記はDEC-04/SPEC-R26の保留を維持し、画面遷移・表示の対応を実装又は受入の証跡としない。

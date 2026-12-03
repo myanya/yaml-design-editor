@@ -1,0 +1,235 @@
+id: TEST-ACTION-CONTRACTS
+title: 回答・確定・取り下げ画面と実行ボタンの対応
+description: 9手順で確認画面・実行ボタン・共通の戻り/エラーの逆引きと再生成を確認し、閲覧への誤参照・表記判断の欠落・未知状態を拒否する。実画面やボタン文言の採用判断の証跡ではない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-AC-001
+  title: 確定の実行ボタンから代替操作・確認計画・確認画面へ逆引き
+  source: assurance/tests/suites/action-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R124
+  checks:
+  - title: 関連台帳の欠落なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A04
+    - REVIEW-124
+    - SCREEN-13
+- id: CHECK-AC-002
+  title: 取り下げの表記保留から対応操作と未実施計画を辿る
+  source: assurance/tests/suites/action-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R26
+  checks:
+  - title: 関連台帳の欠落なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A05
+    - REVIEW-26
+    - SCREEN-14
+- id: CHECK-AC-003
+  title: 共通の前画面への戻りを個別の業務操作と区別して追跡
+  source: assurance/tests/suites/action-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R127
+  checks:
+  - title: 関連台帳の欠落なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A04
+    - CAP-A05
+    - CAP-V02
+    - CAP-V03
+    - CAP-V04
+    - CAP-V13
+    - REVIEW-127
+    - SCREEN-06
+    - SCREEN-07
+    - SCREEN-08
+    - SCREEN-09
+    - SCREEN-10
+    - SCREEN-11
+    - SCREEN-12
+    - SCREEN-13
+    - SCREEN-14
+- id: CHECK-AC-004
+  title: 共通エラーは既存の未評価仕様と確認計画へ接続する
+  source: assurance/tests/suites/action-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R87
+  checks:
+  - title: 関連台帳の欠落なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A02
+    - CAP-A03
+    - CAP-A04
+    - CAP-A05
+    - CAP-V02
+    - CAP-V03
+    - CAP-V04
+    - CAP-V13
+    - REVIEW-87
+    - SCREEN-06
+    - SCREEN-07
+    - SCREEN-08
+    - SCREEN-09
+    - SCREEN-10
+    - SCREEN-11
+    - SCREEN-12
+    - SCREEN-13
+    - SCREEN-14
+- id: CHECK-AC-005
+  title: 原文・判断待ち・業務操作を混同せずYAMLから一覧を生成
+  source: assurance/tests/suites/action-contracts.yaml
+  command: report
+  args:
+  - screen-contracts
+  - --out
+  - output/screen-contracts.md
+  checks:
+  - title: 未解決項目なし
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  - title: 原文の取り下げ表記を保留付きで保持
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 原文「受入確定」 ／ 表記の判断待ち ／ [DEC-04]
+  - title: 表記から確定操作を選ばない
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 原文のボタン名からconfirm-caseを選ばない。
+  - title: 確定の実行ボタンを保持
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 原文「救急隊と電話し受入確定」
+  - title: 前画面を固定の遷移先として捏造しない
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 戻りを業務のUndoや固定の画面IDに置き換えない。
+  - title: 回答更新の受け手を患者と取り違えない
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 患者レコードとの受け手の違いを保持する。
+  sameFiles:
+  - output/screen-contracts.md
+  texts:
+  - output/screen-contracts.md
+- id: CHECK-AC-006
+  title: 閲覧を実行ボタンの業務操作として指定する誤りを拒否
+  source: assurance/tests/suites/action-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/screens/SCREEN-14.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-14.yaml
+    ops:
+    - op: set
+      path: commands[0].capability
+      value: CAP-V03
+- id: CHECK-AC-007
+  title: 原文の表記判断への参照漏れを拒否
+  source: assurance/tests/suites/action-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/screens/SCREEN-14.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-14.yaml
+    ops:
+    - op: delete
+      path: commands[0].labelReview
+- id: CHECK-AC-008
+  title: 定義していない表記判断状態を拒否
+  source: assurance/tests/suites/action-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/screens/SCREEN-14.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-14.yaml
+    ops:
+    - op: set
+      path: commands[0].labelStatus
+      value: approved
+- id: CHECK-AC-009
+  title: 負例を復元して画面と業務操作の整合を確認
+  source: assurance/tests/suites/action-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - catalog/screens/SCREEN-14.yaml

@@ -8,8 +8,8 @@ model:
 - accepted-cases
 - coordinating-cases
 evidence:
-- RUN-YAML-12
+- RUN-YAML-13
 gaps:
 - GAP-01
 - GAP-03
-rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。 RUN-YAML-12で操作と要求仕様の対応・入力規則を含む全YAML検証を再実行した。
+rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。 RUN-YAML-13で操作と要求仕様の対応・入力規則を含む全YAML検証を再実行した。

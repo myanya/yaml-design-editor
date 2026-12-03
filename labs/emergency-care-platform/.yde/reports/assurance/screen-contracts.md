@@ -2,6 +2,7 @@
 
 YAML原本からYDEで生成しています。直接編集しません。
 画面契約で、未登録の入力・登録後の情報・時間超過、調整中・自院確定後、一覧と詳細を分けています。
+記載済みの実行ボタンを画面遷移と分けています。ボタン対応の空欄は、操作がないとの判定ではありません。
 同じ画面IDに条件違いの契約があります。保持先・代替操作への対応は実装済みや充足を意味しません。
 
 | 画面契約 | 原画面 | 役割 | データ段階 | 遷移の記載 |
@@ -28,6 +29,12 @@ YAML原本からYDEで生成しています。直接編集しません。
 {#each transitions}
 
 - {trigger} → [{target}](../catalog/items/{target}.yaml) ／ [{specification}](../catalog/specifications/{specification}.yaml)。{retention}
+{/each}
+
+業務操作への対応:
+{#each commands}
+
+- 原文「{label}」 ／ {labelStatus} ／ [{labelReview}](../assurance/decisions/{labelReview}.yaml) → [{capability}](../assurance/capabilities/{capability}.yaml) ／ [{specification}](../catalog/specifications/{specification}.yaml)。対象: {precondition} 効果: {effect}
 {/each}
 
 代替の操作・閲覧:{#each capabilities} [{value}](../assurance/capabilities/{value}.yaml){/each}

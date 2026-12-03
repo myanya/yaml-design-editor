@@ -21,3 +21,4 @@ sources:
 - FR-FIELD-ER
 remaining: 時刻申告による拒否は実行できるが、遷移ボタンのない再起動画面と端末の再起動手順は未実現。
 review: DEC-17
+commands: []

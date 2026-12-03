@@ -72,5 +72,26 @@ build:
         $build:
           value:
             $copy: .
+      commands:
+        $each: values.業務操作への対応
+        $build:
+          label:
+            $copy: label
+          labelReview:
+            $copy: labelReview
+          capability:
+            $copy: capability
+          specification:
+            $copy: specification
+          precondition:
+            $copy: precondition
+          effect:
+            $copy: effect
+          labelStatus:
+            $map:
+              $copy: labelStatus
+            $using:
+              literal: 原文を転記
+              pending: 表記の判断待ち
 template: screen-contracts.md
 output: output/screen-contracts.md

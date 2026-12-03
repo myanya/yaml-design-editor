@@ -24,11 +24,16 @@ specifications:
 - SPEC-R112
 - SPEC-R113
 - SPEC-R116
+- SPEC-R127
+- SPEC-R87
 capabilities:
 - CAP-V03
 sources:
 - FR-F-1-2-5-2
 - FR-SCREEN-LISTS
 - FR-FIELD-ER
-remaining: 既存の確定済み一覧は病院ID指定で代替するが、登録日時・救急隊の列が不足し、氏名・生年月日等の詳細向け項目を含む。専用一覧・認可・原遷移の実現とは扱わない。
-review: DEC-18
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+remaining: 既存の確定済み一覧は病院ID指定で代替するが、登録日時・救急隊の列が不足し、氏名・生年月日等の詳細向け項目を含む。専用一覧・認可・原遷移の実現とは扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+review: DEC-19
+commands: []

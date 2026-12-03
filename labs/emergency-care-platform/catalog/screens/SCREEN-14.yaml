@@ -1,0 +1,34 @@
+id: SCREEN-14
+title: 受入確定の取り下げ確認画面
+screen: ITEM-SCREEN-1-3-3-1
+audience: hospital
+dataStage: registered
+condition: 自院で確定した患者詳細の受入確定の取り下げから開く。
+display: 取り下げるかを確認する。機能一覧の実行ボタンは原文「受入確定」で、正確な採用文言はSPEC-R26/DEC-04の判断待ち。
+navigation: unspecified
+transitions: []
+commands:
+- label: 受入確定
+  labelStatus: pending
+  labelReview: DEC-04
+  capability: CAP-A05
+  specification: SPEC-R26
+  precondition: 自院で確定した同じ患者を対象とする。原文のボタン名からconfirm-caseを選ばない。
+  effect: 搬送先調整中へ戻し、搬送先を空にする。自院の回答により受入可否未回答・受入可・受入不可を表示する。実行後の遷移先と採用文言は未確定。
+inputs: []
+visibleModelFields: []
+hiddenModelFields: []
+specifications:
+- SPEC-R26
+- SPEC-R125
+- SPEC-R126
+- SPEC-R127
+- SPEC-R87
+capabilities:
+- CAP-A05
+sources:
+- FR-F-1-3-3-1
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+remaining: 専用の確認画面と表示連動は未実現。共通の前画面への戻りはSPEC-R127で、履歴や保存効果を固定の遷移として捏造しない。処理エラーの表示・復帰案内はSPEC-R87。実通話・認証済みの所属は模擬していない。
+review: DEC-19

@@ -16,6 +16,8 @@ hiddenModelFields: []
 specifications:
 - SPEC-R117
 - SPEC-R118
+- SPEC-R127
+- SPEC-R87
 capabilities:
 - CAP-V04
 sources:
@@ -23,5 +25,8 @@ sources:
 - FR-SCREEN-LISTS
 - FR-FIELD-ER
 - FR-GUIDE-MEDICAL-DETAIL
-remaining: 既存の全回答一覧は全患者を横断し、選択患者の引継ぎ・専用一覧ではない。受入可否の回答と受入確定は別の概念。
-review: DEC-18
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+remaining: 既存の全回答一覧は全患者を横断し、選択患者の引継ぎ・専用一覧ではない。受入可否の回答と受入確定は別の概念。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+review: DEC-19
+commands: []

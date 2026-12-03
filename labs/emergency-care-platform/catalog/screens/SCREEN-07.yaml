@@ -4,7 +4,7 @@ screen: ITEM-SCREEN-1-2-5-4
 audience: hospital
 dataStage: registered
 condition: 自院が受入確定した患者を対象にする。別医療機関の閲覧不可と48時間の期限は既存仕様で別評価。
-display: 調整中の詳細項目に加え氏名・生年月日を表示する。原資料の同じ画面IDでも状態と閲覧医療機関で表示条件が異なる。 現在の対応状況は自院の回答・確定に連動し、未回答かつ未確定では「受入可否未回答」。
+display: 調整中の詳細項目に加え氏名・生年月日を表示する。現在の対応状況は「受入確定」。受入確定の取り下げボタンで確認画面を開く。取り下げ実行後の3文言はSPEC-R126で扱う。
 navigation: defined
 transitions:
 - trigger: 画像
@@ -15,6 +15,10 @@ transitions:
   target: ITEM-SCREEN-1-2-5-6
   specification: SPEC-R118
   retention: 同じ患者の自院・他院の受入可否へ進む。別患者を混ぜない。
+- trigger: 受入確定の取り下げ
+  target: ITEM-SCREEN-1-3-3-1
+  specification: SPEC-R125
+  retention: 自院で確定した同じ患者を取り下げ確認画面へ引き継ぐ。開くだけでは取り下げない。
 inputs: []
 visibleModelFields:
 - care-case.id
@@ -36,10 +40,15 @@ specifications:
 - SPEC-R118
 - SPEC-R119
 - SPEC-R120
+- SPEC-R127
+- SPEC-R87
+- SPEC-R125
+- SPEC-R126
 capabilities:
 - CAP-V03
 - CAP-V13
 - CAP-V04
+- CAP-A05
 sources:
 - FR-SCREEN-MEDICAL
 - FR-FIELD-ER
@@ -50,5 +59,10 @@ sources:
 - FR-F-1-2-5-9
 - FR-SCREEN-LISTS
 - FR-GUIDE-MEDICAL-DETAIL
-remaining: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。全表示文言と優先順は確認待ち。回答・確定・取り下げ画面の残条件は後続で分解する。
-review: DEC-18
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+- FR-F-1-3-1-1
+- FR-F-1-3-3-1
+remaining: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。DEC-19で回答・確定・取り下げの明記された表示とボタンを追加照合した。通信中・失敗時・競合時の表示優先順は確認待ち。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+review: DEC-19
+commands: []

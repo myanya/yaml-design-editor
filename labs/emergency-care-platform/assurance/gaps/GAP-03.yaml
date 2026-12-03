@@ -3,7 +3,7 @@ title: 専用画面と表示条件
 kind: presentation
 impact: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 alternative: YDEのフォーム・操作・一覧で代表手順を再現する。
-remaining: 入力20項目と12画面契約を照合した。患者一覧・末尾検索・患者別回答・自院の対応状況の12条件を追加。既存の全回答一覧や状態別の射影と、原仕様の列・患者/自院の文脈・専用遷移・定期更新は一致していない。
+remaining: 入力20項目と14画面契約を照合し、6件の実行ボタン対応を遷移から分けた。専用の回答ボタン・確認画面・表示連動・共通の戻りは未実現。取り下げの実行ボタン原文「受入確定」はDEC-04の判断待ち。未指定の保存効果・遷移先・表示優先順を補完していない。
 owner: 依頼者・後続設計担当
 revisit: 画面仕様の全件分解と生成UIの設計時
 specifications:
@@ -46,6 +46,13 @@ specifications:
 - SPEC-R118
 - SPEC-R119
 - SPEC-R120
+- SPEC-R121
+- SPEC-R122
+- SPEC-R123
+- SPEC-R124
+- SPEC-R125
+- SPEC-R126
+- SPEC-R127
 causes:
 - not-started
 handling: alternative-model
@@ -59,5 +66,6 @@ basis:
 - assurance/decisions/DEC-17.yaml
 - output/screen-contracts.md
 - assurance/decisions/DEC-18.yaml
+- assurance/decisions/DEC-19.yaml
 confirmation: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
-nextAction: 43件の未実施確認計画を基に端末・役割・検索・更新条件を確認する。回答・確定・取り下げ画面と共通エラー/戻りの残条件をWP-20-03/04で分解する。
+nextAction: 51件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。ログイン/パスワードリセット・プライバシーポリシーの導線と残るER項目をWP-20-03/04で照合する。

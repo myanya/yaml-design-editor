@@ -6,14 +6,15 @@ order: 2004
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 患者入力20項目・制御と、11原画面の12契約を照合した。回答の保持先をcare-responseへ参照し、患者・自院・他院の文脈を区別する。全ER項目の照合は途中。
-nextAction: 回答・確定・取り下げ画面と残るER項目を照合する。検索最小桁数・更新間隔・対応状況の全文言は確認待ち。
+summary: 患者入力20項目・制御と13原画面の14契約を照合した。画面を開く遷移と6件の実行ボタン対応を分け、原文・表記判断・患者/回答の受け手を保持する。全ER項目の照合は途中。
+nextAction: ログイン/パスワードリセット・プライバシーポリシー画面と残るER項目を照合する。戻り時の履歴・保存効果と通信/競合時の表示優先順は確認待ち。
 evidence:
 - assurance/decisions/DEC-16.yaml
 - output/input-field-mapping.md
 - assurance/decisions/DEC-17.yaml
 - output/screen-contracts.md
 - assurance/decisions/DEC-18.yaml
+- assurance/decisions/DEC-19.yaml
 references:
 - GAP-09
 dependsOn: []

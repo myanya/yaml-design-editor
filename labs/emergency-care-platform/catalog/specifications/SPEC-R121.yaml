@@ -1,0 +1,13 @@
+id: SPEC-R121
+title: 調整中の詳細に受入可・受入不可ボタンを表示する
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-F-1-2-6-1
+- FR-F-1-2-7-1
+- FR-GUIDE-MEDICAL-DETAIL
+statement: 搬送先調整中の患者詳細に「受入可」「受入不可」ボタンを配置する。初回回答と登録済み回答の更新を、対象患者・自院の回答の有無で区別する。
+acceptance: 未回答・受入可・受入不可の各条件で両ボタンを確認する。既存の初回回答と回答更新の操作へ対応づけるが、汎用メニューがあるだけで専用ボタンの実現としない。
+notes: DEC-19。原文の画面条件と既存の業務操作を分ける。取り下げのボタン表記はDEC-04/SPEC-R26の保留を維持し、画面遷移・表示の対応を実装又は受入の証跡としない。

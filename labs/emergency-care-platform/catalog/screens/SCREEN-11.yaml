@@ -26,6 +26,8 @@ specifications:
 - SPEC-R114
 - SPEC-R115
 - SPEC-R116
+- SPEC-R127
+- SPEC-R87
 capabilities:
 - CAP-V02
 - CAP-V03
@@ -34,5 +36,8 @@ sources:
 - FR-SCREEN-LISTS
 - FR-FIELD-ER
 - FR-GUIDE-MEDICAL-LIST
-remaining: 既存の調整中/確定済み一覧から事案を探す代替であり、ヘッダーの患者番号末尾検索と指定された結果一覧は未実装。検索結果にも可視範囲・48時間の原要求が残る。
-review: DEC-18
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+remaining: 既存の調整中/確定済み一覧から事案を探す代替であり、ヘッダーの患者番号末尾検索と指定された結果一覧は未実装。検索結果にも可視範囲・48時間の原要求が残る。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
+review: DEC-19
+commands: []

@@ -8,6 +8,6 @@ model:
 - confirm-case
 - withdraw-case
 evidence:
-- RUN-YAML-12
+- RUN-YAML-13
 gaps: []
-rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-12で確認した。
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-13で確認した。

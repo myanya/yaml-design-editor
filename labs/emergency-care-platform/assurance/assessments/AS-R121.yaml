@@ -1,0 +1,11 @@
+id: AS-R121
+title: 調整中の詳細に受入可・受入不可ボタンを表示する
+specification: SPEC-R121
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 画面条件を原資料から分解したが、専用画面・表示連動・戻り操作は未実行。既存のデータ操作との対応だけで充足とは判定しない。

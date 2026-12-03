@@ -1,0 +1,10 @@
+id: FR-SCREEN-ACTIONS
+title: 確定・取り下げ画面と共通の戻り・エラー
+source: SRC-06
+pdfPage: 2
+printedPage: '2'
+location: 医療機関向け環境の画面遷移図／画面1-3-1-1・1-3-3-1と下部の共通注記
+disposition: adopt
+review: reviewed
+reason: 詳細から確定/取り下げ確認画面へ進む。×/ブラウザバックは前画面へ戻り、処理エラーは画面上へ表示する。実行後の固定の遷移先や戻り時の保存効果は指定されていない。
+notes: DEC-19。本文とページ描画を照合。既存の業務操作、専用UI、利用者による判断を分けて扱う。

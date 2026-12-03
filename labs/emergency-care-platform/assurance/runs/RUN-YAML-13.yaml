@@ -1,0 +1,11 @@
+id: RUN-YAML-13
+title: 回答・確定・取り下げ画面の7仕様追加後の業務モデル全件検証
+recordedAt: '2026-12-04T02:55:37'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-13.json
+command: scratchpad/emergency-care-actions/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-actions/final.json
+scope: 操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計304手順と検証器の負例5ケース。13原画面を14契約で管理し、6件の実行ボタン対応を画面遷移と区別。原文・表記判断・対象患者/自院/回答の文脈、確定/取り下げ確認、共通の戻り/エラーの逆引きと生成を検証。閲覧への誤参照・表記判断の欠落・未知状態を拒否する。モデルは変更せず、既存117判定・39件の実行状態を維持して39評価の証跡を更新。追加7仕様は未充足・未実行。全124件は充足18・部分充足21・未充足62・保留8・未評価15。SPEC-R26とDEC-04の表記保留、SPEC-R87の未評価を維持。26操作・13閲覧と要求198組、22差異・仕様127組を追跡し、51件の人による確認計画は未実施。外部基準4件は確認待ち。元の9資料と追加9ファイルのハッシュを検証。sourcesHashは従来の取得記録そのもの、追加manifestと取得失敗記録の版はJSON証跡のhashes.sourcesに保持。構造検証は専用画面・実通話・実端末操作・戻り時の保存効果・原文表記の採用合意の証跡ではない。実SMS/GPS/認証、外部基準全条項の照合、追加画面のGUIクリックは未実施。SDK要望は未実装のバックログであり本実行証跡の対象外。
