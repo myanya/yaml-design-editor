@@ -67,6 +67,61 @@ root:
             required: true
         unknownFields: error
         constraints:
+          # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）
+          - id: text-id
+            description: オーバーライドの ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライドの ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-target
+            description: 対象は、ID を文字で書く
+            where: [{ path: target, exists: true }, { not: { path: target, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の対象（target）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-reason
+            description: 理由は文字で書く
+            where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-label
+            description: 名称は文字で書く
+            where: [{ path: set.label, exists: true }, { not: { path: set.label, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の名称（set.label）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-description
+            description: 説明は文字で書く
+            where: [{ path: set.description, exists: true }, { not: { path: set.description, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の説明（set.description）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-url
+            description: URLは文字で書く
+            where: [{ path: set.url, exists: true }, { not: { path: set.url, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} のURL（set.url）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-request
+            description: リクエストは文字で書く
+            where: [{ path: set.request, exists: true }, { not: { path: set.request, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} のリクエスト（set.request）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-executeRequest
+            description: 確定のリクエストは文字で書く
+            where: [{ path: set.executeRequest, exists: true }, { not: { path: set.executeRequest, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の確定のリクエスト（set.executeRequest）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-backRequest
+            description: 入力画面へ戻るリクエストは文字で書く
+            where: [{ path: set.backRequest, exists: true }, { not: { path: set.backRequest, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の入力画面へ戻るリクエスト（set.backRequest）は、文字で書きます（数・真偽値・配列・マップは書けません）'
           - id: correction-fits-part
             where:
               - or:

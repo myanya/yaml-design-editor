@@ -85,6 +85,26 @@ root:
             required: true
         unknownFields: error
         constraints:
+          # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）。
+          # set の値の種類は、basic-operations の検査（attribute-kind-checks）が止める
+          - id: text-id
+            description: オーバーライドの ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライドの ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-target
+            description: 対象は、ID を文字で書く
+            where: [{ path: target, exists: true }, { not: { path: target, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の対象（target）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-reason
+            description: 理由は文字で書く
+            where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
           - id: correction-keeps-identity
             where:
               - or:

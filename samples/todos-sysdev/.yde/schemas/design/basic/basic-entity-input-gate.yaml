@@ -5,7 +5,7 @@ description: >-
   変換定義 basic-document-input-gate が、検証（$validate）の中でだけ使う文書の形。ファイルとしては保存しない。
   人が書くオーバーライド（COR-）・方式の指定（SPC-）・追加（ADD-）を 1 件ずつ並べ、受け付けないものを、原因の分かるエラーにする。
   受け付ける範囲を変えるときは、ここの条件と、適用する変換定義（basic-types・basic-classes・basic-entities と、規則ライブラリ basic-values）を一緒に直す。
-  entry は、エラーの文面に出す入力の名前（ID・対象・属性）
+  entry は、エラーの文面に出す入力の名前（ID・対象・属性）。対象・方式・追加するものが文字でない入力は、ここには届かない（入力のスキーマ basic-design-contract の条件 text-… が止める）
 match: entity-input-gate.yaml
 definitions:
   オーバーライドの属性:

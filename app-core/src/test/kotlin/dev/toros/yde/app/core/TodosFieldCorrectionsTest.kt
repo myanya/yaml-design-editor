@@ -674,6 +674,104 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
+    fun `文字を書く場所に書いた配列とマップと数は 入力バリデーションが 入力の ID と場所を示して止める`() = copy { dir ->
+        val tail = "は、文字で書きます（数・真偽値・配列・マップは書けません）"
+        // 入力バリデーションのエラー 1 件に、場所と文面がある。定義のエラー（equals の比べる値に配列・マップが届いた）にはならない
+        fun stopped(target: String, expected: String, label: String) {
+            val plan = plan(dir, "[]", target = target)
+            val first = plan.errors.firstOrNull().orEmpty()
+            assertTrue(first.startsWith("basic-document-input-gate.input: \$validate: 検査に失敗しました") && expected in first, "$label: ${plan.errors}")
+            assertTrue(plan.errors.none { "比べる値" in it || "空でない文字で書きます" in it }, "$label: ${plan.errors}")
+            assertTrue(plan.transaction.operations.isEmpty(), label)
+        }
+        // 方式の指定（SPC-）: 設定・対象・方式・理由
+        val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
+        val original = Files.readString(input)
+        val lock = "design/basic/inputs/entities/corrections.yaml:[specifications, 4]: 方式の指定 SPC-optimistic-lock の"
+        val settings = "    settings:\n      key: version\n      label: 版\n"
+        assertTrue(settings in original)
+        listOf("[version]", "{a: version}", "1", "true").forEach { key ->
+            Files.writeString(input, original.replace(settings, "    settings:\n      key: $key\n      label: 版\n"))
+            stopped("basic-entities", lock + "設定 settings.key（追加する版の項目のキー）" + tail, "key: $key")
+        }
+        listOf("[版]", "{a: 版}", "1").forEach { label ->
+            Files.writeString(input, original.replace(settings, "    settings:\n      key: version\n      label: $label\n"))
+            stopped("basic-entities", lock + "設定 settings.label（追加する版の項目の名称）" + tail, "label: $label")
+        }
+        listOf("[CLS-master]", "{a: CLS-master}", "1").forEach { entityClass ->
+            Files.writeString(input, original.replaceFirst("      entityClass: CLS-master\n", "      entityClass: $entityClass\n"))
+            stopped("basic-entities", "[specifications, 0]: 方式の指定 SPC-class-ENT-category の設定 settings.entityClass（割り当てる区分の ID）$tail", "entityClass: $entityClass")
+        }
+        listOf("[CLS-transaction]", "{a: CLS-transaction}").forEach { target ->
+            Files.writeString(input, original.replace("    target: CLS-transaction\n", "    target: $target\n"))
+            stopped("basic-entities", lock + "対象（target）" + tail, "target: $target")
+        }
+        Files.writeString(input, original.replace("    rule: optimistic-lock\n", "    rule: [optimistic-lock]\n"))
+        stopped("basic-entities", lock + "方式（rule）" + tail, "rule")
+        Files.writeString(input, original.replace(Regex("(?m)^    reason: 同じ TODO.*$"), "    reason: [x]"))
+        stopped("basic-entities", lock + "理由（reason）" + tail, "reason")
+        Files.writeString(input, original)
+        // 型・区分・エンティティへのオーバーライド（COR-）: 対象と理由
+        listOf("[FLD-todo.title]", "{a: FLD-todo.title}").forEach { target ->
+            val plan = plan(dir, "[{id: COR-900, target: $target, set: {maxLength: 50}, reason: 検査}]")
+            assertTrue("[corrections, 0]: オーバーライド COR-900 の対象（target）$tail" in plan.errors.first(), plan.errors.toString())
+            // 対象が文字でないオーバーライドの属性の行は作らない（入力の名前が無い、という指摘を重ねない）
+            assertTrue(plan.errors.none { "比べる値" in it || "入力の名前" in it }, plan.errors.toString())
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
+        val reason = plan(dir, "[{id: COR-900, target: FLD-todo.title, set: {maxLength: 50}, reason: {a: 検査}}]")
+        assertTrue("[corrections, 0]: オーバーライド COR-900 の理由（reason）$tail" in reason.errors.first(), reason.errors.toString())
+        // 追加（ADD-）: 追加するもの・理由と、区分の ID・名前・名称・説明
+        val additions = dir.resolve("design/basic/inputs/entities/additions.yaml")
+        val added = Files.readString(additions)
+        mapOf(
+            "{id: ADD-900, kind: [class], reason: 検査, class: {designId: CLS-x, name: x, label: X}}" to " kind（追加するもの）",
+            "{id: ADD-900, kind: class, reason: [検査], class: {designId: CLS-x, name: x, label: X}}" to "理由（reason）",
+            "{id: ADD-900, kind: class, reason: 検査, class: {designId: [CLS-x], name: x, label: X}}" to "区分の ID（class.designId）",
+            "{id: ADD-900, kind: class, reason: 検査, class: {designId: CLS-x, name: [x], label: X}}" to "区分の名前（class.name）",
+            "{id: ADD-900, kind: class, reason: 検査, class: {designId: CLS-x, name: x, label: [X]}}" to "区分の名称（class.label）",
+            "{id: ADD-900, kind: class, reason: 検査, class: {designId: CLS-x, name: x, label: X, description: {a: b}}}" to "区分の説明（class.description）",
+        ).forEach { (addition, place) ->
+            Files.writeString(additions, added.trimEnd() + "\n  - $addition\n")
+            stopped("basic-classes", "design/basic/inputs/entities/additions.yaml:[additions, 2]: 追加 ADD-900 の$place$tail", addition)
+        }
+        Files.writeString(additions, added)
+        // 操作と入力へのオーバーライド（ACT-・PRM-）: 対象・ID・理由。ID が文字でない要素は、ID を示せないので、場所（何番目か）だけを示す
+        val operations = "design/basic/inputs/operations/corrections.yaml:[corrections, 0]: "
+        mapOf(
+            "{id: COR-900, target: {a: PRM-register-todo.title}, set: {maxLength: 50}, reason: 検査}" to "オーバーライド COR-900 の対象（target）",
+            "{id: COR-900, target: [PRM-register-todo.title], set: {maxLength: 50}, reason: 検査}" to "オーバーライド COR-900 の対象（target）",
+            "{id: COR-900, target: PRM-register-todo.title, set: {maxLength: 50}, reason: [検査]}" to "オーバーライド COR-900 の理由（reason）",
+            "{id: [COR-900], target: PRM-register-todo.title, set: {maxLength: 50}, reason: 検査}" to "オーバーライドの ID（id）",
+        ).forEach { (correction, place) ->
+            operationCorrections(dir, "[$correction]")
+            stopped("basic-operations", operations + place + tail, correction)
+        }
+        operationCorrections(dir, "[]")
+        // 画面へのオーバーライドと、基本設計のレコードへの個別のオーバーライド（メッセージ）: 対象と、置き換える値
+        fun replaceList(file: String, key: String, list: String) {
+            val path = dir.resolve(file)
+            val text = Files.readString(path)
+            assertTrue(Regex("(?m)^$key: .*$").containsMatchIn(text))
+            Files.writeString(path, text.replace(Regex("(?m)^$key: .*$"), Regex.escapeReplacement("$key: $list")))
+        }
+        val screens = "design/basic/inputs/screens/corrections.yaml"
+        replaceList(screens, "corrections", "[{id: COR-900, target: [SCR-add-category], set: {label: 分類}, reason: 検査}]")
+        stopped("basic-screens", "$screens:[corrections, 0]: オーバーライド COR-900 の対象（target）$tail", "画面の対象")
+        replaceList(screens, "corrections", "[{id: COR-900, target: SCR-add-category, set: {label: [分類]}, reason: 検査}]")
+        stopped("basic-screens", "$screens:[corrections, 0]: オーバーライド COR-900 の名称（set.label）$tail", "画面の名称")
+        replaceList(screens, "corrections", "[]")
+        val decisions = "design/basic/inputs/decisions.yaml"
+        replaceList(decisions, "decisions", "[{id: BDEC-900, target: [MSG-add-category.done], set: {text: 追加しました}, reason: 検査}]")
+        stopped("basic-messages", "$decisions:[decisions, 0]: オーバーライド BDEC-900 の対象（target）$tail", "メッセージの対象")
+        replaceList(decisions, "decisions", "[{id: BDEC-900, target: MSG-add-category.done, set: {text: [追加しました]}, reason: 検査}]")
+        stopped("basic-messages", "$decisions:[decisions, 0]: オーバーライド BDEC-900 のテキスト（set.text）$tail", "メッセージのテキスト")
+        replaceList(decisions, "decisions", "[]")
+        // 直した後は、何も止まらない（入力を元に戻した）
+        assertEquals(emptyList(), plan(dir, "[]", target = "basic-operations").errors)
+    }
+
+    @Test
     fun `項目の制約だけを狭めて 操作の入力が項目より緩くなると 直し方を示して止まる`() = copy { dir ->
         // 項目の値の制約のオーバーライドは、操作の入力（PRM-）には届かない。入力が通した値を項目に保存できなくなるので、basic-operations の検査（checks）が止める
         val narrowed = "[{id: COR-201, target: FLD-todo.title, set: {maxLength: 60}, reason: 項目だけを狭める}]"

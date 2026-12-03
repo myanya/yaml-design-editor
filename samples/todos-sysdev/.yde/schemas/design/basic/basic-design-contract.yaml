@@ -262,6 +262,27 @@ definitions:
       - { key: target, label: 生成中の対象, type: 生成対象, required: true }
       - { key: set, label: 置き換える属性, type: map, value: { type: any }, required: true }
       - { key: reason, label: 理由, type: text, required: true }
+    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）。
+    # ID が文字でない要素は、入力ビューの行にならないので、生成の入力バリデーションには届かない（ファイルの検証 yde validate が、ここの条件で止める）
+    constraints:
+      - id: text-id
+        description: オーバーライドの ID は文字で書く
+        where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライドの ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-target
+        description: 対象は、ID を文字で書く
+        where: [{ path: target, exists: true }, { not: { path: target, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} の対象（target）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-reason
+        description: 理由は文字で書く
+        where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
   指定:
     type: object
     unknownFields: error
@@ -272,6 +293,50 @@ definitions:
       - { key: settings, label: 方式の設定, type: map, value: { type: any } }
       - { key: uses, label: 使用する既存項目, type: map, value: { type: 生成対象 } }
       - { key: reason, label: 理由, type: text, required: true }
+    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（オーバーライドと同じ）。設定が無い・空のときは、スキーマ basic-entity-input-gate の条件が止める
+    constraints:
+      - id: text-id
+        description: 指定の ID は文字で書く
+        where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+        expect: absent
+        level: error
+        message: '方式の指定の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-target
+        description: 対象は、ID を文字で書く
+        where: [{ path: target, exists: true }, { not: { path: target, is: string } }]
+        expect: absent
+        level: error
+        message: '方式の指定 {id} の対象（target）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-rule
+        description: 方式は文字で書く
+        where: [{ path: rule, exists: true }, { not: { path: rule, is: string } }]
+        expect: absent
+        level: error
+        message: '方式の指定 {id} の方式（rule）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-reason
+        description: 理由は文字で書く
+        where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
+        expect: absent
+        level: error
+        message: '方式の指定 {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-setting-key
+        description: 版の項目のキーは文字で書く
+        where: [{ path: settings.key, exists: true }, { not: { path: settings.key, is: string } }]
+        expect: absent
+        level: error
+        message: '方式の指定 {id} の設定 settings.key（追加する版の項目のキー）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-setting-label
+        description: 版の項目の名称は文字で書く
+        where: [{ path: settings.label, exists: true }, { not: { path: settings.label, is: string } }]
+        expect: absent
+        level: error
+        message: '方式の指定 {id} の設定 settings.label（追加する版の項目の名称）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-setting-entity-class
+        description: 割り当てる区分は、ID を文字で書く
+        where: [{ path: settings.entityClass, exists: true }, { not: { path: settings.entityClass, is: string } }]
+        expect: absent
+        level: error
+        message: '方式の指定 {id} の設定 settings.entityClass（割り当てる区分の ID）は、文字で書きます（数・真偽値・配列・マップは書けません）'
   オーバーライドと指定一覧:
     type: object
     unknownFields: error
@@ -303,6 +368,56 @@ definitions:
           field: [{ key: field, type: 単独で追加する項目, required: true }]
           operation: [{ key: operation, type: 単独で追加する操作, required: true }]
           class: [{ key: class, type: 候補の区分, required: true }]
+    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（オーバーライドと同じ）。区分の追加（kind が class）の、ID・名前・名称・説明・項番も文字で書く
+    constraints:
+      - id: text-id
+        description: 追加の ID は文字で書く
+        where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+        expect: absent
+        level: error
+        message: '追加の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-kind
+        description: 追加するものは文字で書く
+        where: [{ path: kind, exists: true }, { not: { path: kind, is: string } }]
+        expect: absent
+        level: error
+        message: '追加 {id} の kind（追加するもの）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-reason
+        description: 理由は文字で書く
+        where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
+        expect: absent
+        level: error
+        message: '追加 {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-class-id
+        description: 追加する区分の ID は文字で書く
+        where: [{ path: class.designId, exists: true }, { not: { path: class.designId, is: string } }]
+        expect: absent
+        level: error
+        message: '追加 {id} の区分の ID（class.designId）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-class-name
+        description: 追加する区分の名前は文字で書く
+        where: [{ path: class.name, exists: true }, { not: { path: class.name, is: string } }]
+        expect: absent
+        level: error
+        message: '追加 {id} の区分の名前（class.name）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-class-label
+        description: 追加する区分の名称は文字で書く
+        where: [{ path: class.label, exists: true }, { not: { path: class.label, is: string } }]
+        expect: absent
+        level: error
+        message: '追加 {id} の区分の名称（class.label）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-class-description
+        description: 追加する区分の説明は文字で書く
+        where: [{ path: class.description, exists: true }, { not: { path: class.description, is: string } }]
+        expect: absent
+        level: error
+        message: '追加 {id} の区分の説明（class.description）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-class-seq
+        description: 追加する区分の項番は文字で書く
+        where: [{ path: class.seq, exists: true }, { not: { path: class.seq, is: string } }]
+        expect: absent
+        level: error
+        message: '追加 {id} の区分の項番（class.seq）は、文字で書きます（数・真偽値・配列・マップは書けません）'
   追加一覧:
     type: object
     unknownFields: error

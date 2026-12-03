@@ -1,0 +1,24 @@
+id: UX-411
+title: todos-sysdev の生成が、ID を読めない入力の要素（id が文字でない・形が違う）を黙って読まない（yde validate は止めるが、yde generate は止まらない）
+status: todo
+kind: spec
+origin_on: 2026-12-03
+origin: 文字で書く場所に書いた配列・マップを入力バリデーションで止める修正で、id に配列を書いた入力を試したとき
+memo: |-
+  対象: samples/todos-sysdev の、型・区分・エンティティへの入力（design/basic/inputs/entities/corrections*.yaml・additions*.yaml の COR-・SPC-・ADD-）。
+  生成の定義は、入力をビュー（basic-description-corrections-input・basic-specifications-input・basic-additions-input。rows の idPattern が COR-*・SPC-*・ADD-*）で 1 件ずつ読む。
+  ビューの行は、索引に載った ID の要素なので、id が文字でない要素（id: [COR-900]・id: 12）と、形が違う要素（id: XYZ-1）は、行にならない。
+  入力バリデーション（basic-document-input-gate）は、ビューの行から検証する文書を組み立てるので、この要素は検証にも適用にも届かない。
+  再現: corrections に {id: [COR-900], target: FLD-todo.title, set: {maxLength: 50}, reason: x} を書いて ./yde generate samples/todos-sysdev --check → errors: []・upToDate: true（オーバーライドは適用されない）。
+  方式の指定 SPC-optimistic-lock の id を [SPC-optimistic-lock] にすると、エラーなしで、版の項目が消える差分になる。
+  ./yde validate は、同じファイルを、スキーマ（basic-design-contract の条件 text-id と、id の形式）のエラーで止める。
+  操作・画面・個別のオーバーライド（design/basic/inputs/operations/corrections.yaml など）は、ファイル全体を 1 件の行（inputId）として読んで検証するので、id が文字でない要素も入力バリデーションで止まる。
+  ただし、inputId を読めない（配列など）と、ファイル全体の検証が行われない（1 件ずつ読むビューは別なので、オーバーライドは適用される）。
+  原因: 変換の入力が、ID を持つ要素（ビューの行）だけで、ファイルの中身をそのまま読む手段が無い。入力バリデーションが、書かれた要素の数を知ることができない。
+  対応の候補: (a) 入力ファイルに inputId を持たせ、ファイル全体を読んで検証する（人が書くファイルの形が変わる。corrections*.yaml は複数ファイル）。
+  (b) 本体に、生成の前にワークスペースの検証（入力ファイルのスキーマのエラー）で止める入口を足す。(c) 変換に、スキーマや場所で文書を読む語を足す。
+  確認の方法: 作業用コピーで CLI を実行した（generate は errors: []、validate は ERROR 4 件）。
+features:
+  - C-21
+related:
+  - UX-393

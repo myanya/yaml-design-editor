@@ -197,6 +197,23 @@
   （例 `basic-entities: オーバーライド COR-900（対象 FLD-extra.qty）を適用すると、初期値が、項目の値の制約に合わなくなります: 「初期値」は 6 以上で入力してください（現在値: 5）。初期値（default）か、値の制約のオーバーライドを直します`）。
   形（`pattern`）は、業務モデルの形とオーバーライドの形の 1 つずつで検査する。選択肢を絞った結果との照合は、選択肢の検査（上）が行う。
 
+文字で書く場所に書いた、数・真偽値・配列・マップは、入力バリデーションが、入力の ID と場所を示して止める（入力のスキーマの条件 `text-…`。条件の `is`）。
+
+| 入力 | 文字で書く場所 |
+|---|---|
+| オーバーライド（`COR-`。型・区分・エンティティ） | 対象 `target`・理由 `reason`（`set` の名称・説明・区分は、上の値の種類の検査） |
+| 方式の指定（`SPC-`） | 対象 `target`・方式 `rule`・理由 `reason`・設定 `settings.key`・`settings.label`・`settings.entityClass` |
+| 追加（`ADD-`） | 追加するもの `kind`・理由 `reason`・区分の `class.designId`・`class.name`・`class.label`・`class.description`・`class.seq` |
+| 操作と入力へのオーバーライド（`ACT-`・`PRM-`） | ID `id`・対象 `target`・理由 `reason`（`set` の値の種類は、`basic-operations` の検査） |
+| 画面へのオーバーライド（`SCR-`・`FLT-`・`SEC-`・`BTN-`） | ID `id`・対象 `target`・理由 `reason`・`set` の値（名称・説明・URL・リクエスト） |
+| 個別のオーバーライド（`BDEC-`。メッセージ） | ID `id`・対象 `target`・理由 `reason`・`set.text` |
+
+例:「design/basic/inputs/entities/corrections.yaml:[specifications, 4]: 方式の指定 SPC-optimistic-lock の設定 settings.key（追加する版の項目のキー）は、文字で書きます（数・真偽値・配列・マップは書けません）」。
+版の項目のキーと名称（`settings.key`・`settings.label`）に書いた数と真偽値（`key: 1`）も止まる（変更前は、キーが `1` の項目ができていた）。
+本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、スキーマの型ではなく、条件で検査している。
+型・区分・エンティティへの入力（`COR-`・`SPC-`・`ADD-`）は、ID が読めない要素（`id` が文字でない・形が違う）を、生成が読まない（入力ビューの行にならない）。
+`./yde validate` は、ファイルの検証で止める（UX-411）。
+
 方式の指定には、次の制限がある。
 
 - 区分に追加する版の項目は 1 つである。同じ区分を対象にした同時更新の版（`optimistic-lock`）の指定が 2 つ以上あると、設定のキー（`settings.key`）が違っても、入力バリデーションが、両方の指定の ID を示して止める

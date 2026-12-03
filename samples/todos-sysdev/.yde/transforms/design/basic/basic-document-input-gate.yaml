@@ -8,6 +8,9 @@ description: >-
   型（TYP-）へのオーバーライドと、項目（FLD-）の型の変更は、ここで止める（業務モデルを直す。ADR-0042）。
   basic-types・basic-classes・basic-entities が依存するので、部分生成でも入力エラーで止まる。
   同じ ID の入力と、方式の指定の組み合わせ（同じエンティティへの区分の割当の重複、同じ区分への版の重複）は、この定義の検査（checks）が止める。
+  文字で書く場所（対象 target・方式 rule・追加するもの kind・理由 reason・方式の設定・追加する区分の名前など）に書いた、数・真偽値・配列・マップは、
+  入力のスキーマの条件（basic-design-contract のオーバーライド・指定・追加と、操作・画面・個別のオーバーライドのスキーマの text-…。条件の is）が止める。
+  受け付ける範囲の検査の行（entity-input-gate.yaml）は、対象・方式・追加するものが文字の入力にだけ作る。
   対象の無いオーバーライド・競合・区分の名前の重複は、レコードを作る 3 本の $compose が止める
 scope: design
 dependsOn: []
@@ -78,104 +81,125 @@ input:
           $bind: correction
           $flatten: true
           $build:
-            $eachEntry: values.correction.set
-            $flatten: true
-            $build:
-              - entry:
-                  $format: オーバーライド {c}（対象 {t} の {a}）
-                  $with:
-                    c:
-                      $copy: id
-                      $of: correction
-                    t:
-                      $copy: values.correction.target
-                      $of: correction
-                    a: $key
-                target:
-                  $copy: values.correction.target
-                  $of: correction
-                attribute: $key
-                # 値が空か（空の名称を、スキーマの条件で止める）
-                empty:
-                  $first:
-                    - $when:
-                        - path: .
-                          empty: true
-                      $then: true
-                    - false
-                # 値が文字か（名称・説明・区分の ID に書いた、数・真偽値・配列・マップを、スキーマの条件で止める）
-                text:
-                  $first:
-                    - $when:
-                        - path: .
-                          is: string
-                      $then: true
-                    - false
+            # 対象が文字でないオーバーライドは、入力のスキーマ（basic-design-contract の text-target）が止める。ここでは行を作らない（入力の名前を作れない）
+            $when:
+              - path: values.correction.target
+                is: string
+            $then:
+              $eachEntry: values.correction.set
+              $flatten: true
+              $build:
+                - entry:
+                    $format: オーバーライド {c}（対象 {t} の {a}）
+                    $with:
+                      c:
+                        $copy: id
+                        $of: correction
+                      t:
+                        $copy: values.correction.target
+                        $of: correction
+                      a: $key
+                  target:
+                    $copy: values.correction.target
+                    $of: correction
+                  attribute: $key
+                  # 値が空か（空の名称を、スキーマの条件で止める）
+                  empty:
+                    $first:
+                      - $when:
+                          - path: .
+                            empty: true
+                        $then: true
+                      - false
+                  # 値が文字か（名称・説明・区分の ID に書いた、数・真偽値・配列・マップを、スキーマの条件で止める）
+                  text:
+                    $first:
+                      - $when:
+                          - path: .
+                            is: string
+                        $then: true
+                      - false
         specifications:
           $each:
             $view: basic-specifications-input
           $build:
-            entry:
-              $format: 方式の指定 {id}（対象 {values.record.target}・方式 {values.record.rule}）
-            target:
-              $copy: values.record.target
-            rule:
-              $copy: values.record.rule
-            uses:
-              $when:
-                - path: values.record.uses
-                  exists: true
-              $then: true
-            # 方式ごとに必須の設定があるか（無い設定を、スキーマの条件で止める）
-            hasKey:
-              $first:
-                - $when:
-                    - path: values.record.settings.key
-                      empty: false
-                  $then: true
-                - false
-            hasLabel:
-              $first:
-                - $when:
-                    - path: values.record.settings.label
-                      empty: false
-                  $then: true
-                - false
-            hasEntityClass:
-              $first:
-                - $when:
-                    - path: values.record.settings.entityClass
-                      empty: false
-                  $then: true
-                - false
+            # 対象・方式が文字でない指定は、入力のスキーマ（basic-design-contract の text-target・text-rule）が止める。ここでは行を作らない
+            $when:
+              - path: values.record.target
+                is: string
+              - path: values.record.rule
+                is: string
+            $then:
+              entry:
+                $format: 方式の指定 {id}（対象 {values.record.target}・方式 {values.record.rule}）
+              target:
+                $copy: values.record.target
+              rule:
+                $copy: values.record.rule
+              uses:
+                $when:
+                  - path: values.record.uses
+                    exists: true
+                $then: true
+              # 方式ごとに必須の設定があるか（無い設定と空の設定を、スキーマの条件で止める。文字でない設定は、入力のスキーマの text-setting-… が止める）
+              hasKey:
+                $first:
+                  - $when:
+                      - path: values.record.settings.key
+                        empty: false
+                    $then: true
+                  - false
+              hasLabel:
+                $first:
+                  - $when:
+                      - path: values.record.settings.label
+                        empty: false
+                    $then: true
+                  - false
+              hasEntityClass:
+                $first:
+                  - $when:
+                      - path: values.record.settings.entityClass
+                        empty: false
+                    $then: true
+                  - false
         settings:
           $each:
             $view: basic-specifications-input
           $bind: spec
           $flatten: true
           $build:
-            $eachEntry: values.record.settings
-            $flatten: true
-            $build:
-              - entry:
-                  $format: 方式の指定 {s} の設定 {k}
-                  $with:
-                    s:
-                      $copy: id
-                      $of: spec
-                    k: $key
-                rule:
-                  $copy: values.record.rule
-                  $of: spec
-                setting: $key
+            $when:
+              - path: values.record.rule
+                is: string
+            $then:
+              $eachEntry: values.record.settings
+              $flatten: true
+              $build:
+                - entry:
+                    $format: 方式の指定 {s} の設定 {k}
+                    $with:
+                      s:
+                        $copy: id
+                        $of: spec
+                      k: $key
+                  rule:
+                    $copy: values.record.rule
+                    $of: spec
+                  setting: $key
         additions:
           $each:
             $view: basic-additions-input
           $build:
-            entry:
-              $format: 追加 {id}（kind {values.record.kind}）
-            kind:
-              $copy: values.record.kind
+            # kind が文字でない追加は、入力のスキーマ（basic-design-contract の text-kind）が止める。ここでは行を作らない
+            $when:
+              - path: values.record.kind
+                is: string
+            $then:
+              entry:
+                $format: 追加 {id}（kind {values.record.kind}）
+              kind:
+                $copy: values.record.kind
 checks:
   # 同じ ID の入力が、2 つ以上無いこと。入力ビューの行は ID ごとに 1 つなので、同じ ID の入力は 1 つだけが読まれ、残りは検証も適用もされない
   - $fail:
@@ -206,7 +230,8 @@ checks:
               $format: 追加 {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/additions*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
   # 方式の指定の組み合わせ。同じエンティティへの区分の割当（entity-class）が 2 つ以上無いこと（同じ区分でも、版の項目が 2 回追加される）。
   # 同じ区分に、版の項目を追加する指定（optimistic-lock）が 2 つ以上無いこと（区分に追加する版の項目は 1 つ。キーが同じなら同じ ID の項目が 2 つでき、
-  # キーが違っても、保存のたびに 1 ずつ増える版の項目が 2 つできる）。どちらの指定からも、相手の ID を示す
+  # キーが違っても、保存のたびに 1 ずつ増える版の項目が 2 つできる）。どちらの指定からも、相手の ID を示す。
+  # 対象が文字でない指定は、入力のスキーマが止めるので、ここでは比べない（equals の比べる値に、配列・マップを渡さない）
   - $fail:
       $each:
         $view: basic-specifications-input
@@ -227,6 +252,9 @@ checks:
               - of: spec
                 path: values.record.rule
                 equals: entity-class
+              - of: spec
+                path: values.record.target
+                is: string
               - path: values.record.target
                 equals:
                   $copy: values.record.target
@@ -250,6 +278,9 @@ checks:
               - of: spec
                 path: values.record.rule
                 equals: optimistic-lock
+              - of: spec
+                path: values.record.target
+                is: string
               - path: values.record.target
                 equals:
                   $copy: values.record.target
