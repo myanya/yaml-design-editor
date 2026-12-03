@@ -1,6 +1,6 @@
 id: UX-406
 title: todos-sysdev で、子エンティティの区分が版を追加する区分で、親のエンティティの区分が違うと、子の根拠に「版は親が持つ」と出るのに、親に版の項目が無い
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-01
 origin: エンティティの区分の割当で、オーバーライドを方式の指定より優先するようにしたときに、親と子の区分が違う入力を試したとき
@@ -14,3 +14,8 @@ memo: |-
   確認の方法: テスト（TodosFieldCorrectionsTest「区分の割当は オーバーライドが方式の指定より優先し…」と同じ形で入力を書く）。
 features:
   - C-21
+closed_on: 2026-12-03
+resolutions:
+  - date: 2026-12-03
+    kind: 解決
+    note: "子エンティティの確定した区分が版（optimistic-lock）の対象で、親（集約のルート）の確定した区分が、どの版の指定の対象でもない組み合わせを、basic-entities の検査 revision-holders（$fail）で止めるようにした（既存の挙動の変更）。文面は「basic-entities: 方式の指定 SPC-optimistic-lock（対象 CLS-transaction・方式 optimistic-lock）: 子エンティティ ENT-todo-task（区分 CLS-transaction）の版は、集約のルート ENT-todo が持ちますが、ENT-todo の区分 CLS-master は版の対象ではありません。ENT-todo の区分を CLS-transaction にするか、CLS-master にも optimistic-lock を指定します」。親に区分が無いときは「ENT-todo には区分がありません。ENT-todo の区分を CLS-transaction にします」。区分は、確定した区分（assigned-class。オーバーライドが方式の指定より優先）で判定する。親の区分にも optimistic-lock の指定があれば通る（親は、その指定の版を持つ）。親が版の対象で、子が版の対象でない組み合わせは、止めない（親の版が、子の更新も守る）。判断: 子の区分を親と同じ区分に限る案と、版の追加先を集約のルートの区分で決める案は採らず、版の追加先の決まりは変えずに、守る版が無くなる組み合わせだけを止めた。現在の入力では、生成物は変わらない。テスト: TodosFieldCorrectionsTest「子エンティティの区分が版の対象で 親の区分が版の対象でない組み合わせは 止まる」。区分の割当のテストは、親の区分だけを変える入力が止まるようになったので、子の区分も変える入力に直した。"

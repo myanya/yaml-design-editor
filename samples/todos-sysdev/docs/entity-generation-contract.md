@@ -209,6 +209,11 @@
 - 同時更新の版（`optimistic-lock`）は、確定した区分が、指定の対象の区分であるエンティティに、項目を追加する（子エンティティを除く）。
   確定した区分は、オーバーライドがあればその区分、無ければ方式の指定の区分である（`basic-entities` の規則 `assigned-class`）。版の項目のキーの重なりの検査と、
   子エンティティに版を追加しなかった理由の根拠も、確定した区分で決める。
+- 子エンティティの版は、親（集約のルート）が持つ。子エンティティの確定した区分が版（`optimistic-lock`）の対象で、親の確定した区分が、どの版の指定の対象でもない組み合わせは、
+  `basic-entities` の検査（`revision-holders`）が止める（子の更新を守る版が、どこにも無くなるため）。親の区分を子と同じ区分にするか、親の区分にも `optimistic-lock` を指定する。
+  親に区分が無いときも止める。親が版の対象で、子が版の対象でない組み合わせは、止めない（親の版が、子の更新も守る）。
+  例:「方式の指定 SPC-optimistic-lock（対象 CLS-transaction・方式 optimistic-lock）: 子エンティティ ENT-todo-task（区分 CLS-transaction）の版は、集約のルート ENT-todo が持ちますが、
+  ENT-todo の区分 CLS-master は版の対象ではありません。ENT-todo の区分を CLS-transaction にするか、CLS-master にも optimistic-lock を指定します」
 
 受け付ける範囲は、スキーマ `basic-entity-input-gate`（`.yde/schemas/design/basic/`）の `constraints` に書いている。範囲を変えるときは、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査（`checks`）を一緒に直す。
 操作へのオーバーライドの範囲は、スキーマ `basic-operation-corrections` に書いている（`values` の中身は、`basic-operations` の検査が検証する）。

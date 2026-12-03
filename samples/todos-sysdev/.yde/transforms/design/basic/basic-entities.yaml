@@ -9,7 +9,7 @@ description: >-
   正規表現として読めない形（pattern）、書式として読めない format、配列の要素の形に合わない unique、基底の種類と選択肢に合わない default）と、
   選択肢を絞る指定（values）の入力エラー（一覧でない値・空の一覧・重複・業務モデルの選択肢に無い値・enum でない項目）と、絞った結果と合わない設計
   （残す値に無い初期値・状態が使う値を外す・選択肢ごとの項目 cases を持つ値を外す）と、
-  同じ ID のレコード、方式が追加する項目のキーの重なりは $fail が止める。値の種類（配列・マップ・null・文字・真偽値）は条件の is で分け、項目の定義として読めるかは、本体と同じ検査（$fieldIssues）で検査する。
+  同じ ID のレコード、方式が追加する項目のキーの重なり、子エンティティの区分だけが版の対象である組み合わせ（版を持つ親の区分が、版の対象でない）は $fail が止める。値の種類（配列・マップ・null・文字・真偽値）は条件の is で分け、項目の定義として読めるかは、本体と同じ検査（$fieldIssues）で検査する。
   受け付けない属性と方式、同じ ID の入力、方式の指定の組み合わせは、入力バリデーション（basic-document-input-gate）が止める。
   検査は、再帰する型の配列の unique のキーを照合するために、業務モデルの名前付きの型（types）も読む（レコードは、エンティティ型と操作から作る）。
   値を組み立てる規則と、根拠を付ける規則は、規則ライブラリ basic-values に、選択肢を絞る指定の検査の規則は、規則ライブラリ basic-choices にある
@@ -44,6 +44,13 @@ checks:
         $apply: field-overrides
   # エンティティ・項目・操作・書込と、型の中の項目の ID が、重複しないこと。方式（同時更新の版）が追加する項目のキーが、エンティティの項目のキーと重ならないこと
   - $apply: unique-ids
+    $with:
+      entities:
+        $apply: candidates
+        $with:
+          sets: []
+  # 子エンティティの区分が版（optimistic-lock）の対象なら、版を持つ親（集約のルート）の区分も、版の対象であること
+  - $apply: revision-holders
     $with:
       entities:
         $apply: candidates
@@ -1238,6 +1245,92 @@ rules:
                             e:
                               $copy: id
                               $of: ent
+  # 子エンティティの版を持つ親の検査。子エンティティ（親のあるエンティティ）には版の項目を追加せず、親（集約のルート）の版で守る（policy-entities と、basic-operations の revision-items）。
+  # 子の確定した区分が版（optimistic-lock）の対象で、親の確定した区分が、どの optimistic-lock の指定の対象でもなければ、子の更新を守る版がどこにも無いので、止める。
+  # 区分は、確定した区分（assigned-class。オーバーライドが方式の指定より優先）で判定する。親が対象で子が対象でない組み合わせは、止めない（親の版が子も守る）。
+  # entities は、エンティティのレコード（candidates の出力。ID と親だけを読む）
+  - id: revision-holders
+    with:
+      - entities
+    build:
+      $fail:
+        $each: .
+        $of: entities
+        $bind: child
+        $flatten: true
+        $build:
+          $when:
+            - path: parent
+              exists: true
+          $then:
+            $let:
+              childClass:
+                $apply: assigned-class
+                $with:
+                  entity:
+                    $copy: id
+              parentClass:
+                $apply: assigned-class
+                $with:
+                  entity:
+                    $copy: parent
+            $build:
+              $let:
+                # 親の区分を対象にした、版の指定（1 つでもあれば、親が版を持つ）
+                holders:
+                  $each:
+                    $view: basic-specifications-input
+                  $build:
+                    $when:
+                      - path: values.record.rule
+                        equals: optimistic-lock
+                      - path: values.record.target
+                        equals: $parentClass
+                    $then:
+                      $copy: id
+              $build:
+                $each:
+                  $view: basic-specifications-input
+                $bind: policy
+                $build:
+                  $when:
+                    - path: values.record.rule
+                      equals: optimistic-lock
+                    - path: values.record.target
+                      equals: $childClass
+                    - path: $holders
+                      empty: true
+                  $then:
+                    $first:
+                      - $when:
+                          - path: $parentClass
+                            exists: true
+                        $then:
+                          $format: '方式の指定 {s}（対象 {c}・方式 optimistic-lock）: 子エンティティ {e}（区分 {c}）の版は、集約のルート {p} が持ちますが、{p} の区分 {pc} は版の対象ではありません。{p} の区分を {c} にするか、{pc} にも optimistic-lock を指定します'
+                          $with:
+                            s:
+                              $copy: id
+                              $of: policy
+                            c: $childClass
+                            e:
+                              $copy: id
+                              $of: child
+                            p:
+                              $copy: parent
+                              $of: child
+                            pc: $parentClass
+                      - $format: '方式の指定 {s}（対象 {c}・方式 optimistic-lock）: 子エンティティ {e}（区分 {c}）の版は、集約のルート {p} が持ちますが、{p} には区分がありません。{p} の区分を {c} にします'
+                        $with:
+                          s:
+                            $copy: id
+                            $of: policy
+                          c: $childClass
+                          e:
+                            $copy: id
+                            $of: child
+                          p:
+                            $copy: parent
+                            $of: child
   # エンティティ・操作を対象にしたオーバーライドと方式の指定の対象が、作るレコードにあること（無ければ $compose が止める）。
   # entities は、エンティティのレコード（candidates の出力。ID だけを読む）
   - id: requested-records

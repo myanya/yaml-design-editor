@@ -582,7 +582,10 @@ class TodosFieldCorrectionsTest {
         // 同じエンティティに、方式の指定と違う区分のオーバーライドを書くと、オーバーライドの区分になる（競合にならない）。
         // 根拠には、採用したオーバーライドと、採用しなかった方式の指定の両方が、書いた区分と一緒に残る（採用したほうは、レコードの entityClass と同じ区分）
         val plan = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-transaction}, reason: タグも取引にする}, " +
-            "{id: COR-203, target: ENT-todo, set: {entityClass: CLS-master}, reason: TODO を台帳にする}]", target = "basic-operations")
+            "{id: COR-203, target: ENT-todo, set: {entityClass: CLS-master}, reason: TODO を台帳にする}, " +
+            // 子エンティティ（作業項目）も、版の対象でない区分にする（子だけが版の対象の区分のままだと、子を守る版が無いので止まる）
+            "{id: COR-205, target: ENT-todo-task, set: {entityClass: CLS-master}, reason: 作業項目も台帳にする}]", target = "basic-operations")
+        assertEquals(emptyList(), plan.errors)
         val records = records(plan)
         val tag = records.getValue("ENT-tag")
         assertEquals("CLS-transaction", tag["entityClass"])
@@ -632,6 +635,42 @@ class TodosFieldCorrectionsTest {
         val unused = plan(dir, "[{id: COR-202, target: ENT-tag, set: {entityClass: CLS-transaction}, reason: タグも取引にする}]")
         assertTrue(unused.errors.any { "basic-entities" in it && "変更対象「CLS-nothing」" in it && "SPC-class-ENT-tag" in it }, unused.errors.toString())
         assertTrue(unused.transaction.operations.isEmpty())
+    }
+
+    @Test
+    fun `子エンティティの区分が版の対象で 親の区分が版の対象でない組み合わせは 止まる`() = copy { dir ->
+        val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
+        val original = Files.readString(input)
+        val head = "basic-entities: 方式の指定 SPC-optimistic-lock（対象 CLS-transaction・方式 optimistic-lock）: 子エンティティ ENT-todo-task（区分 CLS-transaction）の版は、集約のルート ENT-todo が持ちますが、"
+        val different = head + "ENT-todo の区分 CLS-master は版の対象ではありません。ENT-todo の区分を CLS-transaction にするか、CLS-master にも optimistic-lock を指定します"
+        // 親の区分をオーバーライドで変える（確定した区分で判定する）。部分生成でも、後ろの段を作る生成でも、basic-entities が止める
+        val parent = "[{id: COR-203, target: ENT-todo, set: {entityClass: CLS-master}, reason: TODO を台帳にする}]"
+        val stopped = plan(dir, parent)
+        assertEquals(listOf(different), stopped.errors)
+        assertTrue(stopped.transaction.operations.isEmpty())
+        assertEquals(different, plan(dir, parent, target = "basic-operations").errors.first())
+        assertEquals(different, plan(dir, parent, target = null).errors.first())
+        // 方式の指定だけでも、同じ組み合わせは止まる（親と子に、違う区分の entity-class を指定する）
+        val parentSpec = "    target: ENT-todo\n    rule: entity-class\n    settings:\n      entityClass: CLS-transaction"
+        assertTrue(parentSpec in original)
+        Files.writeString(input, original.replace(parentSpec, parentSpec.replace("CLS-transaction", "CLS-master")))
+        assertEquals(listOf(different), plan(dir, "[]").errors)
+        // 親に区分が無いときは、区分が無いことを示す
+        Files.writeString(input, original.replace("  - id: SPC-class-ENT-todo\n$parentSpec\n    reason: データの役割に基づきエンティティ区分を指定する\n", ""))
+        assertEquals(listOf(head + "ENT-todo には区分がありません。ENT-todo の区分を CLS-transaction にします"), plan(dir, "[]").errors)
+        // 親の区分にも版の指定があれば通り、親は、その指定の版を持つ（子の根拠は、今までどおり、子の区分の指定）
+        Files.writeString(input, original + "  - {id: SPC-lock-master, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 台帳も版で守る}\n")
+        val both = plan(dir, parent)
+        assertEquals(emptyList(), both.errors)
+        val records = records(both)
+        assertEquals("SPC-lock-master", records.getValue("FLD-todo.revision")["addedBy"])
+        assertFalse(records.containsKey("FLD-todo.version"))
+        assertTrue(rows(records.getValue("ENT-todo-task"), "origins").any { it["source"] == "SPC-optimistic-lock" && (it["value"] as Map<*, *>)["heldBy"] == "ENT-todo" })
+        Files.writeString(input, original)
+        // 親が版の対象で、子が版の対象でない組み合わせは、止めない（親の版が、子の更新も守る）
+        val child = plan(dir, "[{id: COR-204, target: ENT-todo-task, set: {entityClass: CLS-master}, reason: 作業項目を台帳にする}]", target = "basic-operations")
+        assertEquals(emptyList(), child.errors)
+        assertEquals("SPC-optimistic-lock", records(child).getValue("FLD-todo.version")["addedBy"])
     }
 
     @Test
