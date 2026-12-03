@@ -9,7 +9,8 @@ description: >-
   レコードを作る前の検査（checks）は、次を止める: 入力を項目へ直接書く効果で、入力の文字数と数の範囲・選択肢が、書き込み先の項目（FLD- のレコード）より緩い。
   操作と入力へのオーバーライドの属性の値の種類の違い（例 maxLength に配列・文字。規則ライブラリ basic-attributes）。
   入力の選択肢を絞るオーバーライドの入力エラー（一覧でない値・空の一覧・重複・業務モデルの選択肢に無い値・enum でない入力・残す値に無い既定値）。
-  項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、前提の条件か、項目へ書く固定の値が、名指しで使っている
+  項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、前提の条件か、項目へ書く固定の値が、名指しで使っている。
+  同じ文書のほかの項目からコピーして書く値が、書き込み先の項目の、外した値になりうる（遷移の元の状態の値か、コピー元の項目の選択肢）
 scope: business
 dependsOn:
   - basic-document-input-gate
@@ -46,7 +47,8 @@ checks:
   - $apply: inputs-within-items
   # 入力（PRM-）の選択肢を絞るオーバーライド（values）の入力エラー: 残す値の一覧の形、業務モデルの選択肢に無い値、enum でない入力、残す値に無い初期値
   - $apply: input-choice-checks
-  # 選択肢を絞った項目（FLD- の values のオーバーライド）の、外した値を、操作の前提の条件と、項目へ書く固定の値が、名指しで使っていないこと
+  # 選択肢を絞った項目（FLD- の values のオーバーライド）の、外した値を、操作の前提の条件と、項目へ書く固定の値が、名指しで使っていないこと。
+  # ほかの項目からコピーして書く値が、外した値にならないこと
   - $apply: removed-choice-uses
 build:
   $copy: document
@@ -1525,9 +1527,10 @@ rules:
                             $copy: .
                           v: $value
                           k: $key
-  # 選択肢を絞った項目（FLD- の values のオーバーライド）の、外した値を、操作が名指しで使っていないこと。前提: いまの場所は、input の結果（documents）。
-  # 読むのは、前提の条件（rule.where の equals・notEquals・oneOf）と、効果が項目へ書く固定の値。項目からコピーする値・式で決まる値は、実行時に決まるので、対象にしない。
-  # 絞った項目が無ければ、何も評価しない
+  # 選択肢を絞った項目（FLD- の values のオーバーライド）の、外した値を、操作が使っていないこと。前提: いまの場所は、input の結果（documents）。
+  # 読むのは、前提の条件（rule.where の equals・notEquals・oneOf）と、効果が項目へ書く固定の値（removed-fixed-uses）と、
+  # 同じ文書のほかの項目からコピーして書く値（copied-choice-writes。書き込まれうる値を、遷移の元の状態か、コピー元の項目の選択肢から決める）。
+  # 式で決まる値と、束縛した要素・文脈からコピーする値は、実行時に決まるので、対象にしない。絞った項目が無ければ、何も評価しない
   - id: removed-choice-uses
     build:
       $fail:
@@ -1540,47 +1543,287 @@ rules:
               path: '[0]'
               exists: true
           $then:
-            $apply: removed-uses
-            $with:
-              narrowed: $narrowed
-              uses:
-                $each: documents
-                $bind: operation
+            $concat:
+              - $apply: removed-fixed-uses
+                $with:
+                  narrowed: $narrowed
+              - $apply: copied-choice-writes
+                $with:
+                  narrowed: $narrowed
+  # 前提の条件と、効果が項目へ書く固定の値が、外した値を名指しで使っている文面（配列）。前提: いまの場所は、input の結果（documents）
+  - id: removed-fixed-uses
+    with:
+      - narrowed
+    build:
+      $apply: removed-uses
+      $with:
+        narrowed: $narrowed
+        uses:
+          $each: documents
+          $bind: operation
+          $flatten: true
+          $build:
+            $concat:
+              - $each: document.preconditions
+                $bind: precondition
                 $flatten: true
                 $build:
-                  $concat:
-                    - $each: document.preconditions
-                      $bind: precondition
-                      $flatten: true
-                      $build:
-                        $each: rule.where
-                        $flatten: true
-                        $build:
-                          $apply: named-values
-                          $with:
-                            own:
-                              $format: FLD-{document.subject}
-                              $of: operation
-                            match:
-                              $copy: rule.match
-                              $of: precondition
-                            place:
-                              $format: 操作 {o} の前提 {id} の条件
-                              $of: precondition
-                              $with:
-                                o:
-                                  $copy: document.id
-                                  $of: operation
-                    - $each: document.effects
-                      $flatten: true
-                      $build:
-                        $apply: fixed-writes
+                  $each: rule.where
+                  $flatten: true
+                  $build:
+                    $apply: named-values
+                    $with:
+                      own:
+                        $format: FLD-{document.subject}
+                        $of: operation
+                      match:
+                        $copy: rule.match
+                        $of: precondition
+                      place:
+                        $format: 操作 {o} の前提 {id} の条件
+                        $of: precondition
                         $with:
-                          effect:
-                            $copy: .
-                          operation:
+                          o:
                             $copy: document.id
                             $of: operation
+              - $each: document.effects
+                $flatten: true
+                $build:
+                  $apply: fixed-writes
+                  $with:
+                    effect:
+                      $copy: .
+                    operation:
+                      $copy: document.id
+                      $of: operation
+  # 同じ文書のほかの項目からコピーして書く値（{$copy: 項目のパス, $of: self}）が、書き込み先の項目の、外した値になりうる文面（配列）。前提: いまの場所は、input の結果（documents）。
+  # 外した値が書き込まれると、テーブルの CHECK 制約（残す値だけを許す）に、実行時に違反する。状態と遷移（LCY-）は、basic-states のレコードから読む
+  - id: copied-choice-writes
+    with:
+      - narrowed
+    build:
+      $let:
+        lifecycles:
+          $each:
+            $view: basic-model-states
+          $build:
+            $copy: values.record
+      $build:
+        $each: documents
+        $bind: operation
+        $flatten: true
+        $build:
+          $each: document.effects
+          $flatten: true
+          $build:
+            $apply: copied-writes
+            $with:
+              effect:
+                $copy: .
+              operation:
+                $copy: document
+                $of: operation
+              narrowed: $narrowed
+              lifecycles: $lifecycles
+  # 効果 1 つの、コピーして書く値の違反の文面（配列）。前提: いまの場所は効果（effect も同じ）。operation は、操作のレコード。
+  # 書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は item、書く項目の配列 written は、キーごとの項目）。コピー元は、操作の対象（self）の項目 FLD-エンティティ.パス
+  - id: copied-writes
+    with:
+      - effect
+      - operation
+      - narrowed
+      - lifecycles
+    build:
+      $concat:
+        - $first:
+            - $when:
+                - path: op
+                  equals: set
+                - path: item
+                  exists: true
+                - path: written
+                  exists: false
+                - path: value.$copy
+                  is: string
+                - path: value.$of
+                  equals: self
+              $then:
+                $apply: copied-write-violations
+                $with:
+                  operation: $operation
+                  narrowed: $narrowed
+                  lifecycles: $lifecycles
+                  target:
+                    $copy: item
+                  source:
+                    $format: FLD-{s}.{p}
+                    $with:
+                      s:
+                        $copy: subject
+                        $of: operation
+                      p:
+                        $copy: value.$copy
+                  place:
+                    $format: 操作 {o} の効果 {id}
+                    $with:
+                      o:
+                        $copy: id
+                        $of: operation
+            - []
+        - $each: written
+          $flatten: true
+          $build:
+            $first:
+              - $when:
+                  - path: value.$copy
+                    is: string
+                  - path: value.$of
+                    equals: self
+                $then:
+                  $apply: copied-write-violations
+                  $with:
+                    operation: $operation
+                    narrowed: $narrowed
+                    lifecycles: $lifecycles
+                    target:
+                      $apply: written-item
+                      $with:
+                        effect: $effect
+                    source:
+                      $format: FLD-{s}.{p}
+                      $with:
+                        s:
+                          $copy: subject
+                          $of: operation
+                        p:
+                          $copy: value.$copy
+                    place:
+                      $format: 操作 {o} の効果 {e}（書く項目 {key}）
+                      $with:
+                        o:
+                          $copy: id
+                          $of: operation
+                        e:
+                          $copy: id
+                          $of: effect
+              - []
+  # コピー元の項目 source（FLD-）から、書き込み先の項目 target（FLD-）へ書き込まれうる値のうち、target の残す値に無いものの文面（配列）。
+  # target を絞っていない・source のレコードが無い・source の基底の種類が enum でないときは、空（静的に決まらない）。
+  # 書き込まれうる値: source が、その操作の遷移（TRN-）のライフサイクルの状態の項目なら、遷移の元の状態の値。それ以外は、source の（絞った後の）選択肢のすべて
+  - id: copied-write-violations
+    with:
+      - operation
+      - narrowed
+      - lifecycles
+      - target
+      - source
+      - place
+    build:
+      $let:
+        hit:
+          $apply: first
+          $with:
+            items:
+              $each: .
+              $of: narrowed
+              $build:
+                $when:
+                  - path: id
+                    equals: $target
+                $then:
+                  $copy: .
+        from:
+          $apply: item-record
+          $with:
+            id: $source
+      $build:
+        $when:
+          - path: $hit
+            exists: true
+          - of: from
+            path: base
+            equals: enum
+        $then:
+          $let:
+            # 遷移の元の状態の値（source が状態の項目で、操作に遷移があるとき）。無ければ空
+            origins:
+              $each: .
+              $of: lifecycles
+              $bind: lifecycle
+              $flatten: true
+              $build:
+                $each: transitions
+                $flatten: true
+                $build:
+                  $when:
+                    - path: id
+                      equals:
+                        $copy: transition
+                        $of: operation
+                  $then:
+                    $each: from
+                    $bind: origin
+                    $flatten: true
+                    $build:
+                      $each: states
+                      $of: lifecycle
+                      $build:
+                        $when:
+                          - path: id
+                            equals: $origin
+                          - path: field
+                            equals: $source
+                        $then:
+                          $copy: value
+            choices:
+              $each: values
+              $of: from
+              $build:
+                $copy: value
+          $build:
+            $let:
+              possible:
+                $first:
+                  - $when:
+                      - of: origins
+                        path: '[0]'
+                        exists: true
+                    $then: $origins
+                  - $choices
+              basis:
+                $first:
+                  - $when:
+                      - of: origins
+                        path: '[0]'
+                        exists: true
+                    $then:
+                      $format: 遷移 {transition} の元の状態の値
+                      $of: operation
+                  - コピー元の項目の選択肢のすべて
+            $build:
+              $each: .
+              $of: possible
+              $build:
+                $when:
+                  - path: .
+                    is: [string, number, boolean]
+                  - not:
+                      path: .
+                      oneOf:
+                        $copy: kept
+                        $of: hit
+                $then:
+                  $format: '{p}が、項目 {s} の値をコピーして、項目 {t} へ書きますが、書き込まれる値 {v} を、オーバーライド {by}（対象 {t} の values）が、選択肢から外しています。この値が書き込まれると、実行時に、テーブルの CHECK 制約に違反します。オーバーライドの残す値に、{v} を足します（書き込まれうるのは、{b}です）'
+                  $with:
+                    p: $place
+                    s: $source
+                    t: $target
+                    v:
+                      $copy: .
+                    by:
+                      $copy: by
+                      $of: hit
+                    b: $basis
   # 効果 1 つが、項目へ書く固定の値（[{item, value, place}]）。前提: いまの場所は効果（effect も同じ）。値が、文字・数・真偽値の定数のものだけ
   # （受け取った値 $名前 と、式 {$copy…} は、対象にしない）。書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は item、書く項目の配列 written は、キーごとの項目）
   - id: fixed-writes

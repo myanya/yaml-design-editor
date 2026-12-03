@@ -147,6 +147,7 @@
 | 選択肢から外した値を、名指しで使う設計: データ制約の条件（型に書いた決まりは、その型を使う場所の項目で比べる。例 `history[*]` の決まりの `from` は `FLD-todo.history.item.from`） | `basic-rules` の検査（`$fail`） |
 | 同: 一覧の条件・セクションの条件・クロス集計の軸 | `basic-queries` の検査（`$fail`） |
 | 同: 操作の前提の条件・操作が項目へ書く固定の値（配列に追加する要素の項目も） | `basic-operations` の検査（`$fail`） |
+| 選択肢から外した値が、書き込まれうる設計: 操作が、同じ文書のほかの enum の項目からコピーして書く値（`{$copy: 項目, $of: self}`。書き込まれうる値は、コピー元が状態の項目で操作に遷移があれば、遷移の元の状態の値。それ以外は、コピー元の項目の、絞った後の選択肢のすべて） | `basic-operations` の検査（`$fail`） |
 | 項目へ直接書く操作の入力（`PRM-`）の `minLength`・`maxLength`・`min`・`max` が、項目より緩い。入力の選択肢に、項目の選択肢に無い値がある | `basic-operations` の検査（`$fail`） |
 | 操作の入力（`PRM-`）の選択肢を絞る指定の入力エラー（項目と同じ。enum でない入力、残す値に無い既定値も） | `basic-operations` の検査（`$fail`） |
 | 操作と入力へのオーバーライド（`ACT-`・`PRM-`）の、値の種類が合わない属性（項目と同じ。配列とマップ。種類の違う値 1 つは、入力のスキーマが止める） | `basic-operations` の検査（`$fail`。規則ライブラリ `basic-attributes`） |
@@ -189,7 +190,13 @@
   - 読むのは、条件の `equals`・`notEquals`・`oneOf`（`or`・`not` の入れ子も）と、クロス集計の軸の値、操作が項目へ書く固定の値である。次のものは検査しない:
     値の比較（`check`）の式の中の値、配列の要素を束縛して比べる条件（条件の `of` が、照合 `match` のノードでないもの）、条件のパスに `[*]` を書いて読む配列の中の項目、
     配列の配列・マップの中の配列の要素の型に書いた決まり（場所が `nested[*][*]`・`named.*[*]` の形。場所から項目の ID を作れないので、その決まりの条件は読まない）、
-    ほかの項目からコピーして書く値（例 状態の履歴の「前の状態」は、実行時の状態を写す。選択肢に無い値は、テーブルの CHECK 制約が実行時に止める）。
+    静的に決まらない、コピーして書く値（インデックスで指定した配列の要素からコピーする値＝`{$copy: 'comments[$row].date', $of: self}`、束縛した要素・文脈（`context`）からコピーする値、
+    enum でない項目からコピーする値、式で決まる値）。この形で、外した値が書き込まれる設計は、生成では止まらず、実行時に、テーブルの CHECK 制約で失敗する。
+  - 同じ文書のほかの enum の項目からコピーして書く値（`{$copy: 項目, $of: self}`）は、書き込まれうる値を静的に決めて検査する。
+    状態の履歴の「前の状態」（`FLD-todo.history.item.from`）は、操作の遷移（`TRN-`）の元の状態の値が書き込まれる（「TODOに着手する」なら `OPEN` だけ）。
+    残す値が、遷移の元になる状態（`OPEN`・`IN_PROGRESS`・`SUSPENDED`）を含んでいれば通る。含まない値があれば、操作・効果・書き込まれる値・オーバーライドの ID を示して止まる
+    （例 `basic-operations: 操作 ACT-start-todo の効果 EFF-start-todo.02（書く項目 from）が、項目 FLD-todo.status の値をコピーして、項目 FLD-todo.history.item.from へ書きますが、書き込まれる値 OPEN を、オーバーライド COR-900（対象 FLD-todo.history.item.from の values）が、選択肢から外しています。…`）。
+    遷移の無い操作と、状態でない項目からのコピーでは、コピー元の項目の（絞った後の）選択肢のすべてが、書き込まれうる値である。
   - これらの検査は、`basic-rules`・`basic-queries`・`basic-operations` にあるので、その定義に依存しない部分生成（例 `generate <ws> basic-entities`）では実行されない。全体の生成では止まる。
 - 属性の値の種類（例 `maxLength: abc`・`maxLength: [1]`・`pattern: [a]`・`required: [true]`）は、規則ライブラリ `basic-attributes` の規則 `kind-violations` が、条件の `is` で検査する
   （例 `basic-entities: オーバーライド COR-900（対象 FLD-todo.title の maxLength）は受け付けません。maxLength は、数で書きます（引用符を付けた文字・配列・マップ・null は書けません）`）。

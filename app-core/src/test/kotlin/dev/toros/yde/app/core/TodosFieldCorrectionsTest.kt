@@ -1102,6 +1102,35 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
+    fun `ほかの項目からコピーして書く値が 書き込み先の項目の外した値になりうる操作は 止まる`() = copyChoice { dir ->
+        fun copied(place: String, source: String, target: String, value: String, by: String, basis: String) =
+            "basic-operations: ${place}が、項目 $source の値をコピーして、項目 $target へ書きますが、書き込まれる値 $value を、オーバーライド $by（対象 $target の values）が、選択肢から外しています。" +
+                "この値が書き込まれると、実行時に、テーブルの CHECK 制約に違反します。オーバーライドの残す値に、$value を足します（書き込まれうるのは、${basis}です）"
+        fun errors(corrections: String) = plan(dir, corrections, target = "basic-operations").errors
+        fun from(action: String, effect: String, value: String) = copied("操作 ACT-$action の効果 EFF-$action.$effect（書く項目 from）", "FLD-todo.status", "FLD-todo.history.item.from", value, "COR-201",
+            "遷移 TRN-todo-lifecycle.$action の元の状態の値")
+        // 状態の履歴の「前の状態」は、操作が、実行時の状態をコピーして書く。書き込まれるのは、操作の遷移の元の状態の値（着手は OPEN だけ。中止は OPEN・IN_PROGRESS・SUSPENDED）
+        assertEquals(
+            listOf(from("start-todo", "02", "OPEN"), from("cancel-todo", "03", "OPEN")),
+            errors("[{id: COR-201, target: FLD-todo.history.item.from, set: {values: [IN_PROGRESS, SUSPENDED]}, reason: 検査}]"),
+        )
+        assertEquals(
+            listOf(from("suspend-todo", "02", "IN_PROGRESS"), from("complete-todo", "04", "IN_PROGRESS"), from("cancel-todo", "03", "IN_PROGRESS")),
+            errors("[{id: COR-201, target: FLD-todo.history.item.from, set: {values: [OPEN, SUSPENDED]}, reason: 検査}]"),
+        )
+        // 遷移の元になる状態のすべてを残せば通る（完了と中止は、どの遷移の元にもならない）
+        assertEquals(emptyList(), errors("[{id: COR-201, target: FLD-todo.history.item.from, set: {values: [OPEN, IN_PROGRESS, SUSPENDED]}, reason: 遷移の元になる状態だけ}]"))
+        // 遷移の無い操作（試験用の copy-choice。plain を copied へコピーする）: 書き込まれうるのは、コピー元の項目の選択肢のすべて
+        assertEquals(
+            listOf(copied("操作 ACT-copy-choice の効果 EFF-copy-choice.01", "FLD-choice.plain", "FLD-choice.copied", "c", "COR-900", "コピー元の項目の選択肢のすべて")),
+            errors("[{id: COR-900, target: FLD-choice.copied, set: {values: [a, b]}, reason: 検査}]"),
+        )
+        // コピー元も同じ値に絞れば通る（コピー元の、絞った後の選択肢で比べる。入力も同じ値に絞っておく）
+        operationCorrections(dir, "[{id: COR-801, target: PRM-set-choice.plain, set: {values: [a, c]}, reason: 項目に合わせる}]")
+        assertEquals(emptyList(), errors("[{id: COR-900, target: FLD-choice.copied, set: {values: [a, c]}, reason: 検査}, {id: COR-901, target: FLD-choice.plain, set: {values: [a, c]}, reason: 検査}]"))
+    }
+
+    @Test
     fun `型に書いたデータ制約は その型を使う場所の項目で比べ 同じキーの別の項目を絞っても止まらない`() = copy { dir ->
         // 試験用のエンティティ型 grid: 根・配列の要素（rows[*]）・その中の配列の要素（rows[*].cells[*]）・object の項目（frame）・マップの値（named.*）・配列の配列の要素（nested[*][*]）に、
         // 同じキー kind（p・q・r）の項目があり、それぞれの型が、別の値を名指しする決まりを持つ
@@ -1189,6 +1218,7 @@ class TodosFieldCorrectionsTest {
               - {key: name, type: string, maxLength: 20}
               - {key: level, label: 水準, type: enum, values: [{value: HIGH, label: 高}, {value: MID, label: 中}, {value: LOW, label: 低}], default: MID}
               - {key: plain, type: enum, values: [a, b, c]}
+              - {key: copied, type: enum, values: [a, b, c]}
               - {key: mode, type: enum, values: [x, y], cases: {x: [{key: note, type: string}]}}
               - {key: digit, type: enum, values: ['1', '2']}
               - {key: count, type: int, min: 1, max: 10}
@@ -1227,6 +1257,11 @@ class TodosFieldCorrectionsTest {
               - set: {in: {schemaId: choice}, path: level, value: LOW, of: self}
               - insert: {in: {schemaId: choice}, path: marks, value: {kind: q}, of: self}
               - set: {in: {schemaId: choice}, path: digit, value: '2', of: self}
+          - id: copy-choice
+            label: 種類を写す
+            target: {entity: choice}
+            do:
+              - set: {in: {schemaId: choice}, path: copied, value: {${'$'}copy: plain, ${'$'}of: self}, of: self}
     """.trimIndent()
     private val choiceView = """
         id: choice-by-level
