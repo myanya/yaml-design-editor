@@ -1,0 +1,20 @@
+id: UX-412
+title: 業務モデルの展開で、文書の根（root）や、項目の定義の中（名前の付いていない object）に書いた決まり（constraints）に、条件の本体（rule）と書かれた場所の型の名前が付かない
+status: todo
+kind: bug
+origin_on: 2026-12-03
+origin: todos-sysdev で、選択肢を絞るオーバーライドの検査（外した値を使うデータ制約）を、試験用の業務モデルで試したとき
+memo: |-
+  対象: workspace-core の BusinessModelRules.rules（型の検査＝要素ごとの決まりの展開）と rawElementRule。
+  rawElementRule は、決まりの出どころ（origin）が definitions.<型>.constraints[n] の形のときだけ、書かれた決まり（where・check・expect など）を取り出す（正規表現 ORIGIN）。
+  文書の根（root.constraints）や、項目の定義の中の object（fields の item など）に書いた決まりは、この形に合わないので、null になる。
+  結果: 業務モデルの展開（generate --model の constraints）の、その決まりの項に rule が無く、source は「スキーマID#型の名前」ではなく、スキーマ ID だけになる。
+  再現: スキーマ rootc（root: {type: object, fields: […], constraints: [{id: rootc-low-has-name, where: […], expect: absent, …}]}）と、
+  同じ決まりを名前付きの型（definitions.形）に書いたスキーマ namedc を、業務モデルに足して ./yde generate <ワークスペース> --model --scope business を見る。
+  namedc-low-has-name は rule（where・expect）と source: namedc#形 を持つ。rootc-low-has-name は、id・label・message・level・form・entity・reads・source: rootc だけで、rule が無い。
+  影響: 決まりの条件を読んで設計を作る定義（todos-sysdev の basic-rules。データ制約のレコードの条件、選択肢を絞ったときの照合）は、根に書いた決まりの条件を読めない
+  （エラーにも警告にもならず、条件の無いデータ制約ができる）。サンプルの業務モデルは、決まりを名前付きの型に書いているので、いまは影響が無い。
+  対応の候補: 出どころ（origin）から、書かれた決まりを取り出す処理を、root と、ネストした項目の定義にも広げる（スキーマの木を origin のパスで辿る）。
+  確認の方法: 作業用コピーで CLI を実行した（上の再現）。コードは rawElementRule と ORIGIN を読んだ。
+features:
+  - C-21
