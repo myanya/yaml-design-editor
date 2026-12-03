@@ -1005,7 +1005,7 @@ class TodosFieldCorrectionsTest {
         fun stopped(target: String, reason: String) = "オーバーライド COR-900（対象 $target の values）は受け付けません。$reason"
         val notList = "values は、残す値の一覧で書きます（例 [HIGH, LOW]。値 1 つ・マップ・null・真偽値は書けません）"
         val notScalar = "values の一覧の要素は、残す値（選択肢の value）だけです（配列・マップ・null・空文字は書けません）"
-        val unknown = "は、業務モデルの選択肢にありません。values は、選択肢を絞るだけです（値の種類も、業務モデルの値と同じにします。選択肢が文字なら、文字で書きます）。" +
+        val unknown = "は、業務モデルの選択肢にありません。values は、選択肢を絞るだけです（選択肢の value と、文字にして比べます。整数の選択肢は、数でも文字でも書けます。真偽値と小数は、引用符を付けて、文字で書きます）。" +
             "選択肢を追加するときは、業務モデル（.yde/schemas/business）を直します"
         // 項目（FLD-）: basic-entities の検査（checks）が止める
         val fields = listOf(
@@ -1019,9 +1019,18 @@ class TodosFieldCorrectionsTest {
             "FLD-choice.level, set: {values: [HIGH, null]}" to stopped("FLD-choice.level", notScalar),
             "FLD-choice.level, set: {values: [HIGH, '']}" to stopped("FLD-choice.level", notScalar),
             "FLD-choice.level, set: {values: [HIGH, HIGH, MID]}" to stopped("FLD-choice.level", "values の一覧に、同じ値 HIGH が 2 回以上あります。残す値は、1 回ずつ書きます"),
-            // 選択肢の追加はできない。値の種類（文字と数）も、業務モデルの値と同じであること
+            // 選択肢の追加はできない。残す値は、文字にして、選択肢の value と比べる（rank は、スキーマが values: [1, 2, 3] と、引用符なしで書いた項目。ratio は [1.5, 'true']）。
+            // 引用符の無い真偽値と小数は、選択肢に、文字にした同じ値があっても止まる（1.0 と 1 のような、表記の違う同じ値を取り違えない）。数の 2 と文字の '2' は、同じ値
             "FLD-choice.level, set: {values: [HIGH, MID, TOP]}" to stopped("FLD-choice.level", "値 TOP $unknown"),
-            "FLD-choice.digit, set: {values: [1]}" to stopped("FLD-choice.digit", "値 1 $unknown"),
+            "FLD-choice.rank, set: {values: [2, 4]}" to stopped("FLD-choice.rank", "値 4 $unknown"),
+            "FLD-choice.rank, set: {values: [2.0, 2]}" to stopped("FLD-choice.rank", "値 2.0 $unknown"),
+            "FLD-choice.rank, set: {values: [2, true]}" to stopped("FLD-choice.rank", "値 true $unknown"),
+            "FLD-choice.ratio, set: {values: [1.5]}" to stopped("FLD-choice.ratio", "値 1.5 $unknown"),
+            "FLD-choice.ratio, set: {values: [true]}" to stopped("FLD-choice.ratio", "値 true $unknown"),
+            "FLD-choice.rank, set: {values: [2, '2']}" to stopped("FLD-choice.rank", "values の一覧に、同じ値 2 が 2 回以上あります。残す値は、1 回ずつ書きます"),
+            // enum の項目の初期値も、同じ書き方（文字か整数）
+            "FLD-choice.ratio, set: {default: 1.5}" to "オーバーライド COR-900（対象 FLD-choice.ratio の default）は受け付けません。基底の種類が enum の項目の初期値は、選択肢の value を、文字か整数で書きます（真偽値と小数は、引用符を付けて、文字で書きます）",
+            "FLD-choice.ratio, set: {default: true}" to "オーバーライド COR-900（対象 FLD-choice.ratio の default）は受け付けません。基底の種類が enum の項目の初期値は、選択肢の value を、文字か整数で書きます（真偽値と小数は、引用符を付けて、文字で書きます）",
             "FLD-choice.name, set: {values: [a]}" to stopped("FLD-choice.name", "values を指定できるのは、基底の種類が enum の項目です（この項目の基底の種類は string）"),
             // 絞った結果と合わない設計: 残す値に無い初期値・選択肢ごとの項目（cases）を持つ値・状態が使う値
             "FLD-choice.level, set: {values: [HIGH, LOW]}" to
@@ -1038,10 +1047,14 @@ class TodosFieldCorrectionsTest {
             assertEquals(listOf("basic-entities: $expected"), plan.errors, change)
             assertTrue(plan.transaction.operations.isEmpty(), change)
         }
-        // 初期値も、残す値のどれかにすれば通る。値の種類が同じなら通る
-        val applied = records(dir, "[{id: COR-900, target: FLD-choice.level, set: {values: [HIGH, LOW], default: HIGH}, reason: 検査}, {id: COR-901, target: FLD-choice.digit, set: {values: ['2']}, reason: 検査}]")
+        // 初期値も、残す値のどれかにすれば通る。整数の選択肢は、数でも、引用符付きの文字でも絞れる（スキーマが数で書いた rank も、文字で書いた digit も）。小数と真偽値は、文字で書けば通る
+        val applied = records(dir, "[{id: COR-900, target: FLD-choice.level, set: {values: [HIGH, LOW], default: HIGH}, reason: 検査}, {id: COR-901, target: FLD-choice.digit, set: {values: [2], default: 2}, reason: 検査}, " +
+            "{id: COR-902, target: FLD-choice.rank, set: {values: [3, 1], default: '3'}, reason: 検査}, {id: COR-903, target: FLD-choice.ratio, set: {values: ['true', '1.5'], default: '1.5'}, reason: 検査}]")
         assertEquals(listOf("HIGH", "LOW"), rows(applied.getValue("FLD-choice.level"), "values").map { it["value"] })
         assertEquals(listOf("2"), rows(applied.getValue("FLD-choice.digit"), "values").map { it["value"] })
+        assertEquals(listOf("1", "3"), rows(applied.getValue("FLD-choice.rank"), "values").map { it["value"] })
+        assertEquals(listOf("1.5", "true"), rows(applied.getValue("FLD-choice.ratio"), "values").map { it["value"] })
+        assertEquals(listOf("2", "3"), rows(records(dir, "[{id: COR-900, target: FLD-choice.rank, set: {values: ['3', '2']}, reason: 検査}]").getValue("FLD-choice.rank"), "values").map { it["value"] })
         // 型（TYP-）と、型の中の項目への指定は、今までの検査が止める（型から作る共有の定義は、型のまま）
         for ((change, expected) in listOf(
             "TYP-common.ステータス, set: {values: [OPEN]}" to listOf("basic-document-input-gate", "COR-900", "型（TYP-）の制約と説明は"),
@@ -1057,6 +1070,7 @@ class TodosFieldCorrectionsTest {
             "PRM-set-choice.plain, set: {values: [a, [c]]}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", notScalar)),
             "PRM-set-choice.plain, set: {values: [c, c]}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", "values の一覧に、同じ値 c が 2 回以上あります。残す値は、1 回ずつ書きます")),
             "PRM-set-choice.plain, set: {values: [c, d]}" to listOf("basic-operations: " + stopped("PRM-set-choice.plain", "値 d $unknown")),
+            "PRM-set-choice.rank, set: {values: [1, 2.0]}" to listOf("basic-operations: " + stopped("PRM-set-choice.rank", "値 2.0 $unknown")),
             "PRM-set-choice.count, set: {values: [1]}" to listOf("basic-operations: " + stopped("PRM-set-choice.count", "values を指定できるのは、基底の種類が enum の入力です（この入力の基底の種類は int）")),
             "PRM-set-choice.plain, set: {values: [a, b]}" to listOf("basic-operations: オーバーライド COR-900（対象 PRM-set-choice.plain の values）を適用すると、入力の既定値（default） c が、残す値に含まれなくなります。" +
                 "その値を残すか、default も、残す値のどれかにオーバーライドします"),
@@ -1222,6 +1236,8 @@ class TodosFieldCorrectionsTest {
               - {key: copied, type: enum, values: [a, b, c]}
               - {key: mode, type: enum, values: [x, y], cases: {x: [{key: note, type: string}]}}
               - {key: digit, type: enum, values: ['1', '2']}
+              - {key: rank, type: enum, values: [1, 2, 3], default: 2}
+              - {key: ratio, type: enum, values: [1.5, 'true']}
               - {key: count, type: int, min: 1, max: 10}
               - {key: marks, type: array, item: {type: object, fields: [{key: kind, type: enum, values: [p, q, r]}]}}
             constraints:
@@ -1241,6 +1257,7 @@ class TodosFieldCorrectionsTest {
               - {key: level, label: 水準, type: enum, values: [{value: HIGH, label: 高}, {value: MID, label: 中}, {value: LOW, label: 低}], required: true}
               - {key: count, label: 数, type: int, min: 1, max: 10}
               - {key: plain, label: 種類, type: enum, values: [a, b, c], default: c}
+              - {key: rank, label: 順位, type: enum, values: [1, 2, 3]}
             require:
               - id: not-plain-c
                 match: [{node: {entity: choice, bind: c}}]

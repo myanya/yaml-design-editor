@@ -656,6 +656,8 @@ rules:
                 oneOf: $checked
             $then:
               $let:
+                literal:
+                  $apply: choice-literal
                 issues:
                   $fieldIssues:
                     field:
@@ -685,6 +687,18 @@ rules:
                             is: string
                       $then:
                         $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が string の項目の初期値は、文字で書きます（数と真偽値は、引用符を付けて文字にします）'
+                        $of: correction
+                    # 選択肢の項目の初期値は、残す値（values）と同じ書き方（文字か整数。basic-choices の choice-literal）。真偽値と小数は、文字にした表記が 1 つに決まらないので、文字で書く
+                    - $when:
+                        - of: issues
+                          path: '[0]'
+                          exists: false
+                        - path: $base
+                          equals: enum
+                        - path: $literal
+                          exists: false
+                      $then:
+                        $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が enum の項目の初期値は、選択肢の value を、文字か整数で書きます（真偽値と小数は、引用符を付けて、文字で書きます）'
                         $of: correction
                     - $when:
                         - of: issues

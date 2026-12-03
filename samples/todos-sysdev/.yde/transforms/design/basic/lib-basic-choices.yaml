@@ -11,25 +11,25 @@ description: >-
   narrowed-choices はビュー basic-model-fields を読むので、取り込む定義の dependsOn に basic-entities を書く（basic-entities 自身は、この規則を呼ばない）。
   $of: model は読まない。必要な値は引数で受け取る
 rules:
-  # 値の種類（string・number・boolean）。前提: いまの場所は、値 1 つ。配列・マップ・null では「無い」
-  - id: choice-kind
+  # 選択肢の値として書ける値（文字か、整数）なら true。それ以外（真偽値・小数・配列・マップ・null）は「無い」。前提: いまの場所は、値。
+  # 業務モデルの展開は、選択肢の value を文字にする（スキーマの values: [1, 2] は '1'・'2'）。残す値と初期値は、文字にして、選択肢の value と比べる。
+  # 整数は、数で書いても、引用符付きの文字で書いても同じ値になる。真偽値と小数は、表記の違う同じ値（1.0 と 1、yes と true）を取り違えないように、文字で書いたものだけを比べる
+  - id: choice-literal
     build:
       $first:
         - $when:
             - path: .
               is: string
-          $then: string
+          $then: true
         - $when:
             - path: .
               is: number
-          $then: number
-        - $when:
             - path: .
-              is: boolean
-          $then: boolean
+              matches: ^-?(0|[1-9][0-9]*)$
+          $then: true
   # 残す値の一覧（オーバーライドの set の values）の違反の文面（配列。無ければ空）。前提: いまの場所は、values の値。
   # entry は文面の先頭（例 オーバーライド COR-900（対象 FLD-todo.status の values））。choices は、業務モデルの選択肢（[{value, label}]。
-  # 基底の種類が enum でなければ「無い」で、形だけを検査する）。値は、YAML の値の種類も含めて、業務モデルの値と同じであること
+  # 基底の種類が enum でなければ「無い」で、形だけを検査する）。値は、文字にして、業務モデルの選択肢の value と比べる（書けるのは、文字と整数。choice-literal）
   - id: choice-list-violations
     with:
       - entry
@@ -79,10 +79,14 @@ rules:
               - path: $reason
                 exists: false
             $then:
+              # 同じ値かは、文字にして比べる（数の 2 と文字の '2' は、同じ値）
               $group:
                 $copy: .
               $by:
-                $copy: .
+                $format: '{v}'
+                $with:
+                  v:
+                    $copy: .
               $build:
                 $when:
                   - path: items[1]
@@ -103,30 +107,26 @@ rules:
                 $let:
                   listed:
                     $copy: .
-                  kind:
-                    $apply: choice-kind
+                  literal:
+                    $apply: choice-literal
                   found:
                     $each: .
                     $of: choices
                     $build:
-                      $let:
-                        choiceKind:
-                          $apply: choice-kind
-                          $at: value
-                      $build:
-                        $when:
-                          - path: value
-                            equals: $listed
-                          - path: $choiceKind
-                            equals: $kind
-                        $then: true
+                      $when:
+                        - path: value
+                          equals: $listed
+                      $then: true
                 $build:
                   $when:
-                    - of: found
-                      path: '[0]'
-                      exists: false
+                    - or:
+                        - path: $literal
+                          exists: false
+                        - of: found
+                          path: '[0]'
+                          exists: false
                   $then:
-                    $format: '{e}は受け付けません。値 {v} は、業務モデルの選択肢にありません。values は、選択肢を絞るだけです（値の種類も、業務モデルの値と同じにします。選択肢が文字なら、文字で書きます）。選択肢を追加するときは、業務モデル（.yde/schemas/business）を直します'
+                    $format: '{e}は受け付けません。値 {v} は、業務モデルの選択肢にありません。values は、選択肢を絞るだけです（選択肢の value と、文字にして比べます。整数の選択肢は、数でも文字でも書けます。真偽値と小数は、引用符を付けて、文字で書きます）。選択肢を追加するときは、業務モデル（.yde/schemas/business）を直します'
                     $with:
                       e: $entry
                       v: $listed
