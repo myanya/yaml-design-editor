@@ -1,0 +1,20 @@
+id: UX-413
+title: todos-sysdev で、子エンティティの子（2 段以上のネスト）の版の持ち主が、版を持たない直接の親になる
+status: todo
+kind: spec
+origin_on: 2026-12-03
+origin: 子エンティティの区分だけが版の対象である組み合わせを止める修正（UX-406）で、親を何段たどるかを確かめたとき
+memo: |-
+  対象: samples/todos-sysdev の方式の指定 optimistic-lock（同時更新の版）。版の項目は、親を持たないエンティティ（集約のルート）に追加し、子エンティティには追加しない。
+  子エンティティの根拠に残す版の持ち主（heldBy。規則ライブラリ basic-values）と、操作が読む版の項目（basic-operations の revision-items）と、
+  UX-406 の検査（basic-entities の revision-holders）は、どれも直接の親（parent）だけを見る。
+  再現: 業務モデルに、エンティティ nest → nest-part（nest の配列の要素）→ nest-leaf（nest-part の配列の要素）を足し、3 つとも版の対象の区分（CLS-transaction）にして、basic-entities を生成する。
+  結果: ENT-nest に版の項目が追加される。ENT-nest-part の根拠は heldBy: ENT-nest。ENT-nest-leaf の根拠は heldBy: ENT-nest-part だが、ENT-nest-part は版の項目を持たない。エラーにも警告にもならない。
+  影響: 2 段目の子エンティティを対象にした操作は、版の項目を見つけられない（直接の親に無い）ので、同時更新の検出が付かない。
+  サンプルの業務モデルは 1 段（todo → todo-task）だけなので、いまは影響が無い。
+  判断が要る点: 版の持ち主を、親をたどった先の集約のルートにするか（変換の語に、何段でもたどる書き方があるか。業務モデルの展開の aggregate を読めるか）、2 段以上のネストを入力エラーにするか。
+  確認の方法: 作業用コピーに試験用のスキーマを足して、CLI の generate（basic-entities まで。--apply）で作ったレコードを読んだ。操作の側（revision-items）は、定義を読んだだけ。
+features:
+  - C-21
+related:
+  - UX-406
