@@ -74,4 +74,65 @@ class LensFiltersUiTest {
             Files.walk(root).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::delete) }
         }
     }
+
+    @Test fun `条件の比べる値に配列を書いた文書があっても レンズは描け その箱は条件に合わない箱として扱う`() = runComposeUiTest {
+        val root = createTempDirectory("lens-filters-operand-ui")
+        val state = AppState()
+        try {
+            val sample = Path.of("samples/diagrams")
+            Files.walk(sample).use { paths -> paths.forEach { source ->
+                val relative = sample.relativize(source)
+                if (!relative.startsWith(Path.of(".yde/state"))) {
+                    val target = root.resolve(relative)
+                    if (Files.isDirectory(source)) Files.createDirectories(target) else Files.copy(source, target)
+                }
+            } }
+            // 比べる値にする項目（expected。文字）をスキーマに追加する
+            val schema = root.resolve(".yde/schemas/people.yaml")
+            schema.writeText(Files.readString(schema).replace(
+                "          - {key: status, type: enum, values: [active, away]}\n",
+                "          - {key: status, type: enum, values: [active, away]}\n          - {key: expected, type: string}\n",
+            ).also { check("key: expected" in it) { "スキーマに項目を追加できませんでした" } })
+            // 蓮だけ、その項目に配列を書いた（定義は同じ。文書の値しだいで、比べる値が配列になる）
+            root.resolve("data/people.yaml").writeText(
+                """
+                people:
+                  - { id: P-AOI, name: 葵, status: active, expected: active, friend: {to: P-REN, role: 先輩} }
+                  - { id: P-REN, name: 蓮, status: away, expected: [away, active], friend: {to: P-YUI, role: 同僚} }
+                  - { id: P-YUI, name: 結衣, status: active, expected: active, friend: {to: P-AOI, role: 幼なじみ} }
+                """.trimIndent() + "\n",
+            )
+            root.resolve(".yde/views/people-expected.yaml").writeText(
+                """
+                id: people-expected
+                name: 予定どおりの人
+                kind: lens
+                filters:
+                  - id: as-expected
+                    label: 予定どおりだけ
+                    mode: show
+                    entityType: person
+                    where: {path: data.status, equals: {${'$'}copy: data.expected}}
+                    default: true
+                """.trimIndent() + "\n",
+            )
+            state.openWorkspace(root)
+            state.memory.lensAppearanceId = "people-expected"
+            setContent { Box(Modifier.size(1200.dp, 800.dp)) { GraphLensView(state) } }
+            waitUntil(timeoutMillis = 20_000) { state.overlayIndex().graph.entities.values.any { it.entityType == "person" } }
+            runOnIdle {
+                state.overlayIndex().graph.entities.values.map { it.entityType ?: "（型なし）" }.distinct()
+                    .filter { it != "person" }.forEach { state.memory.lensHiddenTypes[it] = true }
+            }
+            // 例外で落ちず、比べる値が配列の蓮は「決められない」ので、値が無い箱と同じく show の絞り込みで隠れる
+            waitUntil(timeoutMillis = 20_000) { onAllNodesWithText("2 箱 / 1 辺").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("1 件を隠しています").assertExists()
+            // 絞り込みを外せば、蓮も出る
+            onNodeWithText("☑ 予定どおりだけ").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 20_000) { onAllNodesWithText("3 箱 / 3 辺").fetchSemanticsNodes().isNotEmpty() }
+        } finally {
+            state.close()
+            Files.walk(root).use { paths -> paths.sorted(Comparator.reverseOrder()).forEach(Files::delete) }
+        }
+    }
 }

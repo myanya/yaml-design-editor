@@ -1,0 +1,19 @@
+id: UX-410
+title: ひな型だけ・条件だけを評価する入口のエラーの文面に、利用者が書いていない変換定義の名前（変換「template」）が付く
+status: todo
+kind: usability
+origin_on: 2026-12-03
+origin: 条件の比べる値に配列・マップが届いたときの入口ごとの扱い（UX-399 の後退の修正）で、操作の拒否の理由と文書ビューのセクションの理由の文面を確認したとき
+memo: |-
+  SemanticTransform.build（ひな型だけ）と SemanticTransform.holds（条件だけ）は、内部で ID が template の変換定義を作って評価する（semantic-core/semantic/Transform.kt）。
+  評価の中のエラーの文面は「変換「<定義の ID>」: …」で始まるので、この 2 つの入口のエラーには、利用者が書いていない名前の「変換「template」: 」が付く。
+  例（操作の拒否の理由）: actions[0].do[0].when: 変換「template」: 条件 {path: status, equals: …} の比べる値 {$copy: allowed, $of: self} が配列です。…
+  例（文書ビューのセクションの理由）: each（parts[*]）の where を評価できない要素があります（parts[1]）: 変換「template」: 条件 {path: kind, equals: …} の比べる値 {$copy: kinds} が配列です。…
+  影響: 文面を読んだ利用者が、template という変換定義を探す。定義の場所は、呼び出し側が前に付けている（actions[0].do[0].when など）ので、原因の特定はできる。
+  操作の手の値・入力の初期値・Lifecycle の記録の値・追加ボタンの新しい要素のひな型のエラーも同じ（前からの動作）。
+  対応の候補: build と holds では接頭辞を付けない（呼び出し側が場所を付ける）か、呼び出し側が渡した名前（操作の ID など）を出す。文面を期待値にしているテストも直す。
+  確認の方法: テスト（ConditionOperandKernelEntriesTest・ConditionOperandCliTest・ElementSheetUiTest が、いまの文面の一部を期待値にしている）。
+features:
+  - C-15
+related:
+  - UX-399

@@ -102,6 +102,23 @@ class LifecycleActionsTest {
     }
 
     @Test
+    fun `記録の値のひな型の条件の比べる値に配列が届くと 場所を付けた理由で拒否する`() {
+        // 比べる値 {$copy: log, $of: self} は配列（文書の値しだい）。値 1 つと比べる条件は定義のエラーで、操作の拒否の理由（ActionFailure）にする
+        val d = "$"
+        val files = files().also {
+            it["tasks/T-001.yaml"] = "id: T-001\nstatus: doing\nlog: []\n"
+            it["_schemas/task.yaml"] = it.getValue("_schemas/task.yaml").replace(
+                "history: { date: ${d}date, note: { ${d}copy: memo } }",
+                "history: { note: { ${d}when: [ { path: memo, equals: { ${d}copy: log, ${d}of: self } } ], ${d}then: 済 } }",
+            ).also { text -> check("${d}when" in text) }
+        }
+        val failure = assertFailsWith<ActionFailure> { plan(session(files), "finish-task", "T-001", "date" to "2026-11-01", "memo" to "済") }
+        assertTrue(
+            ".lifecycle.history: " in failure.message!! && "の比べる値 {${d}copy: log, ${d}of: self} が配列です" in failure.message!!, failure.message,
+        )
+    }
+
+    @Test
     fun `いまの状態からこの操作の遷移が無ければ できる状態を添えて止め メニューでも無効にする`() {
         val s = session()
         val e = assertFailsWith<ActionFailure> { plan(s, "start-task", "T-002") }

@@ -24,6 +24,12 @@ tests:
     note: 条件の is（値の種類）。6 種類の判定、文字と真偽値・数の区別、表記で変わらないこと、not と値が無いとき、レンズの絞り込みと段の規則の where、読み込みエラー、既存の条件の結果の固定
   - name: TransformConditionOperandTest
     note: 条件の比べる値の配列・マップ。oneOf・includesAny は $名前 と {$copy} の配列の要素を並べること、値 1 つと比べる条件では定義のエラー、is で先に分けること、params の配列の既存の動作
+  - name: ConditionOperandEntriesTest
+    note: 条件の比べる値に配列・マップが届いたときの入口ごとの扱い（STRICT と LENIENT の選択、レンズの絞り込みは決められない値、文書ビューの each.where はセクションの理由、段の規則は適用できなかった変更のエラー）
+  - name: ConditionOperandKernelEntriesTest
+    note: 同じく操作の計画（手の when・入力の初期値は場所を付けた拒否の理由、使える操作の判定は変わらない）、生成の定義のエラー、図の記法の指摘
+  - name: ConditionOperandCliTest
+    note: CLI の view（評価できた要素とセクションの reason）と action（場所を付けた拒否の理由）
   - name: TransformLetTest
     note: $let の値と本体、1 回ずつの組み立て、値が無い名前、読める範囲、名前の衝突の読み込みエラー、$fail の中の値、来歴
   - name: TransformLookupTest

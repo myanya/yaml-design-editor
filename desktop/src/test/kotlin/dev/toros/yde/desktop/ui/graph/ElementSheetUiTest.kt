@@ -135,6 +135,53 @@ class ElementSheetUiTest {
         }
     }
 
+    @Test fun `セクションの繰り返しの where の比べる値に配列を書いた要素があっても 個票は描け セクションに理由を出す`() = runComposeUiTest {
+        val root = workspace()
+        // 脚（PRT-2）だけ、比べる値にする項目（kinds）に配列を書いた（定義は同じ。文書の値しだいで、比べる値が配列になる）
+        Files.writeString(root.resolve("catalog.yaml"), """
+            items:
+              - id: ITM-1
+                name: 机
+                note: 木製
+                parts:
+                  - { id: PRT-1, label: 天板, kind: wood, kinds: wood }
+                  - { id: PRT-2, label: 脚, kind: wood, kinds: [wood, steel] }
+                  - { id: PRT-3, label: 引き出し, kind: wood, kinds: steel }
+        """.trimIndent() + "\n")
+        Files.writeString(root.resolve("_views/item-sheet.yaml"), """
+            id: item-sheet
+            name: 品目の個票
+            kind: document
+            idPattern: "ITM-*"
+            sections:
+              - { label: 概要, fields: { include: [name, note] } }
+              - label: "部品: {label}"
+                each: { path: "parts[*]", where: [ { path: kind, equals: { ${'$'}copy: kinds } } ] }
+                sections:
+                  - { label: 部品の内容, fields: { include: [label] } }
+        """.trimIndent() + "\n")
+        val state = AppState()
+        try {
+            state.openWorkspace(root)
+            setContent {
+                CompositionLocalProvider(LocalFormSlots provides slots) {
+                    Box(Modifier.size(1200.dp, 900.dp)) { EntityPage(state, "ITM-1", business = true) }
+                }
+            }
+            // 例外で落ちず、個票が出る。評価できた要素は今までどおり（合う天板だけがグループになる）
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("element-sheet").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("木製").assertExists()
+            onAllNodesWithTag("doc-each-group", useUnmergedTree = true).assertCountEquals(1)
+            onNodeWithText("部品: 天板").assertExists()
+            onAllNodesWithText("部品: 脚").assertCountEquals(0)
+            // 評価できなかった要素（脚）は、セクションの理由に出る（どの繰り返しの、どの要素の、どの条件か）
+            onNodeWithText("each（parts[*]）の where を評価できない要素があります（items[0].parts[1]）", substring = true).assertExists()
+            onNodeWithText("の比べる値 {${'$'}copy: kinds} が配列です", substring = true).assertExists()
+        } finally {
+            cleanup(root)
+        }
+    }
+
     @Test fun `業務詳細でない個票と 当たるビューの無い要素は これまでどおり項目のフォームを出す`() = runComposeUiTest {
         val root = workspace()
         val state = AppState()

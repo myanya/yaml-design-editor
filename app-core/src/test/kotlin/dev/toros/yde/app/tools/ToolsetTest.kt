@@ -152,4 +152,35 @@ class ToolsetTest {
         assertTrue("IT-1 は既にあります" in refused, refused)
         assertEquals(2, tools.ctx.copy.touchedFiles().size)
     }
+
+    @Test
+    fun `操作のツールは 手の when の比べる値に配列が届くと 例外にせず 理由を返す`() {
+        val d = "$"
+        write("_schemas/memo.yaml", """
+            id: memo
+            match: "memos/*.yaml"
+            entity: { type: memo, idPattern: "M-*", defines: true }
+            root:
+              type: object
+              fields:
+                - { key: id, type: id, required: true }
+                - { key: status, type: string }
+                - { key: allowed, type: string }
+                - { key: note, type: string }
+            actions:
+              - id: mark
+                label: 印を付ける
+                target: { entity: memo }
+                do:
+                  - when: [ { of: self, path: status, equals: { ${d}copy: allowed, ${d}of: self } } ]
+                    set: { path: note, value: 済 }
+        """)
+        // allowed に配列を書いた文書（スキーマは文字。文書の値しだいで、比べる値が配列になる）
+        write("memos/M-1.yaml", "id: M-1\nstatus: open\nallowed: [open, closed]")
+        val tools = toolset(ToolPolicy(actions = listOf("mark")))
+        val refused = tools.run("action_mark", args("""{"target":"M-1"}""")).toolText()
+        assertTrue("操作「印を付ける」は実行できません: " in refused && ".do[0].when: " in refused, refused)
+        assertTrue("の比べる値 {${d}copy: allowed, ${d}of: self} が配列です" in refused, refused)
+        assertTrue(tools.ctx.copy.isEmpty(), "作業コピーは変わらない")
+    }
 }

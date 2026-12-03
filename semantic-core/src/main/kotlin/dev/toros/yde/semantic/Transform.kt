@@ -40,6 +40,27 @@ class TransformResult(val term: YNode?, val origins: List<TransformOrigin>, val 
 class TransformFailure(val messages: List<String>) : IllegalStateException(messages.joinToString("\n"))
 
 /**
+ * 条件の比べる値（ローカルな名前 `$名前`・場所の値 `{$copy: パス, $of: 名前}`）に、比べられない値が届いたときの扱い。
+ * 比べられない値は、値 1 つと比べる条件（`equals` ほか）の配列・マップと、値の配列を受け取る条件（`oneOf`・`includesAny`）の
+ * マップ・配列の中の配列やマップ。届くかどうかは、定義だけでなく、読んだ文書の値で決まる。扱いを決めるのはここの 1 か所で、
+ * 入口は、エラーを利用者に表示できるかどうかで選ぶ（入口に、配列・マップの判定を書かない）。
+ */
+enum class ConditionOperands {
+    /**
+     * 定義のエラー（例外）にする。呼び出し側が、定義のエラーとして利用者に表示する入口で使う
+     * （変換定義を評価する入口＝[SemanticTransform.run]・[SemanticTransform.runAt] と、ひな型を組み立てる入口＝[SemanticTransform.build] は、
+     * いつもこれ。黙って「成り立たない」にすると、`$fail` の前の条件や、書き込む手の条件で、違反が通る。UX-399）。
+     */
+    STRICT,
+
+    /**
+     * その比べる値を「決められない」として扱う（条件も、その `not` も成り立たない。値の配列の中の比べられない要素は、その要素だけ）。
+     * エラーを出す場所が無く、描画の途中で評価する入口で使う（レンズの絞り込み）。
+     */
+    LENIENT,
+}
+
+/**
  * 「YAML から YAML への変換」の評価器（P27 段C。計算体系の6つ目の体系「組み立て」＝CORE-CALCULUS §26）。宣言は schema.TransformDef。
  * - 純粋で決定的: 入力を書き換えず、同じ入力と定義からは同じ出力になる。出力は新しい項で、入力の部分木は写し（コメントと表記は持ち込まない）
  * - 値が得られない指示は「無い」（null）になり、マップのキーごと出力から落ちる・配列の要素なら飛ばされる
@@ -150,6 +171,8 @@ object SemanticTransform {
      * ひな型 1 つを、受け取った値（params）・いまの場所（here）・束縛（名前 → 文書の指定に合う場所）で組み立てる
      * （操作の計画＝workspace-core の ActionPlanner と、複合文書ビューの区画＝VirtualViews.resolveDocument が使う。
      * 変換定義の rules は無いので `$apply` は「無い」になる）。views はビューの行（`$view`）の供給元（文書ビューの表の区画）。
+     * ひな型の中の条件（`$when`・`$view` の `$where`）の比べる値に配列・マップが届くと、定義のエラー（[ConditionOperands.STRICT]）。
+     * 呼び出し側が受けて、その入口のエラーにする（操作の計画は、場所を付けた拒否の理由にする）。
      */
     fun build(
         template: Template,
@@ -162,15 +185,23 @@ object SemanticTransform {
         return TransformResult(run.build(template, here, emptyList(), emptyMap()), run.origins)
     }
 
-    /** 条件（並べて「かつ」）が、受け取った値・いまの場所・束縛の上で成り立つか（値が得られず決められない条件は成り立たない）。 */
+    /**
+     * 条件（並べて「かつ」）が、受け取った値・いまの場所・束縛の上で成り立つか（値が得られず決められない条件は成り立たない）。
+     * operands は、比べる値に配列・マップが届いたときの扱い（[ConditionOperands]）。条件だけを評価する入口は、文書の値しだいで
+     * 呼ばれるので、入口ごとに必ず選ぶ: 定義のエラー（IllegalStateException）を受けて利用者に表示する入口は STRICT、表示する場所が無い入口は LENIENT。
+     */
     fun holds(
         conditions: List<TemplateCondition>,
         params: Map<String, Any?>,
         here: TemplatePlace?,
         bindings: Map<String, (DerivationSelector?) -> TemplatePlace?> = emptyMap(),
+        operands: ConditionOperands,
     ): Boolean {
         if (conditions.isEmpty()) return true
-        val run = Run(TransformDef("template", null, params.keys.toList(), null, Template.Literal(null), emptyList()), params, bindings)
+        val run = Run(
+            TransformDef("template", null, params.keys.toList(), null, Template.Literal(null), emptyList()), params, bindings,
+            operandPolicy = operands,
+        )
         return conditions.all { run.holds(it, here, emptyMap()) }
     }
 
@@ -211,6 +242,8 @@ object SemanticTransform {
         val fieldIssues: ((YNode) -> YNode)? = null,
         /** `$fail` を使える入口か（変換定義を評価する入口。ひな型だけを評価する入口＝操作の計画では使えない。操作を拒否する条件は require が持つ）。 */
         val allowFail: Boolean = false,
+        /** 条件の比べる値に配列・マップが届いたときの扱い（[holds] の入口だけが選ぶ。ほかの入口は定義のエラー）。 */
+        val operandPolicy: ConditionOperands = ConditionOperands.STRICT,
     ) {
         val origins = mutableListOf<TransformOrigin>()
 
@@ -692,6 +725,7 @@ object SemanticTransform {
          * - list の条件では、どちらの配列も、要素（スカラー）を並べる。マップと、配列の中の配列・マップは、比べられないので定義のエラー
          * - 値 1 つと比べる条件では、どちらの配列・マップも定義のエラー（黙って「成り立たない」にすると、`$fail` の前の条件で違反が通る。UX-399）。
          *   配列・マップになるかもしれない値と比べる定義は、前に値の種類の条件（`is`）を並べる
+         * - 定義のエラーにするのは、入口が [ConditionOperands.STRICT] のとき。LENIENT の入口では、比べられない値（要素）は「決められない」（null）
          */
         private fun operands(
             test: TemplateTest, key: String, here: TemplatePlace?, loop: Map<String, Any?>,
@@ -705,7 +739,8 @@ object SemanticTransform {
                     operand.site.of?.let { ", \$of: $it" }.orEmpty() + "}"
                 else -> operand.toString()
             }
-            fun reject(operand: Template, found: String): Nothing {
+            fun reject(operand: Template, found: String): String? {
+                if (operandPolicy == ConditionOperands.LENIENT) return null
                 val path = test.param?.let { "\$$it" } ?: if (test.site.path.isEmpty()) "." else StepPaths.pretty(test.site.path)
                 val accepts = if (list) "$key が比べるのは、値か、スカラーの値の配列です"
                 else "$key が比べるのは、値 1 つです（配列の要素のどれかと比べるときは $any と書きます）"
@@ -717,10 +752,10 @@ object SemanticTransform {
             fun terms(operand: Template, node: YNode?): List<String?> = when (node) {
                 null -> listOf(null)
                 is YNode.Scalar -> listOf(scalarText(node))
-                is YNode.Seq -> if (!list) reject(operand, "配列") else node.items.map { item ->
+                is YNode.Seq -> if (!list) listOf(reject(operand, "配列")) else node.items.map { item ->
                     if (item is YNode.Scalar) scalarText(item) else reject(operand, if (item is YNode.Seq) "配列の中に配列がある値" else "配列の中にマップがある値")
                 }
-                is YNode.Map -> reject(operand, "マップ")
+                is YNode.Map -> listOf(reject(operand, "マップ"))
             }
             return test.operands.flatMap { operand ->
                 when (operand) {

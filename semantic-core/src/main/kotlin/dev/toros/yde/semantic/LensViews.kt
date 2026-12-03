@@ -94,7 +94,11 @@ data class VirtualLensDef(
     val selectable: Boolean get() = appearance != null || filters.isNotEmpty()
 }
 
-/** 絞り込みの評価（ADR-0027）。条件は変換と同じ評価器（`SemanticTransform.holds`）で、表示の選択だけを決める。 */
+/**
+ * 絞り込みの評価（ADR-0027）。条件は変換と同じ評価器（`SemanticTransform.holds`）で、表示の選択だけを決める。
+ * 描画の途中で箱ごとに評価し、エラーを出す場所が無いので、条件の比べる値（`{$copy: パス}`）に配列・マップが届いた箱は、
+ * 値が無い箱と同じく「決められない」（条件は成り立たない。`ConditionOperands.LENIENT`）。例外にすると、文書の値 1 つでレンズが描けなくなる。
+ */
 object LensFilters {
     /** 箱 1 つの手がかり: ID・型・評価の入力（作れなければ null＝条件は成り立たない）。 */
     class Candidate(val id: String, val type: String?, val input: () -> SemanticTransform.TemplatePlace?)
@@ -116,7 +120,8 @@ object LensFilters {
         val inputs = HashMap<String, SemanticTransform.TemplatePlace?>()
         fun inputOf(c: Candidate) = inputs.getOrPut(c.id) { c.input() }
         fun holds(conditions: List<TemplateCondition>, c: Candidate): Boolean =
-            conditions.isEmpty() || inputOf(c)?.let { SemanticTransform.holds(conditions, emptyMap(), it) } ?: false
+            conditions.isEmpty() ||
+                inputOf(c)?.let { SemanticTransform.holds(conditions, emptyMap(), it, operands = ConditionOperands.LENIENT) } ?: false
         val matches = HashMap<Pair<LensFilterKeep, String>, Boolean>()
         fun target(keep: LensFilterKeep, other: Candidate): Boolean = matches.getOrPut(keep to other.id) {
             (keep.entityType == null || keep.entityType == other.type) && holds(keep.conditions, other)

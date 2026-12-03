@@ -2,6 +2,7 @@ package dev.toros.yde.workspace
 
 import dev.toros.yde.semantic.CheckOutcome
 import dev.toros.yde.semantic.CheckReason
+import dev.toros.yde.semantic.ConditionOperands
 import dev.toros.yde.semantic.FieldResolver
 import dev.toros.yde.semantic.SemanticExpression
 import dev.toros.yde.semantic.SemanticQuery
@@ -411,8 +412,9 @@ object ActionPlanner {
                 }
             }
             val initial = entry.input?.initial.orEmpty().mapNotNull { (key, template) ->
-                SemanticTransform.build(template, supplied, TemplatePlace(YamlIO.fromAny(supplied), null, emptyList()), bindings).term
-                    ?.let { key to YamlIO.toAny(it) }
+                definitionAt("${action?.origin ?: request.name}.input.initial.$key") {
+                    SemanticTransform.build(template, supplied, TemplatePlace(YamlIO.fromAny(supplied), null, emptyList()), bindings).term
+                }?.let { key to YamlIO.toAny(it) }
             }.toMap()
             return PreparedActionInput(defaults + initial + request.params, stamp.joinToString("\n"))
         }
@@ -536,7 +538,9 @@ object ActionPlanner {
             val row = linkedMapOf<String, YNode>("date" to YNode.Scalar(now.toLocalDate().toString()), "action" to YNode.Scalar(action.id))
             from?.let { row["from"] = YNode.Scalar(it.enumValue ?: it.id) }
             row["to"] = YNode.Scalar(to.enumValue ?: to.id)
-            action.lifecycle?.history?.let { t -> (build(t, scope) as? YNode.Map)?.entries?.forEach { (k, v) -> row[k] = v } }
+            action.lifecycle?.history?.let { t ->
+                (definitionAt("${action.origin}.lifecycle.history") { build(t, scope) } as? YNode.Map)?.entries?.forEach { (k, v) -> row[k] = v }
+            }
             val arrayPath = at.path + path
             val element = YNode.Map(LinkedHashMap(row))
             when (val existing = getAt(editable(doc), arrayPath)) {
@@ -657,14 +661,33 @@ object ActionPlanner {
 
         private fun build(t: Template, scope: Scope): YNode? = SemanticTransform.build(t, scope.params, scope.here, scope.templateBindings()).term
 
+        /**
+         * 手の when。比べる値（`{$copy: パス, $of: 名前}`）に配列・マップが届いたら、定義のエラー（STRICT）。手を黙って飛ばすと、
+         * 書くはずの変更が落ちた計画になるので、呼び出し側（[run]）が、手の場所を付けた拒否の理由にする。
+         */
         private fun holds(conditions: List<TemplateCondition>, scope: Scope): Boolean =
-            SemanticTransform.holds(conditions, scope.params, scope.here, scope.templateBindings())
+            SemanticTransform.holds(conditions, scope.params, scope.here, scope.templateBindings(), operands = ConditionOperands.STRICT)
+
+        /**
+         * 定義の評価（条件・ひな型）の失敗を、定義の場所（origin）を付けた操作の拒否の理由にする。文書の値しだいで起きる定義のエラー
+         * （条件の比べる値に配列・マップが届いた、など）を、ActionFailure 以外の例外のまま入口へ出さない
+         * （ActionFailure だけを理由として表示する入口＝エージェントのツール・Web の操作がある）。
+         */
+        private inline fun <T> definitionAt(origin: String, block: () -> T): T = try {
+            block()
+        } catch (e: ActionFailure) {
+            throw e
+        } catch (e: IllegalStateException) {
+            fail("$origin: ${e.message ?: e.toString()}")
+        } catch (e: IllegalArgumentException) {
+            fail("$origin: ${e.message ?: e.toString()}")
+        }
 
         /** 手を順に当てる。create の bind は、同じ並びの後の手（とその中の手）の束縛に足す。 */
         private fun run(steps: List<ActionStep>, scope: Scope) {
             var current = scope
             for (step in steps) {
-                if (!holds(step.conditions, current)) {
+                if (!definitionAt("${step.origin}.when") { holds(step.conditions, current) }) {
                     summary += "飛ばした: ${step.origin}（when の条件に合わない）"
                     continue
                 }

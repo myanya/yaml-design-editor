@@ -25,6 +25,11 @@ resolutions:
   - date: 2026-12-01
     kind: 解決
     note: "値 1 つと比べる条件（equals・notEquals・gt・gte・lt・lte・matches・startsWith・endsWith・contains・includes）の比べる値にした場所の値（{$copy: パス, $of: 名前}）に配列・マップが届いたら、ローカルな名前（$名前）と同じ文面の定義のエラーにした（SemanticTransform の Run.operands。比べる値は {$copy: allowed} のように出す。既存の挙動の変更）。先に、依存していたサンプル todos-sysdev の 2 つの定義を直した: detail-table-access の規則 physical-find-table は、名前（文字・数）のときだけ探す（規則の when に is の条件）。application-access の規則 access-table・access-column-name は、ID（文字）のときだけ探す。生成物は変わらない。リポジトリのすべてのワークスペース（samples・templates・devtrack・test-fixtures・labs の 22 個）で、generate --check と validate の出力が、変更の前後で同じことを確かめた（生成の定義があるのは samples/todos-sysdev だけ）。テスト: TransformConditionOperandTest（場所の値の配列・マップが定義のエラーになる・否定でも path の値が無くても同じ・is の条件を前に並べると分けられる）。"
+  - date: 2026-12-03
+    kind: 解決
+    note: "解決のあとの後退の修正。{$copy} の側を定義のエラーにした結果、条件だけを評価する入口（SemanticTransform.holds）で、文書の値しだいで例外が出るようになっていた（比べる値が配列・マップかどうかは、定義ではなく文書の値で決まる）。実際に起きていたこと: レンズの絞り込み（LensFilters）は、描画の途中で例外が出てレンズを描けない。文書ビューの each.where（VirtualViews の eachSection）は、個票の描画と CLI view が例外で失敗する。操作の手の when と入力の初期値（ActionPlanner）は、ActionFailure でない例外になり、エージェントのツールでは例外のまま、Web の操作では理由の無い失敗になる。生成・段の規則・図の記法・フロー・レポートなど、変換定義を評価する入口は、元からエラーを報告していた（問題なし）。直し方: 扱いを ConditionOperands（STRICT＝定義のエラー、LENIENT＝決められない値）の 1 か所で決め、holds の呼び出し側が必ず選ぶ。レンズの絞り込みは LENIENT（エラーを表示する場所が無い。値が無い箱と同じ扱い）。文書ビューの each.where は STRICT で要素ごとに受け、その要素を出さず、セクションの理由（reason）に、要素の場所と条件を出す。操作は STRICT で、定義の場所（actions[i].do[j].when・input.initial.名前・lifecycle.history）を付けた拒否の理由（ActionFailure）にする（手は飛ばさない）。run・runAt・build は今までどおり定義のエラー。テスト: ConditionOperandEntriesTest・ConditionOperandKernelEntriesTest・ConditionOperandCliTest・LifecycleActionsTest・ToolsetTest・LensFiltersUiTest・ElementSheetUiTest（レンズ・文書ビュー・操作のテストは、修正前のコードで失敗することを確認した）。画面は UI テストで確認し、実際の画面では見ていない。"
 spec:
   - KW-condition.equals
   - KW-condition.notEquals
+  - KW-lens-filter.where
+  - KW-view-section-each.where

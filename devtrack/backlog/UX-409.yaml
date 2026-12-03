@@ -1,0 +1,18 @@
+id: UX-409
+title: 文書ビューのテキスト表現（read_view ツール）が、繰り返しのセクション（each）を被参照表として出し、グループも理由も出さない
+status: todo
+kind: bug
+origin_on: 2026-12-03
+origin: 条件の比べる値に配列・マップが届いたときの入口ごとの扱い（UX-399 の後退の修正）で、文書ビューの each.where の理由が出る入口を調べたとき
+memo: |-
+  VirtualViews.renderDocText（semantic-core/semantic/VirtualViews.kt）のセクションの分岐は、fields.in・grid・fields・embed・それ以外（被参照表）の 5 つで、each の分岐が無い。
+  each を書いたセクションは「それ以外」に入り、「セクションN: ラベル（被参照表）」と「（対象IDなし）」が出る（each のセクションは rows を持たないため）。
+  解決結果のグループ（VirtualDocSectionResolved.groups。要素ごとの見出しと中のセクション）と、解決できなかった理由（reason。each の where を評価できない要素がある、など）は、どちらも出ない。
+  影響: エージェントのツール read_view（app-core/tools/Readouts.kt が Views.renderDocText を呼ぶ）で文書ビューを読むと、繰り返しのセクションの中身が分からず、被参照表が空だと読める。
+  画面（FormDocView）と CLI view（groups と reason を YAML で出す）は、グループと理由を出す（影響なし）。
+  対応の候補: renderDocText に each の分岐を追加する（要素ごとの見出し・要素の場所・中のセクションを同じ形で出し、reason があれば添える）。
+  確認の方法: コードを読んだ（renderDocText の分岐と、each のセクションの解決結果）。テキスト表現を実行しての確認はしていない。
+features:
+  - X-07
+related:
+  - UX-399

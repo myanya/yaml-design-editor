@@ -464,7 +464,7 @@ data class VirtualDocSectionResolved(
     val gridRows: List<VirtualRow>? = null,
     /** `grid` の区画: 解決に使った表の定義。 */
     val gridView: VirtualGridDef? = null,
-    /** 解決できなかった理由（ルートに ID が無い・出現が無い・表が無い・受け取る値が無い）。 */
+    /** 解決できなかった理由（ルートに ID が無い・出現が無い・表が無い・受け取る値が無い・`each` の where を評価できない要素がある）。 */
     val reason: String? = null,
     /** `each` の区画: 合った要素ごとのまとまり（木の順。合う要素が無ければ空）。 */
     val groups: List<VirtualDocEachGroup>? = null,
@@ -1274,6 +1274,8 @@ object VirtualViews {
         /**
          * `each` の区画: 根の要素から path に合う要素（木の順）のうち、where に合うものごとに、その要素を根にして区画を重ねる。
          * 見出しは label の `{パス}` をその要素の値で埋める（埋まらなければ label のまま）。
+         * where を評価できない要素（比べる値 `{$copy: パス}` に配列・マップが届いた要素＝定義のエラー）は出さず、セクションの理由（reason）に、
+         * 最初の要素の場所とエラーの文面を出す（例外を呼び出し側へ出さない。ほかの要素のグループは、そのまま出す）。
          */
         fun eachSection(
             section: VirtualDocSection,
@@ -1281,17 +1283,28 @@ object VirtualViews {
             resolve: (YPath) -> List<VirtualDocSectionResolved>,
         ): VirtualDocSectionResolved {
             val root = rootNode() ?: return VirtualDocSectionResolved(section, reason = "文書を読めません")
+            val failed = mutableListOf<Pair<YPath, String>>()
             val groups = PathPattern.expand(root, each.path).mapNotNull { relative ->
                 val node = getAt(root, relative) ?: return@mapNotNull null
                 val path = at + relative
                 val place = SemanticTransform.TemplatePlace(node, document, path)
-                if (!SemanticTransform.holds(each.where, emptyMap(), place)) return@mapNotNull null
+                val holds = try {
+                    SemanticTransform.holds(each.where, emptyMap(), place, operands = ConditionOperands.STRICT)
+                } catch (e: IllegalStateException) {
+                    failed += path to (e.message ?: e.toString())
+                    false
+                }
+                if (!holds) return@mapNotNull null
                 val label = section.label?.let { text ->
                     scalarText(SemanticTransform.build(Template.Format(text, TemplateSite()), emptyMap(), place).term) ?: text
                 }
                 VirtualDocEachGroup(path, label, docIds.firstOrNull { it.path == path }?.id, resolve(path))
             }
-            return VirtualDocSectionResolved(section, groups = groups)
+            val reason = failed.firstOrNull()?.let { (path, message) ->
+                "each（${each.pathText}）の where を評価できない要素があります（${path.pretty()}" +
+                    (if (failed.size > 1) " ほか ${failed.size - 1} 件" else "") + "）: $message"
+            }
+            return VirtualDocSectionResolved(section, reason = reason, groups = groups)
         }
 
         /**

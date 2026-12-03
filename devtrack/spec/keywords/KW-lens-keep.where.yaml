@@ -6,4 +6,4 @@ status: stable
 forms:
   - value: "条件か、条件の配列"
     default: "つながっていれば残します"
-    meaning: "相手の箱の条件。"
+    meaning: "相手の箱の条件。絞り込みの where と同じ書き方・同じ評価です（決められない相手は、相手に数えません）。"
