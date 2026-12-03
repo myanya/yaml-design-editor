@@ -1076,9 +1076,10 @@ class TodosFieldCorrectionsTest {
         fun errors(change: String, target: String) = plan(dir, "[{id: COR-900, target: $change, reason: 検査}]", target = target).errors
         // データ制約の条件（equals）
         assertEquals(listOf("basic-rules: " + used("データ制約 RUL-low-has-name の条件", "FLD-choice.level", "LOW")), errors("FLD-choice.level, set: {values: [HIGH, MID]}", "basic-rules"))
-        // 一覧の条件（notEquals）・セクションの条件（equals）・クロス集計の軸・入れ子の条件（or と not の中の equals・oneOf）
+        // 一覧の条件（notEquals）・セクションの条件（equals）・列の計算式の中の条件（map → format の with → count → all の where）・クロス集計の軸・入れ子の条件（or と not の中の equals・oneOf）
         assertEquals(
             listOf("basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choices の条件", "FLD-choice.level", "LOW"),
+                "basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choices の列「低の数」の計算式の条件", "FLD-choice.level", "LOW"),
                 "basic-queries: " + used("一覧の検索条件 QRY-todo-dashboard.choice-levels の集計の軸", "FLD-choice.level", "LOW")),
             errors("FLD-choice.level, set: {values: [HIGH, MID]}", "basic-queries"),
         )
@@ -1276,6 +1277,15 @@ class TodosFieldCorrectionsTest {
                 - {not: {of: c, path: plain, oneOf: [b, c]}}
         columns:
           - {label: 名前, schemaId: choice, path: name}
+          - label: 低の数
+            schemaId: choice
+            value:
+              map:
+                format: "{low}/{all}"
+                with:
+                  low: {count: {all: {match: [{node: {entity: choice, bind: x}}], where: [{of: x, path: level, equals: LOW}], of: x}}}
+                  all: {count: {path: "marks[*].kind"}}
+              using: {"0/0": ""}
     """.trimIndent()
     private val choiceMatrix = """
         id: choice-level-matrix

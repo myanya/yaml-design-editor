@@ -4,7 +4,7 @@ description: >-
   業務モデルのダッシュボードのセクションとビューから、抽象システムモデルの「一覧の検索条件」を ID 付きレコードで作る（ADR-0042）。
   セクションごとに 1 つの読み出しとし、ビューの行の条件・並び・列と、セクションの条件を 1 つにまとめる。エンティティと列の項目は ID で参照する。
   条件と計算の式は業務モデルのまま持ち、設計のオーバーライドは入れない。オーバーライド後の業務モデルを通さず、業務モデルを直接読む。
-  項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、条件と集計の軸が名指しで使っていれば、レコードを作る前の検査（checks）が止める
+  項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、条件・集計の軸・列の計算式の中の条件が名指しで使っていれば、レコードを作る前の検査（checks）が止める
 scope: business
 dependsOn:
   - basic-entities
@@ -12,7 +12,7 @@ uses:
   - basic-choices
 output: design/basic/final/queries.yaml
 checks:
-  # 選択肢を絞った項目（オーバーライドの values）の、外した値を、検索条件（行の条件・セクションの条件）と、集計の軸が、名指しで使っていないこと。
+  # 選択肢を絞った項目（オーバーライドの values）の、外した値を、検索条件（行の条件・セクションの条件）と、集計の軸と、列の計算式の中の条件が、名指しで使っていないこと。
   # 絞った項目が無ければ、何も評価しない
   - $fail:
       $let:
@@ -35,7 +35,8 @@ build:
     views:
       $copy: views
 rules:
-  # 一覧の検索条件が、項目の値を名指しで使う箇所（[{item, value, place}]）。条件（where・filter の where）の equals・notEquals・oneOf と、集計の軸の値。
+  # 一覧の検索条件が、項目の値を名指しで使う箇所（[{item, value, place}]）。条件（where・filter の where）の equals・notEquals・oneOf と、集計の軸の値と、
+  # 列の計算式（value）の中の、集合を読む式（all）の条件。
   # 値の比較（check）の式と、配列の中の項目のパスは、対象にしない。前提: いまの場所は業務モデル（model）
   - id: choice-uses
     build:
@@ -80,6 +81,21 @@ rules:
                   place:
                     $format: 一覧の検索条件 {id} のセクションの条件
                     $of: query
+            # 列の計算式（value）の中の、集合を読む式（all）の条件。式の入れ子を、すべてたどる
+            - $each: columns
+              $bind: column
+              $flatten: true
+              $build:
+                $apply: expression-uses
+                $at: value
+                $with:
+                  place:
+                    $format: 一覧の検索条件 {id} の列「{l}」の計算式の条件
+                    $of: query
+                    $with:
+                      l:
+                        $copy: label
+                        $of: column
             # 集計の軸（列にする値の一覧）。軸の項目は、数える要素（counts。無ければ行）の項目
             - $when:
                 - path: axis.path
@@ -104,6 +120,50 @@ rules:
                   place:
                     $format: 一覧の検索条件 {id} の集計の軸
                     $of: query
+  # 値の式（列の計算式）の中で、項目の値を名指ししている箇所（[{item, value, place}]）。前提: いまの場所は、値の式か、その一部（マップ・配列・値）。
+  # 読むのは、集合を読む式（all。照合 match を持つもの）の条件（where）。束縛（of）の無い条件は、対象にしない（own を渡さない）。式の入れ子は、マップと配列を、すべてたどる
+  - id: expression-uses
+    with:
+      - place
+    build:
+      $concat:
+        - $when:
+            - path: all.match
+              is: array
+          $then:
+            $let:
+              match:
+                $copy: all.match
+            $build:
+              $each: all.where
+              $flatten: true
+              $build:
+                $apply: named-values
+                $with:
+                  # 集合を読む式の条件は、束縛（of）で読む。束縛の無い条件は対象にしないので、own に、文字でない値を渡す
+                  own: false
+                  match: $match
+                  place: $place
+        - $when:
+            - path: .
+              is: map
+          $then:
+            $eachEntry: .
+            $flatten: true
+            $build:
+              $apply: expression-uses
+              $with:
+                place: $place
+        - $when:
+            - path: .
+              is: array
+          $then:
+            $each: .
+            $flatten: true
+            $build:
+              $apply: expression-uses
+              $with:
+                place: $place
   - id: document
     with:
       - views
