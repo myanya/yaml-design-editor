@@ -94,4 +94,53 @@ class ViewOrderCliTest {
         assertTrue("items.yaml: columns[0].each.order に path は書けません" in eachFailure.message.orEmpty(), eachFailure.message)
         assertTrue("ビューの定義を読み込めません: items.yaml: columns[0].each.order に path は書けません" in runCli(arrayOf("validate", root.toString())))
     }
+
+    @Test
+    fun `validate は 読み込めるチャートに指摘を出さず 読み込みエラーの場所を kind にせず メタスキーマのエラーには重ねない`() {
+        write(".yde/workspace.yaml", "ledger: [groups]")
+        write(
+            ".yde/schemas/group.yaml",
+            """
+            id: group
+            match: "groups/*.yaml"
+            root:
+              type: object
+              fields:
+                - { key: id, type: id, required: true }
+                - { key: seq, type: int }
+            """,
+        )
+        write("groups/alpha.yaml", "id: GRP-A\nseq: 10")
+        write(".yde/views/groups.yaml", "id: groups\nrows: { idPattern: \"GRP-*\" }\ncolumns:\n  - { label: 順, path: seq }")
+        fun chart(id: String, rest: String) = write(".yde/views/$id.yaml", "id: $id\nkind: chart\nchart: bar\nview: groups\n$rest")
+        /** validate の出力のうち、その文書の指摘（重さ・場所・文面の先頭の 48 文字）。指摘が無い文書は、出力に出ない（null）。 */
+        fun issuesOf(id: String): List<Triple<String, String, String>>? {
+            val out = runCli(arrayOf("validate", root.toString()))
+            val block = out.substringAfter("  - file: .yde/views/$id.yaml\n", "").takeIf { it.isNotEmpty() }?.substringBefore("\n  - file: ")?.substringBefore("\nerrors: ")
+                ?: return null
+            return Regex("""- severity: (\w+)\n\s+path: (.+)\n\s+message: '?(.+)""").findAll(block).map { Triple(it.groupValues[1], it.groupValues[2], it.groupValues[3].trim('\'').take(48)) }.toList()
+        }
+
+        // 読み込めるチャート（拡張の種類。CLI は種類を登録している）には、指摘が出ない
+        chart("sales", "series: [順]")
+        assertEquals(null, issuesOf("sales"), "読み込めるチャートは、validate の出力に出ない")
+        assertEquals(null, issuesOf("groups"))
+
+        // 文面の先頭が場所でなく種類の引用（kind: chart では…）のエラーは、kind を指さない（場所を決められないので、ルート）。
+        // 知らないキーは、メタスキーマでは WARNING なので、読み込みエラーも出る
+        chart("sales", "series: [順]\ntype: bar")
+        assertEquals(
+            listOf(
+                Triple("WARNING", "type", "スキーマに定義されていない項目です: type"),
+                Triple("ERROR", "(root)", "ビューの定義を読み込めません: sales.yaml: kind: chart では使えないキー"),
+            ),
+            issuesOf("sales"),
+        )
+
+        // メタスキーマのエラー（ERROR）がある文書には、同じ原因の読み込みエラー（series は列の見出しの配列で書きます）を重ねない
+        chart("sales", "series: 順")
+        assertEquals(listOf("ERROR" to "series"), issuesOf("sales")?.map { it.first to it.second })
+        // 読み込めないことは、ビューの一覧の errors に出ている
+        assertTrue("sales.yaml: series は列の見出しの配列で書きます" in runCli(arrayOf("view", root.toString())))
+    }
 }

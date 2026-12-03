@@ -10,10 +10,18 @@ memo: |-
   出ない所:
   - 画面の全体の検証（DocumentSession.validateWorkspace）と、開いている文書の指摘の一覧（validateDocument。ステータスバーの件数・ソースの行の印）。
     検証パネルは、同じ内容をリントの行として別に出しているので、指摘に追加するなら、パネルの 2 重の表示を無くす変更が要る（画面で確かめる必要がある）。
-  - カーネルの検証（WorkspaceCheckRunner.validate。CLI workspace validate・devtrackValidate）。拡張の種類（chart・flow など。ViewKind）は入口が登録するので、
-    カーネルだけでは、拡張の種類のビューと、それを埋め込む文書ビューを読み込めるかを決められない。
-  対応の候補: 生成の定義の読み込みエラー（Workspace.definitionIssues）と同じ経路に、views ゾーンの読み込みエラーを追加する（保存した内容が基準）。
-  カーネルの検証には、中核の種類（grid・matrix・document・lens・dashboard）だけを判定する形で追加できる。
+  - カーネルの検証（WorkspaceCheckRunner.validateAll。CLI workspace validate・devtrackValidate・変更セットの検証 ChangeSetValidation・生成の検証 Generators.validate）。
+    views ゾーンの文書に追加する・エラーの指摘がある文書には重ねない、という組み立てが app-core の Workspace.viewLoadIssues にあり、カーネルの検証は読み込みエラーを配らない
+    （AGENTS.md「検証の組み立てと配り方はカーネル」から外れている）。
+    実害: 読み込めないビュー定義を書く変更セットは、ChangeSetValidation・Generators.validate ではエラーにならない（エージェントの経路は、Staging の定義ゲートが止める）。
+  訂正（2026-12-03。コードレビューの指摘）: 最初の記述は、理由を「拡張の種類（chart・flow など。ViewKind）は入口が登録するので、カーネルだけでは読み込めるかを決められない」と書いていたが、誤り。
+  拡張の種類は入口が登録するが、WorkspaceSession が viewKinds として持っていて、Generators.plan と RefactoringImpact は session.viewKinds で ViewDefinitions.load を呼んでいる。カーネルで決められる。
+  対応の候補:
+  - WorkspaceCheckRunner.validateAll に viewKinds を渡して、カーネルで配る（生成の定義の読み込みエラー＝Generators.loadIssues と同じ場所で、views ゾーンの文書に ViewDefinitions.loadIssue を追加する）。
+    Workspace.viewLoadIssues の組み立て（どの文書に追加するか・重ねない決まり）は、カーネルへ移す。
+  - 画面の検証（DocumentSession.withLoadErrors。全体の検証と、開いている文書の指摘の一覧）にも同じ指摘を追加し、検証パネルのリントの行から読み込みエラーを除く（2 重の表示を無くす）。
+  まだ直していない理由: 入口ごとに出方が違う状態を増やさないよう、カーネルと画面を一緒に直す。画面の検証に追加すると、検証パネルがリントの行として別に出している同じ内容と 2 重になるので、
+  パネルの表示を変える必要があり、画面で確かめられる環境で直す（この指摘を登録・訂正した作業の環境では、画面を起動できなかった）。
   確認の方法: コードを読んだ。CLI は ViewOrderCliTest で確認した。画面では見ていない。
 features:
   - X-05

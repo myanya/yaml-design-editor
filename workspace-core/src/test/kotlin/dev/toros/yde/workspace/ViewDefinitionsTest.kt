@@ -371,6 +371,28 @@ class ViewDefinitionsTest {
     }
 
     @Test
+    fun `読み込みエラーの指摘の場所は 文面の先頭の場所で 先頭が種類の引用ならルートにする`() {
+        fun issueOf(text: String) = ViewDefinitions.loadIssue(YamlIO.parse(text), DocumentId("_views/x.yaml"), schemas())
+        fun placeOf(text: String) = issueOf(text)?.let { it.path to it.message }
+        // 文面の先頭が場所: 文書の中にある所まで
+        assertEquals(
+            listOf<Any>("order", 0, "of") to "ビューの定義を読み込めません: x.yaml: order[0].of の束縛「e」が rows.match に見つかりません",
+            placeOf("id: x\n$queryRows\norder: [{ of: e, path: name }]\n"),
+        )
+        // kind の値の誤りは、文面の先頭が kind（場所）
+        assertEquals(listOf<Any>("kind"), issueOf("id: x\nkind: nosuch\n")?.path)
+        // 文面の先頭が種類の引用（kind: lens では…・kind: matrix の rows は…）: kind の値の誤りではないので、kind を指さない
+        assertEquals(
+            emptyList<Any>() to "ビューの定義を読み込めません: x.yaml: kind: lens では使えないキーです: type",
+            placeOf("id: x\nkind: lens\ntype: reverse\n"),
+        )
+        val matrix = issueOf("id: x\nkind: matrix\nrows: { match: [] }\n")
+        assertTrue(matrix != null && matrix.path.isEmpty() && "x.yaml: kind: matrix の rows は" in matrix.message, matrix.toString())
+        // 読み込める定義には出さない（リントの指摘も含めない）
+        assertEquals(null, issueOf("id: x\n$queryRows\n"))
+    }
+
+    @Test
     fun `列を広げる each とクロス集計の order の配列`() {
         fun load(text: String) = ViewDefinitions.load(listOf(DocumentId("_views/x.yaml") to text.trimIndent()), schemas())
         fun each(inner: String) = "id: x\nrows: { idPattern: \"SCR-*\" }\ncolumns:\n  - each:\n" + inner.trimIndent().prependIndent("      ") + "\n      bind: item\n    value: { path: name }\n"

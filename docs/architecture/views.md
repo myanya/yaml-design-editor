@@ -136,9 +136,11 @@
 - **definition の存在はパースで拒否**: 未知の definition への参照はパースエラーで、提出ゲートでも拒否される。本番経路はすべて schemas を渡す。
 - 指摘はグリッドのバナー・`read_view`・CLI `view` に出る。`_views` の定義文書を開いている間は検証パネルにも出て、編集中の木で判定するため未保存でも追随する（`lintDocument`）。
 - **読み込めない定義は、文書の指摘にもなる**: パースで拒否された定義（`ViewCatalog.failures`＝文書・書かれた ID・原因）は読み込まれないので、CLI `view <ws> <id>` は「見つかりません」ではなく原因を答え、
-  アプリの検証（`Workspace.validateDetailed`。CLI `validate`）は、views ゾーンの文書に `ViewDefinitions.loadIssue` の指摘（「ビューの定義を読み込めません: …」。場所は文面の先頭の場所を `writtenPathIn` で文書の中の場所にしたもの）を追加する。
+  アプリの検証（`Workspace.validateDetailed`。CLI `validate`）は、views ゾーンの文書に `ViewDefinitions.loadIssue` の指摘（「ビューの定義を読み込めません: …」。場所は文面の先頭の場所を `writtenPathIn` で文書の中の場所にしたもの。文面の先頭が場所でなく種類の引用＝`kind: chart では使えないキーです: …` なら、`kind` を指さず、ルート）を追加する。
   追加の決まりは生成の定義の読み込みエラーと同じ（`WorkspaceCheckRunner.withDefinitionIssues`＝エラーの指摘がある文書には重ねない）。リントの指摘は追加しない（ビューを無効にしないため）。
-  拡張の種類（`ViewKind`）を知るのは入口なので、カーネルの検証（`WorkspaceCheckRunner.validate`。CLI `workspace validate`）には追加していない。
+  カーネルの検証（`WorkspaceCheckRunner.validateAll`。CLI `workspace validate`・`ChangeSetValidation`・`Generators.validate`）には、まだ追加していない（台帳に登録済み）。
+  拡張の種類（`ViewKind`）は入口が登録するが、`WorkspaceSession.viewKinds` が持っている（`Generators.plan`・`RefactoringImpact` は、それで `ViewDefinitions.load` を呼ぶ）ので、`validateAll` に渡せばカーネルで配れる。
+  追加していない間は、追加の組み立て（views ゾーンの文書に追加する・エラーの指摘がある文書には重ねない）が `Workspace` にあり、読み込めないビュー定義を書く変更セットは、カーネルの検証ではエラーにならない（エージェントの経路は `Staging` の定義ゲートが止める）。
 
 ## ビュー定義の読み取り
 

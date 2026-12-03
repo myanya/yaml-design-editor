@@ -1,0 +1,24 @@
+id: UX-408
+title: スキーマの図（型の段）の走査が、再帰する経路の上の利用箇所で追加した項目をたどらない
+status: todo
+kind: bug
+origin_on: 2026-12-01
+origin: 同じ名前付きの型の 2 つ目以降の利用箇所の見落とし（UX-402）の修正で、同じ形の走査を探したとき（登録は 2026-12-03。コードレビューで未登録を指摘された）
+memo: |-
+  SemanticSchemaGraph の 1 スキーマの歩き（semantic-core/semantic/SchemaGraph.kt の walk の中の visit）は、名前付きの型の定義が、いま歩いている経路の上に既にあれば（activeDefs）、
+  合成（tree.resolve）の前に return する（「再帰する定義は 1 回だけ歩く」）。
+  そのため、再帰する型を、その型の定義の中（または相互に再帰する型の定義の中）で使う利用箇所に、利用箇所で追加・上書きした項目（fields / item / value / cases）があっても、たどらない。
+  例: 定義 node の項目 child が { type: node, fields: [{ key: owner, type: ref, … }] } のとき、owner の参照（型の図の線）と、その下の ID を持つ要素（箱・保有の線）が、型の図に出ない。
+  打ち切りは経路ごと（activeDefs は経路の集合）なので、再帰しない型の 2 つ目以降の利用箇所は、毎回たどる（UX-402・UX-403 の形の見落としは無い）。
+  影響: レンズの「型」の段・CLI schema-graph・図の入力（DiagramInputs）で、その線と箱が欠ける。検証・索引には影響しない（走査は別）。
+  再現（2026-12-03。一時のワークスペースで CLI schema-graph）: 文書スキーマ tree（entity: node・root: { type: node }）の定義 node に、
+  lead（ref・relation: led-by）と、child: { type: node, fields: [{ key: owner, type: ref, idPattern: "USR-*", relation: owned-by }] } を書く。
+  relations に出るのは node → user の led-by（tree:lead）だけで、owned-by（tree:child.owner）は出ない。unresolved にも出ない。validate は、child.owner を書いた文書をエラーにしない（項目は有効）。
+  同じ出力で holdings も空だった（node が child で node を入れ子に持つ線も出ない。同じ打ち切りの結果だが、再帰の保有を図に出さないのが意図かは確かめていない）。
+  対応の候補: SchemaTree.walkUseSites と同じ形にする（定義の中身は経路の上で 1 回だけ、利用箇所に書いた子は、合成した型で毎回たどる）。
+  確認の方法: コードを読み、一時のワークスペースで CLI schema-graph と validate を実行した（テストは残していない）。
+features:
+  - X-11
+related:
+  - UX-402
+  - UX-403

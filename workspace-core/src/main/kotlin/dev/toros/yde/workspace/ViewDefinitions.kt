@@ -255,11 +255,15 @@ object ViewDefinitions {
         }
     }
 
+    /** 読み込みエラーの文面の先頭の、種類の引用（`kind: lens では…`・`kind: matrix の rows は…`）。この後ろは場所ではない。 */
+    private const val KIND_QUOTE = "kind: "
+
     /**
      * ビュー定義 1 件の読み込みエラー（定義のエラーで読み込めない）を、文書の指摘にしたもの。読み込めれば null。
      * 文書の検証（CLI validate）に出す: 読み込めないビューは一覧にも出ず、ID を指定しても「見つかりません」になるので、原因を文書の指摘として出す。
      * 文面は、ビューの一覧の errors と同じ（ファイル名つき）。指摘の場所は、文面の先頭の場所（`order[0].of`・`columns[1].each.order`）のうち、
-     * 文書の中にある所まで（無ければルート）。リント（ビュー → スキーマの整合。読み込みは止めない）は含めない。
+     * 文書の中にある所まで（無ければルート）。文面の先頭が場所でなく種類の引用（`kind: chart では使えないキーです: type`）なら、ルートにする
+     * （`kind` の値の誤りではないので、`kind` を指さない）。リント（ビュー → スキーマの整合。読み込みは止めない）は含めない。
      * kinds は入口が登録した拡張の種類。YAML の構文エラー（root が null）は、文書の検証が指摘する。
      */
     fun loadIssue(root: YNode?, source: DocumentId, schemas: List<WorkspaceSchema>, kinds: List<ViewKind> = emptyList()): CheckIssue? {
@@ -268,7 +272,7 @@ object ViewDefinitions {
             val raw = YamlIO.parseToRaw(YamlIO.dumpPlain(root)) as? Map<*, *> ?: error("ルートはobjectである必要があります")
             parseView(raw, source, schemas, kinds)
         }.exceptionOrNull()?.let { it.message ?: it::class.simpleName.orEmpty() } ?: return null
-        val path = writtenPathIn(message.substringBefore(": ").substringBefore(" "), root)
+        val path = if (message.startsWith(KIND_QUOTE)) emptyList() else writtenPathIn(message.substringBefore(": ").substringBefore(" "), root)
         return CheckIssue(
             Severity.ERROR, "ビューの定義を読み込めません: ${fileName(source)}: $message", path,
             source = CodedChecks.source(CodedChecks.DEFINITION, "view-load", IssueDelivery.VALUE, emptyList(), path),
