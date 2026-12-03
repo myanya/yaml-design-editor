@@ -1,0 +1,42 @@
+id: SCREEN-06
+title: 調整中の患者詳細
+screen: ITEM-SCREEN-1-2-5-4
+audience: hospital
+dataStage: registered
+condition: 搬送先調整中の患者を対象にする。氏名・生年月日の非表示と全参照経路の認可を区別する。
+display: 患者番号・状態・登録日時・年齢・性別・出動場所（地図リンク）・主訴等・JCS/GCS・脈拍・呼吸・体温・SpO2・収縮期/拡張期血圧・救急隊・車両番号を表示し、氏名・生年月日は表示しない。
+navigation: defined
+transitions:
+- trigger: 画像
+  target: ITEM-SCREEN-1-2-5-5
+  specification: SPEC-R107
+  retention: 押下した登録済み画像を引き継ぐ。期限はSPEC-R51で別評価。
+inputs: []
+visibleModelFields:
+- care-case.id
+- care-case.status
+- care-case.registeredAt
+- care-case.age
+- care-case.sex
+- care-case.complaint
+- care-case.vitals
+- care-case.team
+- care-case.vehicle
+hiddenModelFields:
+- care-case.patientName
+- care-case.birthDate
+specifications:
+- SPEC-R104
+- SPEC-R106
+- SPEC-R107
+capabilities:
+- CAP-V02
+- CAP-V13
+sources:
+- FR-SCREEN-MEDICAL
+- FR-FIELD-ER
+- FR-F-1-2-5-4
+- FR-F-1-2-5-5
+- FR-F-1-2-5-6
+remaining: 既存の調整中一覧は一部項目を省いた射影で、原資料の詳細画面ではない。出動場所・地図リンク・全項目表示・実認可は未実現。受入可否一覧や現在の対応状況等の残条件は後続で分解する。
+review: DEC-17

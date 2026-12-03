@@ -5,7 +5,7 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異へ整理した。患者入力20項目の保持先を照合し、画像4要求は未実現の専用手順として確認計画へ対応づけた。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異を管理。8画面契約で未登録入力・保存済み情報・状態別表示と既存の代替モデルを区別した。
 nextAction: WP-20の分解後にWP-40-06で追加仕様とモデル・差異を再点検する。
 evidence: []
 references: []

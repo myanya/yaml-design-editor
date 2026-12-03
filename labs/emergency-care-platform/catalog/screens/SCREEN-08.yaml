@@ -1,0 +1,24 @@
+id: SCREEN-08
+title: 登録済み画像の拡大
+screen: ITEM-SCREEN-1-2-5-5
+audience: hospital
+dataStage: registered
+condition: 医療機関の閲覧範囲と画像公開期限を満たす場合に表示する。×やブラウザバックによる戻りは遷移図の共通脚注。
+display: 患者に紐づく選択画像を同一タブでページ遷移して拡大表示する。ポップアップは将来検討案。
+navigation: unspecified
+transitions: []
+inputs: []
+visibleModelFields:
+- care-case.images
+- care-case.firstImageUploadedAt
+hiddenModelFields: []
+specifications:
+- SPEC-R108
+capabilities:
+- CAP-V13
+sources:
+- FR-SCREEN-MEDICAL
+- FR-FIELD-ER
+- FR-F-1-2-5-7
+remaining: ファイル参照や時間区画を表示する既存一覧を、原画面のサムネイル・画像拡大の実現と扱わない。
+review: DEC-17

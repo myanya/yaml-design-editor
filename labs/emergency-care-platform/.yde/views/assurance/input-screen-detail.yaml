@@ -26,3 +26,19 @@ sections:
       path: modelPath
     - label: 残る差異・確認事項
       path: remaining
+- label: 原画面の表示・遷移条件
+  backlinks:
+    relation: screen-origin
+    schemaIds:
+    - screen-contract
+    columns:
+    - label: データ段階
+      path: dataStage
+    - label: 対象条件
+      path: condition
+    - label: 表示内容
+      path: display
+    - label: 要求
+      path: specifications
+    - label: 残る差異
+      path: remaining

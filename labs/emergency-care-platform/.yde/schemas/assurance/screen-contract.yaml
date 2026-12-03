@@ -1,0 +1,252 @@
+id: screen-contract
+name: 画面の表示・遷移とモデルの対応
+kind: document
+match: catalog/screens/*.yaml
+filePattern: catalog/screens/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: screen-contract
+    defines: true
+  fields:
+  - key: id
+    label: 画面契約ID
+    type: id
+    pattern: SCREEN-[0-9]{2}
+    required: true
+  - key: title
+    label: 画面と条件
+    type: line
+    role: title
+    required: true
+  - key: screen
+    label: 原画面
+    type: ref
+    idPatterns:
+    - ITEM-SCREEN-*
+    relation: screen-origin
+    required: true
+  - key: audience
+    label: 利用する役割
+    type: enum
+    values:
+    - value: rescue
+      label: 救急隊
+    - value: hospital
+      label: 医療機関
+    required: true
+  - key: dataStage
+    label: 原仕様のデータ段階
+    type: enum
+    values:
+    - value: draft
+      label: 未登録の入力
+    - value: registered
+      label: 登録後の情報
+    - value: expired
+      label: 時間超過した入力
+    required: true
+  - key: navigation
+    label: 遷移の記載
+    type: enum
+    values:
+    - value: defined
+      label: 遷移を指定
+    - value: forbidden
+      label: 遷移ボタンなし
+    - value: unspecified
+      label: 個別遷移は未指定
+    required: true
+  - key: condition
+    label: 対象条件
+    type: text
+    required: true
+  - key: display
+    label: 原画面の表示内容
+    type: text
+    required: true
+  - key: transitions
+    label: 原画面の遷移
+    type: array
+    required: true
+    item:
+      type: object
+      unknownFields: error
+      fields:
+      - key: trigger
+        label: ボタン・分岐
+        type: line
+        required: true
+      - key: target
+        label: 遷移先の原画面
+        type: ref
+        idPatterns:
+        - ITEM-SCREEN-*
+        relation: screen-destination
+        required: true
+      - key: specification
+        label: 遷移の要求
+        type: ref
+        idPatterns:
+        - SPEC-*
+        required: true
+      - key: retention
+        label: 値の引継ぎ・未確定事項
+        type: text
+        required: true
+  - key: inputs
+    label: 入力項目の対応
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - INPUT-*
+  - key: visibleModelFields
+    label: 原表示項目に対応する保持先
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - care-case.*
+      relation: screen-visible-field
+  - key: hiddenModelFields
+    label: 原画面で非表示とする保持項目
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - care-case.*
+      relation: screen-hidden-field
+  - key: specifications
+    label: 対応する要求
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: screen-specification
+  - key: capabilities
+    label: 既存の代替操作・閲覧
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - CAP-*
+      relation: screen-capability
+  - key: sources
+    label: 出典
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - FR-*
+  - key: remaining
+    label: 残る差異・確認事項
+    type: text
+    required: true
+  - key: review
+    label: 照合記録
+    type: ref
+    idPatterns:
+    - DEC-*
+    required: true
+constraints:
+- id: screen-needs-specifications
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: specifications
+    empty: true
+  expect: absent
+  level: error
+  message: 画面契約には要求と出典を1件以上指定してください。
+- id: screen-needs-sources
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: sources
+    empty: true
+  expect: absent
+  level: error
+  message: 画面契約には要求と出典を1件以上指定してください。
+- id: screen-navigation-forbidden
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: navigation
+    equals: forbidden
+  - of: s
+    path: transitions
+    empty: false
+  expect: absent
+  level: error
+  message: 遷移の記載区分と遷移先の有無を揃えてください。
+- id: screen-navigation-unspecified
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: navigation
+    equals: unspecified
+  - of: s
+    path: transitions
+    empty: false
+  expect: absent
+  level: error
+  message: 遷移の記載区分と遷移先の有無を揃えてください。
+- id: screen-navigation-defined
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: navigation
+    equals: defined
+  - of: s
+    path: transitions
+    empty: true
+  expect: absent
+  level: error
+  message: 遷移の記載区分と遷移先の有無を揃えてください。
+- id: screen-visible-hidden-disjoint
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  - edge:
+      relation: screen-visible-field
+  - node:
+      entity: yde-field
+  - edge:
+      relation: screen-hidden-field
+      dir: in
+  - node:
+      same: s
+  expect: absent
+  level: error
+  message: 同じ画面契約で同じ項目を表示と非表示の両方にしないでください。

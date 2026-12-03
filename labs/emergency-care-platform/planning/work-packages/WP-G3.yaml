@@ -5,7 +5,7 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 93仕様の判定、要求と操作・閲覧121組、22差異と仕様96組を追跡する。患者入力20項目の対応は充足判定と別管理。全対象への評価と証跡鮮度管理は途中。
+summary: 105仕様の判定、要求と操作・閲覧143組、22差異と仕様108組を追跡。画面契約8件と確認計画31件の作成は充足・実行済みの増加とは扱わない。
 nextAction: WP-50-03で残条件の評価を広げ、WP-50-04で再評価待ちへの移行を整える。
 evidence: []
 references: []

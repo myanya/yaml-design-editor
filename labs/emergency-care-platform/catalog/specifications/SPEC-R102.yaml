@@ -1,0 +1,13 @@
+id: SPEC-R102
+title: 通知先医療機関名の一覧表示
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-17
+sources:
+- FR-F-1-1-2-17
+- FR-SCREEN-RESCUE
+statement: 入力時に選んだ二次医療圏に属し、患者登録通知の通知先となる医療機関名を一覧表示する。
+acceptance: 複数医療圏・複数番号を持つ病院を含むケースで病院名の集合を通知先と照合する。通知予定の模擬記録を実送信成功とみなさない。
+notes: DEC-17。専用画面の要求と、既存の操作・一覧・模擬記録による代替を区別する。画面の対応台帳は実装・受入の証跡ではない。

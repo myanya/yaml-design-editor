@@ -1,0 +1,13 @@
+id: SPEC-R98
+title: 前へ戻ったときの入力内容の保持
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-11
+sources:
+- FR-F-1-1-2-11
+- FR-SCREEN-RESCUE
+statement: 入力内容確認画面の「前へ」で患者情報入力画面へ戻り、入力されていた情報を保持する。
+acceptance: 文字・選択値・画像候補を含む入力で前へ戻り、値が保持され修正できることを確認する。画像期限は戻る操作で延長したと扱わない。
+notes: DEC-17。専用画面の要求と、既存の操作・一覧・模擬記録による代替を区別する。画面の対応台帳は実装・受入の証跡ではない。

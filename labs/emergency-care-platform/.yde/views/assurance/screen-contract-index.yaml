@@ -1,0 +1,52 @@
+id: screen-contract-index
+name: 画面の表示・遷移とモデルの対応
+rows:
+  idPattern: SCREEN-*
+  schemaIds:
+  - screen-contract
+columns:
+- label: 原画面
+  path: screen
+  schemaId: screen-contract
+- label: 利用する役割
+  path: audience
+  schemaId: screen-contract
+- label: 原仕様のデータ段階
+  path: dataStage
+  schemaId: screen-contract
+- label: 遷移の記載
+  path: navigation
+  schemaId: screen-contract
+- label: 対象条件
+  path: condition
+  schemaId: screen-contract
+- label: 原画面の表示内容
+  path: display
+  schemaId: screen-contract
+- label: 原画面の遷移
+  path: transitions
+  schemaId: screen-contract
+- label: 入力項目の対応
+  path: inputs
+  schemaId: screen-contract
+- label: 原表示項目に対応する保持先
+  path: visibleModelFields
+  schemaId: screen-contract
+- label: 原画面で非表示とする保持項目
+  path: hiddenModelFields
+  schemaId: screen-contract
+- label: 対応する要求
+  path: specifications
+  schemaId: screen-contract
+- label: 既存の代替操作・閲覧
+  path: capabilities
+  schemaId: screen-contract
+- label: 出典
+  path: sources
+  schemaId: screen-contract
+- label: 残る差異・確認事項
+  path: remaining
+  schemaId: screen-contract
+- label: 照合記録
+  path: review
+  schemaId: screen-contract

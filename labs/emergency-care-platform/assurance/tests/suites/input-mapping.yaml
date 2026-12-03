@@ -310,14 +310,14 @@ steps:
     - REVIEW-93
     - INPUT-17
 - id: CHECK-FM-005
-  title: 原画面から20項目・制御へ逆引き
+  title: 原画面から20項目・制御と画面契約へ逆引き
   source: assurance/tests/suites/input-mapping.yaml
   command: view
   args:
   - input-screen-detail
   - ITEM-SCREEN-1-1-2-1
   checks:
-  - title: 入力の対応漏れなし
+  - title: 入力20件と画面契約1件の対応漏れなし
     path:
     - current
     - children
@@ -343,6 +343,7 @@ steps:
     - INPUT-18
     - INPUT-19
     - INPUT-20
+    - SCREEN-01
 - id: CHECK-FM-006
   title: 入力対応表をYAMLから再生成
   source: assurance/tests/suites/input-mapping.yaml

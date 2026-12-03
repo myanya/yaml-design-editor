@@ -1,0 +1,11 @@
+id: AS-R102
+title: 通知先医療機関名の一覧表示
+specification: SPEC-R102
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 専用の画面・遷移・表示条件は未実装または未検証。既存の登録操作・一覧による代替と画面契約の構造検証を、当該要求の実行済み・充足の証跡にはしない。

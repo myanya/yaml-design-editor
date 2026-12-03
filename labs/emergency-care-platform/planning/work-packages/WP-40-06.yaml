@@ -6,8 +6,8 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 画像4仕様をGAP-03と未実施の確認計画へ対応づけた。既存の模擬ファイル保持と実撮影・候補選択を区別する。20項目の保持先をYDEの業務モデルから照合する。
-nextAction: 次の機能・画面の分解に合わせ、実行モデルと差異の対応を再点検する。画像取得と専用UIの対象端末・条件は依頼者と確認する。
+summary: 8画面契約の12仕様をGAP-03と未実施計画へ対応づけた。既存の26操作・13閲覧を変更せず、専用画面との差を明示した。
+nextAction: 次の一覧・検索・回答画面の条件をモデルまたは根拠・確認先付きの差異へ対応づける。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
@@ -18,6 +18,8 @@ evidence:
 - output/external-baselines.md
 - assurance/decisions/DEC-16.yaml
 - output/input-field-mapping.md
+- assurance/decisions/DEC-17.yaml
+- output/screen-contracts.md
 references:
 - GAP-03
 - GAP-06

@@ -1,0 +1,376 @@
+id: TEST-SCREEN-CONTRACTS
+title: 画面の表示・遷移・データ段階の対応
+description: 8画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-SC-001
+  title: 画面契約・3桁の確認計画ID・既存台帳の整合
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-SC-002
+  title: 8契約のデータ段階と同じ原画面の状態違いを保持
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: view
+  args:
+  - screen-contract-index
+  checks:
+  - title: 8契約の欠落なし
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - SCREEN-01
+    - SCREEN-02
+    - SCREEN-03
+    - SCREEN-04
+    - SCREEN-05
+    - SCREEN-06
+    - SCREEN-07
+    - SCREEN-08
+  - title: 入力・登録後・時間超過を区別
+    path:
+    - projected
+    - stages
+    operator: unordered-equals
+    expected:
+    - id: SCREEN-01
+      stage: draft
+    - id: SCREEN-02
+      stage: draft
+    - id: SCREEN-03
+      stage: registered
+    - id: SCREEN-04
+      stage: registered
+    - id: SCREEN-05
+      stage: expired
+    - id: SCREEN-06
+      stage: registered
+    - id: SCREEN-07
+      stage: registered
+    - id: SCREEN-08
+      stage: registered
+  - title: 原画面が同じでも2条件を失わない
+    path:
+    - projected
+    - variants
+    operator: unordered-equals
+    expected:
+    - id: SCREEN-06
+      hidden: （配列 2 件）
+    - id: SCREEN-07
+      hidden: （配列 0 件）
+  - title: 禁止画面に遷移を補わない
+    path:
+    - projected
+    - expired
+    operator: equals
+    expected:
+    - navigation: forbidden
+      transitions: （配列 0 件）
+  project:
+    stages:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        stage:
+          $copy: values.原仕様のデータ段階
+    variants:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.原画面
+          equals: ITEM-SCREEN-1-2-5-4
+        $then:
+          id:
+            $copy: id
+          hidden:
+            $copy: values.原画面で非表示とする保持項目
+    expired:
+      $each: current.rows
+      $build:
+        $when:
+          path: id
+          equals: SCREEN-05
+        $then:
+          navigation:
+            $copy: values.遷移の記載
+          transitions:
+            $copy: values.原画面の遷移
+- id: CHECK-SC-003
+  title: 調整中の詳細仕様から代替一覧・未実施計画・画面契約を逆引き
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R104
+  checks:
+  - title: 3種類の関連台帳
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-V02
+    - REVIEW-104
+    - SCREEN-06
+- id: CHECK-SC-004
+  title: 一つの原画面から調整中と自院確定後の両契約を逆引き
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: view
+  args:
+  - input-screen-detail
+  - ITEM-SCREEN-1-2-5-4
+  checks:
+  - title: 上書きせず2契約を表示
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - SCREEN-06
+    - SCREEN-07
+- id: CHECK-SC-005
+  title: 画面契約の一覧をYAMLから同じ内容へ再生成
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: report
+  args:
+  - screen-contracts
+  - --out
+  - output/screen-contracts.md
+  checks:
+  - title: 未解決項目なし
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  - title: 非表示項目を件数だけでなく原本の値で出力する
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: occurrences
+    expected:
+    - text: '非表示にする保持項目: care-case.patientName care-case.birthDate'
+      count: 1
+  - title: 前へ戻る際の入力保持の条件を残す
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 入力されていた情報を保持して修正可能にする。
+  texts:
+  - output/screen-contracts.md
+  sameFiles:
+  - output/screen-contracts.md
+- id: CHECK-SC-006
+  title: 遷移ボタン禁止の画面へのボタン追加を拒否
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 遷移の記載区分と遷移先の有無を揃えてください。
+  restore: &id001
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-05.yaml
+    ops:
+    - op: set
+      path: transitions
+      value:
+      - trigger: 次へ（入力と画像期限を満たす）
+        target: ITEM-SCREEN-1-1-2-2
+        specification: SPEC-R97
+        retention: 未登録の入力内容を確認画面へ渡す。
+- id: CHECK-SC-007
+  title: 同じ契約内の表示・非表示の衝突を拒否
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 同じ画面契約で同じ項目を表示と非表示の両方にしないでください。
+  restore: *id001
+  prepare:
+  - file: catalog/screens/SCREEN-06.yaml
+    ops:
+    - op: set
+      path: hiddenModelFields
+      value:
+      - care-case.id
+- id: CHECK-SC-008
+  title: 存在しない原画面への遷移を拒否
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id001
+  prepare:
+  - file: catalog/screens/SCREEN-02.yaml
+    ops:
+    - op: set
+      path: transitions[0].target
+      value: ITEM-SCREEN-missing
+- id: CHECK-SC-009
+  title: 要求との対応が空の契約を拒否
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 画面契約には要求と出典を1件以上指定してください。
+  restore: *id001
+  prepare:
+  - file: catalog/screens/SCREEN-02.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+- id: CHECK-SC-010
+  title: 契約への実行済みの混入を拒否
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id001
+  prepare:
+  - file: catalog/screens/SCREEN-02.yaml
+    ops:
+    - op: set
+      path: executed
+      value: true
+- id: CHECK-SC-011
+  title: 遷移指定と空の遷移先の矛盾を拒否
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 遷移の記載区分と遷移先の有無を揃えてください。
+  restore: *id001
+  prepare:
+  - file: catalog/screens/SCREEN-02.yaml
+    ops:
+    - op: set
+      path: transitions
+      value: []
+- id: CHECK-SC-012
+  title: 未知のデータ段階を拒否
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id001
+  prepare:
+  - file: catalog/screens/SCREEN-02.yaml
+    ops:
+    - op: set
+      path: dataStage
+      value: saved-and-draft
+- id: CHECK-SC-013
+  title: 負例を復元して整合を確認
+  source: assurance/tests/suites/screen-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore: *id001

@@ -1,0 +1,10 @@
+id: FR-SCREEN-MEDICAL
+title: 医療機関の患者詳細・画像拡大・受入可否への遷移
+source: SRC-06
+pdfPage: 2
+printedPage: '2'
+location: 医療機関向け環境の画面遷移図・画面1-2-5-4〜6と脚注
+disposition: adopt
+review: reviewed
+reason: 患者番号から詳細、画像から拡大、すべて表示から受入可否へ進む。×やブラウザバックによる戻りと、ログイン・役割条件を区別する。
+notes: DEC-17。本文の状態別表示条件は別紙1 PDF4を併せて読む。

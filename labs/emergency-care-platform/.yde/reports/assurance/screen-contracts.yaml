@@ -1,0 +1,76 @@
+id: screen-contracts
+name: 原画面の表示・遷移とモデルの対応
+description: 画面の契約と実装・受入の証跡を区別する。
+build:
+  items:
+    $each:
+      $view: screen-contract-index
+    $build:
+      screen:
+        $copy: values.原画面
+      audience:
+        $map:
+          $copy: values.利用する役割
+        $using:
+          rescue: 救急隊
+          hospital: 医療機関
+      dataStage:
+        $map:
+          $copy: values.原仕様のデータ段階
+        $using:
+          draft: 未登録の入力
+          registered: 登録後の情報
+          expired: 時間超過した入力
+      condition:
+        $copy: values.対象条件
+      display:
+        $copy: values.原画面の表示内容
+      navigation:
+        $map:
+          $copy: values.遷移の記載
+        $using:
+          defined: 遷移を指定
+          forbidden: 遷移ボタンなし
+          unspecified: 個別遷移は未指定
+      transitions:
+        $copy: values.原画面の遷移
+      remaining:
+        $copy: values.残る差異・確認事項
+      review:
+        $copy: values.照合記録
+      id:
+        $copy: id
+      title:
+        $copy: title
+      inputs:
+        $each: values.入力項目の対応
+        $build:
+          value:
+            $copy: .
+      visibleModelFields:
+        $each: values.原表示項目に対応する保持先
+        $build:
+          value:
+            $copy: .
+      hiddenModelFields:
+        $each: values.原画面で非表示とする保持項目
+        $build:
+          value:
+            $copy: .
+      specifications:
+        $each: values.対応する要求
+        $build:
+          value:
+            $copy: .
+      capabilities:
+        $each: values.既存の代替操作・閲覧
+        $build:
+          value:
+            $copy: .
+      sources:
+        $each: values.出典
+        $build:
+          value:
+            $copy: .
+template: screen-contracts.md
+output: output/screen-contracts.md

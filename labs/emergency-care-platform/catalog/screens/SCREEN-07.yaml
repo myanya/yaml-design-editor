@@ -1,0 +1,42 @@
+id: SCREEN-07
+title: 自院確定後の患者詳細
+screen: ITEM-SCREEN-1-2-5-4
+audience: hospital
+dataStage: registered
+condition: 自院が受入確定した患者を対象にする。別医療機関の閲覧不可と48時間の期限は既存仕様で別評価。
+display: 調整中の詳細項目に加え氏名・生年月日を表示する。原資料の同じ画面IDでも状態と閲覧医療機関で表示条件が異なる。
+navigation: defined
+transitions:
+- trigger: 画像
+  target: ITEM-SCREEN-1-2-5-5
+  specification: SPEC-R107
+  retention: 自院が閲覧できる患者の登録済み画像を対象にする。
+inputs: []
+visibleModelFields:
+- care-case.id
+- care-case.status
+- care-case.registeredAt
+- care-case.age
+- care-case.sex
+- care-case.complaint
+- care-case.vitals
+- care-case.team
+- care-case.vehicle
+- care-case.patientName
+- care-case.birthDate
+hiddenModelFields: []
+specifications:
+- SPEC-R105
+- SPEC-R106
+- SPEC-R107
+capabilities:
+- CAP-V03
+- CAP-V13
+sources:
+- FR-SCREEN-MEDICAL
+- FR-FIELD-ER
+- FR-F-1-2-5-4
+- FR-F-1-2-5-5
+- FR-F-1-2-5-6
+remaining: hospitalパラメータによる既存一覧の絞込みは認可ではない。専用の詳細画面と実認証・全経路の権限制御は未実現。
+review: DEC-17

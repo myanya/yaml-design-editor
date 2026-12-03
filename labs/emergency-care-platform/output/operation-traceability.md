@@ -13,13 +13,13 @@
 
 入口: operation-entry  / 定義: register-case
 
-対応・関連仕様: [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) [SPEC-R03](../catalog/specifications/SPEC-R03.yaml) [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml)
+対応・関連仕様: [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) [SPEC-R03](../catalog/specifications/SPEC-R03.yaml) [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml)
 
 検証: CHECK-B-003 CHECK-B-025 CHECK-B-030 CHECK-B-035 CHECK-I-001 CHECK-I-002 CHECK-I-003 CHECK-I-004 CHECK-I-005
 
 画像なしの患者登録、入力保持、採番、初期状態、通知予定を扱う。画像付き登録はCAP-A26へ分け、同じ登録・通知手順を共有する。
 
-残る条件: 画像パラメータは受け付けない。関連する画像期限はCAP-A25/26で確認する。QR・GPS・実配信・未確定の入力細則等は残り、要求との関連だけで充足としない。
+残る条件: 画像パラメータは受け付けない。関連する画像期限はCAP-A25/26で確認する。QR・GPS・実配信・未確定の入力細則等は残り、要求との関連だけで充足としない。 DEC-17の画面契約に関連づけるが、登録前後の専用遷移・状態別詳細・地図リンク・画像拡大の実現とは扱わない。
 
 ### CAP-A02 受入可否を初めて回答する
 
@@ -363,13 +363,13 @@
 
 入口: operation-entry  / 定義: register-case-with-images
 
-対応・関連仕様: [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) [SPEC-R03](../catalog/specifications/SPEC-R03.yaml) [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml)
+対応・関連仕様: [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) [SPEC-R03](../catalog/specifications/SPEC-R03.yaml) [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml)
 
 検証: CHECK-TM-007 CHECK-TM-008 CHECK-TM-009 CHECK-TM-010 CHECK-TM-011 CHECK-TM-032 CHECK-TM-034 CHECK-TM-035
 
 既存の模擬画像ファイル参照と申告したアップロード時刻を受け取り、画像付き登録・通知予定・期限を確認する。原仕様の画像取得・選択との関連を追跡する。
 
-残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。 写真アプリ・カメラからの実取得、候補サムネイル、候補からの最終選択は未実装（SPEC-R93〜96・GAP-03）。入力ファイル一覧の保持をこれらの充足としない。
+残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。 写真アプリ・カメラからの実取得、候補サムネイル、候補からの最終選択は未実装（SPEC-R93〜96・GAP-03）。入力ファイル一覧の保持をこれらの充足としない。 DEC-17の画面契約に関連づけるが、登録前後の専用遷移・状態別詳細・地図リンク・画像拡大の実現とは扱わない。
 
 ### CAP-V01 患者・マスタの登録入口
 
@@ -391,13 +391,13 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 
 入口: coordinating-cases  / 定義: coordinating-cases
 
-対応・関連仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml)
+対応・関連仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml)
 
 検証: CHECK-D-001 CHECK-T-001
 
 調整中の事案を表示する。認証・管理者の閲覧制限・48時間の非表示は未実現。
 
-残る条件: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。
+残る条件: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。 DEC-17の画面契約に関連づけるが、登録前後の専用遷移・状態別詳細・地図リンク・画像拡大の実現とは扱わない。
 
 ### CAP-V03 指定医療機関の受入確定（認可ではない）
 
@@ -405,13 +405,13 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 
 入口: accepted-cases  / 定義: accepted-cases
 
-対応・関連仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml)
+対応・関連仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml)
 
 検証: CHECK-D-001 CHECK-T-001
 
 確定済みの事案を表示する。病院による絞込みは認証・アクセス制御ではない。
 
-残る条件: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。
+残る条件: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。 DEC-17の画面契約に関連づけるが、登録前後の専用遷移・状態別詳細・地図リンク・画像拡大の実現とは扱わない。
 
 ### CAP-V04 受入可否回答
 
@@ -433,13 +433,13 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 
 入口: case-notifications  / 定義: case-notifications
 
-対応・関連仕様: [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R30](../catalog/specifications/SPEC-R30.yaml) [SPEC-R31](../catalog/specifications/SPEC-R31.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml)
+対応・関連仕様: [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) [SPEC-R30](../catalog/specifications/SPEC-R30.yaml) [SPEC-R31](../catalog/specifications/SPEC-R31.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml)
 
 検証: CHECK-D-001 CHECK-T-001
 
 実配信の代わりに宛先・内容の模擬記録を観察する実験用一覧。
 
-残る条件: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。
+残る条件: 専用の原画面や実際の権限制御の再現とは区別する。適合判定と残る差異は仕様ごとの評価台帳を参照する。参照の存在だけで充足とは扱わない。 DEC-17の画面契約に関連づけるが、登録前後の専用遷移・状態別詳細・地図リンク・画像拡大の実現とは扱わない。
 
 ### CAP-V06 医療機関マスタ
 
@@ -545,13 +545,13 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 
 入口: time-image-candidates  / 定義: time-image-candidates
 
-対応・関連仕様: [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) [SPEC-R15](../catalog/specifications/SPEC-R15.yaml)
+対応・関連仕様: [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R108](../catalog/specifications/SPEC-R108.yaml)
 
 検証: CHECK-TM-013 CHECK-TM-015 CHECK-TM-017 CHECK-TM-018
 
 申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
 
-残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+残る条件: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。 DEC-17の画面契約に関連づけるが、登録前後の専用遷移・状態別詳細・地図リンク・画像拡大の実現とは扱わない。
 
 
 ## 仕様・出典・評価への逆引き
@@ -578,6 +578,22 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A04](../assurance/capabilities/CAP-A04.yaml) | [SPEC-R08](../catalog/specifications/SPEC-R08.yaml) | 電話照会を基本ルートとし、事前の受入可否回答なしでも確定できる。 | [FR-F-1-3-1-1](../catalog/fragments/FR-F-1-3-1-1.yaml) [FR-SRC-04-01](../catalog/fragments/FR-SRC-04-01.yaml)  | 充足 | [AS-R08](../assurance/assessments/AS-R08.yaml)  |
 | [CAP-A04](../assurance/capabilities/CAP-A04.yaml) | [SPEC-R09](../catalog/specifications/SPEC-R09.yaml) | 受入確定で搬送先確定の状態と確定した医療機関を記録する。 | [FR-F-1-3-1-1](../catalog/fragments/FR-F-1-3-1-1.yaml)  | 充足 | [AS-R09](../assurance/assessments/AS-R09.yaml)  |
 | [CAP-A05](../assurance/capabilities/CAP-A05.yaml) | [SPEC-R10](../catalog/specifications/SPEC-R10.yaml) | 取り下げで搬送先調整中へ戻し、搬送先を空にする。 | [FR-F-1-3-3-1](../catalog/fragments/FR-F-1-3-3-1.yaml)  | 充足 | [AS-R10](../assurance/assessments/AS-R10.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) | 登録完了画面に、プラットフォームへ登録した情報と採番された患者番号を表示する。 | [FR-F-1-1-2-14](../catalog/fragments/FR-F-1-1-2-14.yaml) [FR-F-1-1-2-15](../catalog/fragments/FR-F-1-1-2-15.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R100](../assurance/assessments/AS-R100.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) | 登録完了画面に、プラットフォームへ登録した情報と採番された患者番号を表示する。 | [FR-F-1-1-2-14](../catalog/fragments/FR-F-1-1-2-14.yaml) [FR-F-1-1-2-15](../catalog/fragments/FR-F-1-1-2-15.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R100](../assurance/assessments/AS-R100.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) | 登録完了画面に、患者登録通知を送信した医療機関の一覧画面へ遷移するリンクを表示する。 | [FR-F-1-1-2-16](../catalog/fragments/FR-F-1-1-2-16.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R101](../assurance/assessments/AS-R101.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) | 登録完了画面に、患者登録通知を送信した医療機関の一覧画面へ遷移するリンクを表示する。 | [FR-F-1-1-2-16](../catalog/fragments/FR-F-1-1-2-16.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R101](../assurance/assessments/AS-R101.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) | 登録完了画面に、患者登録通知を送信した医療機関の一覧画面へ遷移するリンクを表示する。 | [FR-F-1-1-2-16](../catalog/fragments/FR-F-1-1-2-16.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R101](../assurance/assessments/AS-R101.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) | 入力時に選んだ二次医療圏に属し、患者登録通知の通知先となる医療機関名を一覧表示する。 | [FR-F-1-1-2-17](../catalog/fragments/FR-F-1-1-2-17.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R102](../assurance/assessments/AS-R102.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) | 入力時に選んだ二次医療圏に属し、患者登録通知の通知先となる医療機関名を一覧表示する。 | [FR-F-1-1-2-17](../catalog/fragments/FR-F-1-1-2-17.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R102](../assurance/assessments/AS-R102.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V05](../assurance/capabilities/CAP-V05.yaml) | [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) | 入力時に選んだ二次医療圏に属し、患者登録通知の通知先となる医療機関名を一覧表示する。 | [FR-F-1-1-2-17](../catalog/fragments/FR-F-1-1-2-17.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R102](../assurance/assessments/AS-R102.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) | 画面遷移図に従い、登録完了画面の「完了」から患者情報入力画面へ戻る。 | [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R103](../assurance/assessments/AS-R103.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) | 画面遷移図に従い、登録完了画面の「完了」から患者情報入力画面へ戻る。 | [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R103](../assurance/assessments/AS-R103.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) | 搬送先調整中の患者詳細では、患者番号・状態・登録日時・年齢・性別・出動場所・主訴等・意識レベル・バイタル・救急隊・車両番号を表示し、氏名・生年月日は表示しない。 | [FR-F-1-2-5-4](../catalog/fragments/FR-F-1-2-5-4.yaml) [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml)  | 未充足 | [AS-R104](../assurance/assessments/AS-R104.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) | 自院が受入確定した患者の詳細には、調整中の詳細項目に加えて氏名・生年月日を表示する。 | [FR-F-1-2-5-5](../catalog/fragments/FR-F-1-2-5-5.yaml) [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml)  | 未充足 | [AS-R105](../assurance/assessments/AS-R105.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V02](../assurance/capabilities/CAP-V02.yaml) | [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) | 患者詳細の出動場所にGoogleMapのハイパーリンクを設ける。出動場所はGPS由来の目安として扱う。 | [FR-F-1-2-5-4](../catalog/fragments/FR-F-1-2-5-4.yaml) [FR-F-1-2-5-5](../catalog/fragments/FR-F-1-2-5-5.yaml) [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml)  | 未充足 | [AS-R106](../assurance/assessments/AS-R106.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V03](../assurance/capabilities/CAP-V03.yaml) | [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) | 患者詳細の出動場所にGoogleMapのハイパーリンクを設ける。出動場所はGPS由来の目安として扱う。 | [FR-F-1-2-5-4](../catalog/fragments/FR-F-1-2-5-4.yaml) [FR-F-1-2-5-5](../catalog/fragments/FR-F-1-2-5-5.yaml) [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml)  | 未充足 | [AS-R106](../assurance/assessments/AS-R106.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V13](../assurance/capabilities/CAP-V13.yaml) | [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) | 患者詳細に紐づく登録済み画像をサムネイル表示し、押下すると画像拡大表示画面を開く。 | [FR-F-1-2-5-6](../catalog/fragments/FR-F-1-2-5-6.yaml) [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml)  | 未充足 | [AS-R107](../assurance/assessments/AS-R107.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-V13](../assurance/capabilities/CAP-V13.yaml) | [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) | 患者に紐づく画像を、同一タブ内でページ遷移して拡大表示する。 | [FR-F-1-2-5-7](../catalog/fragments/FR-F-1-2-5-7.yaml) [FR-SCREEN-MEDICAL](../catalog/fragments/FR-SCREEN-MEDICAL.yaml)  | 未充足 | [AS-R108](../assurance/assessments/AS-R108.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A05](../assurance/capabilities/CAP-A05.yaml) | [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) | 確定した医療機関だけが受入確定を取り下げる。 | [FR-F-1-3-3-1](../catalog/fragments/FR-F-1-3-3-1.yaml)  | 部分充足 | [AS-R11](../assurance/assessments/AS-R11.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml)  |
 | [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | SMS受信先が+の場合、救急隊への通知を送らない。 | [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 充足 | [AS-R12](../assurance/assessments/AS-R12.yaml)  |
 | [CAP-A02](../assurance/capabilities/CAP-A02.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | SMS受信先が+の場合、救急隊への通知を送らない。 | [FR-F-1-1-3-1](../catalog/fragments/FR-F-1-1-3-1.yaml) [FR-F-1-2-8-1](../catalog/fragments/FR-F-1-2-8-1.yaml) [FR-F-1-3-2-1](../catalog/fragments/FR-F-1-3-2-1.yaml) [FR-F-1-3-4-1](../catalog/fragments/FR-F-1-3-4-1.yaml)  | 充足 | [AS-R12](../assurance/assessments/AS-R12.yaml)  |
@@ -683,3 +699,9 @@ PF-01を選んで患者・各マスタ登録を始める実験用の共通入口
 | [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) | 患者情報入力画面からカメラアプリを起動し、その場で撮影した画像をアップロードする。 | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml) [FR-FIELD-INPUT](../catalog/fragments/FR-FIELD-INPUT.yaml) [FR-FIELD-GUIDE](../catalog/fragments/FR-FIELD-GUIDE.yaml)  | 未充足 | [AS-R94](../assurance/assessments/AS-R94.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) | アップロードした画像を患者情報入力画面にサムネイル形式で表示する。 | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml) [FR-FIELD-INPUT](../catalog/fragments/FR-FIELD-INPUT.yaml) [FR-FIELD-GUIDE](../catalog/fragments/FR-FIELD-GUIDE.yaml)  | 未充足 | [AS-R95](../assurance/assessments/AS-R95.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
 | [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) | アップロードした画像候補から、最終的に患者情報として登録する画像を選択する。 | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml) [FR-FIELD-INPUT](../catalog/fragments/FR-FIELD-INPUT.yaml) [FR-FIELD-GUIDE](../catalog/fragments/FR-FIELD-GUIDE.yaml)  | 未充足 | [AS-R96](../assurance/assessments/AS-R96.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) | 患者情報入力画面の「次へ」で入力内容確認画面へ進み、入力した情報を表示する。 | [FR-F-1-1-2-7](../catalog/fragments/FR-F-1-1-2-7.yaml) [FR-F-1-1-2-10](../catalog/fragments/FR-F-1-1-2-10.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R97](../assurance/assessments/AS-R97.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) | 患者情報入力画面の「次へ」で入力内容確認画面へ進み、入力した情報を表示する。 | [FR-F-1-1-2-7](../catalog/fragments/FR-F-1-1-2-7.yaml) [FR-F-1-1-2-10](../catalog/fragments/FR-F-1-1-2-10.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R97](../assurance/assessments/AS-R97.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) | 入力内容確認画面の「前へ」で患者情報入力画面へ戻り、入力されていた情報を保持する。 | [FR-F-1-1-2-11](../catalog/fragments/FR-F-1-1-2-11.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R98](../assurance/assessments/AS-R98.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) | 入力内容確認画面の「前へ」で患者情報入力画面へ戻り、入力されていた情報を保持する。 | [FR-F-1-1-2-11](../catalog/fragments/FR-F-1-1-2-11.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R98](../assurance/assessments/AS-R98.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A01](../assurance/capabilities/CAP-A01.yaml) | [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) | 入力内容確認画面の「登録」を押すと登録処理を行い、登録完了画面へ遷移する。 | [FR-F-1-1-2-12](../catalog/fragments/FR-F-1-1-2-12.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R99](../assurance/assessments/AS-R99.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |
+| [CAP-A26](../assurance/capabilities/CAP-A26.yaml) | [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) | 入力内容確認画面の「登録」を押すと登録処理を行い、登録完了画面へ遷移する。 | [FR-F-1-1-2-12](../catalog/fragments/FR-F-1-1-2-12.yaml) [FR-SCREEN-RESCUE](../catalog/fragments/FR-SCREEN-RESCUE.yaml)  | 未充足 | [AS-R99](../assurance/assessments/AS-R99.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml)  |

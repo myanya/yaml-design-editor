@@ -2,6 +2,6 @@ id: ITEM-SCREEN-1-1-2-5
 title: 時間経過再起動要求画面
 kind: screen
 originalId: SRC-03:screen:1-1-2-5
-description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+description: 原資料の分類・名称。表示・データ段階・遷移・代替モデルは画面契約（catalog/screens）とDEC-17へ対応づける。画面契約の作成は実装・受入の完了ではない。
 sources:
 - FR-F-1-1-2-18

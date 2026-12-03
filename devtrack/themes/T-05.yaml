@@ -19,6 +19,7 @@ body: |
   | UX-391 | ビュー・レポートの細部を生成後に発見 | 小さな入力で出力形まで検証 |
   | UX-392 | URL名・取得時点・本文の版・採用版が混同される | 内容を固定した外部資料と改版差分 |
   | UX-393 | 入れ子の値の場所を定義IDと混同 | 実在する親参照・子の場所・来歴を保持 |
+  | UX-394 | 同じ画面IDの条件違いと入力・保存を混同 | 状態別契約・データ段階・表示と遷移を保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -212,6 +213,31 @@ body: |
   期待する診断: `vitals.unknown`は型を解いた子項目に存在しないと示す。親の参照が消えた場合は生成元の呼出箇所へ戻す。同じ型を別の場所でも使う場合、型の宣言元と利用箇所を両方保持する。スキーマ・ビュー・レポートの名前を安易に同じIDへ揃えず、索引上の衝突もYDEで検査する。
   完了条件: ネイティブ参照可能な要素は参照として出力し、索引にない子項目は親参照・値の場所・宣言元の組にする。YDEの生成モデルで子項目の存在を確認でき、改名・削除時の古い対応を診断する。原資料の名称や型の記載、未確定条件をモデルの名前・型で上書きしない。対応表の作成だけで適合判定や実行済みを更新しない。
   現物: [JCSの対応](../labs/emergency-care-platform/catalog/input-fields/INPUT-05.yaml)、[入れ子を照合する検証](../labs/emergency-care-platform/assurance/tests/suites/input-mapping.yaml)、[対応台帳のスキーマ](../labs/emergency-care-platform/.yde/schemas/assurance/input-field-mapping.yaml)。
+
+  #### 11. 同じ画面の状態違いとデータ段階を保つ（UX-394）
+
+  患者詳細の原画面IDは同じでも、調整中と自院確定後では氏名・生年月日の表示が異なる。画面IDだけをキーにして後勝ちで書き出すと条件を失う。登録前の入力保持と、登録後の表示も分ける。
+
+  ```python
+  # 提案。画面の契約を記録する部品であり、GUIを実装したことにはしない。
+  detail.variant(id='SCREEN-06', when='調整中', stage='registered')
+  detail.variant(id='SCREEN-07', when='自院確定後', stage='registered')
+  confirm.variant(id='SCREEN-02', stage='draft').back(keep_inputs=True)
+  ```
+
+  案件の画面契約への出力例（他の必須項目は省略）:
+
+  ```yaml
+  id: SCREEN-06
+  screen: ITEM-SCREEN-1-2-5-4
+  dataStage: registered
+  condition: 搬送先調整中
+  hiddenModelFields: [care-case.patientName, care-case.birthDate]
+  ```
+
+  期待する診断: 同じ契約内で表示と非表示が重なる項目、参照切れの遷移先、遷移ボタンなしの画面に追加されたボタンをYDEで検出する。未指定の遷移と禁止された遷移を同じ空配列だけで表さない。画面契約IDの重複は拒否し、原画面IDが同じ条件違いは保持する。
+  完了条件: 条件違いの契約と前へ戻る入力保持を通常のYAMLへ出力し、原画面・要求・代替モデルから逆引きできる。画面遷移を業務状態遷移や保存操作へ暗黙変換しない。既知の表示/非表示の衝突はネイティブ制約、未確定の初期化方針は判断待ちとして残す。SDKがない環境でも編集・検証・レポート生成ができる。
+  現物: [調整中の患者詳細](../labs/emergency-care-platform/catalog/screens/SCREEN-06.yaml)、[自院確定後の患者詳細](../labs/emergency-care-platform/catalog/screens/SCREEN-07.yaml)、[画面契約のスキーマ](../labs/emergency-care-platform/.yde/schemas/assurance/screen-contract.yaml)。
 
   #### 次に設計するときの判断点
 

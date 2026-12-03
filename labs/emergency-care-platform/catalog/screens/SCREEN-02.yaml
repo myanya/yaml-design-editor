@@ -1,0 +1,59 @@
+id: SCREEN-02
+title: 入力内容確認と前へ戻る際の保持
+screen: ITEM-SCREEN-1-1-2-2
+audience: rescue
+dataStage: draft
+condition: 前へは入力を保持。登録成功で完了、画像10分以上なら再起動要求へ進む。
+display: 患者入力画面に入力した情報を確認表示する。保存済み患者レコードの表示とは区別する。
+navigation: defined
+transitions:
+- trigger: 前へ
+  target: ITEM-SCREEN-1-1-2-1
+  specification: SPEC-R98
+  retention: 入力されていた情報を保持して修正可能にする。
+- trigger: 登録（入力と画像期限を満たす）
+  target: ITEM-SCREEN-1-1-2-3
+  specification: SPEC-R99
+  retention: 登録により入力を患者レコードへ保存する。
+- trigger: 登録（画像10分以上）
+  target: ITEM-SCREEN-1-1-2-5
+  specification: SPEC-R16
+  retention: 登録せず再起動を要求する。
+inputs:
+- INPUT-01
+- INPUT-02
+- INPUT-03
+- INPUT-04
+- INPUT-05
+- INPUT-06
+- INPUT-07
+- INPUT-08
+- INPUT-09
+- INPUT-10
+- INPUT-11
+- INPUT-12
+- INPUT-13
+- INPUT-14
+- INPUT-15
+- INPUT-16
+- INPUT-17
+visibleModelFields: []
+hiddenModelFields: []
+specifications:
+- SPEC-R97
+- SPEC-R98
+- SPEC-R99
+- SPEC-R16
+capabilities:
+- CAP-A01
+- CAP-A25
+- CAP-A26
+sources:
+- FR-SCREEN-RESCUE
+- FR-FIELD-ER
+- FR-F-1-1-2-10
+- FR-F-1-1-2-11
+- FR-F-1-1-2-12
+- FR-F-1-1-2-7
+remaining: 操作入力フォームを閉じて開き直すことを原画面の「前へ」と同一視しない。確認画面・保持・エラーからの復帰は未実装。
+review: DEC-17

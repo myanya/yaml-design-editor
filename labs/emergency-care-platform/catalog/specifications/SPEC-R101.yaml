@@ -1,0 +1,13 @@
+id: SPEC-R101
+title: 登録完了から通知先医療機関一覧へのリンク
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-16
+sources:
+- FR-F-1-1-2-16
+- FR-SCREEN-RESCUE
+statement: 登録完了画面に、患者登録通知を送信した医療機関の一覧画面へ遷移するリンクを表示する。
+acceptance: 完了画面のリンクから、同じ患者の通知先医療機関一覧へ進めることを確認する。
+notes: DEC-17。専用画面の要求と、既存の操作・一覧・模擬記録による代替を区別する。画面の対応台帳は実装・受入の証跡ではない。

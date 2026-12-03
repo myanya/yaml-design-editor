@@ -1,0 +1,39 @@
+id: screen-relations
+kind: relations
+relations:
+- name: screen-origin
+  label: 原画面
+  source:
+  - screen-contract
+  target:
+  - catalog-item
+- name: screen-destination
+  label: 遷移先画面
+  source:
+  - screen-contract
+  target:
+  - catalog-item
+- name: screen-specification
+  label: 画面の要求
+  source:
+  - screen-contract
+  target:
+  - specification
+- name: screen-capability
+  label: 代替操作・閲覧
+  source:
+  - screen-contract
+  target:
+  - dashboard-capability
+- name: screen-visible-field
+  label: 表示に対応する保持先
+  source:
+  - screen-contract
+  target:
+  - yde-field
+- name: screen-hidden-field
+  label: 非表示の保持項目
+  source:
+  - screen-contract
+  target:
+  - yde-field

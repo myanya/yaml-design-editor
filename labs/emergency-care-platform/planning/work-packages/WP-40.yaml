@@ -21,7 +21,7 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 代表業務・運用支援・時間条件を実行し、22差異に代替と確認先を記録。画像4仕様の確認計画を追加し、患者入力20項目の保持先と未実現UIを区別した。
-nextAction: WP-20の残条件を分解し、WP-40-06で追加分の実行範囲を再点検する。
+summary: 代表業務・運用支援・時間条件を実行できる。登録前後と状態別の詳細を8画面契約で整理し、専用UIの12条件を差異へ対応づけた。
+nextAction: WP-20の残条件分解に合わせてWP-40-06でモデルと差異を再点検する。
 evidence: []
 references: []

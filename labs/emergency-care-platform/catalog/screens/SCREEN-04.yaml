@@ -1,0 +1,28 @@
+id: SCREEN-04
+title: 通知先医療機関の名称一覧
+screen: ITEM-SCREEN-1-1-2-4
+audience: rescue
+dataStage: registered
+condition: 登録完了画面のリンクから同じ患者の通知先を開く。
+display: 選択した二次医療圏に属する通知先医療機関の名称を表示する。複数番号と病院名の集合を区別する。
+navigation: unspecified
+transitions: []
+inputs: []
+visibleModelFields:
+- care-case.medicalAreas
+- care-case.notifications
+hiddenModelFields: []
+specifications:
+- SPEC-R101
+- SPEC-R102
+capabilities:
+- CAP-A01
+- CAP-A26
+- CAP-V05
+sources:
+- FR-SCREEN-RESCUE
+- FR-FIELD-ER
+- FR-F-1-1-2-16
+- FR-F-1-1-2-17
+remaining: 既存の通知台帳は模擬送信予定であり、実送信成功・病院名一覧サイトを実現したものではない。戻り方の詳細は当該図では未指定。
+review: DEC-17

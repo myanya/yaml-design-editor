@@ -6,8 +6,8 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 既存89判定・39件の実行状態を維持し、画像4仕様は未充足・未実行で追加した。93仕様を管理し、入力20項目の対応を充足判定と区別する。
-nextAction: 後続画面・機能の追加条件を評価へ対応づけ、原仕様と代替モデルの境界を明示する。
+summary: 既存93判定・39件の実行状態を維持し、画面12仕様を未充足・未実行で追加。105仕様と31確認計画を管理し、画面契約を実施証跡と区別する。
+nextAction: 一覧・検索・受入可否等の残条件の分解に合わせ、モデル・差異・評価を追加する。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml
@@ -20,6 +20,8 @@ evidence:
 - output/external-baselines.md
 - assurance/decisions/DEC-16.yaml
 - output/input-field-mapping.md
+- assurance/decisions/DEC-17.yaml
+- output/screen-contracts.md
 references:
 - GAP-21
 - GAP-22

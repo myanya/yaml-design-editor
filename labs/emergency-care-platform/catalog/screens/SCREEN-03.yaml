@@ -1,0 +1,39 @@
+id: SCREEN-03
+title: 登録完了の表示と次の遷移
+screen: ITEM-SCREEN-1-1-2-3
+audience: rescue
+dataStage: registered
+condition: 通知先一覧リンクは同じ患者の一覧へ、完了は患者入力へ戻る。
+display: 保存した患者情報と採番した患者番号を表示する。登録処理と完了表示の成否は分ける。
+navigation: defined
+transitions:
+- trigger: 通知先医療機関一覧リンク
+  target: ITEM-SCREEN-1-1-2-4
+  specification: SPEC-R101
+  retention: 対象患者の識別を引き継ぐ。
+- trigger: 完了
+  target: ITEM-SCREEN-1-1-2-1
+  specification: SPEC-R103
+  retention: 次患者の入力・画像・時刻・QR値の初期化は記載がなく判断待ち。
+inputs: []
+visibleModelFields:
+- care-case.id
+- care-case.registeredAt
+- care-case.status
+hiddenModelFields: []
+specifications:
+- SPEC-R100
+- SPEC-R101
+- SPEC-R103
+capabilities:
+- CAP-A01
+- CAP-A26
+- CAP-V05
+sources:
+- FR-SCREEN-RESCUE
+- FR-FIELD-ER
+- FR-F-1-1-2-14
+- FR-F-1-1-2-15
+- FR-F-1-1-2-16
+remaining: 採番・保存は既存操作で実行できるが、原画面の完了表示・リンク・入力再開は未実現。
+review: DEC-17

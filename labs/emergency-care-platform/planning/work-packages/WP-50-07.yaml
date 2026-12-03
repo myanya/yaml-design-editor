@@ -6,7 +6,7 @@ order: 5007
 breakdown: defined
 status: done
 owner: Codex
-summary: 26操作・13閲覧と要求仕様の121組の関係をYAMLで管理。ダッシュボードの一覧・仕様からの逆引き・YDE生成の対応表があり、13手順で対応漏れ・参照切れ・生成再現性を確認する。
+summary: 26操作・13閲覧と要求仕様の143組の関係をYAMLで管理。ダッシュボードの一覧・仕様からの逆引き・YDE生成の対応表があり、13手順で対応漏れ・参照切れ・生成再現性を確認する。
 nextAction: 完了。操作・閲覧・仕様を追加変更する時は対応台帳と検証を更新し、対応表を再生成する。
 evidence:
 - assurance/capabilities/CAP-A01.yaml

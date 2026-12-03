@@ -40,3 +40,6 @@ sections:
 - id: input-fields
   label: 患者入力・画面・ER図の対応
   view: patient-input-fields
+- id: screens
+  label: 画面の表示・遷移とモデルの対応
+  view: screen-contract-index

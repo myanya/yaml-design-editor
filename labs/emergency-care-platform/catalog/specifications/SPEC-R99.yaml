@@ -1,0 +1,13 @@
+id: SPEC-R99
+title: 登録操作後の完了画面への遷移
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-12
+sources:
+- FR-F-1-1-2-12
+- FR-SCREEN-RESCUE
+statement: 入力内容確認画面の「登録」を押すと登録処理を行い、登録完了画面へ遷移する。
+acceptance: 有効な確認内容の登録成功後に完了画面へ進む。失敗時の表示条件は別途確定し、失敗を成功として表示しない。
+notes: DEC-17。専用画面の要求と、既存の操作・一覧・模擬記録による代替を区別する。画面の対応台帳は実装・受入の証跡ではない。

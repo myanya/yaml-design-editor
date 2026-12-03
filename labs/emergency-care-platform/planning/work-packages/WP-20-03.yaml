@@ -6,8 +6,8 @@ order: 2003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 画像登録の残条件を写真アプリ選択・カメラ起動・サムネイル・最終選択の4仕様に分解した。機能由来の末端仕様は52件、原機能55行の全条件分解は途中。
-nextAction: 入力確認・登録完了・患者詳細等の後続画面と原機能行の残条件を分解する。
+summary: 原機能行から11条件、画面遷移図から1条件を追加し、末端仕様は105件。登録前後・通知先・状態別詳細・画像拡大を分解した。原機能55行の全条件分解は途中。
+nextAction: 患者一覧・検索・受入可否一覧・現在の対応状況・回答/確定時の画面条件を分解する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml
 - catalog/specifications/SPEC-R48.yaml
@@ -16,6 +16,8 @@ evidence:
 - assurance/decisions/DEC-10.yaml
 - assurance/decisions/DEC-16.yaml
 - output/input-field-mapping.md
+- assurance/decisions/DEC-17.yaml
+- output/screen-contracts.md
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

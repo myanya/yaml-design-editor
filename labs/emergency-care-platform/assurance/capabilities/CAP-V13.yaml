@@ -8,6 +8,8 @@ entryViews:
 specifications:
 - SPEC-R51
 - SPEC-R15
+- SPEC-R107
+- SPEC-R108
 checks:
 - CHECK-TM-013
 - CHECK-TM-015
@@ -15,5 +17,7 @@ checks:
 - CHECK-TM-018
 decisions:
 - DEC-11
+- DEC-17
 scope: 申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
 limitations: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+  DEC-17の画面契約に関連づけるが、登録前後の専用遷移・状態別詳細・地図リンク・画像拡大の実現とは扱わない。

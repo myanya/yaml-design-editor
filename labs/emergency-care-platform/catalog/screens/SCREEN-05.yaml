@@ -1,0 +1,23 @@
+id: SCREEN-05
+title: 時間超過後の再起動要求
+screen: ITEM-SCREEN-1-1-2-5
+audience: rescue
+dataStage: expired
+condition: 画面遷移ボタンを設けない。既存のSPEC-R16を再利用する。
+display: 最初の画像アップロードから10分が経過した次へ・登録時に、フォーム再起動を要求するメッセージを表示する。
+navigation: forbidden
+transitions: []
+inputs: []
+visibleModelFields:
+- care-case.firstImageUploadedAt
+hiddenModelFields: []
+specifications:
+- SPEC-R16
+capabilities:
+- CAP-A25
+- CAP-A26
+sources:
+- FR-SCREEN-RESCUE
+- FR-FIELD-ER
+remaining: 時刻申告による拒否は実行できるが、遷移ボタンのない再起動画面と端末の再起動手順は未実現。
+review: DEC-17

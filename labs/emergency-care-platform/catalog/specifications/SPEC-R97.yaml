@@ -1,0 +1,14 @@
+id: SPEC-R97
+title: 入力内容確認への遷移と入力内容の表示
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-7
+sources:
+- FR-F-1-1-2-7
+- FR-F-1-1-2-10
+- FR-SCREEN-RESCUE
+statement: 患者情報入力画面の「次へ」で入力内容確認画面へ進み、入力した情報を表示する。
+acceptance: 有効な入力で確認画面へ進み、表示と入力内容を照合する。不正入力の拒否と画像10分の条件は既存仕様と合わせて確認する。
+notes: DEC-17。専用画面の要求と、既存の操作・一覧・模擬記録による代替を区別する。画面の対応台帳は実装・受入の証跡ではない。

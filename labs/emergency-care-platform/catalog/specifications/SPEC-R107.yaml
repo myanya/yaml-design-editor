@@ -1,0 +1,13 @@
+id: SPEC-R107
+title: 患者詳細の添付画像サムネイルと拡大画面への遷移
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-6
+sources:
+- FR-F-1-2-5-6
+- FR-SCREEN-MEDICAL
+statement: 患者詳細に紐づく登録済み画像をサムネイル表示し、押下すると画像拡大表示画面を開く。
+acceptance: 登録済み画像とサムネイルが対応し、選んだ画像の拡大画面へ進むことを確認する。入力中の画像候補表示SPEC-R95と画像公開期限SPEC-R51を区別する。
+notes: DEC-17。専用画面の要求と、既存の操作・一覧・模擬記録による代替を区別する。画面の対応台帳は実装・受入の証跡ではない。

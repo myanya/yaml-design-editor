@@ -1,0 +1,13 @@
+id: SPEC-R105
+title: 自院確定後の患者詳細に氏名・生年月日を表示
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-5-5
+sources:
+- FR-F-1-2-5-5
+- FR-SCREEN-MEDICAL
+statement: 自院が受入確定した患者の詳細には、調整中の詳細項目に加えて氏名・生年月日を表示する。
+acceptance: 自院確定後の詳細項目を照合する。他院による確定後の閲覧不可はSPEC-R14、48時間の条件はSPEC-R15で別評価する。
+notes: DEC-17。専用画面の要求と、既存の操作・一覧・模擬記録による代替を区別する。画面の対応台帳は実装・受入の証跡ではない。 年代→年齢、消防本部/消防署→救急隊の2025-02-16の変更を適用する。
