@@ -4,6 +4,7 @@ name: 選択肢（values）を絞るオーバーライドの検査の規則
 description: >-
   項目（FLD-）と操作の入力（PRM-）の選択肢を絞るオーバーライド（set の values＝残す値の一覧）を、
   基本設計の変換定義（basic-entities・basic-operations・basic-queries・basic-rules）が検査するときに共有する規則。
+  残す値の一覧の要素の取り出し（値 1 つの要素 list-scalars・値 1 つでない要素 list-invalid）、選択肢の値として書ける値（choice-literal）、
   残す値の一覧の形と、業務モデルの選択肢にある値かの検査（choice-list-violations）、絞った選択肢（choice-values）、
   絞った項目の一覧（narrowed-choices。エンティティのレコードから読む）、条件の中で名指しされた値（named-values）、
   外した値を使う設計の文面（removed-uses）を持つ。
@@ -27,6 +28,32 @@ rules:
             - path: .
               matches: ^-?(0|[1-9][0-9]*)$
           $then: true
+  # 残す値の一覧の要素のうち、値 1 つの要素（文字のある、文字・数・真偽値）。前提: いまの場所は、values の値。一覧でなければ「無い」。
+  # 「残す値」を読むところ（絞った選択肢 choice-values・絞った結果の検査）は、どれもこれを読む（配列・マップ・null・空文字の要素は、比べる値にしない）
+  - id: list-scalars
+    build:
+      $each: .
+      $build:
+        $when:
+          - path: .
+            is: [string, number, boolean]
+          - path: .
+            empty: false
+        $then:
+          $copy: .
+  # 残す値の一覧の要素のうち、値 1 つでないもの（配列・マップ・null・空文字）ごとに true。前提: いまの場所は、values の値。一覧でなければ「無い」。
+  # 1 つでもあれば、一覧の形の誤りとして止める（choice-list-violations）。絞った結果の検査は、形の誤りがあるときは行わない
+  - id: list-invalid
+    build:
+      $each: .
+      $build:
+        $when:
+          - or:
+              - path: .
+                is: [array, map, 'null']
+              - path: .
+                empty: true
+        $then: true
   # 残す値の一覧（オーバーライドの set の values）の違反の文面（配列。無ければ空）。前提: いまの場所は、values の値。
   # entry は文面の先頭（例 オーバーライド COR-900（対象 FLD-todo.status の values））。choices は、業務モデルの選択肢（[{value, label}]。
   # 基底の種類が enum でなければ「無い」で、形だけを検査する）。値は、文字にして、業務モデルの選択肢の value と比べる（書けるのは、文字と整数。choice-literal）
@@ -36,17 +63,8 @@ rules:
       - choices
     build:
       $let:
-        # 一覧の要素のうち、値 1 つでないもの（配列・マップ・null・空文字）。値が配列でなければ「無い」
         invalid:
-          $each: .
-          $build:
-            $when:
-              - or:
-                  - path: .
-                    is: [array, map, 'null']
-                  - path: .
-                    empty: true
-            $then: true
+          $apply: list-invalid
         # 書けない形の理由。書ける形（値 1 つを並べた、空でない一覧）なら「無い」
         reason:
           $first:
@@ -131,7 +149,8 @@ rules:
                       e: $entry
                       v: $listed
   # 絞った選択肢: 業務モデルの選択肢 choices（[{value, label}]）のうち、残す値の一覧 kept にある値だけを、業務モデルの順に並べる（表示名は業務モデルのまま）。
-  # kept が一覧でなければ（「無い」も）、choices のまま（形の誤りは、検査が止める）。要素に配列・マップがあっても止まらないように、値 1 つの要素だけを比べる
+  # kept が一覧でなければ（「無い」も）、choices のまま（形の誤りは、検査が止める）。要素に配列・マップがあっても止まらないように、値 1 つの要素だけを比べる（list-scalars）。
+  # 項目（basic-values の value）と、操作の入力（basic-operations）の、どちらのレコードも、これで絞る
   - id: choice-values
     with:
       - choices
@@ -142,14 +161,8 @@ rules:
     build:
       $let:
         scalars:
-          $each: .
+          $apply: list-scalars
           $of: kept
-          $build:
-            $when:
-              - path: .
-                is: [string, number, boolean]
-            $then:
-              $copy: .
       $build:
         $each: .
         $of: choices

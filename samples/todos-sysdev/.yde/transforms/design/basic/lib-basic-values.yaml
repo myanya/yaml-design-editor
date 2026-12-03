@@ -138,7 +138,9 @@ rules:
       multiline:
         $copy: multiline
       # 選択肢を絞るオーバーライド（set の values＝残す値の一覧）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順に並べる（表示名は業務モデルのまま）。
-      # 一覧の形と、業務モデルに無い値は、basic-entities の検査が止める（ここでは、値 1 つの要素だけを比べる）。操作の入力（PRM-）の側の同じ規則は、規則ライブラリ basic-choices の choice-values
+      # 一覧の形と、業務モデルに無い値は、basic-entities の検査が止める。絞り方（値 1 つの要素だけを、文字にして比べる）は、操作の入力（PRM-）の側の、
+      # 規則ライブラリ basic-choices の choice-values と同じにする。規則ライブラリは、ほかの規則ライブラリの規則を呼べない（uses を書けない）ので、同じ形をここにも持つ。
+      # 片方を直すときは、もう片方も直す（テスト TodosFieldCorrectionsTest が、項目と入力を同じ値に絞った結果を比べる）
       values:
         $first:
           - $when:
@@ -154,6 +156,8 @@ rules:
                     $when:
                       - path: .
                         is: [string, number, boolean]
+                      - path: .
+                        empty: false
                     $then:
                       $copy: .
               $build:

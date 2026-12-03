@@ -758,6 +758,14 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     `FLD-todo.category` への `values: CAT-001` に、「enum の項目です」と「一覧で書きます」の 2 件が出ていた。
     一覧の形の検査（`choice-list-violations`）と、絞った結果の検査（`field-checks` の `narrowed`）を、基底の種類が enum の項目でだけ行う。
     操作の入力（`PRM-`）も同じにした（enum でない入力には、「enum の入力です」の 1 件だけ）。現在の入力では、生成物は変わらない。
+  - 残す値の一覧の読み方の重複を整理した（挙動は変えない。指摘 B-5）。
+    「値 1 つの要素」と「値 1 つでない要素」の取り出しが、`basic-choices` の `choice-list-violations`・`choice-values`、`basic-entities` の `narrowed-violations`、
+    `basic-operations` の `input-choice-violations` に、同じ形であった。規則ライブラリ `basic-choices` の規則 `list-scalars`・`list-invalid` の 1 つずつにした。
+    「残す値で絞る」（`basic-values` の `value` と、`basic-choices` の `choice-values`）は、1 つにできなかった。規則ライブラリは、ほかの規則ライブラリの規則を呼べない
+    （`uses` を書けず、同じライブラリに無い規則を `$apply` すると読み込みのエラーになる）。`value` の側は、同じ形（値 1 つの、空でない要素だけを、文字にして比べる）を持ち、
+    コメントで相互に示す（UX-417 に登録した）。
+    確認: 整理の前後で、同じ入力（59 通り。項目と入力への `values` の入力エラー・絞った結果と合わない設計・通る指定と、適用した後の基本設計のレコード 46 文書）の、
+    エラーの文面と、作る・変える・消す文書の一覧と、レコードの本文が一致した。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

@@ -1430,26 +1430,12 @@ rules:
         correction:
           $copy: .
         kept:
-          $each: set.values
-          $build:
-            $when:
-              - path: .
-                is: [string, number, boolean]
-              - path: .
-                empty: false
-            $then:
-              $copy: .
+          $apply: list-scalars
+          $at: set.values
         # 一覧の要素のうち、値 1 つでないもの（あれば、一覧の形の誤りだけを報告する）
         invalid:
-          $each: set.values
-          $build:
-            $when:
-              - or:
-                  - path: .
-                    is: [array, map, 'null']
-                  - path: .
-                    empty: true
-            $then: true
+          $apply: list-invalid
+          $at: set.values
       $build:
         $first:
           # enum でない入力（この文面の 1 件だけにする。一覧の形と、既定値は、enum の入力でだけ検査する）

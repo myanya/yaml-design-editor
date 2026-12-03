@@ -1066,28 +1066,14 @@ rules:
     build:
       $let:
         kept:
-          $each: set.values
+          $apply: list-scalars
           $of: correction
-          $build:
-            $when:
-              - path: .
-                is: [string, number, boolean]
-              - path: .
-                empty: false
-            $then:
-              $copy: .
+          $at: set.values
         # 一覧の要素のうち、値 1 つでないもの（あれば、一覧の形の誤りだけを報告する）
         invalid:
-          $each: set.values
+          $apply: list-invalid
           $of: correction
-          $build:
-            $when:
-              - or:
-                  - path: .
-                    is: [array, map, 'null']
-                  - path: .
-                    empty: true
-            $then: true
+          $at: set.values
         # 適用後の初期値（オーバーライドの default があれば、その値。無ければ業務モデルの値）
         initial:
           $first:
