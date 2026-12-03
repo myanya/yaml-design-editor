@@ -83,9 +83,13 @@ class TodosMappersTest {
         val written = Files.readString(sample.resolve(view))
         val single = "order:\n  schemaId: todo-detail\n  path: due_on\n"
         assertTrue(single in written, "サンプルのビュー（マップ 1 つの order）が変わりました")
-        fun planOf(order: String): dev.toros.yde.workspace.GenerationPlan {
+        // joined: 行の照合に、カテゴリの節（束縛 c）を足す（行キーの束縛は、最初の束縛 t のまま）
+        val node = "    - node: { entity: todo, bind: t }\n"
+        assertTrue(node in written, "サンプルのビュー（行の照合）が変わりました")
+        fun planOf(order: String, joined: Boolean = false): dev.toros.yde.workspace.GenerationPlan {
             val input = store()
-            input.write(DocumentId(view), written.replace(single, "order: $order\n"))
+            val match = if (joined) node + "    - edge: { relation: in-category, dir: out }\n    - node: { entity: category, bind: c }\n" else node
+            input.write(DocumentId(view), written.replace(node, match).replace(single, if (order.isEmpty()) "" else "order: $order\n"))
             return Generators.plan(WorkspaceSession(input), setOf("application-access"))
         }
         fun textOf(plan: dev.toros.yde.workspace.GenerationPlan, file: String) = plan.outputs.single { it.document.value == file }.text
@@ -96,26 +100,44 @@ class TodosMappersTest {
             assertEquals(Files.readString(sample.resolve(file)), textOf(same, file), "$file: 配列で書いても、並びを黙って ID の順にしない")
         }
         // ソートキーが複数なら、上から順に並びの項目にする（文書の中の順のソートキーは、ID の順として読む）
+        fun orderOf(plan: dev.toros.yde.workspace.GenerationPlan) =
+            rows(raw(textOf(plan, "design/detail/final/table-access/todo.yaml")), "methods").single { it["name"] == "selectTodoDashboardOverdue" }["order"]
+        val status = mapOf("item" to "status", "nulls" to "last", "column" to "COL-todo.status")
+        val dueOn = mapOf("item" to "due_on", "nulls" to "last", "column" to "COL-todo.due_on")
+        val byId = mapOf("item" to "id", "column" to "COL-todo.id")
         val keys = planOf("[{ path: status }, { schemaId: todo-detail, path: due_on }, { schemaId: todo-list }]")
         assertEquals(emptyList(), keys.errors)
-        val access = rows(raw(textOf(keys, "design/detail/final/table-access/todo.yaml")), "methods").single { it["name"] == "selectTodoDashboardOverdue" }
-        assertEquals(
-            listOf(
-                mapOf("item" to "status", "nulls" to "last", "column" to "COL-todo.status"),
-                mapOf("item" to "due_on", "nulls" to "last", "column" to "COL-todo.due_on"),
-                mapOf("item" to "id", "column" to "COL-todo.id"),
-            ),
-            access["order"],
-        )
+        assertEquals(listOf(status, dueOn, byId), orderOf(keys))
+        // 文書の中の順のソートキーを 2 つ以上書いても、ID の順の項目（item: id）は 1 つ（同じ項目のソートキーは、最初の 1 つだけ）
+        val twice = planOf("[{ schemaId: todo-list }, { path: status }, { fileGlob: 'todos/details/*.yaml' }, { schemaId: todo-detail }, { path: status }]")
+        assertEquals(emptyList(), twice.errors)
+        assertEquals(listOf(byId, status), orderOf(twice))
+        // order を書かないビューの並びは、ID の順
+        val none = planOf("").also { assertEquals(emptyList(), it.errors) }
+        assertEquals(listOf(byId), orderOf(none))
+        // 行キーの束縛（照合の最初の束縛 t）を of に書いたソートキーは、of を省いたのと同じ意味: 並びは、保存した内容と同じ
+        for (order in listOf("[{ of: t, schemaId: todo-detail, path: due_on }]", "{ of: t, schemaId: todo-detail, path: due_on }")) {
+            val own = planOf(order)
+            assertEquals(emptyList(), own.errors, order)
+            assertEquals(listOf(dueOn), orderOf(own), order)
+            assertEquals(Files.readString(sample.resolve("design/detail/final/table-access/todo.yaml")), textOf(own, "design/detail/final/table-access/todo.yaml"), order)
+        }
         // テーブルアクセスの並びにできないソートキー（別の要素の値・降順・順序の種類の指定）は、ビューの ID と場所を示して止まる（マップ 1 つでも同じ）
         listOf(
-            "[{ of: t, schemaId: todo-detail, path: due_on }]" to "ビュー todo-by-due の order[0] の of: t",
-            "[{ path: status }, { schemaId: todo-detail, path: due_on, direction: desc }]" to "ビュー todo-by-due の order[1] の direction: desc",
-            "{ schemaId: todo-detail, path: due_on, direction: desc }" to "ビュー todo-by-due の order の direction: desc",
-            "{ schemaId: todo-detail, path: due_on, type: date }" to "ビュー todo-by-due の order の type: date",
-        ).forEach { (order, message) ->
-            val plan = planOf(order)
-            assertTrue(plan.errors.any { it.startsWith("detail-table-access: $message") && "テーブルアクセスの並びにできません" in it }, "$order: ${plan.errors}")
+            "[{ of: c, path: name }]" to listOf("ビュー todo-by-due の order[0] の of: c"),
+            "[{ path: status }, { schemaId: todo-detail, path: due_on, direction: desc }]" to listOf("ビュー todo-by-due の order[1] の direction: desc"),
+            "{ schemaId: todo-detail, path: due_on, direction: desc }" to listOf("ビュー todo-by-due の order の direction: desc"),
+            "{ schemaId: todo-detail, path: due_on, type: date }" to listOf("ビュー todo-by-due の order の type: date"),
+            // 1 つのソートキーに複数の問題があれば、すべて報告する（行キーの束縛の of は、問題にしない）
+            "[{ of: t, path: due_on, direction: desc, type: date }]" to
+                listOf("ビュー todo-by-due の order[0] の direction: desc", "ビュー todo-by-due の order[0] の type: date"),
+            "{ of: c, path: name, direction: desc, type: number }" to
+                listOf("ビュー todo-by-due の order の of: c", "ビュー todo-by-due の order の direction: desc", "ビュー todo-by-due の order の type: number"),
+        ).forEach { (order, messages) ->
+            val plan = planOf(order, joined = true)
+            val found = plan.errors.filter { "テーブルアクセスの並びにできません" in it }
+            assertEquals(messages.size, found.size, "$order: ${plan.errors}")
+            messages.forEach { message -> assertTrue(found.any { it.startsWith("detail-table-access: $message") }, "$order: ${plan.errors}") }
             assertTrue(plan.transaction.operations.isEmpty(), order)
         }
     }

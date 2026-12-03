@@ -71,6 +71,9 @@ checks:
           $with:
             view:
               $copy: id
+            # 行キーの束縛: 業務モデルのビューの行は、照合の最初の節のエンティティ（一覧の検索条件は rowKey を持たない）
+            row:
+              $copy: match[0].node.bind
 build:
   $apply: decided-item
   $with:
@@ -1415,20 +1418,27 @@ rules:
       raw:
         $copy: .
   # 並び（一覧の検索条件の order＝業務モデルのビューの order をそのまま持つ）: ソートキー 1 つ（マップ）か、ソートキーの配列。
-  # どちらも、ソートキーごとに並びの項目 1 つにする（ソートキー 1 つの配列は、マップ 1 つと同じ結果）
+  # どちらも、ソートキーごとに並びの項目 1 つにする（ソートキー 1 つの配列は、マップ 1 つと同じ結果）。
+  # 同じ項目のソートキーが 2 つ以上あれば、最初の 1 つだけを並びの項目にする（文書の中の順を 2 つ書いても、item: id は 1 つ）
   - id: order
     when:
       - path: .
         is: array
     build:
-      $each: .
+      $group:
+        $each: .
+        $build:
+          $apply: order-key
+      $by:
+        $copy: item
       $build:
-        $apply: order-key
+        $copy: items[0]
   - id: order
     build:
       - $apply: order-key
   # ソートキー 1 つ: 値の順（path）は、その項目の順（値の無い行は後ろ）。文書の中の順（path なし。schemaId / fileGlob）は、ID の順として読む。
-  # 並びの項目にできないソートキー（of・direction: desc・type）は、検査（checks の order-key-errors）が先に止める
+  # of に行キーの束縛を書いたソートキーは、of を省いたのと同じ意味（行の要素の値の順）なので、同じ並びの項目になる。
+  # 並びの項目にできないソートキー（別の要素の of・direction: desc・type）は、検査（checks の order-key-errors）が先に止める
   - id: order-key
     when:
       - path: path
@@ -1440,82 +1450,76 @@ rules:
   - id: order-key
     build:
       item: id
-  # 並びの項目にできないソートキーの文面（view はビューの ID、at は order の中の場所）。できるソートキーは「無い」
+  # ソートキー 1 つの、並びの項目にできない点の文面の配列（view はビューの ID、at は order の中の場所、row は行キーの束縛）。
+  # 1 つのソートキーに複数あれば、すべて返す（of・direction: desc・type の順）。できるソートキーは空の配列
   - id: order-key-errors
     with:
       - view
       - at
+      - row
     build:
-      $first:
-        - $when:
-            - path: of
-              exists: true
-          $then:
-            $format: 'ビュー {v} の {a} の of: {o}（照合で束縛した別の要素の値の順）は、テーブルアクセスの並びにできません。並びにできるのは、行の要素の項目（path）の昇順と、文書の中の順（schemaId / fileGlob。ID の順として読みます）です。ビューの order から of のソートキーを外すか、生成の定義 detail-table-access の規則 order-key を対応させます'
-            $with:
-              v:
-                $copy: .
-                $of: view
-              a:
-                $copy: .
-                $of: at
-              o:
-                $copy: of
-        - $when:
-            - path: direction
-              equals: desc
-          $then:
-            $format: 'ビュー {v} の {a} の direction: desc（降順）は、テーブルアクセスの並びにできません。並びにできるのは、行の要素の項目（path）の昇順と、文書の中の順（schemaId / fileGlob。ID の順として読みます）です。ビューの order から direction を外すか、生成の定義 detail-table-access の規則 order-key を対応させます'
-            $with:
-              v:
-                $copy: .
-                $of: view
-              a:
-                $copy: .
-                $of: at
-        - $when:
-            - path: type
-              exists: true
-          $then:
-            $format: 'ビュー {v} の {a} の type: {t}（順序の種類の指定）は、テーブルアクセスの並びにできません（カラムの型の順になります）。ビューの order から type を外すか、生成の定義 detail-table-access の規則 order-key を対応させます'
-            $with:
-              v:
-                $copy: .
-                $of: view
-              a:
-                $copy: .
-                $of: at
-              t:
-                $copy: type
+      - $when:
+          - path: of
+            exists: true
+          # 行キーの束縛（業務モデルのビューの行＝照合の最初の束縛）と同じ of は、of を省いたのと同じ意味なので通す
+          - not:
+              path: of
+              equals: $row
+        $then:
+          $format: 'ビュー {v} の {a} の of: {o}（照合で束縛した別の要素の値の順）は、テーブルアクセスの並びにできません。並びにできるのは、行の要素の項目（path）の昇順と、文書の中の順（schemaId / fileGlob。ID の順として読みます）です。ビューの order から of のソートキーを外すか、生成の定義 detail-table-access の規則 order-key を対応させます'
+          $with:
+            v: $view
+            a: $at
+            o:
+              $copy: of
+      - $when:
+          - path: direction
+            equals: desc
+        $then:
+          $format: 'ビュー {v} の {a} の direction: desc（降順）は、テーブルアクセスの並びにできません。並びにできるのは、行の要素の項目（path）の昇順と、文書の中の順（schemaId / fileGlob。ID の順として読みます）です。ビューの order から direction を外すか、生成の定義 detail-table-access の規則 order-key を対応させます'
+          $with:
+            v: $view
+            a: $at
+      - $when:
+          - path: type
+            exists: true
+        $then:
+          $format: 'ビュー {v} の {a} の type: {t}（順序の種類の指定）は、テーブルアクセスの並びにできません（カラムの型の順になります）。ビューの order から type を外すか、生成の定義 detail-table-access の規則 order-key を対応させます'
+          $with:
+            v: $view
+            a: $at
+            t:
+              $copy: type
   # ビュー 1 つの order の、並びの項目にできないソートキーの文面の配列（無ければ空）
   - id: order-errors
     with:
       - view
+      - row
     when:
       - path: .
         is: array
     build:
       $each: .
+      $flatten: true
       $build:
         $apply: order-key-errors
         $with:
-          view:
-            $copy: .
-            $of: view
+          view: $view
           at:
             $format: 'order[{i}]'
             $with:
               i: $index
+          row: $row
   - id: order-errors
     with:
       - view
+      - row
     build:
-      - $apply: order-key-errors
-        $with:
-          view:
-            $copy: .
-            $of: view
-          at: order
+      $apply: order-key-errors
+      $with:
+        view: $view
+        at: order
+        row: $row
   - id: expr
     when:
       - path: map
