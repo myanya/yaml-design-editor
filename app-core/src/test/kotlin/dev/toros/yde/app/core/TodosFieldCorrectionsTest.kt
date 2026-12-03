@@ -977,6 +977,30 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
+    fun `数の範囲だけを狭めて 操作の入力が項目より緩くなると 直し方を示して止まる`() = copyChoice { dir ->
+        // 試験用のエンティティ型 choice の項目 count（int。1 以上 10 以下）へ、操作 set-choice の入力 count（1 以上 10 以下）を、そのまま書く。
+        // 項目だけを狭めると、入力が通した値を保存できなくなるので、basic-operations の検査（write-violations）が、最大と最小をそれぞれ止める
+        fun looser(attribute: String, input: Int, item: Int) =
+            "basic-operations: 操作の入力 PRM-set-choice.count（$attribute: $input）が、書き込み先の項目 FLD-choice.count（$attribute: $item）より緩い制約です。入力が通した値を、項目に保存できません。" +
+                "項目の値の制約のオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 PRM-set-choice.count）でも、$attribute を $item に狭めます"
+        val narrowed = "[{id: COR-900, target: FLD-choice.count, set: {min: 2, max: 5}, reason: 項目だけを狭める}]"
+        val plan = plan(dir, narrowed, target = "basic-operations")
+        assertEquals(listOf(looser("max", 10, 5), looser("min", 1, 2)), plan.errors)
+        assertTrue(plan.outputs.none { it.generator == "basic-operations" })
+        assertTrue(plan.transaction.operations.isEmpty())
+        assertEquals(listOf(looser("max", 10, 5)), plan(dir, "[{id: COR-900, target: FLD-choice.count, set: {max: 5}, reason: 最大だけ}]", target = "basic-operations").errors)
+        assertEquals(listOf(looser("min", 1, 2)), plan(dir, "[{id: COR-900, target: FLD-choice.count, set: {min: 2}, reason: 最小だけ}]", target = "basic-operations").errors)
+        // 入力を狭めても、項目より緩ければ止まる（入力の値で比べる）
+        operationCorrections(dir, "[{id: COR-901, target: PRM-set-choice.count, set: {min: 2, max: 6}, reason: 狭め方が足りない}]")
+        assertEquals(listOf(looser("max", 6, 5)), plan(dir, narrowed, target = "basic-operations").errors)
+        // 入力も同じ値か、より狭い値にすると通る
+        operationCorrections(dir, "[{id: COR-901, target: PRM-set-choice.count, set: {min: 2, max: 5}, reason: 項目に合わせる}]")
+        assertEquals(emptyList(), plan(dir, narrowed, target = "basic-operations").errors)
+        operationCorrections(dir, "[{id: COR-901, target: PRM-set-choice.count, set: {min: 3, max: 4}, reason: 項目より狭い}]")
+        assertEquals(emptyList(), plan(dir, narrowed, target = "basic-operations").errors)
+    }
+
+    @Test
     fun `選択肢を絞る指定の入力エラーは 部分生成でも 文面を指定して止まる`() = copyChoice { dir ->
         fun stopped(target: String, reason: String) = "オーバーライド COR-900（対象 $target の values）は受け付けません。$reason"
         val notList = "values は、残す値の一覧で書きます（例 [HIGH, LOW]。値 1 つ・マップ・null・真偽値は書けません）"

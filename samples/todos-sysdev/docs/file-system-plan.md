@@ -714,6 +714,17 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 人が書いた値が `equals` の比べる値に届く条件を、`basic-document-input-gate`・`basic-types`・`basic-classes`・`basic-entities`・`basic-operations` と規則ライブラリ 3 本で調べた。
     届くのは、対象（`target`）・版の項目のキー（`settings.key`）・区分（`set.entityClass`・`settings.entityClass`）・残す値の一覧（`values`）・数の範囲で、どれも、入力バリデーションか、前に並べた値の種類の検査を通った値だけになった。
   - 現在の入力では、生成物は変わらない。テスト: `TodosFieldCorrectionsTest` に 1 件を追加した。
+- レビューの残りの整理（2026-12-03。挙動は変えない。生成物・エラーの文面・件数は同じ）。
+  - 属性 → その属性を持てる基底の種類の表が 2 か所にあった（`basic-entities` の `unsupported-base` と、`basic-values` の `attributeStates`）。
+    規則ライブラリ `basic-values` の規則 `attribute-kinds` の 1 つにした（`kinds` と、文面に出す名前 `text`）。`unsupported-base` は、`kinds` のある属性だけを検査する。
+  - オーバーライド × 対象の項目（`designId` が一致）の照合が、`attribute-checks` と、`field-checks` の `reversed`・`defaults`・`narrowed` に同じ形であった。
+    組（`{correction, designId, current}`）を返す規則 `correction-fields` の 1 つにした。`$each` には規則を書けない（パスかビューだけ）ので、`$let` で受けて読む。
+    `reversed` の、オーバーライドを合成した結果（`override-set`）は、範囲 2 つの繰り返しの外（`$let`）に出した。
+  - `default-violations` の基底の種類の一覧 3 つに、`$let` で名前を付けた（`single`＝値が 1 つの種類・`filled`＝空文字を書けない種類・`checked`＝値の中身を検査する種類）。
+  - `basic-operations` の `with-added` の `- - $copy: .`／`$of: added` を `- - $added` にした。
+  - 項目より緩い入力の検査（`write-violations`）の、数の範囲（`min`・`max`）のテストを足した（試験用の業務モデル `choice` の `count`）。
+  - 確認: 整理の前後で、同じ入力（57 通り × 部分生成 2 つ）のエラーの文面と、作る・変える・消す文書の一覧を比べた。
+  - 速さ: `basic-operations` までの部分生成（CLI。`--check` 相当の計画まで）を 2 回ずつ測った。`c87bf46` の定義は 4.3 秒・4.6 秒、いまの定義は 4.5 秒・4.3 秒で、差は無い。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

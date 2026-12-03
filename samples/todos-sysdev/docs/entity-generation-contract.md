@@ -168,6 +168,8 @@
 - 検査は 2 つに分かれている。属性ごとの検査（`attribute-checks`。上の表の「`basic-entities` の検査（`$fail`）」のうち、オーバーライド 1 件だけで決まるもの）と、
   オーバーライドを合成した結果の検査（`field-checks`。競合と存在しない対象の `$compose`、適用後に最小が最大を超える範囲の `$fail`、側面の間の値の食い違いの `$compose`）である。
   競合や存在しない対象があっても、属性ごとの入力エラーは一緒に報告する（対象の無いオーバーライドの属性は、検査しない）。
+  どちらも、オーバーライド 1 件と、その対象の項目（側面ごとに 1 件）の組を、規則 `correction-fields` から読む。
+  属性と、その属性を持てる基底の種類の表は、規則ライブラリ `basic-values` の規則 `attribute-kinds` の 1 つである（属性ごとの状態 `attributeStates` と、`unsupported-base` が読む）。
 - 設計項目の ID は、業務モデルの名前から機械的に作る。違う名前から同じ ID ができる業務モデルは、同じ ID のレコードを 2 つ作らず、ID と、重なった場所を示して止める。業務モデルの名前を変える。
   - 型: スキーマ `alpha` の型 `beta.item` と、スキーマ `alpha.beta` の型 `item` は、どちらも `TYP-alpha.beta.item`。
   - 型の中の項目とエンティティの項目: スキーマ `extra` の型 `part` の項目 `note` と、エンティティ型 `extra` の項目 `part` の子 `note` は、どちらも `FLD-extra.part.note`。

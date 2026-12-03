@@ -257,8 +257,7 @@ rules:
     build:
       $concat:
         - $list
-        - - $copy: .
-            $of: added
+        - - $added
   - id: with-added
     with:
       - list

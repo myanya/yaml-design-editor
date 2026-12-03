@@ -135,23 +135,25 @@ rules:
             $copy: .
           targets: $targets
   # --- 検査（checks から呼ぶ。値は使わない） ---
-  # 項目へのオーバーライドの属性ごとの入力エラー。オーバーライド 1 件と、その対象の項目（側面ごとに 1 件）の組ごとに、書いた属性を 1 つずつ検査する
-  # （同じ文面は、$fail が 1 件にする）。targets は宣言の対応付け（[{designId, declarations, current}]。current は、業務モデルでの基底の種類と値の制約）。
-  # 対象の無いオーバーライドは、field-checks の $compose が止める。前提: いまの場所は業務モデル（model）
-  - id: attribute-checks
+  # オーバーライド 1 件と、その対象の項目（側面ごとに 1 件。designId が、オーバーライドの対象と同じ）の組の並び。項目へのオーバーライドの検査は、この組ごとに行う。
+  # 出力は [{correction: オーバーライド（{id, target, set, reason}）, designId: 項目の ID, current: 業務モデルでの基底の種類と値の制約}]。
+  # targets は宣言の対応付け（entity-targets。[{designId, declarations, current}]）。対象の無いオーバーライドは、組にならない（field-checks の $compose が止める）。
+  # 対象が文字でないオーバーライドは、入力バリデーションが止める（ここでは比べない）
+  - id: correction-fields
     with:
       - targets
     build:
-      $fail:
-        $each:
-          $view: basic-description-corrections-input
-        $bind: correction
-        $flatten: true
-        $build:
+      $each:
+        $view: basic-description-corrections-input
+      $bind: correction
+      $flatten: true
+      $build:
+        $when:
+          - path: values.correction.target
+            is: string
+        $then:
           $each: .
           $of: targets
-          $bind: target
-          $flatten: true
           $build:
             $when:
               - path: designId
@@ -159,19 +161,43 @@ rules:
                   $copy: values.correction.target
                   $of: correction
             $then:
-              $eachEntry: values.correction.set
-              $of: correction
-              $flatten: true
-              $build:
-                $apply: attribute-violations
-                $with:
-                  correction:
-                    $copy: values.correction
-                    $of: correction
-                  current:
-                    $copy: current
-                    $of: target
-                  attribute: $key
+              correction:
+                $copy: values.correction
+                $of: correction
+              designId:
+                $copy: designId
+              current:
+                $copy: current
+  # 項目へのオーバーライドの属性ごとの入力エラー。オーバーライド 1 件と、その対象の項目（側面ごとに 1 件）の組（correction-fields）ごとに、書いた属性を 1 つずつ検査する
+  # （同じ文面は、$fail が 1 件にする）。前提: いまの場所は業務モデル（model）
+  - id: attribute-checks
+    with:
+      - targets
+    build:
+      $let:
+        pairs:
+          $apply: correction-fields
+          $with:
+            targets: $targets
+      $build:
+        $fail:
+          $each: .
+          $of: pairs
+          $bind: pair
+          $flatten: true
+          $build:
+            $eachEntry: correction.set
+            $flatten: true
+            $build:
+              $apply: attribute-violations
+              $with:
+                correction:
+                  $copy: correction
+                  $of: pair
+                current:
+                  $copy: current
+                  $of: pair
+                attribute: $key
   # オーバーライドの属性 1 つの違反の文面（配列。無ければ空）。前提: いまの場所は、属性の値（set の要素）。
   # attribute は属性の名前、correction はオーバーライド（{id, target, set}）、current は対象の項目の業務モデルでの形（基底の種類・値の制約・選択肢・配列の要素の形）
   - id: attribute-violations
@@ -332,22 +358,17 @@ rules:
       - base
     build:
       $let:
-        # 属性 → 指定できる基底の種類（kinds）と、文面に出す名前（text）
+        # 属性 → 指定できる基底の種類（kinds）と、文面に出す名前（text）。表は、規則ライブラリ basic-values の規則 attribute-kinds（属性ごとの状態と同じ表）。
+        # 基底の種類を選ばない属性（required・default など。kinds が無い）と、表に無い属性（label・description）は、検査しない
         supported:
-          minLength: {kinds: [string], text: string}
-          maxLength: {kinds: [string], text: string}
-          min: {kinds: [int, number], text: int・number}
-          max: {kinds: [int, number], text: int・number}
-          format: {kinds: [int, number, date, time, datetime], text: int・number・date・time・datetime}
-          unique: {kinds: [array], text: array}
-          pattern: {kinds: [string, id, ref, file, date, time, datetime], text: string・id・ref・file・date・time・datetime}
-          values: {kinds: [enum], text: enum}
+          $apply: attribute-kinds
         allowed:
           $copy: '[$attribute]'
           $of: supported
       $build:
         $when:
-          - path: $allowed
+          - of: allowed
+            path: kinds
             exists: true
           - not:
               path: $base
@@ -562,115 +583,123 @@ rules:
       - current
       - base
     build:
-      $concat:
-        # 値の形。本体の検査（$fieldIssues）は、スカラーの項目に入れた配列・マップを指摘せず、null と空文字を「値が無い」と読むので、条件の is で先に止める。
-        # null は、どの基底の種類の項目でも受け付けない（オーバーライドでは、初期値を外せない）
-        - - $when:
-              - path: .
-                is: null
-            $then:
-              $format: 'オーバーライド {id}（対象 {target} の default: null）は受け付けません。オーバーライドでは、初期値を外せません（null は書けません）。項目が初期値を持つかどうかは業務の事実なので、初期値を外すときは、業務モデル（.yde/schemas/business）を直します'
-              $of: correction
-          # 値が 1 つの基底の種類（配列・object・マップ以外）の項目に、配列かマップ
+      $let:
+        # 値が 1 つの基底の種類（配列・object・マップ以外）
+        single: [string, int, number, boolean, enum, date, time, datetime, file, id, ref]
+        # 空文字を書けない基底の種類（選択肢・日付・時刻・数・真偽値）
+        filled: [int, number, boolean, enum, date, time, datetime]
+        # 値の中身を検査する基底の種類（値がスカラーで、本体の検査が値を読める種類。参照・ID・ファイルは検査しない）
+        checked: [string, int, number, boolean, date, time, datetime, enum]
+      $build:
+        $concat:
+          # 値の形。本体の検査（$fieldIssues）は、スカラーの項目に入れた配列・マップを指摘せず、null と空文字を「値が無い」と読むので、条件の is で先に止める。
+          # null は、どの基底の種類の項目でも受け付けない（オーバーライドでは、初期値を外せない）
+          - - $when:
+                - path: .
+                  is: null
+              $then:
+                $format: 'オーバーライド {id}（対象 {target} の default: null）は受け付けません。オーバーライドでは、初期値を外せません（null は書けません）。項目が初期値を持つかどうかは業務の事実なので、初期値を外すときは、業務モデル（.yde/schemas/business）を直します'
+                $of: correction
+            # 値が 1 つの基底の種類（配列・object・マップ以外）の項目に、配列かマップ
+            - $when:
+                - path: .
+                  is: [array, map]
+                - path: $base
+                  oneOf: $single
+              $then:
+                $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、値を 1 つ書きます（配列とマップは書けません）'
+                $of: correction
+                $with:
+                  b: $base
+            # 選択肢・日付・時刻・数・真偽値の項目に、空文字（空白だけの文字も）。string の項目の空文字は、初期値として受け付ける
+            - $when:
+                - path: .
+                  is: string
+                - path: .
+                  empty: true
+                - path: $base
+                  oneOf: $filled
+              $then:
+                $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値に、空文字は書けません（空文字を初期値にできるのは、基底の種類が string の項目です）'
+                $of: correction
+                $with:
+                  b: $base
+            # 配列の項目に、配列でない値。マップと object の項目に、マップでない値（null は、上で止める）
+            - $when:
+                - path: $base
+                  equals: array
+                - not:
+                    path: .
+                    is: [array, 'null']
+              $then:
+                $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が array の項目の初期値は、配列で書きます（値 1 つとマップは書けません）'
+                $of: correction
+            - $when:
+                - path: $base
+                  oneOf: [map, object]
+                - not:
+                    path: .
+                    is: [map, 'null']
+              $then:
+                $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、マップで書きます（値 1 つと配列は書けません）'
+                $of: correction
+                $with:
+                  b: $base
+          # 値の中身。対象の項目と同じ基底の種類と選択肢を持つ項目の値として検査する（基底の種類に合う値で、選択肢のある項目では選択肢の 1 つであること）。
+          # 検査するのは、値がスカラーの基底の種類の項目に書いた、文字のある値 1 つだけ（配列・マップ・object・参照・ID・ファイルの項目の初期値は、検査しない）
           - $when:
               - path: .
-                is: [array, map]
-              - path: $base
-                oneOf: [string, int, number, boolean, enum, date, time, datetime, file, id, ref]
-            $then:
-              $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、値を 1 つ書きます（配列とマップは書けません）'
-              $of: correction
-              $with:
-                b: $base
-          # 選択肢・日付・時刻・数・真偽値の項目に、空文字（空白だけの文字も）。string の項目の空文字は、初期値として受け付ける
-          - $when:
+                is: [string, number, boolean]
               - path: .
-                is: string
-              - path: .
-                empty: true
+                empty: false
               - path: $base
-                oneOf: [int, number, boolean, enum, date, time, datetime]
+                oneOf: $checked
             $then:
-              $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値に、空文字は書けません（空文字を初期値にできるのは、基底の種類が string の項目です）'
-              $of: correction
-              $with:
-                b: $base
-          # 配列の項目に、配列でない値。マップと object の項目に、マップでない値（null は、上で止める）
-          - $when:
-              - path: $base
-                equals: array
-              - not:
-                  path: .
-                  is: [array, 'null']
-            $then:
-              $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が array の項目の初期値は、配列で書きます（値 1 つとマップは書けません）'
-              $of: correction
-          - $when:
-              - path: $base
-                oneOf: [map, object]
-              - not:
-                  path: .
-                  is: [map, 'null']
-            $then:
-              $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、マップで書きます（値 1 つと配列は書けません）'
-              $of: correction
-              $with:
-                b: $base
-        # 値の中身。対象の項目と同じ基底の種類と選択肢を持つ項目の値として検査する（基底の種類に合う値で、選択肢のある項目では選択肢の 1 つであること）。
-        # 検査するのは、値がスカラーの基底の種類の項目に書いた、文字のある値 1 つだけ（配列・マップ・object・参照・ID・ファイルの項目の初期値は、検査しない）
-        - $when:
-            - path: .
-              is: [string, number, boolean]
-            - path: .
-              empty: false
-            - path: $base
-              oneOf: [string, int, number, boolean, date, time, datetime, enum]
-          $then:
-            $let:
-              issues:
-                $fieldIssues:
-                  field:
-                    label: 初期値
-                    type: $base
-                    values:
-                      $copy: values
-                      $of: current
-                  value:
-                    $copy: .
-            $build:
-              $concat:
-                - $apply: definition-violations
-                  $with:
-                    correction: $correction
-                    attribute: default
-                    issues: $issues
-                # 本体の検査は、文字の項目に書いた数・真偽値と、数の項目に書いた、数として読める文字（'1'）を指摘しない。値の種類は、条件の is で検査する
-                - - $when:
-                      - of: issues
-                        path: '[0]'
-                        exists: false
-                      - path: $base
-                        equals: string
-                      - not:
-                          path: .
-                          is: string
-                    $then:
-                      $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が string の項目の初期値は、文字で書きます（数と真偽値は、引用符を付けて文字にします）'
-                      $of: correction
-                  - $when:
-                      - of: issues
-                        path: '[0]'
-                        exists: false
-                      - path: $base
-                        oneOf: [int, number]
-                      - not:
-                          path: .
-                          is: number
-                    $then:
-                      $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、数で書きます（引用符を付けた文字は書けません）'
-                      $of: correction
-                      $with:
-                        b: $base
+              $let:
+                issues:
+                  $fieldIssues:
+                    field:
+                      label: 初期値
+                      type: $base
+                      values:
+                        $copy: values
+                        $of: current
+                    value:
+                      $copy: .
+              $build:
+                $concat:
+                  - $apply: definition-violations
+                    $with:
+                      correction: $correction
+                      attribute: default
+                      issues: $issues
+                  # 本体の検査は、文字の項目に書いた数・真偽値と、数の項目に書いた、数として読める文字（'1'）を指摘しない。値の種類は、条件の is で検査する
+                  - - $when:
+                        - of: issues
+                          path: '[0]'
+                          exists: false
+                        - path: $base
+                          equals: string
+                        - not:
+                            path: .
+                            is: string
+                      $then:
+                        $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が string の項目の初期値は、文字で書きます（数と真偽値は、引用符を付けて文字にします）'
+                        $of: correction
+                    - $when:
+                        - of: issues
+                          path: '[0]'
+                          exists: false
+                        - path: $base
+                          oneOf: [int, number]
+                        - not:
+                            path: .
+                            is: number
+                      $then:
+                        $format: 'オーバーライド {id}（対象 {target} の default）は受け付けません。基底の種類が {b} の項目の初期値は、数で書きます（引用符を付けた文字は書けません）'
+                        $of: correction
+                        $with:
+                          b: $base
   # 本体の検査（$fieldIssues）が返した違反の文面（issues）に、オーバーライド（correction）の ID・対象と、属性（attribute）を前に付ける
   - id: definition-violations
     with:
@@ -694,158 +723,121 @@ rules:
       - targets
       - sets
     build:
-      # 適用後の範囲: 最小が最大を超えないこと（文字数と、数の範囲）。オーバーライド 1 件と、その対象の項目（側面ごとに 1 件）の組ごとに検査する
-      reversed:
-        $fail:
-          $each:
-            $view: basic-description-corrections-input
-          $bind: correction
-          $flatten: true
-          $build:
+      $let:
+        # オーバーライド 1 件と、その対象の項目（側面ごとに 1 件）の組。適用後の検査 3 つ（範囲・初期値・選択肢）が、同じ組を読む
+        pairs:
+          $apply: correction-fields
+          $with:
+            targets: $targets
+      $build:
+        # 適用後の範囲: 最小が最大を超えないこと（文字数と、数の範囲）。組ごとに検査する
+        reversed:
+          $fail:
             $each: .
-            $of: targets
-            $bind: target
+            $of: pairs
+            $bind: pair
             $flatten: true
             $build:
-              $when:
-                - path: designId
-                  equals:
-                    $copy: values.correction.target
-                    $of: correction
-              $then:
-                $let:
-                  ranges:
-                    - {lower: minLength, upper: maxLength}
-                    - {lower: min, upper: max}
+              $let:
+                ranges:
+                  - {lower: minLength, upper: maxLength}
+                  - {lower: min, upper: max}
+                # この項目へのオーバーライドを合成した結果（複数のオーバーライドが、同じ項目の別の属性を書くことがある）。範囲 2 つで、同じ結果を読む
+                applied:
+                  $apply: override-set
+                  $with:
+                    sets: $sets
+                    target:
+                      $copy: designId
+              $build:
+                $each: .
+                $of: ranges
                 $build:
-                  $each: .
-                  $of: ranges
-                  $build:
-                    $apply: reversed-range
-                    $with:
-                      correction:
-                        $copy: values.correction
-                        $of: correction
-                      current:
-                        $copy: current
-                        $of: target
-                      # この項目へのオーバーライドを合成した結果（複数のオーバーライドが、同じ項目の別の属性を書くことがある）
-                      applied:
-                        $apply: override-set
-                        $with:
-                          sets: $sets
-                          target:
-                            $copy: designId
-                            $of: target
-                      lowerName:
-                        $copy: lower
-                      upperName:
-                        $copy: upper
-      # 適用後の初期値: オーバーライドを適用した項目の値の制約（文字数・数の範囲・形）に合うこと。初期値か、値の制約を書いたオーバーライドと、その対象の項目の組ごとに検査する
-      # （業務モデルの初期値が、狭めた制約に合わなくなる場合も止める）
-      defaults:
-        $fail:
-          $each:
-            $view: basic-description-corrections-input
-          $bind: correction
-          $flatten: true
-          $build:
+                  $apply: reversed-range
+                  $with:
+                    correction:
+                      $copy: correction
+                      $of: pair
+                    current:
+                      $copy: current
+                      $of: pair
+                    applied: $applied
+                    lowerName:
+                      $copy: lower
+                    upperName:
+                      $copy: upper
+        # 適用後の初期値: オーバーライドを適用した項目の値の制約（文字数・数の範囲・形）に合うこと。初期値か、値の制約を書いたオーバーライドと、その対象の項目の組ごとに検査する
+        # （業務モデルの初期値が、狭めた制約に合わなくなる場合も止める）
+        defaults:
+          $fail:
             $each: .
-            $of: targets
-            $bind: target
+            $of: pairs
             $flatten: true
             $build:
               $when:
-                - path: designId
-                  equals:
-                    $copy: values.correction.target
-                    $of: correction
                 - or:
-                    - of: correction
-                      path: values.correction.set.default
+                    - path: correction.set.default
                       exists: true
-                    - of: correction
-                      path: values.correction.set.minLength
+                    - path: correction.set.minLength
                       exists: true
-                    - of: correction
-                      path: values.correction.set.maxLength
+                    - path: correction.set.maxLength
                       exists: true
-                    - of: correction
-                      path: values.correction.set.min
+                    - path: correction.set.min
                       exists: true
-                    - of: correction
-                      path: values.correction.set.max
+                    - path: correction.set.max
                       exists: true
-                    - of: correction
-                      path: values.correction.set.pattern
+                    - path: correction.set.pattern
                       exists: true
               $then:
                 $apply: default-fit
                 $with:
                   correction:
-                    $copy: values.correction
-                    $of: correction
+                    $copy: correction
                   current:
                     $copy: current
-                    $of: target
                   applied:
                     $apply: override-set
                     $with:
                       sets: $sets
                       target:
                         $copy: designId
-                        $of: target
-      # 選択肢を絞った結果（values）と合わない設計: 初期値が残す値に無い、状態が使う値を外した、選択肢ごとの項目（cases）を持つ値を外した
-      narrowed:
-        $fail:
-          $each:
-            $view: basic-description-corrections-input
-          $bind: correction
-          $flatten: true
-          $build:
+        # 選択肢を絞った結果（values）と合わない設計: 初期値が残す値に無い、状態が使う値を外した、選択肢ごとの項目（cases）を持つ値を外した
+        narrowed:
+          $fail:
             $each: .
-            $of: targets
-            $bind: target
+            $of: pairs
             $flatten: true
             $build:
               $when:
-                - path: designId
-                  equals:
-                    $copy: values.correction.target
-                    $of: correction
-                - of: correction
-                  path: values.correction.set.values
+                - path: correction.set.values
                   is: array
               $then:
                 $apply: narrowed-violations
                 $with:
                   correction:
-                    $copy: values.correction
-                    $of: correction
+                    $copy: correction
                   current:
                     $copy: current
-                    $of: target
                   applied:
                     $apply: override-set
                     $with:
                       sets: $sets
                       target:
                         $copy: designId
-                        $of: target
-      # 同じ項目を持つ側面の間で、値が一致すること（違えば $compose が競合として止める。オーバーライドした属性は、オーバーライドの値で比べる）
-      agreed:
-        $each: entities
-        $build:
-          $group:
-            $apply: fields
-          $by:
-            $copy: field.key
-          $apply: agreement
-          $with:
-            sets: $sets
-            prefix:
-              $format: FLD-{id}
-        $flatten: true
+        # 同じ項目を持つ側面の間で、値が一致すること（違えば $compose が競合として止める。オーバーライドした属性は、オーバーライドの値で比べる）
+        agreed:
+          $each: entities
+          $build:
+            $group:
+              $apply: fields
+            $by:
+              $copy: field.key
+            $apply: agreement
+            $with:
+              sets: $sets
+              prefix:
+                $format: FLD-{id}
+          $flatten: true
   # 適用後の最小（属性 lowerName）が最大（属性 upperName）を超える範囲。その属性を書いたオーバーライド（correction）ごとに報告する。
   # applied は、その項目へのオーバーライドを合成した結果（属性 → 値）、current は、業務モデルでの値。最小か最大が無ければ、違反にならない
   - id: reversed-range

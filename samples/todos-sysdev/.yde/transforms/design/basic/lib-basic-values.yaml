@@ -11,6 +11,25 @@ description: >-
   オーバーライド・方式の指定・追加は、入力ビュー basic-description-corrections-input・basic-specifications-input・basic-additions-input から読む（人が書く入力なので、dependsOn は要らない）。
   $of: model は読まない。必要な値は引数で受け取る
 rules:
+  # 属性 → その属性を持てる基底の種類（kinds。無ければ、どの基底の種類でも持てる）と、文面に出すその種類の名前（text）。表は、ここの 1 つだけ。
+  # 項目のレコードの、属性ごとの状態（value の attributeStates。出力のキーは、この表の順に並ぶ）と、
+  # オーバーライドの検査（basic-entities の unsupported-base。基底の種類に合わない属性を止める）が読む
+  - id: attribute-kinds
+    build:
+      type: {}
+      base: {}
+      required: {}
+      default: {}
+      auto: {kinds: [int, date, time, datetime], text: int・date・time・datetime}
+      minLength: {kinds: [string], text: string}
+      maxLength: {kinds: [string], text: string}
+      pattern: {kinds: [string, id, ref, file, date, time, datetime], text: string・id・ref・file・date・time・datetime}
+      min: {kinds: [int, number], text: int・number}
+      max: {kinds: [int, number], text: int・number}
+      values: {kinds: [enum], text: enum}
+      unique: {kinds: [array], text: array}
+      multiline: {kinds: [string], text: string}
+      format: {kinds: [int, number, date, time, datetime], text: int・number・date・time・datetime}
   # --- レコードの値 ---
   # 前提: いまの場所は、業務モデルの項目（entities[*].aspects[*].fields[*]・types[*] と、その item・value・fields・cases の中）。
   # 論理型の ID（TYP-スキーマ.型名。組込み型は TYP-型名）
@@ -284,22 +303,9 @@ rules:
       # 属性ごとの状態: present（値がある）・not-applicable（この基底の種類の項目には無い属性）・unconstrained（指定なし）
       attributeStates:
         $let:
-          # 属性 → その属性を持てる基底の種類（kinds。無ければ、どの基底の種類でも持てる）。出力のキーは、この表の順に並ぶ
+          # 属性 → その属性を持てる基底の種類（規則 attribute-kinds の表）。出力のキーは、表の順に並ぶ
           attributes:
-            type: {}
-            base: {}
-            required: {}
-            default: {}
-            auto: {kinds: [int, date, time, datetime]}
-            minLength: {kinds: [string]}
-            maxLength: {kinds: [string]}
-            pattern: {kinds: [string, id, ref, file, date, time, datetime]}
-            min: {kinds: [int, number]}
-            max: {kinds: [int, number]}
-            values: {kinds: [enum]}
-            unique: {kinds: [array]}
-            multiline: {kinds: [string]}
-            format: {kinds: [int, number, date, time, datetime]}
+            $apply: attribute-kinds
           # この項目（繰り返しの中では、いまの場所が表の要素になる）
           field:
             $copy: .
