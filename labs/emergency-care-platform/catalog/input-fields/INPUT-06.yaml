@@ -1,0 +1,21 @@
+id: INPUT-06
+title: 意識レベル（GCS）
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R36
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 数値型・EVM入力規則あり
+sourceRule: 無効なEVMの数字3桁では次の画面に進めない。
+binding: mapped
+remaining: モデルは3桁数字の文字列。EVM各桁の許容範囲は未確定。数値型要求との表現差も残す。
+review: DEC-16
+modelField: care-case.vitals
+modelPath: vitals.gcs
+definitionFile: .yde/schemas/business/care-types.yaml

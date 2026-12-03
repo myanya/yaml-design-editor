@@ -1,0 +1,14 @@
+id: SPEC-R95
+title: アップロード候補のサムネイル表示
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-3
+sources:
+- FR-F-1-1-2-3
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+statement: アップロードした画像を患者情報入力画面にサムネイル形式で表示する。
+acceptance: アップロードした各候補のサムネイルを表示し、画像との対応を確認する。配置・大きさ・読込失敗時の扱いは未確定。
+notes: DEC-16。模擬画像のファイル参照を保持するモデルと、実端末の画像取得・候補選択の画面を区別する。画像期限はSPEC-R51/R16で別評価する。

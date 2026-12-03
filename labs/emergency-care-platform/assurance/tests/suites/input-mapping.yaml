@@ -1,0 +1,506 @@
+id: TEST-INPUT-MAPPING
+title: 入力項目・画面・ER図・業務モデルの対応
+description: 20項目の参照と業務モデルの入れ子の保持先、要求と原画面からの逆引き、YDEの一覧生成、対応の欠落・矛盾を12手順で検査する。原画面・実撮影等の実施証跡ではない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-FM-001
+  title: 入力項目・要求・原画面・モデル参照の整合
+  source: assurance/tests/suites/input-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-FM-002
+  title: 患者入力の17項目・3制御を一覧化
+  source: assurance/tests/suites/input-mapping.yaml
+  command: view
+  args:
+  - patient-input-fields
+  checks:
+  - title: 20件の対応
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - INPUT-01
+    - INPUT-02
+    - INPUT-03
+    - INPUT-04
+    - INPUT-05
+    - INPUT-06
+    - INPUT-07
+    - INPUT-08
+    - INPUT-09
+    - INPUT-10
+    - INPUT-11
+    - INPUT-12
+    - INPUT-13
+    - INPUT-14
+    - INPUT-15
+    - INPUT-16
+    - INPUT-17
+    - INPUT-18
+    - INPUT-19
+    - INPUT-20
+  - title: 保持先がない表示切替を明示
+    path:
+    - projected
+    - unmodeled
+    operator: unordered-equals
+    expected:
+    - INPUT-18
+    - INPUT-20
+  - title: モデルの保持先を追跡する18件
+    path:
+    - projected
+    - mapped
+    operator: count
+    expected: 18
+  project:
+    unmodeled:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.モデル項目の対応
+          equals: unmodeled
+        $then:
+          $copy: id
+    mapped:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.モデル項目の対応
+          equals: mapped
+        $then:
+          $copy: values.搬送事案からの値の場所
+- id: CHECK-FM-003
+  title: YDEが展開した業務モデルで入れ子を含む保持先を照合
+  source: assurance/tests/suites/input-mapping.yaml
+  command: generate
+  args:
+  - --model
+  - --scope
+  - business
+  checks:
+  - title: 台帳の保持先1が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 0
+  - title: 台帳の保持先2が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 1
+  - title: 台帳の保持先3が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 2
+  - title: 台帳の保持先4が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 3
+  - title: 台帳の保持先5が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 4
+  - title: 台帳の保持先6が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 5
+  - title: 台帳の保持先7が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 6
+  - title: 台帳の保持先8が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 7
+  - title: 台帳の保持先9が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 8
+  - title: 台帳の保持先10が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 9
+  - title: 台帳の保持先11が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 10
+  - title: 台帳の保持先12が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 11
+  - title: 台帳の保持先13が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 12
+  - title: 台帳の保持先14が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 13
+  - title: 台帳の保持先15が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 14
+  - title: 台帳の保持先16が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 15
+  - title: 台帳の保持先17が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 16
+  - title: 台帳の保持先18が実際の業務モデルに存在する
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 17
+  project:
+    actual:
+      $each: current.raw.entities
+      $build:
+        $when:
+          path: id
+          equals: care-case
+        $then:
+          $each: aspects
+          $build:
+            $concat:
+            - $each: fields
+              $build:
+                $copy: key
+            - $each: fields
+              $build:
+                $when:
+                  path: key
+                  equals: vitals
+                $then:
+                  $each: fields
+                  $build:
+                    $format: vitals.{key}
+              $flatten: true
+          $flatten: true
+      $flatten: true
+    mapped:
+      $each: saved.CHECK-FM-002.rows
+      $build:
+        $when:
+          path: values.モデル項目の対応
+          equals: mapped
+        $then:
+          $copy: values.搬送事案からの値の場所
+- id: CHECK-FM-004
+  title: 画像要求から操作・確認計画・項目対応へ逆引き
+  source: assurance/tests/suites/input-mapping.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R93
+  checks:
+  - title: 関連する3種類の台帳
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A26
+    - REVIEW-93
+    - INPUT-17
+- id: CHECK-FM-005
+  title: 原画面から20項目・制御へ逆引き
+  source: assurance/tests/suites/input-mapping.yaml
+  command: view
+  args:
+  - input-screen-detail
+  - ITEM-SCREEN-1-1-2-1
+  checks:
+  - title: 入力の対応漏れなし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - INPUT-01
+    - INPUT-02
+    - INPUT-03
+    - INPUT-04
+    - INPUT-05
+    - INPUT-06
+    - INPUT-07
+    - INPUT-08
+    - INPUT-09
+    - INPUT-10
+    - INPUT-11
+    - INPUT-12
+    - INPUT-13
+    - INPUT-14
+    - INPUT-15
+    - INPUT-16
+    - INPUT-17
+    - INPUT-18
+    - INPUT-19
+    - INPUT-20
+- id: CHECK-FM-006
+  title: 入力対応表をYAMLから再生成
+  source: assurance/tests/suites/input-mapping.yaml
+  command: report
+  args:
+  - patient-input-mapping
+  - --out
+  - output/input-field-mapping.md
+  checks:
+  - title: 未解決項目なし
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  sameFiles:
+  - output/input-field-mapping.md
+- id: CHECK-FM-007
+  title: 保持先ありで定義参照が欠落した対応を拒否
+  source: assurance/tests/suites/input-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。
+  prepare:
+  - file: catalog/input-fields/INPUT-05.yaml
+    ops:
+    - op: set
+      path: modelField
+      value: null
+- id: CHECK-FM-008
+  title: 索引に存在しない入れ子の架空IDを拒否
+  source: assurance/tests/suites/input-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  prepare:
+  - file: catalog/input-fields/INPUT-05.yaml
+    ops:
+    - op: set
+      path: modelField
+      value: care-case.vitals.jcs
+  restore:
+  - catalog/input-fields/INPUT-05.yaml
+- id: CHECK-FM-009
+  title: 未モデル化と保持先指定の矛盾を拒否
+  source: assurance/tests/suites/input-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。
+  prepare:
+  - file: catalog/input-fields/INPUT-05.yaml
+    ops:
+    - op: set
+      path: binding
+      value: unmodeled
+  restore:
+  - catalog/input-fields/INPUT-05.yaml
+- id: CHECK-FM-010
+  title: 対応台帳への実行済みの混入を拒否
+  source: assurance/tests/suites/input-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  prepare:
+  - file: catalog/input-fields/INPUT-05.yaml
+    ops:
+    - op: set
+      path: executed
+      value: true
+  restore:
+  - catalog/input-fields/INPUT-05.yaml
+- id: CHECK-FM-011
+  title: 要求との紐づけが空の対応を拒否
+  source: assurance/tests/suites/input-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 入力対応には要求仕様と出典を1件以上指定してください。
+  prepare:
+  - file: catalog/input-fields/INPUT-05.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+  restore:
+  - catalog/input-fields/INPUT-05.yaml
+- id: CHECK-FM-012
+  title: 負例を復元して整合を確認
+  source: assurance/tests/suites/input-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - catalog/input-fields/INPUT-05.yaml

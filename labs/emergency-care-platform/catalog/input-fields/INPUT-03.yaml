@@ -1,0 +1,23 @@
+id: INPUT-03
+title: 生年月日
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R03
+- SPEC-R33
+- SPEC-R38
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: listed
+sourceType: 日付型
+sourceRule: 有効な日付を入力し、和暦・西暦の入力を選択する。
+binding: mapped
+remaining: 日付値の保持と和暦・西暦の入力UIを分離する。高齢者に近い初期日付の設定は実証で見送りとの備考がある。
+review: DEC-16
+modelField: care-case.birthDate
+modelPath: birthDate
+definitionFile: .yde/schemas/business/care-case.yaml

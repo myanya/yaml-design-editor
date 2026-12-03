@@ -1,0 +1,21 @@
+id: INPUT-04
+title: 主訴・その他既往歴等
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R33
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: listed
+sourceType: ロングテキスト型
+sourceRule: 長文の患者情報を入力する。取得困難な項目の省略を認める。
+binding: mapped
+remaining: 文字数・改行・禁止文字の追加条件は資料から確定していない。
+review: DEC-16
+modelField: care-case.complaint
+modelPath: complaint
+definitionFile: .yde/schemas/business/care-case.yaml

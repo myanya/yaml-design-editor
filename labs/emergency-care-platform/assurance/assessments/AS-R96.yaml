@@ -1,0 +1,11 @@
+id: AS-R96
+title: 登録する画像の最終選択
+specification: SPEC-R96
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 原資料の要求を分解したが、写真アプリ・カメラ・候補サムネイル・最終選択の専用手順は未実装。既存の模擬ファイル参照の保存や台帳検証を、この要求の実行・充足の証跡にしない。

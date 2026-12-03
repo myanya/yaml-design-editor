@@ -18,12 +18,13 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
-| [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求92組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求96組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [external-standards.yaml](tests/suites/external-standards.yaml) | 4基準の確認待ち状態・要求からの逆引き・一覧再生成・採用と対象外の合意条件を検査する13手順 |
+| [input-mapping.yaml](tests/suites/input-mapping.yaml) | 患者入力20項目の構造・参照、業務モデルの入れ子の保持先、原画面と要求からの逆引き、一覧生成、欠落・矛盾の拒否を12手順で確認 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
-`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全15計画を`verification-catalog`へ生成し、版照合にも含めます。
+`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全19計画を`verification-catalog`へ生成し、版照合にも含めます。
 
 `assurance/scenarios/`は仕様に結び付いた受入シナリオの概要です。`verification`参照から実行スイートへ辿れます。
 具体的な入力と期待値はスイートの`steps`に置き、旧Pythonの何番目から移したかを`legacy`に残しています。
@@ -75,7 +76,7 @@ CLI呼出し前に前回の出力ファイルを取り除き、出力ファイ�
 ## 変更と実行記録
 
 1. YDEでYAML原本を更新し、ワークスペース検証を行います。
-2. `work-progress`・`verification-catalog`・`operation-traceability`・`gap-response-plan`のレポートを再生成します。生成Markdownは直接編集しません。
+2. `work-progress`・`verification-catalog`・`operation-traceability`・`gap-response-plan`・`external-baselines`・`patient-input-mapping`のレポートを再生成します。生成Markdownは直接編集しません。
 3. [READMEのコマンド](../README.md#受入検証と証跡の更新)で全スイートを実行します。`--suite`を付けた部分実行は全件の証跡として扱いません。
 4. 成功した証跡の版を`--check-evidence`で照合し、別名で保存します。実行記録と適合評価の参照を更新します。
 
@@ -90,10 +91,12 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ## 現在の実行記録
 
-[RUN-YAML-09](runs/RUN-YAML-09.yaml)と[実行証跡](evidence/yaml-tests-09.json)に、262手順と検証処理の負例5ケースの成功を記録しました。
-内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理22手順、外部基準13手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+[RUN-YAML-10](runs/RUN-YAML-10.yaml)と[実行証跡](evidence/yaml-tests-10.json)に、274手順と検証処理の負例5ケースの成功を記録しました。
+内訳は業務97手順、進捗・検証管理26手順、標準状態遷移1手順（2ケース）、業務ダッシュボード21手順、操作と要求の追跡13手順、入力規則6手順、ユーザー・QR保守26手順、時間条件37手順、差異管理22手順、外部基準13手順、入力対応12手順です。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
 画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
-89件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。確認計画を持つ15仕様は未評価・未実行です。89件の内訳は充足18・部分充足21・未充足27・保留8・未評価15です。22差異・89評価・15確認計画の構造検証を、実端末・利用者の操作確認、教材の配布・練習環境の提供・実演・動画公開・訓練、外部要求の試験や運用の実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)と旧証跡も当時の記録として保持しています。
+既存89件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。画像取得・表示・選択の4仕様を未充足・未実行で加え、全93件の内訳は充足18・部分充足21・未充足31・保留8・未評価15です。人による確認計画は19件とも未実施で、うちユーザビリティ・導入支援の15仕様は未評価です。22差異・93評価・19確認計画の構造検証を、実端末・利用者の操作確認、教材の配布・練習環境の提供・実演・動画公開・訓練、外部要求の試験や運用の実績とは扱いません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)と旧証跡も当時の記録として保持しています。
 
 外部基準4件の取得版・採用判断を管理し、全件確認待ちを保持しました。採用・対象外の模擬はテストのコピー内だけで行っています。元の9資料と追加9ファイルは取得記録のSHA-256で検証し、版照合には追加取得記録と取得失敗記録も含めています。本文・分冊の未取得と全条項の未照合は[基準一覧](../output/external-baselines.md)で確認できます。
+
+患者入力の17項目・3制御は[入力対応表](../output/input-field-mapping.md)で追跡し、18件の保持先をYDEが展開した業務モデルと照合しました。保持先の対応は要求の充足や原画面の再現とは別です。操作・閲覧と要求は121組、差異と要求は96組で、追加の画像4仕様はGAP-03と未実施の確認計画へ対応づけています。

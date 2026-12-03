@@ -1,0 +1,22 @@
+id: INPUT-15
+title: SMS受信用の実証端末電話番号
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R12
+- SPEC-R22
+sources:
+- FR-F-1-1-2-4
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 電話番号型・ハイフンなし・必須
+sourceRule: 入力必須。登録済みの救急隊通知先と照合し、例外文字列+を認める。
+binding: mapped
+remaining: 入力形式・マスタ照合と実SMS送信を分ける。ER図の通知先マスタと患者入力値を同一レコードと断定しない。
+review: DEC-16
+modelField: care-case.smsPhone
+modelPath: smsPhone
+definitionFile: .yde/schemas/business/care-case.yaml

@@ -1,0 +1,10 @@
+id: FR-FIELD-FLOW
+title: 救急隊向けの入力・確認・登録画面
+source: SRC-06
+pdfPage: 1
+location: 救急隊向け環境の画面遷移図
+disposition: reference
+review: reviewed
+reason: 画面1-1-2-1〜5と次へ・前へ・登録・完了の遷移を確認。入力候補値の全件一覧を示す図ではない。
+notes: DEC-16。本文と描画を照合した記載箇所の記録。全資料・全項目の照合完了ではない。
+printedPage: '1'

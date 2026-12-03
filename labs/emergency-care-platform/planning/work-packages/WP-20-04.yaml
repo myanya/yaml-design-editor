@@ -6,9 +6,11 @@ order: 2004
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: データ6件を含む目録49件を作成。入力候補とER図の詳細は途中。
-nextAction: 画面図・項目一覧・ER図の対応と選択肢を確定する。
-evidence: []
+summary: 患者入力の17項目と3制御を、原画面・仕様・ER図・モデル保持先へ対応づけた。データ目録はER図の応対者・添付画像を加えて8件、目録全体は51件。全画面・全ER項目の照合は途中。
+nextAction: 後続画面と受入可否・医療機関等の項目対応を広げ、未確定の選択肢と表示条件を確認する。
+evidence:
+- assurance/decisions/DEC-16.yaml
+- output/input-field-mapping.md
 references:
 - GAP-09
 dependsOn: []

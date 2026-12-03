@@ -1,0 +1,21 @@
+id: INPUT-05
+title: 意識レベル（JCS）
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R36
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 単一選択型
+sourceRule: JCS方式の値を単一選択する。
+binding: mapped
+remaining: モデルは自由文字列。全候補と切替時に他方式の値を消すかは未確定。
+review: DEC-16
+modelField: care-case.vitals
+modelPath: vitals.jcs
+definitionFile: .yde/schemas/business/care-types.yaml

@@ -1,0 +1,21 @@
+id: INPUT-13
+title: 救急隊（変更前：消防本部/消防署）
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R40
+sources:
+- FR-F-1-1-2-1
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: renamed
+sourceType: QRによる事前設定
+sourceRule: QRから設定し編集不可。2025-02-16に救急隊へ名称変更したという機能一覧の備考を保持する。
+binding: mapped
+remaining: ER図には消防本部/消防署の表記が残る。モデルは救急隊参照。QR読取と入力画面の編集不可は未実現。
+review: DEC-16
+modelField: care-case.team
+modelPath: team
+definitionFile: .yde/schemas/business/care-case.yaml

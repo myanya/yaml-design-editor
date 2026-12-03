@@ -1,0 +1,28 @@
+id: input-screen-detail
+name: 原画面から入力項目を辿る
+kind: document
+schemaId: catalog-item
+idPattern: ITEM-SCREEN-*
+sections:
+- label: 原画面の目録
+  fields:
+    include:
+    - id
+    - title
+    - originalId
+    - description
+    - sources
+- label: 入力項目と制御
+  backlinks:
+    relation: input-screen
+    schemaIds:
+    - input-field-mapping
+    columns:
+    - label: 要求仕様
+      path: specifications
+    - label: 原仕様の条件
+      path: sourceRule
+    - label: 値の場所
+      path: modelPath
+    - label: 残る差異・確認事項
+      path: remaining

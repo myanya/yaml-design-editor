@@ -1,0 +1,18 @@
+id: INPUT-18
+title: バイタル入力欄の表示切替
+kind: control
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R37
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 表示/非表示の切替
+sourceRule: 初期状態は非表示。ボタン切替でバイタル欄を表示する。
+binding: unmodeled
+remaining: 専用UIの表示状態はモデル化していない。値の省略可能と画面の初期非表示は別の条件。
+review: DEC-16

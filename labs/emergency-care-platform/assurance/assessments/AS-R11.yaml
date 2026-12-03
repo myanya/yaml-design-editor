@@ -7,7 +7,7 @@ executed: true
 model:
 - withdraw-case.destination-hospital
 evidence:
-- RUN-YAML-09
+- RUN-YAML-10
 gaps:
 - GAP-01
-rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。 RUN-YAML-09で操作と要求仕様の対応・入力規則を含む全YAML検証を再実行した。
+rationale: 実行できた部分は証跡に残したが、原仕様との差があり充足とは判定しない。 RUN-YAML-10で操作と要求仕様の対応・入力規則を含む全YAML検証を再実行した。

@@ -10,7 +10,8 @@
 |---|---:|---|
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
-| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
+| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画19件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
+| TEST-INPUT-MAPPING 入力項目・画面・ER図・業務モデルの対応 | 12 | 20項目の参照と業務モデルの入れ子の保持先、要求と原画面からの逆引き、YDEの一覧生成、対応の欠落・矛盾を12手順で検査する。原画面・実撮影等の実施証跡ではない。 |
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
@@ -141,6 +142,18 @@
 | [CHECK-D-019 マスタ削除後も登録入口と他のマスタが残る](../assurance/tests/suites/dashboard.yaml) | view | 4 | — | — |
 | [CHECK-D-020 仕様・差異のダッシュボードも引き続き開ける](../assurance/tests/suites/dashboard.yaml) | view | 1 | — | — |
 | [CHECK-D-021 ダッシュボード経由の対象で操作した結果を検証する](../assurance/tests/suites/dashboard.yaml) | validate | 2 | — | — |
+| [CHECK-FM-001 入力項目・要求・原画面・モデル参照の整合](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-FM-002 患者入力の17項目・3制御を一覧化](../assurance/tests/suites/input-mapping.yaml) | view | 3 | — | — |
+| [CHECK-FM-003 YDEが展開した業務モデルで入れ子を含む保持先を照合](../assurance/tests/suites/input-mapping.yaml) | generate | 18 | — | — |
+| [CHECK-FM-004 画像要求から操作・確認計画・項目対応へ逆引き](../assurance/tests/suites/input-mapping.yaml) | view | 1 | — | — |
+| [CHECK-FM-005 原画面から20項目・制御へ逆引き](../assurance/tests/suites/input-mapping.yaml) | view | 1 | — | — |
+| [CHECK-FM-006 入力対応表をYAMLから再生成](../assurance/tests/suites/input-mapping.yaml) | report | 1 | — | — |
+| [CHECK-FM-007 保持先ありで定義参照が欠落した対応を拒否](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-FM-008 索引に存在しない入れ子の架空IDを拒否](../assurance/tests/suites/input-mapping.yaml) | validate | 1 | — | — |
+| [CHECK-FM-009 未モデル化と保持先指定の矛盾を拒否](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-FM-010 対応台帳への実行済みの混入を拒否](../assurance/tests/suites/input-mapping.yaml) | validate | 1 | — | — |
+| [CHECK-FM-011 要求との紐づけが空の対応を拒否](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-FM-012 負例を復元して整合を確認](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-G-001 差異の分類・根拠・仕様参照を検証](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
 | [CHECK-G-002 全22差異の対応方針を一覧で確認](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-003 未分解の親仕様も含めて要求から差異を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
@@ -157,7 +170,7 @@
 | [CHECK-G-014 受け手付き登録へのLifecycle入口の結合制約を再現](../assurance/tests/suites/gap-management.yaml) | validate | 1 | 受け手を持たない操作 | — |
 | [CHECK-G-015 負例を復元して全体の整合を確認](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
 | [CHECK-G-016 差異ダッシュボードの追加一覧と集計を解決](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
-| [CHECK-G-017 15仕様の人による確認計画を表示](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
+| [CHECK-G-017 19仕様の人による確認計画を表示](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-018 仕様から人による確認計画を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-019 残す証跡が欠落した確認計画を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 1 | — | — |
 | [CHECK-G-020 確認計画と差異の対象不一致を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
@@ -492,3 +505,51 @@
 - 期待結果: 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。
 - 残す証跡: 開催日・対象版・参加者の役割・実施課題・質問回答・再試行結果・残課題を保存する。
 - 限界: 未実施の確認計画。自動テストはこの計画の構造・参照・一覧生成だけを確認する。原要求の充足判定や実施記録を自動作成しない。
+
+### REVIEW-93 写真アプリからの画像選択の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-93.yaml) / [対象仕様](../catalog/specifications/SPEC-R93.yaml) / [差異と確認先](../assurance/gaps/GAP-03.yaml)
+
+- 確認する人: 代表救急隊利用者・画面設計担当・対象端末担当
+- 実施前の合意: 合意した対象端末・OS・ブラウザと、写真アプリまたはカメラの権限設定を記録する。実患者情報を使わず、識別できる架空画像を用意する。
+- 初期条件: 未登録の患者入力画面を開き、架空画像A・B・Cを準備する。画像の最初のアップロード日時と候補一覧を記録する。
+- 操作・確認手順: 写真アプリから、撮影済み画像を1枚または複数枚選んでアップロードする。
+- 期待結果: 1枚と複数枚の選択を実端末で試し、選択画像が候補として登録されることを確認する。
+- 残す証跡: 端末条件、操作順、選んだ候補、候補画像と登録後の画像の対応、画面記録と発生日時、失敗・中断条件を残す。実施日時・担当・結果は別の実施証跡に記録する。
+- 限界: 未実施の計画。YDEのファイル参照の保存は、実アップロード・カメラ起動・サムネイル表示・候補選択の確認とは別。画像10分の境界はSPEC-R51/R16の確認も必要。
+
+### REVIEW-94 入力画面からのカメラ起動と撮影の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-94.yaml) / [対象仕様](../catalog/specifications/SPEC-R94.yaml) / [差異と確認先](../assurance/gaps/GAP-03.yaml)
+
+- 確認する人: 代表救急隊利用者・画面設計担当・対象端末担当
+- 実施前の合意: 合意した対象端末・OS・ブラウザと、写真アプリまたはカメラの権限設定を記録する。実患者情報を使わず、識別できる架空画像を用意する。
+- 初期条件: 未登録の患者入力画面を開き、架空画像A・B・Cを準備する。画像の最初のアップロード日時と候補一覧を記録する。
+- 操作・確認手順: 患者情報入力画面からカメラアプリを起動し、その場で撮影した画像をアップロードする。
+- 期待結果: 対象端末で入力画面から撮影し、撮影した画像が候補へ追加されることを確認する。権限拒否等の仕様は別途確定する。
+- 残す証跡: 端末条件、操作順、選んだ候補、候補画像と登録後の画像の対応、画面記録と発生日時、失敗・中断条件を残す。実施日時・担当・結果は別の実施証跡に記録する。
+- 限界: 未実施の計画。YDEのファイル参照の保存は、実アップロード・カメラ起動・サムネイル表示・候補選択の確認とは別。画像10分の境界はSPEC-R51/R16の確認も必要。
+
+### REVIEW-95 アップロード候補のサムネイル表示の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-95.yaml) / [対象仕様](../catalog/specifications/SPEC-R95.yaml) / [差異と確認先](../assurance/gaps/GAP-03.yaml)
+
+- 確認する人: 代表救急隊利用者・画面設計担当・対象端末担当
+- 実施前の合意: 合意した対象端末・OS・ブラウザと、写真アプリまたはカメラの権限設定を記録する。実患者情報を使わず、識別できる架空画像を用意する。
+- 初期条件: 未登録の患者入力画面を開き、架空画像A・B・Cを準備する。画像の最初のアップロード日時と候補一覧を記録する。
+- 操作・確認手順: アップロードした画像を患者情報入力画面にサムネイル形式で表示する。
+- 期待結果: アップロードした各候補のサムネイルを表示し、画像との対応を確認する。配置・大きさ・読込失敗時の扱いは未確定。
+- 残す証跡: 端末条件、操作順、選んだ候補、候補画像と登録後の画像の対応、画面記録と発生日時、失敗・中断条件を残す。実施日時・担当・結果は別の実施証跡に記録する。
+- 限界: 未実施の計画。YDEのファイル参照の保存は、実アップロード・カメラ起動・サムネイル表示・候補選択の確認とは別。画像10分の境界はSPEC-R51/R16の確認も必要。
+
+### REVIEW-96 登録する画像の最終選択の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-96.yaml) / [対象仕様](../catalog/specifications/SPEC-R96.yaml) / [差異と確認先](../assurance/gaps/GAP-03.yaml)
+
+- 確認する人: 代表救急隊利用者・画面設計担当・対象端末担当
+- 実施前の合意: 合意した対象端末・OS・ブラウザと、写真アプリまたはカメラの権限設定を記録する。実患者情報を使わず、識別できる架空画像を用意する。
+- 初期条件: 未登録の患者入力画面を開き、架空画像A・B・Cを準備する。画像の最初のアップロード日時と候補一覧を記録する。
+- 操作・確認手順: アップロードした画像候補から、最終的に患者情報として登録する画像を選択する。
+- 期待結果: 複数候補から登録対象を選び、登録結果が選択した集合と一致することを確認する。未選択候補の消去・保管条件は別途確認する。
+- 残す証跡: 端末条件、操作順、選んだ候補、候補画像と登録後の画像の対応、画面記録と発生日時、失敗・中断条件を残す。実施日時・担当・結果は別の実施証跡に記録する。
+- 限界: 未実施の計画。YDEのファイル参照の保存は、実アップロード・カメラ起動・サムネイル表示・候補選択の確認とは別。画像10分の境界はSPEC-R51/R16の確認も必要。

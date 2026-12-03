@@ -6,14 +6,16 @@ order: 2003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: ユーザー・QRの4仕様に続き、画像非公開の時間条件を分解し計48仕様へ拡張した。原機能55行の全条件の分解は途中。
-nextAction: 他の原機能行にも子仕様と未分解条件を対応づけ、取り込み漏れを確認する。
+summary: 画像登録の残条件を写真アプリ選択・カメラ起動・サムネイル・最終選択の4仕様に分解した。機能由来の末端仕様は52件、原機能55行の全条件分解は途中。
+nextAction: 入力確認・登録完了・患者詳細等の後続画面と原機能行の残条件を分解する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml
 - catalog/specifications/SPEC-R48.yaml
 - catalog/specifications/SPEC-R49.yaml
 - catalog/specifications/SPEC-R50.yaml
 - assurance/decisions/DEC-10.yaml
+- assurance/decisions/DEC-16.yaml
+- output/input-field-mapping.md
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

@@ -1,0 +1,6 @@
+id: ITEM-DATA-07
+title: 医療機関応対者
+kind: data
+description: ER図の医療機関応対者。氏名・医療機関を保持し医療機関ユーザー作成のために使う。hospital-userの模擬台帳と実認証アカウントを区別する。
+sources:
+- FR-FIELD-ER

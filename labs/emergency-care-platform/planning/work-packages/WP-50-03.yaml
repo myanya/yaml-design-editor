@@ -6,8 +6,8 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 89仕様の判定と39件の実行状態を維持。外部基準の取得・台帳検査を充足と扱わず、SPEC-R64は保留・未実行のまま採用判断4件へ辿れる。
-nextAction: 原仕様の残条件の分解に合わせて評価を追加し、外部基準は採用版・適用範囲の合意後に条項別評価へ進む。
+summary: 既存89判定・39件の実行状態を維持し、画像4仕様は未充足・未実行で追加した。93仕様を管理し、入力20項目の対応を充足判定と区別する。
+nextAction: 後続画面・機能の追加条件を評価へ対応づけ、原仕様と代替モデルの境界を明示する。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml
@@ -18,6 +18,8 @@ evidence:
 - output/verification.md
 - assurance/decisions/DEC-15.yaml
 - output/external-baselines.md
+- assurance/decisions/DEC-16.yaml
+- output/input-field-mapping.md
 references:
 - GAP-21
 - GAP-22

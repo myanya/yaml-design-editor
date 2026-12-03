@@ -1,0 +1,21 @@
+id: INPUT-14
+title: 救急車車両番号
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R40
+sources:
+- FR-F-1-1-2-1
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: listed
+sourceType: QRによる事前設定
+sourceRule: QRから設定し編集不可。
+binding: mapped
+remaining: モデルは選んだ隊の車両番号を登録時に転記。実QR読取と編集不可の画面を再現したものではない。
+review: DEC-16
+modelField: care-case.vehicle
+modelPath: vehicle
+definitionFile: .yde/schemas/business/care-case.yaml

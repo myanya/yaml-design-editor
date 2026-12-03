@@ -1,0 +1,52 @@
+id: patient-input-fields
+name: 患者入力・画面・ER図の対応
+rows:
+  idPattern: INPUT-*
+  schemaIds:
+  - input-field-mapping
+columns:
+- label: 種別
+  path: kind
+  schemaId: input-field-mapping
+- label: 原画面
+  path: screen
+  schemaId: input-field-mapping
+- label: データの目録
+  path: dataItem
+  schemaId: input-field-mapping
+- label: ER図の照合箇所
+  path: erSource
+  schemaId: input-field-mapping
+- label: 照合記録
+  path: review
+  schemaId: input-field-mapping
+- label: 対応する要求
+  path: specifications
+  schemaId: input-field-mapping
+- label: 入力仕様の出典
+  path: sources
+  schemaId: input-field-mapping
+- label: ER図での記載
+  path: erTreatment
+  schemaId: input-field-mapping
+- label: モデル項目の対応
+  path: binding
+  schemaId: input-field-mapping
+- label: YDE定義の項目
+  path: modelField
+  schemaId: input-field-mapping
+- label: 搬送事案からの値の場所
+  path: modelPath
+  schemaId: input-field-mapping
+- label: 項目の定義原本
+  path: definitionFile
+  schemaId: input-field-mapping
+- label: 原仕様の型・入力方法
+  path: sourceType
+  schemaId: input-field-mapping
+- label: 原仕様の条件
+  path: sourceRule
+  schemaId: input-field-mapping
+- label: 残る差異・確認事項
+  path: remaining
+  schemaId: input-field-mapping

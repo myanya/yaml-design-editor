@@ -18,6 +18,7 @@ body: |
   | UX-390 | 仕様、評価、差異等の一括作成が案件専用 | 汎用の土台と利用者の構成部品 |
   | UX-391 | ビュー・レポートの細部を生成後に発見 | 小さな入力で出力形まで検証 |
   | UX-392 | URL名・取得時点・本文の版・採用版が混同される | 内容を固定した外部資料と改版差分 |
+  | UX-393 | 入れ子の値の場所を定義IDと混同 | 実在する親参照・子の場所・来歴を保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -189,6 +190,28 @@ body: |
 
   完了条件: バイト列・取得URL/リダイレクト先・取得時刻・ハッシュを再現可能に保存し、再実行で既存資料を無断上書きしない。改版は新しいアセットと差分になり、元の参照と評価を保持する。403やエラーページを成功成果物にしない。SDKなしでも通常のYAMLとファイルで閲覧・参照でき、manifestから内容の一致を検証できる。
   現物: [追加取得記録](../labs/emergency-care-platform/sources/external-manifest-2026-12-01.json)、[取得失敗記録](../labs/emergency-care-platform/sources/external-retrieval-2026-12-01.yaml)、[版候補と採用判断](../labs/emergency-care-platform/catalog/standards/STD-01.yaml)。
+
+  #### 10. 入れ子項目を架空のIDにしない（UX-393）
+
+  患者入力のJCSは`care-case`の`vitals.jcs`に保存する。しかしYDEの定義索引に載る項目は`care-case.vitals`で、型`care-types#バイタル`の子に`care-case.vitals.jcs`というIDはない。
+
+  ```python
+  # 提案。YDEのgenerate --modelが示す型・declarationsを利用する。
+  field = business.entity("care-case").field("vitals.jcs")
+  mapping.bind(field)  # 親の参照、値の場所、宣言元をまとめて出力
+  ```
+
+  案件の入力対応文書への出力例（他の必須項目は省略）:
+
+  ```yaml
+  modelField: care-case.vitals
+  modelPath: vitals.jcs
+  definitionFile: .yde/schemas/business/care-types.yaml
+  ```
+
+  期待する診断: `vitals.unknown`は型を解いた子項目に存在しないと示す。親の参照が消えた場合は生成元の呼出箇所へ戻す。同じ型を別の場所でも使う場合、型の宣言元と利用箇所を両方保持する。スキーマ・ビュー・レポートの名前を安易に同じIDへ揃えず、索引上の衝突もYDEで検査する。
+  完了条件: ネイティブ参照可能な要素は参照として出力し、索引にない子項目は親参照・値の場所・宣言元の組にする。YDEの生成モデルで子項目の存在を確認でき、改名・削除時の古い対応を診断する。原資料の名称や型の記載、未確定条件をモデルの名前・型で上書きしない。対応表の作成だけで適合判定や実行済みを更新しない。
+  現物: [JCSの対応](../labs/emergency-care-platform/catalog/input-fields/INPUT-05.yaml)、[入れ子を照合する検証](../labs/emergency-care-platform/assurance/tests/suites/input-mapping.yaml)、[対応台帳のスキーマ](../labs/emergency-care-platform/.yde/schemas/assurance/input-field-mapping.yaml)。
 
   #### 次に設計するときの判断点
 

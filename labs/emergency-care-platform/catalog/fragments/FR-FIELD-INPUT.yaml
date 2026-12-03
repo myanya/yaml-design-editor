@@ -1,0 +1,10 @@
+id: FR-FIELD-INPUT
+title: 患者入力項目と操作条件
+source: SRC-03
+pdfPage: 1
+location: 機能1-1-2-1〜6（患者入力画面）
+disposition: reference
+review: reviewed
+reason: 入力値・選択・画面切替・画像取得を区別する。救急隊への2025-02-16の名称変更も備考から保持する。
+notes: DEC-16。本文と描画を照合した記載箇所の記録。全資料・全項目の照合完了ではない。
+printedPage: '1'

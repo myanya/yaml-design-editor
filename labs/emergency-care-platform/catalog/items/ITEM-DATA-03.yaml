@@ -1,6 +1,7 @@
 id: ITEM-DATA-03
 title: 医療機関
 kind: data
-description: 医療機関名・メール・二次医療圏。hospitalへ対応。ユーザーは未実装。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+description: 医療機関名・メール・二次医療圏をhospitalで保持する。医療機関ユーザーの模擬台帳は実装済みだが実認証の発行失効はGAP-11に残る。ER図は代表項目で、二次医療圏の未記載を要求の削除としない。
 sources:
 - FR-F-2-1-1-1
+- FR-FIELD-ER

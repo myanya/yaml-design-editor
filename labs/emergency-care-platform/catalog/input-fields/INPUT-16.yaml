@@ -1,0 +1,23 @@
+id: INPUT-16
+title: 通知先の二次医療圏
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R27
+- SPEC-R39
+- SPEC-R46
+sources:
+- FR-F-1-1-2-6
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 複数選択型
+sourceRule: 参加医療機関が属する全医療圏を候補とし、初期状態ですべて選択する。
+binding: mapped
+remaining: モデルは医療圏参照配列。画面上の選択部品と空選択時の取り扱いを区別して確認する。
+review: DEC-16
+modelField: care-case.medicalAreas
+modelPath: medicalAreas
+definitionFile: .yde/schemas/business/care-case.yaml

@@ -1,0 +1,21 @@
+id: INPUT-07
+title: 呼吸
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R35
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 数値型
+sourceRule: バイタル欄で数値を入力する。
+binding: mapped
+remaining: 単位・許容範囲・桁数は記載箇所では未確定。一般的な医療知識から補わない。
+review: DEC-16
+modelField: care-case.vitals
+modelPath: vitals.respiration
+definitionFile: .yde/schemas/business/care-types.yaml

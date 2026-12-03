@@ -1,0 +1,25 @@
+id: INPUT-17
+title: 患者に添付する画像
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R51
+- SPEC-R93
+- SPEC-R94
+- SPEC-R95
+- SPEC-R96
+sources:
+- FR-F-1-1-2-3
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: attachment
+sourceType: 画像・複数枚
+sourceRule: 写真アプリ選択またはカメラ撮影、候補サムネイル、最終選択を経て登録する。最初の画像から10分の期限を持つ。
+binding: mapped
+remaining: モデルは模擬画像のファイル参照配列。アップロード候補と保存画像の区別、実撮影・サムネイル・実ファイルの保護は未実現。
+review: DEC-16
+modelField: care-case.images
+modelPath: images
+definitionFile: .yde/schemas/business/care-case.yaml

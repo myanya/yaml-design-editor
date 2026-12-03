@@ -37,3 +37,6 @@ sections:
 - id: external-standards
   label: 外部基準の版・適用判断
   view: external-standards
+- id: input-fields
+  label: 患者入力・画面・ER図の対応
+  view: patient-input-fields

@@ -1,0 +1,24 @@
+id: input-relations
+kind: relations
+relations:
+- name: input-screen
+  label: 入力する原画面
+  inverseLabel: 入力項目と制御
+  source:
+  - input-field-mapping
+  target:
+  - catalog-item
+- name: input-specification
+  label: 入力の要求仕様
+  inverseLabel: 入力・画面・ERの対応
+  source:
+  - input-field-mapping
+  target:
+  - specification
+- name: input-model-field
+  label: 値の保持先
+  inverseLabel: 原資料の入力項目
+  source:
+  - input-field-mapping
+  target:
+  - yde-field

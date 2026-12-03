@@ -3,7 +3,7 @@ title: 専用画面と表示条件
 kind: presentation
 impact: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 alternative: YDEのフォーム・操作・一覧で代表手順を再現する。
-remaining: QR・カメラ・画像・端末別配置・リロード・全項目の表示・取り下げボタン文言は未検証。
+remaining: 患者入力の20項目・制御を照合し、画像取得・サムネイル・最終選択を4仕様へ分解した。QR・カメラ・画像候補・端末別配置・リロード・各項目の表示・取り下げ文言の専用UIは未実現または未検証。
 owner: 依頼者・後続設計担当
 revisit: 画面仕様の全件分解と生成UIの設計時
 specifications:
@@ -18,6 +18,10 @@ specifications:
 - SPEC-R38
 - SPEC-R40
 - SPEC-R46
+- SPEC-R93
+- SPEC-R94
+- SPEC-R95
+- SPEC-R96
 causes:
 - not-started
 handling: alternative-model
@@ -26,5 +30,7 @@ models:
 - care-dashboard
 basis:
 - assurance/DASHBOARD.md
+- assurance/decisions/DEC-16.yaml
+- output/input-field-mapping.md
 confirmation: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
-nextAction: WP-20-04で図・項目を照合し、必要なUIと実現方法を再判定する。
+nextAction: 入力対応台帳を起点に対象端末と専用UIの確認条件を合意し、画像4仕様の確認計画を実施する。後続画面の未分解条件もWP-20-03/04で照合する。

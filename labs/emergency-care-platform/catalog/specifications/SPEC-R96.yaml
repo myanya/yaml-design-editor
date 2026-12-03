@@ -1,0 +1,14 @@
+id: SPEC-R96
+title: 登録する画像の最終選択
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-3
+sources:
+- FR-F-1-1-2-3
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+statement: アップロードした画像候補から、最終的に患者情報として登録する画像を選択する。
+acceptance: 複数候補から登録対象を選び、登録結果が選択した集合と一致することを確認する。未選択候補の消去・保管条件は別途確認する。
+notes: DEC-16。模擬画像のファイル参照を保持するモデルと、実端末の画像取得・候補選択の画面を区別する。画像期限はSPEC-R51/R16で別評価する。

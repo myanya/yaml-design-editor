@@ -1,0 +1,70 @@
+id: patient-input-mapping
+name: 患者入力と画面・ER図・業務モデルの対応
+description: 保持先の存在と要求の充足は別。ER図にない項目を不要と判断しない。
+build:
+  items:
+    $each:
+      $view: patient-input-fields
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      kind:
+        $map:
+          $copy: values.種別
+        $using:
+          value: 入力・設定値
+          control: 画面の制御
+      screen:
+        $copy: values.原画面
+      dataItem:
+        $copy: values.データの目録
+      erSource:
+        $copy: values.ER図の照合箇所
+      review:
+        $copy: values.照合記録
+      specifications:
+        $each: values.対応する要求
+        $build:
+          value:
+            $copy: .
+      sources:
+        $each: values.入力仕様の出典
+        $build:
+          value:
+            $copy: .
+      erTreatment:
+        $map:
+          $copy: values.ER図での記載
+        $using:
+          listed: 代表項目に記載
+          not-shown: 図に記載なし（不要とは判断しない）
+          renamed: 旧名称が記載
+          attachment: 添付ファイルの関係
+      binding:
+        $map:
+          $copy: values.モデル項目の対応
+        $using:
+          mapped: 値の保持先あり（充足判定とは別）
+          unmodeled: 保持先なし・専用UI未実装
+      modelField:
+        $first:
+        - $copy: values.YDE定義の項目
+        - —
+      modelPath:
+        $first:
+        - $copy: values.搬送事案からの値の場所
+        - —
+      definitionFile:
+        $first:
+        - $copy: values.項目の定義原本
+        - —
+      sourceType:
+        $copy: values.原仕様の型・入力方法
+      sourceRule:
+        $copy: values.原仕様の条件
+      remaining:
+        $copy: values.残る差異・確認事項
+template: input-field-mapping.md
+output: output/input-field-mapping.md

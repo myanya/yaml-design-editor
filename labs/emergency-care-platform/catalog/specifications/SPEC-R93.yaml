@@ -1,0 +1,14 @@
+id: SPEC-R93
+title: 写真アプリからの画像選択
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-3
+sources:
+- FR-F-1-1-2-3
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+statement: 写真アプリから、撮影済み画像を1枚または複数枚選んでアップロードする。
+acceptance: 1枚と複数枚の選択を実端末で試し、選択画像が候補として登録されることを確認する。
+notes: DEC-16。模擬画像のファイル参照を保持するモデルと、実端末の画像取得・候補選択の画面を区別する。画像期限はSPEC-R51/R16で別評価する。

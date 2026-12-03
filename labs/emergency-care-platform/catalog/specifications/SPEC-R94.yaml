@@ -1,0 +1,14 @@
+id: SPEC-R94
+title: 入力画面からのカメラ起動と撮影
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-3
+sources:
+- FR-F-1-1-2-3
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+statement: 患者情報入力画面からカメラアプリを起動し、その場で撮影した画像をアップロードする。
+acceptance: 対象端末で入力画面から撮影し、撮影した画像が候補へ追加されることを確認する。権限拒否等の仕様は別途確定する。
+notes: DEC-16。模擬画像のファイル参照を保持するモデルと、実端末の画像取得・候補選択の画面を区別する。画像期限はSPEC-R51/R16で別評価する。

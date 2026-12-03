@@ -1,0 +1,21 @@
+id: INPUT-02
+title: 性別
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R34
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: listed
+sourceType: 単一選択型
+sourceRule: 性別を一つ選ぶ。ガイドの表示例だけを全選択肢とは扱わない。
+binding: mapped
+remaining: モデルは自由文字列。全選択肢と未選択の意味を確定する。
+review: DEC-16
+modelField: care-case.sex
+modelPath: sex
+definitionFile: .yde/schemas/business/care-case.yaml

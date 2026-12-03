@@ -1,0 +1,18 @@
+id: INPUT-20
+title: 和暦/西暦入力の切替
+kind: control
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R38
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 暦入力方式の選択
+sourceRule: 生年月日を和暦または西暦で入力する。
+binding: unmodeled
+remaining: モデルは日付値のみ保持。元号・暦の入力方式・変換の専用UIは未実現。
+review: DEC-16

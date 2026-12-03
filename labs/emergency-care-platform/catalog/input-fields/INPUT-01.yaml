@@ -1,0 +1,21 @@
+id: INPUT-01
+title: 氏名
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R33
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: listed
+sourceType: テキスト型
+sourceRule: 傷病者の氏名を入力する。取得困難な患者情報は省略可能。
+binding: mapped
+remaining: 文字数・許容文字の追加制約は資料から確定していない。
+review: DEC-16
+modelField: care-case.patientName
+modelPath: patientName
+definitionFile: .yde/schemas/business/care-case.yaml

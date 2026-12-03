@@ -6,8 +6,8 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 15仕様の確認計画に加え、外部基準4件をGAP-17へ結び付け、取得済み・未取得と確認先を整理した。業務10エンティティ・26操作・13閲覧の実行範囲は維持。
-nextAction: 次の機能・画面の追加分を実行モデルまたは根拠・確認先付きの差異へ対応づける。基準条項の実現性は採用版確定後に評価する。
+summary: 画像4仕様をGAP-03と未実施の確認計画へ対応づけた。既存の模擬ファイル保持と実撮影・候補選択を区別する。20項目の保持先をYDEの業務モデルから照合する。
+nextAction: 次の機能・画面の分解に合わせ、実行モデルと差異の対応を再点検する。画像取得と専用UIの対象端末・条件は依頼者と確認する。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
@@ -16,6 +16,8 @@ evidence:
 - output/verification.md
 - assurance/decisions/DEC-15.yaml
 - output/external-baselines.md
+- assurance/decisions/DEC-16.yaml
+- output/input-field-mapping.md
 references:
 - GAP-03
 - GAP-06

@@ -1,6 +1,8 @@
 id: ITEM-DATA-01
 title: 患者情報
 kind: data
-description: 患者の入力情報と状態。care-caseへ対応。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+description: 患者入力と搬送状態をcare-caseへ対応づける。患者入力の17項目・3制御はINPUT-01〜20でER図・原機能・保持先を照合。ER図の代表項目にないバイタル等も機能一覧の要求として保持する。後続画面・全データ項目の照合完了ではない。
 sources:
 - FR-F-1-1-2-2
+- FR-FIELD-ER
+- FR-FIELD-INPUT

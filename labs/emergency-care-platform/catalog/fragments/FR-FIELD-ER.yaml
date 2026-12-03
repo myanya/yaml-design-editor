@@ -1,0 +1,10 @@
+id: FR-FIELD-ER
+title: ER図の患者情報・添付画像と代表項目
+source: SRC-05
+pdfPage: 2
+location: ER図・患者情報オブジェクト・ファイル・凡例
+disposition: reference
+review: reviewed
+reason: 図の凡例は代表項目。患者の氏名・性別・生年月日・主訴と救急隊情報、搬送管理を確認。図にないバイタル等を禁止・不要と解釈しない。
+notes: DEC-16。本文と描画を照合した記載箇所の記録。全資料・全項目の照合完了ではない。
+printedPage: '2'

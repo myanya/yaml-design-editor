@@ -1,0 +1,12 @@
+id: RUN-YAML-10
+title: 患者入力・画面・ER図の対応と画像4仕様追加後の業務モデル全件検証
+recordedAt: '2026-12-03T08:58:31'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-10.json
+command: scratchpad/emergency-care-fields/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py
+  --output scratchpad/emergency-care-fields/final.json
+scope: 入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計274手順と検証器の負例5ケース。患者入力20項目・制御の参照、18件の実モデル保持先、要求と原画面からの逆引き、一覧生成、欠落・矛盾の拒否を確認。モデルは変更せず、既存89判定・39件の実行状態を維持して39評価の証跡を更新。追加の画像4仕様は未充足・未実行。全93件の内訳は充足18・部分充足21・未充足31・保留8・未評価15。26操作・13閲覧と要求121組、22差異・仕様96組を追跡する。人による19確認計画、外部基準4件の確認待ちを保持。元の9資料と追加9ファイルのハッシュを検証。sourcesHashは従来の取得記録そのもの、追加manifestと取得失敗記録の版はJSON証跡のhashes.sourcesに保持。入力の保持先や構造検査を原画面の再現・要求の充足と扱わない。実SMS/GPS/認証、写真アプリ・撮影・サムネイル・最終選択、全条項照合、実端末での確認・訓練、追加一覧のGUIクリックは未検証。SDK要望は未実装のバックログであり本実行証跡の対象外。

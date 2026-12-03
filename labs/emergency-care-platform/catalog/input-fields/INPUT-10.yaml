@@ -1,0 +1,21 @@
+id: INPUT-10
+title: 血圧 - 拡張期
+kind: value
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R35
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 数値型
+sourceRule: 拡張期を収縮期と別の数値として入力する。
+binding: mapped
+remaining: 単位・上下関係・許容範囲は記載箇所では未確定。
+review: DEC-16
+modelField: care-case.vitals
+modelPath: vitals.diastolic
+definitionFile: .yde/schemas/business/care-types.yaml

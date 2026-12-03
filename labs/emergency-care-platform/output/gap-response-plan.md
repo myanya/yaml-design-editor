@@ -10,7 +10,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 |---|---|---|---|---|---|
 | [GAP-01 本人確認とアクセス制御](../assurance/gaps/GAP-01.yaml) | 認証・認可 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。 |
 | [GAP-02 SMS・サイト内通知](../assurance/gaps/GAP-02.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | SMSとサイト通知の接点・結果・失敗時の運用を設計する。 |
-| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | WP-20-04で図・項目を照合し、必要なUIと実現方法を再判定する。 |
+| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 入力対応台帳を起点に対象端末と専用UIの確認条件を合意し、画像4仕様の確認計画を実施する。後続画面の未分解条件もWP-20-03/04で照合する。 |
 | [GAP-04 時刻による公開停止](../assurance/gaps/GAP-04.yaml) | 実行環境 | 外部基盤・運用が必要 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。 |
 | [GAP-05 位置情報と外部地図](../assurance/gaps/GAP-05.yaml) | 外部連携 | 詳細化・実装が未着手 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・後続設計担当 | GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。 |
 | [GAP-06 業務モデルの未実装範囲](../assurance/gaps/GAP-06.yaml) | 未実装 | 詳細化・実装が未着手  | 詳細化未着手 | 依頼者・後続設計担当 | WP-20-03の追加分をWP-40-06で再点検する。 |
@@ -85,7 +85,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 
-対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml)
+対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml)
 
 分類の根拠: 専用画面の全条件は未分解で、汎用フォームとの差がある。試していない条件をYDEの制約に分類しない。
 
@@ -93,9 +93,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: care-dashboard
 
-残る差異: QR・カメラ・画像・端末別配置・リロード・全項目の表示・取り下げボタン文言は未検証。
+残る差異: 患者入力の20項目・制御を照合し、画像取得・サムネイル・最終選択を4仕様へ分解した。QR・カメラ・画像候補・端末別配置・リロード・各項目の表示・取り下げ文言の専用UIは未実現または未検証。
 
-根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md)
+根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) [assurance/decisions/DEC-16.yaml](../assurance/decisions/DEC-16.yaml) [output/input-field-mapping.md](../output/input-field-mapping.md)
 
 確認先: 依頼者・後続設計担当
 
@@ -103,7 +103,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 確認する内容と証跡: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
 
-次の作業: WP-20-04で図・項目を照合し、必要なUIと実現方法を再判定する。
+次の作業: 入力対応台帳を起点に対象端末と専用UIの確認条件を合意し、画像4仕様の確認計画を実施する。後続画面の未分解条件もWP-20-03/04で照合する。
 
 ### GAP-04 時刻による公開停止
 
@@ -597,6 +597,10 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) | true | 生年月日は和暦・西暦を選択して入力する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | true | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) | true | 参加医療機関の属する二次医療圏から複数を選ぶ。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) | true | 写真アプリから、撮影済み画像を1枚または複数枚選んでアップロードする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) | true | 患者情報入力画面からカメラアプリを起動し、その場で撮影した画像をアップロードする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) | true | アップロードした画像を患者情報入力画面にサムネイル形式で表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) | true | アップロードした画像候補から、最終的に患者情報として登録する画像を選択する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | true | 登録から48時間経過した事案を医療機関へ非表示にする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | true | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | true | 画像は最初の画像がアップロードされてから10分間を有効期間とし、10分経過時点で非公開にする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |

@@ -1,0 +1,9 @@
+id: FR-FIELD-GUIDE
+title: 患者情報の省略と画像登録の説明
+source: SRC-07
+pdfPage: 1
+location: 救急隊向け簡易ガイド・オモテ
+disposition: reference
+review: reviewed
+reason: 取得困難な患者情報は未入力で登録できる。バイタル等を画像でも登録できる。表示例から性別・JCS等の選択肢全体を推定しない。
+notes: DEC-16。本文と描画を照合した記載箇所の記録。全資料・全項目の照合完了ではない。

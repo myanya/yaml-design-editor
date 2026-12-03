@@ -1,0 +1,11 @@
+id: UX-393
+title: 入れ子項目の参照を定義ID・値の場所・来歴で扱いたい
+status: todo
+kind: dev
+origin_on: '2026-12-03'
+origin: 救急医療ラボの入力項目・ER図・業務モデルの照合
+body: care-case.vitalsはyde-fieldとして参照できるが、入れ子のjcsをcare-case.vitals.jcsというIDにすると参照先がない。入力対応台帳では親の定義参照、値の場所vitals.jcs、定義原本care-types.yamlを組で記録した。SDKでは存在する定義IDを使い、架空のIDを生成せず子項目の場所と来歴を保ちたい。
+memo: テーマT-05の10に入力・出力・診断・完了条件を記載。生成モデルが持つdeclarationsと型解決を利用し、YDEの索引規則をSDKで再実装しない。値の保持先を紐づけても要求の充足へ自動変更しない。
+theme: T-05
+features:
+- C-21

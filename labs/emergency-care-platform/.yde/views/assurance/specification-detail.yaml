@@ -75,3 +75,21 @@ sections:
       path: owner
     - label: 次の作業
       path: nextAction
+- label: 入力項目・画面・ER図の対応
+  backlinks:
+    relation: input-specification
+    schemaIds:
+    - input-field-mapping
+    columns:
+    - label: 原画面
+      path: screen
+    - label: ER図での記載
+      path: erTreatment
+    - label: YDE定義の項目
+      path: modelField
+    - label: 搬送事案からの値の場所
+      path: modelPath
+    - label: 原仕様の条件
+      path: sourceRule
+    - label: 残る差異・確認事項
+      path: remaining

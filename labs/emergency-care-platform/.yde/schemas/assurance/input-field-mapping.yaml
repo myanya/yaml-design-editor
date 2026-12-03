@@ -1,0 +1,236 @@
+id: input-field-mapping
+name: 入力項目・画面・ER図の対応
+kind: document
+match: catalog/input-fields/*.yaml
+filePattern: catalog/input-fields/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: input-field-mapping
+    defines: true
+  fields:
+  - key: id
+    label: 対応ID
+    type: id
+    pattern: INPUT-[0-9]{2}
+    required: true
+  - key: title
+    label: 原資料の項目・制御名
+    type: line
+    role: title
+    required: true
+  - key: kind
+    label: 種別
+    type: enum
+    values:
+    - value: value
+      label: 入力・設定値
+    - value: control
+      label: 画面の制御
+    required: true
+  - key: screen
+    label: 原画面
+    type: ref
+    idPatterns:
+    - ITEM-SCREEN-*
+    required: true
+    relation: input-screen
+  - key: dataItem
+    label: データの目録
+    type: ref
+    idPatterns:
+    - ITEM-DATA-*
+    required: true
+  - key: erSource
+    label: ER図の照合箇所
+    type: ref
+    idPatterns:
+    - FR-*
+    required: true
+  - key: review
+    label: 照合記録
+    type: ref
+    idPatterns:
+    - DEC-*
+    required: true
+  - key: specifications
+    label: 対応する要求
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: input-specification
+  - key: sources
+    label: 入力仕様の出典
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - FR-*
+  - key: erTreatment
+    label: ER図での記載
+    type: enum
+    required: true
+    values:
+    - value: listed
+      label: 代表項目に記載
+    - value: not-shown
+      label: 図に記載なし（不要とは判断しない）
+    - value: renamed
+      label: 旧名称が記載
+    - value: attachment
+      label: 添付ファイルの関係
+  - key: binding
+    label: モデル項目の対応
+    type: enum
+    required: true
+    values:
+    - value: mapped
+      label: 値の保持先あり（充足判定とは別）
+    - value: unmodeled
+      label: 保持先なし・専用UI未実装
+  - key: modelField
+    label: YDE定義の項目
+    type: ref
+    idPatterns:
+    - care-case.*
+    relation: input-model-field
+  - key: modelPath
+    label: 搬送事案からの値の場所
+    type: line
+  - key: definitionFile
+    label: 項目の定義原本
+    type: file
+  - key: sourceType
+    label: 原仕様の型・入力方法
+    type: text
+    required: true
+  - key: sourceRule
+    label: 原仕様の条件
+    type: text
+    required: true
+  - key: remaining
+    label: 残る差異・確認事項
+    type: text
+    required: true
+constraints:
+- id: input-needs-specifications
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: specifications
+    empty: true
+  expect: absent
+  level: error
+  message: 入力対応には要求仕様と出典を1件以上指定してください。
+- id: input-needs-sources
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: sources
+    empty: true
+  expect: absent
+  level: error
+  message: 入力対応には要求仕様と出典を1件以上指定してください。
+- id: input-mapped-modelField
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: binding
+    equals: mapped
+  - of: f
+    path: modelField
+    empty: true
+  expect: absent
+  level: error
+  message: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。
+- id: input-unmodeled-modelField
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: binding
+    equals: unmodeled
+  - of: f
+    path: modelField
+    empty: false
+  expect: absent
+  level: error
+  message: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。
+- id: input-mapped-modelPath
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: binding
+    equals: mapped
+  - of: f
+    path: modelPath
+    empty: true
+  expect: absent
+  level: error
+  message: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。
+- id: input-unmodeled-modelPath
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: binding
+    equals: unmodeled
+  - of: f
+    path: modelPath
+    empty: false
+  expect: absent
+  level: error
+  message: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。
+- id: input-mapped-definitionFile
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: binding
+    equals: mapped
+  - of: f
+    path: definitionFile
+    empty: true
+  expect: absent
+  level: error
+  message: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。
+- id: input-unmodeled-definitionFile
+  match:
+  - node:
+      entity: input-field-mapping
+      bind: f
+  where:
+  - of: f
+    path: binding
+    equals: unmodeled
+  - of: f
+    path: definitionFile
+    empty: false
+  expect: absent
+  level: error
+  message: モデル対応の有無と定義参照・値の場所・定義原本を揃えてください。

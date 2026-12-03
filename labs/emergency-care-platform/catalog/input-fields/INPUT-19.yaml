@@ -1,0 +1,21 @@
+id: INPUT-19
+title: JCS/GCS入力方式の切替
+kind: control
+screen: ITEM-SCREEN-1-1-2-1
+dataItem: ITEM-DATA-01
+specifications:
+- SPEC-R37
+sources:
+- FR-F-1-1-2-2
+- FR-FIELD-INPUT
+- FR-FIELD-GUIDE
+erSource: FR-FIELD-ER
+erTreatment: not-shown
+sourceType: 入力方式の切替
+sourceRule: ボタンでJCSとGCSの入力方式を切り替える。
+binding: mapped
+remaining: モデルの列挙値JCS/GCSの保持は画面切替の実現ではない。両方の値がある場合の扱いは未確定。
+review: DEC-16
+modelField: care-case.vitals
+modelPath: vitals.consciousnessScale
+definitionFile: .yde/schemas/business/care-types.yaml
