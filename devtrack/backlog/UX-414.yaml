@@ -1,0 +1,19 @@
+id: UX-414
+title: todos-sysdev で、同じ項目に、順だけ違う同じ残す値の一覧を 2 つのオーバーライドで書くと、競合で止まる
+status: todo
+kind: usability
+origin_on: 2026-12-03
+origin: 選択肢を絞るオーバーライド（values）の独立レビュー（9f46afc..4e79d58）の指摘 C-3
+memo: |-
+  対象: samples/todos-sysdev の、項目の選択肢を絞るオーバーライド（set の values＝残す値の一覧）。
+  再現: design/basic/inputs/entities/ の入力に、次の 2 件を書いて、generate <ws> basic-entities を実行する。
+    {id: COR-900, target: FLD-todo.history.item.from, set: {values: [OPEN, IN_PROGRESS, SUSPENDED]}, reason: …}
+    {id: COR-901, target: FLD-todo.history.item.from, set: {values: [SUSPENDED, IN_PROGRESS, OPEN]}, reason: …}
+  結果: 「basic-entities.checks: 変換「basic-entities-checks」の $compose（(root)）: 「FLD-todo.history.item.from」の values に異なる個別指定 があります（根拠: COR-900、COR-901）」で止まる。
+  同じ順で書いた 2 件（どちらも [OPEN, IN_PROGRESS, SUSPENDED]）は、通る。
+  残す値の順は、結果に影響しない（レコードには、業務モデルの順で残る）ので、意味の同じ指定が、書いた順の違いだけで競合になる。
+  直すなら: 合成（$compose）に渡す前に、残す値の一覧を、業務モデルの順に並べ直す（根拠 origins には、書いた一覧のまま残す決まりなので、合成に渡す値と、根拠に残す値を分ける）。
+  合成は、検査（field-checks）と、レコードの組み立ての 2 か所にあるので、小さな修正にはならなかった。
+  確認の方法: 作業用コピーで、CLI の generate（basic-entities まで）を実行した。
+features:
+  - C-21

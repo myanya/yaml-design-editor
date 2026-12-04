@@ -1,0 +1,19 @@
+id: UX-417
+title: 規則ライブラリが、ほかの規則ライブラリの規則を呼べないので、同じ処理を 2 つのライブラリに書くことになる
+status: todo
+kind: spec
+origin_on: 2026-12-03
+origin: 選択肢を絞るオーバーライド（values）の独立レビュー（9f46afc..4e79d58）の指摘 B-5（重複の整理）で、「残す値で絞る」を 1 つの規則にしようとしたとき
+memo: |-
+  今の動作: 規則ライブラリ（kind: library）は、uses を書けない（「規則ライブラリは、ほかの規則ライブラリを取り込めません」）。
+  ライブラリの規則が $apply で呼べるのは、同じライブラリの規則だけで、ほかのライブラリの規則を呼ぶと、読み込みのエラーになる（「規則「…」が rules にありません」）。
+  取り込む定義が、両方のライブラリを uses に書いていても、同じ。
+  起きたこと: samples/todos-sysdev の「残す値で絞る」（業務モデルの選択肢のうち、オーバーライドの残す値だけを残す）は、項目のレコードを作る規則（basic-values の value）と、
+  操作の入力のレコードを作る側（basic-choices の choice-values。basic-operations が呼ぶ）の 2 か所にある。
+  basic-values は、basic-types・basic-classes・basic-entities が取り込み、basic-choices は、basic-entities・basic-operations・basic-rules・basic-queries が取り込む。
+  value から choice-values を呼べないので、同じ形を 2 つ持ったままにした（コメントで相互に示し、テストが、項目と入力を同じ値に絞った結果を比べる）。
+  1 つにするには、どちらかのライブラリへ規則を寄せて、basic-operations が basic-values も取り込む形になるが、同じ名前の規則（type-ref）が重なるので、名前の変更も要る。
+  判断が要る点: 規則ライブラリが、ほかの規則ライブラリを取り込めるようにするか（循環の検査と、同じ名前の規則の扱いが要る）。いまの制限のままにして、ライブラリの分け方で避けるか。
+  確認の方法: 作業用コピーで、basic-values の value から choice-values を呼ぶ形と、basic-values に uses を書く形を試し、どちらも読み込みのエラーになることを確かめた。
+features:
+  - C-21

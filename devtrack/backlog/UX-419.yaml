@@ -1,0 +1,22 @@
+id: UX-419
+title: todos-sysdev で、型・区分・エンティティへの入力を複数のファイルに分けると、入力バリデーションのエラーの場所が、書いたファイルと違うファイルと番号で出る
+status: todo
+kind: usability
+origin_on: 2026-12-04
+origin: 選択肢を絞るオーバーライド（values）の独立レビュー（9f46afc..4e79d58）の修正で、入力バリデーションのテストの期待値を、エラーの一覧の比較に寄せたとき
+memo: |-
+  対象: samples/todos-sysdev の、型・区分・エンティティへの入力（design/basic/inputs/entities/corrections*.yaml・additions*.yaml の COR-・SPC-・ADD-）。入力は、複数のファイルに分けて書ける。
+  入力バリデーション（変換定義 basic-document-input-gate）は、すべてのファイルの分を、入力ビューの行から、1 つの文書の形（design/basic/inputs/entities/corrections.yaml と additions.yaml）にまとめて検証する。
+  再現: design/basic/inputs/entities/corrections-test.yaml に、次の 1 件を書いて、generate <ws> basic-document-input-gate を実行する（corrections.yaml の corrections は空のまま）。
+    corrections: [{id: COR-901, target: FLD-todo.title, set: {label: 件名2}, reason: 2026}]
+  結果: 「design/basic/inputs/entities/corrections.yaml:[corrections, 0]: オーバーライド COR-901 の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）」。
+  書いたのは corrections-test.yaml だが、場所は corrections.yaml と出る。番号（[corrections, 0]）は、すべてのファイルの分を並べた順の番号で、書いたファイルの中の番号ではない。
+  文面に入力の ID（COR-901）が出るので、ID で探せば見つかる。ID が読めない要素は、入力ビューの行にならないので、ここには出ない（UX-411）。
+  操作・画面・メッセージへの入力（1 ファイルずつ）は、書いたファイルと番号で出る。
+  判断が要る点: エラーの場所を、入力ビューの行の出どころ（ファイルと場所）で出せるようにするか（まとめた文書の検証の場所を、元の文書の場所へ戻す仕組みが要る）。
+  文面に、書いたファイルの名前を足す（入力ビューの行にファイルの場所があれば、条件の文面の穴に入れる）だけにするか。UX-411 の対応（ファイル全体を読んで検証する）を採ると、この件も消える。
+  確認の方法: 作業用コピーで、CLI の generate（basic-document-input-gate まで）を実行した。
+features:
+  - C-21
+related:
+  - UX-411

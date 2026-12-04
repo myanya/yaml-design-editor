@@ -1,0 +1,23 @@
+id: UX-415
+title: todos-sysdev で、名前の無い型（id・string・enum を項目に直接書く）のエンティティを足すと、全体の生成が、原因の分からない文面で止まる
+status: todo
+kind: usability
+origin_on: 2026-12-03
+origin: 選択肢を絞るオーバーライド（values）の独立レビュー（9f46afc..4e79d58）の指摘 B-4・C-8（試験用の業務モデルが、全体の生成で止まる原因の調査）
+memo: |-
+  対象: samples/todos-sysdev の詳細設計（テーブル）。列の SQL の型は、型対応表（design/detail/inputs/tables/sql-types.yaml）の SQL-論理型 を参照する。
+  型対応表にあるのは、名前付きの型（SQL-common.…）と、SQL-text・SQL-boolean・SQL-seq・SQL-key・SQL-int だけで、名前の無い id・string・enum の型対応（SQL-id・SQL-string・SQL-enum）は無い。
+  サンプルの業務モデルは、エンティティの項目に、名前付きの型だけを使っているので、いまは影響が無い。
+  再現 1（子のテーブルを持つエンティティ）: 業務モデルに、項目を {key: id, type: id} と {key: marks, type: array, item: {type: object, fields: […]}} で書いたエンティティを足して、全体の generate を実行する。
+    結果: 「detail-tables: 変換「detail-tables」の $compose（tables[5].changes[0].set.columns[0]）.changes[0].set には変更する属性を書きます」で止まる。
+    原因: 明細テーブルの親のキーの列（COL-…_marks.…_id。導出元の項目を持たず、sqlType は SQL-id）に、次の段へ渡す値（規則 carried-values の base・maxLength・default）が 1 つも決まらず、
+    $compose の変更の set が空になる。文面には、列の ID も、足りない型対応（SQL-id）も出ない。
+  再現 2（名前の無い enum の項目だけ）: 名前付きの型だけのエンティティに、{key: tone, type: enum, values: [x, y]} を足して、全体の generate を実行する。
+    結果: detail-tables は通り、application-data-model が「必須項目「sql」が未設定です」、system-final が「参照「SQL-enum」（tables[1].columns[2].sqlType）を解決できません」で止まる。
+  どちらも、型に名前を付けて（definitions に書いて）、型対応表に SQL-<スキーマ>.<型> を足すと、全体の生成が通る（試験用のエンティティで確認した）。
+  判断が要る点: 名前の無い id・string・enum の型対応を、型対応表に足す（現在の生成物の tables.yaml の mappings が変わる）か、
+  detail-tables の検査（checks）で、型対応表に無い sqlType の列を、列の ID・足りない型対応・直し方（型に名前を付けるか、型対応表に足す）を示して止めるか。
+  detail-tables には、いま checks が無く、列は build の中で組み立てるので、検査を足すには、列の組み立てを input へ移す変更が要る（小さな修正にはならなかった）。
+  確認の方法: 作業用コピーに試験用のスキーマを足して、CLI の generate（全体。--apply --allow-errors）を実行し、作られた tables.yaml の列を読んだ。
+features:
+  - C-21

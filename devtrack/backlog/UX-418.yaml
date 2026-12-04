@@ -1,0 +1,21 @@
+id: UX-418
+title: todos-sysdev で、決まりを持つ型を、エンティティの 2 か所以上で使うと、同じ ID（RUL-）のデータ制約のレコードが 2 件できる
+status: todo
+kind: bug
+origin_on: 2026-12-03
+origin: 型に書いたデータ制約の条件を、その型を使う場所の項目で比べる修正（独立レビューの指摘 A-1）で、試験用のスキーマを作ったとき
+memo: |-
+  対象: samples/todos-sysdev の basic-rules（データ制約のレコード）。レコードの ID は、決まりの ID から RUL-<決まりの ID> で作る。
+  業務モデルの展開は、型に書いた決まり（constraints）を、その型を使う場所ごとに 1 件ずつ出す（場所は at。例 frame・named.*・nested[*][*]）。
+  再現: 業務モデルに、決まり frame-not-p を持つ型 枠 と、その型を 3 か所で使うエンティティ（{key: frame, type: 枠}・{key: named, type: map, value: {type: 枠}}・
+  {key: nested, type: array, item: {type: array, item: {type: 枠}}}）を足して、generate <ws> basic-final を実行する。
+  結果: エラー 0 件で、design/basic/final/rules.yaml に、id: RUL-frame-not-p のレコードが 3 件できる（at が frame・named.*・nested[*][*] の 3 つ）。
+  basic-rules にも basic-final にも、データ制約の ID の重複の検査が無い（型・項目・エンティティの ID の重複は、basic-types・basic-entities の検査が止める）。
+  影響: ID で 1 件を読むビューと参照（操作の checks の rule: RUL-… など）が、どの場所の決まりかを区別できない。
+  サンプルの業務モデルでは、決まりを持つ型（状態の記録）を使うのは 1 か所（history）だけなので、いまは影響が無い。
+  判断が要る点: ID に場所を入れる（RUL-<決まりの ID>.<場所>。現在の生成物の ID が変わらないように、場所が 1 つのときは今のままにするか）か、重複を入力エラーとして止めるか。
+  確認の方法: 作業用コピーに試験用のスキーマを足して、CLI の generate（basic-final まで）を実行し、計画の rules.yaml の ID を数えた。
+features:
+  - C-21
+related:
+  - UX-412

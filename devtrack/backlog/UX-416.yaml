@@ -1,0 +1,28 @@
+id: UX-416
+title: 変換の条件で、値 1 つと比べる条件（equals など）に、決まった値として配列を直接書くと、読み込めて、文字にして比べる
+status: todo
+kind: spec
+origin_on: 2026-12-03
+origin: 選択肢を絞るオーバーライド（values）の作業と独立レビュー（9f46afc..4e79d58）で、条件の比べる値の形を確かめたとき
+memo: |-
+  UX-399 は、比べる値が、ローカルな名前（$名前）か場所の値（{$copy: パス, $of: 名前}）で届く配列・マップを、定義のエラーにした。定義に直接書いた配列は、読み込みでも実行でも止まらない。
+  再現: 次の変換定義を、CLI の transform <ws> <定義> --input <文書> で実行する（文書は kind: … の 1 行）。
+    build:
+      equalsList: {$when: [{path: kind, equals: [a, b]}], $then: matched}
+      notEqualsList: {$when: [{path: kind, notEquals: [a, b]}], $then: matched}
+      startsWithList: {$when: [{path: kind, startsWith: [a]}], $then: matched}
+  結果:
+  - kind: a → equalsList は成り立たない。notEqualsList と startsWithList は成り立つ。
+  - kind: '[a, b]'（文字）→ equalsList が成り立つ（配列を「[a, b]」という文字にして比べている）。
+  - kind: b → notEqualsList だけが成り立つ。
+  - kind: [a, b]（配列）→ どれも成り立たない。
+  - equals: {a: 1}（マップ）は、読み込みのエラーになる（「比べる値に書ける場所の指示は {$copy: パス, $of: 名前} だけです」）。配列だけが通る。
+  equals: [a, b] は、oneOf: [a, b] の書き間違いとして起きやすい。エラーにならず、条件が黙って成り立たない（notEquals は、常に成り立つ）。
+  startsWith: [a] は、kind: a で成り立ち、kind: '[a]' では成り立たない（equals と、配列の読み方が違う）。
+  判断が要る点: 値 1 つと比べる条件（equals・notEquals・gt・gte・lt・lte・matches・startsWith・endsWith・contains・includes）に直接書いた配列を、読み込みのエラーにするか。
+  スキーマの constraints とビューの条件（クエリの条件）にも同じ書き方があるので、そろえる範囲も決める。
+  確認の方法: CLI の transform で、上の定義と入力を実行した（samples/todos-sysdev を、ワークスペースとして開いただけで、サンプルの定義は使っていない）。
+features:
+  - C-15
+related:
+  - UX-399
