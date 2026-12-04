@@ -107,8 +107,8 @@
 | ファイル | 中身 | いま | ステップ |
 |---|---|---|---|
 | `.yde/schemas/business/`・`.yde/views/business/` | 業務モデル | そのまま | ― |
-| `design/basic/inputs/`（全体の方針指定） | 区分の定義、方式の指定（同時更新の検出など） | `entities/corrections.yaml` の中に、個別のオーバーライドと一緒に書いている | 6 |
-| `design/basic/inputs/`（個別のオーバーライド） | 区分の割当、項目・操作・画面などへのオーバーライド（対象の ID と置き換える値） | `entities/`・`operations/`・`screens/` の 4 ファイルに分かれている | 6 |
+| `design/basic/inputs/policies.yaml`（全体の方針指定） | 区分の定義、方式の指定（同時更新の検出など） | 済み（ステップ 6-2 で、`entities/additions.yaml` と、`entities/corrections.yaml` の方式の指定をまとめた） | 6 |
+| `design/basic/inputs/decisions.yaml`（個別のオーバーライド） | 区分の割当、項目・操作・画面・メッセージなどへのオーバーライド（対象の ID と置き換える値） | 済み（ステップ 6-2 で、`entities/`・`operations/`・`screens/` の 3 ファイルと `decisions.yaml` を、1 つの一覧にまとめた。ID は `BDEC-`） | 6 |
 | `design/detail/inputs/`（全体の方針指定） | SQL の型対応、Java の型対応、テーマ | 3 ファイル。そのまま | ― |
 | `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳、テーブルと列へのオーバーライド、詳細設計のレコードへのオーバーライド | 済み（テーブルの分はそのまま。ほかは `decisions.yaml` と `specifications.yaml`。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した） | 1〜4 |
 | `design/program/inputs/settings.yaml` | パッケージ、版、ポートなど | 済み（ステップ 6-1 で、`design/detail/inputs/application/settings.yaml` から移した） | 6 |
@@ -844,6 +844,61 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 設計の地図: 進み具合のページで、ステップ 6 のタスク 17 件のうち、置き場所を移す 13 件が済みになった（残りは、基本設計の人の入力をまとめ直す 4 件）。
     プログラム設計の箱 9 つは、すべて目標の形になった。理想のファイル体系のページの「置き場所を移す」の箱 9 つは、「いまと同じ形」になった。
 
+オーナーの確認済み（ステップ 6-2）: 基本設計の人が書く入力を `policies.yaml` と `decisions.yaml` の 2 ファイルにする。個別のオーバーライドの ID を `BDEC-` に統一する（`COR-` を無くす）。
+区分の割当（`SPC-class-ENT-…` の 4 件）を個別のオーバーライド（対象 `ENT-…`、`set: {entityClass: CLS-…}`）に書き換えて、方式 `entity-class` を無くす。
+
+- 6-2 基本設計の人が書く入力を、全体の方針指定（`design/basic/inputs/policies.yaml`）と個別のオーバーライド（`design/basic/inputs/decisions.yaml`）の 2 ファイルにまとめた（2026-12-04）。
+  変えたのは、サンプルの入力・定義・スキーマ・ビュー・テスト・スクリプト・文書だけである（本体は変えていない）。対応範囲と検査の正は [エンティティの生成の契約](entity-generation-contract.md)。
+  - 既存の挙動の変更:
+    - 入力のファイルと ID の形が変わる。古い 4 ファイル（`entities/additions.yaml`・`entities/corrections.yaml`・`operations/corrections.yaml`・`screens/corrections.yaml`）は読まれない
+      （置いても、どのスキーマにも一致しないので、検証も適用もされない）。入力を複数のファイルに分ける書き方（`corrections-*.yaml`・`additions-*.yaml`）も無くなった。
+    - 古い形の入力は止まる。ID が `COR-` のオーバーライドは、ID の形（`^BDEC-\S+$`）で止まり、一覧のキー `corrections` は、スキーマに無い項目として止まる。
+    - 方式 `entity-class` が無くなった。書くと、対応していない方式として止まり、文面が書き直す先（個別のオーバーライドの `entityClass`）を示す。
+      「オーバーライドが方式の指定より優先する」の合成（規則の既定値 `rule` と個別指定 `individual`）は、区分については無くなった。区分は、個別のオーバーライドだけで決まる。
+    - 同じエンティティに区分を 2 回割り当てたとき: 同じ区分なら通り（根拠に 2 件とも残る）、違う区分なら合成の衝突で止まる（これまでのオーバーライド同士と同じ）。
+      方式の指定の重複（同じエンティティへの `entity-class` が 2 件）を止めていた検査は、方式と一緒に無くなった。
+    - 2 ファイルは、どちらも必ず置く。先頭の `inputId`（`INPUT-basic-policies`・`INPUT-basic-decisions`）を読めないと、入力バリデーションが止める（新しい検査。下の「入力バリデーション」）。
+    - ID の重複のエラーの文面と場所が変わった。ファイル全体の検証が、書いた場所を 2 か所とも示す（`design/basic/inputs/decisions.yaml:[decisions, 4]: ID「BDEC-900」がこの文書内で重複しています`）。
+      入力バリデーションが独自の文面（`…の ID が重複しています`）で止めていた検査は、届かなくなったので削除した。対象の種類が違っても、同じ ID は止まる。
+    - 操作の入力（`PRM-`）へ書いた、値の種類の合わない属性（`maxLength: abc` など）の文面が変わった。これまでは、ファイルのスキーマの型（`「最大の長さ」は数値である必要があります`）で止まっていた。
+      いまは、操作の変換定義の検査（`…は受け付けません。maxLength は、数で書きます…`）で止まる。`set` を、対象の種類を問わない 1 つの形にしたためである（次の「スキーマ」）。
+    - 画面の一覧に書いた操作の入力（`PRM-`）のように、「書くファイルが違う」ことで止まっていた入力は、1 つの一覧になったので、そのまま適用される。
+  - 入力の対応:
+
+    | 前 | 後 |
+    |---|---|
+    | `entities/additions.yaml` の `additions`（`ADD-001`・`ADD-002`） | `policies.yaml` の `additions`（書き方と ID は同じ） |
+    | `entities/corrections.yaml` の `specifications` のうち `SPC-optimistic-lock` | `policies.yaml` の `specifications`（書き方と ID は同じ） |
+    | `entities/corrections.yaml` の `specifications` のうち `SPC-class-ENT-…`（方式 `entity-class`。4 件） | `decisions.yaml` の `BDEC-001`〜`BDEC-004`（対象 `ENT-…`、`set: {entityClass: CLS-…}`） |
+    | `entities/corrections.yaml` の `corrections`（`COR-`。エンティティ・項目・区分・エンティティの操作） | `decisions.yaml` の `decisions`（`BDEC-`） |
+    | `operations/corrections.yaml` の `corrections`（`COR-`。操作・操作の入力） | 同上 |
+    | `screens/corrections.yaml` の `corrections`（`COR-`。画面・絞り込み・セクションと表・ボタン） | 同上 |
+    | `decisions.yaml` の `decisions`（`BDEC-`。メッセージ） | 同上 |
+
+  - スキーマ（5 本 → 2 本）: `basic-additions`・`basic-corrections`・`basic-operation-corrections`・`basic-screen-corrections` を削除し、`basic-policies` を追加した。`basic-decisions` は、すべての種類の対象を受け付ける形にした。
+    契約のスキーマ（`basic-design-contract`）の型は、`全体の方針指定`（`inputId`・`additions`・`specifications`）と `個別のオーバーライド一覧`（`inputId`・`decisions`）にして、
+    `オーバーライドと指定一覧`・`追加一覧`・`text-setting-entity-class`（方式 `entity-class` の設定）を削除した。対象の形は `オーバーライドの対象`（接頭辞の一覧）で決める。
+    `set` は、対象の種類を問わないマップである（本体のスキーマは、対象の接頭辞で `set` のキーを切り替えられない。UX-423）。
+    対象の種類ごとの `set` のキーは、入力バリデーションの行の検査（次）が止める。
+  - 入力バリデーション: 変換定義は `basic-document-input-gate` の 1 本のまま。2 ファイルを、それぞれ 1 件の行（`inputId`）として読んで、ファイル全体をスキーマで検証する（エラーは、書いたファイルと場所で出る）。
+    行ごとの検査（対象の種類ごとの `set` のキー・方式・設定）のスキーマは、`basic-entity-input-gate` を `basic-input-gate` に変えた（検証する文書も `input-gate.yaml` の 1 つ。操作・画面・メッセージの `set` のキーの検査を足した）。
+    新しい検査: 2 ファイルのどちらかを `inputId` の行として読めないとき（ファイルが無い・`inputId` が違う・文字でない）は、止める。
+    読めないと、ファイル全体の検証が行われず、ID を読めない要素が黙って読まれなくなるためである（UX-411 の残りを塞いだ）。
+  - ビュー（`.yde/views/design/basic/input/`）: `basic-description-corrections-input`・`basic-operation-corrections-input`・`basic-operation-corrections`・`basic-screen-corrections-input`・`basic-screen-corrections` を削除した。
+    `basic-decisions-input`（1 件ずつ。行は `BDEC-*`）と `basic-decisions`（ファイル全体）が、すべての種類のオーバーライドを読む。`basic-policies`（ファイル全体）を追加した。
+    `basic-specifications-input`・`basic-additions-input` は、読む先を `policies.yaml` にした（ID は同じ）。重複を数えるための列 `occurrences` は、3 本とも削除した。
+  - 各変換定義は、`decisions` の一覧から、対象の接頭辞で自分の扱う種類だけを選ぶ（`basic-entities` は `ENT-`・`FLD-`・`OPS-`、`basic-classes` は `CLS-`、`basic-operations` は `ACT-`・`PRM-`、
+    `basic-screens` は `SCR-`・`FLT-`・`SEC-`・`BTN-`、`basic-messages` は `MSG-`）。どの定義も扱わない対象は、入力バリデーションが対象の形で止め、存在しない ID は、その種類のレコードを作る定義が合成で止める
+    （契約の「対象の種類」と「検査の段」の表）。
+  - 生成物の差分は、`design/basic/final/entities/{category,tag,todo,todo-task}.yaml` の根拠（`origins`）の 1 件ずつだけ
+    （`kind: rule`・`source: SPC-class-ENT-…` → `kind: correction`・`source: BDEC-00x`。区分の値 `entityClass` は同じ）。
+    検証結果（`design/basic/composed/**`）、詳細設計、プログラム設計、`app/` は、1 バイトも変わらない。
+  - 一緒に直したもの: テスト（`Todos*Test`。入力を書く場所と ID を新しい形にして、1 つの一覧に種類の違う対象を並べる試験と、古い形の入力が止まる試験を足した）、
+    設計の地図の設定とスクリプト（`scripts/design-map.json`・`design-map.py`。`design-map.py` は、入力バリデーションが検証する人の入力のファイルを、変換定義の出力として数えないようにした）、文書、`AGENTS.md`（基本設計の入力の説明）。
+  - 設計の地図: 5 枚を作り直した。進み具合のページで、6-2 のタスク 5 件（`policies.yaml` が在る・古い 4 ファイルが無い。`entities/corrections.yaml` が無いことを、条件に 1 件足した）が済みになり、
+    タスクは 100 件のうち 100 件が済み、箱は 51 のうち 51 が目標の形になった（6-1 の後は、99 件のうち 95 件、51 のうち 49）。
+    理想のファイル体系のページの「全体の方針指定」と「個別のオーバーライド」（基本設計）の箱は、「いまと同じ形」になった。
+
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
 ### 人の入力（16 種）
@@ -852,20 +907,20 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 |---|---|---|---|---|
 | `design/basic/inputs/documents/additions.yaml` | （人が書く） | 削除する | 4 画面 | 基本設計の文書への追加。ドキュメント形式が無くなるので、項目へのオーバーライドに置き換わる |
 | `design/basic/inputs/documents/corrections.yaml` | （人が書く） | 削除する | 4 画面 | 基本設計の文書へのオーバーライド。同上 |
-| `design/basic/inputs/operations/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 操作への個別のオーバーライド。ステップ 6 で「個別のオーバーライド」にまとめる |
-| `design/basic/inputs/screens/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 画面への個別のオーバーライド。同上 |
+| `design/basic/inputs/operations/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 操作への個別のオーバーライド。ステップ 6 で「個別のオーバーライド」にまとめる（ステップ 6-2 で、`design/basic/inputs/decisions.yaml` にまとめて、ファイルを削除した） |
+| `design/basic/inputs/screens/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 画面への個別のオーバーライド。同上（同上） |
 | `design/detail/inputs/appearance/theme.yaml` | （人が書く） | そのまま | ― | テーマ（詳細設計の全体の方針指定） |
 | `design/detail/inputs/application/java-types.yaml` | （人が書く） | そのまま | ― | Java の型対応（詳細設計の全体の方針指定） |
 | `design/detail/inputs/application/settings.yaml` | （人が書く） | 移す | 6 仕上げ | プログラム設計の全体の方針指定へ移す（ステップ 6-1 で、`design/program/inputs/settings.yaml` へ移した） |
 | `design/detail/inputs/documents/additions.yaml` | （人が書く） | 削除する | 4 画面 | 詳細設計の文書への追加。項目へのオーバーライドに置き換わる |
 | `design/detail/inputs/documents/corrections.yaml` | （人が書く） | 削除する | 4 画面 | 詳細設計の文書へのオーバーライド。同上 |
-| `design/basic/inputs/entities/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義と方式の指定（全体の方針指定）と、区分の割当とオーバーライド（個別のオーバーライド）が同居している。ステップ 6 で分ける |
-| `design/basic/inputs/entities/additions.yaml` | （人が書く） | 変える | 6 仕上げ | エンティティへの追加（個別のオーバーライド） |
+| `design/basic/inputs/entities/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義と方式の指定（全体の方針指定）と、区分の割当とオーバーライド（個別のオーバーライド）が同居している。ステップ 6 で分ける（ステップ 6-2 で、方式の指定は `design/basic/inputs/policies.yaml`、区分の割当は `design/basic/inputs/decisions.yaml` へ移して、ファイルを削除した） |
+| `design/basic/inputs/entities/additions.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義（全体の方針指定。ステップ 6-2 で、`design/basic/inputs/policies.yaml` へ移して、ファイルを削除した） |
 | `design/detail/inputs/tables/corrections.yaml` | （人が書く） | そのまま | ― | テーブルと列への個別のオーバーライド |
 | `design/detail/inputs/tables/ledger.yaml` | （人が書く） | そのまま | ― | テーブルの台帳（詳細設計の個別のオーバーライド） |
 | `design/detail/inputs/tables/sql-types.yaml` | （人が書く） | そのまま | ― | SQL の型対応（詳細設計の全体の方針指定） |
 | `design/detail/inputs/specifications.yaml` | （人が書く） | そのまま | ― | 詳細設計の方式の指定（全体の方針指定。ステップ 2-3 で追加した。論理削除） |
-| `design/basic/inputs/decisions.yaml` | （人が書く） | そのまま | ― | 基本設計のレコードへの個別のオーバーライド（ステップ 3-2 で追加した。いまはメッセージのテキスト。ステップ 6 で、操作と画面へのオーバーライドもここへ移す） |
+| `design/basic/inputs/decisions.yaml` | （人が書く） | そのまま | ― | 基本設計のレコードへの個別のオーバーライド（ステップ 3-2 で、メッセージのテキストのために追加した。ステップ 6-2 で、エンティティ・項目・区分・操作・画面へのオーバーライドと、区分の割当も、ここの 1 つの一覧にまとめた） |
 
 ### 基本設計の生成物と変換定義（35 本）
 

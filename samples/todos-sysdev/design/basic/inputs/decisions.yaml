@@ -1,7 +1,26 @@
-# 基本設計のレコードへのオーバーライド（個別のオーバーライド。対象の ID と set）。人が書く。
-# 対象と、変更できる属性:
+# 基本設計のレコードへの個別のオーバーライド（対象の ID と set）。人が書く。種類の違う対象を、1 つの一覧に並べる。
+# 対象（target）と、置き換えられる値（set のキー）:
+#   エンティティ ENT-…: label（名称）・description（説明）・entityClass（区分の割当。区分の ID CLS-… を書く）
+#   項目 FLD-…（エンティティの項目と、その中の項目）: label・description・required・default・minLength・maxLength・pattern・format・min・max・unique・
+#     values（選択肢を絞る。残す値の一覧）。文字数と数の範囲は、狭めるだけ
+#   区分 CLS-…・エンティティの操作 OPS-…: label・description
+#   操作 ACT-…: label・description・submit（入力の送り方）
+#   操作の入力 PRM-…: label・description・required・default・minLength・maxLength・min・max・pattern・format・multiline・
+#     values（選択肢を絞る）・initial（はじめの値）
+#   画面 SCR-…（入力画面 SCR-操作.input・確認画面 SCR-操作.confirm を含む）: label・description・url・request・executeRequest・backRequest
+#   絞り込み FLT-…・セクションと表 SEC-…・ボタン BTN-…: label
 #   メッセージ MSG-…: text（テキスト）
-# 書き方の例:
-#   - {id: BDEC-001, target: MSG-complete-todo.no-open-task, set: {text: 未完了の作業があります。}, reason: 文面の見直し}
+# 型（TYP-）・書込（CRUD-）と、業務の事実（項目の型、操作や入力の過不足、状態・前提・効果）は、ここでは変えない（業務モデルを直す）。
+# 項目（FLD-）の値の制約と選択肢は、操作の入力（PRM-）には届かない。項目を狭めたら、その項目へ書く入力も、同じ値に狭める。
+# 入力の制約（最大の長さなど）は、画面では変えない。操作の入力（PRM-）を対象にする。
+# ID は BDEC-… で、一覧の中で 1 つだけ。書き方の例:
+#   - {id: BDEC-101, target: FLD-todo.title, set: {description: 一覧で見分けられる短い件名}, reason: 説明を補う}
+#   - {id: BDEC-102, target: PRM-register-todo.title, set: {maxLength: 60}, reason: 登録のときは短い件名にする}
+#   - {id: BDEC-103, target: SCR-todo-dashboard, set: {label: TODO の一覧}, reason: 画面の名称}
+#   - {id: BDEC-104, target: MSG-complete-todo.no-open-task, set: {text: 未完了の作業があります。}, reason: 文面の見直し}
 inputId: INPUT-basic-decisions
-decisions: []
+decisions:
+  - {id: BDEC-001, target: ENT-category, set: {entityClass: CLS-master}, reason: データの役割に基づきエンティティ区分を指定する}
+  - {id: BDEC-002, target: ENT-tag, set: {entityClass: CLS-master}, reason: データの役割に基づきエンティティ区分を指定する}
+  - {id: BDEC-003, target: ENT-todo, set: {entityClass: CLS-transaction}, reason: データの役割に基づきエンティティ区分を指定する}
+  - {id: BDEC-004, target: ENT-todo-task, set: {entityClass: CLS-transaction}, reason: データの役割に基づきエンティティ区分を指定する}

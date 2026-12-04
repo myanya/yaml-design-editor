@@ -242,8 +242,8 @@ entityClass: CLS-transaction
 origins:
   - kind: derived
     source: todo-task
-  - kind: rule
-    source: SPC-class-ENT-todo-task
+  - kind: correction
+    source: BDEC-004
     value:
       entityClass: CLS-transaction
     reason: データの役割に基づきエンティティ区分を指定する

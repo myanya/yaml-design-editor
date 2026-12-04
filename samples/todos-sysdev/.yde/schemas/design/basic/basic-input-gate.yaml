@@ -1,12 +1,14 @@
-id: basic-entity-input-gate
-name: 型・区分・エンティティへの入力で受け付ける範囲の検査
+id: basic-input-gate
+name: 基本設計の入力で受け付ける範囲の検査
 kind: document
 description: >-
   変換定義 basic-document-input-gate が、検証（$validate）の中でだけ使う文書の形。ファイルとしては保存しない。
-  人が書くオーバーライド（COR-）・方式の指定（SPC-）・追加（ADD-）を 1 件ずつ並べ、受け付けないものを、原因の分かるエラーにする。
-  受け付ける範囲を変えるときは、ここの条件と、適用する変換定義（basic-types・basic-classes・basic-entities と、規則ライブラリ basic-values）を一緒に直す。
+  人が書く個別のオーバーライド（BDEC-。decisions.yaml）の置き換える値・方式の指定（SPC-）・追加（ADD-。どちらも policies.yaml）を 1 件ずつ並べ、受け付けないものを、原因の分かるエラーにする。
+  個別のオーバーライドは、対象の種類（ID の接頭辞）ごとに、set に書けるキーが決まっている。ここの条件が、種類に合わないキーを止める
+  （操作と入力・画面の部品の、対象に合わないキーは、入力のスキーマ basic-design-contract の条件 correction-… が止める）。
+  受け付ける範囲を変えるときは、ここの条件と、適用する変換定義（basic-types・basic-classes・basic-entities・basic-operations・basic-screens・basic-messages と、規則ライブラリ basic-values）を一緒に直す。
   entry は、エラーの文面に出す入力の名前（ID・対象・属性）。対象・方式・追加するものが文字でない入力は、ここには届かない（入力のスキーマ basic-design-contract の条件 text-… が止める）
-match: entity-input-gate.yaml
+match: input-gate.yaml
 definitions:
   オーバーライドの属性:
     type: object
@@ -19,8 +21,8 @@ definitions:
       - { key: text, label: 値が文字か, type: boolean, required: true }
     constraints:
       - id: no-empty-label
-        description: 名称（label）は空にできない
-        where: [{ path: attribute, equals: label }, { path: empty, equals: true }]
+        description: 名称（label）は空にできない（項目・エンティティ・区分・エンティティの操作）
+        where: [{ path: target, matches: '^(FLD|ENT|CLS|OPS|TYP|CRUD)-.*' }, { path: attribute, equals: label }, { path: empty, equals: true }]
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}が空です。名称（label）は、空にできません'
@@ -89,6 +91,28 @@ definitions:
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}は受け付けません。書込（CRUD-）には、置き換えられる属性がありません（業務モデルの操作から決まります）'
+      - id: operation-attributes
+        description: 操作（ACT-）と操作の入力（PRM-）で置き換えられる属性（対象に合わない属性は、入力のスキーマの correction-fits-operation・correction-fits-input が止める）
+        where:
+          - { path: target, matches: '^(ACT|PRM)-.*' }
+          - { not: { path: attribute, oneOf: [label, description, submit, required, default, minLength, maxLength, min, max, pattern, format, multiline, values, initial] } }
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は、未対応の属性です。操作（ACT-）で置き換えられるのは、label・description・submit（入力の送り方）、操作の入力（PRM-）で置き換えられるのは、label・description・required・default・minLength・maxLength・min・max・pattern・format・multiline・values（選択肢を絞る）・initial（はじめの値）です'
+      - id: screen-attributes
+        description: 画面（SCR-）と、絞り込み・セクションと表・ボタン（FLT-・SEC-・BTN-）で置き換えられる属性（部品で置き換えられるのは名称だけ。入力のスキーマの correction-fits-part が止める）
+        where:
+          - { path: target, matches: '^(SCR|FLT|SEC|BTN)-.*' }
+          - { not: { path: attribute, oneOf: [label, description, url, request, executeRequest, backRequest] } }
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は、未対応の属性です。画面（SCR-）で置き換えられるのは、label・description・url・request・executeRequest・backRequest、絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）で置き換えられるのは、label です。入力の制約（最大の長さなど）は、操作の入力（PRM-）を対象にします'
+      - id: message-attributes
+        description: メッセージ（MSG-）で置き換えられる属性
+        where: [{ path: target, startsWith: MSG- }, { path: attribute, notEquals: text }]
+        check: [{ eq: [{ path: entry }, ''] }]
+        level: error
+        message: '{left.raw}は、未対応の属性です。メッセージ（MSG-）で置き換えられるのは、text（テキスト）です'
   方式の指定:
     type: object
     unknownFields: error
@@ -99,38 +123,25 @@ definitions:
       - { key: uses, label: 使用する既存項目があるか, type: boolean }
       - { key: hasKey, label: 設定 key があるか, type: boolean, required: true }
       - { key: hasLabel, label: 設定 label があるか, type: boolean, required: true }
-      - { key: hasEntityClass, label: 設定 entityClass があるか, type: boolean, required: true }
     constraints:
       - id: known-rule
         description: 対応している方式
-        where: [{ not: { path: rule, oneOf: [entity-class, optimistic-lock] } }]
+        where: [{ not: { path: rule, oneOf: [optimistic-lock] } }]
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
-        message: '{left.raw}は、対応していない方式です。対応している方式は、entity-class（区分の割当）・optimistic-lock（同時更新を版で検出する）です'
+        message: '{left.raw}は、対応していない方式です。対応している方式は、optimistic-lock（同時更新を版で検出する）です。区分の割当は、方式ではなく、個別のオーバーライド（design/basic/inputs/decisions.yaml。対象 ENT-…、set の entityClass）で書きます'
       - id: no-uses
         description: 使用する既存項目（uses）は未対応
         where: [{ path: uses, equals: true }]
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}の uses（使用する既存項目）は、未対応です'
-      - id: entity-class-target
-        description: 区分の割当の対象はエンティティ
-        where: [{ path: rule, equals: entity-class }, { not: { path: target, startsWith: ENT- } }]
-        check: [{ eq: [{ path: entry }, ''] }]
-        level: error
-        message: '{left.raw}は受け付けません。区分の割当（entity-class）の対象は、エンティティ（ENT-）です'
       - id: optimistic-lock-target
         description: 同時更新の版の対象は区分
         where: [{ path: rule, equals: optimistic-lock }, { not: { path: target, startsWith: CLS- } }]
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}は受け付けません。同時更新の版（optimistic-lock）の対象は、区分（CLS-）です'
-      - id: entity-class-required-settings
-        description: 区分の割当には、設定 entityClass が要る
-        where: [{ path: rule, equals: entity-class }, { path: hasEntityClass, equals: false }]
-        check: [{ eq: [{ path: entry }, ''] }]
-        level: error
-        message: '{left.raw}に、設定 settings.entityClass（割り当てる区分の ID）がありません'
       - id: optimistic-lock-key
         description: 同時更新の版には、設定 key が要る
         where: [{ path: rule, equals: optimistic-lock }, { path: hasKey, equals: false }]
@@ -151,12 +162,6 @@ definitions:
       - { key: rule, label: 方式, type: string, required: true }
       - { key: setting, label: 設定の名前, type: string, required: true }
     constraints:
-      - id: entity-class-settings
-        description: 区分の割当の設定は entityClass だけ
-        where: [{ path: rule, equals: entity-class }, { path: setting, notEquals: entityClass }]
-        check: [{ eq: [{ path: entry }, ''] }]
-        level: error
-        message: '{left.raw}は、未対応の設定です。区分の割当（entity-class）の設定は、entityClass だけです'
       - id: optimistic-lock-settings
         description: 同時更新の版の設定は key と label だけ
         where: [{ path: rule, equals: optimistic-lock }, { not: { path: setting, oneOf: [key, label] } }]
@@ -180,7 +185,7 @@ root:
   type: object
   unknownFields: error
   fields:
-    - { key: corrections, label: オーバーライドの属性, type: array, required: true, item: { type: オーバーライドの属性 } }
+    - { key: decisions, label: オーバーライドの属性, type: array, required: true, item: { type: オーバーライドの属性 } }
     - { key: specifications, label: 方式の指定, type: array, required: true, item: { type: 方式の指定 } }
     - { key: settings, label: 方式の設定, type: array, required: true, item: { type: 方式の設定 } }
     - { key: additions, label: 追加, type: array, required: true, item: { type: 追加 } }

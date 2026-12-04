@@ -1,6 +1,8 @@
 id: basic-decisions-input
-name: 基本設計の生成入力（項目への個別のオーバーライド）
-description: 基本設計のレコードへの個別のオーバーライドを 1 件ずつ読む
+name: 基本設計の生成入力（個別のオーバーライド）
+description: >-
+  基本設計のレコードへの個別のオーバーライド（BDEC-。design/basic/inputs/decisions.yaml）を 1 件ずつ読む。
+  種類の違う対象が 1 つの一覧に並ぶので、参照元の変換定義は、対象（target）の接頭辞で、自分の扱う種類だけを選ぶ
 rows:
   idPattern: BDEC-*
   schemaIds:
@@ -8,4 +10,4 @@ rows:
 columns:
   - label: decision
     path: .
-    fileGlob: design/basic/inputs/decisions.yaml
+    schemaId: basic-decisions

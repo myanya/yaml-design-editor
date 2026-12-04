@@ -8,7 +8,7 @@ description: >-
   レコードに名称・説明・区分のオーバーライドを適用して根拠（origins）を付ける規則（complete ほか）を持つ。
   レコードの ID の重複を探す規則（record-ids・duplicate-ids）も持つ。
   入力エラーの検査（$fail・$compose）は、取り込む定義の checks に書く（規則ライブラリには checks を書けない）。
-  オーバーライド・方式の指定・追加は、入力ビュー basic-description-corrections-input・basic-specifications-input・basic-additions-input から読む（人が書く入力なので、dependsOn は要らない）。
+  オーバーライド・方式の指定・追加は、入力ビュー basic-decisions-input・basic-specifications-input・basic-additions-input から読む（人が書く入力なので、dependsOn は要らない）。
   $of: model は読まない。必要な値は引数で受け取る
 rules:
   # 属性 → その属性を持てる基底の種類（kinds。無ければ、どの基底の種類でも持てる）と、文面に出すその種類の名前（text）。表は、ここの 1 つだけ。
@@ -668,12 +668,11 @@ rules:
         $then:
           $format: 'ID「{key}」のレコードが、2 つ以上できます（{items[0].place}と、{items[1].place}）。設計項目の ID は、1 つのレコードだけが持てます。業務モデル（.yde/schemas/business）のスキーマ・型・項目の名前を変えて、ID が重ならないようにします'
   # --- 確定（オーバーライドの適用と根拠） ---
-  # レコード node（エンティティ・項目・操作・書込・型・区分）に、名称・説明・区分のオーバーライドと区分の割当を適用し、根拠（origins）を付ける。
+  # レコード node（エンティティ・項目・操作・書込・型・区分）に、名称・説明・区分（entityClass）のオーバーライドを適用し、根拠（origins）を付ける。
   # 子のレコード（items・fields・operations・writes・item・value・cases）にも同じ規則を適用する。
   # targets は、宣言の対応付け（target-field の出力。[{designId, declarations, current}]。ここでは declarations だけを読む）。
   # 項目（FLD-）の名称・説明は、値を組み立てる規則 value が適用済みなので、ここでは適用しない（根拠には残す）。
-  # 同じ対象への異なる値のオーバーライドは、$compose が競合として止める。区分（entityClass）は、オーバーライド（個別指定 individual）が、
-  # 方式の指定 entity-class（規則の既定値 rule）より優先する。採用しなかった指定も、根拠（origins）に残る
+  # 同じ対象への異なる値のオーバーライドは、$compose が競合として止める。区分（entityClass）も、エンティティへのオーバーライドで割り当てる
   - id: complete
     with:
       - node
@@ -701,18 +700,18 @@ rules:
             changes:
               $concat:
                 - $each:
-                    $view: basic-description-corrections-input
+                    $view: basic-decisions-input
                   $build:
                     $when:
-                      - path: values.correction.target
+                      - path: values.decision.target
                         equals:
                           $copy: id
                           $of: node
                       - not:
-                          path: values.correction.target
+                          path: values.decision.target
                           startsWith: FLD-
                     $then:
-                      $eachEntry: values.correction.set
+                      $eachEntry: values.decision.set
                       $flatten: true
                       $build:
                         - $when:
@@ -736,28 +735,6 @@ rules:
                                 $of: correction
                   $flatten: true
                   $bind: correction
-                - $each:
-                    $view: basic-specifications-input
-                  $build:
-                    $when:
-                      - path: values.record.target
-                        equals:
-                          $copy: id
-                          $of: node
-                      - path: values.record.rule
-                        equals: entity-class
-                    $then:
-                      target:
-                        $copy: id
-                        $of: node
-                      path:
-                        - entityClass
-                      value:
-                        $copy: values.record.settings.entityClass
-                      priority: rule
-                      source:
-                        id:
-                          $copy: id
   - id: complete-composed
     with:
       - node
@@ -838,10 +815,10 @@ rules:
                             $copy: declared
                   # オーバーライド
                   - $each:
-                      $view: basic-description-corrections-input
+                      $view: basic-decisions-input
                     $build:
                       $when:
-                        - path: values.correction.target
+                        - path: values.decision.target
                           equals:
                             $copy: id
                             $of: node
@@ -850,9 +827,9 @@ rules:
                         source:
                           $copy: id
                         value:
-                          $copy: values.correction.set
+                          $copy: values.decision.set
                         reason:
-                          $copy: values.correction.reason
+                          $copy: values.decision.reason
                   # 方式の指定（対象がこのレコード）
                   - $each:
                       $view: basic-specifications-input
@@ -871,7 +848,7 @@ rules:
                         reason:
                           $copy: values.record.reason
                   # 子エンティティ（親のあるエンティティ）には、版を追加しない。追加しなかった理由を根拠に残す。
-                  # 版を追加する区分かどうかは、確定した区分（合成した結果の entityClass。オーバーライドがあれば、その区分）で決める
+                  # 版を追加する区分かどうかは、確定した区分（合成した結果の entityClass）で決める
                   - $each:
                       $view: basic-specifications-input
                     $build:

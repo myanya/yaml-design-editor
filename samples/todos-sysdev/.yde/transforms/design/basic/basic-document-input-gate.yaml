@@ -1,17 +1,19 @@
 id: basic-document-input-gate
-name: 基本設計の入力ファイル（オーバーライド・方式の指定・追加）を検証する
+name: 基本設計の入力ファイル（個別のオーバーライドと、全体の方針指定）を検証する
 description: >-
   人が書く入力ファイルを、スキーマで検証する（入力バリデーション）。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
-  対象は、操作と画面へのオーバーライド・基本設計のレコードへの個別のオーバーライド（decisions.yaml）と、
-  型・区分・エンティティへのオーバーライド（COR-）・方式の指定（SPC-）・追加（ADD-）。
-  型・区分・エンティティへの入力は、受け付ける範囲（属性・方式・追加の種類）も検査する（スキーマ basic-entity-input-gate）。
+  対象は 2 ファイル。個別のオーバーライド（design/basic/inputs/decisions.yaml。BDEC-）と、全体の方針指定（design/basic/inputs/policies.yaml。追加 ADD- と方式の指定 SPC-）。
+  ファイル全体を検証するので、ID の形が違う要素（例 COR- で書いたオーバーライド）と、対象にできない種類の ID（知らない接頭辞）も、ここで止まる。
+  受け付ける範囲（個別のオーバーライドの、対象の種類ごとの属性。方式。追加の種類）も検査する（スキーマ basic-input-gate）。
   型（TYP-）へのオーバーライドと、項目（FLD-）の型の変更は、ここで止める（業務モデルを直す。ADR-0042）。
-  basic-types・basic-classes・basic-entities が依存するので、部分生成でも入力エラーで止まる。
-  同じ ID の入力と、方式の指定の組み合わせ（同じエンティティへの区分の割当の重複、同じ区分への版の重複）は、この定義の検査（checks）が止める。
+  基本設計のレコードを作る定義が依存するので、部分生成でも入力エラーで止まる。
+  ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い）は、この定義の検査（checks）が止める。
+  同じ ID の入力は、ファイル全体の検証が止める（ID は、文書の中で 1 つだけ）。方式の指定の組み合わせ（同じ区分への版の重複）は、この定義の検査（checks）が止める。
   文字で書く場所（対象 target・方式 rule・追加するもの kind・理由 reason・方式の設定・追加する区分の名前など）に書いた、数・真偽値・配列・マップは、
-  入力のスキーマの条件（basic-design-contract のオーバーライド・指定・追加と、操作・画面・個別のオーバーライドのスキーマの text-…。条件の is）が止める。
-  受け付ける範囲の検査の行（entity-input-gate.yaml）は、対象・方式・追加するものが文字の入力にだけ作る。
-  対象の無いオーバーライド・競合・区分の名前の重複は、レコードを作る 3 本の $compose が止める
+  入力のスキーマの条件（basic-design-contract のオーバーライド・指定・追加の text-…。条件の is）が止める。
+  受け付ける範囲の検査の行（input-gate.yaml）は、対象・方式・追加するものが文字の入力にだけ作る。
+  対象の無いオーバーライド・競合・区分の名前の重複は、その種類のレコードを作る定義の $compose が止める
+  （エンティティ・項目・エンティティの操作は basic-entities、区分は basic-classes、操作と操作の入力は basic-operations、画面とその部品は basic-screens、メッセージは basic-messages）
 scope: design
 dependsOn: []
 output: design/basic/composed/documents/input-check.yaml
@@ -24,69 +26,42 @@ input:
         $when:
           - path: id
             oneOf:
-              - basic-operation-corrections
-              - basic-screen-corrections
               - basic-decisions
+              - basic-policies
               - basic-design-values
               - basic-design-contract
-              - basic-corrections
-              - basic-additions
-              - basic-entity-input-gate
+              - basic-input-gate
         $then:
           $copy: declared
     documents:
-      design/basic/inputs/operations/corrections.yaml:
-        $apply: input-document
-        $with:
-          row:
-            $view: basic-operation-corrections
-            $one: true
-      # 基本設計のレコードへの個別のオーバーライド（対象の ID と set）
+      # 個別のオーバーライド（対象の ID と set。ファイル全体）
       design/basic/inputs/decisions.yaml:
         $apply: input-document
         $with:
           row:
             $view: basic-decisions
             $one: true
-      design/basic/inputs/screens/corrections.yaml:
+      # 全体の方針指定（区分の定義と、方式の指定。ファイル全体）
+      design/basic/inputs/policies.yaml:
         $apply: input-document
         $with:
           row:
-            $view: basic-screen-corrections
+            $view: basic-policies
             $one: true
-      # 型・区分・エンティティへのオーバーライドと方式の指定（COR-・SPC-。corrections*.yaml のすべてのファイルの分を、1 つの文書の形にして検証する）
-      design/basic/inputs/entities/corrections.yaml:
-        corrections:
+      # 受け付ける範囲の検査（スキーマ basic-input-gate の constraints。受け付けない属性・方式・追加の種類を、原因の分かるエラーにする）
+      input-gate.yaml:
+        decisions:
           $each:
-            $view: basic-description-corrections-input
-          $build:
-            $copy: values.correction
-        specifications:
-          $each:
-            $view: basic-specifications-input
-          $build:
-            $copy: values.record
-      # 追加（ADD-。additions*.yaml のすべてのファイルの分）
-      design/basic/inputs/entities/additions.yaml:
-        additions:
-          $each:
-            $view: basic-additions-input
-          $build:
-            $copy: values.record
-      # 受け付ける範囲の検査（スキーマ basic-entity-input-gate の constraints。受け付けない属性・方式・追加の種類を、原因の分かるエラーにする）
-      entity-input-gate.yaml:
-        corrections:
-          $each:
-            $view: basic-description-corrections-input
-          $bind: correction
+            $view: basic-decisions-input
+          $bind: decision
           $flatten: true
           $build:
             # 対象が文字でないオーバーライドは、入力のスキーマ（basic-design-contract の text-target）が止める。ここでは行を作らない（入力の名前を作れない）
             $when:
-              - path: values.correction.target
+              - path: values.decision.target
                 is: string
             $then:
-              $eachEntry: values.correction.set
+              $eachEntry: values.decision.set
               $flatten: true
               $build:
                 - entry:
@@ -94,14 +69,14 @@ input:
                     $with:
                       c:
                         $copy: id
-                        $of: correction
+                        $of: decision
                       t:
-                        $copy: values.correction.target
-                        $of: correction
+                        $copy: values.decision.target
+                        $of: decision
                       a: $key
                   target:
-                    $copy: values.correction.target
-                    $of: correction
+                    $copy: values.decision.target
+                    $of: decision
                   attribute: $key
                   # 値が空か（空の名称を、スキーマの条件で止める）
                   empty:
@@ -156,13 +131,6 @@ input:
                         empty: false
                     $then: true
                   - false
-              hasEntityClass:
-                $first:
-                  - $when:
-                      - path: values.record.settings.entityClass
-                        empty: false
-                    $then: true
-                  - false
         settings:
           $each:
             $view: basic-specifications-input
@@ -201,35 +169,30 @@ input:
               kind:
                 $copy: values.record.kind
 checks:
-  # 同じ ID の入力が、2 つ以上無いこと。入力ビューの行は ID ごとに 1 つなので、同じ ID の入力は 1 つだけが読まれ、残りは検証も適用もされない
+  # 入力ファイルを、ファイル全体として読めること。ファイル全体を読むビューの行は、先頭の inputId で決まる。
+  # inputId が決まった値でない（別の値・配列など）と、行にならず、ファイル全体の検証が行われない（ID を読めない要素が、黙って読まれなくなる）
   - $fail:
-      $concat:
-        - $each:
-            $view: basic-description-corrections-input
+      $let:
+        decisions:
+          $each:
+            $view: basic-decisions
           $build:
-            $when:
-              - path: values.occurrences
-                gt: 1
-            $then:
-              $format: オーバーライド {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/corrections*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
-        - $each:
-            $view: basic-specifications-input
+            $copy: id
+        policies:
+          $each:
+            $view: basic-policies
           $build:
-            $when:
-              - path: values.occurrences
-                gt: 1
-            $then:
-              $format: 方式の指定 {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/corrections*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
-        - $each:
-            $view: basic-additions-input
-          $build:
-            $when:
-              - path: values.occurrences
-                gt: 1
-            $then:
-              $format: 追加 {id} が、{values.occurrences} か所にあります（design/basic/inputs/entities/additions*.yaml）。同じ ID の入力は、1 つだけが読まれ、残りは適用されません。ID を変えます
-  # 方式の指定の組み合わせ。同じエンティティへの区分の割当（entity-class）が 2 つ以上無いこと（同じ区分でも、版の項目が 2 回追加される）。
-  # 同じ区分に、版の項目を追加する指定（optimistic-lock）が 2 つ以上無いこと（区分に追加する版の項目は 1 つ。キーが同じなら同じ ID の項目が 2 つでき、
+            $copy: id
+      $build:
+        - $when:
+            - path: $decisions
+              empty: true
+          $then: 個別のオーバーライド（design/basic/inputs/decisions.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-basic-decisions にします（inputId が違うと、ファイルの検証が行われません。オーバーライドが無いときは、decisions を空の一覧 [] にします）
+        - $when:
+            - path: $policies
+              empty: true
+          $then: 全体の方針指定（design/basic/inputs/policies.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-basic-policies にします（inputId が違うと、ファイルの検証が行われません）
+  # 方式の指定の組み合わせ。同じ区分に、版の項目を追加する指定（optimistic-lock）が 2 つ以上無いこと（区分に追加する版の項目は 1 つ。キーが同じなら同じ ID の項目が 2 つでき、
   # キーが違っても、保存のたびに 1 ずつ増える版の項目が 2 つできる）。どちらの指定からも、相手の ID を示す。
   # 対象が文字でない指定は、入力のスキーマが止めるので、ここでは比べない（equals の比べる値に、配列・マップを渡さない）
   - $fail:
@@ -242,32 +205,6 @@ checks:
           $view: basic-specifications-input
         $flatten: true
         $build:
-          - $when:
-              - path: id
-                notEquals:
-                  $copy: id
-                  $of: spec
-              - path: values.record.rule
-                equals: entity-class
-              - of: spec
-                path: values.record.rule
-                equals: entity-class
-              - of: spec
-                path: values.record.target
-                is: string
-              - path: values.record.target
-                equals:
-                  $copy: values.record.target
-                  $of: spec
-            $then:
-              $format: 方式の指定 {s}（対象 {t}・方式 entity-class）は、{id} と同じエンティティへの区分の割当です。エンティティに割り当てる区分は 1 つなので、指定を 1 つにします
-              $with:
-                s:
-                  $copy: id
-                  $of: spec
-                t:
-                  $copy: values.record.target
-                  $of: spec
           - $when:
               - path: id
                 notEquals:

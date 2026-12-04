@@ -117,7 +117,8 @@ def read_transforms(workspace):
             produces = [output]
         else:  # 出力先を中で組み立てる定義（{file}.yaml）は、書かれている場所から拾う
             found = re.findall(r"(design/[A-Za-z0-9_./{}-]+?)(?:\.yaml)?(?=['\"\s]|$)", text, re.M)
-            produces = sorted({f"{path}.yaml" for path in found})
+            # 人が書く入力（inputs/）は、変換定義が作らない（オーバーライドの出どころとして、場所を書いているだけ）
+            produces = sorted({f"{path}.yaml" for path in found if "/inputs/" not in path})
         transforms[identifier]["produces"] = produces
     return transforms
 

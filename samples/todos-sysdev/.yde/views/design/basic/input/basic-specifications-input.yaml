@@ -1,14 +1,11 @@
 id: basic-specifications-input
+name: 基本設計の生成入力（方式の指定）
+description: 方式の指定（SPC-。design/basic/inputs/policies.yaml の specifications）を 1 件ずつ読む
 rows:
   schemaIds:
-    - basic-corrections
+    - basic-policies
   idPattern: SPC-*
 columns:
   - label: record
     path: .
-    schemaId: basic-corrections
-  # 同じ ID の入力の数（入力バリデーションが、2 以上を止める）
-  - label: occurrences
-    value:
-      occurrenceCount:
-        schema: basic-corrections
+    schemaId: basic-policies

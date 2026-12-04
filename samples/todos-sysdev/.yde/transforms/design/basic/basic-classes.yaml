@@ -1,9 +1,9 @@
 id: basic-classes
 name: 基本設計の区分（エンティティ区分）
 description: >-
-  人が書く追加（design/basic/inputs/entities/additions*.yaml の kind が class のもの）から、区分のレコード（CLS-）を作る。
+  人が書く追加（design/basic/inputs/policies.yaml の additions のうち、kind が class のもの）から、区分のレコード（CLS-）を作る。
   区分の名前（name）の重複と、同じ ID の追加は、$compose が止める。名称・説明のオーバーライドを適用し、追加・オーバーライド・方式の指定を根拠（origins）に付ける。
-  区分（CLS-）を対象にしたオーバーライドと方式の指定で、対象の区分が無いものは、この定義の検査（checks）が止める。
+  区分（CLS-）を対象にした個別のオーバーライド（design/basic/inputs/decisions.yaml）と方式の指定（policies.yaml の specifications）で、対象の区分が無いものは、この定義の検査（checks）が止める。
   根拠を付ける規則は、規則ライブラリ basic-values にある。業務モデルは読まないので、scope は書かない
 dependsOn:
   - basic-document-input-gate
@@ -82,14 +82,14 @@ rules:
         changes:
           $concat:
             - $each:
-                $view: basic-description-corrections-input
+                $view: basic-decisions-input
               $build:
                 $when:
-                  - path: values.correction.target
+                  - path: values.decision.target
                     startsWith: CLS-
                 $then:
                   target:
-                    $copy: values.correction.target
+                    $copy: values.decision.target
                   path:
                     - requested
                   value: true

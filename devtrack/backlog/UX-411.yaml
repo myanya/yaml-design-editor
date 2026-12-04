@@ -1,6 +1,6 @@
 id: UX-411
 title: todos-sysdev の生成が、ID を読めない入力の要素（id が文字でない・形が違う）を黙って読まない（yde validate は止めるが、yde generate は止まらない）
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-03
 origin: 文字で書く場所に書いた配列・マップを入力バリデーションで止める修正で、id に配列を書いた入力を試したとき
@@ -22,3 +22,9 @@ features:
   - C-21
 related:
   - UX-393
+  - UX-424
+closed_on: 2026-12-04
+resolutions:
+  - date: 2026-12-04
+    kind: 解決
+    note: "samples/todos-sysdev のステップ 6-2 で、基本設計の人が書く入力を design/basic/inputs/policies.yaml（inputId: INPUT-basic-policies）と decisions.yaml（inputId: INPUT-basic-decisions）の 2 ファイルにまとめ、入力バリデーション（basic-document-input-gate）が、2 ファイルとも、ファイル全体を 1 件の行（inputId）として読んでスキーマで検証するようにした（対応の候補 (a)）。id が文字でない要素（id: [BDEC-900]・id: 12）と、形が違う要素（id: XYZ-2・id: COR-900）は、generate でも、書いたファイルと場所で止まる。inputId を読めない（ファイルが無い・値が違う・文字でない）ときは、ファイル全体の検証が行われないので、入力バリデーションの検査（$fail）が「…を読めません。先頭の inputId を … にします」で止める。確認: 作業用コピーで CLI の generate --check を実行した。テストは TodosFieldCorrectionsTest「古い形の入力と 対象にできない種類の ID は 入力バリデーションが 場所を示して止める」。詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml）に同じ穴が残っていることは、UX-424 に登録した"

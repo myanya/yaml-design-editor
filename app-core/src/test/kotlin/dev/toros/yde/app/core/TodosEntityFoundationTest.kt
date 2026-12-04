@@ -38,6 +38,14 @@ class TodosEntityFoundationTest {
         assertTrue(session.save().ok)
         assertTrue(Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables")).upToDate)
     }
+    /** 個別のオーバーライド（decisions.yaml）に、サンプルの区分の割当に続けて、この試験のオーバーライドを書く。 */
+    private fun decide(dir: Path, entries: List<String>, except: Set<String> = emptySet()) {
+        Files.writeString(dir.resolve(TodosSysdevFiles.DECISIONS), TodosSysdevFiles.decisions(root, entries, except))
+    }
+    /** 全体の方針指定（policies.yaml）に、サンプルの入力に続けて、この試験の追加と方式の指定を書く。 */
+    private fun policies(dir: Path, additions: List<String> = emptyList(), specifications: List<String> = emptyList()) {
+        Files.writeString(dir.resolve(TodosSysdevFiles.POLICIES), TodosSysdevFiles.policies(root, additions, specifications))
+    }
     private fun copy(block: (Path) -> Unit) {
         val dir = Files.createTempDirectory("entity-foundation")
         try {
@@ -342,22 +350,21 @@ class TodosEntityFoundationTest {
         assertEquals(true, types.getValue("TYP-text")["multiline"])
         assertEquals(55, list(types.getValue("TYP-common.コメント"), "fields").single { it["key"] == "body" }["maxLength"])
         assertEquals("40", value(rows(Workspace.open(dir), "entity-definition-items", "ENT-todo").single { it.id == "FLD-todo.title" }, "最大文字数").toString())
-        // この試験のオーバーライドを別文書で追加する。型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す）。
+        // この試験のオーバーライドを、個別のオーバーライドの一覧に追加する。型（TYP-）の制約と、項目の型の変更は、オーバーライドでは受け付けない（業務モデルを直す）。
         // 項目の値の制約・名称と、エンティティの名称は、レコードへ直接適用する
-        Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), """
-            corrections:
-              - { id: COR-102, target: FLD-todo.title, set: { maxLength: 30, label: 修正した名称 }, reason: この項目の例外 }
-              - { id: COR-104, target: FLD-todo.tags, set: { unique: false }, reason: 索引への反映を確認 }
-              - { id: COR-105, target: FLD-todo.summary, set: { default: '' }, reason: 空文字の初期値を確認 }
-              - { id: COR-107, target: ENT-todo, set: { label: 改訂TODO }, reason: 概要と明細の名前を確認 }
-        """.trimIndent() + "\n")
+        decide(dir, listOf(
+            "{ id: BDEC-102, target: FLD-todo.title, set: { maxLength: 30, label: 修正した名称 }, reason: この項目の例外 }",
+            "{ id: BDEC-104, target: FLD-todo.tags, set: { unique: false }, reason: 索引への反映を確認 }",
+            "{ id: BDEC-105, target: FLD-todo.summary, set: { default: '' }, reason: 空文字の初期値を確認 }",
+            "{ id: BDEC-107, target: ENT-todo, set: { label: 改訂TODO }, reason: 概要と明細の名前を確認 }",
+        ))
         generate(dir)
         val ws = Workspace.open(dir)
         val shown = rows(ws, "entity-definition-items", "ENT-todo")
         val titleRow = shown.single { it.id == "FLD-todo.title" }
         assertEquals("30", value(titleRow, "最大文字数").toString())
         assertEquals("修正した名称", value(titleRow, "名称"))
-        assertTrue((value(titleRow, "根拠") as List<*>).any { (it as Map<*, *>)["source"] == "COR-102" })
+        assertTrue((value(titleRow, "根拠") as List<*>).any { (it as Map<*, *>)["source"] == "BDEC-102" })
         assertEquals("100", value(rows(ws, "entity-definition-items", "ENT-category").single { it.id == "FLD-category.name" }, "最大文字数").toString(), "ほかの項目と型は変わらない")
         assertEquals(100, list(doc(dir, "design/basic/final/types.yaml"), "types").single { it["id"] == "TYP-common.一行の文" }["maxLength"])
         val tables = list(doc(dir, "design/detail/final/tables.yaml"), "tables").associateBy { it["name"] }
@@ -379,26 +386,19 @@ class TodosEntityFoundationTest {
 
     @Test
     fun `区分の追加と指定とオーバーライドを確定して 既存ビューと詳細生成で共有する`() = copy { dir ->
-        Files.writeString(dir.resolve("design/basic/inputs/entities/additions-test.yaml"), """
-            additions:
-              - id: ADD-900
-                kind: class
-                reason: レビュー用の区分
-                class: {designId: CLS-review, name: review, label: 確認中}
-        """.trimIndent() + "\n")
-        val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
-        Files.writeString(input, Files.readString(input).replace("entityClass: CLS-transaction", "entityClass: CLS-review"))
-        Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), """
-            corrections:
-              - {id: COR-900, target: CLS-review, set: {label: レビュー対象, description: 確認するデータ}, reason: 区分の名称と説明}
-        """.trimIndent() + "\n")
+        policies(dir, additions = listOf("{id: ADD-900, kind: class, reason: レビュー用の区分, class: {designId: CLS-review, name: review, label: 確認中}}"))
+        // 区分の割当（サンプルの BDEC-003・BDEC-004）を、追加した区分に書き換える。区分の名称と説明のオーバーライドも、同じ一覧に書く
+        val input = dir.resolve(TodosSysdevFiles.DECISIONS)
+        Files.writeString(input, TodosSysdevFiles.decisions(root, listOf(
+            "{id: BDEC-900, target: CLS-review, set: {label: レビュー対象, description: 確認するデータ}, reason: 区分の名称と説明}",
+        )).replace("entityClass: CLS-transaction", "entityClass: CLS-review"))
         generate(dir)
         val ws = Workspace.open(dir)
         assertEquals("レビュー対象", value(rows(ws, "entity-definition-summary", "ENT-todo").single(), "区分"))
         val finalClass = list(doc(dir, "design/basic/final/classes.yaml"), "classes").single { it["id"] == "CLS-review" }
         assertEquals("レビュー対象", finalClass["label"])
         assertEquals("確認するデータ", finalClass["description"])
-        assertEquals(setOf("ADD-900", "COR-900"), list(finalClass, "origins").map { it["source"] }.toSet())
+        assertEquals(setOf("ADD-900", "BDEC-900"), list(finalClass, "origins").map { it["source"] }.toSet())
         val ddl = Reports.run(assertNotNull(Reports.load(dir).report("ddl")), emptyMap(), Views.load(dir, ws.schemas), ws.index, ws::treeOf, ws::schemaFor).text
         assertTrue("-- TODO（レビュー対象）" in ddl, ddl)
     }
@@ -410,60 +410,87 @@ class TodosEntityFoundationTest {
         val selected = Generators.plan(session, setOf("detail-tables"))
         assertEquals(emptyList(), selected.errors)
         assertTrue(selected.outputs.none { it.generator == "basic-final" }, "basic-final は、型・区分・エンティティの依存先ではない")
+        // 入力は、個別のオーバーライド（decisions.yaml）か、方式の指定（policies.yaml の specifications）。サンプルの入力に続けて書く
+        data class Input(val decisions: List<String> = emptyList(), val specifications: List<String> = emptyList(), val except: Set<String> = emptySet())
+        fun decisions(vararg entries: String) = Input(decisions = entries.toList())
+        fun specifications(vararg entries: String) = Input(specifications = entries.toList())
         val cases = listOf(
-            "corrections: [{id: COR-900, target: ENT-missing, set: {label: 無い対象}, reason: 検査}]" to listOf("basic-entities", "変更対象「ENT-missing」"),
-            "corrections: [{id: COR-900, target: FLD-todo.missing, set: {maxLength: 10}, reason: 検査}]" to listOf("basic-entities", "変更対象「FLD-todo.missing」"),
-            "corrections: [{id: COR-900, target: ENT-todo, set: {unknown: true}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "未対応の属性"),
-            "corrections: [{id: COR-900, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "型（TYP-）の制約と説明は", "業務モデル"),
-            "corrections: [{id: COR-900, target: FLD-common.コメント.body, set: {maxLength: 55}, reason: 検査}]" to listOf("basic-types", "COR-900", "型の中の項目は、型の定義の一部です", "業務モデル"),
-            "corrections: [{id: COR-900, target: FLD-todo.category, set: {type: TYP-common.タグ参照}, reason: 検査}]" to listOf("basic-document-input-gate", "COR-900", "項目の型（参照先・基底の種類）の変更は", "業務モデル"),
-            "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 200}, reason: 検査}]" to listOf("basic-entities", "COR-900", "業務モデルの maxLength: 100 より緩い"),
-            "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-901, target: FLD-todo.title, set: {maxLength: 80}, reason: B}]" to listOf("basic-entities", "「FLD-todo.title」の maxLength に異なる個別指定"),
-            "specifications: [{id: SPC-900, target: ENT-todo, rule: unknown, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "対応していない方式"),
-            "specifications: [{id: SPC-900, target: CLS-missing, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to listOf("basic-classes", "変更対象「CLS-missing」"),
+            decisions("{id: BDEC-900, target: ENT-missing, set: {label: 無い対象}, reason: 検査}") to listOf("basic-entities", "変更対象「ENT-missing」"),
+            decisions("{id: BDEC-900, target: FLD-todo.missing, set: {maxLength: 10}, reason: 検査}") to listOf("basic-entities", "変更対象「FLD-todo.missing」"),
+            decisions("{id: BDEC-900, target: ENT-todo, set: {unknown: true}, reason: 検査}") to listOf("basic-document-input-gate", "BDEC-900", "未対応の属性"),
+            decisions("{id: BDEC-900, target: TYP-common.一行の文, set: {maxLength: 200}, reason: 検査}") to listOf("basic-document-input-gate", "BDEC-900", "型（TYP-）の制約と説明は", "業務モデル"),
+            decisions("{id: BDEC-900, target: FLD-common.コメント.body, set: {maxLength: 55}, reason: 検査}") to listOf("basic-types", "BDEC-900", "型の中の項目は、型の定義の一部です", "業務モデル"),
+            decisions("{id: BDEC-900, target: FLD-todo.category, set: {type: TYP-common.タグ参照}, reason: 検査}") to listOf("basic-document-input-gate", "BDEC-900", "項目の型（参照先・基底の種類）の変更は", "業務モデル"),
+            decisions("{id: BDEC-900, target: FLD-todo.title, set: {maxLength: 200}, reason: 検査}") to listOf("basic-entities", "BDEC-900", "業務モデルの maxLength: 100 より緩い"),
+            decisions("{id: BDEC-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}", "{id: BDEC-901, target: FLD-todo.title, set: {maxLength: 80}, reason: B}") to listOf("basic-entities", "「FLD-todo.title」の maxLength に異なる個別指定"),
+            specifications("{id: SPC-900, target: ENT-todo, rule: unknown, reason: 検査}") to listOf("basic-document-input-gate", "SPC-900", "対応していない方式"),
+            specifications("{id: SPC-900, target: CLS-missing, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}") to listOf("basic-classes", "変更対象「CLS-missing」"),
             // 同時更新の版（optimistic-lock）の対象は区分。エンティティや、存在しない項目を対象にした指定は、入力バリデーションで止まる
-            "specifications: [{id: SPC-900, target: ENT-category, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "同時更新の版（optimistic-lock）の対象は、区分（CLS-）です"),
-            "specifications: [{id: SPC-900, target: FLD-nothing.x, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "同時更新の版（optimistic-lock）の対象は、区分（CLS-）です"),
+            specifications("{id: SPC-900, target: ENT-category, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}") to listOf("basic-document-input-gate", "SPC-900", "同時更新の版（optimistic-lock）の対象は、区分（CLS-）です"),
+            specifications("{id: SPC-900, target: FLD-nothing.x, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}") to listOf("basic-document-input-gate", "SPC-900", "同時更新の版（optimistic-lock）の対象は、区分（CLS-）です"),
             // 方式に必須の設定が無い指定
-            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.key（追加する版の項目のキー）がありません", "設定 settings.label（追加する版の項目の名称）がありません"),
-            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: version}, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.label（追加する版の項目の名称）がありません"),
-            "specifications: [{id: SPC-900, target: ENT-todo, rule: entity-class, reason: 検査}]" to listOf("basic-document-input-gate", "SPC-900", "設定 settings.entityClass（割り当てる区分の ID）がありません"),
+            specifications("{id: SPC-900, target: CLS-master, rule: optimistic-lock, reason: 検査}") to listOf("basic-document-input-gate", "SPC-900", "設定 settings.key（追加する版の項目のキー）がありません", "設定 settings.label（追加する版の項目の名称）がありません"),
+            specifications("{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: version}, reason: 検査}") to listOf("basic-document-input-gate", "SPC-900", "設定 settings.label（追加する版の項目の名称）がありません"),
+            // 区分の割当は、方式（entity-class）では書けない（個別のオーバーライドで書く）。設定の有無に関係なく、対応していない方式として止まる
+            specifications("{id: SPC-900, target: ENT-todo, rule: entity-class, reason: 検査}") to
+                listOf("basic-document-input-gate", "方式の指定 SPC-900（対象 ENT-todo・方式 entity-class）は、対応していない方式です", "区分の割当は、方式ではなく、個別のオーバーライド（design/basic/inputs/decisions.yaml。対象 ENT-…、set の entityClass）で書きます"),
+            specifications("{id: SPC-900, target: ENT-todo, rule: entity-class, settings: {entityClass: CLS-transaction}, reason: 検査}") to
+                listOf("basic-document-input-gate", "方式の指定 SPC-900（対象 ENT-todo・方式 entity-class）は、対応していない方式です"),
             // オーバーライドで割り当てた区分が、作っていない区分。区分でない ID（エンティティ）も、作った区分に無いので止まる
-            "corrections: [{id: COR-900, target: ENT-todo, set: {entityClass: CLS-nothing}, reason: 検査}]" to listOf("basic-entities", "変更対象「CLS-nothing」", "COR-900"),
-            "corrections: [{id: COR-900, target: ENT-todo, set: {entityClass: ENT-tag}, reason: 検査}]" to listOf("basic-entities", "変更対象「ENT-tag」", "COR-900"),
+            // （サンプルの TODO への割当 BDEC-003 を、この試験の割当に置き換える）
+            decisions("{id: BDEC-900, target: ENT-todo, set: {entityClass: CLS-nothing}, reason: 検査}").copy(except = setOf("BDEC-003")) to listOf("basic-entities", "変更対象「CLS-nothing」", "BDEC-900"),
+            decisions("{id: BDEC-900, target: ENT-todo, set: {entityClass: ENT-tag}, reason: 検査}").copy(except = setOf("BDEC-003")) to listOf("basic-entities", "変更対象「ENT-tag」", "BDEC-900"),
+            // 同じエンティティに、違う区分を割り当てる 2 つのオーバーライドは、競合として止まる（サンプルの BDEC-003 は CLS-transaction）
+            decisions("{id: BDEC-900, target: ENT-todo, set: {entityClass: CLS-master}, reason: 検査}") to listOf("basic-entities", "「ENT-todo」の entityClass に異なる個別指定", "BDEC-003", "BDEC-900"),
+            // 個別のオーバーライドの ID は BDEC-。古い形の ID（COR-）と、対象にできない種類の ID（知らない接頭辞）は、ファイル全体の検証が止める
+            decisions("{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: 検査}") to
+                listOf("basic-document-input-gate", "design/basic/inputs/decisions.yaml:[decisions, 4, id]", "「オーバーライドの ID」は形式（^BDEC-\\S+\$）に一致していません（現在値: COR-900）"),
+            decisions("{id: BDEC-900, target: XYZ-todo, set: {label: 不明}, reason: 検査}") to
+                listOf("basic-document-input-gate", "design/basic/inputs/decisions.yaml:[decisions, 4, target]", "「対象」は形式", "に一致していません（現在値: XYZ-todo）"),
             // 空の名称
-            "corrections: [{id: COR-900, target: FLD-todo.title, set: {label: ''}, reason: 検査}]" to listOf("basic-document-input-gate", "オーバーライド COR-900（対象 FLD-todo.title の label）が空です。名称（label）は、空にできません"),
-            // 同じ ID の入力（入力ビューの行は ID ごとに 1 つなので、止めないと、片方だけが読まれる）
-            "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}, {id: COR-900, target: FLD-todo.summary, set: {maxLength: 50}, reason: B}]" to
-                listOf("basic-document-input-gate: オーバーライド COR-900 が、2 か所にあります", "同じ ID の入力は、1 つだけが読まれ、残りは適用されません"),
-            "specifications: [{id: SPC-optimistic-lock, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}]" to
-                listOf("basic-document-input-gate: 方式の指定 SPC-optimistic-lock が、2 か所にあります"),
-            // 方式の指定の組み合わせ: 同じエンティティへの区分の割当の重複、同じ区分への版の重複（キーが違っても。どちらの指定からも、相手の ID を示す）
-            "specifications: [{id: SPC-900, target: ENT-todo, rule: entity-class, settings: {entityClass: CLS-transaction}, reason: 検査}]" to
-                listOf("basic-document-input-gate: 方式の指定 SPC-900（対象 ENT-todo・方式 entity-class）は、SPC-class-ENT-todo と同じエンティティへの区分の割当です"),
-            "specifications: [{id: SPC-900, target: CLS-transaction, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}]" to
+            decisions("{id: BDEC-900, target: FLD-todo.title, set: {label: ''}, reason: 検査}") to listOf("basic-document-input-gate", "オーバーライド BDEC-900（対象 FLD-todo.title の label）が空です。名称（label）は、空にできません"),
+            // 同じ ID の入力（入力ビューの行は ID ごとに 1 つなので、止めないと、片方だけが読まれる）。ファイル全体の検証が、どちらの場所も示して止める
+            decisions("{id: BDEC-900, target: FLD-todo.title, set: {maxLength: 60}, reason: A}", "{id: BDEC-900, target: FLD-todo.summary, set: {maxLength: 50}, reason: B}") to
+                listOf("basic-document-input-gate", "design/basic/inputs/decisions.yaml:[decisions, 4]: ID「BDEC-900」がこの文書内で重複しています", "design/basic/inputs/decisions.yaml:[decisions, 5]: ID「BDEC-900」がこの文書内で重複しています"),
+            decisions("{id: BDEC-001, target: FLD-todo.title, set: {maxLength: 60}, reason: サンプルの割当と同じ ID}") to
+                listOf("basic-document-input-gate", "design/basic/inputs/decisions.yaml:[decisions, 0]: ID「BDEC-001」がこの文書内で重複しています"),
+            specifications("{id: SPC-optimistic-lock, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}") to
+                listOf("basic-document-input-gate", "design/basic/inputs/policies.yaml:[specifications, 0]: ID「SPC-optimistic-lock」がこの文書内で重複しています"),
+            // 方式の指定の組み合わせ: 同じ区分への版の重複（キーが違っても。どちらの指定からも、相手の ID を示す）
+            specifications("{id: SPC-900, target: CLS-transaction, rule: optimistic-lock, settings: {key: version, label: 版}, reason: 検査}") to
                 listOf("basic-document-input-gate: 方式の指定 SPC-900（対象 CLS-transaction・方式 optimistic-lock）は、SPC-optimistic-lock と同じ区分に、版の項目を追加します。区分に追加する版の項目は 1 つなので、指定を 1 つにします"),
-            "specifications: [{id: SPC-900, target: CLS-transaction, rule: optimistic-lock, settings: {key: rev, label: 改訂}, reason: 検査}]" to
+            specifications("{id: SPC-900, target: CLS-transaction, rule: optimistic-lock, settings: {key: rev, label: 改訂}, reason: 検査}") to
                 listOf("basic-document-input-gate: 方式の指定 SPC-optimistic-lock（対象 CLS-transaction・方式 optimistic-lock）は、SPC-900 と同じ区分に、版の項目を追加します。区分に追加する版の項目は 1 つなので、指定を 1 つにします"),
             // 版の項目のキーが、追加先のエンティティの項目と同じ
-            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: name, label: 版}, reason: 検査}]" to
+            specifications("{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: name, label: 版}, reason: 検査}") to
                 listOf("basic-entities: 方式の指定 SPC-900（対象 CLS-master・方式 optimistic-lock）が追加する版の項目のキー「name」は、ENT-category の項目 FLD-category.name と同じです"),
             // 同時更新の版の未対応の設定
-            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版, start: 1}, reason: 検査}]" to
+            specifications("{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版, start: 1}, reason: 検査}") to
                 listOf("basic-document-input-gate", "方式の指定 SPC-900 の設定 start", "同時更新の版（optimistic-lock）の設定は、key・label だけです"),
         )
         fun saved() = TodosSysdevFiles.entities(dir).map { it["source"].toString() }.associateWith { Files.readString(dir.resolve(TodosSysdevFiles.entityFile(it))) }
         val before = saved()
         for ((input, expected) in cases) {
-            Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"), "$input\n")
+            decide(dir, input.decisions, input.except)
+            policies(dir, specifications = input.specifications)
             val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables"))
             assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$input: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty())
             assertEquals(before, saved())
         }
-        Files.delete(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"))
+        decide(dir, emptyList())
+        policies(dir)
+        assertEquals(Files.readString(root.resolve(TodosSysdevFiles.DECISIONS)), Files.readString(dir.resolve(TodosSysdevFiles.DECISIONS)), "サンプルの入力に戻す")
+        // 同じエンティティに、同じ区分を割り当てる 2 つのオーバーライドは通る（値が同じなので競合しない。版の項目は 1 つだけ追加される）
+        decide(dir, listOf("{id: BDEC-900, target: ENT-todo, set: {entityClass: CLS-transaction}, reason: 検査}"))
+        val twice = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables"))
+        assertEquals(emptyList(), twice.errors)
+        val todo = YamlIO.parseToRaw(twice.outputs.single { it.document.value == TodosSysdevFiles.entityFile("todo") }.text) as Map<*, *>
+        assertEquals(listOf("BDEC-003", "BDEC-900"), list(todo, "origins").filter { it["kind"] == "correction" }.map { it["source"] })
+        assertEquals(1, list(todo, "items").count { it["key"] == "version" })
+        decide(dir, emptyList())
         // 作っていない区分の割当
-        val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
+        val input = dir.resolve(TodosSysdevFiles.DECISIONS)
         val original = Files.readString(input)
         Files.writeString(input, original.replace("entityClass: CLS-transaction", "entityClass: CLS-missing"))
         val unassigned = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables"))
@@ -472,18 +499,16 @@ class TodosEntityFoundationTest {
         val additions = listOf(
             "{id: ADD-900, kind: class, class: {designId: CLS-duplicate, name: master, label: 重複}, reason: 同じ名前の追加}" to listOf("basic-classes", "キー「master」が重複"),
             "{id: ADD-900, kind: field, field: {designId: FLD-todo.extra, key: extra, owner: ENT-todo}, reason: 項目の追加}" to listOf("basic-document-input-gate", "ADD-900", "未対応の追加"),
-            "{id: ADD-001, kind: class, class: {designId: CLS-review, name: review, label: 確認中}, reason: 同じ ID の追加}" to listOf("basic-document-input-gate: 追加 ADD-001 が、2 か所にあります"),
+            "{id: ADD-001, kind: class, class: {designId: CLS-review, name: review, label: 確認中}, reason: 同じ ID の追加}" to listOf("basic-document-input-gate", "design/basic/inputs/policies.yaml:[additions, 0]: ID「ADD-001」がこの文書内で重複しています"),
         )
         for ((addition, expected) in additions) {
-            Files.writeString(dir.resolve("design/basic/inputs/entities/additions-test.yaml"), "additions:\n  - $addition\n")
+            policies(dir, additions = listOf(addition))
             val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities"))
             assertTrue(plan.errors.any { error -> expected.all { it in error } }, "$addition: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty())
         }
         // 別の区分に版を追加する指定は通る（組み合わせの検査は、同じ区分への版の重複と、エンティティの項目と同じキーだけを止める）
-        Files.delete(dir.resolve("design/basic/inputs/entities/additions-test.yaml"))
-        Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-test.yaml"),
-            "specifications: [{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}]\n")
+        policies(dir, specifications = listOf("{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検査}"))
         assertEquals(emptyList(), Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-entities")).errors)
     }
 
@@ -517,8 +542,7 @@ class TodosEntityFoundationTest {
                       - {key: id, label: ID, type: common#カテゴリ番号, required: true}
                       - {key: name, label: ラベル名, type: common#一行の文, role: title, required: true}
         """.trimIndent() + "\n")
-        val input = dir.resolve("design/basic/inputs/entities/corrections-test.yaml")
-        Files.writeString(input, "specifications: [{id: SPC-class-ENT-label, target: ENT-label, rule: entity-class, settings: {entityClass: CLS-master}, reason: 検査}]\n")
+        decide(dir, listOf("{id: BDEC-label, target: ENT-label, set: {entityClass: CLS-master}, reason: 検査}"))
         val session = WorkspaceSession(FileSystemDocumentStore(dir))
         val added = Generators.plan(session, setOf("basic-final"))
         assertEquals(emptyList(), added.errors)
@@ -545,7 +569,7 @@ class TodosEntityFoundationTest {
         assertEquals(listOf("category", "label", "tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile), validated.take(5))
         // 業務モデルからエンティティ型を削除すると、そのファイルを削除し、seq を元に戻す計画になる
         Files.delete(schema)
-        Files.delete(input)
+        decide(dir, emptyList())
         val fresh = WorkspaceSession(FileSystemDocumentStore(dir))
         val removed = Generators.plan(fresh, setOf("basic-final"))
         assertEquals(emptyList(), removed.errors)
@@ -573,9 +597,9 @@ class TodosEntityFoundationTest {
             val views = Regex("""\${'$'}view: (\S+)""").findAll(text).map { it.groupValues[1] }.toSet() +
                 (if (definitions.getValue(id).uses.isEmpty()) emptySet() else Regex("""\${'$'}view: (\S+)""")
                     .findAll(Files.readString(root.resolve(TodosSysdevFiles.definition(root, "transforms", "lib-basic-values")))).map { it.groupValues[1] }.toSet())
-            // 読むビューは、人が書く入力（COR-・SPC-・ADD- ほか）と、確定したレコード（ENT-・TYP-・CLS-）だけ
-            val allowed = setOf("basic-description-corrections-input", "basic-specifications-input", "basic-additions-input", "system-classes-input",
-                "basic-model-entities", "basic-model-types", "basic-operation-corrections", "basic-screen-corrections", "basic-decisions")
+            // 読むビューは、人が書く入力（個別のオーバーライド BDEC-・方式の指定 SPC-・追加 ADD-。1 件ずつと、ファイル全体）と、確定したレコード（ENT-・TYP-・CLS-）だけ
+            val allowed = setOf("basic-decisions-input", "basic-specifications-input", "basic-additions-input", "system-classes-input",
+                "basic-model-entities", "basic-model-types", "basic-decisions", "basic-policies")
             assertTrue(allowed.containsAll(views), "$id: ${views - allowed}")
         }
         // 系譜: 型とエンティティは、業務モデルの型・エンティティ・操作を直接読む。区分と検証は、業務モデルを読まない

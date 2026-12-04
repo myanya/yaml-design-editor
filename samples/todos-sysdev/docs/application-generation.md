@@ -123,7 +123,7 @@ Service は同じ状態設計の許可値と表示名を使い、違反の内容
 共通実行部について、同時採番・確定と取り消しの完了までの待機・拒否後の再実行・確認時の非確定を H2 で検証する。
 全操作がこの実行部を使う。親子の一方を書いた後に件数検査で拒否された場合も、操作全体を取り消す。
 古い画面からの更新（A が画面を開いている間に B が保存し、そのあと A が保存する）は、直列の実行だけでは防げない。
-これは楽観ロックで検出する。方式の指定 `optimistic-lock`（`design/basic/inputs/entities/corrections.yaml`）が、TODO にバージョン（`version`）を追加する。
+これは楽観ロックで検出する。方式の指定 `optimistic-lock`（`design/basic/inputs/policies.yaml`）が、TODO にバージョン（`version`）を追加する。
 
 - 画面を表示するときに `version` を読み、hidden フィールドで引き継ぐ（入力画面の無い操作は、確認画面を表示するときに読む）。
 - Service が、読んだ行の `version` と、受け取った `version` を比較する。不一致なら `<操作>.version-unchanged` で拒否する。

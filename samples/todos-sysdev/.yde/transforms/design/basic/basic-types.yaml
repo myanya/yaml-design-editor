@@ -105,7 +105,7 @@ rules:
     build:
       $fail:
         $each:
-          $view: basic-description-corrections-input
+          $view: basic-decisions-input
         $bind: correction
         $flatten: true
         $build:
@@ -115,7 +115,7 @@ rules:
             $when:
               - path: designId
                 equals:
-                  $copy: values.correction.target
+                  $copy: values.decision.target
                   $of: correction
             $then:
               $format: オーバーライド {c}（対象 {t}）は受け付けません。型の中の項目は、型の定義の一部です。型の制約は、オーバーライドではなく、業務モデル（.yde/schemas/business）を直します。エンティティの項目だけを変えるときは、その項目（FLD-<エンティティ>.…）を対象にします
@@ -124,7 +124,7 @@ rules:
                   $copy: id
                   $of: correction
                 t:
-                  $copy: values.correction.target
+                  $copy: values.decision.target
                   $of: correction
   # 型のレコード（candidates）と、その中の項目のレコードに、同じ ID が 2 件以上あれば、その文面のエラーで止める
   - id: unique-ids

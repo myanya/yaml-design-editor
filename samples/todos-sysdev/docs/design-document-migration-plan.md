@@ -16,9 +16,9 @@
 | 無くなった仕組み | いまの仕組み |
 |---|---|
 | ドキュメント形式の設計書（`final/` の `designId: DOC-種類.導出元` を持つ文書）と、導出の記録（`derived/documents/`） | ID 付きレコード。変換定義 1 本が、上流のレコードから直接作る（導出と確定に分けない）。定義書・設計書はビュー |
-| 文書へのオーバーライド・指定（`inputs/documents/corrections.yaml`。ID は `SCOR-`・`SSPC-`） | レコードへの個別のオーバーライド。基本設計は `design/basic/inputs/decisions.yaml`（`BDEC-`）、詳細設計は `design/detail/inputs/decisions.yaml`（`DDEC-`）に、対象のレコードの ID と `set` を書く。操作と画面は `design/basic/inputs/operations/corrections.yaml`・`screens/corrections.yaml` |
+| 文書へのオーバーライド・指定（`inputs/documents/corrections.yaml`。ID は `SCOR-`・`SSPC-`） | レコードへの個別のオーバーライド。基本設計は `design/basic/inputs/decisions.yaml`（`BDEC-`）、詳細設計は `design/detail/inputs/decisions.yaml`（`DDEC-`）に、対象のレコードの ID と `set` を書く。操作と画面へのオーバーライドも、同じ `design/basic/inputs/decisions.yaml` に書く（ステップ 6-2 で、`operations/corrections.yaml`・`screens/corrections.yaml` をまとめた） |
 | 文書への追加（`inputs/documents/additions.yaml`。ID は `SADD-`） | 追加する種類ごとの入力。CSS クラスの追加は `design/detail/inputs/appearance/classes.yaml`（`DCSS-`） |
-| 方式の既定値（`specifications`） | 方式の指定。詳細設計は `design/detail/inputs/specifications.yaml`（`DSPC-`。いまは論理削除）、基本設計はエンティティの入力（`design/basic/inputs/entities/corrections.yaml` の指定） |
+| 方式の既定値（`specifications`） | 方式の指定。詳細設計は `design/detail/inputs/specifications.yaml`（`DSPC-`。いまは論理削除）、基本設計は全体の方針指定（`design/basic/inputs/policies.yaml` の `specifications`。`SPC-`。ステップ 6-2 で、`entities/corrections.yaml` から移した） |
 | 入力ファイルの形のスキーマ（`system-inputs`・`detail-document-corrections`・`detail-document-additions`） | `basic-decisions`・`detail-decisions`・`detail-specifications` などの、入力ごとのスキーマ |
 | 文書の確定前検査（`system-final` が、今回の文書を集めて型・参照・識別子・未処理の入力を検査する。結果は `finalization-gate.yaml`） | 入力ファイルは `basic-document-input-gate`・`detail-document-input-gate` が検証する。存在しない対象と、変更できない属性は、各変換定義のオーバーライドの適用（`$compose`）が止める。`system-final` は、テーブルのレコードのスキーマと ID 参照の検証だけを行う（テーブルへのオーバーライドの `set` が `any` で、型の誤りを入力のスキーマで止められないため） |
 | 中間ファイル（参照解決済みの操作 `operations-resolved.yaml`・参照解決済みの画面 `screens-resolved.yaml`） | 参照元の変換定義が、基本設計のレコードを直接読み、ID の参照先を定義の中のルールで解決する |
@@ -44,7 +44,7 @@ decisions:
 
 - 入力ファイルの形（スキーマに無いキー・型の誤り）は、`basic-document-input-gate`・`detail-document-input-gate` が検証する。
 - 存在しない対象・対象に合わないキー・識別する値の変更は、その種類の変換定義が止める。
-- 操作の効果・状態・前提は、操作への個別のオーバーライドでは変えられない（入力のスキーマ `basic-operation-corrections` が止める）。業務モデルを直して作り直す。
+- 操作の効果・状態・前提は、操作への個別のオーバーライドでは変えられない（入力のスキーマ `basic-design-contract` の「オーバーライド」の条件 `correction-keeps-behavior` が止める）。業務モデルを直して作り直す。
 - 失敗すれば生成計画の全体を書き込まず、前回の生成物と人が書いた入力を保つ。
 - 業務の要素と設計のレコードの対応は、スコープを持つワークスペースの対応の検査（`.yde/schemas/design/common/coverage.yaml`）でチェックする。
 

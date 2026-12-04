@@ -2,73 +2,11 @@ id: basic-decisions
 name: 基本設計のレコードへの個別のオーバーライド
 kind: document
 description: >-
-  基本設計（抽象システムモデル）の項目への個別のオーバーライド（ADR-0042）。項目を ID で参照して、値を置き換える（対象の ID と set）。
-  基本設計の種類を ID 付きレコードにするたびに、対象と、置き換えられる値を追加する。いまの対象は、メッセージ（MSG-）で、置き換えられるのはテキスト（text）。
-  操作と画面へのオーバーライドは、いまは別のファイル（inputs/operations/・inputs/screens/）にあり、あとでここへ移す。人が書く。
+  基本設計（抽象システムモデル）のレコードへの個別のオーバーライド（ADR-0042）。レコードを ID で参照して、値を置き換える（対象の ID と set）。人が書く。
+  種類の違う対象を、1 つの一覧（decisions）に並べる。対象は、エンティティ ENT-・項目 FLD-・区分 CLS-・エンティティの操作 OPS-、操作 ACT-・操作の入力 PRM-、
+  画面 SCR-・絞り込み FLT-・セクションと表 SEC-・ボタン BTN-、メッセージ MSG-。置き換えられる値は、対象の種類ごとに決まっている（docs/entity-generation-contract.md）。
+  区分の割当も、ここに書く（対象 ENT-、set の entityClass）。業務の事実（項目の型、操作や入力の過不足、状態・前提・効果）は、ここではなく業務モデルを直す。
+  一覧の要素の形と条件は、スキーマ basic-design-contract の「オーバーライド」にある
 match: design/basic/inputs/decisions.yaml
 root:
-  type: object
-  fields:
-    - key: inputId
-      type: id
-      required: true
-    - key: decisions
-      label: 個別のオーバーライド
-      type: array
-      item:
-        type: object
-        fields:
-          - key: id
-            label: オーバーライドの ID
-            type: id
-            required: true
-            pattern: ^BDEC-\S+$
-          - key: target
-            label: 対象
-            type: string
-            required: true
-            pattern: ^MSG-\S+$
-            description: 基本設計のレコードの ID
-          - key: set
-            label: 置き換える値
-            type: object
-            required: true
-            description: 項目のキーと新しい値。ここに並ぶキーだけを置き換えられる
-            unknownFields: error
-            fields:
-              - key: text
-                label: テキスト
-                type: string
-                description: メッセージ（MSG-）のテキスト
-          - key: reason
-            label: 理由
-            type: text
-            required: true
-        unknownFields: error
-        constraints:
-          # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）
-          - id: text-id
-            description: オーバーライドの ID は文字で書く
-            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
-            expect: absent
-            level: error
-            message: 'オーバーライドの ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
-          - id: text-target
-            description: 対象は、ID を文字で書く
-            where: [{ path: target, exists: true }, { not: { path: target, is: string } }]
-            expect: absent
-            level: error
-            message: 'オーバーライド {id} の対象（target）は、文字で書きます（数・真偽値・配列・マップは書けません）'
-          - id: text-reason
-            description: 理由は文字で書く
-            where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
-            expect: absent
-            level: error
-            message: 'オーバーライド {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
-          - id: text-set-text
-            description: テキストは文字で書く
-            where: [{ path: set.text, exists: true }, { not: { path: set.text, is: string } }]
-            expect: absent
-            level: error
-            message: 'オーバーライド {id} のテキスト（set.text）は、文字で書きます（数・真偽値・配列・マップは書けません）'
-  unknownFields: error
+  type: basic-design-contract#個別のオーバーライド一覧

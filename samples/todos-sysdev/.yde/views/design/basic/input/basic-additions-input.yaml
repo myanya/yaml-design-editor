@@ -1,14 +1,11 @@
 id: basic-additions-input
+name: 基本設計の生成入力（追加）
+description: 追加（ADD-。design/basic/inputs/policies.yaml の additions。いまは区分の定義）を 1 件ずつ読む
 rows:
   schemaIds:
-    - basic-additions
+    - basic-policies
   idPattern: ADD-*
 columns:
   - label: record
     path: .
-    schemaId: basic-additions
-  # 同じ ID の入力の数（入力バリデーションが、2 以上を止める）
-  - label: occurrences
-    value:
-      occurrenceCount:
-        schema: basic-additions
+    schemaId: basic-policies

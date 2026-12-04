@@ -1,0 +1,11 @@
+id: basic-policies
+name: 基本設計の全体の方針指定
+kind: document
+description: >-
+  基本設計の全体の方針指定。人が書く。区分の定義（additions。業務モデルからは導けない、エンティティの分類）と、方式の指定（specifications）を書く。
+  方式の指定は、方式（rule）と対象を書くと、規則が項目を追加する（いまの方式は、同時更新を版で検出する optimistic-lock。対象は区分）。
+  区分をエンティティに割り当てるのは、個別のオーバーライド（design/basic/inputs/decisions.yaml。対象 ENT-、set の entityClass）。
+  一覧の要素の形と条件は、スキーマ basic-design-contract の「追加」「指定」にある
+match: design/basic/inputs/policies.yaml
+root:
+  type: basic-design-contract#全体の方針指定

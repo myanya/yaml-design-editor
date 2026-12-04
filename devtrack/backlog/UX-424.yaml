@@ -1,0 +1,21 @@
+id: UX-424
+title: todos-sysdev の詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml）で、id が文字でない要素と、inputId を読めないファイルを、yde generate が黙って読まない
+status: todo
+kind: spec
+origin_on: 2026-12-04
+origin: samples/todos-sysdev のステップ 6-2 で、基本設計の入力の同じ穴（UX-411）を塞いだ後に、詳細設計の入力で同じ入力を試したとき
+memo: |-
+  対象: samples/todos-sysdev の design/detail/inputs/decisions.yaml（詳細設計の個別のオーバーライド。ID は DDEC-）。6-2 では直していない（6-2 の対象は基本設計の入力）。
+  再現 1: decisions を [{id: [DDEC-900], target: SES-token, set: {key: other}, reason: x}] にして ./yde generate samples/todos-sysdev --check → upToDate: true・errors: []（オーバーライドは適用されない）。
+  再現 2: さらに、先頭を inputId: [INPUT-detail-decisions] にしても、同じく upToDate: true・errors: []。
+  ./yde validate は、どちらも警告（「inputId」はスカラー値を想定しています・「オーバーライドの ID」はスカラー値を想定しています）だけで、エラーにしない。
+  原因: 生成の定義が、入力をビューの行（索引に載った ID の要素）で読むので、ID を読めない要素は、検証にも適用にも届かない（UX-411 と同じ）。
+  基本設計の側は、6-2 で、ファイル全体を 1 件の行（inputId）として読んでスキーマで検証し、inputId の行が無いときは入力バリデーションの検査（$fail）で止めるようにした
+  （変換定義 basic-document-input-gate の checks と、スキーマ basic-design-contract の条件 text-id）。
+  対応の候補: 詳細設計の入力バリデーションにも、同じ 2 つ（ファイル全体の検証・inputId の行が無いときに止める検査）を入れる。
+  詳細設計のほかの人が書く入力（design/detail/inputs/ の下）も、同じ形で読んでいないか確かめる。ステップ 6-3（詳細設計の入力の整理）で一緒に見る。
+  確認の方法: 作業用コピーで CLI の generate --check と validate を実行した。
+features:
+  - C-21
+related:
+  - UX-411

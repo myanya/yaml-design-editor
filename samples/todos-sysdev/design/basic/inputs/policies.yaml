@@ -1,0 +1,37 @@
+# 基本設計の全体の方針指定。人が書く。区分の定義（additions）と、方式の指定（specifications）を書く。
+# additions: 業務モデルからは導けない設計項目の追加。追加できるのは、区分（kind: class。エンティティの分類）だけ。
+#   区分をエンティティに割り当てるのは、個別のオーバーライド（decisions.yaml。対象 ENT-…、set: {entityClass: CLS-…}）。
+# specifications: 方式の指定。方式（rule）と対象（target）を書くと、規則が項目を追加する。
+#   いまの方式:
+#     optimistic-lock（同時更新を版で検出する）: 対象は区分（CLS-…）。その区分のエンティティすべてに、項目「版」を追加する（子エンティティは、親で守る）。
+#       設定は settings.key（追加する項目のキー）と settings.label（追加する項目の名称）。同じ区分への指定は 1 つだけ。
+# ID は、追加が ADD-…、方式の指定が SPC-…。
+inputId: INPUT-basic-policies
+additions:
+  - id: ADD-001
+    reason: 業務モデルからは導けないエンティティ区分を定義する
+    kind: class
+    class:
+      designId: CLS-master
+      seq: '01'
+      name: master
+      label: マスタ
+      description: 業務の中で参照される、変わりにくいデータ。利用者が登録・変更するが、業務の出来事では増えない（TODO から参照される分類）
+  - id: ADD-002
+    reason: 業務モデルからは導けないエンティティ区分を定義する
+    kind: class
+    class:
+      designId: CLS-transaction
+      seq: '02'
+      name: transaction
+      label: トランザクション
+      description: 業務の出来事（登録・着手・完了など）ごとに増え、状態が変わるデータ。中にネストして持つデータも同じ区分
+specifications:
+  # 区分を対象にすると、その区分のエンティティすべてに適用される（子エンティティは、親で守る）
+  - id: SPC-optimistic-lock
+    target: CLS-transaction
+    rule: optimistic-lock
+    settings:
+      key: version
+      label: 版
+    reason: 同じ TODO を同時に更新したとき、先の人の変更が黙って消えるのを防ぐ（同時更新を版で検出する）

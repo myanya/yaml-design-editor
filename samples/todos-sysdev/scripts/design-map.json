@@ -78,7 +78,6 @@
   "renames": [],
   "inputs": [
     "INPUT-*",
-    "COR-*",
     "SPC-*",
     "ADD-*",
     "DCOR-*",
@@ -140,7 +139,7 @@
           "bmO"
         ]
       },
-      "input": "design/basic/inputs/entities/"
+      "input": "design/basic/inputs/policies.yaml"
     },
     {
       "id": "sta",
@@ -649,15 +648,13 @@
         "kind": "input",
         "label": [
           "基本設計の入力",
-          "（オーバーライド・区分・追加）"
+          "（方針指定・オーバーライド）"
         ],
         "members": [
-          "in:design/basic/inputs/entities/*.yaml",
-          "in:design/basic/inputs/operations/*.yaml",
-          "in:design/basic/inputs/screens/*.yaml",
+          "in:design/basic/inputs/policies.yaml",
           "in:design/basic/inputs/decisions.yaml"
         ],
-        "note": "全体の方針指定（区分の定義、同時更新を版で検出する方式の指定）と個別のオーバーライド（区分の割当、操作と画面の項目へのオーバーライド）にあたります。オーバーライドはいま 0 件です。"
+        "note": "全体の方針指定（policies.yaml。区分の定義、同時更新を版で検出する方式の指定）と、個別のオーバーライド（decisions.yaml。区分の割当と、項目・操作・画面・メッセージへのオーバーライドを、1 つの一覧に書く）の 2 ファイルです。いまあるのは、区分の割当の 4 件です。"
       },
       {
         "id": "b-ent",
@@ -845,7 +842,7 @@
         "members": [
           "t:basic-operations"
         ],
-        "note": "操作・入力・前提・効果に ID を振り、エンティティ・項目・型・遷移・データ制約を ID で参照します。業務モデルを直接読みます（オーバーライド後の業務モデルを通しません。ステップ 5-1）。操作への個別のオーバーライド（inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここで直接適用します。適用したオーバーライドは項目の decisions に残ります。"
+        "note": "操作・入力・前提・効果に ID を振り、エンティティ・項目・型・遷移・データ制約を ID で参照します。業務モデルを直接読みます（オーバーライド後の業務モデルを通しません。ステップ 5-1）。個別のオーバーライド（inputs/decisions.yaml のうち、対象が操作 ACT-・操作の入力 PRM- のもの）は、項目の ID を対象にして、ここで直接適用します。適用したオーバーライドは項目の decisions に残ります。"
       },
       {
         "id": "b-ops-view",
@@ -878,7 +875,7 @@
         "members": [
           "t:basic-screens"
         ],
-        "note": "1 画面 1 ファイルで、画面・絞り込み・セクションと表・ボタンに ID を振り、操作・入力・検索条件・項目・行き先の画面を ID で参照します。ボタンの名称と出す条件、セクションの名称と列、入力の制約、エラーメッセージはコピーしません。操作の画面は、入力画面・確認画面・確定を操作ごとの 1 ファイルにまとめます。画面への個別のオーバーライド（inputs/screens/corrections.yaml）は、項目の ID を対象にして、ここで直接適用します。画面の項目があるエンティティと操作が、ダッシュボードからたどれる範囲です。"
+        "note": "1 画面 1 ファイルで、画面・絞り込み・セクションと表・ボタンに ID を振り、操作・入力・検索条件・項目・行き先の画面を ID で参照します。ボタンの名称と出す条件、セクションの名称と列、入力の制約、エラーメッセージはコピーしません。操作の画面は、入力画面・確認画面・確定を操作ごとの 1 ファイルにまとめます。個別のオーバーライド（inputs/decisions.yaml のうち、対象が画面 SCR-・絞り込み FLT-・セクションと表 SEC-・ボタン BTN- のもの）は、項目の ID を対象にして、ここで直接適用します。画面の項目があるエンティティと操作が、ダッシュボードからたどれる範囲です。"
       },
       {
         "id": "b-scr-view",
@@ -1458,12 +1455,11 @@
         "label": [
           "全体の方針指定"
         ],
-        "status": "merge",
+        "status": "same",
         "current": [
-          "in:design/basic/inputs/entities/additions.yaml",
-          "in:design/basic/inputs/entities/corrections.yaml"
+          "in:design/basic/inputs/policies.yaml"
         ],
-        "note": "同じ種類すべてに適用する方針。いまは、区分（マスタ・トランザクション）の定義と、同時更新を版で検出する方式の指定（対象は区分。その区分のエンティティに項目「版」を追加する）です。方式の指定は、個別のオーバーライドと同じファイルの specifications に書いています（段階 6 で置き場所を分けます）。認証・認可や監査項目の方針も、ここに書きます。"
+        "note": "同じ種類すべてに適用する方針（design/basic/inputs/policies.yaml）。いまは、区分（マスタ・トランザクション）の定義と、同時更新を版で検出する方式の指定（対象は区分。その区分のエンティティに項目「版」を追加する）です。認証・認可や監査項目の方針も、ここに書きます。"
       },
       {
         "id": "a-dec",
@@ -1474,12 +1470,11 @@
         "label": [
           "個別のオーバーライド"
         ],
-        "status": "merge",
+        "status": "same",
         "current": [
-          "in:design/basic/inputs/entities/corrections.yaml",
-          "in:design/basic/inputs/operations/corrections.yaml"
+          "in:design/basic/inputs/decisions.yaml"
         ],
-        "note": "特定の要素だけの決定。いまは区分の割当だけです（TODO の ID の説明のオーバーライド COR-001 は、業務モデルを直して無くしました）。操作への個別のオーバーライドは、項目の ID を対象にして書きます（inputs/operations/corrections.yaml。いま 0 件）。"
+        "note": "特定の要素だけの決定（design/basic/inputs/decisions.yaml。ID は BDEC-）。対象の ID と置き換える値を、1 つの一覧に書きます（エンティティ・項目・区分・操作・操作の入力・画面とその部品・メッセージ）。いまは区分の割当だけです（対象 ENT-…、set の entityClass）。"
       },
       {
         "id": "a-typ",
@@ -2632,7 +2627,7 @@
         "layer": "basic",
         "lane": "in",
         "label": "全体の方針指定",
-        "files": "design/basic/inputs/（区分の定義・方式の指定）",
+        "files": "design/basic/inputs/policies.yaml（区分の定義・方式の指定）",
         "count": 1
       },
       {
@@ -2640,7 +2635,7 @@
         "layer": "basic",
         "lane": "in",
         "label": "個別のオーバーライド",
-        "files": "design/basic/inputs/（区分の割当、項目・操作・画面へのオーバーライド）",
+        "files": "design/basic/inputs/decisions.yaml（区分の割当、項目・操作・画面・メッセージへのオーバーライド）",
         "count": 1
       },
       {
@@ -3298,6 +3293,17 @@
         "why": "個別のオーバーライドを 1 か所にまとめる",
         "done": {
           "missing": "design/basic/inputs/entities/additions.yaml"
+        }
+      },
+      {
+        "target": "b-dec",
+        "subject": "design/basic/inputs/entities/corrections.yaml",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "個別のオーバーライドを 1 か所にまとめる（区分の割当も、個別のオーバーライドに書く）",
+        "done": {
+          "missing": "design/basic/inputs/entities/corrections.yaml"
         }
       },
       {

@@ -254,16 +254,26 @@ definitions:
     type: 区分の属性
     fields:
       - { key: id, label: 設計項目ID, type: id, pattern: '^CLS-\S+$', required: true }
+  オーバーライドの対象:
+    type: string
+    pattern: '^(ENT|FLD|TYP|OPS|CRUD|CLS|ACT|PRM|SCR|FLT|SEC|BTN|MSG)-\S+$'
+    description: >-
+      基本設計のレコードの ID。エンティティ ENT-・項目 FLD-・区分 CLS-・エンティティの操作 OPS-、操作 ACT-・操作の入力 PRM-、
+      画面 SCR-・絞り込み FLT-・セクションと表 SEC-・ボタン BTN-、メッセージ MSG-。
+      型 TYP- と書込 CRUD- は、置き換えられる値が無い（書くと、入力バリデーションが、業務モデルを直すように示して止める）
   オーバーライド:
     type: object
     unknownFields: error
+    description: >-
+      基本設計のレコードへの個別のオーバーライド 1 件（ADR-0042）。レコードを ID で参照して、値を置き換える（対象の ID と set）。
+      set に書けるキーは、対象の種類ごとに決まっている。キーの検査は、入力バリデーション（スキーマ basic-input-gate の条件）と、ここの条件（correction-…）が行う。
+      値の種類と中身の検査は、対象を作る変換定義（basic-entities・basic-operations・basic-screens・basic-messages）が行う
     fields:
-      - { key: id, label: オーバーライドID, type: id, pattern: '^COR-\S+$', required: true }
-      - { key: target, label: 生成中の対象, type: 生成対象, required: true }
-      - { key: set, label: 置き換える属性, type: map, value: { type: any }, required: true }
+      - { key: id, label: オーバーライドの ID, type: id, pattern: '^BDEC-\S+$', required: true }
+      - { key: target, label: 対象, type: オーバーライドの対象, required: true }
+      - { key: set, label: 置き換える値, type: map, value: { type: any }, required: true, description: 項目のキーと新しい値。書けるキーは、対象の種類ごとに決まっている }
       - { key: reason, label: 理由, type: text, required: true }
-    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）。
-    # ID が文字でない要素は、入力ビューの行にならないので、生成の入力バリデーションには届かない（ファイルの検証 yde validate が、ここの条件で止める）
+    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）
     constraints:
       - id: text-id
         description: オーバーライドの ID は文字で書く
@@ -283,6 +293,124 @@ definitions:
         expect: absent
         level: error
         message: 'オーバーライド {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      # --- 操作と入力（ACT-・PRM-） ---
+      - id: correction-keeps-identity
+        where:
+          - { path: target, matches: '^(ACT|PRM)-.*' }
+          - or:
+              - { path: set.id, exists: true }
+              - { path: set.key, exists: true }
+              - { path: set.source, exists: true }
+              - { path: set.seq, exists: true }
+        expect: absent
+        level: error
+        message: 項目を識別する値（id・key・source・seq）は置き換えられません
+      - id: correction-keeps-behavior
+        where:
+          - { path: target, matches: '^(ACT|PRM)-.*' }
+          - or:
+              - { path: set.kind, exists: true }
+              - { path: set.subject, exists: true }
+              - { path: set.entity, exists: true }
+              - { path: set.receiver, exists: true }
+              - { path: set.creates, exists: true }
+              - { path: set.lifecycle, exists: true }
+              - { path: set.entry, exists: true }
+              - { path: set.transition, exists: true }
+              - { path: set.refusal, exists: true }
+              - { path: set.history, exists: true }
+              - { path: set.row, exists: true }
+              - { path: set.inputs, exists: true }
+              - { path: set.preconditions, exists: true }
+              - { path: set.effects, exists: true }
+              - { path: set.checks, exists: true }
+              - { path: set.provides, exists: true }
+              - { path: set.writes, exists: true }
+              - { path: set.decisions, exists: true }
+        expect: absent
+        level: error
+        message: 操作の振る舞い（対象・状態と遷移・前提・効果・チェックする制約）は置き換えられません（業務の事実なので、業務モデルを直します）
+      - id: correction-fits-operation
+        where:
+          - { path: target, startsWith: ACT- }
+          - or:
+              - { path: set.required, exists: true }
+              - { path: set.default, exists: true }
+              - { path: set.minLength, exists: true }
+              - { path: set.maxLength, exists: true }
+              - { path: set.min, exists: true }
+              - { path: set.max, exists: true }
+              - { path: set.pattern, exists: true }
+              - { path: set.format, exists: true }
+              - { path: set.multiline, exists: true }
+              - { path: set.values, exists: true }
+              - { path: set.initial, exists: true }
+        expect: absent
+        level: error
+        message: 操作（ACT-）で置き換えられるのは、名称・説明・入力の送り方です（入力の制約と選択肢は、入力 PRM- を対象にします）
+      - id: correction-fits-input
+        where:
+          - { path: target, startsWith: PRM- }
+          - { path: set.submit, exists: true }
+        expect: absent
+        level: error
+        message: 入力の送り方（submit）は、操作（ACT-）を対象にします
+      # --- 画面（SCR-・FLT-・SEC-・BTN-）。置き換える値は、どれも文字で書く ---
+      - id: text-set-label
+        description: 名称は文字で書く
+        where: [{ path: target, matches: '^(SCR|FLT|SEC|BTN)-.*' }, { path: set.label, exists: true }, { not: { path: set.label, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} の名称（set.label）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-set-description
+        description: 説明は文字で書く
+        where: [{ path: target, matches: '^(SCR|FLT|SEC|BTN)-.*' }, { path: set.description, exists: true }, { not: { path: set.description, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} の説明（set.description）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-set-url
+        description: URLは文字で書く
+        where: [{ path: target, matches: '^(SCR|FLT|SEC|BTN)-.*' }, { path: set.url, exists: true }, { not: { path: set.url, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} のURL（set.url）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-set-request
+        description: リクエストは文字で書く
+        where: [{ path: target, matches: '^(SCR|FLT|SEC|BTN)-.*' }, { path: set.request, exists: true }, { not: { path: set.request, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} のリクエスト（set.request）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-set-executeRequest
+        description: 確定のリクエストは文字で書く
+        where: [{ path: target, matches: '^(SCR|FLT|SEC|BTN)-.*' }, { path: set.executeRequest, exists: true }, { not: { path: set.executeRequest, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} の確定のリクエスト（set.executeRequest）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-set-backRequest
+        description: 入力画面へ戻るリクエストは文字で書く
+        where: [{ path: target, matches: '^(SCR|FLT|SEC|BTN)-.*' }, { path: set.backRequest, exists: true }, { not: { path: set.backRequest, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} の入力画面へ戻るリクエスト（set.backRequest）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: correction-fits-part
+        where:
+          - { path: target, matches: '^(FLT|SEC|BTN)-.*' }
+          - or:
+              - { path: set.description, exists: true }
+              - { path: set.url, exists: true }
+              - { path: set.request, exists: true }
+              - { path: set.executeRequest, exists: true }
+              - { path: set.backRequest, exists: true }
+        expect: absent
+        level: error
+        message: 絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）で置き換えられるのは、名称だけです
+      # --- メッセージ（MSG-） ---
+      - id: text-set-text
+        description: テキストは文字で書く
+        where: [{ path: target, startsWith: MSG- }, { path: set.text, exists: true }, { not: { path: set.text, is: string } }]
+        expect: absent
+        level: error
+        message: 'オーバーライド {id} のテキスト（set.text）は、文字で書きます（数・真偽値・配列・マップは書けません）'
   指定:
     type: object
     unknownFields: error
@@ -293,7 +421,7 @@ definitions:
       - { key: settings, label: 方式の設定, type: map, value: { type: any } }
       - { key: uses, label: 使用する既存項目, type: map, value: { type: 生成対象 } }
       - { key: reason, label: 理由, type: text, required: true }
-    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（オーバーライドと同じ）。設定が無い・空のときは、スキーマ basic-entity-input-gate の条件が止める
+    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（オーバーライドと同じ）。設定が無い・空のときは、スキーマ basic-input-gate の条件が止める
     constraints:
       - id: text-id
         description: 指定の ID は文字で書く
@@ -331,18 +459,6 @@ definitions:
         expect: absent
         level: error
         message: '方式の指定 {id} の設定 settings.label（追加する版の項目の名称）は、文字で書きます（数・真偽値・配列・マップは書けません）'
-      - id: text-setting-entity-class
-        description: 割り当てる区分は、ID を文字で書く
-        where: [{ path: settings.entityClass, exists: true }, { not: { path: settings.entityClass, is: string } }]
-        expect: absent
-        level: error
-        message: '方式の指定 {id} の設定 settings.entityClass（割り当てる区分の ID）は、文字で書きます（数・真偽値・配列・マップは書けません）'
-  オーバーライドと指定一覧:
-    type: object
-    unknownFields: error
-    fields:
-      - { key: corrections, label: オーバーライド, type: array, item: { type: オーバーライド } }
-      - { key: specifications, label: 方式と対象の指定, type: array, item: { type: 指定 } }
   単独で追加する項目:
     type: 候補の項目
     fields:
@@ -418,11 +534,21 @@ definitions:
         expect: absent
         level: error
         message: '追加 {id} の区分の項番（class.seq）は、文字で書きます（数・真偽値・配列・マップは書けません）'
-  追加一覧:
+  個別のオーバーライド一覧:
     type: object
     unknownFields: error
+    description: 人が書く入力 design/basic/inputs/decisions.yaml の形。種類の違う対象へのオーバーライドを、1 つの一覧に並べる
     fields:
-      - { key: additions, label: 追加, type: array, item: { type: 追加 }, required: true }
+      - { key: inputId, type: id, required: true }
+      - { key: decisions, label: 個別のオーバーライド, type: array, item: { type: オーバーライド } }
+  全体の方針指定:
+    type: object
+    unknownFields: error
+    description: 人が書く入力 design/basic/inputs/policies.yaml の形。区分の定義（additions）と、方式の指定（specifications）
+    fields:
+      - { key: inputId, type: id, required: true }
+      - { key: additions, label: 追加（区分の定義）, type: array, item: { type: 追加 } }
+      - { key: specifications, label: 方式の指定, type: array, item: { type: 指定 } }
   規則による変更:
     type: object
     unknownFields: error

@@ -55,7 +55,7 @@ rules:
                 empty: true
         $then: true
   # 残す値の一覧（オーバーライドの set の values）の違反の文面（配列。無ければ空）。前提: いまの場所は、values の値。
-  # entry は文面の先頭（例 オーバーライド COR-900（対象 FLD-todo.status の values））。choices は、業務モデルの選択肢（[{value, label}]。
+  # entry は文面の先頭（例 オーバーライド BDEC-900（対象 FLD-todo.status の values））。choices は、業務モデルの選択肢（[{value, label}]。
   # 基底の種類が enum でなければ「無い」で、形だけを検査する）。値は、文字にして、業務モデルの選択肢の value と比べる（書けるのは、文字と整数。choice-literal）
   - id: choice-list-violations
     with:

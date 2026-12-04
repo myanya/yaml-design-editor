@@ -31,6 +31,36 @@ internal object TodosSysdevFiles {
         }
     }
 
+    /** 基本設計の個別のオーバーライド（人が書く入力。種類の違う対象を 1 つの一覧に書く。BDEC-）。 */
+    const val DECISIONS = "design/basic/inputs/decisions.yaml"
+
+    /** 基本設計の全体の方針指定（人が書く入力。区分の定義 ADD- と、方式の指定 SPC-）。 */
+    const val POLICIES = "design/basic/inputs/policies.yaml"
+
+    /**
+     * サンプルの個別のオーバーライド（区分の割当 BDEC-001〜004）の後ろに、オーバーライドを追加した入力の文面。
+     * entries は、フロー形式の 1 件（例 `{id: BDEC-901, target: FLD-todo.title, set: {maxLength: 60}, reason: 検証}`）。
+     * except は、外すサンプルのオーバーライドの ID（同じ対象に、別の区分を割り当てる試験で、サンプルの割当と競合させない）。
+     */
+    fun decisions(root: Path, entries: List<String>, except: Set<String> = emptySet()): String {
+        val lines = Files.readAllLines(root.resolve(DECISIONS))
+        val at = lines.indexOf("decisions:")
+        check(at > 0 && lines.drop(at + 1).all { it.startsWith("  - {id: BDEC-") }) { "サンプルの個別のオーバーライドは、1 行 1 件のフロー形式で書く" }
+        val kept = lines.drop(at + 1).filter { line -> except.none { "{id: $it," in line } }
+        return (lines.take(at + 1) + kept + entries.map { "  - $it" }).joinToString("") { "$it\n" }
+    }
+
+    /**
+     * サンプルの全体の方針指定に、追加（additions）と方式の指定（specifications）を追加した入力の文面。
+     * どちらも、フロー形式の 1 件（例 `{id: SPC-900, target: CLS-master, rule: optimistic-lock, settings: {key: revision, label: 版}, reason: 検証}`）。
+     */
+    fun policies(root: Path, additions: List<String> = emptyList(), specifications: List<String> = emptyList()): String {
+        val text = Files.readString(root.resolve(POLICIES)).trimEnd() + "\n"
+        val at = text.indexOf("specifications:\n")
+        check(at > 0) { "サンプルの全体の方針指定は、additions の後ろに specifications を書く" }
+        return text.substring(0, at) + additions.joinToString("") { "  - $it\n" } + text.substring(at) + specifications.joinToString("") { "  - $it\n" }
+    }
+
     /** 基本設計のエンティティのレコードの場所（1 エンティティ 1 ファイル）。 */
     const val ENTITIES = "design/basic/final/entities"
 

@@ -36,6 +36,7 @@ class TodosDesignContractTest {
     private fun contract(name: String, type: String, text: String) = Triple(name, "basic-design-contract#$type", text)
 
     private val addition = """
+        inputId: INPUT-basic-policies
         additions:
           - id: ADD-001
             reason: 版番号方式の楽観ロック
@@ -51,11 +52,10 @@ class TodosDesignContractTest {
 
     @Test
     fun `新しい候補へのオーバーライドと利用指定は 前回の確定結果が無くても記録できる`() {
+        // 全体の方針指定（追加と方式の指定）と、個別のオーバーライドの 2 つの入力
         val ws = load(
-            contract("additions", "追加一覧", addition),
-            contract("corrections", "オーバーライドと指定一覧", """
-                corrections:
-                  - {id: COR-001, target: FLD-todo.version, set: {label: 版}, reason: 用語をそろえる}
+            contract("policies", "全体の方針指定", addition + """
+
                 specifications:
                   - id: SPC-001
                     target: ENT-todo
@@ -63,10 +63,15 @@ class TodosDesignContractTest {
                     settings: {method: revision}
                     uses: {revision: FLD-todo.version}
                     reason: 既存の版を利用する
+            """.trimIndent()),
+            contract("decisions", "個別のオーバーライド一覧", """
+                inputId: INPUT-basic-decisions
+                decisions:
+                  - {id: BDEC-001, target: FLD-todo.version, set: {label: 版}, reason: 用語をそろえる}
             """),
         )
         assertEquals(emptyList(), errors(ws))
-        assertEquals(setOf("ADD-001", "COR-001", "SPC-001"), ids(ws).map { it.id }.toSet())
+        assertEquals(setOf("INPUT-basic-policies", "INPUT-basic-decisions", "ADD-001", "BDEC-001", "SPC-001"), ids(ws).map { it.id }.toSet())
         assertTrue(ws.derived.semantic.refs.none { it.document.value.startsWith("design/") }, "生成中の対象を通常の索引で解決しない")
     }
 
@@ -99,7 +104,7 @@ class TodosDesignContractTest {
     @Test
     fun `候補と同じ識別子があっても 確定項目だけを通常の参照先として登録する`() {
         val ws = load(
-            contract("additions", "追加一覧", addition),
+            contract("policies", "全体の方針指定", addition),
             contract("entities/todo", "確定したエンティティ", """
                 id: ENT-todo
                 seq: '01'
@@ -202,7 +207,7 @@ class TodosDesignContractTest {
                 attributeStates: {maxLength: present, minLength: unconstrained, format: not-applicable}
                 origins:
                   - {kind: derived, source: common#番号, attribute: maxLength, value: 200}
-                  - {kind: correction, source: COR-001, attribute: maxLength, value: 100, reason: 外部仕様}
+                  - {kind: correction, source: BDEC-001, attribute: maxLength, value: 100, reason: 外部仕様}
         """.trimIndent()
         // 参照先のエンティティも、1 エンティティ 1 文書
         val others = listOf("a", "b").map { contract("entities/$it", "確定したエンティティ", "id: ENT-$it") }.toTypedArray()
@@ -242,9 +247,9 @@ class TodosDesignContractTest {
     @Test
     fun `候補の未解決と確定値を区別し 余分な ID や CRUD 表を許さない`() {
         val unresolved = addition.replace("default: 0", "attributeStates: {maxLength: unresolved}")
-        assertEquals(emptyList(), errors(load(contract("additions", "追加一覧", unresolved))))
+        assertEquals(emptyList(), errors(load(contract("policies", "全体の方針指定", unresolved))))
         val wrongId = addition.replace("designId: FLD-todo.version", "id: FLD-todo.version")
-        assertTrue(errors(load(contract("additions", "追加一覧", wrongId))).isNotEmpty())
+        assertTrue(errors(load(contract("policies", "全体の方針指定", wrongId))).isNotEmpty())
         val final = nested.replace("maxLength: 100", "maxLength: 100, attributeStates: {maxLength: unresolved}")
         assertTrue(errors(load(contract("entities/todo", "確定したエンティティ", final))).any { "unresolved" in it })
         val secondCrud = nested.replace("id: ENT-todo", "id: ENT-todo\ncrud: []")

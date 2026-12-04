@@ -1,5 +1,6 @@
 id: basic-decisions
-name: 基本設計のレコードへの個別のオーバーライドの入力
+name: 基本設計の個別のオーバーライドの入力（ファイル全体）
+description: 人が書く入力 design/basic/inputs/decisions.yaml を、1 ファイルまとめて読む（入力バリデーションが、スキーマで検証する）
 rows:
   idPattern: INPUT-basic-decisions
 columns:

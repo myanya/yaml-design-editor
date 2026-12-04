@@ -398,11 +398,11 @@ class TodosSysdevTest {
             java.nio.file.Files.copy(Path.of("test-fixtures/workspaces/todos-sysdev-shapes/shape-list.yaml"), dir.resolve(".yde/schemas/business/shape-list.yaml"))
             fun edit(path: String, change: (String) -> String) = dir.resolve(path).let { java.nio.file.Files.writeString(it, change(java.nio.file.Files.readString(it))) }
             // 人が書くもの: 区分（基本設計項目台帳）・型対応表・業務モデルから導けない索引（降順を含む。詳細設計項目台帳）
-            java.nio.file.Files.writeString(dir.resolve("design/basic/inputs/entities/corrections-shape.yaml"), """
-                specifications:
-                  - {id: SPC-shape, target: ENT-shape, rule: entity-class, settings: {entityClass: CLS-transaction}, reason: 見本の区分}
-                  - {id: SPC-shape-spec, target: ENT-shape-spec, rule: entity-class, settings: {entityClass: CLS-transaction}, reason: 見本の区分}
-            """.trimIndent() + "\n")
+            edit(TodosSysdevFiles.DECISIONS) {
+                it.trimEnd() + "\n" +
+                    "  - {id: BDEC-shape, target: ENT-shape, set: {entityClass: CLS-transaction}, reason: 見本の区分}\n" +
+                    "  - {id: BDEC-shape-spec, target: ENT-shape-spec, set: {entityClass: CLS-transaction}, reason: 見本の区分}\n"
+            }
             edit("design/detail/inputs/tables/sql-types.yaml") {
                 // 組込みの整数（SQL-int）は、サンプルの型対応表にある（方式が追加する項目「版」が使う）
                 it + "  - { seq: '92', id: SQL-shape-list.見本番号, type: TYP-shape-list.見本番号, sql: VARCHAR, literal: string }\n" +

@@ -1,6 +1,0 @@
-id: basic-corrections
-name: basic-corrections
-kind: document
-match: "design/basic/inputs/entities/corrections*.yaml"
-root:
-  type: basic-design-contract#オーバーライドと指定一覧

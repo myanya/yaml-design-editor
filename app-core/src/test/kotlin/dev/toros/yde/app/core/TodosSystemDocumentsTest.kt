@@ -99,12 +99,20 @@ class TodosSystemDocumentsTest {
               - {id: DCOR-901, target: TBL-todo, set: {name: todo_records}, reason: 物理名}
               - {id: DCOR-902, target: COL-todo.result, set: {name: completion_result}, reason: 物理名}
         """.trimIndent())
-        // メッセージのテキストへの個別のオーバーライドは、基本設計のレコード（メッセージ MSG-）を ID で参照する
-        input.write(DocumentId("design/basic/inputs/decisions.yaml"), """
-            inputId: INPUT-basic-decisions
-            decisions:
-              - {id: BDEC-901, target: MSG-complete-todo.no-open-task, set: {text: 未完了の作業があります（確認用）。}, reason: 文の見直し}
-        """.trimIndent())
+        // 基本設計のレコードへの個別のオーバーライドは、種類の違う対象を、1 つの一覧（decisions.yaml）に書く。
+        // メッセージのテキストは、メッセージ（MSG-）を ID で参照する。
+        // 操作は、基本設計の「操作」の項目（操作 ACT-・入力 PRM-）を ID で参照する。
+        // 画面は、基本設計の「画面」の項目（画面 SCR-・絞り込み FLT-・セクションと表 SEC-・ボタン BTN-）を ID で参照する。
+        // 画面で置き換えられるのは名称・説明・URL・リクエストで、入力の制約は操作の入力（PRM-）に書く（画面と処理で検査がずれない）
+        input.write(DocumentId(TodosSysdevFiles.DECISIONS), TodosSysdevFiles.decisions(sample, listOf(
+            "{id: BDEC-901, target: MSG-complete-todo.no-open-task, set: {text: 未完了の作業があります（確認用）。}, reason: 文の見直し}",
+            "{id: BDEC-911, target: ACT-cancel-todo, set: {label: TODOを取りやめる}, reason: 操作の名称}",
+            "{id: BDEC-912, target: PRM-cancel-todo.reason, set: {maxLength: 200}, reason: 入力の上限}",
+            "{id: BDEC-913, target: PRM-complete-todo.result, set: {maxLength: 123}, reason: 入力の上限}",
+            "{id: BDEC-921, target: SCR-todo-dashboard, set: {label: TODO 全体の確認, url: /overview}, reason: 一覧の名称}",
+            "{id: BDEC-922, target: SCR-complete-todo, set: {executeRequest: 'POST /todo/{id}/finish'}, reason: URL}",
+            "{id: BDEC-923, target: BTN-todo.complete-todo, set: {label: 完了}, reason: ボタンの名称}",
+        )))
         // テーブルアクセスへの個別のオーバーライドは、詳細設計のレコード（グループ ACC-・メソッド MTH-）を ID で参照する
         input.write(DocumentId("design/detail/inputs/decisions.yaml"), """
             inputId: INPUT-detail-decisions
@@ -115,23 +123,6 @@ class TodosSystemDocumentsTest {
               - {id: DDEC-904, target: SES-token, set: {key: confirmationToken}, reason: セッションのキー}
               - {id: DDEC-905, target: CTL-todo, set: {class: TodoPageController}, reason: クラス名}
               - {id: DDEC-906, target: HDL-todo.completeTodoConfirm, set: {method: reviewCompletion}, reason: メソッド名}
-        """.trimIndent())
-        // 操作への個別のオーバーライドは、基本設計の「操作」の項目（操作 ACT-・入力 PRM-）を ID で参照する
-        input.write(DocumentId("design/basic/inputs/operations/corrections.yaml"), """
-            inputId: INPUT-basic-operation-corrections
-            corrections:
-              - {id: COR-901, target: ACT-cancel-todo, set: {label: TODOを取りやめる}, reason: 操作の名称}
-              - {id: COR-902, target: PRM-cancel-todo.reason, set: {maxLength: 200}, reason: 入力の上限}
-              - {id: COR-903, target: PRM-complete-todo.result, set: {maxLength: 123}, reason: 入力の上限}
-        """.trimIndent())
-        // 画面への個別のオーバーライドは、基本設計の「画面」の項目（画面 SCR-・絞り込み FLT-・セクションと表 SEC-・ボタン BTN-）を ID で参照する。
-        // 置き換えられるのは名称・説明・URL・リクエストで、入力の制約は操作の入力（PRM-）に書く（画面と処理で検査がずれない）
-        input.write(DocumentId("design/basic/inputs/screens/corrections.yaml"), """
-            inputId: INPUT-basic-screen-corrections
-            corrections:
-              - {id: COR-911, target: SCR-todo-dashboard, set: {label: TODO 全体の確認, url: /overview}, reason: 一覧の名称}
-              - {id: COR-912, target: SCR-complete-todo, set: {executeRequest: 'POST /todo/{id}/finish'}, reason: URL}
-              - {id: COR-913, target: BTN-todo.complete-todo, set: {label: 完了}, reason: ボタンの名称}
         """.trimIndent())
         val plan = Generators.plan(WorkspaceSession(input))
         assertEquals(emptyList(), plan.errors)
@@ -181,7 +172,7 @@ class TodosSystemDocumentsTest {
         // 画面の項目に該当して、適用したオーバーライドがレコードに残る。エラーメッセージは項目にコピーせず、前提を ID で参照する（文はメッセージ定義書が持つ）
         val screen = doc("design/basic/final/screens/complete-todo.yaml")
         assertEquals("POST /todo/{id}/finish", map(screen, "execute")["request"])
-        assertEquals(listOf(listOf("COR-912")), rows(screen, "decisions").map { it["by"] })
+        assertEquals(listOf(listOf("BDEC-922")), rows(screen, "decisions").map { it["by"] })
         assertEquals("PRE-complete-todo.no-open-task", rows(map(screen, "execute"), "refusals").single { it["key"] == "complete-todo.no-open-task" }["precondition"])
         assertEquals(listOf("TODO 全体の確認", "/overview"), doc("design/basic/final/screens/todo-dashboard.yaml").let { listOf(it["label"], it["url"]) })
         // ボタンの名称は、この画面でだけ変わる（ほかの画面のボタンと、操作の名称は変わらない）
@@ -201,7 +192,7 @@ class TodosSystemDocumentsTest {
         val operation = doc("design/basic/final/operations/cancel-todo.yaml")
         assertEquals("TODOを取りやめる", operation["label"])
         assertEquals(200, rows(operation, "inputs").single { it["id"] == "PRM-cancel-todo.reason" }["maxLength"])
-        assertEquals(setOf(listOf("COR-901"), listOf("COR-902")), rows(operation, "decisions").map { it["by"] }.toSet())
+        assertEquals(setOf(listOf("BDEC-911"), listOf("BDEC-912")), rows(operation, "decisions").map { it["by"] }.toSet())
         assertEquals("TODOを取りやめる", doc("design/detail/final/processes/cancel-todo.yaml")["label"])
         val cancelForm = map(doc("design/detail/final/screen-designs/operations/cancel-todo.yaml"), "form")
         assertEquals(200, rows(rows(cancelForm, "fields").single { it["name"] == "reason" }, "validations").single { it["name"] == "Size" }["max"])
@@ -248,17 +239,17 @@ class TodosSystemDocumentsTest {
         }
         // 操作の項目へのオーバーライド: 無い対象・入力以外の項目・書けないキー・識別する値・振る舞い・対象に合わないキーは、どれも止める
         val operationCases = listOf(
-            "{id: COR-test, target: ACT-missing, set: {label: 不明}, reason: 検証}" to "ACT-missing",
-            "{id: COR-test, target: PRM-complete-todo.missing, set: {maxLength: 5}, reason: 検証}" to "PRM-complete-todo.missing",
-            "{id: COR-test, target: EFF-complete-todo.01, set: {label: 不明}, reason: 検証}" to "target",
-            "{id: COR-test, target: ACT-complete-todo, set: {typo: 不明}, reason: 検証}" to "typo",
-            "{id: COR-test, target: PRM-complete-todo.result, set: {key: other}, reason: 検証}" to "correction-keeps-identity",
-            "{id: COR-test, target: ACT-complete-todo, set: {effects: []}, reason: 検証}" to "correction-keeps-behavior",
-            "{id: COR-test, target: ACT-complete-todo, set: {maxLength: 5}, reason: 検証}" to "correction-fits-operation",
+            "{id: BDEC-test, target: ACT-missing, set: {label: 不明}, reason: 検証}" to "ACT-missing",
+            "{id: BDEC-test, target: PRM-complete-todo.missing, set: {maxLength: 5}, reason: 検証}" to "PRM-complete-todo.missing",
+            "{id: BDEC-test, target: EFF-complete-todo.01, set: {label: 不明}, reason: 検証}" to "target",
+            "{id: BDEC-test, target: ACT-complete-todo, set: {typo: 不明}, reason: 検証}" to "typo",
+            "{id: BDEC-test, target: PRM-complete-todo.result, set: {key: other}, reason: 検証}" to "correction-keeps-identity",
+            "{id: BDEC-test, target: ACT-complete-todo, set: {effects: []}, reason: 検証}" to "correction-keeps-behavior",
+            "{id: BDEC-test, target: ACT-complete-todo, set: {maxLength: 5}, reason: 検証}" to "correction-fits-operation",
         )
         for ((correction, expected) in operationCases) {
             val input = store()
-            input.write(DocumentId("design/basic/inputs/operations/corrections.yaml"), "inputId: INPUT-basic-operation-corrections\ncorrections: [$correction]\n")
+            input.write(DocumentId(TodosSysdevFiles.DECISIONS), TodosSysdevFiles.decisions(sample, listOf(correction)))
             val id = DocumentId("design/detail/final/processes/complete-todo.yaml")
             val before = input.read(id)?.text
             val plan = Generators.plan(WorkspaceSession(input))
@@ -268,18 +259,19 @@ class TodosSystemDocumentsTest {
         }
         // 画面の項目へのオーバーライド: 無い対象・その対象では置き換えられない値・書けないキー（入力の制約など）は、どれも止める
         val screenCases = listOf(
-            "{id: COR-test, target: BTN-missing, set: {label: 不明}, reason: 検証}" to "BTN-missing",
-            "{id: COR-test, target: SCR-complete-todo, set: {url: /x}, reason: 検証}" to "url は、この対象では置き換えられません",
-            "{id: COR-test, target: SCR-todo, set: {executeRequest: POST /x}, reason: 検証}" to "executeRequest は、この対象では置き換えられません",
-            "{id: COR-test, target: SCR-start-todo, set: {backRequest: POST /x}, reason: 検証}" to "backRequest は、この対象では置き換えられません",
-            "{id: COR-test, target: SCR-complete-todo.confirm, set: {label: 不明}, reason: 検証}" to "label は、この対象では置き換えられません",
-            "{id: COR-test, target: BTN-todo.edit-todo, set: {request: GET /x}, reason: 検証}" to "correction-fits-part",
-            "{id: COR-test, target: SCR-complete-todo.input, set: {maxLength: 3}, reason: 検証}" to "maxLength",
-            "{id: COR-test, target: PRM-complete-todo.result, set: {label: 不明}, reason: 検証}" to "target",
+            "{id: BDEC-test, target: BTN-missing, set: {label: 不明}, reason: 検証}" to "BTN-missing",
+            "{id: BDEC-test, target: SCR-complete-todo, set: {url: /x}, reason: 検証}" to "url は、この対象では置き換えられません",
+            "{id: BDEC-test, target: SCR-todo, set: {executeRequest: POST /x}, reason: 検証}" to "executeRequest は、この対象では置き換えられません",
+            "{id: BDEC-test, target: SCR-start-todo, set: {backRequest: POST /x}, reason: 検証}" to "backRequest は、この対象では置き換えられません",
+            "{id: BDEC-test, target: SCR-complete-todo.confirm, set: {label: 不明}, reason: 検証}" to "label は、この対象では置き換えられません",
+            "{id: BDEC-test, target: BTN-todo.edit-todo, set: {request: GET /x}, reason: 検証}" to "correction-fits-part",
+            "{id: BDEC-test, target: SCR-complete-todo.input, set: {maxLength: 3}, reason: 検証}" to "maxLength",
+            // 画面の部品にも操作にも無い種類の対象（前提 PRE-）は、対象にできない
+            "{id: BDEC-test, target: PRE-complete-todo.no-open-task, set: {label: 不明}, reason: 検証}" to "target",
         )
         for ((correction, expected) in screenCases) {
             val input = store()
-            input.write(DocumentId("design/basic/inputs/screens/corrections.yaml"), "inputId: INPUT-basic-screen-corrections\ncorrections: [$correction]\n")
+            input.write(DocumentId(TodosSysdevFiles.DECISIONS), TodosSysdevFiles.decisions(sample, listOf(correction)))
             val id = DocumentId("design/detail/final/processes/complete-todo.yaml")
             val before = input.read(id)?.text
             val plan = Generators.plan(WorkspaceSession(input))
@@ -340,12 +332,12 @@ class TodosSystemDocumentsTest {
         assertTrue("FLD-todo.title" in detailItems && "FLD-todo.version" !in detailItems, detailItems.toString())
         assertTrue(Files.notExists(sample.resolve("design/basic/composed/documents/model.yaml")))
         // 指定を外すと、項目は出ない
-        val corrections = "design/basic/inputs/entities/corrections.yaml"
+        val policies = TodosSysdevFiles.POLICIES
         val without = store()
-        val text = without.read(DocumentId(corrections))!!.text
-        val start = text.indexOf("  # 全体の方針指定（方式）")
+        val text = without.read(DocumentId(policies))!!.text
+        val start = text.indexOf("specifications:\n")
         assertTrue(start > 0, "サンプルの指定の位置")
-        without.write(DocumentId(corrections), text.substring(0, start))
+        without.write(DocumentId(policies), text.substring(0, start) + "specifications: []\n")
         val plan = Generators.plan(WorkspaceSession(without))
         assertEquals(emptyList(), plan.errors)
         val regenerated = plan.outputs.filter { it.generator == "basic-entities" }.map { raw(it.text) }
@@ -353,7 +345,7 @@ class TodosSystemDocumentsTest {
         assertTrue(regenerated.flatMap(::items).none { it["key"] == "version" })
         // 接続していない方式は、確定の前に止める
         val unknown = store()
-        unknown.write(DocumentId(corrections), text.replace("rule: optimistic-lock", "rule: audit-trail"))
+        unknown.write(DocumentId(policies), text.replace("rule: optimistic-lock", "rule: audit-trail"))
         val stopped = Generators.plan(WorkspaceSession(unknown))
         assertTrue(stopped.errors.any { "specifications" in it }, stopped.errors.toString())
         assertTrue(stopped.transaction.operations.isEmpty())

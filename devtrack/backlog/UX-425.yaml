@@ -1,0 +1,20 @@
+id: UX-425
+title: todos-sysdev の人が書く入力のフォルダに置いた、どのスキーマにも一致しないファイル（古い場所の corrections.yaml など）は、検証も適用もされず、何も指摘されない
+status: todo
+kind: usability
+origin_on: 2026-12-04
+origin: samples/todos-sysdev のステップ 6-2 で、基本設計の入力の 4 ファイルを削除した後に、古い場所へファイルを置いて試したとき
+memo: |-
+  対象: samples/todos-sysdev の design/basic/inputs/（6-2 で、policies.yaml と decisions.yaml の 2 ファイルにした）。ほかの工程の inputs/ も同じはず（確かめていない）。
+  再現: design/basic/inputs/entities/corrections.yaml（6-2 より前の場所）に、次を書く。
+    corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: x}, {id: BDEC-950, target: FLD-todo.title, set: {maxLength: 60}, reason: x}]
+  結果: ./yde validate は errors: 0・warnings は増えない。./yde generate --check は upToDate: true・errors: []。オーバーライドは適用されない。
+  スキーマの match が、2 ファイルの場所だけなので、ほかの場所のファイルにはスキーマが付かず、入力ビュー（schemaIds で絞る）の行にもならない。
+  古い文書や古いブランチの入力を持ち込むと、書いたつもりのオーバーライドが、何も言われずに読まれない。ファイル名の書き間違い（decision.yaml）も同じ。
+  判断が要る点: (a) 入力のフォルダ（design/*/inputs/）にスキーマの付かない YAML があったら、検証で指摘する仕組みを本体に足すか（ワークスペースの設定で、場所ごとに「スキーマが要る」と決める）。
+  (b) サンプルの側で、古い場所に一致するスキーマ（必ずエラーにする型）を置くか（validate は止まるが、generate は、ID を読める要素が無いと止められない）。(c) 文書に書くだけにするか（いまは、これ）。
+  確認の方法: 作業用コピーで CLI の validate と generate --check を実行した。
+features:
+  - C-21
+related:
+  - UX-419

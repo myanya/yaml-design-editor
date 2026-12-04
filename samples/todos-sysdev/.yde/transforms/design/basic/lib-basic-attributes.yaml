@@ -10,7 +10,7 @@ description: >-
   $of: model は読まない。必要な値は引数で受け取る
 rules:
   # 属性 1 つの値の種類の違反の文面（配列。違反が無ければ空）。前提: いまの場所は、属性の値（set の要素）。
-  # attribute は属性の名前、entry は文面の先頭（例 オーバーライド COR-900（対象 FLD-todo.title の maxLength））。
+  # attribute は属性の名前、entry は文面の先頭（例 オーバーライド BDEC-900（対象 FLD-todo.title の maxLength））。
   # 表に無い属性（unique・default・values・initial など。値の形は、属性ごとの検査が調べる）では、文面を作らない
   - id: kind-violations
     with:

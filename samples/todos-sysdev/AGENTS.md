@@ -19,10 +19,15 @@
     - 確定値の検証（`basic-final`・`system-final`）は、検証する文書の場所を、レコードの `source` から組み立てます（`$entries`）。ファイル名の規則を変えるときは、`basic-entities` の `output` と一緒に直します。
   - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本の変換定義 10 本）と、中間ファイル（`design/basic/derived/` と、`composed/` の `final.yaml` と `documents/` 以外）、そのスキーマとビューは、削除しました（ステップ 5-3）。
     業務モデルをコピーしたファイル、宣言の対応付けのファイル、候補のファイルを、作り直しません（`design/basic/composed/` に置くのは、検証結果だけです）。
-- 人が書くオーバーライド・指定は `design/basic/inputs/entities/corrections.yaml`、追加は `design/basic/inputs/entities/additions.yaml`。区分の定義と割当を分けます。生成中の対象は文字、確定項目だけが通常の設計 ID と参照です。
-- 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライド `COR-001` を無くしました。基本設計のオーバーライドは、いま 0 件です。
-- 型・区分・エンティティへの入力エラーは、入力バリデーション（`basic-document-input-gate`。スキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-entity-input-gate`）と、レコードを作る 3 本の検査（`checks`。`$fail`・`$compose`）が止めます。
-  対応範囲を変えるときは、スキーマ `basic-entity-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、3 本の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
+- 基本設計で人が書く入力は 2 ファイルです。全体の方針指定は `design/basic/inputs/policies.yaml`（区分の定義 `additions`＝`ADD-`、方式の指定 `specifications`＝`SPC-`）、
+  個別のオーバーライドは `design/basic/inputs/decisions.yaml`（1 つの一覧 `decisions`＝`BDEC-`。エンティティ・項目・区分・操作・操作の入力・画面とその部品・メッセージを、対象の ID で書く。区分の割当も、対象 `ENT-…`・`set: {entityClass: CLS-…}` でここに書く）。
+  入力のファイルを増やしません（種類ごとのファイルに戻さない）。個別のオーバーライドの ID は `BDEC-` だけです（`COR-` は無くしました）。生成中の対象は文字、確定項目だけが通常の設計 ID と参照です。
+  - 各変換定義は、`decisions` の一覧（ビュー `basic-decisions-input`）から、対象の接頭辞で、自分の扱う種類だけを読みます。対象の種類を増やすときは、対象の形（スキーマ `basic-design-contract` の「オーバーライドの対象」）、
+    受け付ける属性（スキーマ `basic-input-gate`）、適用する定義の `$compose`（対象が無いと止まる）の 3 つを一緒に直します。どの定義も読まない種類を、対象の形に追加しません（黙って読まれなくなります）。
+  - どちらのファイルも、先頭の `inputId`（`INPUT-basic-policies`・`INPUT-basic-decisions`）で、ファイル全体を読んで検証します（ID を読めない要素も、ここで止まる）。`inputId` が違うファイルは、入力バリデーションの検査が止めます。この検査を外しません。
+- 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライドを無くしました。基本設計の個別のオーバーライドは、いま、区分の割当の 4 件だけです。
+- 基本設計の入力エラーは、入力バリデーション（`basic-document-input-gate`。ファイル全体のスキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-input-gate`）と、レコードを作る定義の検査（`checks`。`$fail`・`$compose`）が止めます。
+  対応範囲を変えるときは、スキーマ `basic-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、レコードを作る定義の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。
   - 項目（`FLD-`）の値の制約のオーバーライドは、`basic-entities` の検査が検証します。業務モデルより緩い値（文字数と数の範囲）、基底の種類に合わない属性（例 date の項目に `maxLength`）、適用後に最小が最大を超える範囲、正規表現として読めない `pattern`、書式として読めない `format`、
     配列の要素の形に合わない `unique`（例 要素が参照の配列にキーの一覧、要素が object の配列に `true`、要素の項目に無いキー）、基底の種類と選択肢に合わない `default`、
     値の形が合わない `default`（値が 1 つの基底の種類の項目への配列とマップ、`null`、選択肢・日付・時刻・数・真偽値の項目への空文字、種類の違う値）、
@@ -40,15 +45,15 @@
     （要素の `fields` だけを読むと、正しいキーの一覧を誤って止めます）。
   - 設計項目の ID は、業務モデルの名前から機械的に作るので、違う名前から同じ ID ができることがあります（例 型 `alpha#beta.item` と `alpha.beta#item`）。`basic-types` と `basic-entities` の検査（規則ライブラリの `record-ids`・`duplicate-ids`）が、ID と重なった場所を示して止めます。
     `basic-final` は、ビューの行（ID ごとに 1 行）から文書を組み立て直すので、同じ ID のレコードが 2 件あっても検出しません。この検査を外しません。
-  - 方式の指定は、入力バリデーションが、対象の種類（`entity-class` はエンティティ、`optimistic-lock` は区分）と、必須の設定（`entity-class` の `settings.entityClass`、`optimistic-lock` の `settings.key`・`settings.label`）、未対応の設定を検査します。
+  - 方式の指定は、入力バリデーションが、対象の種類（`optimistic-lock` は区分）と、必須の設定（`optimistic-lock` の `settings.key`・`settings.label`）、未対応の設定を検査します。対応している方式は `optimistic-lock` だけです。
     文字で書く場所（`target`・`rule`・`kind`・`reason`・設定・追加する区分の名前など）に書いた、数・真偽値・配列・マップは、入力のスキーマの条件（`text-…`。条件の `is`）が止めます。
     人が書いた値を、条件の比べる値（`equals: {$copy: …}`）に渡す前に、入力バリデーションか、条件の `is` で、値の種類を確かめます（配列・マップが届くと、入力の ID の出ない定義のエラーになります）。
-    指定の組み合わせ（同じエンティティへの区分の割当が 2 つ以上、同じ区分への版が 2 つ以上＝区分に追加する版の項目は 1 つ。キーが違っても止める）と、同じ ID の入力（`COR-`・`SPC-`・`ADD-`）は、入力バリデーションの検査（`checks` の `$fail`）が止めます。
-    入力ビューの行は ID ごとに 1 つなので、同じ ID の入力は 1 つしか読まれません。入力ビューの列 `occurrences`（同じ ID の入力の数）を、この検査が読みます。
+    指定の組み合わせ（同じ区分への版が 2 つ以上＝区分に追加する版の項目は 1 つ。キーが違っても止める）は、入力バリデーションの検査（`checks` の `$fail`）が止めます。
+    同じ ID の入力（`BDEC-`・`SPC-`・`ADD-`）は、ファイル全体の検証が、文書の中の ID の重複として止めます（入力ビューの行は ID ごとに 1 つなので、止めないと、同じ ID の入力は 1 つしか読まれません）。
     版の項目のキーが、追加先のエンティティの項目のキーと同じ指定は、`basic-entities` の検査が止めます。
     子エンティティの区分が版の対象で、版を持つ親（集約のルート）の区分が版の対象でない組み合わせも、`basic-entities` の検査（`revision-holders`）が止めます。
-  - エンティティの区分は、オーバーライド（`ENT-` の `entityClass`。`$compose` の個別指定 `individual`）が、方式の指定（`entity-class`。規則の既定値 `rule`）より優先します。同じ優先度に戻しません（両方を書くと競合で止まります）。
-    区分で決まるもの（同時更新の版の項目の追加先・版の項目のキーの重なりの検査・子エンティティに版を追加しなかった理由の根拠）は、方式の指定の `settings.entityClass` を直接読まず、
+  - エンティティの区分は、個別のオーバーライド（`ENT-` の `entityClass`）だけで割り当てます。区分の割当の方式（`entity-class`）は無くしました（ステップ 6-2。書くと、対応していない方式として止まります）。方式に戻しません。
+    区分で決まるもの（同時更新の版の項目の追加先・版の項目のキーの重なりの検査・子エンティティに版を追加しなかった理由の根拠）は、
     確定した区分（`basic-entities` の規則 `assigned-class`。根拠を付けた後は、レコードの `entityClass`）で決めます。
   - オーバーライドできるのは、`ENT-` の `label`・`description`・`entityClass`、`CLS-`・`OPS-` の `label`・`description`、`FLD-` の `label`・`description` と値の制約（`required`・`default`・`minLength`・`maxLength`・`pattern`・`format`・`min`・`max`・`unique`）と、選択肢を絞る指定（`values`＝残す値の一覧）です。レコードへ直接適用します。
   - 選択肢を絞る指定（`values`）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順と表示名のまま残します（追加と、表示名・順の変更はできません）。検査の規則は、規則ライブラリ `basic-choices`（`lib-basic-choices.yaml`）にあります。
@@ -83,7 +88,7 @@
   - エラーケース `ERR-<操作>.<名前>` は、エラー種別 `ERK-`・操作 `ACT-`・原因（`ENT-`・`FLD-`・`TRN-`・`PRE-`・`RUL-`・`SCR-`）・メッセージ `MSG-` を ID で参照します。入力値が原因の制約違反は、その入力パラメータ `PRM-` も参照します。
   - メッセージ `MSG-<キー>` は、テキストの生成元を `source` で参照します。バリデーションメッセージ（`MSG-input.<操作>.<入力>.<チェック>`）は、キーを持たず、操作・入力パラメータ・チェックの種類で持ちます。メッセージキー（`validation.NotNull.addCategoryForm.name` のように Form クラス名と Bean Validation のコードを含む）は、Form のプログラム設計（`application-web-forms` の `validationMessages`）が組み立てます。
   - アプリに埋め込むメッセージカタログ（`web-model.json` の `messages`）は、Web のプログラム設計（`application-web`）がキーとテキストだけを出力します。
-  - 基本設計のレコードへのオーバーライド（個別のオーバーライド）は `design/basic/inputs/decisions.yaml` の 1 ファイルに「対象の ID と `set`」で書きます（ID は `BDEC-`）。いまの対象はメッセージのテキスト（`text`）です。操作と画面へのオーバーライド（`inputs/operations/`・`inputs/screens/`）は、ステップ 6 でここへ移します。
+  - 基本設計のレコードへのオーバーライド（個別のオーバーライド）は `design/basic/inputs/decisions.yaml` の 1 ファイルに「対象の ID と `set`」で書きます（ID は `BDEC-`）。メッセージ（`MSG-`）で置き換えられるのはテキスト（`text`）です。操作・画面・エンティティへのオーバーライドも、同じ一覧に書きます（ステップ 6-2 で、ここへまとめました）。
 - `design/detail/final/status/<状態の流れ>.yaml`（状態の型）は、詳細設計で最初に ID 付きレコードにした確定項目です。基本設計の「状態と遷移」の項目だけを読み（変換定義 `detail-status` の 1 本。導出と確定に分けない）、型 `ENM-`・定数 `ENC-`・判定 `ENG-` に ID を振り、各要素が作る元（`LCY-`・`STA-`・`STG-`・`TRN-`）を `source` で参照します。同じファイルの中の定数は ID で参照し、参照元（`application-runtime-model`・`detail-processes`）が定数の名前に解きます。
 - `design/detail/final/table-access/<エンティティ>.yaml`（テーブルアクセス）も ID 付きレコードです。変換定義は `detail-table-access` の 1 本で、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけを読みます（業務モデルは読まない）。エンティティ型ごとのグループ `ACC-`（Mapper 1 つ）とメソッド `MTH-` に ID を振り、メソッドは作る元（`sources`。`ACT-`・`QRY-`・`SCR-`・`ENT-`）を参照し、テーブルとカラムは ID（`TBL-`・`COL-`）で参照します（名前をコピーしない）。前提・データ制約・同じ条件のメソッドも ID（`PRE-`・`RUL-`・`MTH-`）です。Mapper のプログラム設計（`application-access`）は、入口の規則（`access-document`）で ID から名前を取得して読みます。
   - プログラム設計の Mapper の ID が `MAP-` なので、詳細設計の側は `ACC-` にしています（同じ ID は使えない）。

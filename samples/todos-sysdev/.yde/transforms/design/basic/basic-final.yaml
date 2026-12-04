@@ -3,7 +3,7 @@ name: 基本設計の確定値の検証（型・区分・エンティティ）
 description: >-
   基本設計の型・区分・エンティティのレコード（design/basic/final/types.yaml・classes.yaml・entities/<エンティティ>.yaml）を、
   設計のスキーマと、業務モデルのスキーマとビューを含むスキーマ一式で検証する（スキーマと ID 参照）。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
-  人が書くオーバーライドと方式の指定の対象（target）が、確定したレコードへの参照として解決できることも、ここで検証する。
+  人が書く個別のオーバーライド（対象が、型・区分・エンティティのレコードのもの）と方式の指定の対象（target）が、確定したレコードへの参照として解決できることも、ここで検証する。
   レコードを作るのは basic-types・basic-classes・basic-entities で、この定義は確定の後に検証だけを行う（3 本に依存する。3 本はこの定義を読まない）。
   受け付けない入力（属性・方式・追加の種類）は入力バリデーション（basic-document-input-gate）が、対象の無いオーバーライドと競合は、適用する 3 本の $compose が止める。
   文書は、ビューの行（ID ごとに 1 行）から組み立て直す。同じ ID のレコード（TYP-・ENT-・CLS-）が 2 件あっても、検証には 1 件しか入らないので、ここでは重複を検出しない
@@ -81,15 +81,32 @@ rules:
                         $view: system-classes-input
                       $build:
                         $copy: values.record
-                # オーバーライドと方式の指定の対象が、確定したレコードにあること（参照として解決できること）
+                # 型・区分・エンティティへのオーバーライドと、方式の指定の対象が、確定したレコードにあること（参照として解決できること）。
+                # 個別のオーバーライドの一覧には、操作・画面・メッセージが対象のものも並ぶので、ここで検証するレコードの種類の対象だけを選ぶ
+                # （ほかの種類の対象は、その種類のレコードを作る変換定義の $compose が、対象の有無を検査する）
                 - key: finalization-gate.yaml
                   value:
                     requests:
                       $concat:
                         - $each:
-                            $view: basic-description-corrections-input
+                            $view: basic-decisions-input
                           $build:
-                            $copy: values.correction.target
+                            $when:
+                              - or:
+                                  - path: values.decision.target
+                                    startsWith: ENT-
+                                  - path: values.decision.target
+                                    startsWith: FLD-
+                                  - path: values.decision.target
+                                    startsWith: CLS-
+                                  - path: values.decision.target
+                                    startsWith: OPS-
+                                  - path: values.decision.target
+                                    startsWith: TYP-
+                                  - path: values.decision.target
+                                    startsWith: CRUD-
+                            $then:
+                              $copy: values.decision.target
                         - $each:
                             $view: basic-specifications-input
                           $build:

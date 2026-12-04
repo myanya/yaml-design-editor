@@ -1,6 +1,6 @@
 id: UX-419
 title: todos-sysdev で、型・区分・エンティティへの入力を複数のファイルに分けると、入力バリデーションのエラーの場所が、書いたファイルと違うファイルと番号で出る
-status: todo
+status: resolved
 kind: usability
 origin_on: 2026-12-04
 origin: 選択肢を絞るオーバーライド（values）の独立レビュー（9f46afc..4e79d58）の修正で、入力バリデーションのテストの期待値を、エラーの一覧の比較に寄せたとき
@@ -20,3 +20,8 @@ features:
   - C-21
 related:
   - UX-411
+closed_on: 2026-12-04
+resolutions:
+  - date: 2026-12-04
+    kind: 解決
+    note: "samples/todos-sysdev のステップ 6-2 で、基本設計の人が書く入力を design/basic/inputs/policies.yaml と decisions.yaml の 2 ファイルにまとめ、入力を複数のファイルに分ける書き方（corrections-*.yaml・additions-*.yaml）を無くした。入力バリデーション（basic-document-input-gate）は、2 ファイルをそれぞれファイル全体で検証するので、スキーマのエラーは、書いたファイルと、そのファイルの中の番号で出る（例 design/basic/inputs/decisions.yaml:[decisions, 4, id]）。対象の種類ごとの set のキーなど、行にまとめて検証する検査の場所は、これまでと同じく、まとめた文書（input-gate.yaml）の番号で出る（文面に ID と対象が出る。UX-423 の影響 2）。確認: テスト TodosFieldCorrectionsTest・TodosEntityFoundationTest の、エラーの場所の期待値"

@@ -4,7 +4,7 @@ description: >-
   業務モデルの操作ごとに、抽象システムモデルの「操作」を ID 付きレコードで作る（ADR-0042）。
   操作・入力・前提・効果に設計 ID を振り、同じ段の項目（エンティティ・項目・型・状態と遷移・データ制約）は ID で参照する。条件や値の式は業務モデルのまま持つ。
   オーバーライド適用後の業務モデルを通さず、業務モデルを直接読む（型の制約と項目の型は、オーバーライドではなく業務モデルを直す）。
-  操作への個別のオーバーライド（design/basic/inputs/operations/corrections.yaml）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す。
+  個別のオーバーライド（design/basic/inputs/decisions.yaml の一覧のうち、対象が操作 ACT- と操作の入力 PRM- のもの）は、項目の ID を対象にして、ここでレコードへ直接適用する。適用したオーバーライドは、項目の decisions に残す。
   入力の選択肢を絞るオーバーライド（set の values＝残す値の一覧）は、業務モデルの選択肢のうち、残す値だけを、業務モデルの順と表示名のまま残す。
   レコードを作る前の検査（checks）は、次を止める: 入力を項目へ直接書く効果で、入力の文字数と数の範囲・選択肢が、書き込み先の項目（FLD- のレコード）より緩い。
   操作と入力へのオーバーライドの属性の値の種類の違い（例 maxLength に配列・文字。規則ライブラリ basic-attributes）。
@@ -36,10 +36,7 @@ input:
         $with:
           items: $items
           corrections:
-            $each:
-              $view: basic-operation-corrections-input
-            $build:
-              $copy: values.correction
+            $apply: operation-decisions
 checks:
   # 操作と入力へのオーバーライドの属性の値の種類（文字数と数の範囲は数、pattern・format・名称・説明・入力の送り方は文字、required・multiline は真偽値）
   - $apply: attribute-kind-checks
@@ -899,7 +896,7 @@ rules:
           id:
             $copy: id
             $of: correction
-          document: design/basic/inputs/operations/corrections.yaml
+          document: design/basic/inputs/decisions.yaml
   - id: member-changes
     with:
       - correction
@@ -968,7 +965,7 @@ rules:
             id:
               $copy: id
               $of: correction
-            document: design/basic/inputs/operations/corrections.yaml
+            document: design/basic/inputs/decisions.yaml
   # 確定した項目を 1 ファイルずつにする。適用したオーバーライドがあれば、レコードに残す。items は、オーバーライド前の項目（derived-items の出力）
   - id: documents
     with:
@@ -1287,7 +1284,7 @@ rules:
                             path: value
                             oneOf: $allowed
                       $then:
-                        $format: '操作の入力 {i} の選択肢の値 {value} が、書き込み先の項目 {f} の選択肢にありません。入力が通した値を、項目に保存できません。項目の選択肢を絞るオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 {i}）の values でも、残す値を、項目の選択肢にある値に絞ります'
+                        $format: '操作の入力 {i} の選択肢の値 {value} が、書き込み先の項目 {f} の選択肢にありません。入力が通した値を、項目に保存できません。項目の選択肢を絞るオーバーライドは、操作の入力には届きません。個別のオーバーライド（design/basic/inputs/decisions.yaml。対象 {i}）の values でも、残す値を、項目の選択肢にある値に絞ります'
                         $with:
                           i:
                             $copy: id
@@ -1338,7 +1335,7 @@ rules:
             exists: true
         $then:
           # 数は $number を通す（業務モデルの数の範囲は小数の項なので、そのままでは 0 が 0.0 と出る）
-          $format: '操作の入力 {id}（{a}: {v}）が、書き込み先の項目 {f}（{a}: {l}）より緩い制約です。入力が通した値を、項目に保存できません。項目の値の制約のオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 {id}）でも、{a} を {l} に狭めます'
+          $format: '操作の入力 {id}（{a}: {v}）が、書き込み先の項目 {f}（{a}: {l}）より緩い制約です。入力が通した値を、項目に保存できません。項目の値の制約のオーバーライドは、操作の入力には届きません。個別のオーバーライド（design/basic/inputs/decisions.yaml。対象 {id}）でも、{a} を {l} に狭めます'
           $with:
             f: $item
             a: $attribute
@@ -1351,32 +1348,44 @@ rules:
               $first:
                 - $number: $limit
                 - $limit
-  # 操作と入力へのオーバーライド（ACT-・PRM-）の属性の値の種類の入力エラー（規則ライブラリ basic-attributes）。入力のスキーマ（basic-operation-corrections）は、
-  # 属性の型を宣言しているが、本体の検証は、スカラーの項目に入れた配列・マップを指摘しないので、ここで検査する
+  # 個別のオーバーライドの一覧（design/basic/inputs/decisions.yaml）のうち、この定義が扱う対象（操作 ACT- と操作の入力 PRM-）のもの。
+  # 出力は [{id, target, set, reason}]。ほかの種類の対象（エンティティ・項目・画面・メッセージなど）は、その種類のレコードを作る変換定義が読む
+  - id: operation-decisions
+    build:
+      $each:
+        $view: basic-decisions-input
+      $build:
+        $when:
+          - or:
+              - path: values.decision.target
+                startsWith: ACT-
+              - path: values.decision.target
+                startsWith: PRM-
+        $then:
+          $copy: values.decision
+  # 操作と入力へのオーバーライド（ACT-・PRM-）の属性の値の種類の入力エラー（規則ライブラリ basic-attributes）。入力のスキーマは、set の値の型を決めない
+  # （種類の違う対象を 1 つの一覧に書くため）ので、数・文字・真偽値の違いも、配列・マップも、ここで検査する
   - id: attribute-kind-checks
     build:
       $fail:
-        $each:
-          $view: basic-operation-corrections-input
-        $bind: row
-        $flatten: true
+        $let:
+          decisions:
+            $apply: operation-decisions
         $build:
-          $when:
-            - path: values.correction.target
-              is: string
-          $then:
-            $eachEntry: values.correction.set
+          $each: .
+          $of: decisions
+          $bind: decision
+          $flatten: true
+          $build:
+            $eachEntry: set
             $flatten: true
             $build:
               $apply: kind-violations
               $with:
                 entry:
-                  $format: オーバーライド {id}（対象 {t} の {a}）
-                  $of: row
+                  $format: オーバーライド {id}（対象 {target} の {a}）
+                  $of: decision
                   $with:
-                    t:
-                      $copy: values.correction.target
-                      $of: row
                     a: $key
                 attribute: $key
   # 入力（PRM-）の選択肢を絞るオーバーライド（set の values）の入力エラー。前提: いまの場所は、input の結果
@@ -1387,20 +1396,19 @@ rules:
         $let:
           result:
             $copy: .
+          decisions:
+            $apply: operation-decisions
         $build:
-          $each:
-            $view: basic-operation-corrections-input
-          $bind: row
+          $each: .
+          $of: decisions
+          $bind: decision
           $flatten: true
           $build:
             $when:
-              - path: values.correction.set.values
+              - path: set.values
                 exists: true
-              - path: values.correction.target
-                is: string
             $then:
               $apply: input-choice-violations
-              $at: values.correction
               $with:
                 derived:
                   $apply: first
@@ -1412,8 +1420,8 @@ rules:
                         $when:
                           - path: id
                             equals:
-                              $copy: values.correction.target
-                              $of: row
+                              $copy: target
+                              $of: decision
                         $then:
                           $copy: .
                 record:
@@ -1429,8 +1437,8 @@ rules:
                           $when:
                             - path: id
                               equals:
-                                $copy: values.correction.target
-                                $of: row
+                                $copy: target
+                                $of: decision
                           $then:
                             $copy: .
   # オーバーライド 1 件の違反の文面（配列）。前提: いまの場所は、オーバーライド（{id, target, set}。set に values がある）。

@@ -1,0 +1,25 @@
+id: UX-423
+title: スキーマで、マップのキーと値の形を、同じ要素の別の項目の値（対象の ID の接頭辞など）で切り替えられない（todos-sysdev の個別のオーバーライドの set を、対象の種類ごとに型で検証できない）
+status: todo
+kind: feature
+origin_on: 2026-12-04
+origin: samples/todos-sysdev のステップ 6-2（基本設計の入力を 2 ファイルにまとめる）で、種類の違う対象へのオーバーライドを 1 つの一覧（decisions）にしたとき
+memo: |-
+  対象: samples/todos-sysdev の design/basic/inputs/decisions.yaml（スキーマ basic-decisions。型は basic-design-contract#オーバーライド）。
+  1 つの一覧に、エンティティ・項目・区分・操作・操作の入力・画面・メッセージへのオーバーライドが並ぶ。set に書けるキーと値の種類は、対象（target）の接頭辞で違う
+  （例 画面 SCR- は label・description・url・request・executeRequest・backRequest。操作の入力 PRM- は maxLength などの値の制約も書ける）。
+  本体のスキーマは、項目の型を、同じ要素の別の項目の値で切り替えられない。そのため、set は、対象の種類を問わないマップ（キーも値の種類も決めない）にした。
+  6-2 より前は、ファイルが対象の種類ごとに分かれていたので、操作・画面・メッセージの set は、ファイルごとのスキーマの型（fields と、値の型）で検証できていた。
+  影響 1: 対象の種類に合わないキーは、./yde validate とエディタの検証では指摘されない。生成（入力バリデーション basic-document-input-gate が、行にまとめて検証する）で止まる。
+    再現: decisions に {id: BDEC-900, target: SCR-todo-dashboard, set: {maxLength: 5}, reason: x} を書く。./yde validate は errors: 0（警告も増えない）。
+    ./yde generate --check は「input-gate.yaml:[decisions, 4]: オーバーライド BDEC-900（対象 SCR-todo-dashboard の maxLength）は、未対応の属性です。…」で止まる。
+  影響 2: エラーの場所が、書いたファイルではなく、行にまとめた文書（input-gate.yaml:[decisions, n]）で出る（n は、オーバーライドと set の属性の組を並べた順の番号で、書いた一覧の中の番号と同じとは限らない。文面に ID と対象が出るので、ID で探せる）。
+  影響 3: 操作の入力（PRM-）の値の種類（maxLength: abc など）は、スキーマの型ではなく、操作の変換定義（basic-operations）の検査で止まる（文面が変わった）。
+  影響 4: フォームで編集するとき、set の入力欄が、対象の種類に合わせた項目にならない。
+  対応の候補: (a) スキーマに、同じ要素の項目の値（形式・接頭辞）で型を選ぶ語を足す（判別つきの合併。条件の when で fields を切り替える）。
+  (b) 項目の条件（constraints）で、マップのキーの集合を、別の項目の値に応じて検査できるようにする（いまは、行にまとめた文書でしか書けない）。
+  確認の方法: 作業用コピーで CLI の validate と generate --check を実行した。
+features:
+  - C-21
+related:
+  - UX-411
