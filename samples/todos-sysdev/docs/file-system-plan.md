@@ -714,6 +714,11 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 人が書いた値が `equals` の比べる値に届く条件を、`basic-document-input-gate`・`basic-types`・`basic-classes`・`basic-entities`・`basic-operations` と規則ライブラリ 3 本で調べた。
     届くのは、対象（`target`）・版の項目のキー（`settings.key`）・区分（`set.entityClass`・`settings.entityClass`）・残す値の一覧（`values`）・数の範囲で、どれも、入力バリデーションか、前に並べた値の種類の検査を通った値だけになった。
   - 現在の入力では、生成物は変わらない。テスト: `TodosFieldCorrectionsTest` に 1 件を追加した。
+  - 変わった既存の挙動の追記（2026-12-04。独立レビューの指摘 B-3。この変更のコミット `9359612` のメッセージは、理由と、追加する区分の名前・名称・説明と、画面へのオーバーライドの `set` の値について、配列・マップだけを挙げていた）。
+    次の、数・真偽値も、この変更から、入力バリデーションが止める（変更前は、止まらずに通っていた）。
+    理由（`reason`。エンティティ・操作・画面・メッセージへのオーバーライド、方式の指定、追加）、追加する区分の項番・名前・名称・説明（`class.seq`・`class.name`・`class.label`・`class.description`）、
+    画面へのオーバーライドの `set` の値（名称・説明・URL・リクエスト）、メッセージへの個別のオーバーライドの `set.text`。
+    例: `reason: 2026`・`reason: true`・`seq: 3`・`description: No`（YAML が真偽値に読む）。番号だけの理由と項番は、引用符を付けて、文字で書く（`reason: '4021'`・`seq: '03'`）。
 - レビューの残りの整理（2026-12-03。挙動は変えない。生成物・エラーの文面・件数は同じ）。
   - 属性 → その属性を持てる基底の種類の表が 2 か所にあった（`basic-entities` の `unsupported-base` と、`basic-values` の `attributeStates`）。
     規則ライブラリ `basic-values` の規則 `attribute-kinds` の 1 つにした（`kinds` と、文面に出す名前 `text`）。`unsupported-base` は、`kinds` のある属性だけを検査する。
