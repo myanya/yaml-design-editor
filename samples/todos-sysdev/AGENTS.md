@@ -1,7 +1,7 @@
 # samples/todos-sysdev で守ること
 
 - `.yde/schemas/business/` と `.yde/views/business/` は samples/todos のコピーです。ここを直さず、samples/todos を直してから丸ごとコピーします（オーナーの指示があったとき）。
-- `design/basic/`・`design/detail/` の `inputs/` は手書き入力、`composed/`（検証結果）・`final/`（確定項目）は生成物です（導出記録の `derived/` は、無くなりました）。生成物は手で直さず、入力か生成定義を直し、`generate samples/todos-sysdev --apply` で作り直します。生成物が最新かは `TodosSysdevTest` がチェックします。
+- `design/basic/`（基本設計）・`design/detail/`（詳細設計）・`design/program/`（プログラム設計）の `inputs/` は手書き入力、`composed/`（検証結果）・`final/`（確定項目）は生成物です（導出記録の `derived/` は、無くなりました）。生成物は手で直さず、入力か生成定義を直し、`generate samples/todos-sysdev --apply` で作り直します。生成物が最新かは `TodosSysdevTest` がチェックします。
 - 設計項目一覧は独自の ID（ENT・FLD・TYP など）を持ち、業務モデルを導出元として参照します。確定項目への移行は ADR-0039 に従います。導出記録の中の識別子を、確定項目と同じ ID の出現として登録しません。ほかの設計書も ID 付きレコードで、作る元のレコードを ID で参照します（`source`・`sources`）（`designId` を持つドキュメント形式の設計書は、残っていません）。
 - 基本設計の型・区分・エンティティは、変換定義 `basic-types`・`basic-classes`・`basic-entities` の各 1 本が、業務モデル（`$of: model`）と人が書く入力（ビュー）から直接作ります（ADR-0042）。中間ファイルを読みません。`stage` を再適用しません。
   - 3 本が共有する規則（値の組み立て `value`・`field`、宣言の対応付け `target-field`、確定と根拠 `complete`）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にあります。直すときは、ライブラリの 1 か所を直します。
@@ -63,7 +63,7 @@
   - `system-final` は `scope: design` です。基本設計のレコードの `source` は業務モデルの要素を参照するので、`$validate` の `scopes: [business]` で、業務モデルのスキーマとビュー定義を検証にだけ追加します。追加した定義は `model` には現れないので、導出には使えません（`scope` を外して、業務モデルを `model` から取り出す形に戻しません）。
 - 中間ファイル（参照解決済みの操作・参照解決済みの画面）と、名前のマッピングテーブル（URL・Mapper・Service・セッション）は削除しました。参照元の変換定義が、基本設計のレコードを直接読み、ID の参照先を定義の中のルールで解決します。同じ形の中間ファイルを作り直しません。
 - 変換定義の中に、レコードの ID を直接書きません（`id: EXC-refused` ではなく、`$format: EXC-{kind}` のように組み立てます）。ID の文字で検索したときに、定義の文書がレコードと一緒に見つからないようにするためです。生成するファイルの ID（`SYS-…`・`APP-…`・`CMP-…`・`DRV-…`）は、直接書いています。
-- `.yde/` の設計の定義は基本・詳細・共用に分け、ビューは `input/` と `review/` を分けます。フォルダを定義 ID の名前空間にせず、既存 ID を維持します。
+- `.yde/` の設計の定義は基本（`design/basic/`）・詳細（`design/detail/`）・プログラム設計（`design/program/`）・共用に分け、ビューは `input/` と `review/` を分けます。フォルダを定義 ID の名前空間にせず、既存 ID を維持します。
 - 設計のテスト入力は `.yde/` の定義と `design/` に限定します。生成アプリの `app/` や、その `build/`・`.gradle/`、ワークスペースの表示状態をコピーしません。
 - `app/` は独立した Gradle プロジェクトです。YDE 本体の settings に登録しません。生成方法・固定資源・検証は `docs/application-generation.md` に従います。生成済みファイルは `scripts/generate-app.ps1` から更新し、記録や競合検査を迂回して上書きしません。
 - アプリの型・操作・画面が変わる変更（業務モデル・生成の定義・ひな形）では、`verification/` の検証テストも合わせて直し、`scripts/verify-app.ps1`（PowerShell が無ければ `scripts/verify-app.sh`）を手元で通します。この検証は `./gradlew test` に入れていません（毎回の待ちが長くなり開発が滞るので、意図して外に出しています。オーナーの判断 2026-11-24）。GitHub Actions の `todos-application` が push ごとに回すので、そこで失敗が見つかったら、そのとき直します。
