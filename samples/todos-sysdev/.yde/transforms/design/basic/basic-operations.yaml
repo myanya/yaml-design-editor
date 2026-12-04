@@ -1712,7 +1712,8 @@ rules:
               - []
   # コピー元の項目 source（FLD-）から、書き込み先の項目 target（FLD-）へ書き込まれうる値のうち、target の残す値に無いものの文面（配列）。
   # target を絞っていない・source のレコードが無い・source の基底の種類が enum でないときは、空（静的に決まらない）。
-  # 書き込まれうる値: source が、その操作の遷移（TRN-）のライフサイクルの状態の項目なら、遷移の元の状態の値。それ以外は、source の（絞った後の）選択肢のすべて
+  # 書き込まれうる値: source が、その操作の遷移（TRN-）のライフサイクルの状態の項目なら、遷移の元の状態の値。それ以外は、source の（絞った後の）選択肢のすべて。
+  # どちらも、操作の前提の条件が、source の値を限っていれば（source-restrictions）、どの条件にも合う値だけにする（前提に合わない値のときは、操作が断られて、書き込まれない）
   - id: copied-write-violations
     with:
       - operation
@@ -1783,9 +1784,16 @@ rules:
               $of: from
               $build:
                 $copy: value
+            # 前提の条件が、source の値を限っているもの（[{id, lists}]。無ければ空）
+            restrictions:
+              $apply: source-restrictions
+              $with:
+                operation: $operation
+                source: $source
           $build:
             $let:
-              possible:
+              # 前提の条件で絞る前の値と、その根拠
+              base:
                 $first:
                   - $when:
                       - of: origins
@@ -1793,7 +1801,7 @@ rules:
                         exists: true
                     $then: $origins
                   - $choices
-              basis:
+              start:
                 $first:
                   - $when:
                       - of: origins
@@ -1802,31 +1810,191 @@ rules:
                     $then:
                       $format: 遷移 {transition} の元の状態の値
                       $of: operation
-                  - コピー元の項目の選択肢のすべて
+                  - コピー元の項目の選択肢
             $build:
-              $each: .
-              $of: possible
+              $let:
+                # 書き込まれうる値: base のうち、source を限る前提の条件の、どれにも合う値
+                possible:
+                  $each: .
+                  $of: base
+                  $bind: candidate
+                  $flatten: true
+                  $build:
+                    $let:
+                      # この値が合わない条件ごとに true
+                      blocked:
+                        $each: .
+                        $of: restrictions
+                        $flatten: true
+                        $build:
+                          $each: lists
+                          $bind: allowed
+                          $build:
+                            $when:
+                              - not:
+                                  of: candidate
+                                  path: .
+                                  oneOf:
+                                    $copy: .
+                                    $of: allowed
+                            $then: true
+                    $build:
+                      - $when:
+                          - of: blocked
+                            path: '[0]'
+                            exists: false
+                        $then: $candidate
+                # 文面に出す根拠（遷移の元の状態／前提の条件／選択肢のすべて）。前提は 3 件まで ID を並べる
+                basis:
+                  $first:
+                    - $when:
+                        - of: restrictions
+                          path: '[0]'
+                          exists: true
+                      $then:
+                        $format: '{s}のうち、前提 {n} の条件に合う値'
+                        $with:
+                          s: $start
+                          'n':
+                            $first:
+                              - $when:
+                                  - of: restrictions
+                                    path: '[3]'
+                                    exists: true
+                                $then:
+                                  $format: '{[0].id}・{[1].id}・{[2].id} ほか'
+                                  $of: restrictions
+                              - $format: '{[0].id}・{[1].id}・{[2].id}'
+                                $of: restrictions
+                              - $format: '{[0].id}・{[1].id}'
+                                $of: restrictions
+                              - $copy: '[0].id'
+                                $of: restrictions
+                    - $when:
+                        - of: origins
+                          path: '[0]'
+                          exists: true
+                      $then: $start
+                    - コピー元の項目の選択肢のすべて
+              $build:
+                $each: .
+                $of: possible
+                $build:
+                  $when:
+                    - path: .
+                      is: [string, number, boolean]
+                    - not:
+                        path: .
+                        oneOf:
+                          $copy: kept
+                          $of: hit
+                  $then:
+                    $format: '{p}が、項目 {s} の値をコピーして、項目 {t} へ書きますが、書き込まれる値 {v} を、オーバーライド {by}（対象 {t} の values）が、選択肢から外しています。この値が書き込まれると、実行時に、テーブルの CHECK 制約に違反します。オーバーライドの残す値に、{v} を足します（書き込まれうるのは、{b}です）'
+                    $with:
+                      p: $place
+                      s: $source
+                      t: $target
+                      v:
+                        $copy: .
+                      by:
+                        $copy: by
+                        $of: hit
+                      b: $basis
+  # 操作の前提の条件のうち、項目 source（FLD-。操作の対象の項目）の値を限っているもの（[{id, lists}]。id は前提の ID、lists は、条件ごとの、許す値の一覧）。
+  # 読むのは、受け手そのものを照合する前提（照合が、受け手のエンティティのノード 1 つで、expect が exists）の、受け手の束縛（of）への条件のうち、
+  # 決まった値との equals と、決まった値の一覧との oneOf（状態の条件 state: は、業務モデルの展開が、状態の項目への oneOf にしている）。
+  # ほかの形（notEquals・not・or、受け取る値 $名前 と比べる条件、ほかの要素を照合する前提、expect が absent の前提）は読まない（絞らないので、広めに止める）
+  - id: source-restrictions
+    with:
+      - operation
+      - source
+    build:
+      $each: preconditions
+      $of: operation
+      $bind: precondition
+      $flatten: true
+      $build:
+        $let:
+          lists:
+            $each: rule.where
+            $build:
+              $let:
+                item:
+                  $format: FLD-{s}.{path}
+                  $with:
+                    s:
+                      $copy: subject
+                      $of: operation
+                # 一覧の要素のうち、決まった値でないもの（配列・マップ・null と、受け取る値 $名前）ごとに true
+                dynamic:
+                  $concat:
+                    - $each: oneOf
+                      $build:
+                        $when:
+                          - not:
+                              path: .
+                              is: [string, number, boolean]
+                        $then: true
+                    - $each: oneOf
+                      $build:
+                        $when:
+                          - path: .
+                            is: [string, number, boolean]
+                          - path: .
+                            matches: ^\$.*
+                        $then: true
               $build:
                 $when:
-                  - path: .
-                    is: [string, number, boolean]
-                  - not:
-                      path: .
-                      oneOf:
-                        $copy: kept
-                        $of: hit
+                  - of: precondition
+                    path: rule.expect
+                    equals: exists
+                  - of: precondition
+                    path: rule.match[0].node.entity
+                    equals:
+                      $copy: subject
+                      $of: operation
+                  - of: precondition
+                    path: rule.match[1]
+                    exists: false
+                  - path: of
+                    is: string
+                  - path: of
+                    equals:
+                      $copy: rule.match[0].node.bind
+                      $of: precondition
+                  - path: path
+                    is: string
+                  - path: $item
+                    equals: $source
                 $then:
-                  $format: '{p}が、項目 {s} の値をコピーして、項目 {t} へ書きますが、書き込まれる値 {v} を、オーバーライド {by}（対象 {t} の values）が、選択肢から外しています。この値が書き込まれると、実行時に、テーブルの CHECK 制約に違反します。オーバーライドの残す値に、{v} を足します（書き込まれうるのは、{b}です）'
-                  $with:
-                    p: $place
-                    s: $source
-                    t: $target
-                    v:
-                      $copy: .
-                    by:
-                      $copy: by
-                      $of: hit
-                    b: $basis
+                  $first:
+                    - $when:
+                        - path: equals
+                          is: [string, number, boolean]
+                        - path: equals
+                          matches: ^[^$].*
+                      $then:
+                        - $copy: equals
+                    - $when:
+                        - path: oneOf
+                          is: array
+                        - path: oneOf[0]
+                          exists: true
+                        - of: dynamic
+                          path: '[0]'
+                          exists: false
+                      $then:
+                        $copy: oneOf
+        $build:
+          - $when:
+              - of: lists
+                path: '[0]'
+                exists: true
+            $then:
+              id:
+                $copy: id
+                $of: precondition
+              lists: $lists
   # 効果 1 つが、項目へ書く固定の値（[{item, value, place}]）。前提: いまの場所は効果（effect も同じ）。値が、文字・数・真偽値の定数のものだけ
   # （受け取った値 $名前 と、式 {$copy…} は、対象にしない）。書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は item、書く項目の配列 written は、キーごとの項目）
   - id: fixed-writes

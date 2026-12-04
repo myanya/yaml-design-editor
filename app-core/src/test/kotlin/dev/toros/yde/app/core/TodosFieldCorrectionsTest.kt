@@ -1245,14 +1245,46 @@ class TodosFieldCorrectionsTest {
         )
         // 遷移の元になる状態のすべてを残せば通る（完了と中止は、どの遷移の元にもならない）
         assertEquals(emptyList(), errors("[{id: COR-201, target: FLD-todo.history.item.from, set: {values: [OPEN, IN_PROGRESS, SUSPENDED]}, reason: 遷移の元になる状態だけ}]"))
-        // 遷移の無い操作（試験用の copy-choice。plain を copied へコピーする）: 書き込まれうるのは、コピー元の項目の選択肢のすべて
+        // 遷移の無い操作（試験用の copy-choice。plain を copied へコピーする）: 書き込まれうるのは、コピー元の項目の選択肢のすべて。
+        // 前提の条件が、コピー元の値を限っている操作（copy-guarded は guard が a か c、copy-fixed は a だけ。guard を copied へコピーする）は、前提に合う値だけを比べる
+        fun guarded(action: String, value: String, basis: String) = copied("操作 ACT-$action の効果 EFF-$action.01", "FLD-choice.guard", "FLD-choice.copied", value, "COR-900", basis)
+        val whenGuardAc = "コピー元の項目の選択肢のうち、前提 PRE-copy-guarded.guard-ac の条件に合う値"
         assertEquals(
-            listOf(copied("操作 ACT-copy-choice の効果 EFF-copy-choice.01", "FLD-choice.plain", "FLD-choice.copied", "c", "COR-900", "コピー元の項目の選択肢のすべて")),
+            listOf(
+                copied("操作 ACT-copy-choice の効果 EFF-copy-choice.01", "FLD-choice.plain", "FLD-choice.copied", "c", "COR-900", "コピー元の項目の選択肢のすべて"),
+                guarded("copy-guarded", "c", whenGuardAc),
+            ),
             errors("[{id: COR-900, target: FLD-choice.copied, set: {values: [a, b]}, reason: 検査}]"),
+        )
+        // 前提が 2 つなら、どちらにも合う値（a）だけ。受け取る値と比べる条件（notEquals: $name）は読まない。文面は、根拠にした前提を並べる
+        assertEquals(
+            listOf(
+                copied("操作 ACT-copy-choice の効果 EFF-copy-choice.01", "FLD-choice.plain", "FLD-choice.copied", "a", "COR-900", "コピー元の項目の選択肢のすべて"),
+                guarded("copy-guarded", "a", whenGuardAc),
+                guarded("copy-fixed", "a", "コピー元の項目の選択肢のうち、前提 PRE-copy-fixed.guard-ac・PRE-copy-fixed.guard-a の条件に合う値"),
+            ),
+            errors("[{id: COR-900, target: FLD-choice.copied, set: {values: [b, c]}, reason: 検査}]"),
         )
         // コピー元も同じ値に絞れば通る（コピー元の、絞った後の選択肢で比べる。入力も同じ値に絞っておく）
         operationCorrections(dir, "[{id: COR-801, target: PRM-set-choice.plain, set: {values: [a, c]}, reason: 項目に合わせる}]")
         assertEquals(emptyList(), errors("[{id: COR-900, target: FLD-choice.copied, set: {values: [a, c]}, reason: 検査}, {id: COR-901, target: FLD-choice.plain, set: {values: [a, c]}, reason: 検査}]"))
+        // 遷移の無い操作が、状態の項目をコピーする（作業項目の追加が、履歴に、実行時の状態を書く形にする）。前提 active（状態 todo-ACTIVE＝未着手・対応中・中断）が、状態を限るので、
+        // 完了と中止は書き込まれない。前提の状態のすべてを残せば通り、中断を外すと、中断を元にする遷移の操作と一緒に止まる
+        val operations = dir.resolve(".yde/schemas/business/operations.yaml")
+        val insertTask = "          value: { id: '', title: \$title, done: false }\n          of: self\n"
+        val text = Files.readString(operations)
+        assertTrue(insertTask in text)
+        Files.writeString(operations, text.replace(insertTask, insertTask + "      - insert:\n          in: { schemaId: todo-detail }\n          path: history\n" +
+            "          value: { action: start-todo, from: { \$copy: status, \$of: self }, to: { \$copy: status, \$of: self } }\n          of: self\n"))
+        assertEquals(emptyList(), errors("[{id: COR-201, target: FLD-todo.history.item.from, set: {values: [OPEN, IN_PROGRESS, SUSPENDED]}, reason: 遷移の元になる状態だけ}]"))
+        assertEquals(
+            listOf(
+                copied("操作 ACT-add-todo-task の効果 EFF-add-todo-task.02（書く項目 from）", "FLD-todo.status", "FLD-todo.history.item.from", "SUSPENDED", "COR-201",
+                    "コピー元の項目の選択肢のうち、前提 PRE-add-todo-task.active の条件に合う値"),
+                from("resume-todo", "02", "SUSPENDED"), from("cancel-todo", "03", "SUSPENDED"),
+            ),
+            errors("[{id: COR-201, target: FLD-todo.history.item.from, set: {values: [OPEN, IN_PROGRESS]}, reason: 検査}]"),
+        )
     }
 
     @Test
@@ -1344,6 +1376,7 @@ class TodosFieldCorrectionsTest {
               - {key: level, label: 水準, type: enum, values: [{value: HIGH, label: 高}, {value: MID, label: 中}, {value: LOW, label: 低}], default: MID}
               - {key: plain, type: enum, values: [a, b, c]}
               - {key: copied, type: enum, values: [a, b, c]}
+              - {key: guard, type: enum, values: [a, b, c]}
               - {key: mode, type: enum, values: [x, y], cases: {x: [{key: note, type: string}]}}
               - {key: digit, type: enum, values: ['1', '2']}
               - {key: rank, type: enum, values: [1, 2, 3], default: 2}
@@ -1390,6 +1423,35 @@ class TodosFieldCorrectionsTest {
             target: {entity: choice}
             do:
               - set: {in: {schemaId: choice}, path: copied, value: {${'$'}copy: plain, ${'$'}of: self}, of: self}
+          - id: copy-guarded
+            label: 種類を写す（前提つき）
+            target: {entity: choice}
+            require:
+              - id: guard-ac
+                match: [{node: {entity: choice, bind: c}}]
+                where: [{of: c, path: guard, oneOf: [a, c]}]
+                expect: exists
+                message: "{id} は写せません"
+            do:
+              - set: {in: {schemaId: choice}, path: copied, value: {${'$'}copy: guard, ${'$'}of: self}, of: self}
+          - id: copy-fixed
+            label: 種類を写す（前提 2 つ）
+            target: {entity: choice}
+            params:
+              - {key: name, label: 名前, type: string, maxLength: 20}
+            require:
+              - id: guard-ac
+                match: [{node: {entity: choice, bind: c}}]
+                where: [{of: c, path: guard, oneOf: [a, c]}, {of: c, path: name, notEquals: ${'$'}name}]
+                expect: exists
+                message: "{id} は写せません"
+              - id: guard-a
+                match: [{node: {entity: choice, bind: c}}]
+                where: [{of: c, path: guard, equals: a}]
+                expect: exists
+                message: "{id} は写せません"
+            do:
+              - set: {in: {schemaId: choice}, path: copied, value: {${'$'}copy: guard, ${'$'}of: self}, of: self}
     """.trimIndent()
     private val choiceView = """
         id: choice-by-level
