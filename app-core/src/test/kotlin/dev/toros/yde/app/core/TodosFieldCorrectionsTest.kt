@@ -676,14 +676,18 @@ class TodosFieldCorrectionsTest {
     @Test
     fun `文字を書く場所に書いた配列とマップと数は 入力バリデーションが 入力の ID と場所を示して止める`() = copy { dir ->
         val tail = "は、文字で書きます（数・真偽値・配列・マップは書けません）"
-        // 入力バリデーションのエラー 1 件に、場所と文面がある。定義のエラー（equals の比べる値に配列・マップが届いた）にはならない
-        fun stopped(target: String, expected: String, label: String) {
-            val plan = plan(dir, "[]", target = target)
-            val first = plan.errors.firstOrNull().orEmpty()
-            assertTrue(first.startsWith("basic-document-input-gate.input: \$validate: 検査に失敗しました") && expected in first, "$label: ${plan.errors}")
-            assertTrue(plan.errors.none { "比べる値" in it || "空でない文字で書きます" in it }, "$label: ${plan.errors}")
+        // エラーの一覧は、入力バリデーションのエラー 1 件（指摘は 1 行だけで、その行に、場所と文面がある）と、それに依存する定義の「依存先の生成が成功していません」だけ。
+        // 定義のエラー（equals の比べる値に配列・マップが届いた）にも、別の指摘（入力の名前が無い、など）にもならない
+        fun single(plan: dev.toros.yde.workspace.GenerationPlan, expected: String, label: String, others: List<String> = emptyList()) {
+            val lines = plan.errors.firstOrNull().orEmpty().lines()
+            assertEquals("basic-document-input-gate.input: \$validate: 検査に失敗しました", lines.first(), "$label: ${plan.errors}")
+            // 指摘の行は、文字で書く場所の 1 行（場所・文面・説明）と、others（値を読めないために、本体の構造の検証が出す行）だけ
+            assertEquals(others, lines.drop(1).dropLast(1), "$label: ${plan.errors}")
+            assertTrue("$expected — " in lines.last(), "$label: ${plan.errors}")
+            assertTrue(plan.errors.size > 1 && plan.errors.drop(1).all { "依存先の生成が成功していません（" in it }, "$label: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty(), label)
         }
+        fun stopped(target: String, expected: String, label: String, others: List<String> = emptyList()) = single(plan(dir, "[]", target = target), expected, label, others)
         // 方式の指定（SPC-）: 設定・対象・方式・理由
         val input = dir.resolve("design/basic/inputs/entities/corrections.yaml")
         val original = Files.readString(input)
@@ -713,14 +717,11 @@ class TodosFieldCorrectionsTest {
         Files.writeString(input, original)
         // 型・区分・エンティティへのオーバーライド（COR-）: 対象と理由
         listOf("[FLD-todo.title]", "{a: FLD-todo.title}").forEach { target ->
-            val plan = plan(dir, "[{id: COR-900, target: $target, set: {maxLength: 50}, reason: 検査}]")
-            assertTrue("[corrections, 0]: オーバーライド COR-900 の対象（target）$tail" in plan.errors.first(), plan.errors.toString())
             // 対象が文字でないオーバーライドの属性の行は作らない（入力の名前が無い、という指摘を重ねない）
-            assertTrue(plan.errors.none { "比べる値" in it || "入力の名前" in it }, plan.errors.toString())
-            assertTrue(plan.transaction.operations.isEmpty())
+            single(plan(dir, "[{id: COR-900, target: $target, set: {maxLength: 50}, reason: 検査}]"), "[corrections, 0]: オーバーライド COR-900 の対象（target）$tail", target)
         }
-        val reason = plan(dir, "[{id: COR-900, target: FLD-todo.title, set: {maxLength: 50}, reason: {a: 検査}}]")
-        assertTrue("[corrections, 0]: オーバーライド COR-900 の理由（reason）$tail" in reason.errors.first(), reason.errors.toString())
+        single(plan(dir, "[{id: COR-900, target: FLD-todo.title, set: {maxLength: 50}, reason: {a: 検査}}]"),
+            "[corrections, 0]: オーバーライド COR-900 の理由（reason）$tail", "reason")
         // 追加（ADD-）: 追加するもの・理由と、区分の ID・名前・名称・説明
         val additions = dir.resolve("design/basic/inputs/entities/additions.yaml")
         val added = Files.readString(additions)
@@ -733,7 +734,12 @@ class TodosFieldCorrectionsTest {
             "{id: ADD-900, kind: class, reason: 検査, class: {designId: CLS-x, name: x, label: X, description: {a: b}}}" to "区分の説明（class.description）",
         ).forEach { (addition, place) ->
             Files.writeString(additions, added.trimEnd() + "\n  - $addition\n")
-            stopped("basic-classes", "design/basic/inputs/entities/additions.yaml:[additions, 2]: 追加 ADD-900 の$place$tail", addition)
+            // 追加するもの（kind）が読めないと、本体の構造の検証も、必須と、kind ごとの項目を指摘する
+            val others = if ("kind: [class]" in addition) listOf(
+                "design/basic/inputs/entities/additions.yaml:[additions, 2, kind]: 必須項目「追加するもの」が未設定です",
+                "design/basic/inputs/entities/additions.yaml:[additions, 2, class]: 「class」は「追加するもの」が class のときのみ使用できます",
+            ) else emptyList()
+            stopped("basic-classes", "design/basic/inputs/entities/additions.yaml:[additions, 2]: 追加 ADD-900 の$place$tail", addition, others)
         }
         Files.writeString(additions, added)
         // 操作と入力へのオーバーライド（ACT-・PRM-）: 対象・ID・理由。ID が文字でない要素は、ID を示せないので、場所（何番目か）だけを示す
@@ -1120,6 +1126,105 @@ class TodosFieldCorrectionsTest {
             assertEquals(emptyList(), errors("FLD-choice.marks.item.kind, set: {values: [q, p]}", target), target)
         }
     }
+
+    @Test
+    fun `項目と入力を同じ値に絞ると 一覧の表示名と入力画面と処理フローと Service と Web の設定まで 絞った値で届く`() = copy { dir ->
+        // 試験用のエンティティ型 pick。項目も入力も、名前付きの型で書く（詳細設計のテーブルは、名前付きの型を、型対応表から引く。型対応表は人が書く入力なので、コピーに足す。
+        // 名前の無い id・string・enum の型は、型対応が無く、全体の生成が止まる＝UX-415）
+        Files.writeString(dir.resolve(".yde/schemas/business/pick.yaml"), pickSchema + "\n")
+        Files.writeString(dir.resolve(".yde/views/business/pick-list.yaml"), pickView + "\n")
+        val dashboard = dir.resolve(".yde/views/business/todo-dashboard.yaml")
+        val sections = Files.readString(dashboard)
+        assertTrue("  - id: all\n" in sections)
+        Files.writeString(dashboard, sections.replace("  - id: all\n", pickSection + "\n  - id: all\n"))
+        val types = dir.resolve("design/detail/inputs/tables/sql-types.yaml")
+        Files.writeString(types, Files.readString(types).trimEnd() + "\n" + pickSqlTypes + "\n")
+        // 項目（FLD-）と、その項目へ書く入力（PRM-）を、同じ値に絞る（書く順は違えておく。どちらも、業務モデルの順に並ぶ）
+        operationCorrections(dir, "[{id: COR-801, target: PRM-set-pick.level, set: {values: [MID, HIGH]}, reason: 項目に合わせる}]")
+        val plan = plan(dir, "[{id: COR-900, target: FLD-pick.level, set: {values: [HIGH, MID]}, reason: 低は使わない}]", target = null)
+        assertEquals(emptyList(), plan.errors)
+        fun text(path: String) = plan.outputs.single { it.document.value == path }.text
+        val kept = listOf("HIGH" to "高", "MID" to "中")
+        // 項目のレコードと、入力のレコードは、同じ選択肢になる（絞り方は、basic-values の value と、basic-choices の choice-values の 2 か所にある）
+        assertEquals(kept, rows(records(plan).getValue("FLD-pick.level"), "values").map { it["value"] to it["label"] })
+        val input = rows(raw(text("design/basic/final/operations/set-pick.yaml")), "inputs").single { it["id"] == "PRM-set-pick.level" }
+        assertEquals(kept, rows(input, "values").map { it["value"] to it["label"] })
+        // 外した値（LOW）が残るのは、型のレコードと、エンティティのレコードの根拠（origins）だけ（現在のサンプルは、LOW という値を持たない）
+        assertEquals(
+            listOf("design/basic/final/entities/pick.yaml", "design/basic/final/types.yaml"),
+            plan.outputs.filter { Regex("""\bLOW\b""").containsMatchIn(it.text) }.map { it.document.value }.sorted(),
+        )
+        // 後段: 一覧の表示名・入力画面の選択肢と確認画面の表示名・処理フローの入力・Service のプログラム設計の入力・Web の確定設定
+        val labels = """labels:\n +- value: HIGH\n +label: 高\n +- value: MID\n +label: 中\n"""
+        val values = """values:\n +- value: HIGH\n +label: 高\n +- value: MID\n +label: 中\n"""
+        val list = text("design/detail/final/screen-designs/lists/todo-dashboard.yaml")
+        assertTrue(Regex("""- label: 水準\n +item: level\n +$labels +rowActions:""").containsMatchIn(list), list)
+        val screen = text("design/detail/final/screen-designs/operations/set-pick.yaml")
+        assertTrue(Regex("""item: level\n +label: 水準\n +control: select\n +required: true\n +$values""").containsMatchIn(screen), screen)
+        assertTrue(Regex("""- item: level\n +label: 水準\n +$labels""").containsMatchIn(screen), screen)
+        val process = text("design/detail/final/processes/set-pick.yaml")
+        assertTrue(Regex("""- key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +${values}service:""").containsMatchIn(process), process)
+        val programs = text("design/detail/final/application-service-programs.yaml")
+        assertTrue(Regex("""key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +$values""").containsMatchIn(programs))
+        val web = text("design/detail/final/application-web.yaml")
+        assertTrue(Regex("""- label: 水準\n +item: level\n +$labels +rowActions:""").containsMatchIn(web))
+        assertTrue(Regex("""item: level\n +label: 水準\n +control: select\n +required: true\n +$values""").containsMatchIn(web))
+    }
+
+    private val pickSchema = """
+        id: pick
+        kind: document
+        match: pick/*.yaml
+        entity: {type: pick, defines: true}
+        definitions:
+          選択番号:
+            type: id
+          水準:
+            type: enum
+            values: [{value: HIGH, label: 高}, {value: MID, label: 中}, {value: LOW, label: 低}]
+          選択の形:
+            type: object
+            fields:
+              - {key: id, label: 番号, type: 選択番号}
+              - {key: level, label: 水準, type: 水準}
+        root:
+          type: 選択の形
+        actions:
+          - id: set-pick
+            label: 水準を変える
+            target: {entity: pick}
+            params:
+              - {key: level, label: 水準, type: 水準, required: true}
+            do:
+              - set: {in: {schemaId: pick}, path: level, value: ${'$'}level, of: self}
+    """.trimIndent()
+    private val pickView = """
+        id: pick-list
+        name: 選択の一覧
+        rows:
+          match:
+            - node: {entity: pick, bind: p}
+        columns:
+          - {label: 水準, schemaId: pick, path: level}
+    """.trimIndent()
+    private val pickSection = """
+        |  - id: picks
+        |    label: 選択
+        |    group: 全体
+        |    view: pick-list
+    """.trimMargin()
+    private val pickSqlTypes = """
+        |  - seq: '90'
+        |    id: SQL-pick.選択番号
+        |    type: TYP-pick.選択番号
+        |    literal: string
+        |    sql: VARCHAR
+        |  - seq: '91'
+        |    id: SQL-pick.水準
+        |    type: TYP-pick.水準
+        |    literal: string
+        |    sql: VARCHAR
+    """.trimMargin()
 
     @Test
     fun `ほかの項目からコピーして書く値が 書き込み先の項目の外した値になりうる操作は 止まる`() = copyChoice { dir ->
