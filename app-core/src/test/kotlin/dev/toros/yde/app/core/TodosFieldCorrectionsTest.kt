@@ -1288,6 +1288,35 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
+    fun `object の項目の中の項目へ書く効果は その中の項目で 書く値と入力を検査する`() = copyChoice { dir ->
+        // 試験用の choice の項目 frame（object。中に kind＝a・b・c と、size＝1 以上 5 以下）。操作 frame-choice は、plain を frame.kind へコピーし、
+        // 操作 frame-fixed は、frame.kind へ固定の値 c を、frame.size へ入力 size（1 以上 5 以下）を書く。効果のレコードの item は、パスの先頭の項目（FLD-choice.frame）なので、
+        // 検査は、パスから、書き込み先の項目（FLD-choice.frame.kind・FLD-choice.frame.size）を引く
+        fun errors(corrections: String) = plan(dir, corrections, target = "basic-operations").errors
+        assertEquals(emptyList(), errors("[]"))
+        assertEquals(
+            listOf(
+                "basic-operations: 操作 ACT-frame-fixed の効果 EFF-frame-fixed.01が、項目 FLD-choice.frame.kind の値 c を使っていますが、オーバーライド COR-900（対象 FLD-choice.frame.kind の values）が、この値を選択肢から外しています。" +
+                    "外した値を使う設計は、成り立ちません。オーバーライドでこの値を残すか、業務モデル（.yde/schemas/business）で、この値を使わないようにします",
+                "basic-operations: 操作 ACT-frame-choice の効果 EFF-frame-choice.01が、項目 FLD-choice.plain の値をコピーして、項目 FLD-choice.frame.kind へ書きますが、書き込まれる値 c を、" +
+                    "オーバーライド COR-900（対象 FLD-choice.frame.kind の values）が、選択肢から外しています。この値が書き込まれると、実行時に、テーブルの CHECK 制約に違反します。" +
+                    "オーバーライドの残す値に、c を足します（書き込まれうるのは、コピー元の項目の選択肢のすべてです）",
+            ),
+            errors("[{id: COR-900, target: FLD-choice.frame.kind, set: {values: [a, b]}, reason: 検査}]"),
+        )
+        // 固定の値とコピー元の値のすべてを残せば通る
+        assertEquals(emptyList(), errors("[{id: COR-900, target: FLD-choice.frame.kind, set: {values: [c, a, b]}, reason: 検査}]"))
+        // 入力が、書き込み先の項目より緩い（項目だけを狭める）
+        assertEquals(
+            listOf(
+                "basic-operations: 操作の入力 PRM-frame-fixed.size（max: 5）が、書き込み先の項目 FLD-choice.frame.size（max: 3）より緩い制約です。入力が通した値を、項目に保存できません。" +
+                    "項目の値の制約のオーバーライドは、操作の入力には届きません。操作へのオーバーライド（design/basic/inputs/operations/corrections.yaml。対象 PRM-frame-fixed.size）でも、max を 3 に狭めます",
+            ),
+            errors("[{id: COR-900, target: FLD-choice.frame.size, set: {max: 3}, reason: 項目だけを狭める}]"),
+        )
+    }
+
+    @Test
     fun `型に書いたデータ制約は その型を使う場所の項目で比べ 同じキーの別の項目を絞っても止まらない`() = copy { dir ->
         // 試験用のエンティティ型 grid: 根・配列の要素（rows[*]）・その中の配列の要素（rows[*].cells[*]）・object の項目（frame）・マップの値（named.*）・配列の配列の要素（nested[*][*]）に、
         // 同じキー kind（p・q・r）の項目があり、それぞれの型が、別の値を名指しする決まりを持つ
@@ -1377,6 +1406,7 @@ class TodosFieldCorrectionsTest {
               - {key: plain, type: enum, values: [a, b, c]}
               - {key: copied, type: enum, values: [a, b, c]}
               - {key: guard, type: enum, values: [a, b, c]}
+              - {key: frame, type: object, fields: [{key: kind, type: enum, values: [a, b, c]}, {key: size, type: int, min: 1, max: 5}]}
               - {key: mode, type: enum, values: [x, y], cases: {x: [{key: note, type: string}]}}
               - {key: digit, type: enum, values: ['1', '2']}
               - {key: rank, type: enum, values: [1, 2, 3], default: 2}
@@ -1452,6 +1482,19 @@ class TodosFieldCorrectionsTest {
                 message: "{id} は写せません"
             do:
               - set: {in: {schemaId: choice}, path: copied, value: {${'$'}copy: guard, ${'$'}of: self}, of: self}
+          - id: frame-choice
+            label: 枠の種類を写す
+            target: {entity: choice}
+            do:
+              - set: {in: {schemaId: choice}, path: frame.kind, value: {${'$'}copy: plain, ${'$'}of: self}, of: self}
+          - id: frame-fixed
+            label: 枠の種類を決める
+            target: {entity: choice}
+            params:
+              - {key: size, label: 大きさ, type: int, min: 1, max: 5}
+            do:
+              - set: {in: {schemaId: choice}, path: frame.kind, value: c, of: self}
+              - set: {in: {schemaId: choice}, path: frame.size, value: ${'$'}size, of: self}
     """.trimIndent()
     private val choiceView = """
         id: choice-by-level

@@ -1083,7 +1083,7 @@ rules:
       - inputs
     build:
       $concat:
-        # 項目 1 つへ書く効果（書く項目の配列 written を持たない set）: 書き込み先は item
+        # 項目 1 つへ書く効果（書く項目の配列 written を持たない set）: 書き込み先は write-target
         - $first:
             - $when:
                 - path: op
@@ -1102,7 +1102,7 @@ rules:
                     $apply: item-record
                     $with:
                       id:
-                        $copy: item
+                        $apply: write-target
             - []
         # 追加する要素・作る文書・インデックスで指定した配列要素に書く項目（written）: 書き込み先は、キーごとの項目
         - $each: written
@@ -1135,6 +1135,21 @@ rules:
               exists: false
           $then:
             $copy: value.$copy
+  # 項目 1 つへ書く効果（書く項目の配列 written を持たない set）の、書き込み先の項目の ID。前提: いまの場所は、効果。
+  # 効果の item は、パスの先頭の項目（path: frame.kind でも FLD-エンティティ.frame）なので、object の項目の中の項目へ書く効果（キーを . でつないだパス）は、
+  # パスから FLD-エンティティ.frame.kind を作る。その ID の項目が無い形（マップの値の中の項目 named.キー.kind など。項目の ID は FLD-エンティティ.named.value.kind）は、
+  # レコードを引けないので、検査の対象にならない
+  - id: write-target
+    build:
+      $first:
+        - $format: FLD-{subject}.{p}
+          $with:
+            p:
+              $value:
+                extract:
+                  - path: path
+                  - ^([^.\[\]$]+(?:\.[^.\[\]$]+)+)$
+        - $copy: item
   # 書く項目（written の要素）の書き込み先の項目の ID。配列の項目の要素に書くときは、要素がエンティティならそのエンティティの項目、そうでなければ配列の中の項目。
   # エンティティの配列への追加・文書の作成では、そのエンティティの項目。前提: いまの場所は、書く項目
   - id: written-item
@@ -1629,7 +1644,7 @@ rules:
               narrowed: $narrowed
               lifecycles: $lifecycles
   # 効果 1 つの、コピーして書く値の違反の文面（配列）。前提: いまの場所は効果（effect も同じ）。operation は、操作のレコード。
-  # 書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は item、書く項目の配列 written は、キーごとの項目）。コピー元は、操作の対象（self）の項目 FLD-エンティティ.パス
+  # 書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は write-target、書く項目の配列 written は、キーごとの項目）。コピー元は、操作の対象（self）の項目 FLD-エンティティ.パス
   - id: copied-writes
     with:
       - effect
@@ -1657,7 +1672,7 @@ rules:
                   narrowed: $narrowed
                   lifecycles: $lifecycles
                   target:
-                    $copy: item
+                    $apply: write-target
                   source:
                     $format: FLD-{s}.{p}
                     $with:
@@ -1996,7 +2011,7 @@ rules:
                 $of: precondition
               lists: $lists
   # 効果 1 つが、項目へ書く固定の値（[{item, value, place}]）。前提: いまの場所は効果（effect も同じ）。値が、文字・数・真偽値の定数のものだけ
-  # （受け取った値 $名前 と、式 {$copy…} は、対象にしない）。書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は item、書く項目の配列 written は、キーごとの項目）
+  # （受け取った値 $名前 と、式 {$copy…} は、対象にしない）。書き込み先は、effect-violations と同じ（項目 1 つへ書く効果は write-target、書く項目の配列 written は、キーごとの項目）
   - id: fixed-writes
     with:
       - effect
@@ -2016,7 +2031,7 @@ rules:
                 matches: ^[^$].*
             $then:
               item:
-                $copy: item
+                $apply: write-target
               value:
                 $copy: value
               place:
