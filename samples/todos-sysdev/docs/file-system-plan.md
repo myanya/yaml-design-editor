@@ -746,6 +746,8 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     遷移の元になる状態のすべて（`[OPEN, IN_PROGRESS, SUSPENDED]`）を残す指定は、今までどおり通る。
     静的に決まらない形（インデックスで指定した配列の要素・束縛した要素・文脈からのコピー、式で決まる値）は検査しない（契約の「検査しないもの」に、実行時に CHECK 制約で失敗することを書いた）。
     現在の入力では、生成物は変わらない。テスト: `TodosFieldCorrectionsTest` に 1 件を追加した。
+    依存マップ: 状態のレコード（`states.yaml`）から `basic-operations` への線が、「順序だけ」から「読む」に変わった（遷移の元の状態を読むため）。箱の数は変わらない。
+    設計の地図 3 枚（`design-dependency-map.html`・`design-file-graph.html`・`design-target-map.html`）は、最後の全体の検証（`design-map.py --check`）で古いと分かり、後のコミットで作り直した（2026-12-04）。
   - 一覧の列の計算式（`value`）の中の条件が、外した値を名指しで使う設計を止めるようにした（既存の挙動の変更。指摘 B-1）。
     変更前の `basic-queries` の検査は、一覧の条件・セクションの条件・クロス集計の軸だけを読み、列の計算式の中の条件（例 `count.all.where: [{of: x, path: level, equals: LOW}]`）を読まなかった。
     規則 `expression-uses` が、式の入れ子（マップと配列）をすべてたどって、集合を読む式（`all`。照合 `match` を持つもの）の条件を、`named-values` に渡す。
