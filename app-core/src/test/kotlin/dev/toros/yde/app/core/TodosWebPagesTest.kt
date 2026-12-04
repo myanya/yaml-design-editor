@@ -29,7 +29,7 @@ class TodosWebPagesTest {
         definition["dependsOn"] = emptyList<String>()
         definition["output"] = "probe/web-pages.yaml"
         val store = InMemoryDocumentStore(files)
-        store.write(DocumentId(".yde/transforms/design/detail/web-pages-probe.yaml"), dump(definition))
+        store.write(DocumentId(".yde/transforms/design/program/web-pages-probe.yaml"), dump(definition))
         changes.forEach { (file, value) -> store.write(DocumentId(file), dump(value)) }
         return Generators.plan(WorkspaceSession(store), setOf("web-pages-probe"))
     }
@@ -38,7 +38,7 @@ class TodosWebPagesTest {
         val plan = probe()
         assertEquals(emptyList(), plan.errors)
         val model = raw(plan.outputs.single().text)
-        assertEquals(raw(Files.readString(sample.resolve("design/detail/final/application-web.yaml"))), model)
+        assertEquals(raw(Files.readString(sample.resolve("design/program/final/application-web.yaml"))), model)
         assertEquals(30, rows(model, "pages").size)
         assertEquals(5, rows(model, "controllers").size)
         assertEquals(56, rows(model, "controllers").sumOf { rows(it, "routes").size })
@@ -84,7 +84,7 @@ class TodosWebPagesTest {
     }
 
     @Test fun `子の行から表示項目への対応が外れたら未設定で通さない`() {
-        val file = "design/detail/final/application-data-model.yaml"
+        val file = "design/program/final/application-data-model.yaml"
         val document = raw(Files.readString(sample.resolve(file))).toMutableMap()
         document["models"] = rows(document, "models").map { model ->
             if (model["table"] != "todo_comments") model else model.toMutableMap().also { copy ->

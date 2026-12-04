@@ -62,13 +62,13 @@
 | `.yde/schemas/design/` | 設計書の形（操作系・データ系・画面系・エラーとメッセージ系の設計書）と、設計の対応の検査（`coverage.yaml`） |
 | `.yde/transforms/design/` | 業務モデルと上流の確定項目から、レコードの作成・検査・保存を行う YAML の計算（変換定義 1 本が、上流から直接作る）。依存は `dependsOn` で宣言 |
 | `.yde/stages/design/` | 段のルール（業務モデルに無いが、システムとして要るものを段の項に追加する。いまは無い） |
-| `.yde/views/design/` | 基本・詳細・共用のビュー（`input/` は生成用、`review/` は個別・横断のレビュー用） |
-| `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（エンティティと型は `entities/`、操作と画面は `operations/`・`screens/`、物理設計は `tables/`、画面デザインは `appearance/`、アプリ方式は `application/`、レコードへの個別のオーバーライドは `decisions.yaml`、詳細設計の方式の指定は `specifications.yaml`） |
+| `.yde/views/design/` | 基本・詳細・プログラム設計・共用のビュー（`input/` は生成用、`review/` は個別・横断のレビュー用）。スキーマと変換定義も、段ごとのフォルダ（`basic/`・`detail/`・`program/`）に分ける |
+| `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（エンティティと型は `entities/`、操作と画面は `operations/`・`screens/`、物理設計は `tables/`、画面デザインは `appearance/`、Java の型対応は `application/`、レコードへの個別のオーバーライドは `decisions.yaml`、詳細設計の方式の指定は `specifications.yaml`） |
 | `design/basic/final/`・`design/detail/final/` | 確定項目と設計書（ビューと後段の生成が同じ値を読む） |
 | `design/basic/composed/`・`design/detail/composed/` | 検証結果（確定項目としては使わない）。基本設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、型・区分・エンティティの確定値の検証結果（`final.yaml`）。詳細設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、テーブルの確定値の検証結果（`review.yaml`）など。導出記録（`derived/`）と合成途中の候補は、無くなりました |
 | `design/detail/reports/ddl/` | 確定したテーブル設計から出力する DDL |
 | `.yde/reports/design/` と `design/detail/reports/ddl/` | DDL のレポート（テーブル設計書のビューからひな形で作る）と、作った DDL `schema.sql`（派生物） |
-| `design/detail/inputs/application/` と `design/detail/final/application.yaml` | 業務モデルから導けないアプリ方式の設定と、検査後の確定値 |
+| `design/program/` | プログラム設計（詳細設計から置き場所を分けた。ステップ 6-1）。`inputs/settings.yaml` は、業務モデルから導けないアプリ方式の設定（人が書く）。`final/` は、検査後の確定値 `application.yaml` と、行モデル・Mapper・状態型と例外・Service・Form・Controller と画面・出力計画の確定項目（`application-*.yaml`）。`composed/` は、入力と受け渡しの検査の結果。`reports/application-files.json` は、アプリの生成記録。Java の型対応（`java-types.yaml`）とテーマ（`application-theme.yaml`）は、詳細設計の全体の方針指定なので、`design/detail/` に残る |
 | `.yde/reports/application/` | 確定設定からアプリを作る文字のひな形 |
 | `assets/gradle-wrapper/`・`scripts/` | 固定版の Wrapper 資源と、YDE の出力を計画して適用する手順 |
 | `app/` | YDE 本体から独立してテスト・ビルド・起動する生成アプリ |

@@ -17,7 +17,7 @@ try {
     Save-ApplicationFilePlan (Get-ApplicationFilePlan $root $initial)
     Assert-Result ([IO.File]::Exists((Join-Path $root 'app/empty.txt'))) '空のファイルも生成する'
     Assert-Result ((Get-ApplicationFilePlan $root $initial).operations.Count -eq 0) '再生成に差分がある'
-    $record = [IO.File]::ReadAllText((Join-Path $root 'design/detail/reports/application-files.json'))
+    $record = [IO.File]::ReadAllText((Join-Path $root 'design/program/reports/application-files.json'))
     $updated = @{ 'app/a.txt' = $utf8.GetBytes('AA'); 'app/b.txt' = $utf8.GetBytes('BB'); 'app/new.txt' = $utf8.GetBytes('NEW') }
     $plan = Get-ApplicationFilePlan $root $updated
     Assert-Fails {
@@ -29,7 +29,7 @@ try {
     } '書込失敗の検証'
     Assert-Result ([IO.File]::ReadAllText((Join-Path $root 'app/a.txt')) -eq 'A') '失敗前の更新が復元されない'
     Assert-Result ((Get-ApplicationFilePlan $root $initial).operations.Count -eq 0) '途中失敗後のファイルが元と異なる'
-    Assert-Result ([IO.File]::ReadAllText((Join-Path $root 'design/detail/reports/application-files.json')) -eq $record) '途中失敗で記録が変わった'
+    Assert-Result ([IO.File]::ReadAllText((Join-Path $root 'design/program/reports/application-files.json')) -eq $record) '途中失敗で記録が変わった'
     [IO.File]::WriteAllText((Join-Path $root 'app/a.txt'), '手修正')
     Assert-Fails { Get-ApplicationFilePlan $root $updated } '変更または削除'
     Assert-Result ([IO.File]::ReadAllText((Join-Path $root 'app/a.txt')) -eq '手修正') '競合時に手修正を変更した'

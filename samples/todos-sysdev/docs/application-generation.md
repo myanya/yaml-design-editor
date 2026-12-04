@@ -7,7 +7,7 @@ H2 で実際の保存・検索・更新・削除と業務処理を確認でき�
 ## 入力と出力
 
 業務モデルから導けないアプリ名・パッケージ・依存版・起動ポートは、方式による追加設定として持つ。
-人が書くのは `design/detail/inputs/application/settings.yaml`。入力バリデーションを通した値だけを `design/detail/final/application.yaml` に保存する。
+人が書くのは `design/program/inputs/settings.yaml`。入力バリデーションを通した値だけを `design/program/final/application.yaml` に保存する。
 `.yde/reports/application/` は、その確定値を生成用ビューから読み、文字のひな形で出力する。未確定の入力は直接読まない。
 
 | 対象 | 現在の出力 |
@@ -35,12 +35,12 @@ Flyway は使わない。既存の列・制約の比較や変更・データ移�
 
 ## 型と出力単位の確定
 
-`inputs/application/java-types.yaml` の方式を検査し、`final/java-types.yaml` に確定する。
+`design/detail/inputs/application/java-types.yaml` の方式を検査し、`design/detail/final/java-types.yaml` に確定する。
 Form の設計と行モデルはこの同じ対応を読む。文字・ID・参照・区分は `String`、整数は `Long`、数は `BigDecimal`、真偽値は `Boolean`、日付は `LocalDate`。
 省略された値と `false`・`0` を区別するため、プリミティブ型へ変換しない。Form の配列は要素の型を使う。
 未知の基底型や対応表の不足を `String` で補わず、生成前の検査で止める。
 
-`final/application-data-model.yaml` は、確定した物理列と基本設計の値から、クラス・プロパティ・Java 型・SQL 型を導く。
+`design/program/final/application-data-model.yaml` は、確定した物理列と基本設計の値から、クラス・プロパティ・Java 型・SQL 型を導く。
 親のキーは元の型を引き継ぐ。複合の親キーには整数の並び順や文字のマップキーも含まれる。列名のオーバーライドもここへ届く。
 Java 名の衝突・予約語、未対応の SQL と Java の組合せを検査する。SQL の対応範囲は VARCHAR・BOOLEAN・INTEGER・BIGINT・DECIMAL・NUMERIC・DATE。
 行モデルはネストを組み立てるドメインオブジェクトではなく、物理テーブルの一行を表す。
@@ -50,7 +50,7 @@ Java 名の衝突・予約語、未対応の SQL と Java の組合せを検査�
 更新では未指定の項目を保ち、設計のクリア操作で明示した列に `NULL` を書く。同じ列の通常指定とクリアが重なると、クリアを優先する。
 SQL・XML・Java の文字列のエスケープはレポートの出力形式を使う。Service も同じ既定値とクリアの優先順位を使って更新後の行を組み立てる。
 
-`final/application-output-plan.yaml` は、実行するレポートと引数を列挙する。
+`design/program/final/application-output-plan.yaml` は、実行するレポートと引数を列挙する。
 レポート `application-outputs` が実行用の一覧に変換し、スクリプトはその一覧を YDE の `report --batch` で実行する。
 出力ごとの Java 起動とワークスペースの読込みをまとめ、レポート・ビュー定義を共有する。全出力の検査後に一時領域へ保存し、既存の生成記録と競合検査を通して適用する。
 Java クラス名・型・対象数を PowerShell で計算しない。行モデルの増減も、既存の生成記録・競合検査・削除の経路で適用する。
@@ -58,7 +58,7 @@ Java クラス名・型・対象数を PowerShell で計算しない。行モデ
 
 ## Mapper の確定と対応範囲
 
-`final/table-access/` と行モデルから `final/application-access.yaml` を作る。条件・列・型を解決し、検査を通った値だけをレポートとレビュー用ビューへ渡す。
+`design/detail/final/table-access/` と行モデルから `design/program/final/application-access.yaml` を作る。条件・列・型を解決し、検査を通った値だけをレポートとレビュー用ビューへ渡す。
 検索の件数は `whereFrom` で元のメソッド ID を指定し、同じ条件を共有する。挿入の全列指定は `{mode: all}` で表す。
 ビュー `application-mapper-methods`（「Java の Mapper と SQL の対応」）で、53 メソッドの入力型・取得項目・条件・更新内容を確認できる。
 
@@ -83,24 +83,24 @@ Java クラス名・型・対象数を PowerShell で計算しない。行モデ
 手順は行の鍵 `rowKey: {item: seq, param: row}` を持ち、書いた件数が 0 なら `NotFoundException`（`error.notFound.型.項目`）で拒否する。
 操作が受け取る番号は、アプリでは `seq` の値として扱う（削除で欠番ができるので、業務モデルの 0 から数える番号とは一致しない）。
 
-`composed/application/process-contract.yaml` は、確定した処理設計のトランザクション指定・検査区分・呼出先を照合する記録。
+`design/program/composed/process-contract.yaml` は、確定した処理設計のトランザクション指定・検査区分・呼出先を照合する記録。
 採番を含む呼び先が未解決ならアプリの生成を止める。式のすべてを Java にできることを保証する検査ではない。
 更新全体には最初の代入の条件を付けず、各代入が条件を持つ。配列のクリアも明細の削除として保持する。
 
-`final/application-runtime-model.yaml` は確定した状態設計とエラー設計を読み、状態型と例外クラスを組み立てる。
+`design/program/final/application-runtime-model.yaml` は確定した状態設計とエラー設計を読み、状態型と例外クラスを組み立てる。
 状態の群・終端・操作の可否・次の状態を Java の enum に生成する。未定義の状態、同じ操作と開始状態に重なる遷移、Java 名の不正は生成前に拒否する。
 ビュー「Java の状態型と遷移」で同じ確定値を確認できる。
 `BusinessViolation` はメッセージのキー・欄・埋め込み値を保持し、確認時の戻り値と実行時の `RefusedException` で共有するための型。
 Service は同じ状態設計の許可値と表示名を使い、違反の内容を確認時の戻り値と実行時の例外に渡す。
 
-`final/application-service-inputs.yaml` は、確定したアクションの入力と処理の引数を対応付ける。
+`design/program/final/application-service-inputs.yaml` は、確定したアクションの入力と処理の引数を対応付ける。
 日付・参照・配列・子エンティティの型を共通の Java 型対応から取得し、`service/input/` に入力クラスを生成する。未知の引数・型・使えない Java 名は拒否する。
 型や桁数などの入力バリデーションは `web.form` の Form の担当で、Service の入力クラスには Bean Validation を付けない。
-`final/application-service-bindings.yaml` は、入力・現在値・基準日・採番値と Mapper の引数の対応を保持する。
+`design/program/final/application-service-bindings.yaml` は、入力・現在値・基準日・採番値と Mapper の引数の対応を保持する。
 親のキーや明細の所有者は処理設計に参照元を明記する。処理と Mapper の更新値・条件・更新対象が異なるとき、値の参照元や引数の型を解決できないときは生成を止める。
 状態の対象項目と許可される遷移は確定した状態設計を読む。遷移をオーバーライドするときは、基本設計のメッセージも内容をそろえる。
 
-`final/application-service-programs.yaml` は、その対応から Java の実行手順を確定する。
+`design/program/final/application-service-programs.yaml` は、その対応から Java の実行手順を確定する。
 書込先は物理列の ID、条件と値は型付きの入力・現在値・基準日・採番値から解決する。文字列定数は出力時にエスケープする。
 読み出す対象エンティティと採番はそれぞれ一つまで。確認と実行の引数は同じ項目・順序を必要とする。
 値の参照・定数・明細の採番、条件の exists・empty・equals・oneOf・not・or、項目間の gte・ne、状態・件数・参照の循環を扱う。
@@ -140,7 +140,7 @@ YDE 本体に業務固有の評価器や書込経路を追加しない。
 
 ## 画面入力と Service の接続
 
-`final/application-web-bindings.yaml` は、確定した Controller の呼出先・生成用 Form・Service の入力と確認用メソッドを照合する。
+`design/program/final/application-web-bindings.yaml` は、確定した Controller の呼出先・生成用 Form・Service の入力と確認用メソッドを照合する。
 `application-web-bindings` が `$validate` で対応を確認し、`app-web-operation` が `web/operation/` のクラスを操作ごとに出す。
 生成規則は業務モデルから入力を作り直さず、保存した確定項目だけを使う。
 
@@ -194,7 +194,7 @@ GitHub Actions の `todos-application` が、Windows のジョブで `generate-a
 `-Workspace <場所>` で作業用コピーを指定できる。コピーには `.yde/`・`design/`・`assets/`・生成済みの `app/` を含める。固定資源も指定先から読む。
 CLI が最新の検証では `-SkipCliBuild` でそのビルドを省ける。
 
-ファイルの一覧と SHA-256 は `design/detail/reports/application-files.json` に保存する。
+ファイルの一覧と SHA-256 は `design/program/reports/application-files.json` に保存する。
 前回の内容から変更・削除されたファイルや、生成記録のない異なる内容のファイルがあれば上書きせず止める。
 新たな出力と同じ内容の既存ファイルだけは、生成記録へ登録できる。不要な出力は、記録と現在の内容が一致するものだけ削除する。
 適用中に書込が失敗した場合は、今回の変更を戻す。別の処理による変更や復元自体の失敗は、該当ファイルを報告する。

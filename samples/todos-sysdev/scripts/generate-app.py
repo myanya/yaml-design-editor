@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """generate-app.ps1 と同じ再生成を、PowerShell の無い環境（Linux・macOS）で行う。
 
-確定した設計（.yde/ と design/）から、アプリ（app/）と生成記録（design/detail/reports/application-files.json）を作り直す。
+確定した設計（.yde/ と design/）から、アプリ（app/）と生成記録（design/program/reports/application-files.json）を作り直す。
 Java・SQL・HTML の組み立ては YDE の CLI に任せ、このスクリプトはファイルの差し替えと記録の更新だけを行う。
 
 使い方（リポジトリのルートで）:
@@ -26,7 +26,7 @@ import uuid
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 REPOSITORY = os.path.abspath(os.path.join(SCRIPTS, "..", "..", ".."))
-MANIFEST = "design/detail/reports/application-files.json"
+MANIFEST = "design/program/reports/application-files.json"
 ZONES = ("schemas", "views", "transforms", "reports", "stages")
 ASSET_GROUPS = ("gradle-wrapper", "web")
 

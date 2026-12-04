@@ -110,8 +110,8 @@
 | `design/basic/inputs/`（全体の方針指定） | 区分の定義、方式の指定（同時更新の検出など） | `entities/corrections.yaml` の中に、個別のオーバーライドと一緒に書いている | 6 |
 | `design/basic/inputs/`（個別のオーバーライド） | 区分の割当、項目・操作・画面などへのオーバーライド（対象の ID と置き換える値） | `entities/`・`operations/`・`screens/` の 4 ファイルに分かれている | 6 |
 | `design/detail/inputs/`（全体の方針指定） | SQL の型対応、Java の型対応、テーマ | 3 ファイル。そのまま | ― |
-| `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳、テーブルと列へのオーバーライド、詳細設計のレコードへのオーバーライド | テーブルの分はそのまま。ほかは文書へのオーバーライド・追加（`documents/`）として書いている | 1〜4 |
-| `design/program/inputs/settings.yaml` | パッケージ、版、ポートなど | `design/detail/inputs/application/settings.yaml` | 6 |
+| `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳、テーブルと列へのオーバーライド、詳細設計のレコードへのオーバーライド | 済み（テーブルの分はそのまま。ほかは `decisions.yaml` と `specifications.yaml`。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した） | 1〜4 |
+| `design/program/inputs/settings.yaml` | パッケージ、版、ポートなど | 済み（ステップ 6-1 で、`design/detail/inputs/application/settings.yaml` から移した） | 6 |
 
 ### 基本設計（抽象システムモデル）: `design/basic/final/`
 
@@ -121,18 +121,18 @@
 |---|---|---|---|---|
 | `types.yaml` | 型 | 1 | そのまま | ― |
 | `classes.yaml` | 区分 | 1 | そのまま | ― |
-| `entities/<エンティティ>.yaml` | エンティティと項目 | 4 | ID 付きレコード。1 ファイル（約 2,800 行）にまとまっているので分ける | 5 |
+| `entities/<エンティティ>.yaml` | エンティティと項目 | 4 | 済み（エンティティごとのファイルに分けた。ステップ 5-4） | 5 |
 | `states.yaml` | 状態と遷移 | 1 | そのまま | ― |
 | `rules.yaml` | データ制約 | 1 | そのまま | ― |
 | `queries.yaml` | 一覧の検索条件 | 1 | そのまま | ― |
-| `operations/<操作>.yaml` | 操作 | 14 | ID 付きレコード。オーバーライド後の業務モデルを読んで作っている | 5 |
-| `screens/<画面>.yaml` | 画面 | 18 | ID 付きレコード。オーバーライド後の業務モデルを読んで作っている | 5 |
-| `transitions.yaml` | 画面遷移 | 1 | ドキュメント形式（`screens/transitions/todo-dashboard.yaml`） | 4 |
-| `errors.yaml` | エラー | 1 | ドキュメント形式 | 3 |
-| `messages.yaml` | メッセージ | 1 | ドキュメント形式 | 3 |
+| `operations/<操作>.yaml` | 操作 | 14 | 済み（業務モデルを直接読む。ステップ 5-1） | 5 |
+| `screens/<画面>.yaml` | 画面 | 18 | 済み（業務モデルを直接読む。ステップ 5-1） | 5 |
+| `transitions.yaml` | 画面遷移 | 1 | 済み（ID 付きレコード） | 4 |
+| `errors.yaml` | エラー | 1 | 済み（ID 付きレコード） | 3 |
+| `messages.yaml` | メッセージ | 1 | 済み（ID 付きレコード） | 3 |
 | （検証結果） | 確定前の検査の結果 | 2 | `composed/final.yaml`・`composed/documents/input-check.yaml` | ― |
 
-定義書（ビュー。ファイルを持たない）: エンティティ・アクション・画面は済み。画面遷移（ステップ 4）・エラー・メッセージ・ドメイン（ステップ 3）を追加します。
+定義書（ビュー。ファイルを持たない）: エンティティ・アクション・画面・画面遷移（ステップ 4）・エラー・メッセージ・ドメイン（ステップ 3）の 7 種とも済みです。
 
 ### 詳細設計（具体システムモデル）: `design/detail/final/`
 
@@ -143,32 +143,33 @@
 | `java-types.yaml`・`application-theme.yaml` | 全体の方針指定の確定値 | ― | ― | 2 | そのまま | ― |
 | `tables.yaml` | テーブル | エンティティ、型 | ― | 1 | 済み（変換定義は 1 本。カラムが、次の段の要る値を渡す） | 2 |
 | `table-access/<エンティティ>.yaml` | テーブルアクセス | 操作、検索条件、制約、エンティティ、画面 | テーブル | 4 | 済み（ID 付きレコード。`ACC-`・`MTH-`） | 2 |
-| `status/<状態の流れ>.yaml` | 状態の型 | 状態と遷移 | ― | 1 | ドキュメント形式 | 1 |
-| `processes/<操作>.yaml` | 処理フロー | 操作、制約、エラー | テーブルアクセス、状態の型 | 14 | ドキュメント形式 | 3 |
-| `error-handling.yaml` | エラーハンドリング | エラー、メッセージ | 処理フロー | 1 | ドキュメント形式 | 3 |
-| `screen-designs/styles.yaml` | 画面のクラスの対応表 | ― | ― | 1 | ドキュメント形式 | 4 |
-| `screen-designs/{lists,details,operations}/<画面>.yaml` | 画面コンポーネントと入力 | 画面、メッセージ、エンティティ | クラスの対応表 | 18 | ドキュメント形式。業務モデルも読んでいる | 4 |
-| `controllers/<エンティティ>.yaml`・`controllers/dashboards/<一覧>.yaml` | URL と遷移 | 画面遷移、画面 | 処理フロー、コンポーネントと入力、セッション、テーブルアクセス | 5 | ドキュメント形式。業務モデルも読んでいる | 4 |
-| `session.yaml` | セッション | 画面遷移 | ― | 1 | ドキュメント形式 | 4 |
+| `status/<状態の流れ>.yaml` | 状態の型 | 状態と遷移 | ― | 1 | 済み（ID 付きレコード） | 1 |
+| `processes/<操作>.yaml` | 処理フロー | 操作、制約、エラー | テーブルアクセス、状態の型 | 14 | 済み（ID 付きレコード） | 3 |
+| `error-handling.yaml` | エラーハンドリング | エラー、メッセージ | 処理フロー | 1 | 済み（ID 付きレコード） | 3 |
+| `screen-designs/styles.yaml` | 画面のクラスの対応表 | ― | ― | 1 | 済み（ID 付きレコード） | 4 |
+| `screen-designs/{lists,details,operations}/<画面>.yaml` | 画面コンポーネントと入力 | 画面、メッセージ、エンティティ | クラスの対応表 | 18 | 済み（ID 付きレコード。業務モデルは読まない） | 4 |
+| `controllers/<エンティティ>.yaml`・`controllers/dashboards/<一覧>.yaml` | URL と遷移 | 画面遷移、画面 | 処理フロー、コンポーネントと入力、セッション、テーブルアクセス | 5 | 済み（ID 付きレコード。業務モデルは読まない） | 4 |
+| `session.yaml` | セッション | 画面遷移 | ― | 1 | 済み（ID 付きレコード） | 4 |
 | （検証結果） | 検査の結果 | ― | ― | 2〜3 | `composed/` の下 | 4 |
 
-設計書（ビュー。ファイルを持たない）: テーブルは済み。ほかの 7 種は、項目にしたステップで追加します。
+設計書（ビュー。ファイルを持たない）: テーブルと、ほかの 7 種（テーブルアクセス・状態チェック・処理・エラー・画面・画面遷移・セッション情報）とも済みです。
 
 ### プログラム設計: `design/program/final/`
 
 中身は変えません。置き場所を移し、読む元を詳細設計のレコードだけにします。
+置き場所は、ステップ 6-1 で移しました（2026-12-04。検証結果は `design/program/composed/`、生成記録は `design/program/reports/application-files.json`）。
 
 | ファイル | 中身 | 読むもの（詳細設計） | いま | 読む元を直すステップ | 移すステップ |
 |---|---|---|---|---|---|
-| `application.yaml` | アプリの設定 | ― | `design/detail/final/` | ― | 6 |
-| `application-data-model.yaml` | 行モデル | テーブル | 同上。エンティティ定義書も直接読んでいる | 2 | 6 |
-| `application-access.yaml` | Mapper | テーブルアクセス、テーブル | 同上 | 2 | 6 |
-| `application-runtime-model.yaml` | 状態型と例外 | 状態の型、エラーハンドリング | 同上 | 1・3 | 6 |
-| `application-service-inputs.yaml`・`-bindings.yaml`・`-programs.yaml` | Service | 処理フロー、テーブルアクセス | 同上。操作とエンティティ定義書も直接読んでいる | 3 | 6 |
-| `application-web-forms.yaml` | Form | 画面コンポーネントと入力 | 同上。メッセージ定義書も直接読んでいる | 4 | 6 |
-| `application-web-bindings.yaml`・`application-web.yaml` | Controller と画面 | URL と遷移、コンポーネントと入力、セッション | 同上。基本設計の画面・画面遷移・メッセージも直接読んでいる | 4 | 6 |
-| `application-output-plan.yaml` | 出力計画 | ― | 同上 | ― | 6 |
-| （検証結果） | 入力と受け渡しの検査 | ― | `design/detail/composed/application/` | ― | 6 |
+| `application.yaml` | アプリの設定 | ― | 済み（`design/program/final/` へ移した） | ― | 6 |
+| `application-data-model.yaml` | 行モデル | テーブル | 済み（置き場所は同上。読む元は、テーブルと Java の型対応の確定値だけ） | 2 | 6 |
+| `application-access.yaml` | Mapper | テーブルアクセス、テーブル | 済み（置き場所は同上） | 2 | 6 |
+| `application-runtime-model.yaml` | 状態型と例外 | 状態の型、エラーハンドリング | 済み（置き場所は同上） | 1・3 | 6 |
+| `application-service-inputs.yaml`・`-bindings.yaml`・`-programs.yaml` | Service | 処理フロー、テーブルアクセス | 置き場所は済み（同上）。3 本とも、基本設計のメッセージ（`design/basic/final/messages.yaml`）を、規則ライブラリ `process-records` を通して直接読んでいる | 3 | 6 |
+| `application-web-forms.yaml` | Form | 画面コンポーネントと入力 | 置き場所は済み（同上）。基本設計のメッセージも直接読んでいる | 4 | 6 |
+| `application-web-bindings.yaml`・`application-web.yaml` | Controller と画面 | URL と遷移、コンポーネントと入力、セッション | 置き場所は済み（同上）。`application-web` は、基本設計のメッセージも直接読んでいる | 4 | 6 |
+| `application-output-plan.yaml` | 出力計画 | ― | 済み（置き場所は同上） | ― | 6 |
+| （検証結果） | 入力と受け渡しの検査 | ― | 済み（`design/program/composed/` へ移した）。`process-contract.yaml` を作る `application-process-gate` は、基本設計のメッセージも直接読んでいる | ― | 6 |
 
 ### ソースコード: `app/`
 
@@ -801,6 +802,48 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 契約の「検査しないもの」に、2 つを足した（指摘 C-4・C-5。文書だけ）。コピーして書く値の検査が読むのは、操作の対象（`$of: self`）からのコピーだけで、親の文書（`$of: owner`）からのコピーは読まない。
     型に書いた決まりの場所は、配列の中のマップ（`rows[*].*`）とマップの中のマップ（`named.*.*`）も、項目の ID を作らない（試験用のスキーマで、その場所の項目から名指しの値を外しても、止まらないことを確かめた）。
 
+### ステップ 6 で決まったこと・変えたこと（2026-12-04〜）
+
+オーナーの確認済み: ステップ 6-1 では、プログラム設計の置き場所だけを移す（中身と定義の ID は変えない）。Java の型対応とテーマは、詳細設計の全体の方針指定なので、詳細設計に残す。
+`design/detail/inputs/application/` のフォルダの名前は変えない（名前の整理は 6-4）。プログラム設計が詳細設計のほかを直接読んでいる箇所は、6-1 では直さない。
+
+- 6-1 プログラム設計を `design/program/` へ移した（2026-12-04）。移動だけで、レコードの ID・値と、変換定義・スキーマ・ビューの `id` は変えていない。
+  - 既存の挙動の変更: ファイルの場所が変わる。プログラム設計のファイルや定義をパスで読んでいる外部のスクリプトなどは、読む場所を直す必要がある。`app/` は 1 バイトも変わらない。
+  - 移したもの（`git mv`。履歴は残る）:
+
+    | 種類 | 移す前 | 移した後 | 数 |
+    |---|---|---|---|
+    | 確定項目 | `design/detail/final/application.yaml`・`application-*.yaml`（`application-theme.yaml` を除く） | `design/program/final/` | 11 |
+    | 検証結果 | `design/detail/composed/application/{input-check,form-check,process-contract}.yaml` | `design/program/composed/` | 3 |
+    | 人が書く入力 | `design/detail/inputs/application/settings.yaml` | `design/program/inputs/settings.yaml` | 1 |
+    | アプリの生成記録 | `design/detail/reports/application-files.json` | `design/program/reports/application-files.json` | 1 |
+    | 変換定義 | `.yde/transforms/design/detail/application-*.yaml` のうち、上のファイルを作るもの | `.yde/transforms/design/program/` | 14 |
+    | スキーマ | `.yde/schemas/design/detail/application-*.yaml` のうち、上のファイルと `settings.yaml` に付くもの | `.yde/schemas/design/program/` | 16 |
+    | 生成入力のビュー | `.yde/views/design/detail/input/application-*.yaml` のうち、プログラム設計の変換定義とレポートだけが読むもの | `.yde/views/design/program/input/` | 24 |
+    | レビュー用のビュー | `.yde/views/design/detail/review/application-{mapper-methods,row-models,state-types}.yaml` | `.yde/views/design/program/review/` | 3 |
+
+  - 詳細設計に残したもの: Java の型対応（入力 `design/detail/inputs/application/java-types.yaml`・確定値 `final/java-types.yaml`・変換定義 `application-java-types`・
+    スキーマ `application-java-type-values`・`application-java-types-input`・`application-java-types`・ビュー `application-java-types-input`・`application-java-types-source`）と、
+    テーマ（確定値 `final/application-theme.yaml`・検証結果 `composed/appearance/input-check.yaml`・変換定義 `application-theme`・`application-theme-input-gate`・
+    スキーマ `application-theme`・`application-theme-ledger`・`application-theme-values`・ビュー `application-theme-input`・`application-theme-ledger-input`・`application-theme-values`）。
+    DDL のレポート（`design/detail/reports/ddl/`）も残した。
+  - スキーマとビューの振り分けのルール: それを読む（それが付く）のが、プログラム設計のファイル・変換定義・アプリのレポートだけなら移す。詳細設計の変換定義も読むなら残す
+    （例 ビュー `application-java-types-input` は `detail-pages-operations` が、`application-theme-input` は `detail-screen-styles` が読む）。
+    読む元が詳細設計のファイルでも、参照元がプログラム設計の変換定義だけのビューは移した
+    （`application-tables-input`・`application-columns-input`・`application-physical-table-input`・`application-physical-column-input`・`application-reference-input`）。
+  - 生成物の差分は、先頭のコメントの 1 行（生成の定義の場所 `design/detail/…` → `design/program/…`）だけ（14 本。本文は同じ）。
+    `settings.yaml` と `application-files.json` は、内容が同じまま場所だけが変わった。
+  - 一緒に直したもの: 変換定義の `output` と `$validate` の文書名、スキーマの `match`、ビューの `fileGlob`、レポート `application-outputs` の出力先
+    （スクリプトが一時領域に書く実行用の一覧。`design/program/reports/application-outputs.json`）、スクリプト（`generate-app.py`・`*.ps1` の生成記録の場所）、
+    テスト（`Todos*Test` のパスと、プログラム設計の変換定義をコピーして試す定義の置き場所）、文書、設計の地図の設定（`scripts/design-map.json`）。
+  - 規則ライブラリ `process-records`（`.yde/transforms/design/detail/lib-process-records.yaml`）は、取り込むのがプログラム設計の 4 本だけだが、
+    6-1 の対象（`application-*.yaml`）に入っていないので、詳細設計の置き場所に残した。
+  - まだ残っていること（6-1 では直していない）: プログラム設計の変換定義 6 本が、基本設計のメッセージ（`design/basic/final/messages.yaml`）を直接読んでいる。
+    `application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate` は、規則ライブラリ `process-records` の規則がビュー `basic-model-messages` を読み、
+    `application-web-forms`・`application-web` は、ビュー `messages-input` を読む。業務モデルを直接読む箇所は無い（`$of: model` は、`$validate` に渡す設計のスキーマの宣言を読むだけ）。
+  - 設計の地図: 進み具合のページで、ステップ 6 のタスク 17 件のうち、置き場所を移す 13 件が済みになった（残りは、基本設計の人の入力をまとめ直す 4 件）。
+    プログラム設計の箱 9 つは、すべて目標の形になった。理想のファイル体系のページの「置き場所を移す」の箱 9 つは、「いまと同じ形」になった。
+
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
 ### 人の入力（16 種）
@@ -813,7 +856,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 | `design/basic/inputs/screens/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 画面への個別のオーバーライド。同上 |
 | `design/detail/inputs/appearance/theme.yaml` | （人が書く） | そのまま | ― | テーマ（詳細設計の全体の方針指定） |
 | `design/detail/inputs/application/java-types.yaml` | （人が書く） | そのまま | ― | Java の型対応（詳細設計の全体の方針指定） |
-| `design/detail/inputs/application/settings.yaml` | （人が書く） | 移す | 6 仕上げ | プログラム設計の全体の方針指定へ移す |
+| `design/detail/inputs/application/settings.yaml` | （人が書く） | 移す | 6 仕上げ | プログラム設計の全体の方針指定へ移す（ステップ 6-1 で、`design/program/inputs/settings.yaml` へ移した） |
 | `design/detail/inputs/documents/additions.yaml` | （人が書く） | 削除する | 4 画面 | 詳細設計の文書への追加。項目へのオーバーライドに置き換わる |
 | `design/detail/inputs/documents/corrections.yaml` | （人が書く） | 削除する | 4 画面 | 詳細設計の文書へのオーバーライド。同上 |
 | `design/basic/inputs/entities/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義と方式の指定（全体の方針指定）と、区分の割当とオーバーライド（個別のオーバーライド）が同居している。ステップ 6 で分ける |
@@ -905,6 +948,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 ### プログラム設計と、詳細設計の全体の方針指定の確定値（17 本）
 
 「どうする」は、そのファイルを作る変換定義の扱いです。行数は変換定義の行数です。
+「いまのファイル」は、計画を立てた時点の場所です。「移す」「ステップ 6 で移す」と書いた 14 本は、ステップ 6-1 で `design/program/` へ移しました（`detail/final/application*.yaml` は `program/final/`、`detail/composed/application/` は `program/composed/`）。
 
 | いまのファイル | 作る変換定義（行数） | どうする | ステップ | 行き先・理由 |
 |---|---|---|---|---|

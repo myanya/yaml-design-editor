@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 /** アプリのビルドも確定値だけから出力し、設計と生成物の境界を保つ。実際のビルドは別の結合検証で行う。 */
 class TodosApplicationTest {
     private val sample = Path.of("samples/todos-sysdev")
-    private val input = "design/detail/inputs/application/settings.yaml"
+    private val input = "design/program/inputs/settings.yaml"
 
     private fun render(root: Path): Map<String, Reports.Result> {
         val workspace = Workspace.open(root)
@@ -101,7 +101,7 @@ class TodosApplicationTest {
             val plan = Generators.plan(WorkspaceSession(store), setOf("application-configuration"))
             assertTrue(plan.errors.isNotEmpty(), "$key=$value")
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
-            assertEquals(originals["design/detail/final/application.yaml"], store.read(DocumentId("design/detail/final/application.yaml"))?.text)
+            assertEquals(originals["design/program/final/application.yaml"], store.read(DocumentId("design/program/final/application.yaml"))?.text)
         }
     }
 }

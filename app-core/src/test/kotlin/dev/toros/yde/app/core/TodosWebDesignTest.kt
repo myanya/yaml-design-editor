@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 class TodosWebDesignTest {
     private val sample = Path.of("samples/todos-sysdev")
     private val themeInput = "design/detail/inputs/appearance/theme.yaml"
-    private val formsOutput = "design/detail/final/application-web-forms.yaml"
+    private val formsOutput = "design/program/final/application-web-forms.yaml"
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
     private fun rows(value: Map<*, *>, key: String) = (value[key] as List<*>).map { it as Map<*, *> }
     private fun originals() = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }.associate {
@@ -155,7 +155,7 @@ class TodosWebDesignTest {
         // Controller のレコードは Form を ID で参照する（クラス名はコピーしない）。変更後のクラス名は、Web のプログラム設計に出る
         val operation = rows(output("design/detail/final/controllers/todo.yaml"), "operations").single { it["operation"] == "ACT-complete-todo" }
         assertEquals("FRM-complete-todo", operation["form"])
-        val web = plan.outputs.single { it.document.value == "design/detail/final/application-web.yaml" }.text
+        val web = plan.outputs.single { it.document.value == "design/program/final/application-web.yaml" }.text
         assertTrue("FinishTodoForm" in web && "CompleteTodoForm" !in web)
         for (line in listOf(
             "{id: DDEC-902, target: FRM-nothing, set: {class: OtherForm}, reason: 検証}",
@@ -182,7 +182,7 @@ class TodosWebDesignTest {
             definition["id"] = "web-forms-probe"
             definition["dependsOn"] = emptyList<String>()
             definition["output"] = "probe/forms.yaml"
-            put(store, ".yde/transforms/design/detail/web-forms-probe.yaml", definition)
+            put(store, ".yde/transforms/design/program/web-forms-probe.yaml", definition)
             val file = "design/detail/final/screen-designs/operations/register-todo.yaml"
             val document = raw(sources.getValue(file)).toMutableMap()
             val form = (document["form"] as Map<*, *>).toMutableMap()

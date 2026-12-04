@@ -73,7 +73,7 @@ try {
     [IO.File]::WriteAllBytes((Join-Path $workspace $java), $initial[$java])
     $initial['app/.gitignore'] = [byte[]]@()
     Save-ApplicationFilePlan (Get-ApplicationFilePlan $workspace $initial)
-    Invoke-GitTest @('add', '--', "$sample/$java", "$sample/app/.gitignore", "$sample/design/detail/reports/application-files.json")
+    Invoke-GitTest @('add', '--', "$sample/$java", "$sample/app/.gitignore", "$sample/design/program/reports/application-files.json")
     Assert-Fails {
         & (Join-Path $PSScriptRoot 'export-app-index.ps1') -Repository $source -Destination (Join-Path $root 'unprotected-data')
     } '保存データが Git の除外対象ではありません'

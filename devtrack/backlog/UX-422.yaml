@@ -1,0 +1,20 @@
+id: UX-422
+title: todos-sysdev の設計の地図と計画の文書に、プログラム設計を移した後も、いまの形と合わない所が残っている（依存マップの列・目標のファイル体系の数・詳細設計の置き場所に残る定義）
+status: todo
+kind: doc
+origin_on: 2026-12-04
+origin: samples/todos-sysdev のステップ 6-1（プログラム設計を design/program/ へ移す）で、パスの参照を洗い出したとき。どれも 6-1 より前からあり、6-1 の対象（置き場所の移動）ではないので、直していない
+memo: |-
+  対象: samples/todos-sysdev の scripts/design-map.json（設計の地図の設定）と、docs/file-system-plan.md。
+  1. 設計書の依存マップ（docs/design-dependency-map.html）の列「プログラム設計」に、箱「Java 型の対応」（application-java-types）と「画面テーマ」（application-theme）がある（design-map.json の nodes の column: prog）。
+     Java の型対応とテーマは、詳細設計の全体の方針指定（2026-11-25 の決定。目指す形への対応と理想のファイル体系のページでは、詳細設計の段にある）。
+     6-1 では、列の見出しの置き場所を「design/program/final/ ほか」にしただけで、箱の列は変えていない（列を変えると、「工程を 1 つ飛ばして内容を読む線」の集計が変わるため）。
+  2. docs/file-system-plan.md の「1. 目標のファイル体系」の表の「数」が、計画を立てた時点の数のまま（操作 14・処理フロー 14・画面 18・画面コンポーネントと入力 18）。
+     いまは、操作 15・処理フロー 15・画面 19・画面コンポーネントと入力 19（ステップ 2-3 で、操作「作業項目を削除する」を追加した）。「いま」の欄は 6-1 で現状に合わせたが、「数」は直していない。
+  3. プログラム設計の変換定義だけが使う定義が、詳細設計の置き場所に残っている（6-1 の対象は application-*.yaml だけだったため）。
+     - 規則ライブラリ process-records（.yde/transforms/design/detail/lib-process-records.yaml）。取り込むのは application-service-inputs・-bindings・-programs・application-process-gate の 4 本だけ。
+     - 生成入力のビュー（.yde/views/design/detail/input/）のうち、detail-model-controllers・detail-model-forms・detail-model-pages-details・detail-model-pages-operations・detail-model-session-attributes・error-handling-input。
+       読むのは、プログラム設計の変換定義だけ（詳細設計のレコードを読むビューなので、詳細設計の側に置く考え方もある）。
+  直すなら: 1 は、箱の column を detail にして、集計の変化を確認する。2 は、表の数を直す（か、計画を立てた時点の数と明記する）。3 は、置き場所のルール（読む元の段に置くか、参照元の段に置くか）を決めてから移す。
+features:
+  - C-21

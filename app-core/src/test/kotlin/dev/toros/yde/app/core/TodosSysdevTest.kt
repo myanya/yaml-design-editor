@@ -210,7 +210,7 @@ class TodosSysdevTest {
         val messages = doc("design/basic/final/messages.yaml")
         val items = list(messages, "messages")
         assertTrue(items.filter { "check" in it.keys }.all { "key" !in it.keys && it["input"].toString().startsWith("PRM-") }, "バリデーションメッセージは、キーを持たず、入力と検査で持つ")
-        val keys = (items.mapNotNull { it["key"]?.toString() } + list(doc("design/detail/final/application-web-forms.yaml"), "validationMessages").map { it["key"].toString() }).toSet()
+        val keys = (items.mapNotNull { it["key"]?.toString() } + list(doc("design/program/final/application-web-forms.yaml"), "validationMessages").map { it["key"].toString() }).toSet()
         assertEquals(emptyList(), refusals.map { it["message"] }.distinct().filter { id -> items.none { it["id"] == id } }, "業務エラーが参照するメッセージは、どれもメッセージの項目にある")
         fun collect(x: Any?, out: MutableList<String>, names: Set<String>) {
             when (x) {
@@ -460,7 +460,7 @@ class TodosSysdevTest {
                 list(tags, "columns").take(3).map { it["referencesColumn"] }, "どのカラムがどのカラムを参照するかは、カラムの側に")
             assertEquals(listOf("shape_id", "attrs_key", "attrs"), columns("shape_attrs").keys.toList(), "マップはキーが主キー")
             assertEquals(2, columns("shape_attrs").getValue("attrs_key")["primaryKey"])
-            val rowModels = list(doc("design/detail/final/application-data-model.yaml"), "models").associateBy { it["table"] }
+            val rowModels = list(doc("design/program/final/application-data-model.yaml"), "models").associateBy { it["table"] }
             val tagRow = list(rowModels.getValue("shape_parts_notes_tags"), "columns").associateBy { it["column"] }
             assertEquals("java.lang.Long", (tagRow.getValue("parts_seq")["java"] as Map<*, *>)["qualifiedName"], "複合の親キーは元の並び順の整数型を継承する")
             assertEquals("java.lang.Long", (tagRow.getValue("notes_seq")["java"] as Map<*, *>)["qualifiedName"])

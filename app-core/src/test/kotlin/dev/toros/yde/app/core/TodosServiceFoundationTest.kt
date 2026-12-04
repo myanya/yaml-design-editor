@@ -53,7 +53,7 @@ class TodosServiceFoundationTest {
         assertTrue(rows(child, "steps").filter { it["step"] == "check" }.all { it["entity"] == "ENT-todo" })
         val after = rows(child, "steps").single { it["phase"] == "after" }
         assertEquals(mapOf("self" to "todo_id"), after["key"])
-        val check = document("design/detail/composed/application/process-contract.yaml")
+        val check = document("design/program/composed/process-contract.yaml")
         assertEquals(15, rows(check, "processes").size)
         assertTrue(rows(check, "processes").all { it["transactionMode"] == "atomic" && rows(it, "calls").all { call -> call["method"] != null } })
     }
@@ -96,7 +96,7 @@ class TodosServiceFoundationTest {
                 Files.list(sample.resolve("design/detail/final/$directory")).use { paths ->
                     paths.map { "design/detail/final/$directory/${it.fileName}" }.toList()
                 }
-            } + "design/detail/final/application-access.yaml" + "design/basic/final/messages.yaml"
+            } + "design/program/final/application-access.yaml" + "design/basic/final/messages.yaml"
         }
         files.forEach { put(input, it, raw(input.read(DocumentId(it))!!.text)) }
         val definition = TodosSysdevFiles.definition(sample, "transforms", generator)
@@ -104,7 +104,7 @@ class TodosServiceFoundationTest {
         copy["id"] = "service-foundation-probe"
         copy["dependsOn"] = emptyList<String>()
         copy["output"] = "probe/foundation.yaml"
-        put(input, ".yde/transforms/design/detail/service-foundation-probe.yaml", copy)
+        put(input, ".yde/transforms/design/program/service-foundation-probe.yaml", copy)
     }
 
     @Test
@@ -140,7 +140,7 @@ class TodosServiceFoundationTest {
         val copy = Files.createTempDirectory("sysdev-runtime-names")
         try {
             TodosSysdevFiles.copy(sample, copy)
-            val runtimeFile = copy.resolve("design/detail/final/application-runtime-model.yaml")
+            val runtimeFile = copy.resolve("design/program/final/application-runtime-model.yaml")
             val runtime = raw(Files.readString(runtimeFile)).toMutableMap()
             runtime["states"] = rows(runtime, "states").map { it.toMutableMap().also { state -> state["name"] = "String" } }
             runtime["errors"] = rows(runtime, "errors").map {

@@ -22,7 +22,7 @@ class TodosJavaModelsTest {
 
     @Test
     fun `すべての物理列に型があり 親キーと配列の要素とfalseを保つ`() {
-        val model = raw(Files.readString(sample.resolve("design/detail/final/application-data-model.yaml")))
+        val model = raw(Files.readString(sample.resolve("design/program/final/application-data-model.yaml")))
         val tables = raw(Files.readString(sample.resolve("design/detail/final/tables.yaml")))
         val expected = rows(tables, "tables").flatMap { rows(it, "columns") }.map { it["id"] }.toSet()
         val columns = rows(model, "models").flatMap { rows(it, "columns") }.associateBy { it["source"] }

@@ -23,7 +23,7 @@ class TodosServiceBindingsTest {
 
     @Test
     fun `全操作の引数と子エンティティの型と親のキーを保持する`() {
-        val inputs = rows(document("design/detail/final/application-service-inputs.yaml"), "operations")
+        val inputs = rows(document("design/program/final/application-service-inputs.yaml"), "operations")
         assertEquals(15, inputs.size)
         val edit = inputs.single { it["action"] == "edit-todo" }
         assertEquals("java.time.LocalDate", rows(edit, "arguments").single { it["name"] == "createdOn" }["type"])
@@ -33,7 +33,7 @@ class TodosServiceBindingsTest {
         assertEquals("java.lang.Long", rows(editComment, "arguments").single { it["name"] == "row" }["type"])
         val clear = rows(edit, "classes").single { it["name"] == "EditTodoClear" }
         assertTrue(rows(clear, "fields").all { it["type"] == "java.lang.Boolean" })
-        val bindings = rows(document("design/detail/final/application-service-bindings.yaml"), "operations")
+        val bindings = rows(document("design/program/final/application-service-bindings.yaml"), "operations")
         assertEquals(inputs.size, bindings.size)
         assertTrue(bindings.flatMap { rows(it, "steps") }.flatMap { rows(it, "parameters") }.all { it["typeMatches"] == true })
         val rowStep = rows(bindings.single { it["id"] == "SPROG-delete-todo-comment" }, "steps").single { it["call"] == "TodoMapper.deleteTodoCommentCommentsRow" }
@@ -89,7 +89,7 @@ class TodosServiceBindingsTest {
         definition["id"] = "service-binding-probe"
         definition["dependsOn"] = emptyList<String>()
         definition["output"] = "probe/bindings.yaml"
-        put(input, ".yde/transforms/design/detail/service-binding-probe.yaml", definition)
+        put(input, ".yde/transforms/design/program/service-binding-probe.yaml", definition)
     }
 
     @Test

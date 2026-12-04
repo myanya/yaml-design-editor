@@ -14,8 +14,8 @@ import kotlin.test.assertTrue
 /** 保存した確定値を使い、Form の名前・型・ネストと処理の呼出先の境界をチェックする。 */
 class TodosWebBindingsTest {
     private val sample = Path.of("samples/todos-sysdev")
-    private val formsFile = "design/detail/final/application-web-forms.yaml"
-    private val bindingsFile = "design/detail/final/application-web-bindings.yaml"
+    private val formsFile = "design/program/final/application-web-forms.yaml"
+    private val bindingsFile = "design/program/final/application-web-bindings.yaml"
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
     private fun rows(value: Map<*, *>, key: String) = (value[key] as List<*>).map { it as Map<*, *> }
     private fun dump(value: Any) = YamlIO.dumpPlain(YamlIO.fromAny(value))
@@ -29,7 +29,7 @@ class TodosWebBindingsTest {
         definition["id"] = "web-bindings-probe"
         definition["dependsOn"] = emptyList<String>()
         definition["output"] = "probe/web-bindings.yaml"
-        store.write(DocumentId(".yde/transforms/design/detail/web-bindings-probe.yaml"), dump(definition))
+        store.write(DocumentId(".yde/transforms/design/program/web-bindings-probe.yaml"), dump(definition))
         if (forms != null) store.write(DocumentId(formsFile), dump(forms))
         changes.forEach { (file, value) -> store.write(DocumentId(file), dump(value)) }
         val plan = Generators.plan(WorkspaceSession(store), setOf("web-bindings-probe"))
@@ -76,7 +76,7 @@ class TodosWebBindingsTest {
                 } } }
             }
         }
-        val programsFile = "design/detail/final/application-service-programs.yaml"
+        val programsFile = "design/program/final/application-service-programs.yaml"
         val programs = raw(sources.getValue(programsFile)).toMutableMap().also { doc ->
             doc["services"] = rows(doc, "services").map { service -> service.toMutableMap().also { changed ->
                 changed["operations"] = rows(service, "operations").map { operation -> operation.toMutableMap().also {

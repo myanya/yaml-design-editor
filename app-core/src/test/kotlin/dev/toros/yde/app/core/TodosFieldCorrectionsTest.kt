@@ -942,7 +942,7 @@ class TodosFieldCorrectionsTest {
         assertEquals(5, rows(records.getValue("FLD-todo.history.item.to"), "values").size, "ほかの項目と、共有の型は変わらない")
         // 後段: 変わるのは、エンティティのレコードと、選択肢の表示名を持つ詳細画面（画面設計と、Web の確定設定）だけ
         assertEquals(
-            listOf("design/basic/final/entities/todo.yaml", "design/detail/final/application-web.yaml", "design/detail/final/screen-designs/details/todo.yaml"),
+            listOf("design/basic/final/entities/todo.yaml", "design/detail/final/screen-designs/details/todo.yaml", "design/program/final/application-web.yaml"),
             plan.updated.map { it.value }.sorted(),
         )
         assertEquals(emptyList(), plan.created + plan.deleted)
@@ -1164,9 +1164,9 @@ class TodosFieldCorrectionsTest {
         assertTrue(Regex("""- item: level\n +label: 水準\n +$labels""").containsMatchIn(screen), screen)
         val process = text("design/detail/final/processes/set-pick.yaml")
         assertTrue(Regex("""- key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +${values}service:""").containsMatchIn(process), process)
-        val programs = text("design/detail/final/application-service-programs.yaml")
+        val programs = text("design/program/final/application-service-programs.yaml")
         assertTrue(Regex("""key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +$values""").containsMatchIn(programs))
-        val web = text("design/detail/final/application-web.yaml")
+        val web = text("design/program/final/application-web.yaml")
         assertTrue(Regex("""- label: 水準\n +item: level\n +$labels +rowActions:""").containsMatchIn(web))
         assertTrue(Regex("""item: level\n +label: 水準\n +control: select\n +required: true\n +$values""").containsMatchIn(web))
     }

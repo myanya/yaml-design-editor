@@ -13,4 +13,4 @@ build:
       destination:
         $copy: values.destination
 template: outputs.json
-output: design/detail/reports/application-outputs.json
+output: design/program/reports/application-outputs.json

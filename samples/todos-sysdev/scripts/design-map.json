@@ -21,7 +21,7 @@
     {
       "id": "prog",
       "label": "プログラム設計",
-      "sub": "…/final/application-*.yaml"
+      "sub": "design/program/final/ ほか"
     }
   ],
   "matrixColumns": [
@@ -536,7 +536,7 @@
       "ids": [
         "APP-settings"
       ],
-      "input": "design/detail/inputs/application/settings.yaml"
+      "input": "design/program/inputs/settings.yaml"
     },
     {
       "id": "theme",
@@ -1268,7 +1268,7 @@
           "方式の入力"
         ],
         "members": [
-          "in:design/detail/inputs/application/settings.yaml"
+          "in:design/program/inputs/settings.yaml"
         ]
       },
       {
@@ -1321,7 +1321,8 @@
           "ビュー"
         ],
         "views": [
-          "detail/review/application-*.yaml",
+          "program/review/application-*.yaml",
+          "detail/review/application-theme-values.yaml",
           "detail/review/appearance-definition.yaml"
         ],
         "reads": [
@@ -2216,9 +2217,9 @@
         "label": [
           "全体の方針指定"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
-          "in:design/detail/inputs/application/settings.yaml",
+          "in:design/program/inputs/settings.yaml",
           "t:application-configuration",
           "t:application-input-gate"
         ],
@@ -2233,7 +2234,7 @@
         "label": [
           "行モデル"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-data-model"
         ],
@@ -2250,7 +2251,7 @@
         "label": [
           "Mapper"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-access"
         ],
@@ -2270,7 +2271,7 @@
         "label": [
           "状態型と例外"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-runtime-model"
         ],
@@ -2288,7 +2289,7 @@
         "label": [
           "Service"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-service-inputs",
           "t:application-service-bindings",
@@ -2311,7 +2312,7 @@
         "label": [
           "Form"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-web-forms"
         ],
@@ -2328,7 +2329,7 @@
         "label": [
           "Controller と画面"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-web-bindings",
           "t:application-web"
@@ -2352,7 +2353,7 @@
         "label": [
           "出力計画"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-output-plan"
         ],
@@ -2374,7 +2375,7 @@
         "label": [
           "検証結果"
         ],
-        "status": "move",
+        "status": "same",
         "current": [
           "t:application-form-gate",
           "t:application-process-gate"
@@ -3031,7 +3032,7 @@
         "layer": "program",
         "lane": "common",
         "label": "検証結果",
-        "files": "composed/application/",
+        "files": "design/program/composed/",
         "count": 3
       },
       {

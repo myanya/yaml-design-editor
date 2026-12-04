@@ -44,7 +44,7 @@ $prefix = $Destination.Replace('\', '/') + '/'
 $checkout = Invoke-GitWithPaths $Repository @('checkout-index', "--prefix=$prefix", '--stdin', '-z') $paths
 if ($checkout.code -ne 0) { throw 'Git の登録内容を取り出せません' }
 $workspace = Join-Path $Destination $sample
-$manifestPath = Join-Path $workspace 'design/detail/reports/application-files.json'
+$manifestPath = Join-Path $workspace 'design/program/reports/application-files.json'
 if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'アプリの生成記録を Git に登録してください' }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $files = @{}

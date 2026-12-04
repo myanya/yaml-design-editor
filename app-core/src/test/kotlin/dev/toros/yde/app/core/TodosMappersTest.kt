@@ -22,7 +22,7 @@ class TodosMappersTest {
 
     @Test
     fun `全メソッドを網羅し 一覧と件数は同じ検索条件と型を持つ`() {
-        val access = raw(Files.readString(sample.resolve("design/detail/final/application-access.yaml")))
+        val access = raw(Files.readString(sample.resolve("design/program/final/application-access.yaml")))
         val mappers = rows(access, "mappers")
         val expected = listOf("category", "tag", "todo", "todo-task").flatMap { id ->
             val source = raw(Files.readString(sample.resolve("design/detail/final/table-access/$id.yaml")))
@@ -96,7 +96,7 @@ class TodosMappersTest {
         // ソートキー 1 つの配列は、マップ 1 つと同じ意味: テーブルアクセスと Mapper のプログラム設計は、保存した内容（マップ 1 つから作った）と同じ
         val same = planOf("[{ schemaId: todo-detail, path: due_on }]")
         assertEquals(emptyList(), same.errors)
-        listOf("design/detail/final/table-access/todo.yaml", "design/detail/final/application-access.yaml").forEach { file ->
+        listOf("design/detail/final/table-access/todo.yaml", "design/program/final/application-access.yaml").forEach { file ->
             assertEquals(Files.readString(sample.resolve(file)), textOf(same, file), "$file: 配列で書いても、並びを黙って ID の順にしない")
         }
         // ソートキーが複数なら、上から順に並びの項目にする（文書の中の順のソートキーは、ID の順として読む）
@@ -144,7 +144,7 @@ class TodosMappersTest {
 
     @Test
     fun `無い対象と置き換えられない値へのオーバーライドは確定前に拒否して元の出力を保つ`() {
-        val original = Files.readString(sample.resolve("design/detail/final/application-access.yaml"))
+        val original = Files.readString(sample.resolve("design/program/final/application-access.yaml"))
         val cases = listOf(
             "{id: DDEC-x, target: MTH-todo.missingMethod, set: {name: other}, reason: 検証}",
             "{id: DDEC-x, target: ACC-missing, set: {mapper: OtherMapper}, reason: 検証}",
@@ -157,7 +157,7 @@ class TodosMappersTest {
             val plan = Generators.plan(WorkspaceSession(input), setOf("application-access"))
             assertTrue(plan.errors.any { "detail-table-access" in it && "DDEC-x" in it }, "$case: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty(), case)
-            assertEquals(original, input.read(DocumentId("design/detail/final/application-access.yaml"))!!.text)
+            assertEquals(original, input.read(DocumentId("design/program/final/application-access.yaml"))!!.text)
         }
     }
 
@@ -203,7 +203,7 @@ class TodosMappersTest {
     @Test
     fun `確定の検査は列と演算子とSQLに埋められない定数を拒否する`() {
         val input = store()
-        val file = "design/detail/final/application-access.yaml"
+        val file = "design/program/final/application-access.yaml"
         val access = raw(input.read(DocumentId(file))!!.text).toMutableMap()
         val bad = listOf(
             mapOf("operator" to "equals", "table" to "category", "param" to "id"),
@@ -226,7 +226,7 @@ class TodosMappersTest {
         val values = (probe["input"] as Map<*, *>).toMutableMap()
         values["mappers"] = mapOf("\$each" to mapOf("\$view" to "application-access-input"), "\$build" to mapOf("\$copy" to "values.record"))
         probe["input"] = values
-        input.write(DocumentId(".yde/transforms/design/detail/mapper-contract-probe.yaml"), YamlIO.dumpPlain(YamlIO.fromAny(probe)))
+        input.write(DocumentId(".yde/transforms/design/program/mapper-contract-probe.yaml"), YamlIO.dumpPlain(YamlIO.fromAny(probe)))
         val plan = Generators.plan(WorkspaceSession(input), setOf("mapper-contract-probe"))
         assertTrue(plan.errors.any { "列を確定" in it }, plan.errors.toString())
         assertTrue(plan.errors.any { "operator" in it }, plan.errors.toString())

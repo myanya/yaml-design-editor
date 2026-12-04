@@ -33,7 +33,7 @@ function Resolve-ApplicationPath([string] $Root, [string] $Relative) {
 
 function Get-ApplicationFilePlan([string] $Root, [System.Collections.IDictionary] $Files) {
     $Root = [IO.Path]::GetFullPath($Root)
-    $manifestRelative = 'design/detail/reports/application-files.json'
+    $manifestRelative = 'design/program/reports/application-files.json'
     $manifestPath = Join-Path $Root $manifestRelative
     Assert-ApplicationPath $Root $manifestPath
     $beforeManifest = if ([IO.File]::Exists($manifestPath)) { ,([IO.File]::ReadAllBytes($manifestPath)) } else { $null }

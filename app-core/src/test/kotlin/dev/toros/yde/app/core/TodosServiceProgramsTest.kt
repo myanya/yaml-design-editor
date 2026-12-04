@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 /** 業務の手順を生成時に解決し、未対応の式を実行時へ持ち越さない。 */
 class TodosServiceProgramsTest {
     private val sample = Path.of("samples/todos-sysdev")
-    private val output = "design/detail/final/application-service-programs.yaml"
+    private val output = "design/program/final/application-service-programs.yaml"
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
     private fun rows(value: Map<*, *>, key: String) = (value[key] as List<*>).map { it as Map<*, *> }
     private fun put(store: InMemoryDocumentStore, file: String, value: Any) = store.write(DocumentId(file), YamlIO.dumpPlain(YamlIO.fromAny(value)))
@@ -28,7 +28,7 @@ class TodosServiceProgramsTest {
         definition["dependsOn"] = emptyList<String>()
         definition["id"] = "service-program-probe"
         definition["output"] = "probe/programs.yaml"
-        put(store, ".yde/transforms/design/detail/service-program-probe.yaml", definition)
+        put(store, ".yde/transforms/design/program/service-program-probe.yaml", definition)
         return store
     }
     private fun code(document: Map<*, *>): String = rows(document, "services").flatMap { rows(it, "operations") }

@@ -1,0 +1,65 @@
+id: application-output-plan
+name: アプリの出力単位
+kind: document
+match: design/program/final/application-output-plan.yaml
+root:
+  type: object
+  fields:
+    - key: id
+      type: id
+      required: true
+    - key: outputs
+      type: array
+      required: true
+      unique:
+        - id
+      item:
+        type: object
+        unknownFields: error
+        fields:
+          - key: id
+            type: id
+            required: true
+          - key: report
+            type: string
+            required: true
+            pattern: ^[a-z][a-z0-9-]*$
+          - key: params
+            type: object
+            required: true
+            fields:
+              - key: model
+                type: string
+                pattern: ^JROW-[a-z][a-z0-9_-]*$
+              - key: mapper
+                type: string
+                pattern: ^MAP-[a-z][a-z0-9_-]*$
+              - key: runtime
+                type: string
+                pattern: ^J(?:STATE|ERR)-[A-Za-z0-9_-]+$
+              - key: operation
+                type: string
+                pattern: ^SINPUT-[A-Za-z0-9_.-]+$
+              - key: service
+                type: string
+                pattern: ^JSERVICE-[A-Za-z0-9_]+$
+              - key: form
+                type: string
+                pattern: ^JFORM-[A-Za-z0-9_.-]+$
+              - key: webOperation
+                type: string
+                pattern: ^JWEB-[A-Za-z0-9_.-]+$
+              - key: page
+                type: string
+                pattern: ^WPAGE-[a-z][a-z0-9/_.-]*$
+              - key: controller
+                type: string
+                pattern: ^JCONT-[A-Za-z0-9_.-]+$
+              - key: reader
+                type: string
+                pattern: ^JREAD-[A-Za-z0-9_]+$
+            unknownFields: error
+          - key: destination
+            type: string
+            pattern: ^app/[A-Za-z0-9_./-]+$
+  unknownFields: error

@@ -141,15 +141,15 @@ class TodosSystemDocumentsTest {
         assertEquals(listOf("TodoStore", "saveCompletion"), listOf(access["mapper"], method["name"]), "名前のオーバーライドはレコードへ直接該当する")
         assertEquals("TBL-todo", method["table"], "テーブルは ID で参照する（名前をコピーしない）")
         assertEquals("COL-todo.result", rows(method, "set").single { it["item"] == "result" }["column"])
-        val mapperSql = plan.outputs.single { it.document.value == "design/detail/final/application-access.yaml" }.text
+        val mapperSql = plan.outputs.single { it.document.value == "design/program/final/application-access.yaml" }.text
         assertTrue("todo_records" in mapperSql && "completion_result" in mapperSql, "物理名のオーバーライドは、テーブルの項目から Mapper のプログラム設計へ届く")
         val process = doc("design/detail/final/processes/complete-todo.yaml")
         // ステップは、Mapper のメソッドとメッセージを ID で参照する（名前とテキストはコピーしない）。変更後の名前とテキストは、参照先のレコードと、下流のプログラム設計に出る
         assertEquals("MTH-todo.completeTodo", rows(process, "steps").first { it["step"] == "write" }["call"])
         assertEquals("MSG-complete-todo.no-open-task", rows(process, "steps").single { it["precondition"] == "PRE-complete-todo.no-open-task" }["message"])
         assertEquals(listOf<Any?>("CompletionService", "finish"), map(process, "service").let { listOf(it["class"], it["method"]) })
-        val serviceBindings = plan.outputs.single { it.document.value == "design/detail/final/application-service-bindings.yaml" }.text
-        val servicePrograms = plan.outputs.single { it.document.value == "design/detail/final/application-service-programs.yaml" }.text
+        val serviceBindings = plan.outputs.single { it.document.value == "design/program/final/application-service-bindings.yaml" }.text
+        val servicePrograms = plan.outputs.single { it.document.value == "design/program/final/application-service-programs.yaml" }.text
         assertTrue("TodoStore.saveCompletion" in serviceBindings && "CompletionService" in servicePrograms, "名前のオーバーライドは、ID から解決して Service のプログラム設計へ届く")
         // Controller のレコードは、処理フロー・セッション属性・Form を ID で参照する（名前はコピーしない）。
         // Controller のクラス名とハンドラのメソッド名のオーバーライドは、レコードへ直接適用する（ID は変わらない）
@@ -168,7 +168,7 @@ class TodosSystemDocumentsTest {
         assertEquals(listOf("confirmationToken", "token"), listOf(token["key"], token["role"]))
         assertTrue(rows(session, "attributes").none { it.containsKey("puts") || it.containsKey("reads") })
         // 変更後の名前は、ID から解決して Web のプログラム設計へ届く
-        val web = plan.outputs.single { it.document.value == "design/detail/final/application-web.yaml" }.text
+        val web = plan.outputs.single { it.document.value == "design/program/final/application-web.yaml" }.text
         assertEquals(emptyList(), listOf("CompletionService.finish", "TodoPageController", "handler: reviewCompletion", "- confirmationToken", "key: confirmationToken").filter { it !in web }, "変更後の名前とキーが、Web のプログラム設計に届く")
         assertTrue("TodoController" !in web && "completeTodoConfirm" !in web, "変更前の名前は残らない")
         val form = map(doc("design/detail/final/screen-designs/operations/complete-todo.yaml"), "form")
@@ -176,7 +176,7 @@ class TodosSystemDocumentsTest {
         assertEquals(123, rows(result, "validations").single { it["name"] == "Size" }["max"])
         val validation = rows(doc("design/basic/final/messages.yaml"), "messages").filter { it["input"] == "PRM-complete-todo.result" }
         assertTrue(validation.any { it["check"] == "length" && "123" in it["text"].toString() }, validation.toString())
-        val formMessages = rows(doc("design/detail/final/application-web-forms.yaml"), "validationMessages").associate { it["key"] to it["text"] }
+        val formMessages = rows(doc("design/program/final/application-web-forms.yaml"), "validationMessages").associate { it["key"] to it["text"] }
         assertTrue("123" in formMessages["validation.Size.completeTodoForm.result"].toString(), "入力バリデーションのキーは、Form のプログラム設計が組み立てる")
         // 画面の項目に該当して、適用したオーバーライドがレコードに残る。エラーメッセージは項目にコピーせず、前提を ID で参照する（文はメッセージ定義書が持つ）
         val screen = doc("design/basic/final/screens/complete-todo.yaml")
