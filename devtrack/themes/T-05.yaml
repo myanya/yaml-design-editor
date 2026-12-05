@@ -22,6 +22,7 @@ body: |
   | UX-394 | 同じ画面IDの条件違いと入力・保存を混同 | 状態別契約・データ段階・表示と遷移を保持 |
   | UX-395 | 同じ項目でも患者・自院・他院の文脈が異なる | 所有型・選別・未確定の条件を保持 |
   | UX-396 | ボタンの表記から処理や確定時点を推測 | 遷移・実行操作・原文の判断状態を分ける |
+  | UX-397 | 患者画面の段階を認証/公開画面へ誤適用 | 対象外・未指定・未接続の区別と共通画面の保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -298,6 +299,38 @@ body: |
   期待する診断: 閲覧用CAP-Vを実行ボタンへ指定する誤り、原文の判断記録の欠落、表示文字列からconfirm-caseへ誤接続する生成を指摘する。画面を開くだけで保存する、前画面を固定の画面IDに置き換える、戻りを業務のUndoと扱う等を暗黙に補わない。
   完了条件: 遷移と業務操作を別構成として出力し、原文・保留・対象の患者/自院/回答を保持する。採用文言の変更には判断記録が必要で、未確定条件は診断と差異へ残す。出力YAMLだけでも元資料・代替操作・未実施計画へ辿れる。
   現物: [詳細画面](../labs/emergency-care-platform/catalog/screens/SCREEN-06.yaml)、[確定確認](../labs/emergency-care-platform/catalog/screens/SCREEN-13.yaml)、[取り下げ確認](../labs/emergency-care-platform/catalog/screens/SCREEN-14.yaml)、[表記の保留](../labs/emergency-care-platform/assurance/decisions/DEC-04.yaml)。
+
+  #### 14. 患者データ段階の対象外と未接続の操作を表す（UX-397）
+
+  ログイン・再設定・公開ポリシーは、患者の未登録/登録済み/期限超過には分類できない。ポリシーは両役割が同じ原画面へ進む。実行モデルがない再設定をユーザー台帳の更新へ接続すると、参照が正しくても業務の意味が変わる。
+
+  ```python
+  # 提案用の疑似コード。認証や公開ページを実装するAPIではない。
+  login = Screen(patient_stage=NotApplicable(reason='認証の画面'))
+  reset.bind(Unimplemented(gap=authentication_gap))
+  policy = Screen(audiences=[rescue, hospital], patient_stage=NotApplicable('公開文言'))
+  policy.return_to(Unresolved('戻り先と入力保持は資料に指定なし'))
+  ```
+
+  既存の画面契約への出力例（他の必須項目は省略）:
+
+  ```yaml
+  id: SCREEN-17
+  screen: ITEM-SCREEN-2-4-1-1
+  audience: shared
+  dataStage: not-applicable
+  navigation: unspecified
+  transitions: []
+  commands: []
+  capabilities: []
+  visibleModelFields: []
+  hiddenModelFields: []
+  inputs: []
+  ```
+
+  期待する診断: 患者データ段階の対象外へ患者の入力/表示項目を割り当てた矛盾、未実装の認証を既存CRUDへ自動接続する誤りを指摘する。未知の段階・対象外・未実行を区別し、空配列を実行操作不要や充足に変換しない。両役割で原画面を共有しても、入口のフッター位置や認証条件を一律にしない。
+  完了条件: 明示した対象外と未接続の理由を普通のYAMLと差異・確認計画へ出力できる。未知値は診断し、対象外の段階を要求の対象外やアクセス制御の実現と混同しない。SDKなしでもYDEの制約・逆引き・レポートが働く。
+  現物: [ログイン](../labs/emergency-care-platform/catalog/screens/SCREEN-15.yaml)、[再設定](../labs/emergency-care-platform/catalog/screens/SCREEN-16.yaml)、[公開ポリシー](../labs/emergency-care-platform/catalog/screens/SCREEN-17.yaml)、[資料照合](../labs/emergency-care-platform/assurance/decisions/DEC-20.yaml)。
 
   #### 次に設計するときの判断点
 

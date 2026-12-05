@@ -1,0 +1,12 @@
+id: AS-R128
+title: 認証状態による入口と認証完了後の遷移
+specification: SPEC-R128
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-01
+- GAP-03
+rationale: 原資料と画面遷移を照合したが、専用画面・認証/再設定・公開ページの要求は未実現・未実行。既存の一覧やユーザー台帳の操作を代用した充足とはしない。

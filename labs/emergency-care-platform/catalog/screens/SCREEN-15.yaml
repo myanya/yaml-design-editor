@@ -1,0 +1,42 @@
+id: SCREEN-15
+title: ログインと未認証時の入口
+screen: ITEM-SCREEN-1-2-4-1
+audience: hospital
+dataStage: not-applicable
+condition: サイトURLをログアウト状態で開く。ログイン状態ならホームへ直接進む。患者情報へのアクセスには両要素の検証が必要。
+display: ユーザー名・パスワードの入力とログイン。ガイドはAuthenticatorの6桁コード確認、サイトへの切替、コード入力、検証を案内する。
+navigation: defined
+transitions:
+- trigger: ログイン（二要素認証完了時）
+  target: ITEM-SCREEN-1-2-5-1
+  specification: SPEC-R128
+  retention: 認証済みの主体/所属の扱いは認証基盤で設計する。YDEの病院ID選択を認証としない。
+- trigger: パスワードをお忘れですか？
+  target: ITEM-SCREEN-1-2-4-2
+  specification: SPEC-R129
+  retention: 入口を開くだけではパスワードを更新しない。
+- trigger: プライバシーポリシー
+  target: ITEM-SCREEN-2-4-1-1
+  specification: SPEC-R133
+  retention: 認証完了前に辿れる入口。別タブ・戻りの値保持は未指定。
+commands: []
+inputs: []
+visibleModelFields: []
+hiddenModelFields: []
+specifications:
+- SPEC-R21
+- SPEC-R128
+- SPEC-R129
+- SPEC-R133
+- SPEC-R127
+- SPEC-R87
+capabilities:
+- CAP-V02
+sources:
+- FR-F-1-2-4-1
+- FR-F-1-2-4-2
+- FR-F-2-4-2-2
+- FR-SCREEN-ACCESS
+- FR-GUIDE-LOGIN
+remaining: 認証処理・専用ログイン画面・外部アプリ連携は未実現。ログイン操作をユーザー台帳の登録/更新へ対応づけない。共通の戻りはSPEC-R127、処理エラーはSPEC-R87。コード期限・再試行制限・セッションの扱いは未指定。
+review: DEC-20

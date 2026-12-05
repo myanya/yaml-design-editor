@@ -1,0 +1,10 @@
+id: FR-SCREEN-ACCESS
+title: 認証状態による入口・再設定・ログアウト・ポリシー
+source: SRC-06
+pdfPage: 2
+printedPage: '2'
+location: 医療機関向け環境の画面遷移図／サイトURLの状態分岐、1-2-4-1/2、2-4-1-1、共通の遷移表
+disposition: adopt
+review: reviewed
+reason: ログイン状態ではホーム、ログアウト状態ではログイン画面。二要素認証完了後にホームへ進み、再設定とポリシーへのリンク、ログアウト後のログイン画面を記載する。
+notes: DEC-20。本文とページ描画を照合。画面条件の記録と認証・メール送信・公開画面の実装を区別する。

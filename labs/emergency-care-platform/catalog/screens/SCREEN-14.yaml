@@ -5,8 +5,12 @@ audience: hospital
 dataStage: registered
 condition: 自院で確定した患者詳細の受入確定の取り下げから開く。
 display: 取り下げるかを確認する。機能一覧の実行ボタンは原文「受入確定」で、正確な採用文言はSPEC-R26/DEC-04の判断待ち。
-navigation: unspecified
-transitions: []
+navigation: defined
+transitions:
+- trigger: ユーザアイコン「ログアウト」（ログイン後の共通ヘッダー）
+  target: ITEM-SCREEN-1-2-4-1
+  specification: SPEC-R134
+  retention: ログイン画面への遷移を記録する。セッション失効・他タブ/端末・ブラウザバックでの認可は別途確認する。
 commands:
 - label: 受入確定
   labelStatus: pending
@@ -24,11 +28,13 @@ specifications:
 - SPEC-R126
 - SPEC-R127
 - SPEC-R87
+- SPEC-R134
 capabilities:
 - CAP-A05
 sources:
 - FR-F-1-3-3-1
 - FR-SCREEN-ACTIONS
 - FR-GUIDE-RECOVERY
-remaining: 専用の確認画面と表示連動は未実現。共通の前画面への戻りはSPEC-R127で、履歴や保存効果を固定の遷移として捏造しない。処理エラーの表示・復帰案内はSPEC-R87。実通話・認証済みの所属は模擬していない。
-review: DEC-19
+- FR-SCREEN-ACCESS
+remaining: 専用の確認画面と表示連動は未実現。共通の前画面への戻りはSPEC-R127で、履歴や保存効果を固定の遷移として捏造しない。処理エラーの表示・復帰案内はSPEC-R87。実通話・認証済みの所属は模擬していない。 共通ヘッダーのログアウトは未実現で、画面遷移とセッション失効を区別する。
+review: DEC-20

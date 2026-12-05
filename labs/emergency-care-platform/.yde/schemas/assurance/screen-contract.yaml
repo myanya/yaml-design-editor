@@ -35,6 +35,8 @@ root:
       label: 救急隊
     - value: hospital
       label: 医療機関
+    - value: shared
+      label: 救急隊・医療機関
     required: true
   - key: dataStage
     label: 原仕様のデータ段階
@@ -46,6 +48,8 @@ root:
       label: 登録後の情報
     - value: expired
       label: 時間超過した入力
+    - value: not-applicable
+      label: 患者データ段階の対象外
     required: true
   - key: navigation
     label: 遷移の記載
@@ -299,3 +303,48 @@ constraints:
   expect: absent
   level: error
   message: 同じ画面契約で同じ項目を表示と非表示の両方にしないでください。
+- id: screen-nonpatient-visibleModelFields
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: dataStage
+    equals: not-applicable
+  - of: s
+    path: visibleModelFields
+    empty: false
+  expect: absent
+  level: error
+  message: 患者データ段階の対象外の画面へ、患者の入力・表示・非表示の対応を指定しないでください。
+- id: screen-nonpatient-hiddenModelFields
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: dataStage
+    equals: not-applicable
+  - of: s
+    path: hiddenModelFields
+    empty: false
+  expect: absent
+  level: error
+  message: 患者データ段階の対象外の画面へ、患者の入力・表示・非表示の対応を指定しないでください。
+- id: screen-nonpatient-inputs
+  match:
+  - node:
+      entity: screen-contract
+      bind: s
+  where:
+  - of: s
+    path: dataStage
+    equals: not-applicable
+  - of: s
+    path: inputs
+    empty: false
+  expect: absent
+  level: error
+  message: 患者データ段階の対象外の画面へ、患者の入力・表示・非表示の対応を指定しないでください。

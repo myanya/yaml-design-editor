@@ -19,6 +19,10 @@ transitions:
   target: ITEM-SCREEN-1-3-1-1
   specification: SPEC-R123
   retention: 同じ患者・自院を引き継いで確認画面を開く。画面を開くことと確定の実行を区別する。
+- trigger: ユーザアイコン「ログアウト」（ログイン後の共通ヘッダー）
+  target: ITEM-SCREEN-1-2-4-1
+  specification: SPEC-R134
+  retention: ログイン画面への遷移を記録する。セッション失効・他タブ/端末・ブラウザバックでの認可は別途確認する。
 inputs: []
 visibleModelFields:
 - care-case.id
@@ -45,6 +49,7 @@ specifications:
 - SPEC-R121
 - SPEC-R122
 - SPEC-R123
+- SPEC-R134
 capabilities:
 - CAP-V02
 - CAP-V13
@@ -68,8 +73,9 @@ sources:
 - FR-F-1-2-7-1
 - FR-F-1-2-9-1
 - FR-F-1-3-1-1
-remaining: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。DEC-19で回答・確定・取り下げの明記された表示とボタンを追加照合した。通信中・失敗時・競合時の表示優先順は確認待ち。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
-review: DEC-19
+- FR-SCREEN-ACCESS
+remaining: DEC-17の詳細表示に加え、DEC-18で受入可否一覧と現在の対応状況を対応づけた。自院の文脈での連動表示・原遷移・認可は未実現。DEC-19で回答・確定・取り下げの明記された表示とボタンを追加照合した。通信中・失敗時・競合時の表示優先順は確認待ち。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。 共通ヘッダーのログアウトは未実現で、画面遷移とセッション失効を区別する。
+review: DEC-20
 commands:
 - label: 受入可
   labelStatus: literal

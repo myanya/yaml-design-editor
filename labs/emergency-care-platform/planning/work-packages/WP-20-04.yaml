@@ -6,8 +6,8 @@ order: 2004
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 患者入力20項目・制御と13原画面の14契約を照合した。画面を開く遷移と6件の実行ボタン対応を分け、原文・表記判断・患者/回答の受け手を保持する。全ER項目の照合は途中。
-nextAction: ログイン/パスワードリセット・プライバシーポリシー画面と残るER項目を照合する。戻り時の履歴・保存効果と通信/競合時の表示優先順は確認待ち。
+summary: 患者入力20項目・制御と全16原画面の17契約を照合した。認証・公開画面は患者データ段階の対象外とし、両役割のポリシーを同じ原画面で管理する。全ER項目の照合は途中。
+nextAction: 残るERの項目・関係と機能条件を照合する。全画面IDへの対応は専用UI・画面細目の全件受入を意味しない。
 evidence:
 - assurance/decisions/DEC-16.yaml
 - output/input-field-mapping.md
@@ -15,6 +15,7 @@ evidence:
 - output/screen-contracts.md
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
+- assurance/decisions/DEC-20.yaml
 references:
 - GAP-09
 dependsOn: []

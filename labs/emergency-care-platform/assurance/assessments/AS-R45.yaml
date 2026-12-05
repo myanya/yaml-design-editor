@@ -10,8 +10,8 @@ model:
 - delete-hospital
 - all-hospitals
 evidence:
-- RUN-YAML-13
+- RUN-YAML-14
 gaps:
 - GAP-01
 - GAP-09
-rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-13で確認した。 模擬モデルで実行した部分だけを評価し、認証・画面・未確定規則などは差異に残す。
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-14で確認した。 模擬モデルで実行した部分だけを評価し、認証・画面・未確定規則などは差異に残す。

@@ -15,6 +15,10 @@ transitions:
   target: ITEM-SCREEN-1-1-2-5
   specification: SPEC-R16
   retention: 再起動後の入力値等の初期化細目は未確定。
+- trigger: フッターのプライバシーポリシー
+  target: ITEM-SCREEN-2-4-1-1
+  specification: SPEC-R132
+  retention: 同一/別タブ、戻り時の未登録値の保持は未指定。登録や同意保存の操作と区別する。
 inputs:
 - INPUT-01
 - INPUT-02
@@ -42,6 +46,7 @@ specifications:
 - SPEC-R97
 - SPEC-R16
 - SPEC-R17
+- SPEC-R132
 capabilities:
 - CAP-A01
 - CAP-A25
@@ -51,6 +56,8 @@ sources:
 - FR-FIELD-ER
 - FR-F-1-1-2-10
 - FR-F-1-1-2-7
-remaining: YDEは登録操作と画像期限の確認操作で代替。登録前に値を保持する専用WebフォームとGPS取得は未実現。
-review: DEC-17
+- FR-F-2-4-2-1
+- FR-SCREEN-POLICY
+remaining: YDEは登録操作と画像期限の確認操作で代替。登録前に値を保持する専用WebフォームとGPS取得は未実現。 ポリシーへのフッターリンクは未実現。
+review: DEC-20
 commands: []

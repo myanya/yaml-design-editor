@@ -10,7 +10,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 |---|---|---|---|---|---|
 | [GAP-01 本人確認とアクセス制御](../assurance/gaps/GAP-01.yaml) | 認証・認可 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。 |
 | [GAP-02 SMS・サイト内通知](../assurance/gaps/GAP-02.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | SMSとサイト通知の接点・結果・失敗時の運用を設計する。 |
-| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 51件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。ログイン/パスワードリセット・プライバシーポリシーの導線と残るER項目をWP-20-03/04で照合する。 |
+| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 59件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。16原画面の契約は整理したが専用UIの実装や受入完了ではない。残る機能・ER項目をWP-20-03/04で照合する。 |
 | [GAP-04 時刻による公開停止](../assurance/gaps/GAP-04.yaml) | 実行環境 | 外部基盤・運用が必要 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。 |
 | [GAP-05 位置情報と外部地図](../assurance/gaps/GAP-05.yaml) | 外部連携 | 詳細化・実装が未着手 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・後続設計担当 | GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。 |
 | [GAP-06 業務モデルの未実装範囲](../assurance/gaps/GAP-06.yaml) | 未実装 | 詳細化・実装が未着手  | 詳細化未着手 | 依頼者・後続設計担当 | WP-20-03の追加分をWP-40-06で再点検する。 |
@@ -18,7 +18,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [GAP-08 マスタ参照を伴うLifecycle入口の結合](../assurance/gaps/GAP-08.yaml) | 実行環境 | 再現済みのYDE制約  | 代替モデルあり | 依頼者・YDE拡張の判断担当 | YDE拡張の要否は別途判断し、現在は初期化と履歴の一致を回帰検証する。 |
 | [GAP-09 資料照合後も未確定の入力細則と削除方針](../assurance/gaps/GAP-09.yaml) | 仕様未確定 | 仕様・判断が未確定  | 代替モデルあり | 依頼者・資料照合担当 | 実証時の設定または依頼者の判断で入力細則と削除方針を確定する。 |
 | [GAP-10 QR画像・URL・読取結果の整合](../assurance/gaps/GAP-10.yaml) | 未実装 | 詳細化・実装が未着手 外部基盤・運用が必要  | 代替モデルあり | 後続設計担当 | QR生成読取とフォームの接続方式を決める。 |
-| [GAP-11 ユーザー台帳と認証ユーザーの接続](../assurance/gaps/GAP-11.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 後続設計担当 | 認証基盤の属性・同期・失効の連携方法を決める。 |
+| [GAP-11 ユーザー台帳と認証ユーザーの接続](../assurance/gaps/GAP-11.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 後続設計担当 | 認証基盤の発行・同期・失効とパスワード再設定を設計し、メール/URLの期限・再使用・再設定後の遷移/セッションを確認する。 |
 | [GAP-12 規模・容量の試験条件と基盤](../assurance/gaps/GAP-12.yaml) | 非機能・運用 | 仕様・判断が未確定 外部基盤・運用が必要  | 仕様・判断の確認待ち | 依頼者・性能試験担当・基盤担当 | 性能・容量の合格条件を決めて試験計画へ落とし込む。 |
 | [GAP-13 監視・診断・監査の運用体制](../assurance/gaps/GAP-13.yaml) | 非機能・運用 | 外部基盤・運用が必要  | 確認計画を記録 | 基盤担当・運用責任者・セキュリティ担当 | 候補基盤と運用側の分担を作り、体制・診断・監査資料を収集する。 |
 | [GAP-14 認証・データ・端末の監査記録](../assurance/gaps/GAP-14.yaml) | 認証・認可 | 外部基盤・運用が必要 詳細化・実装が未着手  | 確認計画を記録 | 認証基盤担当・端末管理担当・運用責任者 | 認証・データ・端末のログ取得点と保管・閲覧権限を設計する。 |
@@ -37,7 +37,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 利用者の本人性・所属、電話合意の事実、医療機関・管理者のアクセス権を担保する。
 
-対象仕様: [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R65](../catalog/specifications/SPEC-R65.yaml)
+対象仕様: [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R65](../catalog/specifications/SPEC-R65.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml)
 
 分類の根拠: 医療機関IDと電話合意は申告値で、実認証・認可には接続していない。YDE一般の表現不能とは断定しない。
 
@@ -45,15 +45,15 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: confirm-case withdraw-case register-response
 
-残る差異: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。
+残る差異: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。 ログイン状態による入口と共通ログアウトを追加照合したが、二要素認証とセッション失効は未接続。
 
-根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/05-architecture-er.pdf](../sources/originals/05-architecture-er.pdf)
+根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/05-architecture-er.pdf](../sources/originals/05-architecture-er.pdf) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml)
 
 確認先: 依頼者・後続設計担当
 
 再評価を始める条件: 生成アプリの認証・認可方式と電話確認の運用を決定するとき
 
-確認する内容と証跡: 医療機関/管理者の二要素認証と役割別の許可・拒否を、UI・API・画像の直接参照を含めて検証する。管理者の例外閲覧は承認と監査を確認する。
+確認する内容と証跡: 医療機関/管理者の二要素認証と役割別の許可・拒否を、UI・API・画像の直接参照を含めて検証する。管理者の例外閲覧は承認と監査を確認する。 REVIEW-21/128/134で認証の両要素、入口の状態、ログアウトと直接参照の認可を区別して確認する。
 
 次の作業: 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。
 
@@ -85,7 +85,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 
-対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) [SPEC-R121](../catalog/specifications/SPEC-R121.yaml) [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) [SPEC-R123](../catalog/specifications/SPEC-R123.yaml) [SPEC-R124](../catalog/specifications/SPEC-R124.yaml) [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) [SPEC-R126](../catalog/specifications/SPEC-R126.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml)
+対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) [SPEC-R121](../catalog/specifications/SPEC-R121.yaml) [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) [SPEC-R123](../catalog/specifications/SPEC-R123.yaml) [SPEC-R124](../catalog/specifications/SPEC-R124.yaml) [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) [SPEC-R126](../catalog/specifications/SPEC-R126.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) [SPEC-R131](../catalog/specifications/SPEC-R131.yaml) [SPEC-R132](../catalog/specifications/SPEC-R132.yaml) [SPEC-R133](../catalog/specifications/SPEC-R133.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml)
 
 分類の根拠: 専用画面の全条件は未分解で、汎用フォームとの差がある。試していない条件をYDEの制約に分類しない。
 
@@ -93,9 +93,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: care-dashboard
 
-残る差異: 入力20項目と14画面契約を照合し、6件の実行ボタン対応を遷移から分けた。専用の回答ボタン・確認画面・表示連動・共通の戻りは未実現。取り下げの実行ボタン原文「受入確定」はDEC-04の判断待ち。未指定の保存効果・遷移先・表示優先順を補完していない。
+残る差異: 入力20項目と14画面契約を照合し、6件の実行ボタン対応を遷移から分けた。専用の回答ボタン・確認画面・表示連動・共通の戻りは未実現。取り下げの実行ボタン原文「受入確定」はDEC-04の判断待ち。未指定の保存効果・遷移先・表示優先順を補完していない。 ログイン・再設定・共通ログアウト・ポリシーの公開と入口も未実現。
 
-根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) [assurance/decisions/DEC-16.yaml](../assurance/decisions/DEC-16.yaml) [output/input-field-mapping.md](../output/input-field-mapping.md) [assurance/decisions/DEC-17.yaml](../assurance/decisions/DEC-17.yaml) [output/screen-contracts.md](../output/screen-contracts.md) [assurance/decisions/DEC-18.yaml](../assurance/decisions/DEC-18.yaml) [assurance/decisions/DEC-19.yaml](../assurance/decisions/DEC-19.yaml)
+根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) [assurance/decisions/DEC-16.yaml](../assurance/decisions/DEC-16.yaml) [output/input-field-mapping.md](../output/input-field-mapping.md) [assurance/decisions/DEC-17.yaml](../assurance/decisions/DEC-17.yaml) [output/screen-contracts.md](../output/screen-contracts.md) [assurance/decisions/DEC-18.yaml](../assurance/decisions/DEC-18.yaml) [assurance/decisions/DEC-19.yaml](../assurance/decisions/DEC-19.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml)
 
 確認先: 依頼者・後続設計担当
 
@@ -103,7 +103,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 確認する内容と証跡: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
 
-次の作業: 51件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。ログイン/パスワードリセット・プライバシーポリシーの導線と残るER項目をWP-20-03/04で照合する。
+次の作業: 59件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。16原画面の契約は整理したが専用UIの実装や受入完了ではない。残る機能・ER項目をWP-20-03/04で照合する。
 
 ### GAP-04 時刻による公開停止
 
@@ -277,7 +277,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 管理した利用者で医療機関サイトへログインでき、更新・削除を認証基盤へ反映する。
 
-対象仕様: [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml)
+対象仕様: [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) [SPEC-R130](../catalog/specifications/SPEC-R130.yaml)
 
 分類の根拠: 台帳の保守・参照整合は検証済みだが認証ユーザーと結び付いていない。
 
@@ -285,9 +285,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: register-hospital-user update-hospital-user delete-hospital-user
 
-残る差異: 認証ユーザーの発行・失効、パスワード、二要素認証、管理者の認可は未接続。台帳削除を実ユーザーの失効と同一視しない。
+残る差異: 認証ユーザーの発行・失効、パスワード、二要素認証、管理者の認可は未接続。台帳削除を実ユーザーの失効と同一視しない。 再設定メールの受信と変更後パスワードの入力も未実現。
 
-根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml)
+根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml)
 
 確認先: 後続設計担当
 
@@ -295,7 +295,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 確認する内容と証跡: 台帳の登録・更新・削除を認証基盤の発行・変更・失効へ対応づけ、失効後のログインと既存セッションの扱いを確認する。
 
-次の作業: 認証基盤の属性・同期・失効の連携方法を決める。
+次の作業: 認証基盤の発行・同期・失効とパスワード再設定を設計し、メール/URLの期限・再使用・再設定後の遷移/セッションを確認する。
 
 ### GAP-12 規模・容量の試験条件と基盤
 
@@ -493,7 +493,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 利用目的、安全管理、第三者提供、開示訂正、問合せ窓口、合理的な改定、重要変更の1週間前告知を運用として満たす必要がある。
 
-対象仕様: [SPEC-R71](../catalog/specifications/SPEC-R71.yaml) [SPEC-R72](../catalog/specifications/SPEC-R72.yaml) [SPEC-R73](../catalog/specifications/SPEC-R73.yaml) [SPEC-R74](../catalog/specifications/SPEC-R74.yaml) [SPEC-R75](../catalog/specifications/SPEC-R75.yaml) [SPEC-R76](../catalog/specifications/SPEC-R76.yaml) [SPEC-R77](../catalog/specifications/SPEC-R77.yaml)
+対象仕様: [SPEC-R71](../catalog/specifications/SPEC-R71.yaml) [SPEC-R72](../catalog/specifications/SPEC-R72.yaml) [SPEC-R73](../catalog/specifications/SPEC-R73.yaml) [SPEC-R74](../catalog/specifications/SPEC-R74.yaml) [SPEC-R75](../catalog/specifications/SPEC-R75.yaml) [SPEC-R76](../catalog/specifications/SPEC-R76.yaml) [SPEC-R77](../catalog/specifications/SPEC-R77.yaml) [SPEC-R131](../catalog/specifications/SPEC-R131.yaml)
 
 分類の根拠: 条項のカタログ化と既存画面の入力・非表示は、情報保護運用の実装ではない。YDEで表現不能と確認したわけではなく、まず運用・判断を具体化する必要がある。
 
@@ -501,9 +501,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義:
 
-残る差異: 目的別の利用制御、管理策の統合、例外提供と不応答の判断・承認、窓口、改定版と告知記録が未実装。期限の具体値や判断者等は未確定。
+残る差異: 目的別の利用制御、管理策の統合、例外提供と不応答の判断・承認、窓口、改定版と告知記録が未実装。期限の具体値や判断者等は未確定。 両役割向けの公開画面へ本文と版を反映する経路も未実装。
 
-根拠・再現手順: [sources/originals/08-privacy-policy.pdf](../sources/originals/08-privacy-policy.pdf) [assurance/decisions/DEC-13.yaml](../assurance/decisions/DEC-13.yaml)
+根拠・再現手順: [sources/originals/08-privacy-policy.pdf](../sources/originals/08-privacy-policy.pdf) [assurance/decisions/DEC-13.yaml](../assurance/decisions/DEC-13.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml)
 
 確認先: 依頼者・情報管理責任者・後続の運用/認証担当
 
@@ -570,6 +570,8 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 |---|---|---|---|---|
 | [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) | true | 救急隊と電話で合意した後に受入確定を登録する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) | true | 確定した医療機関だけが受入確定を取り下げる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) | true | 医療機関サイトURLからログイン状態では搬送先調整中の患者一覧（ホーム）、ログアウト状態ではログイン画面へ進む。ログイン押下後は二要素認証の完了時にホームへ遷移する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) | true | 医療機関サイトのログイン後の各画面で、ヘッダーのユーザアイコン「ログアウト」からログイン画面へ遷移できる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | true | 確定後は確定した医療機関だけが患者情報を参照できる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | true | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) | true | 障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
@@ -614,6 +616,12 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) | true | 自院が受入確定した患者詳細に「受入確定の取り下げ」ボタンを配置し、取り下げるかを確認する画面を開く。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R126](../catalog/specifications/SPEC-R126.yaml) | true | 受入確定を取り下げた後、現在の対応状況を自院の回答登録状況に合わせて「受入可否未回答」「受入可」「受入不可」に更新する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) | true | 医療機関向け画面遷移図の注記に従い、×ボタンやブラウザバックによって前画面へ遷移可能とする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) | true | 医療機関サイトURLからログイン状態では搬送先調整中の患者一覧（ホーム）、ログアウト状態ではログイン画面へ進む。ログイン押下後は二要素認証の完了時にホームへ遷移する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) | true | ログイン画面の「パスワードをお忘れですか？」からパスワードリセット画面を開く。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R131](../catalog/specifications/SPEC-R131.yaml) | true | 救急隊・医療機関向けに公開するページで、プライバシーポリシーの文言を表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R132](../catalog/specifications/SPEC-R132.yaml) | true | 患者情報登録Webフォームのフッターに、プライバシーポリシー画面へアクセスするハイパーリンクを配置する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R133](../catalog/specifications/SPEC-R133.yaml) | true | 医療機関向けサイトのログイン画面に、プライバシーポリシー画面へアクセスするハイパーリンクを配置する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) | true | 医療機関サイトのログイン後の各画面で、ヘッダーのユーザアイコン「ログアウト」からログイン画面へ遷移できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | true | 確定後は確定した医療機関だけが患者情報を参照できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | true | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) | false | 基本属性・主訴・既往歴・バイタルを入力する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
@@ -652,6 +660,8 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | true | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
 | [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | true | システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
 | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | true | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
+| [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) | true | ログイン画面の「パスワードをお忘れですか？」からパスワードリセット画面を開く。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
+| [SPEC-R130](../catalog/specifications/SPEC-R130.yaml) | true | パスワードを忘れた医療機関ユーザーが自ら変更する手順に、パスワードリセット用メールの受信と変更後パスワードの入力を含める。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | true | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
 | [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | true | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
 | [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | true | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
@@ -673,6 +683,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R70](../catalog/specifications/SPEC-R70.yaml) | true | 関東・関西間で完全に複製した冗長構成を持ち、大規模災害時にも可用性を確保する。 | [GAP-18](../assurance/gaps/GAP-18.yaml) | 基盤担当・運用責任者・情報管理責任者 |
 | [SPEC-R67](../catalog/specifications/SPEC-R67.yaml) | true | 配布する実証用端末にパスコード必須設定と自動スクリーンロック等の離席対策を施す。 | [GAP-19](../assurance/gaps/GAP-19.yaml) | 端末管理担当・運用責任者 |
 | [SPEC-R68](../catalog/specifications/SPEC-R68.yaml) | true | 実証用端末の盗難・紛失時に遠隔でデータを削除できるようにする。 | [GAP-19](../assurance/gaps/GAP-19.yaml) | 端末管理担当・運用責任者 |
+| [SPEC-R131](../catalog/specifications/SPEC-R131.yaml) | true | 救急隊・医療機関向けに公開するページで、プライバシーポリシーの文言を表示する。 | [GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当 |
 | [SPEC-R71](../catalog/specifications/SPEC-R71.yaml) | true | 救急隊が患者情報を登録し、救急隊・医療機関の搬送先選定業務と医療機関の受入後業務に利用する。表で性別・年代・画像・主訴等・バイタル・出動場所等は両目的、氏名・生年月日は受入後業務に対応する。 | [GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当 |
 | [SPEC-R72](../catalog/specifications/SPEC-R72.yaml) | true | 搬送患者情報の取扱いに注意を払い、不正アクセス、紛失、破壊、改ざん、漏えいを防ぐ適切な管理を行う。 | [GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当 |
 | [SPEC-R73](../catalog/specifications/SPEC-R73.yaml) | true | 原則として第三者提供を行わない。管理等の目的達成のため、法令に基づく場合、生命・身体・財産保護に必要で同意取得が困難な場合、国・地方公共団体及びその委託先の業務への協力、個人情報保護法に基づく共同利用、その他社会通念上必要と判断し同意取得が困難な場合、という5例外を原資料どおり区別する。 | [GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当 |

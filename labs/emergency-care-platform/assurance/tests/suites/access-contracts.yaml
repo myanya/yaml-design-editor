@@ -1,0 +1,284 @@
+id: TEST-ACCESS-CONTRACTS
+title: ログイン・再設定・ポリシーの画面条件
+description: 12手順で既存認証仕様・入口/公開画面・未実施計画を逆引きし、段階と参照の矛盾を拒否する。実認証・再設定メール・セッション失効や公開画面の動作を実行した証跡ではない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-AU-001
+  title: 既存認証仕様に画面と確認計画を結び、台帳保守と混同しない
+  source: assurance/tests/suites/access-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R21
+  checks:
+  - title: 関連台帳の欠落と誤接続なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-V02
+    - CAP-V03
+    - REVIEW-21
+    - SCREEN-15
+- id: CHECK-AU-002
+  title: 状態別の入口とホームを既存の代替一覧へ対応づける
+  source: assurance/tests/suites/access-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R128
+  checks:
+  - title: 関連台帳の欠落と誤接続なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-V02
+    - REVIEW-128
+    - SCREEN-09
+    - SCREEN-15
+- id: CHECK-AU-003
+  title: 再設定メールと新パスワードに架空の実行操作を割り当てない
+  source: assurance/tests/suites/access-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R130
+  checks:
+  - title: 関連台帳の欠落と誤接続なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - REVIEW-130
+    - SCREEN-16
+- id: CHECK-AU-004
+  title: 両役割の公開ポリシーを1つの原画面で管理
+  source: assurance/tests/suites/access-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R131
+  checks:
+  - title: 関連台帳の欠落と誤接続なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - REVIEW-131
+    - SCREEN-17
+- id: CHECK-AU-005
+  title: フォームのフッターリンクを患者登録の実行と区別して追跡
+  source: assurance/tests/suites/access-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R132
+  checks:
+  - title: 関連台帳の欠落と誤接続なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A01
+    - CAP-A25
+    - CAP-A26
+    - REVIEW-132
+    - SCREEN-01
+    - SCREEN-17
+- id: CHECK-AU-006
+  title: ログイン後の各画面からログアウトの要求を逆引き
+  source: assurance/tests/suites/access-contracts.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R134
+  checks:
+  - title: 関連台帳の欠落と誤接続なし
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A02
+    - CAP-A03
+    - CAP-A04
+    - CAP-A05
+    - CAP-V02
+    - CAP-V03
+    - CAP-V04
+    - CAP-V13
+    - REVIEW-134
+    - SCREEN-06
+    - SCREEN-07
+    - SCREEN-08
+    - SCREEN-09
+    - SCREEN-10
+    - SCREEN-11
+    - SCREEN-12
+    - SCREEN-13
+    - SCREEN-14
+- id: CHECK-AU-007
+  title: 認証・公開画面の段階と未接続の処理をYAMLから生成
+  source: assurance/tests/suites/access-contracts.yaml
+  command: report
+  args:
+  - screen-contracts
+  - --out
+  - output/screen-contracts.md
+  checks:
+  - title: 未解決の置換なし
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  - title: 両役割と患者データ段階の対象外
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 救急隊・医療機関 | 患者データ段階の対象外
+  - title: ログインを台帳保守へ接続しない
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: ログイン操作をユーザー台帳の登録/更新へ対応づけない。
+  - title: メールと入力を1画面に閉じない
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: メールと入力画面を1画面内で完結すると仮定しない。
+  - title: 未指定の同意や復帰条件を維持
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: 戻り先・別タブ・入力保持・同意チェックや同意記録の保存を資料から補わない。
+  - title: 認証完了がホーム遷移の条件
+    path:
+    - texts
+    - output/screen-contracts.md
+    operator: text-contains
+    expected: ログイン（二要素認証完了時）
+  texts:
+  - output/screen-contracts.md
+  sameFiles:
+  - output/screen-contracts.md
+- id: CHECK-AU-008
+  title: 認証画面へ患者表示項目を割り当てる矛盾を拒否
+  source: assurance/tests/suites/access-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/screens/SCREEN-15.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-15.yaml
+    ops:
+    - op: set
+      path: visibleModelFields
+      value:
+      - care-case.id
+- id: CHECK-AU-009
+  title: 患者データ段階の対象外へ患者非表示条件を混ぜる矛盾を拒否
+  source: assurance/tests/suites/access-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/screens/SCREEN-15.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-15.yaml
+    ops:
+    - op: set
+      path: hiddenModelFields
+      value:
+      - care-case.patientName
+- id: CHECK-AU-010
+  title: 患者データ段階の対象外へ患者入力を混ぜる矛盾を拒否
+  source: assurance/tests/suites/access-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/screens/SCREEN-15.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-15.yaml
+    ops:
+    - op: set
+      path: inputs
+      value:
+      - INPUT-01
+- id: CHECK-AU-011
+  title: 未指定を対象外へ読み替えず未知の段階を拒否
+  source: assurance/tests/suites/access-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/screens/SCREEN-15.yaml
+  prepare:
+  - file: catalog/screens/SCREEN-15.yaml
+    ops:
+    - op: set
+      path: dataStage
+      value: unknown
+- id: CHECK-AU-012
+  title: 負例を復元し認証・ポリシー画面の参照と構造を確認
+  source: assurance/tests/suites/access-contracts.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - catalog/screens/SCREEN-15.yaml

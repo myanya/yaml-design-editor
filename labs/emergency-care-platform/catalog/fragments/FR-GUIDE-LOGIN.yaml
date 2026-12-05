@@ -1,0 +1,10 @@
+id: FR-GUIDE-LOGIN
+title: 利用ガイドの二要素認証の操作
+source: SRC-07
+pdfPage: 3
+printedPage: オモテ
+location: 医療機関の皆様向け簡易ガイド／左欄ログイン、1-1〜1-6
+disposition: adopt
+review: reviewed
+reason: ユーザー名とパスワードを入力してログインを押し、Authenticatorの6桁コードを確認して医療機関サイトへ戻り、コード入力後に検証を押す。端末の切替手順は実証環境の案内。
+notes: DEC-20。本文とページ描画を照合。画面条件の記録と認証・メール送信・公開画面の実装を区別する。

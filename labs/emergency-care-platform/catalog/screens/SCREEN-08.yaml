@@ -5,8 +5,12 @@ audience: hospital
 dataStage: registered
 condition: 医療機関の閲覧範囲と画像公開期限を満たす場合に表示する。×やブラウザバックによる戻りは遷移図の共通脚注。
 display: 患者に紐づく選択画像を同一タブでページ遷移して拡大表示する。ポップアップは将来検討案。
-navigation: unspecified
-transitions: []
+navigation: defined
+transitions:
+- trigger: ユーザアイコン「ログアウト」（ログイン後の共通ヘッダー）
+  target: ITEM-SCREEN-1-2-4-1
+  specification: SPEC-R134
+  retention: ログイン画面への遷移を記録する。セッション失効・他タブ/端末・ブラウザバックでの認可は別途確認する。
 inputs: []
 visibleModelFields:
 - care-case.images
@@ -16,6 +20,7 @@ specifications:
 - SPEC-R108
 - SPEC-R127
 - SPEC-R87
+- SPEC-R134
 capabilities:
 - CAP-V13
 sources:
@@ -24,6 +29,7 @@ sources:
 - FR-F-1-2-5-7
 - FR-SCREEN-ACTIONS
 - FR-GUIDE-RECOVERY
-remaining: ファイル参照や時間区画を表示する既存一覧を、原画面のサムネイル・画像拡大の実現と扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
-review: DEC-19
+- FR-SCREEN-ACCESS
+remaining: ファイル参照や時間区画を表示する既存一覧を、原画面のサムネイル・画像拡大の実現と扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。 共通ヘッダーのログアウトは未実現で、画面遷移とセッション失効を区別する。
+review: DEC-20
 commands: []

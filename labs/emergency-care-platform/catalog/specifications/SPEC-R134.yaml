@@ -1,0 +1,12 @@
+id: SPEC-R134
+title: ログイン後の共通ヘッダーからログアウトする
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-4-1
+sources:
+- FR-SCREEN-ACCESS
+statement: 医療機関サイトのログイン後の各画面で、ヘッダーのユーザアイコン「ログアウト」からログイン画面へ遷移できる。
+acceptance: 各対象画面からログアウトを選び、ログイン画面へ進むことを確認する。サーバー側セッション失効、他端末・他タブ、ブラウザバックや直接URLの認可は別に確認が必要で、遷移だけを失効の証明としない。
+notes: DEC-20。原文の条件と未指定事項を分ける。認証・メール・公開ページは未接続で、台帳の作成や構造検証を実現・受入の証跡としない。

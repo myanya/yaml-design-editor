@@ -2,6 +2,6 @@ id: ITEM-SCREEN-1-2-4-2
 title: パスワードリセット画面
 kind: screen
 originalId: SRC-03:screen:1-2-4-2
-description: 原資料の分類・名称。実行モデルとの詳細な照合は仕様の対応台帳で管理する。
+description: DEC-20で原文と遷移図を照合し、SCREEN-16へ対応づけた。専用画面・認証/メール・公開ページの実装は未完了。
 sources:
 - FR-F-1-2-4-2

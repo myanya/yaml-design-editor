@@ -11,6 +11,10 @@ transitions:
   target: ITEM-SCREEN-1-2-5-4
   specification: SPEC-R116
   retention: 選択した患者番号と閲覧医療機関の文脈を引き継ぐ。詳細の可視範囲は別途確認する。
+- trigger: ユーザアイコン「ログアウト」（ログイン後の共通ヘッダー）
+  target: ITEM-SCREEN-1-2-4-1
+  specification: SPEC-R134
+  retention: ログイン画面への遷移を記録する。セッション失効・他タブ/端末・ブラウザバックでの認可は別途確認する。
 inputs: []
 visibleModelFields:
 - care-case.id
@@ -26,6 +30,7 @@ specifications:
 - SPEC-R116
 - SPEC-R127
 - SPEC-R87
+- SPEC-R134
 capabilities:
 - CAP-V03
 sources:
@@ -34,6 +39,7 @@ sources:
 - FR-FIELD-ER
 - FR-SCREEN-ACTIONS
 - FR-GUIDE-RECOVERY
-remaining: 既存の確定済み一覧は病院ID指定で代替するが、登録日時・救急隊の列が不足し、氏名・生年月日等の詳細向け項目を含む。専用一覧・認可・原遷移の実現とは扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
-review: DEC-19
+- FR-SCREEN-ACCESS
+remaining: 既存の確定済み一覧は病院ID指定で代替するが、登録日時・救急隊の列が不足し、氏名・生年月日等の詳細向け項目を含む。専用一覧・認可・原遷移の実現とは扱わない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。 共通ヘッダーのログアウトは未実現で、画面遷移とセッション失効を区別する。
+review: DEC-20
 commands: []

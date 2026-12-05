@@ -3,7 +3,7 @@ title: 搬送先調整中の患者一覧
 screen: ITEM-SCREEN-1-2-5-1
 audience: hospital
 dataStage: registered
-condition: ホーム/ナビゲーションから調整中の患者を表示する。継続表示中は定期自動リロードするが間隔は未指定。
+condition: ホーム/ナビゲーションから調整中の患者を表示する。継続表示中は定期自動リロードするが間隔は未指定。 認証済みのサイトURL、または二要素認証完了後の入口になる。
 display: 患者番号・登録日時・年齢・性別・主訴/その他既往歴等・救急隊・自院の受入可否回答。未回答は空欄。
 navigation: defined
 transitions:
@@ -11,6 +11,10 @@ transitions:
   target: ITEM-SCREEN-1-2-5-4
   specification: SPEC-R116
   retention: 選択した患者番号と閲覧医療機関の文脈を引き継ぐ。詳細の可視範囲は別途確認する。
+- trigger: ユーザアイコン「ログアウト」（ログイン後の共通ヘッダー）
+  target: ITEM-SCREEN-1-2-4-1
+  specification: SPEC-R134
+  retention: ログイン画面への遷移を記録する。セッション失効・他タブ/端末・ブラウザバックでの認可は別途確認する。
 inputs: []
 visibleModelFields:
 - care-case.id
@@ -28,6 +32,8 @@ specifications:
 - SPEC-R116
 - SPEC-R127
 - SPEC-R87
+- SPEC-R134
+- SPEC-R128
 capabilities:
 - CAP-V02
 - CAP-V04
@@ -38,6 +44,7 @@ sources:
 - FR-GUIDE-MEDICAL-LIST
 - FR-SCREEN-ACTIONS
 - FR-GUIDE-RECOVERY
-remaining: 調整中の射影はあるが、自院の回答の結合、専用の入口と遷移、定期自動リロードは未実現。YDEのファイル監視を原仕様の定期更新と同一視しない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。
-review: DEC-19
+- FR-SCREEN-ACCESS
+remaining: 調整中の射影はあるが、自院の回答の結合、専用の入口と遷移、定期自動リロードは未実現。YDEのファイル監視を原仕様の定期更新と同一視しない。 共通の前画面への戻りはSPEC-R127、画面上の処理エラーと復帰案内はSPEC-R87で追跡する。戻りを業務のUndoや固定の画面IDに置き換えない。 共通ヘッダーのログアウトは未実現で、画面遷移とセッション失効を区別する。
+review: DEC-20
 commands: []

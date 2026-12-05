@@ -1,0 +1,11 @@
+id: RUN-YAML-14
+title: 認証・再設定・公開ポリシー画面の7仕様追加後の全件検証
+recordedAt: '2026-12-05T17:21:59'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-14.json
+command: scratchpad/emergency-care-access/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-access/final.json
+scope: 認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計316手順と検証器の負例5ケース。全16原画面を17契約で管理し、6件の実行ボタン対応を維持。認証状態の入口、再設定、公開ページと2つの入口、共通ログアウトを追跡し、患者データ段階の対象外と未指定/未実現を区別する。患者の入力/表示/非表示項目との混同を拒否する。モデルは変更せず、既存124判定・39件の実行状態を維持して39評価の証跡を更新。追加7仕様は未充足・未実行。全131件は充足18・部分充足21・未充足69・保留8・未評価15。SPEC-R21の未充足、SPEC-R26とDEC-04の表記保留、SPEC-R87の未評価を維持。26操作・13閲覧と要求210組、22差異と仕様138組、59件の未実施確認計画を管理する。外部基準4件は確認待ち。元の9資料と追加9ファイルのハッシュを照合。sourcesHashは取得記録そのもの、追加manifest等の版はJSONのhashes.sourcesへ保持。構造・参照・生成検証は実認証・再設定メール・セッション失効・専用UI・公開ページ・実通話・外部基準全条項の照合の実績ではない。追加画面のGUIクリックは未実施。SDK要望は未実装のバックログで本実行証跡の対象外。

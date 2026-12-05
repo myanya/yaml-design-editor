@@ -1,0 +1,13 @@
+id: SPEC-R133
+title: ログイン画面からポリシーを開く
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-2-4-2-2
+sources:
+- FR-F-2-4-2-2
+- FR-SCREEN-ACCESS
+statement: 医療機関向けサイトのログイン画面に、プライバシーポリシー画面へアクセスするハイパーリンクを配置する。
+acceptance: ログイン画面から認証を完了する前にポリシーを開ける。リンクの配置はログイン画面であり、救急隊フォームと同じフッター位置を要求したことにはしない。
+notes: DEC-20。原文の条件と未指定事項を分ける。認証・メール・公開ページは未接続で、台帳の作成や構造検証を実現・受入の証跡としない。

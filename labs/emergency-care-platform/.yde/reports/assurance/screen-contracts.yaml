@@ -14,6 +14,7 @@ build:
         $using:
           rescue: 救急隊
           hospital: 医療機関
+          shared: 救急隊・医療機関
       dataStage:
         $map:
           $copy: values.原仕様のデータ段階
@@ -21,6 +22,7 @@ build:
           draft: 未登録の入力
           registered: 登録後の情報
           expired: 時間超過した入力
+          not-applicable: 患者データ段階の対象外
       condition:
         $copy: values.対象条件
       display:

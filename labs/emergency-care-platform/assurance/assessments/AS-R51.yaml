@@ -8,7 +8,7 @@ model:
 - time-image-candidates
 - care-case.firstImageUploadedAt
 evidence:
-- RUN-YAML-13
+- RUN-YAML-14
 gaps:
 - GAP-04
-rationale: RUN-YAML-13のTEST-TIMEで期限境界の操作拒否と公開範囲の除外を確認した。原本・直接参照は残り、実時計・アップロード時刻の保証・専用フォーム・全経路の認可が未実現のため部分充足。
+rationale: RUN-YAML-14のTEST-TIMEで期限境界の操作拒否と公開範囲の除外を確認した。原本・直接参照は残り、実時計・アップロード時刻の保証・専用フォーム・全経路の認可が未実現のため部分充足。

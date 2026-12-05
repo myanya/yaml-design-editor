@@ -67,6 +67,8 @@ steps:
     - SCREEN-12
     - SCREEN-13
     - SCREEN-14
+    - SCREEN-15
+    - SCREEN-16
 - id: CHECK-AC-004
   title: 共通エラーは既存の未評価仕様と確認計画へ接続する
   source: assurance/tests/suites/action-contracts.yaml
@@ -99,6 +101,8 @@ steps:
     - SCREEN-12
     - SCREEN-13
     - SCREEN-14
+    - SCREEN-15
+    - SCREEN-16
 - id: CHECK-AC-005
   title: 原文・判断待ち・業務操作を混同せずYAMLから一覧を生成
   source: assurance/tests/suites/action-contracts.yaml

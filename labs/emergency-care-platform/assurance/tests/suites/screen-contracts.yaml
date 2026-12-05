@@ -1,6 +1,6 @@
 id: TEST-SCREEN-CONTRACTS
 title: 画面の表示・遷移・データ段階の対応
-description: 14画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。
+description: 17画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-SC-001
@@ -24,13 +24,13 @@ steps:
     operator: equals
     expected: 0
 - id: CHECK-SC-002
-  title: 14契約のデータ段階と同じ原画面の状態違いを保持
+  title: 17契約のデータ段階と同じ原画面の状態違いを保持
   source: assurance/tests/suites/screen-contracts.yaml
   command: view
   args:
   - screen-contract-index
   checks:
-  - title: 14契約の欠落なし
+  - title: 全16原画面の17契約の欠落なし
     path:
     - current
     - ids
@@ -50,7 +50,10 @@ steps:
     - SCREEN-12
     - SCREEN-13
     - SCREEN-14
-  - title: 入力・登録後・時間超過を区別
+    - SCREEN-15
+    - SCREEN-16
+    - SCREEN-17
+  - title: 患者データの段階と対象外を区別
     path:
     - projected
     - stages
@@ -84,6 +87,12 @@ steps:
       stage: registered
     - id: SCREEN-14
       stage: registered
+    - id: SCREEN-15
+      stage: not-applicable
+    - id: SCREEN-16
+      stage: not-applicable
+    - id: SCREEN-17
+      stage: not-applicable
   - title: 原画面が同じでも2条件を失わない
     path:
     - projected
@@ -218,7 +227,7 @@ steps:
     - raw
     operator: text-contains
     expected: 遷移の記載区分と遷移先の有無を揃えてください。
-  restore: &id001
+  restore:
   - catalog/screens/SCREEN-02.yaml
   - catalog/screens/SCREEN-05.yaml
   - catalog/screens/SCREEN-06.yaml
@@ -251,7 +260,10 @@ steps:
     - raw
     operator: text-contains
     expected: 同じ画面契約で同じ項目を表示と非表示の両方にしないでください。
-  restore: *id001
+  restore:
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml
   prepare:
   - file: catalog/screens/SCREEN-06.yaml
     ops:
@@ -272,7 +284,10 @@ steps:
     - errors
     operator: at-least
     expected: 1
-  restore: *id001
+  restore:
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml
   prepare:
   - file: catalog/screens/SCREEN-02.yaml
     ops:
@@ -298,7 +313,10 @@ steps:
     - raw
     operator: text-contains
     expected: 画面契約には要求と出典を1件以上指定してください。
-  restore: *id001
+  restore:
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml
   prepare:
   - file: catalog/screens/SCREEN-02.yaml
     ops:
@@ -318,7 +336,10 @@ steps:
     - errors
     operator: at-least
     expected: 1
-  restore: *id001
+  restore:
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml
   prepare:
   - file: catalog/screens/SCREEN-02.yaml
     ops:
@@ -344,7 +365,10 @@ steps:
     - raw
     operator: text-contains
     expected: 遷移の記載区分と遷移先の有無を揃えてください。
-  restore: *id001
+  restore:
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml
   prepare:
   - file: catalog/screens/SCREEN-02.yaml
     ops:
@@ -364,7 +388,10 @@ steps:
     - errors
     operator: at-least
     expected: 1
-  restore: *id001
+  restore:
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml
   prepare:
   - file: catalog/screens/SCREEN-02.yaml
     ops:
@@ -391,4 +418,7 @@ steps:
     - warnings
     operator: equals
     expected: 0
-  restore: *id001
+  restore:
+  - catalog/screens/SCREEN-02.yaml
+  - catalog/screens/SCREEN-05.yaml
+  - catalog/screens/SCREEN-06.yaml

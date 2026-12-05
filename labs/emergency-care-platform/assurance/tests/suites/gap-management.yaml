@@ -1,6 +1,6 @@
 id: TEST-GAPS
 title: 差異の理由・代替・再評価計画
-description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画51件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
+description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画59件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-G-001
@@ -325,6 +325,28 @@ steps:
       spec: SPEC-R126
     - gap: GAP-03
       spec: SPEC-R127
+    - gap: GAP-01
+      spec: SPEC-R128
+    - gap: GAP-03
+      spec: SPEC-R128
+    - gap: GAP-03
+      spec: SPEC-R129
+    - gap: GAP-11
+      spec: SPEC-R129
+    - gap: GAP-11
+      spec: SPEC-R130
+    - gap: GAP-03
+      spec: SPEC-R131
+    - gap: GAP-20
+      spec: SPEC-R131
+    - gap: GAP-03
+      spec: SPEC-R132
+    - gap: GAP-03
+      spec: SPEC-R133
+    - gap: GAP-01
+      spec: SPEC-R134
+    - gap: GAP-03
+      spec: SPEC-R134
   project:
     pairs:
       $each: current.rows
@@ -380,13 +402,13 @@ steps:
   args:
   - conformance
   checks:
-  - title: 全124評価
+  - title: 全131評価
     path:
     - current
     - ids
     operator: count
-    expected: 124
-  - title: 未実行の対象を維持
+    expected: 131
+  - title: 既存の未実行状態と追加7件を維持
     path:
     - projected
     - unexecuted
@@ -477,7 +499,14 @@ steps:
     - AS-R125
     - AS-R126
     - AS-R127
-  - title: 既存117判定を維持し画面条件7件は未充足・未実行
+    - AS-R128
+    - AS-R129
+    - AS-R130
+    - AS-R131
+    - AS-R132
+    - AS-R133
+    - AS-R134
+  - title: 既存124判定を維持し認証/ポリシー7件は未充足
     path:
     - projected
     - results
@@ -730,6 +759,20 @@ steps:
     - id: AS-R126
       result: unfulfilled
     - id: AS-R127
+      result: unfulfilled
+    - id: AS-R128
+      result: unfulfilled
+    - id: AS-R129
+      result: unfulfilled
+    - id: AS-R130
+      result: unfulfilled
+    - id: AS-R131
+      result: unfulfilled
+    - id: AS-R132
+      result: unfulfilled
+    - id: AS-R133
+      result: unfulfilled
+    - id: AS-R134
       result: unfulfilled
   project:
     unexecuted:
@@ -985,7 +1028,7 @@ steps:
     operator: equals
     expected: []
 - id: CHECK-G-017
-  title: 51仕様の人による確認計画を表示
+  title: 59仕様の人による確認計画を表示
   source: assurance/tests/suites/gap-management.yaml
   command: view
   args:
@@ -1048,6 +1091,14 @@ steps:
     - REVIEW-125
     - REVIEW-126
     - REVIEW-127
+    - REVIEW-21
+    - REVIEW-128
+    - REVIEW-129
+    - REVIEW-130
+    - REVIEW-131
+    - REVIEW-132
+    - REVIEW-133
+    - REVIEW-134
 - id: CHECK-G-018
   title: 仕様から人による確認計画を逆引き
   source: assurance/tests/suites/gap-management.yaml

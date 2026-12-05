@@ -1,0 +1,10 @@
+id: FR-SCREEN-POLICY
+title: 救急隊のポリシー画面への入口
+source: SRC-06
+pdfPage: 1
+printedPage: '1'
+location: 救急隊向け環境の画面遷移図／1-1-2-1から2-4-1-1への矢印
+disposition: adopt
+review: reviewed
+reason: 患者情報入力画面からプライバシーポリシー画面へ進む。別タブ・戻り先・入力保持は未指定。
+notes: DEC-20。本文とページ描画を照合。画面条件の記録と認証・メール送信・公開画面の実装を区別する。

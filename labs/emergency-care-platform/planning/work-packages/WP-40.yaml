@@ -21,7 +21,8 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 代表業務・運用支援・時間条件を実行できる。14画面契約で遷移と6件の実行ボタン対応を分け、専用画面・表記保留・戻り/エラーの不足を追跡する。
-nextAction: WP-20の残条件分解に合わせてWP-40-06でモデルと差異を再点検する。
-evidence: []
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異を管理。認証・再設定・ポリシーの追加条件は未実現として追跡する。
+nextAction: WP-20の残条件を分解後、WP-40-06で実行モデルと差異を再点検する。
+evidence:
+- assurance/decisions/DEC-20.yaml
 references: []

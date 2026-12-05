@@ -1,0 +1,13 @@
+id: SPEC-R128
+title: 認証状態による入口と認証完了後の遷移
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-4-1
+sources:
+- FR-F-1-2-4-1
+- FR-SCREEN-ACCESS
+statement: 医療機関サイトURLからログイン状態では搬送先調整中の患者一覧（ホーム）、ログアウト状態ではログイン画面へ進む。ログイン押下後は二要素認証の完了時にホームへ遷移する。
+acceptance: ログイン状態とログアウト状態の両入口、両要素完了後のホーム遷移を確認する。片方の入力だけでは完了と扱わない。認証の実体はSPEC-R21で別に評価する。
+notes: DEC-20。原文の条件と未指定事項を分ける。認証・メール・公開ページは未接続で、台帳の作成や構造検証を実現・受入の証跡としない。

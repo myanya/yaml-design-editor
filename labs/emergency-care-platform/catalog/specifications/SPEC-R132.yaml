@@ -1,0 +1,13 @@
+id: SPEC-R132
+title: 患者情報登録フォームのフッターからポリシーを開く
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-2-4-2-1
+sources:
+- FR-F-2-4-2-1
+- FR-SCREEN-POLICY
+statement: 患者情報登録Webフォームのフッターに、プライバシーポリシー画面へアクセスするハイパーリンクを配置する。
+acceptance: 患者情報入力画面のフッターからポリシーを開ける。別タブか同一タブか、戻り時の未登録値の保持は未指定であり、登録実行や同意取得に読み替えない。
+notes: DEC-20。原文の条件と未指定事項を分ける。認証・メール・公開ページは未接続で、台帳の作成や構造検証を実現・受入の証跡としない。

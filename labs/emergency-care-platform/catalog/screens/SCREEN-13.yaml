@@ -5,8 +5,12 @@ audience: hospital
 dataStage: registered
 condition: 調整中の患者詳細の受入確定から開く。救急隊との電話で自院への搬送を確定した後に実行する。
 display: 受入確定を登録するかの確認と「救急隊と電話し受入確定」ボタン。患者項目の列一覧は指定されていない。
-navigation: unspecified
-transitions: []
+navigation: defined
+transitions:
+- trigger: ユーザアイコン「ログアウト」（ログイン後の共通ヘッダー）
+  target: ITEM-SCREEN-1-2-4-1
+  specification: SPEC-R134
+  retention: ログイン画面への遷移を記録する。セッション失効・他タブ/端末・ブラウザバックでの認可は別途確認する。
 commands:
 - label: 救急隊と電話し受入確定
   labelStatus: literal
@@ -23,6 +27,7 @@ specifications:
 - SPEC-R124
 - SPEC-R127
 - SPEC-R87
+- SPEC-R134
 capabilities:
 - CAP-A04
 sources:
@@ -30,5 +35,6 @@ sources:
 - FR-SCREEN-ACTIONS
 - FR-GUIDE-MEDICAL-DETAIL
 - FR-GUIDE-RECOVERY
-remaining: 専用の確認画面と表示連動は未実現。共通の前画面への戻りはSPEC-R127で、履歴や保存効果を固定の遷移として捏造しない。処理エラーの表示・復帰案内はSPEC-R87。実通話・認証済みの所属は模擬していない。
-review: DEC-19
+- FR-SCREEN-ACCESS
+remaining: 専用の確認画面と表示連動は未実現。共通の前画面への戻りはSPEC-R127で、履歴や保存効果を固定の遷移として捏造しない。処理エラーの表示・復帰案内はSPEC-R87。実通話・認証済みの所属は模擬していない。 共通ヘッダーのログアウトは未実現で、画面遷移とセッション失効を区別する。
+review: DEC-20

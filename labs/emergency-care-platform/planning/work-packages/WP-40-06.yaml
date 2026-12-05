@@ -6,8 +6,8 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 追加7仕様をGAP-03と未実施計画へ対応づけた。26操作・13閲覧は維持し、6件の実行ボタン対応を記録。確認画面の実装、共通の戻り/エラー案内、取り下げの採用文言は未完了。
-nextAction: 次の認証・ポリシー画面の条件を既存モデル又は理由付きの差異へ対応づける。
+summary: 認証・公開画面の7仕様を既存のモデルと差異へ対応づけた。認証・再設定・公開ページは未接続で、ユーザー台帳の保守や患者一覧の実行を代わりの充足としない。
+nextAction: 残る機能・ER条件の分解に合わせ、YDE標準・代替モデル・外部基盤/未着手の差異を追加確認する。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
@@ -22,6 +22,7 @@ evidence:
 - output/screen-contracts.md
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
+- assurance/decisions/DEC-20.yaml
 references:
 - GAP-03
 - GAP-06

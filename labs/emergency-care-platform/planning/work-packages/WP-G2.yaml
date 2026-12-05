@@ -5,9 +5,10 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異を管理。画面上の6ボタンを既存操作へ結び、専用確認画面・表示連動・戻り/エラー案内との差を明示した。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異を管理。認証/公開画面は既存の一覧・ユーザー台帳とは別の未接続要件として明示した。
 nextAction: WP-20の分解後にWP-40-06で追加仕様とモデル・差異を再点検する。
-evidence: []
+evidence:
+- assurance/decisions/DEC-20.yaml
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

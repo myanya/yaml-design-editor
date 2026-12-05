@@ -1,10 +1,11 @@
 suites:
+- assurance/tests/suites/gap-management.yaml
+- assurance/tests/suites/access-contracts.yaml
 - assurance/tests/suites/action-contracts.yaml
 - assurance/tests/suites/list-contracts.yaml
 - assurance/tests/suites/screen-contracts.yaml
 - assurance/tests/suites/input-mapping.yaml
 - assurance/tests/suites/external-standards.yaml
-- assurance/tests/suites/gap-management.yaml
 - assurance/tests/suites/traceability.yaml
 - assurance/tests/suites/time-control.yaml
 - assurance/tests/suites/dashboard.yaml

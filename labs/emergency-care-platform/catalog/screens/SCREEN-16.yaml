@@ -1,0 +1,24 @@
+id: SCREEN-16
+title: パスワード再設定の入口と手順
+screen: ITEM-SCREEN-1-2-4-2
+audience: hospital
+dataStage: not-applicable
+condition: ログイン画面でパスワードを忘れた利用者が再設定を開始する。
+display: パスワードリセット用メールの受信と変更後パスワードの入力を含む。メールと入力画面を1画面内で完結すると仮定しない。
+navigation: unspecified
+transitions: []
+commands: []
+inputs: []
+visibleModelFields: []
+hiddenModelFields: []
+specifications:
+- SPEC-R129
+- SPEC-R130
+- SPEC-R127
+- SPEC-R87
+capabilities: []
+sources:
+- FR-F-1-2-4-2
+- FR-SCREEN-ACCESS
+remaining: 認証基盤・メール送受信・パスワード変更は未接続。戻り先・完了後の遷移・URLの期限/再使用・パスワード規則・既存セッションの失効は未指定。共通の戻りはSPEC-R127、処理エラーはSPEC-R87。commandsの空欄は原画面に操作がないとの判定ではなく、実行モデルへの対応がないことを表す。
+review: DEC-20

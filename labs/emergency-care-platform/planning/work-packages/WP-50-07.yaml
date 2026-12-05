@@ -6,14 +6,15 @@ order: 5007
 breakdown: defined
 status: done
 owner: Codex
-summary: 26操作・13閲覧と要求仕様の198組の関係をYAMLで管理。ダッシュボードの一覧・仕様からの逆引き・YDE生成の対応表があり、13手順で対応漏れ・参照切れ・生成再現性を確認する。
-nextAction: 完了。操作・閲覧・仕様を追加変更する時は対応台帳と検証を更新し、対応表を再生成する。
+summary: 26操作・13閲覧と要求の210組、22差異と要求の138組を追跡する。全16原画面の17契約・59確認計画を要求から逆引きできる。認証操作の未接続を維持する。
+nextAction: モデル・要求・画面契約を追加/変更するたびに対応と検証を更新する。
 evidence:
 - assurance/capabilities/CAP-A01.yaml
 - .yde/schemas/assurance/dashboard-capability.yaml
 - .yde/views/assurance/capability-specifications.yaml
 - assurance/tests/suites/traceability.yaml
 - output/operation-traceability.md
+- assurance/decisions/DEC-20.yaml
 references:
 - GAP-03
 - GAP-08

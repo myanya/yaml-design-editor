@@ -6,8 +6,8 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 既存117判定・39件の実行状態を維持し、画面条件7件を未充足・未実行で追加。124仕様・51確認計画を管理し、SPEC-R26は保留、SPEC-R87は未評価のまま。
-nextAction: 認証・ポリシー画面等の残条件の分解に合わせ、モデル・差異・評価を追加する。
+summary: 既存124判定・39件の実行状態を維持し、認証/ポリシー7件を未充足・未実行で追加。131仕様・59確認計画を管理する。SPEC-R21は未充足、SPEC-R26は保留、SPEC-R87は未評価のまま。
+nextAction: 残る機能・ER条件の分解と合わせて評価を追加し、外部基準の採用判断・人による確認へ引き継ぐ。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml
@@ -24,6 +24,7 @@ evidence:
 - output/screen-contracts.md
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
+- assurance/decisions/DEC-20.yaml
 references:
 - GAP-21
 - GAP-22

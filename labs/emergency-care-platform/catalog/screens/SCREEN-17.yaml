@@ -1,0 +1,33 @@
+id: SCREEN-17
+title: 救急隊・医療機関共通のプライバシーポリシー
+screen: ITEM-SCREEN-2-4-1-1
+audience: shared
+dataStage: not-applicable
+condition: 救急隊の患者情報登録Webフォーム、医療機関のログイン画面から公開ページを開く。
+display: 公開するプライバシーポリシーの文言。内容の利用・提供・受付・改定条件はSPEC-R71〜77で評価する。
+navigation: unspecified
+transitions: []
+commands: []
+inputs: []
+visibleModelFields: []
+hiddenModelFields: []
+specifications:
+- SPEC-R131
+- SPEC-R132
+- SPEC-R133
+- SPEC-R71
+- SPEC-R72
+- SPEC-R73
+- SPEC-R74
+- SPEC-R75
+- SPEC-R76
+- SPEC-R77
+capabilities: []
+sources:
+- FR-F-2-4-1-1
+- FR-F-2-4-2-1
+- FR-F-2-4-2-2
+- FR-SCREEN-POLICY
+- FR-SCREEN-ACCESS
+remaining: 公開ページと両入口のリンクは未実装。戻り先・別タブ・入力保持・同意チェックや同意記録の保存を資料から補わない。認証済み患者の表示に分類しない。公開する文言/版の選択と運用はGAP-20で確認する。
+review: DEC-20

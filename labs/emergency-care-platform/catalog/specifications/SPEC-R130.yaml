@@ -1,0 +1,13 @@
+id: SPEC-R130
+title: 再設定メールの受信と変更後パスワードの入力
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-4-2
+sources:
+- FR-F-1-2-4-2
+- FR-SCREEN-ACCESS
+statement: パスワードを忘れた医療機関ユーザーが自ら変更する手順に、パスワードリセット用メールの受信と変更後パスワードの入力を含める。
+acceptance: 試験用ユーザーでメール受信から新しいパスワードの入力・変更までを確認する。送信先の決定、URLの期限/再使用、パスワード規則、再設定後の遷移・セッションの扱いは原資料から確定できず、設計時の確認事項に残す。
+notes: DEC-20。原文の条件と未指定事項を分ける。認証・メール・公開ページは未接続で、台帳の作成や構造検証を実現・受入の証跡としない。
