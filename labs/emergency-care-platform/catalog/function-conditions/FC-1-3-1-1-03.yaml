@@ -1,0 +1,8 @@
+id: FC-1-3-1-1-03
+functionReview: FREV-1-3-1-1
+title: 搬送先確定の状態と自院を搬送先として記録する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R09
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

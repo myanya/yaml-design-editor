@@ -1,0 +1,34 @@
+id: function-review-detail
+name: 原機能行から条件の処置を確認
+kind: document
+schemaId: function-review
+idPattern: FREV-*
+sections:
+- label: 原文と照合範囲
+  fields:
+    include:
+    - id
+    - title
+    - source
+    - overviewReview
+    - notesReview
+    - review
+    - scope
+- label: 条件ごとの対応と残作業
+  backlinks:
+    relation: function-condition-review
+    schemaIds:
+    - function-condition
+    columns:
+    - label: 原資料の欄
+      path: part
+    - label: 処置
+      path: disposition
+    - label: 対応する末端仕様
+      path: specifications
+    - label: 対応・未処理・採用しない理由
+      path: reason
+    - label: 残作業の担当
+      path: owner
+    - label: 次の確認
+      path: nextAction

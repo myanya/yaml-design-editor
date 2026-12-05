@@ -1,0 +1,8 @@
+id: FC-1-1-2-6-01
+functionReview: FREV-1-1-2-6
+title: 参加医療機関の属する二次医療圏から複数選択する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R46
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

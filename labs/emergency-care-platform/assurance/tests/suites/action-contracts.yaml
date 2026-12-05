@@ -20,6 +20,8 @@ steps:
     - CAP-A04
     - REVIEW-124
     - SCREEN-13
+    - FC-1-3-1-1-02
+    - FC-1-3-1-1-04
 - id: CHECK-AC-002
   title: 取り下げの表記保留から対応操作と未実施計画を辿る
   source: assurance/tests/suites/action-contracts.yaml
@@ -37,6 +39,7 @@ steps:
     - CAP-A05
     - REVIEW-26
     - SCREEN-14
+    - FC-1-3-3-1-02
 - id: CHECK-AC-003
   title: 共通の前画面への戻りを個別の業務操作と区別して追跡
   source: assurance/tests/suites/action-contracts.yaml

@@ -1,0 +1,8 @@
+id: FC-1-1-2-3-05
+functionReview: FREV-1-1-2-3
+title: 最初の画像アップロードから10分間を有効期間とし、経過後は非公開にする
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R51
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

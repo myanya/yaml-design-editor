@@ -1,0 +1,8 @@
+id: FC-2-2-1-1-01
+functionReview: FREV-2-2-1-1
+title: 管理者が消防本部/署/救急隊・車両番号・QR画像を持つQRレコードを登録する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R49
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

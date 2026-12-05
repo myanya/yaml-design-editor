@@ -1,0 +1,7 @@
+id: FC-1-1-2-1-04
+functionReview: FREV-1-1-2-1
+title: 当初は隊と車両が多対多と想定したが実証では車両ごとに隊が決まっていた
+part: note
+disposition: context
+specifications: []
+reason: 名称変更の背景として保持する。全国の運用やYDEの恒久的な一対一制約を規定したとは扱わない。

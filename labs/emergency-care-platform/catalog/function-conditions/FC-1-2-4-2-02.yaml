@@ -1,0 +1,8 @@
+id: FC-1-2-4-2-02
+functionReview: FREV-1-2-4-2
+title: リセットメール受信と変更後パスワード入力を含める
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R130
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

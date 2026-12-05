@@ -1,0 +1,8 @@
+id: FC-1-1-2-2-04
+functionReview: FREV-1-1-2-2
+title: バイタル入力は初期非表示で、表示とJCS/GCS方式を切り替える
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R37
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

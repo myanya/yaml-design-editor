@@ -1,0 +1,8 @@
+id: FC-1-1-2-5-01
+functionReview: FREV-1-1-2-5
+title: 通知先マスタにない番号を拒否し、特定文字列+は照合エラーを回避する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R22
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

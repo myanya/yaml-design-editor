@@ -1,0 +1,8 @@
+id: FC-1-1-2-12-01
+functionReview: FREV-1-1-2-12
+title: 登録ボタンで処理後に登録完了画面へ進む
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R99
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

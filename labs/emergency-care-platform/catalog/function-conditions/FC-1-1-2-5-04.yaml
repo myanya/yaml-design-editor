@@ -1,0 +1,7 @@
+id: FC-1-1-2-5-04
+functionReview: FREV-1-1-2-5
+title: 広範な公開時には同一IP等による一定時間のゲスト操作制限を検討する
+part: note
+disposition: future
+specifications: []
+reason: 将来対策案として保持し、閾値・期間・IP制限を現行仕様に補完しない。

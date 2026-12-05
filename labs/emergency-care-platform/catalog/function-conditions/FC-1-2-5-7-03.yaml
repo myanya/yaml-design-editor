@@ -1,0 +1,7 @@
+id: FC-1-2-5-7-03
+functionReview: FREV-1-2-5-7
+title: 工数のためポップアップ化を見送り、全国展開ではよりよい画像表示を検討する
+part: note
+disposition: future
+specifications: []
+reason: 同一タブという実証時の仕様と分け、現行のポップアップ必須へ置き換えない。

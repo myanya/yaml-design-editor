@@ -182,6 +182,7 @@ steps:
     operator: unordered-equals
     expected:
     - CAP-A04
+    - FC-1-3-1-1-02
 - id: CHECK-T-007
   title: 実験用追加を原仕様の実装と区別する
   source: assurance/tests/suites/traceability.yaml

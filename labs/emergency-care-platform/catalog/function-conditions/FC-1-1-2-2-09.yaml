@@ -1,0 +1,7 @@
+id: FC-1-1-2-2-09
+functionReview: FREV-1-1-2-2
+title: 将来のオンライン資格確認による4情報検索を考慮して、生年月日を登録する仕様を採った
+part: note
+disposition: context
+specifications: []
+reason: 生年月日の採用理由。オンライン資格確認との接続を現行必須としない。

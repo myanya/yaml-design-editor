@@ -1,0 +1,8 @@
+id: FC-1-2-6-1-02
+functionReview: FREV-1-2-6-1
+title: 自院未回答なら対象患者・自院・受入可の回答を登録する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R04
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

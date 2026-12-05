@@ -1,0 +1,9 @@
+id: FC-1-1-2-8-01
+functionReview: FREV-1-1-2-8
+title: 無効な生年月日・3桁EVM不備・SMS番号未入力でエラーを表示し確認画面へ進めない
+part: overview
+disposition: pending
+specifications: []
+reason: SPEC-R03/R36/R85は日付・EVM・入力案内を扱うが、3条件すべてと確認画面への遷移禁止をまとめた受入条件は未確定。
+owner: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
+nextAction: 日付、EVM各桁、電話未入力の負例を分け、入力検証仕様と画面契約の条件を照合する。

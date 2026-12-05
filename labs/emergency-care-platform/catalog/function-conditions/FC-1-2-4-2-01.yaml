@@ -1,0 +1,8 @@
+id: FC-1-2-4-2-01
+functionReview: FREV-1-2-4-2
+title: ログイン画面から利用者自身でパスワード変更へ進む
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R129
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

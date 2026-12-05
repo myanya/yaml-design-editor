@@ -1,0 +1,8 @@
+id: FC-1-1-2-2-01
+functionReview: FREV-1-1-2-2
+title: 氏名はテキスト、生年月日は日付、主訴・既往歴等は長文で入力する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R33
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

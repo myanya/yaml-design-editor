@@ -1,0 +1,7 @@
+id: FC-1-1-2-2-08
+functionReview: FREV-1-1-2-2
+title: 生年月日の初期表示のカスタマイズは見送り、将来は簡便な入力仕様を検討する
+part: note
+disposition: future
+specifications: []
+reason: 原資料の将来改善案。SPEC-R38の現行の和暦/西暦入力とは別に保持し、自動採用しない。

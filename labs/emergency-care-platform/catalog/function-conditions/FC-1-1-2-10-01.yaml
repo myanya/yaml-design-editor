@@ -1,0 +1,8 @@
+id: FC-1-1-2-10-01
+functionReview: FREV-1-1-2-10
+title: 入力内容確認画面に入力した患者情報を表示する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R97
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

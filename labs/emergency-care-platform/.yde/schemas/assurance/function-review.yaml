@@ -1,0 +1,142 @@
+id: function-review
+name: 機能原行の条件照合
+kind: document
+match: catalog/function-reviews/*.yaml
+filePattern: catalog/function-reviews/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: function-review
+    defines: true
+  fields:
+  - key: id
+    label: 照合ID
+    type: id
+    required: true
+    pattern: FREV-[0-9]+(-[0-9]+){3}
+  - key: title
+    label: 原機能行
+    type: line
+    required: true
+    role: title
+  - key: source
+    label: 原文・ページ
+    type: ref
+    required: true
+    idPatterns:
+    - FR-F-*
+    relation: function-review-source
+  - key: overviewReview
+    label: 本文の照合
+    type: enum
+    required: true
+    values:
+    - value: reviewed
+      label: 照合済み
+    - value: unreviewed
+      label: 未照合
+  - key: notesReview
+    label: 備考の照合
+    type: enum
+    required: true
+    values:
+    - value: reviewed
+      label: 記載あり・照合済み
+    - value: absent
+      label: 原文は記載なし
+    - value: unreviewed
+      label: 未照合
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-*
+  - key: scope
+    label: 点検範囲
+    type: text
+    required: true
+constraints:
+- id: function-row-exactly-one
+  match:
+  - node:
+      entity: source-fragment
+      bind: f
+      id: FR-F-*
+  - edge:
+      via: source
+      dir: in
+  - node:
+      entity: function-review
+      bind: r
+  count:
+    min: 1
+    max: 1
+  level: error
+  message: 機能の原行には照合台帳を1件だけ作成してください。参照がない行も点検対象です。
+- id: function-row-needs-overview
+  match:
+  - node:
+      entity: function-review
+      bind: r
+  - edge:
+      via: functionReview
+      dir: in
+  - node:
+      entity: function-condition
+      bind: c
+  count:
+    min: 1
+  level: error
+  message: 照合済みの本文・備考には条件を1件以上記録してください。
+  where:
+  - of: r
+    path: overviewReview
+    equals: reviewed
+  - of: c
+    path: part
+    equals: overview
+- id: function-row-needs-note
+  match:
+  - node:
+      entity: function-review
+      bind: r
+  - edge:
+      via: functionReview
+      dir: in
+  - node:
+      entity: function-condition
+      bind: c
+  count:
+    min: 1
+  level: error
+  message: 照合済みの本文・備考には条件を1件以上記録してください。
+  where:
+  - of: r
+    path: notesReview
+    equals: reviewed
+  - of: c
+    path: part
+    equals: note
+- id: function-row-no-absent-note
+  match:
+  - node:
+      entity: function-review
+      bind: r
+  - edge:
+      via: functionReview
+      dir: in
+  - node:
+      entity: function-condition
+      bind: c
+  where:
+  - of: r
+    path: notesReview
+    equals: absent
+  - of: c
+    path: part
+    equals: note
+  expect: absent
+  level: error
+  message: 原文の備考なしと備考条件の存在を同時に指定しないでください。

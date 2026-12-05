@@ -1,0 +1,8 @@
+id: FC-1-2-5-5-01
+functionReview: FREV-1-2-5-5
+title: 自院確定後の詳細は調整中の項目に加え氏名と生年月日を表示する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R105
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

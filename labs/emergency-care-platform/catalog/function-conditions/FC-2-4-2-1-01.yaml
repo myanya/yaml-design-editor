@@ -1,0 +1,8 @@
+id: FC-2-4-2-1-01
+functionReview: FREV-2-4-2-1
+title: 患者登録フォームのフッターからポリシー画面へのリンクを提供する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R132
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

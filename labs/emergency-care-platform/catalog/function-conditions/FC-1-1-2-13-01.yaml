@@ -1,0 +1,15 @@
+id: FC-1-1-2-13-01
+functionReview: FREV-1-1-2-13
+title: 入力情報をもとに患者情報レコードを登録する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R33
+- SPEC-R34
+- SPEC-R35
+- SPEC-R36
+- SPEC-R40
+- SPEC-R46
+- SPEC-R96
+- SPEC-R99
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

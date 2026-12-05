@@ -1,0 +1,9 @@
+id: FC-1-2-6-2-04
+functionReview: FREV-1-2-6-2
+title: 通知本文の年代を年齢へ変更する
+part: note
+disposition: mapped
+specifications:
+- SPEC-R18
+- SPEC-R31
+reason: 2025-02-16の実証中変更を適用する。本文の旧表記を消さず、変更後の要求へ対応づける。

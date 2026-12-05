@@ -1,0 +1,8 @@
+id: FC-1-3-3-1-01
+functionReview: FREV-1-3-3-1
+title: 自院確定患者の詳細から受入確定の取り下げ確認画面を開く
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R125
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

@@ -8,7 +8,7 @@ model:
 - care-case.notifications
 - care-types#通知記録
 evidence:
-- RUN-YAML-15
+- RUN-YAML-16
 gaps:
 - GAP-02
 rationale: 救急隊への各イベントの模擬通知を確認した。登録通知には年齢・性別・主訴等を写す。実SMS配信と通知先一覧の実URLはGAP-02に残る。

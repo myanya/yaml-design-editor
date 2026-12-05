@@ -1,0 +1,8 @@
+id: FC-1-2-5-3-02
+functionReview: FREV-1-2-5-3
+title: 結果に番号・状態・日時・年代/年齢・性別・主訴等・消防本部/署/救急隊・搬送先を表示する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R115
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

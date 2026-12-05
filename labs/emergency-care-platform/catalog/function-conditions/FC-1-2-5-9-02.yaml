@@ -1,0 +1,8 @@
+id: FC-1-2-5-9-02
+functionReview: FREV-1-2-5-9
+title: 未回答かつ未確定の場合は受入可否未回答と表示する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R120
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

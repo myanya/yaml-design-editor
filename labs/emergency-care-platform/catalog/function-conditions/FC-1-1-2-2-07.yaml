@@ -1,0 +1,7 @@
+id: FC-1-1-2-2-07
+functionReview: FREV-1-1-2-2
+title: Salesforceのスマートフォン日付ドラムロールの初期値は高齢者入力に手数を要した
+part: note
+disposition: context
+specifications: []
+reason: 実証の製品制約・課題の記録。現在のYDE入力UIを同じ製品仕様とみなさない。

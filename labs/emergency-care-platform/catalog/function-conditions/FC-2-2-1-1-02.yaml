@@ -1,0 +1,8 @@
+id: FC-2-2-1-1-02
+functionReview: FREV-2-2-1-1
+title: 消防本部/消防署を救急隊へ変更する
+part: note
+disposition: mapped
+specifications:
+- SPEC-R49
+reason: 2025-02-16の実証中変更を適用する。本文の旧表記を消さず、変更後の要求へ対応づける。

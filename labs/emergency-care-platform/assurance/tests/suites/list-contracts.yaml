@@ -21,6 +21,8 @@ steps:
     - CAP-V04
     - REVIEW-110
     - SCREEN-09
+    - FC-1-2-5-1-02
+    - FC-1-2-5-1-05
 - id: CHECK-LC-002
   title: 患者別回答一覧の仕様から代替と確認計画と原画面へ逆引き
   source: assurance/tests/suites/list-contracts.yaml
@@ -38,6 +40,7 @@ steps:
     - CAP-V04
     - REVIEW-117
     - SCREEN-12
+    - FC-1-2-5-8-01
 - id: CHECK-LC-003
   title: 現在の対応状況から操作と状態別画面を追跡
   source: assurance/tests/suites/list-contracts.yaml
@@ -62,6 +65,7 @@ steps:
     - REVIEW-119
     - SCREEN-06
     - SCREEN-07
+    - FC-1-2-5-9-01
 - id: CHECK-LC-004
   title: 原受入可否画面から患者別の契約へ逆引き
   source: assurance/tests/suites/list-contracts.yaml

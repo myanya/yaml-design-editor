@@ -1,0 +1,211 @@
+id: function-condition
+name: 原機能行の条件ごとの処置
+kind: document
+match: catalog/function-conditions/*.yaml
+filePattern: catalog/function-conditions/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: function-condition
+    defines: true
+  fields:
+  - key: id
+    label: 条件ID
+    type: id
+    required: true
+    pattern: FC-[0-9]+(-[0-9]+){3}-[0-9]{2}
+  - key: functionReview
+    label: 機能行の照合
+    type: ref
+    required: true
+    idPatterns:
+    - FREV-*
+    relation: function-condition-review
+  - key: title
+    label: 条件の要約
+    type: line
+    required: true
+    role: title
+  - key: part
+    label: 原資料の欄
+    type: enum
+    required: true
+    values:
+    - value: overview
+      label: 機能概要
+    - value: note
+      label: 備考
+  - key: disposition
+    label: 処置
+    type: enum
+    required: true
+    values:
+    - value: mapped
+      label: 末端仕様に対応
+    - value: pending
+      label: 仕様分解・照合待ち
+    - value: future
+      label: 将来案として保持
+    - value: context
+      label: 背景・経緯として保持
+  - key: specifications
+    label: 対応する末端仕様
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: function-condition-specification
+  - key: reason
+    label: 対応・未処理・採用しない理由
+    type: text
+    required: true
+  - key: owner
+    label: 残作業の担当
+    type: line
+    required: false
+  - key: nextAction
+    label: 次の確認
+    type: text
+    required: false
+constraints:
+- id: function-condition-mapped-specs
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: mapped
+  - of: x
+    path: specifications
+    empty: true
+  expect: absent
+  level: error
+  message: 末端仕様に対応する条件には仕様参照が必要です。
+- id: function-condition-no-specs-pending
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: pending
+  - of: x
+    path: specifications
+    empty: false
+  expect: absent
+  level: error
+  message: 未処理・将来案・背景は対応済みの仕様参照を持ちません。理由に関連仕様を記録してください。
+- id: function-condition-no-specs-future
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: future
+  - of: x
+    path: specifications
+    empty: false
+  expect: absent
+  level: error
+  message: 未処理・将来案・背景は対応済みの仕様参照を持ちません。理由に関連仕様を記録してください。
+- id: function-condition-no-specs-context
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: context
+  - of: x
+    path: specifications
+    empty: false
+  expect: absent
+  level: error
+  message: 未処理・将来案・背景は対応済みの仕様参照を持ちません。理由に関連仕様を記録してください。
+- id: function-condition-pending-owner
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: pending
+  - of: x
+    path: owner
+    empty: true
+  expect: absent
+  level: error
+  message: 未処理条件には担当と次の確認を記録してください。
+- id: function-condition-pending-nextAction
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: pending
+  - of: x
+    path: nextAction
+    empty: true
+  expect: absent
+  level: error
+  message: 未処理条件には担当と次の確認を記録してください。
+- id: function-condition-note-future
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: future
+  - of: x
+    path: part
+    equals: overview
+  expect: absent
+  level: error
+  message: 今回の背景・将来案の処置は備考欄の記載に限定してください。本文の要求を理由なく除外しません。
+- id: function-condition-note-context
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: context
+  - of: x
+    path: part
+    equals: overview
+  expect: absent
+  level: error
+  message: 今回の背景・将来案の処置は備考欄の記載に限定してください。本文の要求を理由なく除外しません。
+- id: function-condition-leaf-only
+  match:
+  - node:
+      entity: function-condition
+      bind: c
+  - edge:
+      relation: function-condition-specification
+  - node:
+      entity: specification
+      bind: s
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+  level: error
+  message: 条件の対応先は評価単位の末端仕様にしてください。原行や親仕様の参照だけで取り込み済みにしません。

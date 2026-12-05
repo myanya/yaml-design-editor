@@ -1,0 +1,8 @@
+id: FC-1-2-6-1-01
+functionReview: FREV-1-2-6-1
+title: 調整中詳細に受入可ボタンを配置する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R121
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

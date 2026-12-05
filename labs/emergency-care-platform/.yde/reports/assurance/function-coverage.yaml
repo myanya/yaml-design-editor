@@ -1,0 +1,105 @@
+id: function-coverage
+name: 機能条件の取り込み点検
+description: 原行の本文・備考の条件と末端仕様・未処理・将来案・背景を区別する。
+build:
+  reviews:
+    $each:
+      $view: function-reviews
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      source:
+        $copy: values.原文・ページ
+      overviewReview:
+        $map:
+          $copy: values.本文の照合
+        $using:
+          reviewed: 照合済み
+          unreviewed: 未照合
+      notesReview:
+        $map:
+          $copy: values.備考の照合
+        $using:
+          reviewed: 記載あり・照合済み
+          absent: 原文は記載なし
+          unreviewed: 未照合
+      review:
+        $copy: values.照合記録
+      scope:
+        $copy: values.点検範囲
+  pending:
+    $each:
+      $view: function-pending
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      functionReview:
+        $copy: values.機能行の照合
+      part:
+        $map:
+          $copy: values.原資料の欄
+        $using: &id001
+          overview: 機能概要
+          note: 備考
+      disposition:
+        $map:
+          $copy: values.処置
+        $using: &id002
+          mapped: 末端仕様に対応
+          pending: 仕様分解・照合待ち
+          future: 将来案として保持
+          context: 背景・経緯として保持
+      specifications:
+        $each: values.対応する末端仕様
+        $build:
+          value:
+            $copy: .
+      reason:
+        $copy: values.対応・未処理・採用しない理由
+      owner:
+        $first:
+        - $copy: values.残作業の担当
+        - —
+      nextAction:
+        $first:
+        - $copy: values.次の確認
+        - —
+  conditions:
+    $each:
+      $view: function-conditions
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      functionReview:
+        $copy: values.機能行の照合
+      part:
+        $map:
+          $copy: values.原資料の欄
+        $using: *id001
+      disposition:
+        $map:
+          $copy: values.処置
+        $using: *id002
+      specifications:
+        $each: values.対応する末端仕様
+        $build:
+          value:
+            $copy: .
+      reason:
+        $copy: values.対応・未処理・採用しない理由
+      owner:
+        $first:
+        - $copy: values.残作業の担当
+        - —
+      nextAction:
+        $first:
+        - $copy: values.次の確認
+        - —
+template: function-coverage.md
+output: output/function-coverage.md

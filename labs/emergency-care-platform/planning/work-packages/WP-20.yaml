@@ -20,10 +20,12 @@ kind: phase
 parent: WP-G1
 order: 20
 breakdown: provisional
-summary: 132末端仕様、患者入力20項目・制御、17画面契約、ER図8単位・28項目・6関係を管理。WP-20-04の資料照合は完了し、機能行の残条件・外部基準・全資料の取り込み漏れ点検は続ける。
-nextAction: WP-20-03で機能行の残条件を整理し、WP-20-06で出典からの取り込み漏れを点検する。
+summary: 132末端仕様、患者入力・17画面契約・ER対応を維持。55機能行の本文・備考を130条件で点検し、12未処理・4将来案・4背景を110対応済みと区別した。全資料の処置は途中。
+nextAction: WP-20-03の未処理12条件の分解と、WP-20-06の役割・L3説明・IDなし行・報告書への点検拡張を進める。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
 - output/er-mapping.md
+- assurance/decisions/DEC-22.yaml
+- output/function-coverage.md
 references: []

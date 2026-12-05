@@ -1,0 +1,11 @@
+id: RUN-YAML-16
+title: 55機能行の条件照合と未処理条件管理の追加後の全件検証
+recordedAt: '2026-12-05T23:36:25'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 02237f37d7b96221d2841d47b0a3c3e47fbc99fc5f819b523766b21caa01a4f5
+evidence: assurance/evidence/yaml-tests-16.json
+command: scratchpad/emergency-care-coverage/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-coverage/final2.json
+scope: 機能条件19、ER照合19、認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計354手順と検証器の負例5ケース。別紙1の55機能行の機能概要・備考を130条件へ整理（末端仕様対応110、未処理12、将来案4、背景4）。原行・仕様からの逆引き、生成の一致、非評価親仕様/空の対応先、未処理の担当・次の確認欠落、原行の欠落・重複、備考の矛盾を検出。130条件は要約・解釈で、意味的な全条件の網羅を自動証明しない。役割列・画面ID・L3説明・機能IDなし業務行・報告書を含む全87ページの監査はWP-20-06へ残す。既存132評価の判定値と39実行状態を維持し、39件の参照証跡を更新。充足18・部分21・未充足70・保留8・未評価15、60確認計画はすべて未実施。26操作・13閲覧と要求216組、22差異と仕様139組、16原画面17契約・6コマンド、ER8単位/28項目/6関係を維持。業務モデルと資料台帳のハッシュは前回の証跡JSONと同じ。RUN-YAML-15のsourcesHash欄には旧値が残り、当時の証跡JSONと不一致だった。過去の記録は保持し、本記録は今回の証跡JSONから値を取り込んだ。記録と証跡の不一致を検出するSDK要望はUX-389へ追記した。元9資料・追加9ファイルを照合した。全3目標の受入と外部基準4件の採用合意は未完了。今回のGUI個別クリック、実認証・メール・SMS・公開ページ・認可・実時計・実端末の検証は未実施。SDK要望UX-399は未実装のバックログで実行証跡対象外。

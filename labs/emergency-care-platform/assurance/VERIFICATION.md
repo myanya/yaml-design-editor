@@ -27,6 +27,7 @@
 | [action-contracts.yaml](tests/suites/action-contracts.yaml) | 確認画面・実行ボタン・表記保留・共通の戻り/エラーの逆引きと生成、操作参照と判断項目の不備を検査する9手順 |
 | [access-contracts.yaml](tests/suites/access-contracts.yaml) | 認証・再設定・公開画面の逆引き・対象外の段階・一覧生成・患者入力との矛盾を検査する12手順 |
 | [er-mapping.yaml](tests/suites/er-mapping.yaml) | ER図8単位・28項目・6関係の保持先・参照型、逆引きと再生成、所属の誤りや未指定条件の補完の拒否を確認する19手順 |
+| [function-coverage.yaml](tests/suites/function-coverage.yaml) | 55原行・130条件、未処理12条件の一覧・双方向の逆引き・再生成、親仕様参照・空参照・未処理の担当/次の確認欠落・原行の欠落/重複・備考矛盾等を検査する19手順 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
 `assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全60計画を`verification-catalog`へ生成し、版照合にも含めます。
@@ -98,13 +99,17 @@ ER図の照合は`assurance/tests/suites/er-mapping.yaml`の19手順で確認し
 
 ## 現在の実行記録
 
-[RUN-YAML-15](runs/RUN-YAML-15.yaml)と[実行証跡](evidence/yaml-tests-15.json)に、335手順と検証器の負例5ケースの成功を記録しました。
-内訳はER照合19、認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26です。未実行のLifecycle登録入口1遷移も期待値として残しています。
-受け手PF-01が必要な登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。画面確認の既存証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。今回追加したER一覧・逆引きはCLIで確認し、GUIの個別クリックは未確認です。
+[RUN-YAML-16](runs/RUN-YAML-16.yaml)と[実行証跡](evidence/yaml-tests-16.json)に、354手順と検証器の負例5ケースの成功を記録しました。
+内訳は機能条件19、ER照合19、認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+受け手PF-01が必要な登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。画面確認の既存証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。今回追加した条件一覧・原機能行と仕様からの逆引きはCLIで確認し、GUIの個別クリックは未確認です。
 
-既存131件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。患者入力の変更禁止を未充足・未実行で加え、132件の内訳は充足18・部分充足21・未充足70・保留8・未評価15です。60件の確認計画はすべて未実施です。SPEC-R21は未充足、SPEC-R26の表記は保留、DEC-04は提案中、SPEC-R87は未評価を維持します。構造・参照・生成の検証は、認可の実効性・実認証・実メール・公開ページ・実通話・実端末操作の実績ではありません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)・[RUN-YAML-10](runs/RUN-YAML-10.yaml)・[RUN-YAML-11](runs/RUN-YAML-11.yaml)・[RUN-YAML-12](runs/RUN-YAML-12.yaml)・[RUN-YAML-13](runs/RUN-YAML-13.yaml)・[RUN-YAML-14](runs/RUN-YAML-14.yaml)と旧証跡も当時の記録として保持します。
+既存132件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。132件の内訳は充足18・部分充足21・未充足70・保留8・未評価15です。60件の確認計画はすべて未実施です。SPEC-R21は未充足、SPEC-R26の表記は保留、DEC-04は提案中、SPEC-R87は未評価を維持します。構造・参照・生成の検証は、認可の実効性・実認証・実メール・公開ページ・実通話・実端末操作の実績ではありません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)・[RUN-YAML-10](runs/RUN-YAML-10.yaml)・[RUN-YAML-11](runs/RUN-YAML-11.yaml)・[RUN-YAML-12](runs/RUN-YAML-12.yaml)・[RUN-YAML-13](runs/RUN-YAML-13.yaml)・[RUN-YAML-14](runs/RUN-YAML-14.yaml)・[RUN-YAML-15](runs/RUN-YAML-15.yaml)と旧証跡も当時の記録として保持します。
 
 ER図は[ER対応表](../output/er-mapping.md)で8データ単位・28代表項目・6関係を追跡します。保持先と参照型はYDE生成入力へ照合しました。代表項目の省略を不要の根拠とせず、1:Nの最小件数・削除連鎖は未指定のままです。レコードタイプと別型・保有配列、応対者と模擬ユーザー、内部IDと業務番号、ファイルと参照配列を区別します。WP-20-04の資料照合の完了は、全仕様の充足や専用UIの受入完了を意味しません。
 
 患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は216組、22差異と要求は139組です。
 外部基準4件の採用判断は全件確認待ちです。元9資料・追加9ファイルを取得記録のSHA-256で照合し、未取得の本文・分冊と全条項の未照合は[基準一覧](../output/external-baselines.md)に保持します。3目標全体の受入は未完了です。
+
+55機能行の本文・備考の初回点検は[条件の取り込み点検](../output/function-coverage.md)に生成します。130条件（末端仕様対応110・未処理12・将来案4・背景4）を管理します。条件の構造・参照・逆引きの検証は、原文の意味的な網羅や実装の充足とは別です。役割列・画面ID・L3説明・IDのない業務行と全資料の取り込み監査は継続中です。
+
+資料ハッシュの照合では、RUN-YAML-15の`sourcesHash`欄に旧値が残り、当時の証跡JSONの`hashes.sources`と不一致であることが分かりました。当時と今回の証跡JSONの値は同じで、取得資料のチェックサムも正常です。過去の記録は保持し、RUN-YAML-16の値は今回の証跡JSONから取り込んでいます。記録と証跡の不一致を検出するSDK要望をUX-389へ追記しました。

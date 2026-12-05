@@ -1,0 +1,8 @@
+id: FC-1-1-2-18-01
+functionReview: FREV-1-1-2-18
+title: 最初の画像から10分経過後の次へ・登録で、遷移ボタンのない再起動要求画面を表示する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R16
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

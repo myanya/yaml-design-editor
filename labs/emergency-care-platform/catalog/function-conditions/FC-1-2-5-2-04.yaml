@@ -1,0 +1,8 @@
+id: FC-1-2-5-2-04
+functionReview: FREV-1-2-5-2
+title: 年代を年齢、消防本部/消防署を救急隊へ変更する
+part: note
+disposition: mapped
+specifications:
+- SPEC-R113
+reason: 2025-02-16の実証中変更を適用する。本文の旧表記を消さず、変更後の要求へ対応づける。

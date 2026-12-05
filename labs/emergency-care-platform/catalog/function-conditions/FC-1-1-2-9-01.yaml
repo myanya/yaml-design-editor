@@ -1,0 +1,8 @@
+id: FC-1-1-2-9-01
+functionReview: FREV-1-1-2-9
+title: 端末GPSから出動場所の目安を取得して記録する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R17
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

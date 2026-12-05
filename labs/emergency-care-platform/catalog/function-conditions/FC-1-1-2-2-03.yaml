@@ -1,0 +1,8 @@
+id: FC-1-1-2-2-03
+functionReview: FREV-1-1-2-2
+title: 和暦と西暦を選んで生年月日を入力する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R38
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

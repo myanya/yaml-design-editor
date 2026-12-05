@@ -1,0 +1,8 @@
+id: FC-1-2-9-1-03
+functionReview: FREV-1-2-9-1
+title: 同じ回答の再押下では回答レコードを更新しない
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R06
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

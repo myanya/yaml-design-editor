@@ -13,6 +13,7 @@
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
 | TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
+| TEST-FUNCTION-COVERAGE 原機能行の条件照合と処置の整合 | 19 | 55機能行・130条件の照合範囲、未処理12、将来案4、背景4、末端仕様対応110を確認する。構造検査は原文の意味的な網羅や実装の充足の証明ではない。 |
 | TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画60件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
 | TEST-INPUT-MAPPING 入力項目・画面・ER図・業務モデルの対応 | 12 | 20項目の参照と業務モデルの入れ子の保持先、要求と原画面からの逆引き、YDEの一覧生成、対応の欠落・矛盾を12手順で検査する。原画面・実撮影等の実施証跡ではない。 |
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
@@ -187,6 +188,25 @@
 | [CHECK-ER-017 保持先なしと定義参照の同時指定を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-ER-018 原図にない追加データ目録へ架空のER対応を強制しない](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-ER-019 負例を復元してER対応を再検証](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-FC-001 構造と参照を検証する](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-002 原機能55行の照合台帳が重複・欠落なく存在する](../assurance/tests/suites/function-coverage.yaml) | view | 1 | — | — |
+| [CHECK-FC-003 取り込み待ち12条件を取り込み済みに混ぜない](../assurance/tests/suites/function-coverage.yaml) | view | 1 | — | — |
+| [CHECK-FC-004 130条件と4種類の処置、将来案・背景を保持する](../assurance/tests/suites/function-coverage.yaml) | view | 4 | — | — |
+| [CHECK-FC-005 原行から備考の未処理・変更・背景へ逆引きする](../assurance/tests/suites/function-coverage.yaml) | view | 1 | — | — |
+| [CHECK-FC-006 同じ仕様へ対応する本文と変更備考を仕様から逆引きする](../assurance/tests/suites/function-coverage.yaml) | view | 1 | — | — |
+| [CHECK-FC-007 YAML原本から生成した一覧に未処理と範囲を残す](../assurance/tests/suites/function-coverage.yaml) | report | 3 | — | — |
+| [CHECK-FC-008 原行の参照だけを末端仕様対応とする誤りを拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-009 対応済みなのに仕様が空の条件を拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-010 未処理の担当欠落を拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-011 未処理の次の確認欠落を拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-012 将来案へ現在仕様の参照を混ぜる誤りを拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-013 機能本文の要求を背景へ移す誤りを拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-014 原機能行の照合台帳の重複と欠落を拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-015 照合済み本文の条件ゼロを拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-016 備考なしと備考条件の存在の矛盾を拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-017 備考照合済みなのに条件ゼロを拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-018 条件照合を業務の実行済みへ読み替える項目を拒否](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
+| [CHECK-FC-019 負例を復元し構造と参照を再検証](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
 | [CHECK-FM-001 入力項目・要求・原画面・モデル参照の整合](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-FM-002 患者入力の17項目・3制御を一覧化](../assurance/tests/suites/input-mapping.yaml) | view | 3 | — | — |
 | [CHECK-FM-003 YDEが展開した業務モデルで入れ子を含む保持先を照合](../assurance/tests/suites/input-mapping.yaml) | generate | 18 | — | — |

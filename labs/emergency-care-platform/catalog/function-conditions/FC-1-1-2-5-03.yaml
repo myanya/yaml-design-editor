@@ -1,0 +1,7 @@
+id: FC-1-1-2-5-03
+functionReview: FREV-1-1-2-5
+title: 総当たりで番号を推測され得るが、実証では地域関係者だけにURLを周知した
+part: note
+disposition: context
+specifications: []
+reason: 実証のリスク評価の背景。後続システムの安全性や認可済みであることの根拠にはしない。

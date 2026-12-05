@@ -1,0 +1,24 @@
+id: function-relations
+kind: relations
+relations:
+- name: function-review-source
+  label: 機能の原文
+  inverseLabel: 条件照合
+  source:
+  - function-review
+  target:
+  - source-fragment
+- name: function-condition-review
+  label: 機能行の照合
+  inverseLabel: 条件ごとの処置
+  source:
+  - function-condition
+  target:
+  - function-review
+- name: function-condition-specification
+  label: 対応する末端仕様
+  inverseLabel: 原機能行の条件
+  source:
+  - function-condition
+  target:
+  - specification

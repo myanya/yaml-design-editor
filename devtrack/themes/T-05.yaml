@@ -23,6 +23,7 @@ body: |
   | UX-395 | 同じ項目でも患者・自院・他院の文脈が異なる | 所有型・選別・未確定の条件を保持 |
   | UX-396 | ボタンの表記から処理や確定時点を推測 | 遷移・実行操作・原文の判断状態を分ける |
   | UX-397 | 患者画面の段階を認証/公開画面へ誤適用 | 対象外・未指定・未接続の区別と共通画面の保持 |
+  | UX-399 | 原行に参照があっても備考・例外が未分解 | 条件ごとの処置・末端仕様・未処理の担当と次の確認 |
   | UX-398 | 製品の論理ERをモデルの物理構造と同一視 | 原構造・代替対応・未指定の条件を別々に保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
@@ -106,6 +107,17 @@ body: |
   manifestにはSDK/YDE/入力スキーマの版、入力・出力ファイル、内容ハッシュ、生成元を残す。SDKで構築できたこと、YDEで検証できたこと、業務要件を満たしたことは別の結果とする。
   実例: [現在の版照合範囲](../labs/emergency-care-platform/assurance/tests/policy.yaml)。期待値を生成処理と同じコードから作るだけでは、同じ誤りを見逃すため、独立した受入例を残す。
 
+  実行記録を複製したとき、[RUN-YAML-15](../labs/emergency-care-platform/assurance/runs/RUN-YAML-15.yaml)の`sourcesHash`には旧値`4aafe452…`が残り、[実際の証跡](../labs/emergency-care-platform/assurance/evidence/yaml-tests-15.json)の`hashes.sources`は`02237f37…`だった（表示は先頭8桁）。RUN-YAML-16では証跡から取り込み、旧記録の不一致を明記した。取得資料のチェックサムは正常で、資料の変更と記録への転記違いを区別する。
+
+  ```python
+  # 提案: 実行記録の形は利用者の構成部品。版・ハッシュ・成否は証跡から取り込む。
+  evidence = VerifiedEvidence.load("assurance/evidence/yaml-tests-16.json", policy=policy)
+  run = run_record.from_evidence(id="RUN-YAML-16", evidence=evidence)
+  # 旧sourcesHashの上書き、失敗した証跡、別の版の結果との混在は出力前に診断。
+  ```
+
+  完了条件: 記録欄と証跡本体の不一致を検出し、現在の入力との版照合と区別する。成功した全スイートと必要な負例の証跡だけを成功記録へ取り込む。過去の証跡本体は変更せず、訂正の理由と参照元を残す。
+
   #### 6. 汎用SDKと案件の部品を分ける（UX-390）
 
   ```python
@@ -164,6 +176,10 @@ body: |
   期待する診断: `gap22`に`SPEC-R84`が含まれない場合は、生成元の部品と不一致の参照を示す。証跡欄の欠落も診断する。YDEの制約へ委譲し、SDKに案件専用の再検証器を作らない。
   完了条件: 正常例で仕様から確認計画へ逆引きでき、参照不一致・証跡欄欠落の負例で診断が出る。再生成と構造検証だけで`executed`・`result`・`evidence`が変わらず、既存の実施結果を保持する。
   現物: [確認計画](../labs/emergency-care-platform/assurance/reviews/REVIEW-84.yaml)、[スキーマと参照制約](../labs/emergency-care-platform/.yde/schemas/assurance/manual-review.yaml)、[CHECK-G-017〜022](../labs/emergency-care-platform/assurance/tests/suites/gap-management.yaml)。
+
+  追加の実例: 要素用文書ビュー`specification-detail`と新規ビューの両方に`schemaId: specification`・`idPattern: SPEC-*`を指定したところ、新規ビューだけの検査は通る一方、既存ビューで`SPEC-R84`を指定するCLIは「文書ビューは当たりません」と失敗した。現在の入口は一致する先のビューを選ぶため、ラボでは既存ビューへ逆引き区画を統合した。
+
+  SDKには`ExistingView('specification-detail').append_section(...)`のような合成例と、適用範囲が重なる2ビューの診断が欲しい。新規ビュー単体だけでなく、既存の代表IDと既存ビューの入口もfixtureで検証する。これは提案APIであり、YDE本体のビュー選択規則の変更要求とは分ける。
 
   #### 9. 外部資料の改版をアセットとして扱う（UX-392）
 
@@ -367,6 +383,40 @@ body: |
   完了条件: 原図の名称・所在・省略範囲を保持した通常のYAMLと、代替モデルへの対応・未確定理由を出力できる。SDKなしでもYDEの検証・逆引き・レポートが使え、対応先の存在から充足や認可の実現を自動判定しない。
 
   現物: [データ単位](../labs/emergency-care-platform/catalog/er/objects/ER-05.yaml)、[内部ID](../labs/emergency-care-platform/catalog/er/fields/ERF-09.yaml)、[関係線](../labs/emergency-care-platform/catalog/er/relations/ERR-03.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-21.yaml)。
+
+  #### 16. 原行の参照と条件の取り込みを分ける（UX-399）
+
+  同じ機能行でも、QRプリセットは仕様に対応、紙の車両配置は未分解、隊名称の変更は適用済み、車両と隊の関係の説明は背景である。FR-Fや親仕様の参照が一つあるだけで、行全体を取り込み済みにしない。
+
+  提案する組み立ての例。原文はSourceRowに保持し、clauseは要約として区別する。
+
+  ```python
+  row = SourceRow('FR-F-1-1-2-1', reviewed_parts=['overview', 'note'])
+  row.clause('QR情報のプリセット・編集禁止', part='overview').map_to(LeafSpec('SPEC-R40'))
+  row.clause('印刷したQRを対応車両に配置', part='note').pending(
+      reason='QRレコードだけでは紙の配置を確認できない',
+      owner='仕様担当', next_action='車両と配布物の運用受入条件を作る')
+  ```
+
+  現在の出力例（1条件の全文）。原行レビューから原資料の箇所・PDFページへ辿る。
+
+  ```yaml
+  id: FC-1-1-2-1-03
+  functionReview: FREV-1-1-2-1
+  title: 車両番号に対応するQRコードを印刷した紙を車両に配置する
+  part: note
+  disposition: pending
+  specifications: []
+  reason: QRレコードだけでは紙の配布・配置を確認できない。
+  owner: 仕様担当
+  nextAction: 車両と配布物の運用受入条件を作る。
+  ```
+
+  期待する診断: `SPEC-F-1-1-2-1`のような非評価の原行をLeafSpecへ渡す、対応済みなのに参照が空、未処理の担当/次の確認がない、備考なしなのに備考の条件がある、将来案へ現行必須の対応を混ぜる、といった矛盾を出力前に示す。原文の備考と後から加えたレビュー注記を混ぜず、旧表記・実証中変更・将来案・背景の区別を保つ。
+
+  完了条件: 原文と要約、レビュー対象の欄と対象外の範囲、各条件の処置を通常のYAMLへ出力し、SDKなしでもYDEの検証・一覧・逆引きが使える。未処理を明示的に許容する一方、黙って処置を省かない。参照の存在・構造検証・条件の件数を、意味的な網羅や仕様の充足へ自動変換しない。
+
+  現物: [原行レビュー](../labs/emergency-care-platform/catalog/function-reviews/FREV-1-1-2-1.yaml)、[未処理条件](../labs/emergency-care-platform/catalog/function-conditions/FC-1-1-2-1-03.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-22.yaml)。
 
   #### 次に設計するときの判断点
 

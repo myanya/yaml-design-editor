@@ -1,0 +1,23 @@
+id: function-reviews
+name: 55機能行の本文・備考の照合
+rows:
+  match:
+  - node:
+      entity: function-review
+      bind: x
+columns:
+- label: 原文・ページ
+  path: source
+  schemaId: function-review
+- label: 本文の照合
+  path: overviewReview
+  schemaId: function-review
+- label: 備考の照合
+  path: notesReview
+  schemaId: function-review
+- label: 照合記録
+  path: review
+  schemaId: function-review
+- label: 点検範囲
+  path: scope
+  schemaId: function-review

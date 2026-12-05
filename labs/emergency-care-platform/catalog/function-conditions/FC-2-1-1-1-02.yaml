@@ -1,0 +1,8 @@
+id: FC-2-1-1-1-02
+functionReview: FREV-2-1-1-1
+title: 管理者が医療機関に紐づく利用者を登録する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R47
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

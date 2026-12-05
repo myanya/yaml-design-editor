@@ -1,0 +1,8 @@
+id: FC-1-2-5-1-03
+functionReview: FREV-1-2-5-1
+title: 患者番号押下で詳細へ進む
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R116
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

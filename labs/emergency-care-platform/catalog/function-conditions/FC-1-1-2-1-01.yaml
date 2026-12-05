@@ -1,0 +1,8 @@
+id: FC-1-1-2-1-01
+functionReview: FREV-1-1-2-1
+title: QRに埋め込む消防本部/署と車両番号をプリセットし、変更不可にする（名称変更あり）
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R40
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

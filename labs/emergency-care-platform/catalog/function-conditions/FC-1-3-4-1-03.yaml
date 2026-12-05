@@ -1,0 +1,8 @@
+id: FC-1-3-4-1-03
+functionReview: FREV-1-3-4-1
+title: +の入力時は通知しない
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R12
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

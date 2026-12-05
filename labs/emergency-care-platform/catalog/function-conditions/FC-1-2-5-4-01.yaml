@@ -1,0 +1,8 @@
+id: FC-1-2-5-4-01
+functionReview: FREV-1-2-5-4
+title: 調整中詳細に患者番号・状態・日時・年代/年齢・性別・出動場所・主訴等・意識・バイタル・隊・車両を表示し、氏名と生年月日は表示しない
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R104
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

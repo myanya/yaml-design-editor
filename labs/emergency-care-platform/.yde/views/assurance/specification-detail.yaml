@@ -124,3 +124,17 @@ sections:
       path: gaps
     - label: 代替との差異・未確定条件
       path: remaining
+- label: 対応する原機能行の条件
+  backlinks:
+    relation: function-condition-specification
+    schemaIds:
+    - function-condition
+    columns:
+    - label: 機能行の照合
+      path: functionReview
+    - label: 原資料の欄
+      path: part
+    - label: 処置
+      path: disposition
+    - label: 対応・未処理・採用しない理由
+      path: reason

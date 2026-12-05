@@ -5,12 +5,14 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 132仕様の判定、要求と操作・閲覧216組、22差異と仕様139組を追跡。17画面契約、ER図8単位/28項目/6関係、60確認計画を管理し、保留・未評価・未実行を保持する。
-nextAction: WP-50-03で残条件の評価を広げ、WP-50-04で再評価待ちへの移行を整える。
+summary: 132仕様の判定と39実行、216操作・閲覧対応、139差異対応を維持。55機能行から130条件の処置を追跡し、12未処理の理由・担当・次の確認を管理する。
+nextAction: 条件分解の残りを評価へ接続し、未評価・未実行を保持したまま再評価の運用を整える。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
 - output/er-mapping.md
+- assurance/decisions/DEC-22.yaml
+- output/function-coverage.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

@@ -1,0 +1,8 @@
+id: FC-1-1-2-2-06
+functionReview: FREV-1-1-2-2
+title: 呼吸・脈拍・収縮期/拡張期血圧・体温・SpO2を数値入力する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R35
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

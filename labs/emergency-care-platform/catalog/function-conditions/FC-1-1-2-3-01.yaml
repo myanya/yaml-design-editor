@@ -1,0 +1,8 @@
+id: FC-1-1-2-3-01
+functionReview: FREV-1-1-2-3
+title: 写真アプリから撮影済み画像を1枚又は複数選ぶ
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R93
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

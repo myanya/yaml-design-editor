@@ -1,0 +1,8 @@
+id: FC-1-2-7-1-03
+functionReview: FREV-1-2-7-1
+title: 現在の対応状況を受入不可に更新する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R122
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

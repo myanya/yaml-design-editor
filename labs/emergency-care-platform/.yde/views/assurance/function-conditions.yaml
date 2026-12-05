@@ -1,0 +1,29 @@
+id: function-conditions
+name: 機能条件の処置（実装の充足とは別）
+rows:
+  match:
+  - node:
+      entity: function-condition
+      bind: x
+columns:
+- label: 機能行の照合
+  path: functionReview
+  schemaId: function-condition
+- label: 原資料の欄
+  path: part
+  schemaId: function-condition
+- label: 処置
+  path: disposition
+  schemaId: function-condition
+- label: 対応する末端仕様
+  path: specifications
+  schemaId: function-condition
+- label: 対応・未処理・採用しない理由
+  path: reason
+  schemaId: function-condition
+- label: 残作業の担当
+  path: owner
+  schemaId: function-condition
+- label: 次の確認
+  path: nextAction
+  schemaId: function-condition

@@ -1,0 +1,8 @@
+id: FC-1-1-2-17-01
+functionReview: FREV-1-1-2-17
+title: 選択医療圏の通知先医療機関名を一覧表示する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R102
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

@@ -1,0 +1,8 @@
+id: FC-1-3-3-1-03
+functionReview: FREV-1-3-3-1
+title: 取り下げで搬送先調整中に戻し搬送先を空白にする
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R10
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

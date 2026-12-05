@@ -1,0 +1,8 @@
+id: FC-1-1-2-16-01
+functionReview: FREV-1-1-2-16
+title: 登録完了画面から通知先医療機関一覧へのリンクを提供する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R101
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。

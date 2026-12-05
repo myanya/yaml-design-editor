@@ -1,0 +1,8 @@
+id: FC-1-1-2-14-01
+functionReview: FREV-1-1-2-14
+title: 登録完了画面で登録した情報を表示する
+part: overview
+disposition: mapped
+specifications:
+- SPEC-R100
+reason: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。
