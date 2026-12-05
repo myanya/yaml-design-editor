@@ -1,0 +1,23 @@
+id: ER-01
+title: 患者情報
+dataItem: ITEM-DATA-01
+sourceKind: custom
+binding: entity
+modelDefinition: care-case
+specifications:
+- SPEC-R01
+- SPEC-R02
+- SPEC-R09
+- SPEC-R33
+- SPEC-R34
+- SPEC-R40
+- SPEC-R135
+gaps:
+- GAP-01
+- GAP-09
+sourceNotes: Salesforceカスタムオブジェクト。患者情報・救急隊情報・搬送管理・システム情報の代表セクション。
+source: FR-ER-01
+review: DEC-21
+remaining: YDEの事案を代替にする。Salesforce内部の患者情報IDと業務上の患者番号の同一性は資料から決まらない。
+objectName: 患者情報オブジェクト
+modelEntity: care-case

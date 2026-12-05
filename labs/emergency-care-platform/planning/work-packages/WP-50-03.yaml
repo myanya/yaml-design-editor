@@ -6,8 +6,8 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 既存124判定・39件の実行状態を維持し、認証/ポリシー7件を未充足・未実行で追加。131仕様・59確認計画を管理する。SPEC-R21は未充足、SPEC-R26は保留、SPEC-R87は未評価のまま。
-nextAction: 残る機能・ER条件の分解と合わせて評価を追加し、外部基準の採用判断・人による確認へ引き継ぐ。
+summary: 既存131件の判定と39件の実行状態を維持し、患者入力変更禁止1件を未充足・未実行で追加。132仕様・60確認計画を管理する。ER台帳の構造検証と原仕様の充足を分ける。
+nextAction: 残る機能条件の評価を追加し、外部基準の採用判断・人による確認へ引き継ぐ。
 evidence:
 - assurance/assessments/AS-R15.yaml
 - assurance/assessments/AS-R16.yaml
@@ -25,6 +25,8 @@ evidence:
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references:
 - GAP-21
 - GAP-22

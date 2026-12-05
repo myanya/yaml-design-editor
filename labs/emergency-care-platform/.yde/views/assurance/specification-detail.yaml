@@ -109,3 +109,18 @@ sections:
       path: specifications
     - label: 残る差異
       path: remaining
+- label: ER図のデータ・関係との対応
+  backlinks:
+    relation: er-specification
+    schemaIds:
+    - er-object
+    - er-relation
+    columns:
+    - label: 対応方式
+      path: binding
+    - label: 出典
+      path: source
+    - label: 関連する差異
+      path: gaps
+    - label: 代替との差異・未確定条件
+      path: remaining

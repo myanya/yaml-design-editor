@@ -1,0 +1,10 @@
+id: FR-ER-04
+title: ER図の救急隊QRコード
+source: SRC-05
+pdfPage: 2
+printedPage: '2'
+location: ER図・救急隊QRコードの枠と備考・代表セクション/項目
+disposition: reference
+review: reviewed
+reason: Salesforceカスタムオブジェクト。QR読取時に消防本部/消防署・救急車車両番号を呼び出す。
+notes: DEC-21。原図の代表項目の転記とモデルの代替を区別する。最小件数・削除連鎖・全物理項目は未指定。

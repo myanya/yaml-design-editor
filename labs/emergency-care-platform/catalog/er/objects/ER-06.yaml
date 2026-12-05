@@ -1,0 +1,18 @@
+id: ER-06
+title: 医療機関通知受信用電話番号
+dataItem: ITEM-DATA-06
+sourceKind: custom
+binding: entity
+modelDefinition: care-platform.hospitalPhones
+specifications:
+- SPEC-R27
+- SPEC-R43
+- SPEC-R44
+gaps: []
+sourceNotes: Salesforceカスタムオブジェクト。医療機関宛SMSの通知先。類似属性をレコードタイプで一元管理。
+source: FR-ER-06
+review: DEC-21
+remaining: 図のオブジェクト表記は救急隊側と「用」の有無が異なるため原文を保持する。レコードタイプを別型で代替し、病院との参照を保持する。
+objectName: 通知受信電話番号オブジェクト
+recordType: 医療機関レコードタイプ
+modelEntity: hospital-phone

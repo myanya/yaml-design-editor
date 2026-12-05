@@ -1,0 +1,47 @@
+id: er-relations
+kind: relations
+relations:
+- name: er-data-item
+  label: ER図のデータ目録
+  inverseLabel: ER図の構造
+  source:
+  - er-object
+  target:
+  - catalog-item
+- name: er-field-object
+  label: 所属データ単位
+  inverseLabel: 代表項目
+  source:
+  - er-field
+  target:
+  - er-object
+- name: er-one
+  label: 原図の1側
+  inverseLabel: 1側からの関係
+  source:
+  - er-relation
+  target:
+  - er-object
+- name: er-many
+  label: 原図のN側
+  inverseLabel: N側からの関係
+  source:
+  - er-relation
+  target:
+  - er-object
+- name: er-specification
+  label: 関連する要求
+  inverseLabel: ER図との対応
+  source:
+  - er-object
+  - er-relation
+  target:
+  - specification
+- name: er-model-field
+  label: 代替項目の定義
+  inverseLabel: ER図の項目・関係
+  source:
+  - er-field
+  - er-relation
+  target:
+  - yde-field

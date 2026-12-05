@@ -12,7 +12,8 @@
 | TEST-ACTION-CONTRACTS 回答・確定・取り下げ画面と実行ボタンの対応 | 9 | 9手順で確認画面・実行ボタン・共通の戻り/エラーの逆引きと再生成を確認し、閲覧への誤参照・表記判断の欠落・未知状態を拒否する。実画面やボタン文言の採用判断の証跡ではない。 |
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
-| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画59件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
+| TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
+| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画60件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
 | TEST-INPUT-MAPPING 入力項目・画面・ER図・業務モデルの対応 | 12 | 20項目の参照と業務モデルの入れ子の保持先、要求と原画面からの逆引き、YDEの一覧生成、対応の欠落・矛盾を12手順で検査する。原画面・実撮影等の実施証跡ではない。 |
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
@@ -167,6 +168,25 @@
 | [CHECK-D-019 マスタ削除後も登録入口と他のマスタが残る](../assurance/tests/suites/dashboard.yaml) | view | 4 | — | — |
 | [CHECK-D-020 仕様・差異のダッシュボードも引き続き開ける](../assurance/tests/suites/dashboard.yaml) | view | 1 | — | — |
 | [CHECK-D-021 ダッシュボード経由の対象で操作した結果を検証する](../assurance/tests/suites/dashboard.yaml) | validate | 2 | — | — |
+| [CHECK-ER-001 ER対応・原仕様・差異の構造と参照](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-002 8データ単位と2つのレコードタイプ・添付の独立性](../assurance/tests/suites/er-mapping.yaml) | view | 4 | — | — |
+| [CHECK-ER-003 28代表項目の転記と7個の自動設定IDを保持](../assurance/tests/suites/er-mapping.yaml) | view | 2 | — | — |
+| [CHECK-ER-004 6関係線の方向と未指定の最小件数・削除連鎖](../assurance/tests/suites/er-mapping.yaml) | view | 1 | — | — |
+| [CHECK-ER-005 28項目・6関係の保持先と参照型をYDE生成入力に照合](../assurance/tests/suites/er-mapping.yaml) | generate | 41 | — | — |
+| [CHECK-ER-006 患者データ単位から9項目と3関係へ逆引き](../assurance/tests/suites/er-mapping.yaml) | view | 1 | — | — |
+| [CHECK-ER-007 応対者のデータ目録を認証ユーザーへ直接同一視しない](../assurance/tests/suites/er-mapping.yaml) | view | 1 | — | — |
+| [CHECK-ER-008 患者入力変更禁止の仕様から台帳・操作・未実施計画へ逆引き](../assurance/tests/suites/er-mapping.yaml) | view | 1 | — | — |
+| [CHECK-ER-009 ERの対応と未指定条件をYAML原本から再生成](../assurance/tests/suites/er-mapping.yaml) | report | 7 | — | — |
+| [CHECK-ER-010 代表項目のモデル所有者の取り違えを拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-011 N側と無関係な原項目を使う関係線を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-012 関係線を自己参照へ誤転記したものを拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-013 原図にない最小必須件数の補完を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-014 添付ファイルに架空のエンティティを補うことを拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-015 同じ目録へのER対応の重複を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-016 存在しない定義参照を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 1 | — | — |
+| [CHECK-ER-017 保持先なしと定義参照の同時指定を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-018 原図にない追加データ目録へ架空のER対応を強制しない](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-ER-019 負例を復元してER対応を再検証](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-FM-001 入力項目・要求・原画面・モデル参照の整合](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-FM-002 患者入力の17項目・3制御を一覧化](../assurance/tests/suites/input-mapping.yaml) | view | 3 | — | — |
 | [CHECK-FM-003 YDEが展開した業務モデルで入れ子を含む保持先を照合](../assurance/tests/suites/input-mapping.yaml) | generate | 18 | — | — |
@@ -195,7 +215,7 @@
 | [CHECK-G-014 受け手付き登録へのLifecycle入口の結合制約を再現](../assurance/tests/suites/gap-management.yaml) | validate | 1 | 受け手を持たない操作 | — |
 | [CHECK-G-015 負例を復元して全体の整合を確認](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
 | [CHECK-G-016 差異ダッシュボードの追加一覧と集計を解決](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
-| [CHECK-G-017 59仕様の人による確認計画を表示](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
+| [CHECK-G-017 60仕様の人による確認計画を表示](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-018 仕様から人による確認計画を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-019 残す証跡が欠落した確認計画を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 1 | — | — |
 | [CHECK-G-020 確認計画と差異の対象不一致を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
@@ -791,6 +811,18 @@
 - 期待結果: 各対象画面からログアウトを選び、ログイン画面へ進むことを確認する。サーバー側セッション失効、他端末・他タブ、ブラウザバックや直接URLの認可は別に確認が必要で、遷移だけを失効の証明としない。
 - 残す証跡: 入口・操作・遷移前後の画面、対象版、実施日時、結果と残る不明点を別の実行記録に残す。パスワード・コード・再設定用トークンの値は証跡に保存しない。
 - 限界: 未実施の確認計画。YAMLの参照・表示・生成検証は、認証・メール受信・セッション失効・専用UIの動作確認ではない。
+
+### REVIEW-135 医療機関による救急隊入力内容の変更禁止の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-135.yaml) / [対象仕様](../catalog/specifications/SPEC-R135.yaml) / [差異と確認先](../assurance/gaps/GAP-01.yaml)
+
+- 確認する人: 医療機関利用者・認可設計/試験担当
+- 実施前の合意: 認可を実装した試験環境、医療機関2院の試験用アカウント、架空患者を用意する。実患者・本番資格情報を使わない。
+- 初期条件: 救急隊入力の各値を保存し、調整中・自院確定・他院確定の事案を用意する。
+- 操作・確認手順: 画面・直接URL・API等から患者入力値の変更を試みる。受入確定・取り下げを別に実行し、搬送管理と入力内容の前後差分を比較する。
+- 期待結果: 医療機関による患者入力の変更は拒否され、許可された搬送管理の変更だけが反映される。失敗時も入力内容を保持する。
+- 残す証跡: 役割・対象事案の状態・経路・操作前後の値と拒否結果・モデル/実行環境版を別の実行記録へ保存する。
+- 限界: 未実施の確認計画。YDEでの模擬所属・ビューの非表示・操作の限定は全編集経路の認可を実現しない。
 
 ### REVIEW-21 医療機関の二要素認証とガイドの操作の確認計画
 

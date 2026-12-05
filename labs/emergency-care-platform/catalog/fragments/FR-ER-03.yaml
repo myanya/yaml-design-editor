@@ -1,0 +1,10 @@
+id: FR-ER-03
+title: ER図の医療機関
+source: SRC-05
+pdfPage: 2
+printedPage: '2'
+location: ER図・医療機関の枠と備考・代表セクション/項目
+disposition: reference
+review: reviewed
+reason: Salesforce標準オブジェクト「取引先」から名称変更。
+notes: DEC-21。原図の代表項目の転記とモデルの代替を区別する。最小件数・削除連鎖・全物理項目は未指定。

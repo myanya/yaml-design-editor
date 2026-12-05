@@ -1,0 +1,171 @@
+id: er-mapping
+name: ER図と業務モデルの対応
+description: 代表項目・原図の1:Nと、YDEの保持先・参照・未指定条件を分ける。
+build:
+  objects:
+    $each:
+      $view: er-objects
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      dataItem:
+        $copy: values.データ目録
+      sourceKind:
+        $map:
+          $copy: values.原図の種別
+        $using:
+          custom: カスタムオブジェクト
+          standard: 標準オブジェクトの名称変更
+          attachment: 添付ファイル
+      objectName:
+        $first:
+        - $copy: values.原図のオブジェクト名
+        - —
+      baseObject:
+        $first:
+        - $copy: values.名称変更前の標準オブジェクト
+        - —
+      recordType:
+        $first:
+        - $copy: values.原図のレコードタイプ
+        - —
+      binding:
+        $map:
+          $copy: values.モデルの対応方式
+        $using:
+          entity: 業務エンティティで代替
+          file-array: ファイル参照配列で代替
+      modelDefinition:
+        $copy: values.YDE定義への参照
+      modelEntity:
+        $first:
+        - $copy: values.生成入力のエンティティID
+        - —
+      specifications:
+        $each: values.関連する要求
+        $build:
+          value:
+            $copy: .
+      gaps:
+        $each: values.関連する差異
+        $build:
+          value:
+            $copy: .
+      sourceNotes:
+        $copy: values.原図の備考
+      source:
+        $copy: values.ER図の出典
+      review:
+        $copy: values.照合記録
+      remaining:
+        $copy: values.代替との差異・未確定条件
+  fields:
+    $each:
+      $view: er-fields
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      object:
+        $copy: values.所属するデータ単位
+      section:
+        $copy: values.原図の代表セクション
+      sourceRole:
+        $map:
+          $copy: values.原図での役割
+        $using:
+          value: 代表値
+          reference: 関連線の項目
+          system-id: 自動設定のID
+      binding:
+        $map:
+          $copy: values.項目の対応方式
+        $using:
+          alternative: 代替の保持先あり
+          unmapped: 保持先なし
+      modelField:
+        $first:
+        - $copy: values.実在する項目定義
+        - —
+      modelEntity:
+        $first:
+        - $copy: values.生成入力のエンティティID
+        - —
+      modelKey:
+        $first:
+        - $copy: values.エンティティ内の項目キー
+        - —
+      definitionFile:
+        $first:
+        - $copy: values.定義原本
+        - —
+      source:
+        $copy: values.ER図の出典
+      review:
+        $copy: values.照合記録
+      remaining:
+        $copy: values.代替との差異・未確定条件
+  relations:
+    $each:
+      $view: er-links
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      one:
+        $copy: values.原図の1側
+      many:
+        $copy: values.原図のN側
+      sourceCardinality:
+        $map:
+          $copy: values.原図の多重度
+        $using:
+          1:N: 1:N
+      minimum:
+        $map:
+          $copy: values.原図の最小件数
+        $using:
+          unspecified: 図から確定できない
+      deletion:
+        $map:
+          $copy: values.原図の削除連鎖
+        $using:
+          unspecified: 図から確定できない
+      binding:
+        $map:
+          $copy: values.モデルの対応方式
+        $using:
+          reference: 参照項目で代替
+          file-array: ファイル参照配列で代替
+      sourceField:
+        $first:
+        - $copy: values.N側の原項目
+        - —
+      modelField:
+        $copy: values.実在する項目定義
+      modelEntity:
+        $copy: values.生成入力の所有エンティティID
+      modelKey:
+        $copy: values.所有エンティティ内の項目キー
+      specifications:
+        $each: values.関連する要求
+        $build:
+          value:
+            $copy: .
+      gaps:
+        $each: values.関連する差異
+        $build:
+          value:
+            $copy: .
+      source:
+        $copy: values.ER図の出典
+      review:
+        $copy: values.照合記録
+      remaining:
+        $copy: values.代替との差異・未確定条件
+template: er-mapping.md
+output: output/er-mapping.md

@@ -1,0 +1,19 @@
+id: ER-08
+title: ファイル（添付画像）
+dataItem: ITEM-DATA-08
+sourceKind: attachment
+binding: file-array
+modelDefinition: care-case.images
+specifications:
+- SPEC-R93
+- SPEC-R94
+- SPEC-R95
+- SPEC-R96
+- SPEC-R107
+gaps:
+- GAP-03
+- GAP-04
+sourceNotes: 患者情報から添付ファイルへの1:Nの線を記載。項目・オブジェクト名・IDの列挙はない。
+source: FR-ER-08
+review: DEC-21
+remaining: care-case.imagesのファイル参照配列で代替。独立したファイルエンティティ・アップロード・保護・共有・削除連鎖の実現とはしない。

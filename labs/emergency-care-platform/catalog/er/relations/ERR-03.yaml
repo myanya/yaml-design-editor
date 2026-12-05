@@ -1,0 +1,19 @@
+id: ERR-03
+title: 医療機関 → 患者情報
+one: ER-03
+many: ER-01
+sourceCardinality: 1:N
+minimum: unspecified
+deletion: unspecified
+binding: reference
+modelField: care-case.destination
+modelEntity: care-case
+modelKey: destination
+specifications:
+- SPEC-R09
+- SPEC-R10
+gaps: []
+source: FR-ER-RELATIONS
+review: DEC-21
+remaining: 凡例と線の丸印をN側として照合。最小件数・NULL許可・参照中削除・連鎖削除は図から確定しない。YDEのrequiredや参照中削除拒否を原図の制約として逆輸入しない。
+sourceField: ERF-08

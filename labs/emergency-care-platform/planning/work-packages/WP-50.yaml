@@ -20,8 +20,10 @@ kind: phase
 parent: WP-G3
 order: 50
 breakdown: provisional
-summary: 131仕様の判定、要求と操作・閲覧210組、22差異と仕様138組を追跡。59件の未実施確認計画を持ち、認証/公開画面の台帳検証を実行証跡と混同しない。
+summary: 132仕様の評価、操作・閲覧と要求216組、差異と要求139組を管理。ER図の構造と代替、患者入力変更禁止の未実現を記録し、60件の未実施計画を保持する。
 nextAction: WP-50-03で残条件の評価を広げ、WP-50-04で再評価待ちへの移行を整える。
 evidence:
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references: []

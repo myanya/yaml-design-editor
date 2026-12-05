@@ -1,0 +1,18 @@
+id: ER-07
+title: 医療機関応対者
+dataItem: ITEM-DATA-07
+sourceKind: standard
+binding: entity
+modelDefinition: care-platform.hospitalUsers
+specifications:
+- SPEC-R47
+- SPEC-R48
+gaps:
+- GAP-11
+sourceNotes: Salesforce標準オブジェクト「取引先責任者」から名称変更。医療機関ユーザーの作成のために保持する。
+source: FR-ER-07
+review: DEC-21
+remaining: 氏名・所属の代替台帳であり、応対者と認証ユーザーを同一エンティティと確定したものではない。発行・失効は未接続。
+objectName: 医療機関応対者オブジェクト
+baseObject: 取引先責任者
+modelEntity: hospital-user

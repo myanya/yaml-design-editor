@@ -1,0 +1,10 @@
+id: FR-ER-08
+title: ER図のファイル（添付画像）
+source: SRC-05
+pdfPage: 2
+printedPage: '2'
+location: ER図・ファイル（添付画像）の枠と備考・代表セクション/項目
+disposition: reference
+review: reviewed
+reason: 患者情報から添付ファイルへの1:Nの線を記載。項目・オブジェクト名・IDの列挙はない。
+notes: DEC-21。原図の代表項目の転記とモデルの代替を区別する。最小件数・削除連鎖・全物理項目は未指定。

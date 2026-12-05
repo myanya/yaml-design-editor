@@ -4,10 +4,10 @@ kind: task
 parent: WP-20
 order: 2004
 breakdown: defined
-status: in-progress
+status: done
 owner: Codex
-summary: 患者入力20項目・制御と全16原画面の17契約を照合した。認証・公開画面は患者データ段階の対象外とし、両役割のポリシーを同じ原画面で管理する。全ER項目の照合は途中。
-nextAction: 残るERの項目・関係と機能条件を照合する。全画面IDへの対応は専用UI・画面細目の全件受入を意味しない。
+summary: 患者入力17項目・3制御、全16原画面の17契約に加え、別紙3 ER図の8データ単位・28代表項目・6関係線と凡例を照合した。未確定の入力候補値・最小件数・削除連鎖は判断記録へ残した。
+nextAction: 資料に記載された対象の照合は完了。新資料や未確定条件の合意が得られた場合に再照合する。専用UI・実認証の受入はWP-50/60と差異で継続する。
 evidence:
 - assurance/decisions/DEC-16.yaml
 - output/input-field-mapping.md
@@ -16,6 +16,8 @@ evidence:
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references:
 - GAP-09
 dependsOn: []
@@ -25,4 +27,4 @@ deliverables:
 - 画面・入力項目・ER図の対応と候補値の出典
 acceptance:
 - 対象の画面・入力項目・ER図の対応、候補値と条件を出典へ辿れ、決まらない事項は判断待ちとして記録している。
-notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。
+notes: 対象資料の画面・患者入力・ER図を出典へ対応づけ、決まらない条件を判断待ちとして記録する作業の完了。専用UI・実認証・未指定の物理設定や全資料の受入の完了ではない。

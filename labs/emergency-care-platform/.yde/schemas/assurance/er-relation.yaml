@@ -1,0 +1,240 @@
+id: er-relation
+name: ER図の関係線
+kind: document
+match: catalog/er/relations/*.yaml
+filePattern: catalog/er/relations/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: er-relation
+    defines: true
+  fields:
+  - key: id
+    label: 対応ID
+    type: id
+    required: true
+    pattern: ERR-[0-9]{2}
+  - key: title
+    label: 原資料の名称
+    type: line
+    required: true
+    role: title
+  - key: one
+    label: 原図の1側
+    type: ref
+    required: true
+    idPatterns:
+    - ER-*
+    relation: er-one
+  - key: many
+    label: 原図のN側
+    type: ref
+    required: true
+    idPatterns:
+    - ER-*
+    relation: er-many
+  - key: sourceCardinality
+    label: 原図の多重度
+    type: enum
+    required: true
+    values:
+    - value: 1:N
+      label: 1:N
+  - key: minimum
+    label: 原図の最小件数
+    type: enum
+    required: true
+    values:
+    - value: unspecified
+      label: 図から確定できない
+  - key: deletion
+    label: 原図の削除連鎖
+    type: enum
+    required: true
+    values:
+    - value: unspecified
+      label: 図から確定できない
+  - key: binding
+    label: モデルの対応方式
+    type: enum
+    required: true
+    values:
+    - value: reference
+      label: 参照項目で代替
+    - value: file-array
+      label: ファイル参照配列で代替
+  - key: sourceField
+    label: N側の原項目
+    type: ref
+    idPatterns:
+    - ERF-*
+  - key: modelField
+    label: 実在する項目定義
+    type: ref
+    required: true
+    idPatterns:
+    - '*'
+    relation: er-model-field
+  - key: modelEntity
+    label: 生成入力の所有エンティティID
+    type: line
+    required: true
+  - key: modelKey
+    label: 所有エンティティ内の項目キー
+    type: line
+    required: true
+  - key: specifications
+    label: 関連する要求
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: er-specification
+  - key: gaps
+    label: 関連する差異
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - GAP-*
+  - key: source
+    label: ER図の出典
+    type: ref
+    required: true
+    idPatterns:
+    - FR-*
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-*
+  - key: remaining
+    label: 代替との差異・未確定条件
+    type: text
+    required: true
+constraints:
+- id: er-relation-distinct
+  match:
+  - node:
+      entity: er-relation
+      bind: x
+  where: []
+  level: error
+  check:
+  - ne:
+    - of: x
+      path: one
+    - of: x
+      path: many
+  message: この原図の関係線の1側とN側を同じデータ単位にしないでください。
+- id: er-relation-reference-source
+  match:
+  - node:
+      entity: er-relation
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: reference
+  - of: x
+    path: sourceField
+    empty: true
+  level: error
+  expect: absent
+  message: 参照関係にはN側の原項目を指定し、項目未記載のファイルへ架空の項目を補わないでください。
+- id: er-relation-file-array-source
+  match:
+  - node:
+      entity: er-relation
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: file-array
+  - of: x
+    path: sourceField
+    empty: false
+  level: error
+  expect: absent
+  message: 参照関係にはN側の原項目を指定し、項目未記載のファイルへ架空の項目を補わないでください。
+- id: er-relation-reference-owner
+  match:
+  - node:
+      entity: er-relation
+      bind: r
+  - edge:
+      via: many
+  - node:
+      entity: er-object
+      bind: o
+  where:
+  - of: r
+    path: binding
+    equals: reference
+  check:
+  - eq:
+    - of: r
+      path: modelEntity
+    - of: o
+      path: modelEntity
+  level: error
+  message: 参照項目はN側、ファイル配列は1側のモデルに対応づけてください。
+- id: er-relation-file-array-owner
+  match:
+  - node:
+      entity: er-relation
+      bind: r
+  - edge:
+      via: one
+  - node:
+      entity: er-object
+      bind: o
+  where:
+  - of: r
+    path: binding
+    equals: file-array
+  check:
+  - eq:
+    - of: r
+      path: modelEntity
+    - of: o
+      path: modelEntity
+  level: error
+  message: 参照項目はN側、ファイル配列は1側のモデルに対応づけてください。
+- id: er-relation-source-owner
+  match:
+  - node:
+      entity: er-relation
+      bind: r
+  - edge:
+      via: sourceField
+  - node:
+      entity: er-field
+      bind: f
+  check:
+  - eq:
+    - of: r
+      path: many
+    - of: f
+      path: object
+  level: error
+  message: 関係線の原項目はN側のデータ単位に属している必要があります。
+- id: er-relation-needs-specifications
+  match:
+  - node:
+      entity: er-relation
+      bind: x
+  where:
+  - of: x
+    path: specifications
+    empty: true
+  level: error
+  expect: absent
+  message: ER図の対応には関連要求を1件以上指定してください。

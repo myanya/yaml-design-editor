@@ -5,10 +5,12 @@ order: 1
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 131末端仕様、患者入力20項目・制御、全16原画面の17契約を管理。認証・公開ポリシーの画面と患者データを分けた。全資料の残条件・外部基準の採用合意は未完了。
-nextAction: WP-20-03/04で残る機能・ER項目を照合する。
+summary: 132末端仕様、患者入力20項目・制御、17画面契約、ER図8単位・28代表項目・6関係を管理。WP-20-04の資料照合は完了。全機能条件と全資料の処置・外部基準の合意は未完了。
+nextAction: WP-20-03の機能行の残条件とWP-20-06の取り込み漏れ点検へ進む。
 evidence:
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

@@ -21,8 +21,10 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異を管理。認証・再設定・ポリシーの追加条件は未実現として追跡する。
-nextAction: WP-20の残条件を分解後、WP-40-06で実行モデルと差異を再点検する。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行できる。ER図の保持先と参照を追跡し、患者入力変更禁止を認可の差異へ追加した。業務モデル本体の変更と実認証の実装は行っていない。
+nextAction: WP-40-06で追加仕様と代替モデル・差異の対応を継続する。
 evidence:
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references: []

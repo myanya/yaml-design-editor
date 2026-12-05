@@ -8,8 +8,8 @@ model:
 - hospital-user
 - register-hospital-user
 evidence:
-- RUN-YAML-14
+- RUN-YAML-15
 gaps:
 - GAP-01
 - GAP-11
-rationale: RUN-YAML-14のTEST-SUPPORTで台帳の登録・参照・更新・削除、参照切れ・画像不備の拒否と無変更を確認した。実認証・QR生成読取・管理者権限は未実現のため部分充足とする。
+rationale: RUN-YAML-15のTEST-SUPPORTで台帳の登録・参照・更新・削除、参照切れ・画像不備の拒否と無変更を確認した。実認証・QR生成読取・管理者権限は未実現のため部分充足とする。

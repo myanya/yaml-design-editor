@@ -3,7 +3,7 @@ title: 資料照合後も未確定の入力細則と削除方針
 kind: unknown
 impact: 年齢の境界、性別・JCSの選択肢、GCSの各桁、参照中マスタの削除条件を原仕様と一致と断定できない。
 alternative: DEC-08で資料に明記された部分を照合し、DEC-05/06の実験条件を維持する。日付・GCSの文字形式と、自由文字列・EVM各桁を制限できない現状を別の期待値として確認する。
-remaining: 年齢の基準時点と閏日、性別・JCSの全選択肢、EVM各桁の許容範囲は依頼者または実証時の設定等による追加確認が必要。GCSの3桁形式のみをEVM検証の代替にしている。参照中の削除方針はDEC-06の実験条件のまま。
+remaining: 年齢の基準時点と閏日、性別・JCSの全選択肢、EVM各桁の許容範囲は依頼者または実証時の設定等による追加確認が必要。GCSの3桁形式のみをEVM検証の代替にしている。参照中の削除方針はDEC-06の実験条件のまま。 ER図の1:Nから最小件数・必須性・削除連鎖は確定しない。参照中マスタの削除拒否は実験条件として維持する。
 owner: 依頼者・資料照合担当
 revisit: 実証時の設定・入力規則資料を追加取得するか、依頼者が実験条件を決定したとき
 specifications:
@@ -20,5 +20,6 @@ models:
 basis:
 - assurance/decisions/DEC-08.yaml
 - assurance/tests/suites/input-rules.yaml
+- assurance/decisions/DEC-21.yaml
 confirmation: 年齢の基準、性別・JCS・GCSの選択肢、参照中のマスタ削除を合意し、境界と拒否例をYAML検証へ追加する。
 nextAction: 実証時の設定または依頼者の判断で入力細則と削除方針を確定する。

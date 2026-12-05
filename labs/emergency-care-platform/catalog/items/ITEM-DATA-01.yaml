@@ -1,8 +1,9 @@
 id: ITEM-DATA-01
 title: 患者情報
 kind: data
-description: 患者入力と搬送状態をcare-caseへ対応づける。患者入力の17項目・3制御はINPUT-01〜20でER図・原機能・保持先を照合。ER図の代表項目にないバイタル等も機能一覧の要求として保持する。後続画面・全データ項目の照合完了ではない。
+description: 患者情報の原図の構造・代表項目・関係をER-01で照合。YDEの事案を代替にする。Salesforce内部の患者情報IDと業務上の患者番号の同一性は資料から決まらない。
 sources:
 - FR-F-1-1-2-2
 - FR-FIELD-ER
 - FR-FIELD-INPUT
+- FR-ER-01

@@ -5,10 +5,12 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異を管理。認証/公開画面は既存の一覧・ユーザー台帳とは別の未接続要件として明示した。
-nextAction: WP-20の分解後にWP-40-06で追加仕様とモデル・差異を再点検する。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、22差異を管理。ER図とYDEの保有・参照・ファイル配列の違いを明示し、患者入力変更禁止は未接続の認可として管理する。
+nextAction: WP-20の残条件の分解に合わせWP-40-06でモデル・差異を再点検する。
 evidence:
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

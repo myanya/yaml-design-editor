@@ -1,0 +1,17 @@
+id: ER-03
+title: 医療機関
+dataItem: ITEM-DATA-03
+sourceKind: standard
+binding: entity
+modelDefinition: care-platform.hospitals
+specifications:
+- SPEC-R45
+gaps:
+- GAP-09
+sourceNotes: Salesforce標準オブジェクト「取引先」から名称変更。
+source: FR-ER-03
+review: DEC-21
+remaining: 独立テーブルを運用マスタ内の保有要素で代替。図にない二次医療圏も別紙1の要求として保持する。
+objectName: 医療機関オブジェクト
+baseObject: 取引先
+modelEntity: hospital

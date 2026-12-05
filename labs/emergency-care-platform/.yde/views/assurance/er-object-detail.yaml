@@ -1,0 +1,71 @@
+id: er-object-detail
+name: ER図のデータ単位から項目と関係を辿る
+kind: document
+schemaId: er-object
+idPattern: ER-*
+sections:
+- label: 原図と代替モデル
+  fields:
+    include:
+    - id
+    - title
+    - dataItem
+    - sourceKind
+    - objectName
+    - baseObject
+    - recordType
+    - binding
+    - modelDefinition
+    - modelEntity
+    - specifications
+    - gaps
+    - sourceNotes
+    - source
+    - review
+    - remaining
+- label: 原図の代表項目
+  backlinks:
+    relation: er-field-object
+    schemaIds:
+    - er-field
+    columns:
+    - label: セクション
+      path: section
+    - label: 原項目の役割
+      path: sourceRole
+    - label: モデルの項目
+      path: modelKey
+    - label: 残る条件
+      path: remaining
+- label: このデータが1側の線
+  backlinks:
+    relation: er-one
+    schemaIds:
+    - er-relation
+    columns:
+    - label: 1側
+      path: one
+    - label: N側
+      path: many
+    - label: 多重度
+      path: sourceCardinality
+    - label: 最小件数
+      path: minimum
+    - label: 削除連鎖
+      path: deletion
+- label: このデータがN側の線
+  backlinks:
+    relation: er-many
+    schemaIds:
+    - er-relation
+    columns:
+    - label: 1側
+      path: one
+    - label: N側
+      path: many
+    - label: 多重度
+      path: sourceCardinality
+    - label: 最小件数
+      path: minimum
+    - label: 削除連鎖
+      path: deletion

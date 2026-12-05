@@ -6,8 +6,8 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 認証・公開画面の7仕様を既存のモデルと差異へ対応づけた。認証・再設定・公開ページは未接続で、ユーザー台帳の保守や患者一覧の実行を代わりの充足としない。
-nextAction: 残る機能・ER条件の分解に合わせ、YDE標準・代替モデル・外部基盤/未着手の差異を追加確認する。
+summary: ER図の7つの管理データ単位を既存エンティティ、添付をファイル配列へ対応づけた。レコードタイプ・応対者・内部IDの代替と差異を明示。患者入力変更禁止は全編集経路の認可が未接続である。
+nextAction: 機能行の残条件と資料間の不一致を整理し、既存モデル・外部基盤・判断待ちを再点検する。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
@@ -23,6 +23,8 @@ evidence:
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references:
 - GAP-03
 - GAP-06

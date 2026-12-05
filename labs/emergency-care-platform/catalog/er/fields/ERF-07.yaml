@@ -1,0 +1,13 @@
+id: ERF-07
+title: ステータス
+object: ER-01
+section: 搬送管理
+sourceRole: value
+binding: alternative
+modelField: care-case.status
+modelEntity: care-case
+modelKey: status
+definitionFile: .yde/schemas/business/care-case.yaml
+source: FR-ER-01
+review: DEC-21
+remaining: 図は代表項目で、型・長さ・必須性・候補値の全設定は示していない。代替の保持先の存在を原仕様への充足としない。

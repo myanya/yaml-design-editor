@@ -6,8 +6,8 @@ order: 2003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 認証状態別の入口、再設定の入口/メール/新パスワード、ポリシーの公開と2入口、共通ログアウトを7仕様へ分解し、末端仕様は131件。二要素認証の既存判定は維持した。全機能条件の分解は途中。
-nextAction: 残る機能一覧・ER図の項目と図注を照合する。認証の期限/再使用/失効、ポリシーの版と戻りの保持は確認事項に残す。
+summary: システム全体構成図の更新注記をSPEC-R135へ分解し、末端仕様は132件。ERの代表項目と既存要求を対応づけ、原図の省略を不要条件へ読み替えない。55機能行の全条件の処置は途中。
+nextAction: 機能55行と報告書の残る条件について、仕様への対応または採用しない理由を点検する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml
 - catalog/specifications/SPEC-R48.yaml
@@ -21,6 +21,8 @@ evidence:
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

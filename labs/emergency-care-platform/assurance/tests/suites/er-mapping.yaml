@@ -1,0 +1,1072 @@
+id: TEST-ER-MAPPING
+title: ER図のデータ・項目・関係とモデルの照合
+description: 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-ER-001
+  title: ER対応・原仕様・差異の構造と参照
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-ER-002
+  title: 8データ単位と2つのレコードタイプ・添付の独立性
+  source: assurance/tests/suites/er-mapping.yaml
+  command: view
+  args:
+  - er-objects
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - ER-01
+    - ER-02
+    - ER-03
+    - ER-04
+    - ER-05
+    - ER-06
+    - ER-07
+    - ER-08
+  - title: projected/recordTypes
+    path:
+    - projected
+    - recordTypes
+    operator: unordered-equals
+    expected:
+    - id: ER-05
+      recordType: 救急隊レコードタイプ
+    - id: ER-06
+      recordType: 医療機関レコードタイプ
+  - title: projected/attachment
+    path:
+    - projected
+    - attachment
+    operator: equals
+    expected:
+    - id: ER-08
+      definition: care-case.images
+      modelEntity: null
+  - title: 今回の原図8単位と目録の対応が過不足なく揃う
+    path:
+    - projected
+    - objectPairs
+    operator: unordered-equals
+    expected:
+    - id: ER-01
+      dataItem: ITEM-DATA-01
+    - id: ER-02
+      dataItem: ITEM-DATA-02
+    - id: ER-03
+      dataItem: ITEM-DATA-03
+    - id: ER-04
+      dataItem: ITEM-DATA-04
+    - id: ER-05
+      dataItem: ITEM-DATA-05
+    - id: ER-06
+      dataItem: ITEM-DATA-06
+    - id: ER-07
+      dataItem: ITEM-DATA-07
+    - id: ER-08
+      dataItem: ITEM-DATA-08
+  project:
+    recordTypes:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.原図のレコードタイプ
+          empty: false
+        $then:
+          id:
+            $copy: id
+          recordType:
+            $copy: values.原図のレコードタイプ
+    attachment:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.モデルの対応方式
+          equals: file-array
+        $then:
+          id:
+            $copy: id
+          definition:
+            $copy: values.YDE定義への参照
+          modelEntity:
+            $first:
+            - $copy: values.生成入力のエンティティID
+            - null
+    objectPairs:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        dataItem:
+          $copy: values.データ目録
+- id: CHECK-ER-003
+  title: 28代表項目の転記と7個の自動設定IDを保持
+  source: assurance/tests/suites/er-mapping.yaml
+  command: view
+  args:
+  - er-fields
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - ERF-01
+    - ERF-02
+    - ERF-03
+    - ERF-04
+    - ERF-05
+    - ERF-06
+    - ERF-07
+    - ERF-08
+    - ERF-09
+    - ERF-10
+    - ERF-11
+    - ERF-12
+    - ERF-13
+    - ERF-14
+    - ERF-15
+    - ERF-16
+    - ERF-17
+    - ERF-18
+    - ERF-19
+    - ERF-20
+    - ERF-21
+    - ERF-22
+    - ERF-23
+    - ERF-24
+    - ERF-25
+    - ERF-26
+    - ERF-27
+    - ERF-28
+  - title: projected/systemIds
+    path:
+    - projected
+    - systemIds
+    operator: unordered-equals
+    expected:
+    - ERF-09
+    - ERF-13
+    - ERF-16
+    - ERF-20
+    - ERF-22
+    - ERF-25
+    - ERF-28
+  project:
+    systemIds:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.原図での役割
+          equals: system-id
+        $then:
+          $copy: id
+- id: CHECK-ER-004
+  title: 6関係線の方向と未指定の最小件数・削除連鎖
+  source: assurance/tests/suites/er-mapping.yaml
+  command: view
+  args:
+  - er-links
+  checks:
+  - title: projected/edges
+    path:
+    - projected
+    - edges
+    operator: unordered-equals
+    expected:
+    - id: ERR-01
+      one: ER-01
+      many: ER-08
+      cardinality: 1:N
+      minimum: unspecified
+      deletion: unspecified
+    - id: ERR-02
+      one: ER-01
+      many: ER-02
+      cardinality: 1:N
+      minimum: unspecified
+      deletion: unspecified
+    - id: ERR-03
+      one: ER-03
+      many: ER-01
+      cardinality: 1:N
+      minimum: unspecified
+      deletion: unspecified
+    - id: ERR-04
+      one: ER-03
+      many: ER-02
+      cardinality: 1:N
+      minimum: unspecified
+      deletion: unspecified
+    - id: ERR-05
+      one: ER-03
+      many: ER-06
+      cardinality: 1:N
+      minimum: unspecified
+      deletion: unspecified
+    - id: ERR-06
+      one: ER-03
+      many: ER-07
+      cardinality: 1:N
+      minimum: unspecified
+      deletion: unspecified
+  project:
+    edges:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        one:
+          $copy: values.原図の1側
+        many:
+          $copy: values.原図のN側
+        cardinality:
+          $copy: values.原図の多重度
+        minimum:
+          $copy: values.原図の最小件数
+        deletion:
+          $copy: values.原図の削除連鎖
+- id: CHECK-ER-005
+  title: 28項目・6関係の保持先と参照型をYDE生成入力に照合
+  source: assurance/tests/suites/er-mapping.yaml
+  command: generate
+  args:
+  - --model
+  - --scope
+  - business
+  checks:
+  - title: mappedの保持先1が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 0
+  - title: mappedの保持先2が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 1
+  - title: mappedの保持先3が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 2
+  - title: mappedの保持先4が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 3
+  - title: mappedの保持先5が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 4
+  - title: mappedの保持先6が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 5
+  - title: mappedの保持先7が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 6
+  - title: mappedの保持先8が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 7
+  - title: mappedの保持先9が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 8
+  - title: mappedの保持先10が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 9
+  - title: mappedの保持先11が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 10
+  - title: mappedの保持先12が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 11
+  - title: mappedの保持先13が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 12
+  - title: mappedの保持先14が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 13
+  - title: mappedの保持先15が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 14
+  - title: mappedの保持先16が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 15
+  - title: mappedの保持先17が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 16
+  - title: mappedの保持先18が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 17
+  - title: mappedの保持先19が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 18
+  - title: mappedの保持先20が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 19
+  - title: mappedの保持先21が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 20
+  - title: mappedの保持先22が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 21
+  - title: mappedの保持先23が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 22
+  - title: mappedの保持先24が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 23
+  - title: mappedの保持先25が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 24
+  - title: mappedの保持先26が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 25
+  - title: mappedの保持先27が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 26
+  - title: mappedの保持先28が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - mapped
+    - 27
+  - title: linksの保持先1が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - links
+    - 0
+  - title: linksの保持先2が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - links
+    - 1
+  - title: linksの保持先3が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - links
+    - 2
+  - title: linksの保持先4が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - links
+    - 3
+  - title: linksの保持先5が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - links
+    - 4
+  - title: linksの保持先6が生成入力に存在
+    path:
+    - projected
+    - actual
+    operator: contains
+    expectedFrom:
+    - projected
+    - links
+    - 5
+  - title: projected/refs
+    path:
+    - projected
+    - refs
+    operator: contains
+    expected:
+      field: care-case.destination
+      patterns:
+      - HOSP-*
+  - title: projected/refs
+    path:
+    - projected
+    - refs
+    operator: contains
+    expected:
+      field: care-response.caseId
+      patterns:
+      - PA-*
+  - title: projected/refs
+    path:
+    - projected
+    - refs
+    operator: contains
+    expected:
+      field: care-response.hospital
+      patterns:
+      - HOSP-*
+  - title: projected/refs
+    path:
+    - projected
+    - refs
+    operator: contains
+    expected:
+      field: hospital-phone.hospital
+      patterns:
+      - HOSP-*
+  - title: projected/refs
+    path:
+    - projected
+    - refs
+    operator: contains
+    expected:
+      field: hospital-user.hospital
+      patterns:
+      - HOSP-*
+  - title: projected/files
+    path:
+    - projected
+    - files
+    operator: contains
+    expected:
+      field: care-case.images
+      itemBase: file
+  - title: current/entityIds
+    path:
+    - current
+    - entityIds
+    operator: unordered-equals
+    expected:
+    - care-case
+    - care-platform
+    - medical-area
+    - emergency-team
+    - hospital
+    - emergency-phone
+    - hospital-phone
+    - hospital-user
+    - emergency-qr
+    - care-response
+  project:
+    actual:
+      $each: current.raw.entities
+      $bind: e
+      $build:
+        $each: aspects
+        $build:
+          $each: fields
+          $build: &id001
+            $format: '{owner}.{key}'
+            $with:
+              owner:
+                $copy: id
+                $of: e
+        $flatten: true
+      $flatten: true
+    refs:
+      $each: current.raw.entities
+      $bind: e
+      $build:
+        $each: aspects
+        $build:
+          $each: fields
+          $build:
+            $when:
+              path: base
+              equals: ref
+            $then:
+              field: *id001
+              patterns:
+                $copy: idPatterns
+        $flatten: true
+      $flatten: true
+    files:
+      $each: current.raw.entities
+      $bind: e
+      $build:
+        $each: aspects
+        $build:
+          $each: fields
+          $build:
+            $when:
+              path: item.base
+              equals: file
+            $then:
+              field: *id001
+              itemBase:
+                $copy: item.base
+        $flatten: true
+      $flatten: true
+    mapped:
+      $each: saved.CHECK-ER-003.rows
+      $build:
+        $format: '{values.生成入力のエンティティID}.{values.エンティティ内の項目キー}'
+    links:
+      $each: saved.CHECK-ER-004.rows
+      $build:
+        $format: '{values.生成入力の所有エンティティID}.{values.所有エンティティ内の項目キー}'
+- id: CHECK-ER-006
+  title: 患者データ単位から9項目と3関係へ逆引き
+  source: assurance/tests/suites/er-mapping.yaml
+  command: view
+  args:
+  - er-object-detail
+  - ER-01
+  checks:
+  - title: current/children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - ERF-01
+    - ERF-02
+    - ERF-03
+    - ERF-04
+    - ERF-05
+    - ERF-06
+    - ERF-07
+    - ERF-08
+    - ERF-09
+    - ERR-01
+    - ERR-02
+    - ERR-03
+- id: CHECK-ER-007
+  title: 応対者のデータ目録を認証ユーザーへ直接同一視しない
+  source: assurance/tests/suites/er-mapping.yaml
+  command: view
+  args:
+  - er-data-detail
+  - ITEM-DATA-07
+  checks:
+  - title: current/children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - ER-07
+- id: CHECK-ER-008
+  title: 患者入力変更禁止の仕様から台帳・操作・未実施計画へ逆引き
+  source: assurance/tests/suites/er-mapping.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R135
+  checks:
+  - title: current/children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A02
+    - CAP-A03
+    - CAP-A04
+    - CAP-A05
+    - CAP-V02
+    - CAP-V03
+    - REVIEW-135
+    - ER-01
+- id: CHECK-ER-009
+  title: ERの対応と未指定条件をYAML原本から再生成
+  source: assurance/tests/suites/er-mapping.yaml
+  command: report
+  args:
+  - er-mapping
+  - --out
+  - output/er-mapping.md
+  checks:
+  - title: current/raw/missing
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  - title: texts/output/er-mapping.md
+    path:
+    - texts
+    - output/er-mapping.md
+    operator: text-contains
+    expected: 28代表項目・6関係線
+  - title: texts/output/er-mapping.md
+    path:
+    - texts
+    - output/er-mapping.md
+    operator: text-contains
+    expected: 患者情報IDはSalesforceの内部ID
+  - title: texts/output/er-mapping.md
+    path:
+    - texts
+    - output/er-mapping.md
+    operator: text-contains
+    expected: 救急隊レコードタイプ
+  - title: texts/output/er-mapping.md
+    path:
+    - texts
+    - output/er-mapping.md
+    operator: text-contains
+    expected: 医療機関レコードタイプ
+  - title: texts/output/er-mapping.md
+    path:
+    - texts
+    - output/er-mapping.md
+    operator: text-contains
+    expected: 最小件数・NULL許可・削除連鎖
+  - title: texts/output/er-mapping.md
+    path:
+    - texts
+    - output/er-mapping.md
+    operator: text-contains
+    expected: 応対者と認証ユーザーを同一エンティティと確定したものではない
+  texts:
+  - output/er-mapping.md
+  sameFiles:
+  - output/er-mapping.md
+- id: CHECK-ER-010
+  title: 代表項目のモデル所有者の取り違えを拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 代表項目のモデルの所有エンティティ
+  restore: &id002
+  - catalog/er/fields/ERF-01.yaml
+  - catalog/er/relations/ERR-02.yaml
+  - catalog/er/objects/ER-08.yaml
+  - catalog/er/objects/ER-02.yaml
+  prepare:
+  - file: catalog/er/fields/ERF-01.yaml
+    ops:
+    - op: set
+      path: modelEntity
+      value: hospital
+- id: CHECK-ER-011
+  title: N側と無関係な原項目を使う関係線を拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 関係線の原項目はN側
+  restore: *id002
+  prepare:
+  - file: catalog/er/relations/ERR-02.yaml
+    ops:
+    - op: set
+      path: sourceField
+      value: ERF-16
+- id: CHECK-ER-012
+  title: 関係線を自己参照へ誤転記したものを拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 1側とN側を同じ
+  restore: *id002
+  prepare:
+  - file: catalog/er/relations/ERR-02.yaml
+    ops:
+    - op: set
+      path: many
+      value: ER-01
+- id: CHECK-ER-013
+  title: 原図にない最小必須件数の補完を拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 選択肢
+  restore: *id002
+  prepare:
+  - file: catalog/er/relations/ERR-02.yaml
+    ops:
+    - op: set
+      path: minimum
+      value: required
+- id: CHECK-ER-014
+  title: 添付ファイルに架空のエンティティを補うことを拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 添付ファイルには未記載
+  restore: *id002
+  prepare:
+  - file: catalog/er/objects/ER-08.yaml
+    ops:
+    - op: set
+      path: modelEntity
+      value: file
+- id: CHECK-ER-015
+  title: 同じ目録へのER対応の重複を拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 同じデータ目録へER図の対応を重複
+  restore: *id002
+  prepare:
+  - file: catalog/er/objects/ER-02.yaml
+    ops:
+    - op: set
+      path: dataItem
+      value: ITEM-DATA-01
+- id: CHECK-ER-016
+  title: 存在しない定義参照を拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id002
+  prepare:
+  - file: catalog/er/fields/ERF-01.yaml
+    ops:
+    - op: set
+      path: modelField
+      value: care-case.noSuchField
+- id: CHECK-ER-017
+  title: 保持先なしと定義参照の同時指定を拒否
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 項目の対応方式と実在する参照
+  restore: *id002
+  prepare:
+  - file: catalog/er/fields/ERF-01.yaml
+    ops:
+    - op: set
+      path: binding
+      value: unmapped
+- id: CHECK-ER-018
+  title: 原図にない追加データ目録へ架空のER対応を強制しない
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 追加目録も正当な資料参照として受け付ける
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore: &id003
+  - catalog/er/fields/ERF-01.yaml
+  - catalog/er/relations/ERR-02.yaml
+  - catalog/er/objects/ER-08.yaml
+  - catalog/er/objects/ER-02.yaml
+  - catalog/items/ITEM-PROCESS-1-2-3.yaml
+  prepare:
+  - file: catalog/items/ITEM-PROCESS-1-2-3.yaml
+    ops:
+    - op: set
+      path: kind
+      value: data
+    - op: set
+      path: description
+      value: 実行コピーの既存目録を一時的にデータ種別へ変え、ER対応を持たない9件目を作る。代表項目の図への未記載を理由にデータ目録を禁止しない。原本は変更しない。
+- id: CHECK-ER-019
+  title: 負例を復元してER対応を再検証
+  source: assurance/tests/suites/er-mapping.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore: *id003

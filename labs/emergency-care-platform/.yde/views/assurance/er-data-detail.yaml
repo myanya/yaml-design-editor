@@ -1,0 +1,25 @@
+id: er-data-detail
+name: データ目録からER図へ辿る
+kind: document
+schemaId: catalog-item
+idPattern: ITEM-DATA-*
+sections:
+- label: データ目録
+  fields:
+    include:
+    - id
+    - title
+    - description
+    - sources
+- label: ER図のデータ単位
+  backlinks:
+    relation: er-data-item
+    schemaIds:
+    - er-object
+    columns:
+    - label: 原オブジェクト
+      path: objectName
+    - label: 対応方式
+      path: binding
+    - label: 残る差異
+      path: remaining

@@ -1,0 +1,18 @@
+id: ER-05
+title: 救急隊通知受信用電話番号
+dataItem: ITEM-DATA-05
+sourceKind: custom
+binding: entity
+modelDefinition: care-platform.emergencyPhones
+specifications:
+- SPEC-R22
+- SPEC-R41
+- SPEC-R42
+gaps: []
+sourceNotes: Salesforceカスタムオブジェクト。救急隊宛SMSの通知先。類似属性をレコードタイプで一元管理。
+source: FR-ER-05
+review: DEC-21
+remaining: 共有オブジェクトのレコードタイプをYDEの別型・別の保有配列で代替。救急隊との関連線や所属参照を原図から補わない。
+objectName: 通知受信用電話番号オブジェクト
+recordType: 救急隊レコードタイプ
+modelEntity: emergency-phone

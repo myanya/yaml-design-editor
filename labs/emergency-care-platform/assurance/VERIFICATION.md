@@ -18,7 +18,7 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
-| [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求138組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 22差異・要求139組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [external-standards.yaml](tests/suites/external-standards.yaml) | 4基準の確認待ち状態・要求からの逆引き・一覧再生成・採用と対象外の合意条件を検査する13手順 |
 | [input-mapping.yaml](tests/suites/input-mapping.yaml) | 患者入力20項目の構造・参照、業務モデルの入れ子の保持先、原画面と要求からの逆引き、一覧生成、欠落・矛盾の拒否を12手順で確認 |
@@ -26,9 +26,10 @@
 | [list-contracts.yaml](tests/suites/list-contracts.yaml) | 一覧・検索・回答状況の逆引き、再生成、回答項目の参照と表示矛盾を検査する8手順 |
 | [action-contracts.yaml](tests/suites/action-contracts.yaml) | 確認画面・実行ボタン・表記保留・共通の戻り/エラーの逆引きと生成、操作参照と判断項目の不備を検査する9手順 |
 | [access-contracts.yaml](tests/suites/access-contracts.yaml) | 認証・再設定・公開画面の逆引き・対象外の段階・一覧生成・患者入力との矛盾を検査する12手順 |
+| [er-mapping.yaml](tests/suites/er-mapping.yaml) | ER図8単位・28項目・6関係の保持先・参照型、逆引きと再生成、所属の誤りや未指定条件の補完の拒否を確認する19手順 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
-`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全59計画を`verification-catalog`へ生成し、版照合にも含めます。
+`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全60計画を`verification-catalog`へ生成し、版照合にも含めます。
 
 `assurance/scenarios/`は仕様に結び付いた受入シナリオの概要です。`verification`参照から実行スイートへ辿れます。
 具体的な入力と期待値はスイートの`steps`に置き、旧Pythonの何番目から移したかを`legacy`に残しています。
@@ -93,15 +94,17 @@ CLI呼出し前に前回の出力ファイルを取り除き、出力ファイ�
 操作と要求の紐づけは [WP-50-07](../planning/work-packages/WP-50-07.yaml)、入力規則の資料照合は [WP-40-02](../planning/work-packages/WP-40-02.yaml) で管理します。未制限の値が保存されることを確認した手順はモデルの制限を示す記録であり、要求の充足や臨床上の妥当性の証明には使いません。
 CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の確認を含みません。画面の確認範囲は[業務ダッシュボード](DASHBOARD.md#検証の原本と記録)に分けて記録しています。
 
+ER図の照合は`assurance/tests/suites/er-mapping.yaml`の19手順で確認します。8データ単位・28代表項目・6関係線を実際の業務モデルへ照合し、転記・所有者・未指定条件の矛盾を検出します。台帳の整合と認可の実効性は別の確認です。
+
 ## 現在の実行記録
 
-[RUN-YAML-14](runs/RUN-YAML-14.yaml)と[実行証跡](evidence/yaml-tests-14.json)に、316手順と検証処理の負例5ケースの成功を記録しました。
-内訳は認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26です。未実行のLifecycle登録入口1遷移も期待値として残しています。
-受け手PF-01を必要とする登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。共通操作として対象を省略することはできません。
-画面の証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。登録入口と、確定・取り下げの適用・一覧更新を意味ツリーで確認し、未確認の画面操作を区別しています。
+[RUN-YAML-15](runs/RUN-YAML-15.yaml)と[実行証跡](evidence/yaml-tests-15.json)に、335手順と検証器の負例5ケースの成功を記録しました。
+内訳はER照合19、認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+受け手PF-01が必要な登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。画面確認の既存証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。今回追加したER一覧・逆引きはCLIで確認し、GUIの個別クリックは未確認です。
 
-既存124件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。認証・公開画面の7仕様を未充足・未実行で加え、全131件の内訳は充足18・部分充足21・未充足69・保留8・未評価15です。人による確認計画は59件とも未実施で、うちユーザビリティ・導入支援の15仕様は未評価です。SPEC-R21の実認証は未充足、SPEC-R26の取り下げボタン表記は保留、DEC-04は提案中、SPEC-R87の共通エラーは未評価を維持しています。台帳・参照・レポートの構造検証は、専用画面・実認証・再設定メール・セッション失効・公開ページ・実通話・実端末操作・運用の実績ではありません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)・[RUN-YAML-10](runs/RUN-YAML-10.yaml)・[RUN-YAML-11](runs/RUN-YAML-11.yaml)・[RUN-YAML-12](runs/RUN-YAML-12.yaml)・[RUN-YAML-13](runs/RUN-YAML-13.yaml)と旧証跡も当時の記録として保持しています。
+既存131件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。患者入力の変更禁止を未充足・未実行で加え、132件の内訳は充足18・部分充足21・未充足70・保留8・未評価15です。60件の確認計画はすべて未実施です。SPEC-R21は未充足、SPEC-R26の表記は保留、DEC-04は提案中、SPEC-R87は未評価を維持します。構造・参照・生成の検証は、認可の実効性・実認証・実メール・公開ページ・実通話・実端末操作の実績ではありません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)・[RUN-YAML-10](runs/RUN-YAML-10.yaml)・[RUN-YAML-11](runs/RUN-YAML-11.yaml)・[RUN-YAML-12](runs/RUN-YAML-12.yaml)・[RUN-YAML-13](runs/RUN-YAML-13.yaml)・[RUN-YAML-14](runs/RUN-YAML-14.yaml)と旧証跡も当時の記録として保持します。
 
-外部基準4件の取得版・採用判断は全件確認待ちです。採用・対象外の模擬はテストのコピー内だけで行っています。元の9資料と追加9ファイルは取得記録のSHA-256で検証し、版照合には追加取得記録と取得失敗記録も含めています。本文・分冊の未取得と全条項の未照合は[基準一覧](../output/external-baselines.md)で確認できます。
+ER図は[ER対応表](../output/er-mapping.md)で8データ単位・28代表項目・6関係を追跡します。保持先と参照型はYDE生成入力へ照合しました。代表項目の省略を不要の根拠とせず、1:Nの最小件数・削除連鎖は未指定のままです。レコードタイプと別型・保有配列、応対者と模擬ユーザー、内部IDと業務番号、ファイルと参照配列を区別します。WP-20-04の資料照合の完了は、全仕様の充足や専用UIの受入完了を意味しません。
 
-患者入力の17項目・3制御は[入力対応表](../output/input-field-mapping.md)で追跡し、18件の保持先をYDEが展開した業務モデルと照合しました。全16原画面の17契約と6件の実行ボタン対応を[画面対応表](../output/screen-contracts.md)で管理します。認証・公開ポリシーを患者データ段階の対象外とし、両役割の入口を同じ公開画面へ接続しました。ログイン操作をユーザー台帳の更新へ割り当てず、画面への遷移と認証/セッション失効を分けています。全画面IDへの対応は画面細目の全件受入や実装完了を意味しません。操作・閲覧と要求は210組、差異と要求は138組で、追加7仕様は差異と未実施の確認計画へ対応づけています。
+患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は216組、22差異と要求は139組です。
+外部基準4件の採用判断は全件確認待ちです。元9資料・追加9ファイルを取得記録のSHA-256で照合し、未取得の本文・分冊と全条項の未照合は[基準一覧](../output/external-baselines.md)に保持します。3目標全体の受入は未完了です。

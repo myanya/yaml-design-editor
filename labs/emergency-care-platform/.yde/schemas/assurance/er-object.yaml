@@ -1,0 +1,199 @@
+id: er-object
+name: ER図のデータ単位
+kind: document
+match: catalog/er/objects/*.yaml
+filePattern: catalog/er/objects/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: er-object
+    defines: true
+  fields:
+  - key: id
+    label: 対応ID
+    type: id
+    required: true
+    pattern: ER-[0-9]{2}
+  - key: title
+    label: 原資料の名称
+    type: line
+    required: true
+    role: title
+  - key: dataItem
+    label: データ目録
+    type: ref
+    required: true
+    idPatterns:
+    - ITEM-DATA-*
+    relation: er-data-item
+  - key: sourceKind
+    label: 原図の種別
+    type: enum
+    required: true
+    values:
+    - value: custom
+      label: カスタムオブジェクト
+    - value: standard
+      label: 標準オブジェクトの名称変更
+    - value: attachment
+      label: 添付ファイル
+  - key: objectName
+    label: 原図のオブジェクト名
+    type: line
+  - key: baseObject
+    label: 名称変更前の標準オブジェクト
+    type: line
+  - key: recordType
+    label: 原図のレコードタイプ
+    type: line
+  - key: binding
+    label: モデルの対応方式
+    type: enum
+    required: true
+    values:
+    - value: entity
+      label: 業務エンティティで代替
+    - value: file-array
+      label: ファイル参照配列で代替
+  - key: modelDefinition
+    label: YDE定義への参照
+    type: ref
+    required: true
+    idPatterns:
+    - '*'
+  - key: modelEntity
+    label: 生成入力のエンティティID
+    type: line
+  - key: specifications
+    label: 関連する要求
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: er-specification
+  - key: gaps
+    label: 関連する差異
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - GAP-*
+  - key: sourceNotes
+    label: 原図の備考
+    type: text
+    required: true
+  - key: source
+    label: ER図の出典
+    type: ref
+    required: true
+    idPatterns:
+    - FR-*
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-*
+  - key: remaining
+    label: 代替との差異・未確定条件
+    type: text
+    required: true
+constraints:
+- id: er-object-entity-objectName
+  match:
+  - node:
+      entity: er-object
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: entity
+  - of: x
+    path: objectName
+    empty: true
+  level: error
+  expect: absent
+  message: 添付ファイルには未記載のオブジェクト名や独立エンティティを補わず、通常オブジェクトには両方を記録してください。
+- id: er-object-file-array-objectName
+  match:
+  - node:
+      entity: er-object
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: file-array
+  - of: x
+    path: objectName
+    empty: false
+  level: error
+  expect: absent
+  message: 添付ファイルには未記載のオブジェクト名や独立エンティティを補わず、通常オブジェクトには両方を記録してください。
+- id: er-object-entity-modelEntity
+  match:
+  - node:
+      entity: er-object
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: entity
+  - of: x
+    path: modelEntity
+    empty: true
+  level: error
+  expect: absent
+  message: 添付ファイルには未記載のオブジェクト名や独立エンティティを補わず、通常オブジェクトには両方を記録してください。
+- id: er-object-file-array-modelEntity
+  match:
+  - node:
+      entity: er-object
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: file-array
+  - of: x
+    path: modelEntity
+    empty: false
+  level: error
+  expect: absent
+  message: 添付ファイルには未記載のオブジェクト名や独立エンティティを補わず、通常オブジェクトには両方を記録してください。
+- id: er-object-no-duplicate-item
+  match:
+  - node:
+      entity: catalog-item
+      bind: i
+  - edge:
+      via: dataItem
+      dir: in
+  - node:
+      entity: er-object
+      bind: x
+  where:
+  - of: i
+    path: kind
+    equals: data
+  count:
+    min: 0
+    max: 1
+  level: error
+  message: 同じデータ目録へER図の対応を重複させないでください。原図にない目録へ対応を強制しません。
+- id: er-object-needs-specifications
+  match:
+  - node:
+      entity: er-object
+      bind: x
+  where:
+  - of: x
+    path: specifications
+    empty: true
+  level: error
+  expect: absent
+  message: ER図の対応には関連要求を1件以上指定してください。

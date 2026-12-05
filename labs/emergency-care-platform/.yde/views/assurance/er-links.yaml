@@ -1,0 +1,52 @@
+id: er-links
+name: ER図の関係線
+rows:
+  idPattern: ERR-*
+  schemaIds:
+  - er-relation
+columns:
+- label: 原図の1側
+  path: one
+  schemaId: er-relation
+- label: 原図のN側
+  path: many
+  schemaId: er-relation
+- label: 原図の多重度
+  path: sourceCardinality
+  schemaId: er-relation
+- label: 原図の最小件数
+  path: minimum
+  schemaId: er-relation
+- label: 原図の削除連鎖
+  path: deletion
+  schemaId: er-relation
+- label: モデルの対応方式
+  path: binding
+  schemaId: er-relation
+- label: N側の原項目
+  path: sourceField
+  schemaId: er-relation
+- label: 実在する項目定義
+  path: modelField
+  schemaId: er-relation
+- label: 生成入力の所有エンティティID
+  path: modelEntity
+  schemaId: er-relation
+- label: 所有エンティティ内の項目キー
+  path: modelKey
+  schemaId: er-relation
+- label: 関連する要求
+  path: specifications
+  schemaId: er-relation
+- label: 関連する差異
+  path: gaps
+  schemaId: er-relation
+- label: ER図の出典
+  path: source
+  schemaId: er-relation
+- label: 照合記録
+  path: review
+  schemaId: er-relation
+- label: 代替との差異・未確定条件
+  path: remaining
+  schemaId: er-relation

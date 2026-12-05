@@ -37,7 +37,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 利用者の本人性・所属、電話合意の事実、医療機関・管理者のアクセス権を担保する。
 
-対象仕様: [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R65](../catalog/specifications/SPEC-R65.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml)
+対象仕様: [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R65](../catalog/specifications/SPEC-R65.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) [SPEC-R135](../catalog/specifications/SPEC-R135.yaml)
 
 分類の根拠: 医療機関IDと電話合意は申告値で、実認証・認可には接続していない。YDE一般の表現不能とは断定しない。
 
@@ -45,9 +45,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: confirm-case withdraw-case register-response
 
-残る差異: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。 ログイン状態による入口と共通ログアウトを追加照合したが、二要素認証とセッション失効は未接続。
+残る差異: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。 ログイン状態による入口と共通ログアウトを追加照合したが、二要素認証とセッション失効は未接続。 医療機関が救急隊の入力内容を変更できないことも全編集経路で未確認。
 
-根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/05-architecture-er.pdf](../sources/originals/05-architecture-er.pdf) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml)
+根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/05-architecture-er.pdf](../sources/originals/05-architecture-er.pdf) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml)
 
 確認先: 依頼者・後続設計担当
 
@@ -237,9 +237,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: care-case
 
-残る差異: 年齢の基準時点と閏日、性別・JCSの全選択肢、EVM各桁の許容範囲は依頼者または実証時の設定等による追加確認が必要。GCSの3桁形式のみをEVM検証の代替にしている。参照中の削除方針はDEC-06の実験条件のまま。
+残る差異: 年齢の基準時点と閏日、性別・JCSの全選択肢、EVM各桁の許容範囲は依頼者または実証時の設定等による追加確認が必要。GCSの3桁形式のみをEVM検証の代替にしている。参照中の削除方針はDEC-06の実験条件のまま。 ER図の1:Nから最小件数・必須性・削除連鎖は確定しない。参照中マスタの削除拒否は実験条件として維持する。
 
-根拠・再現手順: [assurance/decisions/DEC-08.yaml](../assurance/decisions/DEC-08.yaml) [assurance/tests/suites/input-rules.yaml](../assurance/tests/suites/input-rules.yaml)
+根拠・再現手順: [assurance/decisions/DEC-08.yaml](../assurance/decisions/DEC-08.yaml) [assurance/tests/suites/input-rules.yaml](../assurance/tests/suites/input-rules.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml)
 
 確認先: 依頼者・資料照合担当
 
@@ -261,9 +261,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: register-emergency-qr update-emergency-qr
 
-残る差異: QR生成・デコード・URLと画像の一致・紙媒体との一致・フォーム起動と編集禁止は未実装。付属SVGは代用品であり、QRを読み取れることの証跡ではない。YDE本体の拡張は行わず後続の生成・外部連携で判断する。
+残る差異: QR生成・デコード・URLと画像の一致・紙媒体との一致・フォーム起動と編集禁止は未実装。付属SVGは代用品であり、QRを読み取れることの証跡ではない。YDE本体の拡張は行わず後続の生成・外部連携で判断する。 原図の旧名称・QRコードURL・実証中のQR画像要求を別々に保持する。
 
-根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml)
+根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml)
 
 確認先: 後続設計担当
 
@@ -285,9 +285,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: register-hospital-user update-hospital-user delete-hospital-user
 
-残る差異: 認証ユーザーの発行・失効、パスワード、二要素認証、管理者の認可は未接続。台帳削除を実ユーザーの失効と同一視しない。 再設定メールの受信と変更後パスワードの入力も未実現。
+残る差異: 認証ユーザーの発行・失効、パスワード、二要素認証、管理者の認可は未接続。台帳削除を実ユーザーの失効と同一視しない。 再設定メールの受信と変更後パスワードの入力も未実現。 原図の医療機関応対者はユーザー作成のために保持する情報で、YDEの模擬台帳や実認証ユーザーとの同一性は未確定。
 
-根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml)
+根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml)
 
 確認先: 後続設計担当
 
@@ -572,6 +572,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) | true | 確定した医療機関だけが受入確定を取り下げる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) | true | 医療機関サイトURLからログイン状態では搬送先調整中の患者一覧（ホーム）、ログアウト状態ではログイン画面へ進む。ログイン押下後は二要素認証の完了時にホームへ遷移する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) | true | 医療機関サイトのログイン後の各画面で、ヘッダーのユーザアイコン「ログアウト」からログイン画面へ遷移できる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R135](../catalog/specifications/SPEC-R135.yaml) | true | 医療機関による患者情報の更新は受入確定等の搬送管理の更新として扱い、救急隊が入力した情報を変更しない。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | true | 確定後は確定した医療機関だけが患者情報を参照できる。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | true | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) | true | 障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |

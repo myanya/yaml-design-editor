@@ -1,0 +1,10 @@
+id: FR-ER-02
+title: ER図の受入可否
+source: SRC-05
+pdfPage: 2
+printedPage: '2'
+location: ER図・受入可否の枠と備考・代表セクション/項目
+disposition: reference
+review: reviewed
+reason: Salesforceカスタムオブジェクト。対象患者と医療機関に結び付く。
+notes: DEC-21。原図の代表項目の転記とモデルの代替を区別する。最小件数・削除連鎖・全物理項目は未指定。

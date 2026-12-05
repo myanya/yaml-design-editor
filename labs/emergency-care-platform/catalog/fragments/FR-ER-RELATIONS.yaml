@@ -1,0 +1,10 @@
+id: FR-ER-RELATIONS
+title: ER図の6関係線と代表項目・非管理テーブルの凡例
+source: SRC-05
+pdfPage: 2
+printedPage: '2'
+location: ER図の凡例・6本の関連線・上段説明・下段注記
+disposition: reference
+review: reviewed
+reason: 患者-ファイル、患者-受入可否、医療機関-患者/受入可否/通知先/応対者を1:Nとして照合。代表セクション・代表項目であり、非管理テーブルは含めない。
+notes: DEC-21。非管理テーブルの省略は一時情報の保存禁止ではない。多重度から最小件数・必須・削除連鎖を補わない。

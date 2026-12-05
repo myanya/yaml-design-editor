@@ -1,7 +1,8 @@
 id: ITEM-DATA-02
 title: 受入可否
 kind: data
-description: 患者と医療機関ごとの回答。care-responseへ対応。 別紙1の項目列挙を起点とした目録。別紙3のER図全件との照合完了を意味しない。
+description: 受入可否の原図の構造・代表項目・関係をER-02で照合。YDEの回答IDは患者と医療機関から組み立てる実験規則。原図の内部IDの採番方式・回答の一意制約と同一とはしない。
 sources:
 - FR-F-1-2-6-1
 - FR-F-1-2-7-1
+- FR-ER-02

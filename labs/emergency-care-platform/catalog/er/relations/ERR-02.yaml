@@ -1,0 +1,19 @@
+id: ERR-02
+title: 患者情報 → 受入可否
+one: ER-01
+many: ER-02
+sourceCardinality: 1:N
+minimum: unspecified
+deletion: unspecified
+binding: reference
+modelField: care-response.caseId
+modelEntity: care-response
+modelKey: caseId
+specifications:
+- SPEC-R04
+- SPEC-R05
+gaps: []
+source: FR-ER-RELATIONS
+review: DEC-21
+remaining: 凡例と線の丸印をN側として照合。最小件数・NULL許可・参照中削除・連鎖削除は図から確定しない。YDEのrequiredや参照中削除拒否を原図の制約として逆輸入しない。
+sourceField: ERF-11

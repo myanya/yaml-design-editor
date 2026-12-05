@@ -1,0 +1,40 @@
+id: er-fields
+name: ER図の代表項目
+rows:
+  idPattern: ERF-*
+  schemaIds:
+  - er-field
+columns:
+- label: 所属するデータ単位
+  path: object
+  schemaId: er-field
+- label: 原図の代表セクション
+  path: section
+  schemaId: er-field
+- label: 原図での役割
+  path: sourceRole
+  schemaId: er-field
+- label: 項目の対応方式
+  path: binding
+  schemaId: er-field
+- label: 実在する項目定義
+  path: modelField
+  schemaId: er-field
+- label: 生成入力のエンティティID
+  path: modelEntity
+  schemaId: er-field
+- label: エンティティ内の項目キー
+  path: modelKey
+  schemaId: er-field
+- label: 定義原本
+  path: definitionFile
+  schemaId: er-field
+- label: ER図の出典
+  path: source
+  schemaId: er-field
+- label: 照合記録
+  path: review
+  schemaId: er-field
+- label: 代替との差異・未確定条件
+  path: remaining
+  schemaId: er-field

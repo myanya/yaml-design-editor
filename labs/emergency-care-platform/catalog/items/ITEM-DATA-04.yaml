@@ -1,7 +1,8 @@
 id: ITEM-DATA-04
 title: 救急隊QRコード
 kind: data
-description: 救急隊・車両・QR画像・URLのレコードをemergency-qrで模擬する。QR生成・読取はGAP-10に残る。ER図の消防本部/消防署と機能一覧の救急隊への変更を区別する。
+description: 救急隊QRコードの原図の構造・代表項目・関係をER-04で照合。消防本部/消防署は別紙1で救急隊へ変更。QRコードURLとQR画像を同一視しない。図に患者情報との関連線はなく、team参照は代替モデル側の構造。
 sources:
 - FR-F-2-2-1-1
 - FR-FIELD-ER
+- FR-ER-04

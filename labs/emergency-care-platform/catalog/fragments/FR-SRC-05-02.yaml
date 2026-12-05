@@ -4,7 +4,7 @@ source: SRC-05
 pdfPage: 2
 printedPage: 未確認（PDFページで特定）
 location: SRC-05 PDF 2ページ
-disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
-notes: ' DEC-10で運用支援の該当箇所を描画・本文照合。台帳と実認証、QR画像とURLの関係を区別した。ページ全体の分解完了を意味しない。'
+disposition: reference
+review: reviewed
+reason: DEC-21で全8データ単位・28代表項目・6関係線と、代表項目・非管理テーブル省略の凡例を照合した。
+notes: 最小件数・削除連鎖・全物理項目は図に未指定。ER-01〜08、ERF-01〜28、ERR-01〜06に原文と代替モデルの対応を保持する。

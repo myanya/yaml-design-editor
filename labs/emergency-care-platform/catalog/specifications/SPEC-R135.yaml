@@ -1,0 +1,11 @@
+id: SPEC-R135
+title: 医療機関による救急隊入力内容の変更禁止
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-ARCH-EDIT-BOUNDARY
+statement: 医療機関による患者情報の更新は受入確定等の搬送管理の更新として扱い、救急隊が入力した情報を変更しない。
+acceptance: 医療機関の権限で患者入力の氏名・生年月日・主訴・救急隊情報等を変更できないことを、画面・直接参照・API等の経路で確認する。確定・取り下げによる搬送状態/搬送先の変更と区別する。
+notes: 原注記の受入確定と、別紙2の取り下げをDEC-21で読み合わせる。既存の操作が入力値を変更しないことだけでは、編集経路全体の認可を充足したとは扱わない。

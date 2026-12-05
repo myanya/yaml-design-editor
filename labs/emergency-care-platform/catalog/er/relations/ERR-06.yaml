@@ -1,0 +1,20 @@
+id: ERR-06
+title: 医療機関 → 医療機関応対者
+one: ER-03
+many: ER-07
+sourceCardinality: 1:N
+minimum: unspecified
+deletion: unspecified
+binding: reference
+modelField: care-platform.hospitalUsers
+modelEntity: hospital-user
+modelKey: hospital
+specifications:
+- SPEC-R47
+- SPEC-R48
+gaps:
+- GAP-11
+source: FR-ER-RELATIONS
+review: DEC-21
+remaining: 凡例と線の丸印をN側として照合。最小件数・NULL許可・参照中削除・連鎖削除は図から確定しない。YDEのrequiredや参照中削除拒否を原図の制約として逆輸入しない。
+sourceField: ERF-27

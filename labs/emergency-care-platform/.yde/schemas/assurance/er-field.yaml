@@ -1,0 +1,227 @@
+id: er-field
+name: ER図の代表項目
+kind: document
+match: catalog/er/fields/*.yaml
+filePattern: catalog/er/fields/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: er-field
+    defines: true
+  fields:
+  - key: id
+    label: 対応ID
+    type: id
+    required: true
+    pattern: ERF-[0-9]{2}
+  - key: title
+    label: 原資料の名称
+    type: line
+    required: true
+    role: title
+  - key: object
+    label: 所属するデータ単位
+    type: ref
+    required: true
+    idPatterns:
+    - ER-*
+    relation: er-field-object
+  - key: section
+    label: 原図の代表セクション
+    type: line
+    required: true
+  - key: sourceRole
+    label: 原図での役割
+    type: enum
+    required: true
+    values:
+    - value: value
+      label: 代表値
+    - value: reference
+      label: 関連線の項目
+    - value: system-id
+      label: 自動設定のID
+  - key: binding
+    label: 項目の対応方式
+    type: enum
+    required: true
+    values:
+    - value: alternative
+      label: 代替の保持先あり
+    - value: unmapped
+      label: 保持先なし
+  - key: modelField
+    label: 実在する項目定義
+    type: ref
+    idPatterns:
+    - '*'
+    relation: er-model-field
+  - key: modelEntity
+    label: 生成入力のエンティティID
+    type: line
+  - key: modelKey
+    label: エンティティ内の項目キー
+    type: line
+  - key: definitionFile
+    label: 定義原本
+    type: file
+  - key: source
+    label: ER図の出典
+    type: ref
+    required: true
+    idPatterns:
+    - FR-*
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-*
+  - key: remaining
+    label: 代替との差異・未確定条件
+    type: text
+    required: true
+constraints:
+- id: er-field-alternative-modelField
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: alternative
+  - of: x
+    path: modelField
+    empty: true
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-unmapped-modelField
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: unmapped
+  - of: x
+    path: modelField
+    empty: false
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-alternative-modelEntity
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: alternative
+  - of: x
+    path: modelEntity
+    empty: true
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-unmapped-modelEntity
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: unmapped
+  - of: x
+    path: modelEntity
+    empty: false
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-alternative-modelKey
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: alternative
+  - of: x
+    path: modelKey
+    empty: true
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-unmapped-modelKey
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: unmapped
+  - of: x
+    path: modelKey
+    empty: false
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-alternative-definitionFile
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: alternative
+  - of: x
+    path: definitionFile
+    empty: true
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-unmapped-definitionFile
+  match:
+  - node:
+      entity: er-field
+      bind: x
+  where:
+  - of: x
+    path: binding
+    equals: unmapped
+  - of: x
+    path: definitionFile
+    empty: false
+  level: error
+  expect: absent
+  message: 項目の対応方式と実在する参照・エンティティ・キー・定義原本を揃えてください。
+- id: er-field-owner
+  match:
+  - node:
+      entity: er-field
+      bind: f
+  - edge:
+      via: object
+  - node:
+      entity: er-object
+      bind: o
+  where:
+  - of: f
+    path: binding
+    equals: alternative
+  check:
+  - eq:
+    - of: f
+      path: modelEntity
+    - of: o
+      path: modelEntity
+  level: error
+  message: 代表項目のモデルの所有エンティティは所属データ単位と一致させてください。

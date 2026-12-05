@@ -6,8 +6,8 @@ order: 5007
 breakdown: defined
 status: done
 owner: Codex
-summary: 26操作・13閲覧と要求の210組、22差異と要求の138組を追跡する。全16原画面の17契約・59確認計画を要求から逆引きできる。認証操作の未接続を維持する。
-nextAction: モデル・要求・画面契約を追加/変更するたびに対応と検証を更新する。
+summary: 26操作・13閲覧と要求の216組、22差異と要求の139組を追跡。17画面契約・ER図の8単位/28項目/6関係・60確認計画を要求やデータ目録から辿れる。
+nextAction: モデル・要求・原資料の対応を追加/変更するたびに台帳と検証を更新する。
 evidence:
 - assurance/capabilities/CAP-A01.yaml
 - .yde/schemas/assurance/dashboard-capability.yaml
@@ -15,6 +15,8 @@ evidence:
 - assurance/tests/suites/traceability.yaml
 - output/operation-traceability.md
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-21.yaml
+- output/er-mapping.md
 references:
 - GAP-03
 - GAP-08

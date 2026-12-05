@@ -43,3 +43,12 @@ sections:
 - id: screens
   label: 画面の表示・遷移とモデルの対応
   view: screen-contract-index
+- id: er-objects
+  label: ER図のデータ単位と代替
+  view: er-objects
+- id: er-fields
+  label: ER図の代表項目と保持先
+  view: er-fields
+- id: er-links
+  label: ER図の関係線と未指定条件
+  view: er-links

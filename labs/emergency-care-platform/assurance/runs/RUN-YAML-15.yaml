@@ -1,0 +1,11 @@
+id: RUN-YAML-15
+title: ER図の構造と患者入力変更禁止の追加後の全件検証
+recordedAt: '2026-12-05T20:32:36'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 4aafe45201b78dcde1e247eb5d71411fd4ae89891e3b1dc2cf163f03a5137a83
+evidence: assurance/evidence/yaml-tests-15.json
+command: scratchpad/emergency-care-er/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-er/final.json
+scope: ER照合19、認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26の計335手順と検証器の負例5ケース。ER図8データ単位・28代表項目・6関係の保持先・参照型をYDE生成入力へ照合し、所属・関係方向・架空の定義参照・未指定の最小件数・ファイルへの架空エンティティの補完等を拒否する。原図は代表項目で、非管理テーブルを省略。最小件数・削除連鎖、患者内部IDと患者番号の同一性、応対者と認証ユーザーの同一性は確定しない。業務モデルは変更せず、既存131判定と39件の実行状態を維持し39評価の証跡を更新。SPEC-R135の患者入力変更禁止は未充足・未実行。132評価は充足18・部分21・未充足70・保留8・未評価15。60確認計画は未実施。26操作・13閲覧と要求216組、22差異と仕様139組、16原画面17契約と6コマンド対応を維持する。WP-20-04は対象資料の画面・入力・ER照合の完了で、全仕様の充足や専用UIの受入ではない。元9資料と追加9ファイルのハッシュを照合。全3目標と外部基準4件の採用合意は未完了。構造検証は全物理項目・認可・実認証・メール・公開ページ・実通話・外部基準全条項の確認の実績ではない。今回のGUI個別クリックは未実施。SDK要望UX-398は未実装のバックログで実行証跡対象外。

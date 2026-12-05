@@ -1,0 +1,13 @@
+id: ERF-15
+title: メールアドレス
+object: ER-03
+section: 基本情報
+sourceRole: value
+binding: alternative
+modelField: care-platform.hospitals
+modelEntity: hospital
+modelKey: email
+definitionFile: .yde/schemas/business/care-types.yaml
+source: FR-ER-03
+review: DEC-21
+remaining: 図は代表項目で、型・長さ・必須性・候補値の全設定は示していない。代替の保持先の存在を原仕様への充足としない。

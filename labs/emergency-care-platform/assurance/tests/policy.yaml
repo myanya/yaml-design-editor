@@ -1,5 +1,6 @@
 suites:
 - assurance/tests/suites/gap-management.yaml
+- assurance/tests/suites/er-mapping.yaml
 - assurance/tests/suites/access-contracts.yaml
 - assurance/tests/suites/action-contracts.yaml
 - assurance/tests/suites/list-contracts.yaml

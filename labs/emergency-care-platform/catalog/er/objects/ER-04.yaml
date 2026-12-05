@@ -1,0 +1,18 @@
+id: ER-04
+title: 救急隊QRコード
+dataItem: ITEM-DATA-04
+sourceKind: custom
+binding: entity
+modelDefinition: care-platform.emergencyQrCodes
+specifications:
+- SPEC-R40
+- SPEC-R49
+- SPEC-R50
+gaps:
+- GAP-10
+sourceNotes: Salesforceカスタムオブジェクト。QR読取時に消防本部/消防署・救急車車両番号を呼び出す。
+source: FR-ER-04
+review: DEC-21
+remaining: 消防本部/消防署は別紙1で救急隊へ変更。QRコードURLとQR画像を同一視しない。図に患者情報との関連線はなく、team参照は代替モデル側の構造。
+objectName: 救急隊QRコードオブジェクト
+modelEntity: emergency-qr

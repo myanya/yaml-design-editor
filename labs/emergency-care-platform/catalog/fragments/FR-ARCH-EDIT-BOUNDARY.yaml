@@ -1,0 +1,11 @@
+id: FR-ARCH-EDIT-BOUNDARY
+title: 医療機関による患者情報の参照・更新の範囲
+source: SRC-05
+pdfPage: 1
+printedPage: '1'
+location: システム全体構成・医療機関から患者情報への「参照・更新」矢印下の注記
+disposition: adopt
+review: reviewed
+excerpt: 更新は「受入確定」時のレコードのステータス変更を指し、救急隊が入力した情報の変更は行わない
+notes: DEC-21。取り下げによる状態・搬送先の更新は別紙2と既存SPEC-R10で追跡する。認可の実現とは区別する。
+reason: 患者情報への更新矢印の意味を注記で限定しているため、変更禁止を独立の確認条件として採用する。

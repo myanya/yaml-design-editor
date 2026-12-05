@@ -1,0 +1,49 @@
+id: er-objects
+name: ER図のデータ単位
+rows:
+  idPattern: ER-*
+  schemaIds:
+  - er-object
+columns:
+- label: データ目録
+  path: dataItem
+  schemaId: er-object
+- label: 原図の種別
+  path: sourceKind
+  schemaId: er-object
+- label: 原図のオブジェクト名
+  path: objectName
+  schemaId: er-object
+- label: 名称変更前の標準オブジェクト
+  path: baseObject
+  schemaId: er-object
+- label: 原図のレコードタイプ
+  path: recordType
+  schemaId: er-object
+- label: モデルの対応方式
+  path: binding
+  schemaId: er-object
+- label: YDE定義への参照
+  path: modelDefinition
+  schemaId: er-object
+- label: 生成入力のエンティティID
+  path: modelEntity
+  schemaId: er-object
+- label: 関連する要求
+  path: specifications
+  schemaId: er-object
+- label: 関連する差異
+  path: gaps
+  schemaId: er-object
+- label: 原図の備考
+  path: sourceNotes
+  schemaId: er-object
+- label: ER図の出典
+  path: source
+  schemaId: er-object
+- label: 照合記録
+  path: review
+  schemaId: er-object
+- label: 代替との差異・未確定条件
+  path: remaining
+  schemaId: er-object

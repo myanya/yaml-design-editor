@@ -23,6 +23,7 @@ body: |
   | UX-395 | 同じ項目でも患者・自院・他院の文脈が異なる | 所有型・選別・未確定の条件を保持 |
   | UX-396 | ボタンの表記から処理や確定時点を推測 | 遷移・実行操作・原文の判断状態を分ける |
   | UX-397 | 患者画面の段階を認証/公開画面へ誤適用 | 対象外・未指定・未接続の区別と共通画面の保持 |
+  | UX-398 | 製品の論理ERをモデルの物理構造と同一視 | 原構造・代替対応・未指定の条件を別々に保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -331,6 +332,41 @@ body: |
   期待する診断: 患者データ段階の対象外へ患者の入力/表示項目を割り当てた矛盾、未実装の認証を既存CRUDへ自動接続する誤りを指摘する。未知の段階・対象外・未実行を区別し、空配列を実行操作不要や充足に変換しない。両役割で原画面を共有しても、入口のフッター位置や認証条件を一律にしない。
   完了条件: 明示した対象外と未接続の理由を普通のYAMLと差異・確認計画へ出力できる。未知値は診断し、対象外の段階を要求の対象外やアクセス制御の実現と混同しない。SDKなしでもYDEの制約・逆引き・レポートが働く。
   現物: [ログイン](../labs/emergency-care-platform/catalog/screens/SCREEN-15.yaml)、[再設定](../labs/emergency-care-platform/catalog/screens/SCREEN-16.yaml)、[公開ポリシー](../labs/emergency-care-platform/catalog/screens/SCREEN-17.yaml)、[資料照合](../labs/emergency-care-platform/assurance/decisions/DEC-20.yaml)。
+
+  #### 15. 原図の論理構造と代替モデルを分ける（UX-398）
+
+  原図の通知先は1つのオブジェクトの2レコードタイプだが、YDEでは救急隊と医療機関の別型・保有配列で扱う。医療機関応対者はユーザー作成用の情報で、実認証ユーザーと同一とは確定していない。原図の内部IDを業務上の患者番号へ自動的に統合しない。
+
+  ```python
+  phones = SourceObject('通知受信用電話番号', fields=RepresentativeFields(...))
+  phones.record_type('救急隊レコードタイプ').bind(
+      Entity('emergency-phone'), as_alternative='別型・別の保有配列で代替')
+  Relation(one=hospital, many=response, cardinality='1:N',
+      minimum=Unspecified(), deletion=Unspecified()).bind(response.field('hospital'))
+  SourceId('患者情報ID').bind(case.field('id'),
+      as_alternative='原内部ID・患者番号との同一性は未確定')
+  ```
+
+  現在のYAML例。原図の方向とモデルが持つ参照の方向を別々に指定する。
+
+  ```yaml
+  id: ERR-03
+  one: ER-03                 # 原図の医療機関
+  many: ER-01                # 原図の患者情報
+  sourceCardinality: 1:N
+  minimum: unspecified
+  deletion: unspecified
+  binding: reference
+  modelField: care-case.destination
+  modelEntity: care-case     # 参照はN側が持つ
+  modelKey: destination
+  ```
+
+  診断したい例: 1:Nだけを根拠に必須や連鎖削除を生成する、代表項目にないバイタルを削除する、ファイルに原図未記載のIDを補う、応対者を認証アカウントとする、QRの原ID名「救急車QRコードID」を無断で改名する、参照の所有者を1側へ逆転する。SDKは原構造・代替・未指定を区別し、判断が必要な候補を示す。
+
+  完了条件: 原図の名称・所在・省略範囲を保持した通常のYAMLと、代替モデルへの対応・未確定理由を出力できる。SDKなしでもYDEの検証・逆引き・レポートが使え、対応先の存在から充足や認可の実現を自動判定しない。
+
+  現物: [データ単位](../labs/emergency-care-platform/catalog/er/objects/ER-05.yaml)、[内部ID](../labs/emergency-care-platform/catalog/er/fields/ERF-09.yaml)、[関係線](../labs/emergency-care-platform/catalog/er/relations/ERR-03.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-21.yaml)。
 
   #### 次に設計するときの判断点
 

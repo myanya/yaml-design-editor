@@ -1,6 +1,7 @@
 id: ITEM-DATA-08
 title: ファイル（添付画像）
 kind: data
-description: ER図で患者情報から1:Nの添付関係として示される。モデルはcare-case.imagesのファイル参照配列で、実アップロード・ファイル保護・候補選択の実現ではない。
+description: ファイル（添付画像）の原図の構造・代表項目・関係をER-08で照合。care-case.imagesのファイル参照配列で代替。独立したファイルエンティティ・アップロード・保護・共有・削除連鎖の実現とはしない。
 sources:
 - FR-FIELD-ER
+- FR-ER-08

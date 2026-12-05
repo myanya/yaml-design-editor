@@ -1,0 +1,11 @@
+id: AS-R135
+title: 医療機関による救急隊入力内容の変更禁止
+specification: SPEC-R135
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-01
+rationale: 業務操作の変更対象は限定されるが、医療機関の本人確認と全編集経路の権限制御は未接続。モデルの項目対応・構造検証を変更禁止の実効性の証跡としない。

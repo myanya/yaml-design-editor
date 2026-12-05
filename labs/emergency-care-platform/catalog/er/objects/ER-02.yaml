@@ -1,0 +1,17 @@
+id: ER-02
+title: 受入可否
+dataItem: ITEM-DATA-02
+sourceKind: custom
+binding: entity
+modelDefinition: care-response
+specifications:
+- SPEC-R04
+- SPEC-R05
+- SPEC-R06
+gaps: []
+sourceNotes: Salesforceカスタムオブジェクト。対象患者と医療機関に結び付く。
+source: FR-ER-02
+review: DEC-21
+remaining: YDEの回答IDは患者と医療機関から組み立てる実験規則。原図の内部IDの採番方式・回答の一意制約と同一とはしない。
+objectName: 受入可否オブジェクト
+modelEntity: care-response

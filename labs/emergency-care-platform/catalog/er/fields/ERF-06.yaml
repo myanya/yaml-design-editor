@@ -1,0 +1,13 @@
+id: ERF-06
+title: 救急車車両番号
+object: ER-01
+section: 救急隊情報
+sourceRole: value
+binding: alternative
+modelField: care-case.vehicle
+modelEntity: care-case
+modelKey: vehicle
+definitionFile: .yde/schemas/business/care-case.yaml
+source: FR-ER-01
+review: DEC-21
+remaining: 図は代表項目で、型・長さ・必須性・候補値の全設定は示していない。代替の保持先の存在を原仕様への充足としない。

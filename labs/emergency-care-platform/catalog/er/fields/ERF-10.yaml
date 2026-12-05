@@ -1,0 +1,13 @@
+id: ERF-10
+title: 受入可否
+object: ER-02
+section: 受入可否情報
+sourceRole: value
+binding: alternative
+modelField: care-response.answer
+modelEntity: care-response
+modelKey: answer
+definitionFile: .yde/schemas/business/care-response.yaml
+source: FR-ER-02
+review: DEC-21
+remaining: 図は代表項目で、型・長さ・必須性・候補値の全設定は示していない。代替の保持先の存在を原仕様への充足としない。

@@ -1,0 +1,20 @@
+id: ERR-01
+title: 患者情報 → ファイル（添付画像）
+one: ER-01
+many: ER-08
+sourceCardinality: 1:N
+minimum: unspecified
+deletion: unspecified
+binding: file-array
+modelField: care-case.images
+modelEntity: care-case
+modelKey: images
+specifications:
+- SPEC-R93
+- SPEC-R107
+gaps:
+- GAP-03
+- GAP-04
+source: FR-ER-RELATIONS
+review: DEC-21
+remaining: 凡例と線の丸印をN側として照合。最小件数・NULL許可・参照中削除・連鎖削除は図から確定しない。YDEのrequiredや参照中削除拒否を原図の制約として逆輸入しない。 ファイルは配列で代替し、独立したファイルIDや患者への逆参照項目を補わない。

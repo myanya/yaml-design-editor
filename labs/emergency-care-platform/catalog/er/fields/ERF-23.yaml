@@ -1,0 +1,13 @@
+id: ERF-23
+title: 電話番号
+object: ER-06
+section: 基本情報
+sourceRole: value
+binding: alternative
+modelField: care-platform.hospitalPhones
+modelEntity: hospital-phone
+modelKey: number
+definitionFile: .yde/schemas/business/care-types.yaml
+source: FR-ER-06
+review: DEC-21
+remaining: 図は代表項目で、型・長さ・必須性・候補値の全設定は示していない。代替の保持先の存在を原仕様への充足としない。
