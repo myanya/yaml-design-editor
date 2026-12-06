@@ -26,6 +26,7 @@ body: |
   | UX-399 | 原行に参照があっても備考・例外が未分解 | 条件ごとの処置・末端仕様・未処理の担当と次の確認 |
   | UX-398 | 製品の論理ERをモデルの物理構造と同一視 | 原構造・代替対応・未指定の条件を別々に保持 |
   | UX-401 | イベント別の本文項目と業務日時を同一視 | 出典付きのイベント契約・状態変更前の値・未指定条件を保持 |
+  | UX-402 | 対象者の〇を閲覧権限と見なし、IDなし業務を落とす | 列記号・役割の用途・業務行の位置・未照合を保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -464,3 +465,36 @@ body: |
 
   出力は現行の仕様カタログと確認計画のYAMLにする。形式が同じ項目でも、資料上の意味・イベント・状態変更前後を保持する。本文の契約、模擬通知レコード、実配信、画面/端末での受信確認を別の到達状態として扱う。
   完了条件: 4イベントの必須項目を欠落/混同なく出力し、別時刻・別医療機関を入れた負例を示す。例外「+」と未指定条件を保持し、SDKで生成しただけで評価を充足・実行済みにしない。古い通知を現在の患者状態から再解釈しない。
+
+  #### 18. 列の表記と解釈の用途を分ける（UX-402）
+
+  別紙1の原機能2-4-1-1は、対象者欄では管理者が〇、L3説明では救急隊・医療機関へポリシーを提示する。原画面の利用者を管理者だけに限定する入力へ自動変換しない。また1-1-2-9は画面IDが「ー」でも、機能概要には入力画面から確認画面への遷移がある。空欄、長音記号「ー」、対象者欄のハイフン「-」を同じ値へ潰さない。
+
+  ```python
+  # 提案: 原記号と解釈の用途を別に持つ。roleに閲覧権限の意味を付けない。
+  row = SourceRow(page=6, data_row=12, function_id=Literal('2-4-1-1'))
+  row.cell('対象者.管理者', Literal('〇')).bind(admin.ref(), meaning='原列の対象者')
+  row.description('救急隊・医療機関に対してプライバシーポリシーを提示する')
+  row.semantic_review.pending(owner='仕様担当', next_action='既存の受入条件と照合')
+  # 機能IDなしでも、行位置と原L3 IDから業務を保持する。
+  SourceRow(page=2, data_row=13, function_id=Literal('ー')).business(
+      original_id='1-2-1', classification='システム処理を含まない業務')
+  ```
+
+  現在のYAMLの抜粋（位置・説明・担当等の他の必須項目は省略）:
+
+  ```yaml
+  id: BC-P06-R12
+  functionId: 2-4-1-1
+  rescueMark: '-'
+  hospitalMark: '-'
+  adminMark: 〇
+  markedRoles: [ITEM-ROLE-3]
+  descriptionReview: pending
+  ```
+
+  診断したい例: 上記のmarkedRolesを提示先のITEM-ROLE-1へ差し替える、原画面IDが長音記号の行に推定画面を埋める、機能IDなしの電話業務を捨てる、機能への参照だけでL3説明も照合済みにする。転記済み・意味の照合待ち・システム外という処置を、実装評価とは別に扱う。
+
+  完了条件: 行位置・原ID・記号・列名・転記/解釈の区別を普通のYAMLへ出力できる。機能IDがない業務も安定して識別し、未照合には担当と次の確認を要求する。SDKなしでもYDEの検証・一覧・レポートを使え、役割や権限の意味を推測して変更しない。
+
+  現物: [提示側と提示先](../labs/emergency-care-platform/catalog/business-contexts/BC-P06-R12.yaml)、[架電の行](../labs/emergency-care-platform/catalog/business-contexts/BC-P02-R13.yaml)、[画面IDの長音記号](../labs/emergency-care-platform/catalog/business-contexts/BC-P02-R02.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-25.yaml)。

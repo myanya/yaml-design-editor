@@ -5,8 +5,8 @@ order: 1
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 144末端仕様と画面・入力・ERの対応を管理。抽出済み130条件の分解を完了し、対応122・将来案4・背景4・分解待ち0とした。全資料の監査・外部基準の合意は未完了。
-nextAction: WP-20-06とWP-10-02で対象外だった列・IDなし業務・報告書等を点検し、意味的な抜け・重複を確認する。
+summary: 144末端仕様と画面・入力・ERの対応を管理。抽出済み130条件の分解を完了し、対応122・将来案4・背景4・分解待ち0とした。全資料の監査・外部基準の合意は未完了。 WP-20-07で別紙1の57業務行の列を台帳化。電話業務2行を保持し、55説明の意味の照合待ちを管理する。
+nextAction: WP-20-06で55件のL3説明を既存の条件・受入条件と照合し、WP-10-02の報告書等の読み合わせを進める。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -14,6 +14,8 @@ evidence:
 - assurance/decisions/DEC-22.yaml
 - output/function-coverage.md
 - assurance/decisions/DEC-23.yaml
+- assurance/decisions/DEC-25.yaml
+- output/business-context-audit.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

@@ -1,0 +1,31 @@
+id: BC-P06-R09
+title: 2-3-2 救急隊通知受信用電話番号確認／2-3-2-1
+source: FR-F-2-3-2-1
+pdfPage: 6
+dataRow: 9
+l1Id: '2'
+l1Name: PF運用支援業務
+l2Id: 2-3
+l2Name: 通知受信用電話番号管理
+l3Id: 2-3-2
+l3Name: 救急隊通知受信用電話番号確認
+process: ITEM-PROCESS-2-3-2
+description: '救急隊がSMS通知を受信するための電話番号のマスタデータを確認し、必要に応じ
+
+  て修正・削除する'
+rescueMark: '-'
+hospitalMark: '-'
+adminMark: 〇
+markedRoles:
+- ITEM-ROLE-3
+functionId: 2-3-2-1
+functionKind: function
+functionReview: FREV-2-3-2-1
+screenId: ー
+screenName: ー
+screenKind: dash
+descriptionReview: pending
+reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
+owner: Codex（資料・仕様照合）
+nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
+review: DEC-25

@@ -1,0 +1,58 @@
+id: business-context-audit
+name: 別紙1の業務行・列の監査
+build:
+  rows:
+    $each:
+      $view: business-contexts
+    $build:
+      pdfPage:
+        $copy: values.PDFページ
+      dataRow:
+        $copy: values.業務行
+      process:
+        $copy: values.L3業務
+      description:
+        $copy: values.L3説明
+      rescueMark:
+        $copy: values.救急隊
+      hospitalMark:
+        $copy: values.医療機関
+      adminMark:
+        $copy: values.システム管理者
+      markedRoles:
+        $each: values.対象者欄の役割
+        $build:
+          id:
+            $copy: .
+      functionId:
+        $copy: values.原機能ID
+      functionKind:
+        $copy: values.機能の区分
+      functionReview:
+        $first:
+        - $copy: values.機能照合
+        - —
+      screenId:
+        $copy: values.原画面ID
+      screenName:
+        $copy: values.原画面名
+      screen:
+        $first:
+        - $copy: values.画面目録
+        - —
+      descriptionReview:
+        $map:
+          $copy: values.L3説明の処置
+        $using:
+          pending: 転記済み・意味の照合待ち
+          external: システム外の業務として保持
+      reason:
+        $copy: values.理由
+      owner:
+        $copy: values.担当
+      nextAction:
+        $copy: values.次の確認
+      id:
+        $copy: id
+template: business-context-audit.md
+output: output/business-context-audit.md

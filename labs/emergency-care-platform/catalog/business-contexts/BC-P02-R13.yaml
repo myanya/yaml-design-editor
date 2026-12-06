@@ -1,0 +1,28 @@
+id: BC-P02-R13
+title: 1-2-1 架電／機能IDなし
+source: FR-BIZ-1-2-1
+pdfPage: 2
+dataRow: 13
+l1Id: '1'
+l1Name: 搬送調整業務
+l2Id: 1-2
+l2Name: 搬送先調整
+l3Id: 1-2-1
+l3Name: 架電
+process: ITEM-PROCESS-1-2-1
+description: 登録した患者の管理番号を基に、医療機関に収容依頼の架電をする
+rescueMark: 〇
+hospitalMark: '-'
+adminMark: '-'
+markedRoles:
+- ITEM-ROLE-1
+functionId: ー
+functionKind: external
+screenId: ー
+screenName: ー
+screenKind: dash
+descriptionReview: external
+reason: 原資料がシステム処理を含まないと明記する電話業務。機能IDや実装の不足として数えない。
+owner: Codex（資料・仕様照合）
+nextAction: 後続の業務シナリオで、電話による合意と受入確定登録の境界を確認する。通話の自動化は原要求に加えない。
+review: DEC-25

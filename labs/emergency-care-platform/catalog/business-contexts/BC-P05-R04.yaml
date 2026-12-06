@@ -1,0 +1,31 @@
+id: BC-P05-R04
+title: 1-2-8 受入可否回答確認／1-2-8-1
+source: FR-F-1-2-8-1
+pdfPage: 5
+dataRow: 4
+l1Id: '1'
+l1Name: 搬送調整業務
+l2Id: 1-2
+l2Name: 搬送先調整
+l3Id: 1-2-8
+l3Name: 受入可否回答確認
+process: ITEM-PROCESS-1-2-8
+description: '医療機関から受入可否が回答されたとき、受入可否が回答された旨をSMS通知で
+
+  救急隊が受信し、収容依頼の架電先候補となる医療機関を確認する'
+rescueMark: 〇
+hospitalMark: '-'
+adminMark: '-'
+markedRoles:
+- ITEM-ROLE-1
+functionId: 1-2-8-1
+functionKind: function
+functionReview: FREV-1-2-8-1
+screenId: ー
+screenName: ー
+screenKind: dash
+descriptionReview: pending
+reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
+owner: Codex（資料・仕様照合）
+nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
+review: DEC-25

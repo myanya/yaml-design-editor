@@ -1,0 +1,14 @@
+id: FR-BIZ-1-2-1
+title: 業務 1-2-1 架電
+source: SRC-03
+pdfPage: 2
+printedPage: 2 / 6
+location: 業務仕様・機能仕様一覧／業務行13（ヘッダを除く）／L3・対象者・機能仕様
+originalId: SRC-03:business:1-2-1
+disposition: reference
+review: reviewed
+reason: 原資料がPFのシステム処理を含まない業務と明記する。業務の前提として保持し、システムの実装仕様を新設しない。
+excerpt: '登録した患者の管理番号を基に、医療機関に収容依頼の架電をする
+
+  機能仕様概要：（PFのシステム処理を含まない業務のため、機能なし）'
+notes: 機能ID・画面ID・画面名は長音記号。原L3 IDと行位置を保持する。

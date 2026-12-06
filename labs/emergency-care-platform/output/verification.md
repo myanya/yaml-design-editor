@@ -11,6 +11,7 @@
 | TEST-ACCESS-CONTRACTS ログイン・再設定・ポリシーの画面条件 | 12 | 12手順で既存認証仕様・入口/公開画面・未実施計画を逆引きし、段階と参照の矛盾を拒否する。実認証・再設定メール・セッション失効や公開画面の動作を実行した証跡ではない。 |
 | TEST-ACTION-CONTRACTS 回答・確定・取り下げ画面と実行ボタンの対応 | 9 | 9手順で確認画面・実行ボタン・共通の戻り/エラーの逆引きと再生成を確認し、閲覧への誤参照・表記判断の欠落・未知状態を拒否する。実画面やボタン文言の採用判断の証跡ではない。 |
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
+| TEST-BUSINESS-CONTEXT 別紙1の列転記とシステム外業務の保持 | 13 | 57行の位置・列・対象者記号・画面目録・機能照合と未照合の担当を検査する。55説明の意味の網羅や仕様の充足は証明しない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
 | TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
 | TEST-FUNCTION-COVERAGE 原機能行の条件照合と処置の整合 | 25 | 55機能行の130条件を、末端仕様対応122・分解照合待ち0・将来案4・背景4として管理する。追加12仕様の判定は未充足11・保留1、すべて未実行。条件の構造・対応の検査は全原文の網羅や実装の充足の証明ではない。 |
@@ -148,6 +149,19 @@
 | [CHECK-B-095 搬送状態と搬送先の不整合を検出: coordinating](../assurance/tests/suites/business.yaml) | validate | 2 | — | verify.py / CLI 095 |
 | [CHECK-B-096 証跡なし充足・重複評価を検出](../assurance/tests/suites/business.yaml) | validate | 3 | — | verify.py / CLI 096 |
 | [CHECK-B-097 負例を復元した後の検証](../assurance/tests/suites/business.yaml) | validate | 2 | — | — |
+| [CHECK-BC-001 原本の構造・参照と列の整合を確認](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-002 ヘッダとフッタを除く全業務行を位置で識別](../assurance/tests/suites/business-context.yaml) | view | 3 | — | — |
+| [CHECK-BC-003 機能照合の参照があってもL3説明は意味の照合待ち](../assurance/tests/suites/business-context.yaml) | view | 1 | — | — |
+| [CHECK-BC-004 電話業務を脱落させず架空の機能を付けない](../assurance/tests/suites/business-context.yaml) | view | 2 | — | — |
+| [CHECK-BC-005 監査一覧をYAML原本から再生成](../assurance/tests/suites/business-context.yaml) | report | 4 | — | — |
+| [CHECK-BC-006 機能照合参照の欠落を拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-007 長音記号の画面IDへ画面を推定して足す誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-008 画面IDありの目録参照欠落を拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-009 電話業務への架空の機能対応を拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-010 機能ありのL3説明をシステム外へ除外する誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-011 画面IDの原記号を空欄へ読み替える誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-012 対象者欄の管理者を提示先の救急隊へ読み替える誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-013 未照合の担当欠落を拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
 | [CHECK-D-001 登録・事案・回答・各マスタの対象をダッシュボードから選べる](../assurance/tests/suites/dashboard.yaml) | view | 9 | — | — |
 | [CHECK-D-002 各区画の対象が既存操作の受け手と一致する](../assurance/tests/suites/dashboard.yaml) | action | 1 | — | — |
 | [CHECK-D-003 登録入口のPF-01から患者を登録する](../assurance/tests/suites/dashboard.yaml) | action | 2 | — | — |

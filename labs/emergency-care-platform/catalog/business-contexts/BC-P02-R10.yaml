@@ -1,0 +1,30 @@
+id: BC-P02-R10
+title: 1-1-2 患者情報登録／1-1-2-17
+source: FR-F-1-1-2-17
+pdfPage: 2
+dataRow: 10
+l1Id: '1'
+l1Name: 搬送調整業務
+l2Id: 1-1
+l2Name: 患者情報登録
+l3Id: 1-1-2
+l3Name: 患者情報登録
+process: ITEM-PROCESS-1-1-2
+description: 患者の登録を通知した医療機関の一覧を確認する
+rescueMark: 〇
+hospitalMark: '-'
+adminMark: '-'
+markedRoles:
+- ITEM-ROLE-1
+functionId: 1-1-2-17
+functionKind: function
+functionReview: FREV-1-1-2-17
+screenId: 1-1-2-4
+screenName: 通知先医療機関一覧画面
+screenKind: assigned
+screen: ITEM-SCREEN-1-1-2-4
+descriptionReview: pending
+reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
+owner: Codex（資料・仕様照合）
+nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
+review: DEC-25

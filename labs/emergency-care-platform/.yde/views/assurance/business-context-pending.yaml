@@ -1,0 +1,67 @@
+id: business-context-pending
+name: L3説明の意味を照合する行
+description: 対象者の〇は原記号の転記。閲覧権限や実装済みの宣言ではない。長音記号と未転記を区別する。
+rows:
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: descriptionReview
+    equals: pending
+columns:
+- label: PDFページ
+  path: pdfPage
+  schemaId: business-context
+- label: 業務行
+  path: dataRow
+  schemaId: business-context
+- label: L3業務
+  path: process
+  schemaId: business-context
+- label: L3説明
+  path: description
+  schemaId: business-context
+- label: 救急隊
+  path: rescueMark
+  schemaId: business-context
+- label: 医療機関
+  path: hospitalMark
+  schemaId: business-context
+- label: システム管理者
+  path: adminMark
+  schemaId: business-context
+- label: 対象者欄の役割
+  path: markedRoles
+  schemaId: business-context
+- label: 原機能ID
+  path: functionId
+  schemaId: business-context
+- label: 機能の区分
+  path: functionKind
+  schemaId: business-context
+- label: 機能照合
+  path: functionReview
+  schemaId: business-context
+- label: 原画面ID
+  path: screenId
+  schemaId: business-context
+- label: 原画面名
+  path: screenName
+  schemaId: business-context
+- label: 画面目録
+  path: screen
+  schemaId: business-context
+- label: L3説明の処置
+  path: descriptionReview
+  schemaId: business-context
+- label: 理由
+  path: reason
+  schemaId: business-context
+- label: 担当
+  path: owner
+  schemaId: business-context
+- label: 次の確認
+  path: nextAction
+  schemaId: business-context

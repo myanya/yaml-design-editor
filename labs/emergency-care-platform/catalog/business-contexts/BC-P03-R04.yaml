@@ -1,0 +1,32 @@
+id: BC-P03-R04
+title: 1-2-5 患者情報確認／1-2-5-1
+source: FR-F-1-2-5-1
+pdfPage: 3
+dataRow: 4
+l1Id: '1'
+l1Name: 搬送調整業務
+l2Id: 1-2
+l2Name: 搬送先調整
+l3Id: 1-2-5
+l3Name: 患者情報確認
+process: ITEM-PROCESS-1-2-5
+description: '医療機関向けのWebサイトのホーム画面から、搬送先調整中の患者の一覧を確
+
+  認する'
+rescueMark: '-'
+hospitalMark: 〇
+adminMark: '-'
+markedRoles:
+- ITEM-ROLE-2
+functionId: 1-2-5-1
+functionKind: function
+functionReview: FREV-1-2-5-1
+screenId: 1-2-5-1
+screenName: 搬送先調整中の患者一覧画面
+screenKind: assigned
+screen: ITEM-SCREEN-1-2-5-1
+descriptionReview: pending
+reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
+owner: Codex（資料・仕様照合）
+nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
+review: DEC-25

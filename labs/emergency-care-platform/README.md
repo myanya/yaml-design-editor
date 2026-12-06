@@ -35,13 +35,14 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 - 外部基盤・非機能の19仕様を追加し、23件の差異に理由・代替・根拠・確認先・再評価条件を記録しました。未着手と再現済みのYDE制約を分け、[差異の確認計画](output/gap-response-plan.md)をYAMLから生成します。
 - 情報保護ポリシーの3ページを照合し、利用目的・第三者提供・開示訂正・窓口・改定/告知の7仕様を追加しました。運用の詳細化はGAP-20で追跡し、追加分は未充足4・保留3の未実行です。
 - ユーザビリティ・導入支援の表4-1を15仕様へ分解し、確認する人・端末条件・操作・残す証跡をYAMLで管理します。追加15件は未評価・未実行です。「検証の管理」から「人による確認計画（未実施）」を開くか、[検証一覧](output/verification.md#人による確認計画未実施)で確認できます。
-- YAML作成時の共通SDK要望は、YDE本体の[バックログ](../../devtrack/themes/T-05.yaml)へ具体例付きで集約します（T-05、UX-384〜399・401。SDKは未実装）。
+- YAML作成時の共通SDK要望は、YDE本体の[バックログ](../../devtrack/themes/T-05.yaml)へ具体例付きで集約します（T-05、UX-384〜399・401〜402。SDKは未実装）。
 - 患者入力の17項目・3制御を、原画面・要求・ER図・モデルの保持先へ対応づけました。画像取得・サムネイル・最終選択の4仕様は未充足・未実行で、確認計画を持ちます。[入力対応表](output/input-field-mapping.md)から確認できます。
 - ログイン・再設定・公開ポリシーを含む全16原画面を17件の画面契約で管理します。遷移と6件の実行ボタン対応、患者データ段階の対象外を分け、今回の画面条件7仕様は未充足・未実行で、[画面対応表](output/screen-contracts.md)から要求・代替操作・確認先へ辿れます。
 - 別紙3のER図を8データ単位・28代表項目・6関係線として照合し、[ER対応表](output/er-mapping.md)から原図とYDEの代替を辿れます。WP-20-04の画面・入力・ER照合は完了しました。最小件数・削除連鎖は未指定のままです。
 - 医療機関による救急隊入力の変更禁止をSPEC-R135へ追加しました。全編集経路の認可は未接続で、未充足・未実行の確認計画を持ちます。
 - 別紙1の55機能行の本文・備考を130条件に整理しました。末端仕様対応122、分解・照合待ち0、将来案4、背景4です。追加12仕様は未充足11・保留1の未実行です。[条件の取り込み点検](output/function-coverage.md)とダッシュボード「機能条件の取り込み点検」から、条件の対応先と仕様の判定・未実施の確認計画へ辿れます。対応は実装の充足を意味しません。
-- WP-20-03の抽出済み130条件の分解は完了しました。資料の残る列・業務行・図注と意味的な取り込み漏れの点検はWP-20-06で継続中です。当面の3目標の全件完了ではありません。
+- 別紙1の全57業務行のL1〜L3・対象者記号・画面IDを[列の監査](output/business-context-audit.md)へ転記しました。電話の2業務を目録に追加し、55行のL3説明は意味の照合待ちです。ダッシュボード「機能条件の取り込み点検」の「業務・対象者・画面列の転記と残る照合」から確認できます。対象者欄の〇は閲覧権限を意味しません。
+- WP-20-03の抽出済み130条件の分解と、WP-20-07の別紙1の列転記は完了しました。L3説明・報告書・図注と意味的な取り込み漏れの点検はWP-20-06で継続中です。当面の3目標の全件完了ではありません。
 - 実験データは架空データに限定します。実運用システムの構築・本番接続はこの段階に含めません。
 
 ## 配置
@@ -61,6 +62,7 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 | `assurance/` | 対応、差異、判断、シナリオ、実行証跡 |
 | `assurance/capabilities/`・`output/operation-traceability.md` | ダッシュボードの操作・閲覧と要求仕様の対応原本、YDE生成の一覧 |
 | `assurance/gaps/`・`output/gap-response-plan.md` | 差異の理由・代替・再評価条件と確認先、YDE生成の一覧 |
+| `catalog/business-contexts/`・`output/business-context-audit.md` | 別紙1の業務行・列の転記と意味の照合待ち、YDE生成の一覧 |
 | `catalog/function-reviews/`・`catalog/function-conditions/`・`output/function-coverage.md` | 原行の点検範囲と条件ごとの処置、YDE生成の一覧 |
 | `catalog/er/`・`output/er-mapping.md` | ER図のデータ単位・代表項目・関係線と、YDE生成の対応表 |
 | `assurance/reviews/` | 人による確認計画の原本。実施者・環境・手順・期待結果・残す証跡。実行記録ではない |
@@ -136,6 +138,7 @@ py -3 -m venv scratchpad/emergency-care-checks/venv
 .\yde.cmd report labs/emergency-care-platform screen-contracts --out output/screen-contracts.md
 .\yde.cmd report labs/emergency-care-platform er-mapping --out output/er-mapping.md
 .\yde.cmd report labs/emergency-care-platform function-coverage --out output/function-coverage.md
+.\yde.cmd report labs/emergency-care-platform business-context-audit --out output/business-context-audit.md
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-checks/replay.json
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --check-evidence scratchpad/emergency-care-checks/replay.json
 ```

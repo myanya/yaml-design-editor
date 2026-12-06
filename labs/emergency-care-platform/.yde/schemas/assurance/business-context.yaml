@@ -1,0 +1,460 @@
+id: business-context
+name: 別紙1の業務行・対象者・画面列の監査
+kind: document
+match: catalog/business-contexts/*.yaml
+filePattern: catalog/business-contexts/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: business-context
+    defines: true
+  fields:
+  - key: id
+    label: 行監査ID
+    type: id
+    required: true
+    pattern: BC-P[0-9]{2}-R[0-9]{2}
+  - key: title
+    label: 行の要約
+    type: line
+    required: true
+    role: title
+  - key: source
+    label: 資料箇所
+    type: ref
+    required: true
+    idPatterns:
+    - FR-*
+  - key: pdfPage
+    label: PDFページ
+    type: int
+    required: true
+    min: 1
+  - key: dataRow
+    label: ページ内の業務行番号
+    type: int
+    required: true
+    min: 1
+  - key: l1Id
+    label: 原L1 ID
+    type: line
+    required: true
+  - key: l1Name
+    label: 原L1 項目
+    type: line
+    required: true
+  - key: l2Id
+    label: 原L2 ID
+    type: line
+    required: true
+  - key: l2Name
+    label: 原L2 項目
+    type: line
+    required: true
+  - key: l3Id
+    label: 原L3 ID
+    type: line
+    required: true
+  - key: l3Name
+    label: 原L3 項目
+    type: line
+    required: true
+  - key: process
+    label: 業務目録
+    type: ref
+    required: true
+    idPatterns:
+    - ITEM-PROCESS-*
+  - key: description
+    label: L3説明の転記
+    type: text
+    required: true
+  - key: rescueMark
+    label: 救急隊の原記号
+    type: enum
+    required: true
+    values:
+    - value: 〇
+      label: 〇
+    - value: '-'
+      label: '-'
+  - key: hospitalMark
+    label: 医療機関の原記号
+    type: enum
+    required: true
+    values:
+    - value: 〇
+      label: 〇
+    - value: '-'
+      label: '-'
+  - key: adminMark
+    label: システム管理者の原記号
+    type: enum
+    required: true
+    values:
+    - value: 〇
+      label: 〇
+    - value: '-'
+      label: '-'
+  - key: markedRoles
+    label: 対象者欄の〇に対応する役割
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - ITEM-ROLE-*
+  - key: functionId
+    label: 原機能IDの転記
+    type: line
+    required: true
+  - key: functionKind
+    label: 機能IDの区分
+    type: enum
+    required: true
+    values:
+    - value: function
+      label: 機能IDあり
+    - value: external
+      label: システム処理を含まない業務
+  - key: functionReview
+    label: 機能概要・備考の照合
+    type: ref
+    required: false
+    idPatterns:
+    - FREV-*
+  - key: screenId
+    label: 原画面IDの転記
+    type: line
+    required: true
+  - key: screenName
+    label: 原画面名の転記
+    type: line
+    required: true
+  - key: screenKind
+    label: 画面IDの記載
+    type: enum
+    required: true
+    values:
+    - value: assigned
+      label: 原画面IDあり
+    - value: dash
+      label: 原文は長音記号
+  - key: screen
+    label: 原画面の目録
+    type: ref
+    required: false
+    idPatterns:
+    - ITEM-SCREEN-*
+  - key: descriptionReview
+    label: L3説明の処置
+    type: enum
+    required: true
+    values:
+    - value: pending
+      label: 転記済み・意味の照合待ち
+    - value: external
+      label: システム外の業務として保持
+  - key: reason
+    label: 処置の理由・解釈
+    type: text
+    required: true
+  - key: owner
+    label: 確認担当
+    type: line
+    required: true
+  - key: nextAction
+    label: 次の確認
+    type: text
+    required: true
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-*
+constraints:
+- id: business-context-function-review
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: functionKind
+    equals: function
+  - of: x
+    path: functionReview
+    empty: true
+  expect: absent
+  level: error
+  message: 機能IDありの行には機能照合参照が必要です。システム外の行に機能を捏造しません。
+- id: business-context-external-review
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: functionKind
+    equals: external
+  - of: x
+    path: functionReview
+    empty: false
+  expect: absent
+  level: error
+  message: 機能IDありの行には機能照合参照が必要です。システム外の行に機能を捏造しません。
+- id: business-context-assigned-screen
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: screenKind
+    equals: assigned
+  - of: x
+    path: screen
+    empty: true
+  expect: absent
+  level: error
+  message: 画面IDの記載と目録参照を揃えてください。長音記号から画面を推定しません。
+- id: business-context-dash-screen
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: screenKind
+    equals: dash
+  - of: x
+    path: screen
+    empty: false
+  expect: absent
+  level: error
+  message: 画面IDの記載と目録参照を揃えてください。長音記号から画面を推定しません。
+- id: business-context-functionId-present
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: functionKind
+    equals: function
+  - of: x
+    path: functionId
+    equals: ー
+  expect: absent
+  level: error
+  message: 原IDの長音記号とIDありの区分を混同しないでください。
+- id: business-context-functionId-dash
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: functionKind
+    equals: external
+  check:
+  - eq:
+    - of: x
+      path: functionId
+    - ー
+  level: error
+  message: 機能なし・画面IDなしの行でも原文の長音記号を保持してください。
+- id: business-context-screenId-present
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: screenKind
+    equals: assigned
+  - of: x
+    path: screenId
+    equals: ー
+  expect: absent
+  level: error
+  message: 原IDの長音記号とIDありの区分を混同しないでください。
+- id: business-context-screenId-dash
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: screenKind
+    equals: dash
+  check:
+  - eq:
+    - of: x
+      path: screenId
+    - ー
+  level: error
+  message: 機能なし・画面IDなしの行でも原文の長音記号を保持してください。
+- id: business-context-external-disposition
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: functionKind
+    equals: external
+  - of: x
+    path: descriptionReview
+    equals: pending
+  expect: absent
+  level: error
+  message: 機能の有無とL3説明の処置を揃え、機能ありの説明をシステム外へ除外しないでください。
+- id: business-context-function-disposition
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: functionKind
+    equals: function
+  - of: x
+    path: descriptionReview
+    equals: external
+  expect: absent
+  level: error
+  message: 機能の有無とL3説明の処置を揃え、機能ありの説明をシステム外へ除外しないでください。
+- id: business-context-function-once
+  match:
+  - node:
+      entity: function-review
+      bind: f
+  - edge:
+      via: functionReview
+      dir: in
+  - node:
+      entity: business-context
+      bind: c
+  count:
+    min: 1
+    max: 1
+  level: error
+  message: 各機能行の列監査は1件だけ作成してください。
+- id: business-context-role-1-marked
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  - edge:
+      via: markedRoles
+  - node:
+      entity: catalog-item
+      id: ITEM-ROLE-1
+      bind: r
+  where:
+  - of: x
+    path: rescueMark
+    equals: 〇
+  level: error
+  message: 対象者欄の原記号と役割参照を揃えてください。閲覧者への読み替えはしません。
+  count:
+    min: 1
+    max: 1
+- id: business-context-role-1-dash
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  - edge:
+      via: markedRoles
+  - node:
+      entity: catalog-item
+      id: ITEM-ROLE-1
+      bind: r
+  where:
+  - of: x
+    path: rescueMark
+    equals: '-'
+  level: error
+  message: 対象者欄の原記号と役割参照を揃えてください。閲覧者への読み替えはしません。
+  expect: absent
+- id: business-context-role-2-marked
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  - edge:
+      via: markedRoles
+  - node:
+      entity: catalog-item
+      id: ITEM-ROLE-2
+      bind: r
+  where:
+  - of: x
+    path: hospitalMark
+    equals: 〇
+  level: error
+  message: 対象者欄の原記号と役割参照を揃えてください。閲覧者への読み替えはしません。
+  count:
+    min: 1
+    max: 1
+- id: business-context-role-2-dash
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  - edge:
+      via: markedRoles
+  - node:
+      entity: catalog-item
+      id: ITEM-ROLE-2
+      bind: r
+  where:
+  - of: x
+    path: hospitalMark
+    equals: '-'
+  level: error
+  message: 対象者欄の原記号と役割参照を揃えてください。閲覧者への読み替えはしません。
+  expect: absent
+- id: business-context-role-3-marked
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  - edge:
+      via: markedRoles
+  - node:
+      entity: catalog-item
+      id: ITEM-ROLE-3
+      bind: r
+  where:
+  - of: x
+    path: adminMark
+    equals: 〇
+  level: error
+  message: 対象者欄の原記号と役割参照を揃えてください。閲覧者への読み替えはしません。
+  count:
+    min: 1
+    max: 1
+- id: business-context-role-3-dash
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  - edge:
+      via: markedRoles
+  - node:
+      entity: catalog-item
+      id: ITEM-ROLE-3
+      bind: r
+  where:
+  - of: x
+    path: adminMark
+    equals: '-'
+  level: error
+  message: 対象者欄の原記号と役割参照を揃えてください。閲覧者への読み替えはしません。
+  expect: absent

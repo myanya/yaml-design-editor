@@ -1,0 +1,25 @@
+id: WP-20-07
+title: 別紙1の業務行・対象者・画面列を台帳化する
+kind: task
+parent: WP-20
+order: 2007
+breakdown: defined
+status: done
+owner: Codex
+summary: 全6ページの57業務行を描画と照合して転記。55機能行と機能IDなし2行を区別し、35行の画面ID・対象者記号・L1〜L3・位置を保持。L3説明の意味の照合待ちを明示した。
+nextAction: WP-20-06で55説明を条件・受入条件と照合する。
+evidence:
+- assurance/decisions/DEC-25.yaml
+- output/business-context-audit.md
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 機能IDのない業務と未監査だった列を、位置・原表記・次の確認付きで保持する。
+deliverables:
+- 業務行ごとのYAML台帳
+- 電話業務2件の目録・資料箇所
+- YDE生成の一覧・監査ビュー
+acceptance:
+- 全6ページの業務行がPDFページ・行番号で識別でき、原ID・対象者記号・画面IDを保持する。
+- 機能IDなしの業務を理由付きで処置し、意味の照合待ちには担当と次の確認を残す。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

@@ -8,6 +8,6 @@ model:
 - register-case
 - care-case
 evidence:
-- RUN-YAML-17
+- RUN-YAML-18
 gaps: []
-rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-17で確認した。
+rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-18で確認した。

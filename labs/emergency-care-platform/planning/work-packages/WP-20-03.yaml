@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 55機能行の本文・備考から抽出した130条件を、末端仕様対応122・将来案4・背景4へ整理し、分解待ちを0件にした。追加12仕様に受入条件・評価・未実施計画を接続した。
-nextAction: この分解は完了。取り込みの意味的な抜け・重複、他の列・IDなし業務行・全資料の監査はWP-20-06へ継続する。判断待ちと実現・受入は差異/確認計画で管理する。
+nextAction: この分解は完了。列・IDなし業務行はWP-20-07で転記済み。L3説明と条件・受入条件の意味の照合、全資料の取り込み監査をWP-20-06で継続する。判断待ちと実現・受入は差異/確認計画で管理する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml
 - catalog/specifications/SPEC-R48.yaml

@@ -1,0 +1,466 @@
+id: TEST-BUSINESS-CONTEXT
+title: 別紙1の列転記とシステム外業務の保持
+description: 57行の位置・列・対象者記号・画面目録・機能照合と未照合の担当を検査する。55説明の意味の網羅や仕様の充足は証明しない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-BC-001
+  title: 原本の構造・参照と列の整合を確認
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-BC-002
+  title: ヘッダとフッタを除く全業務行を位置で識別
+  source: assurance/tests/suites/business-context.yaml
+  command: view
+  args:
+  - business-contexts
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - BC-P01-R01
+    - BC-P01-R02
+    - BC-P01-R03
+    - BC-P01-R04
+    - BC-P01-R05
+    - BC-P01-R06
+    - BC-P01-R07
+    - BC-P01-R08
+    - BC-P02-R01
+    - BC-P02-R02
+    - BC-P02-R03
+    - BC-P02-R04
+    - BC-P02-R05
+    - BC-P02-R06
+    - BC-P02-R07
+    - BC-P02-R08
+    - BC-P02-R09
+    - BC-P02-R10
+    - BC-P02-R11
+    - BC-P02-R12
+    - BC-P02-R13
+    - BC-P02-R14
+    - BC-P03-R01
+    - BC-P03-R02
+    - BC-P03-R03
+    - BC-P03-R04
+    - BC-P03-R05
+    - BC-P03-R06
+    - BC-P04-R01
+    - BC-P04-R02
+    - BC-P04-R03
+    - BC-P04-R04
+    - BC-P04-R05
+    - BC-P04-R06
+    - BC-P04-R07
+    - BC-P05-R01
+    - BC-P05-R02
+    - BC-P05-R03
+    - BC-P05-R04
+    - BC-P05-R05
+    - BC-P05-R06
+    - BC-P05-R07
+    - BC-P05-R08
+    - BC-P06-R01
+    - BC-P06-R02
+    - BC-P06-R03
+    - BC-P06-R04
+    - BC-P06-R05
+    - BC-P06-R06
+    - BC-P06-R07
+    - BC-P06-R08
+    - BC-P06-R09
+    - BC-P06-R10
+    - BC-P06-R11
+    - BC-P06-R12
+    - BC-P06-R13
+    - BC-P06-R14
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unique
+    expected: true
+  - title: projected/privacy
+    path:
+    - projected
+    - privacy
+    operator: equals
+    expected:
+    - rescue: '-'
+      hospital: '-'
+      admin: 〇
+      screen: 2-4-1-1
+  project:
+    privacy:
+      $each: current.rows
+      $build:
+        $when:
+          path: id
+          equals: BC-P06-R12
+        $then:
+          rescue:
+            $copy: values.救急隊
+          hospital:
+            $copy: values.医療機関
+          admin:
+            $copy: values.システム管理者
+          screen:
+            $copy: values.原画面ID
+- id: CHECK-BC-003
+  title: 機能照合の参照があってもL3説明は意味の照合待ち
+  source: assurance/tests/suites/business-context.yaml
+  command: view
+  args:
+  - business-context-pending
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - BC-P01-R01
+    - BC-P01-R02
+    - BC-P01-R03
+    - BC-P01-R04
+    - BC-P01-R05
+    - BC-P01-R06
+    - BC-P01-R07
+    - BC-P01-R08
+    - BC-P02-R01
+    - BC-P02-R02
+    - BC-P02-R03
+    - BC-P02-R04
+    - BC-P02-R05
+    - BC-P02-R06
+    - BC-P02-R07
+    - BC-P02-R08
+    - BC-P02-R09
+    - BC-P02-R10
+    - BC-P02-R11
+    - BC-P02-R12
+    - BC-P03-R01
+    - BC-P03-R02
+    - BC-P03-R03
+    - BC-P03-R04
+    - BC-P03-R05
+    - BC-P03-R06
+    - BC-P04-R01
+    - BC-P04-R02
+    - BC-P04-R03
+    - BC-P04-R04
+    - BC-P04-R05
+    - BC-P04-R06
+    - BC-P04-R07
+    - BC-P05-R01
+    - BC-P05-R02
+    - BC-P05-R03
+    - BC-P05-R04
+    - BC-P05-R05
+    - BC-P05-R06
+    - BC-P05-R07
+    - BC-P05-R08
+    - BC-P06-R01
+    - BC-P06-R02
+    - BC-P06-R03
+    - BC-P06-R04
+    - BC-P06-R05
+    - BC-P06-R06
+    - BC-P06-R07
+    - BC-P06-R08
+    - BC-P06-R09
+    - BC-P06-R10
+    - BC-P06-R11
+    - BC-P06-R12
+    - BC-P06-R13
+    - BC-P06-R14
+- id: CHECK-BC-004
+  title: 電話業務を脱落させず架空の機能を付けない
+  source: assurance/tests/suites/business-context.yaml
+  command: view
+  args:
+  - business-context-external
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - BC-P02-R13
+    - BC-P02-R14
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: システム処理を含まない
+- id: CHECK-BC-005
+  title: 監査一覧をYAML原本から再生成
+  source: assurance/tests/suites/business-context.yaml
+  command: report
+  args:
+  - business-context-audit
+  - --out
+  - output/business-context-audit.md
+  checks:
+  - title: texts/output/business-context-audit.md
+    path:
+    - texts
+    - output/business-context-audit.md
+    operator: text-contains
+    expected: 55機能行のL3説明は意味の照合待ち
+  - title: texts/output/business-context-audit.md
+    path:
+    - texts
+    - output/business-context-audit.md
+    operator: text-contains
+    expected: BC-P02-R13
+  - title: texts/output/business-context-audit.md
+    path:
+    - texts
+    - output/business-context-audit.md
+    operator: text-contains
+    expected: 対象者欄はシステム管理者が〇
+  - title: texts/output/business-context-audit.md
+    path:
+    - texts
+    - output/business-context-audit.md
+    operator: text-contains
+    expected: BC-P06-R14
+  texts:
+  - output/business-context-audit.md
+  sameFiles:
+  - output/business-context-audit.md
+- id: CHECK-BC-006
+  title: 機能照合参照の欠落を拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 機能IDありの行には機能照合参照
+  prepare:
+  - file: catalog/business-contexts/BC-P01-R01.yaml
+    ops:
+    - op: set
+      path: functionReview
+      value: ''
+  restore: &id001
+  - catalog/business-contexts/BC-P01-R01.yaml
+  - catalog/business-contexts/BC-P01-R02.yaml
+  - catalog/business-contexts/BC-P02-R13.yaml
+  - catalog/business-contexts/BC-P06-R12.yaml
+- id: CHECK-BC-007
+  title: 長音記号の画面IDへ画面を推定して足す誤りを拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 長音記号から画面を推定
+  prepare:
+  - file: catalog/business-contexts/BC-P01-R01.yaml
+    ops:
+    - op: set
+      path: screen
+      value: ITEM-SCREEN-1-1-2-1
+  restore: *id001
+- id: CHECK-BC-008
+  title: 画面IDありの目録参照欠落を拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 画面IDの記載と目録参照
+  prepare:
+  - file: catalog/business-contexts/BC-P01-R02.yaml
+    ops:
+    - op: set
+      path: screen
+      value: ''
+  restore: *id001
+- id: CHECK-BC-009
+  title: 電話業務への架空の機能対応を拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: システム外の行に機能を捏造
+  prepare:
+  - file: catalog/business-contexts/BC-P02-R13.yaml
+    ops:
+    - op: set
+      path: functionReview
+      value: FREV-1-1-1-1
+  restore: *id001
+- id: CHECK-BC-010
+  title: 機能ありのL3説明をシステム外へ除外する誤りを拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 機能の有無とL3説明の処置
+  prepare:
+  - file: catalog/business-contexts/BC-P01-R01.yaml
+    ops:
+    - op: set
+      path: descriptionReview
+      value: external
+  restore: *id001
+- id: CHECK-BC-011
+  title: 画面IDの原記号を空欄へ読み替える誤りを拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 必須項目「原画面IDの転記」が未設定
+  prepare:
+  - file: catalog/business-contexts/BC-P01-R01.yaml
+    ops:
+    - op: set
+      path: screenId
+      value: ''
+  restore: *id001
+- id: CHECK-BC-012
+  title: 対象者欄の管理者を提示先の救急隊へ読み替える誤りを拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 対象者欄の原記号と役割参照
+  prepare:
+  - file: catalog/business-contexts/BC-P06-R12.yaml
+    ops:
+    - op: set
+      path: markedRoles
+      value:
+      - ITEM-ROLE-1
+  restore: *id001
+- id: CHECK-BC-013
+  title: 未照合の担当欠落を拒否
+  source: assurance/tests/suites/business-context.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 確認担当
+  prepare:
+  - file: catalog/business-contexts/BC-P01-R01.yaml
+    ops:
+    - op: set
+      path: owner
+      value: ''
+  restore: *id001

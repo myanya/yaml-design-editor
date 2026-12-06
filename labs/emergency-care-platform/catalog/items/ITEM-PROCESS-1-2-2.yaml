@@ -1,0 +1,7 @@
+id: ITEM-PROCESS-1-2-2
+title: 受電
+kind: process
+originalId: SRC-03:business:1-2-2
+description: 原資料でPFのシステム処理を含まないとされる電話業務。自動架電・受電や通話記録機能の要求へ読み替えない。
+sources:
+- FR-BIZ-1-2-2

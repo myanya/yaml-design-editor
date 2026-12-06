@@ -2,7 +2,7 @@ id: function-audit-dashboard
 name: 機能条件の取り込み点検
 kind: dashboard
 default: false
-description: 別紙1の機能概要・備考の条件照合。末端仕様への対応を実装の充足とみなさず、未処理・将来案・背景を区別する。全87ページの点検完了ではない。
+description: 別紙1の機能概要・備考の条件と、業務行・対象者・画面列の監査。転記・意味の照合・仕様の充足を区別する。全87ページの点検完了ではない。
 sections:
 - id: pending
   label: 次に仕様分解・照合する条件
@@ -16,3 +16,9 @@ sections:
 - id: conditions
   label: 条件ごとの処置
   view: function-conditions
+- id: business-context
+  label: 業務・対象者・画面列の転記と残る照合
+  view: business-contexts
+- id: external-business
+  label: 機能IDのない電話業務も保持
+  view: business-context-external
