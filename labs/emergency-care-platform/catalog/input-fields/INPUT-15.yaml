@@ -6,16 +6,21 @@ dataItem: ITEM-DATA-01
 specifications:
 - SPEC-R12
 - SPEC-R22
+- SPEC-R138
+- SPEC-R139
+- SPEC-R140
 sources:
 - FR-F-1-1-2-4
 - FR-FIELD-INPUT
 - FR-FIELD-GUIDE
+- FR-F-1-1-2-5
+- FR-F-1-1-2-8
 erSource: FR-FIELD-ER
 erTreatment: not-shown
 sourceType: 電話番号型・ハイフンなし・必須
 sourceRule: 入力必須。登録済みの救急隊通知先と照合し、例外文字列+を認める。
 binding: mapped
-remaining: 入力形式・マスタ照合と実SMS送信を分ける。ER図の通知先マスタと患者入力値を同一レコードと断定しない。
+remaining: 必須・ハイフンなし・電話番号型と例外「+」をSPEC-R138、マスタ不一致の入力画面案内をSPEC-R139、未入力時の確認遷移禁止をSPEC-R140へ分けた。桁数・国番号・正規化方式と画面内検査の発火時点は未指定。登録時の照合だけを画面制御の実現としない。ER図の通知先マスタと患者入力値は同一レコードと断定しない。
 review: DEC-16
 modelField: care-case.smsPhone
 modelPath: smsPhone

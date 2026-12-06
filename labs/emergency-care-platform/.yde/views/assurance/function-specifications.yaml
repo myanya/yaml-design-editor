@@ -1,0 +1,51 @@
+id: function-specifications
+name: 条件から仕様・判定を辿る
+description: 1行は原条件と末端仕様の組。取り込み対応と、仕様の判定・実行済みを別々に示す。将来案・背景・未処理は条件の処置一覧で確認する。
+rows:
+  match:
+  - node:
+      entity: function-condition
+      bind: c
+  - edge:
+      relation: function-condition-specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+columns:
+- label: 条件
+  of: c
+  path: id
+- label: 条件の要約
+  of: c
+  path: title
+- label: 処置
+  of: c
+  path: disposition
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 出典
+  of: s
+  path: sources
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

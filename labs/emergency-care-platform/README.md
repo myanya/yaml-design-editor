@@ -26,22 +26,22 @@ YDEではダッシュボード「プロジェクトの進捗」を選びます�
 
 - 公開 PDF と掲載ページを保存し、出典とハッシュを記録しています。
 - PDF全87ページの所在と別紙1の全55機能行を台帳へ取り込み、業務・画面・役割の目録を用意しています。
-- 132件の末端仕様に受入条件を付け、原機能行・分解済みの親仕様と区別して対応・判定・差異を管理します。
+- 144件の末端仕様に受入条件を付け、原機能行・分解済みの親仕様と区別して対応・判定・差異を管理します。
 - 登録、受入可否の回答・変更、電話合意後の確定、取り下げ・再調整をYAMLの操作とLifecycleで実行できます。
 - 患者の入力項目、登録時年齢の暫定計算、医療圏別の通知先選定、他院への確定・取り下げ通知の模擬記録、医療機関・通知先のマスタ保守を追加しています。
 - ダッシュボードの26操作・13の閲覧／入口をYAML台帳にし、要求仕様・出典・評価・差異・検証へ辿れます。参照があることと、仕様を満たしたことを区別しています。
 - 画像確認・画像付き登録の10分条件と、画像10分・事案48時間の公開範囲を、申告時刻によるモデルとして実行できます。実時計・全参照経路のアクセス制御は未接続です。
 - 医療機関ユーザーの模擬台帳と救急隊QRレコードを登録・更新・削除できます。実認証への接続とQRの生成・読取は差異に残しています。
-- 外部基盤・非機能の19仕様を追加し、22件の差異に理由・代替・根拠・確認先・再評価条件を記録しました。未着手と再現済みのYDE制約を分け、[差異の確認計画](output/gap-response-plan.md)をYAMLから生成します。
+- 外部基盤・非機能の19仕様を追加し、23件の差異に理由・代替・根拠・確認先・再評価条件を記録しました。未着手と再現済みのYDE制約を分け、[差異の確認計画](output/gap-response-plan.md)をYAMLから生成します。
 - 情報保護ポリシーの3ページを照合し、利用目的・第三者提供・開示訂正・窓口・改定/告知の7仕様を追加しました。運用の詳細化はGAP-20で追跡し、追加分は未充足4・保留3の未実行です。
 - ユーザビリティ・導入支援の表4-1を15仕様へ分解し、確認する人・端末条件・操作・残す証跡をYAMLで管理します。追加15件は未評価・未実行です。「検証の管理」から「人による確認計画（未実施）」を開くか、[検証一覧](output/verification.md#人による確認計画未実施)で確認できます。
-- YAML作成時の共通SDK要望は、YDE本体の[バックログ](../../devtrack/themes/T-05.yaml)へ具体例付きで集約します（T-05、UX-384〜399。SDKは未実装）。
+- YAML作成時の共通SDK要望は、YDE本体の[バックログ](../../devtrack/themes/T-05.yaml)へ具体例付きで集約します（T-05、UX-384〜399・401。SDKは未実装）。
 - 患者入力の17項目・3制御を、原画面・要求・ER図・モデルの保持先へ対応づけました。画像取得・サムネイル・最終選択の4仕様は未充足・未実行で、確認計画を持ちます。[入力対応表](output/input-field-mapping.md)から確認できます。
 - ログイン・再設定・公開ポリシーを含む全16原画面を17件の画面契約で管理します。遷移と6件の実行ボタン対応、患者データ段階の対象外を分け、今回の画面条件7仕様は未充足・未実行で、[画面対応表](output/screen-contracts.md)から要求・代替操作・確認先へ辿れます。
 - 別紙3のER図を8データ単位・28代表項目・6関係線として照合し、[ER対応表](output/er-mapping.md)から原図とYDEの代替を辿れます。WP-20-04の画面・入力・ER照合は完了しました。最小件数・削除連鎖は未指定のままです。
 - 医療機関による救急隊入力の変更禁止をSPEC-R135へ追加しました。全編集経路の認可は未接続で、未充足・未実行の確認計画を持ちます。
-- 別紙1の55機能行の本文・備考を130条件に整理しました。末端仕様対応110、分解・照合待ち12、将来案4、背景4です。[条件の取り込み点検](output/function-coverage.md)とダッシュボード「機能条件の取り込み点検」から、未処理の理由・担当・次の確認へ辿れます。対応は実装の充足を意味しません。
-- 資料の残る細目・図注、全機能条件の分解・取り込み漏れの点検は継続中です。当面の3目標の全件完了ではありません。
+- 別紙1の55機能行の本文・備考を130条件に整理しました。末端仕様対応122、分解・照合待ち0、将来案4、背景4です。追加12仕様は未充足11・保留1の未実行です。[条件の取り込み点検](output/function-coverage.md)とダッシュボード「機能条件の取り込み点検」から、条件の対応先と仕様の判定・未実施の確認計画へ辿れます。対応は実装の充足を意味しません。
+- WP-20-03の抽出済み130条件の分解は完了しました。資料の残る列・業務行・図注と意味的な取り込み漏れの点検はWP-20-06で継続中です。当面の3目標の全件完了ではありません。
 - 実験データは架空データに限定します。実運用システムの構築・本番接続はこの段階に含めません。
 
 ## 配置
@@ -135,6 +135,7 @@ py -3 -m venv scratchpad/emergency-care-checks/venv
 .\yde.cmd report labs/emergency-care-platform patient-input-mapping --out output/input-field-mapping.md
 .\yde.cmd report labs/emergency-care-platform screen-contracts --out output/screen-contracts.md
 .\yde.cmd report labs/emergency-care-platform er-mapping --out output/er-mapping.md
+.\yde.cmd report labs/emergency-care-platform function-coverage --out output/function-coverage.md
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --output scratchpad/emergency-care-checks/replay.json
 & scratchpad/emergency-care-checks/venv/Scripts/python.exe labs/emergency-care-platform/scripts/run_checks.py --check-evidence scratchpad/emergency-care-checks/replay.json
 ```

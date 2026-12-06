@@ -1,0 +1,11 @@
+id: AS-R143
+title: 救急隊への受入可否回答SMSの本文項目
+specification: SPEC-R143
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-02
+rationale: 回答内容の模擬通知は記録するが、実SMS本文の組立・表示は未実装。

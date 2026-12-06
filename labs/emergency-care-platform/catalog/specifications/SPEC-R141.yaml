@@ -1,0 +1,13 @@
+id: SPEC-R141
+title: 入力から確認への遷移時のGPS位置取得
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-9
+sources:
+- FR-F-1-1-2-9
+statement: 患者情報入力画面から入力内容確認画面に遷移するときに端末GPSから位置情報を取得し、目安の出動場所として患者情報に記録する。
+acceptance: 位置取得を許可した試験端末で入力から確認へ進み、その遷移に対応する取得結果が確認対象の患者情報へ渡され、登録後の出動場所へ記録されることを確認する。手入力した座標や登録後に取得した座標で代用しない。
+originalId: 1-1-2-9
+notes: SPEC-R17を取得タイミングまで詳細化する。位置許可の拒否・取得失敗・再取得・戻って再度進む場合の扱いは資料未指定で、記録して後続設計で判断する。 分解の範囲と限界はDEC-23。

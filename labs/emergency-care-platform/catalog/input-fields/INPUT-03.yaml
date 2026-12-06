@@ -7,16 +7,18 @@ specifications:
 - SPEC-R03
 - SPEC-R33
 - SPEC-R38
+- SPEC-R140
 sources:
 - FR-F-1-1-2-2
 - FR-FIELD-INPUT
 - FR-FIELD-GUIDE
+- FR-F-1-1-2-8
 erSource: FR-FIELD-ER
 erTreatment: listed
 sourceType: 日付型
 sourceRule: 有効な日付を入力し、和暦・西暦の入力を選択する。
 binding: mapped
-remaining: 日付値の保持と和暦・西暦の入力UIを分離する。高齢者に近い初期日付の設定は実証で見送りとの備考がある。
+remaining: 日付値の保持と和暦・西暦の入力UIを分離する。高齢者に近い初期日付の設定は実証で見送りとの備考がある。 DEC-23でSPEC-R140へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
 review: DEC-16
 modelField: care-case.birthDate
 modelPath: birthDate

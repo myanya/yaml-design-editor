@@ -1,0 +1,13 @@
+id: AS-R146
+title: 取り下げ後の全医療機関への再表示と48時間条件
+specification: SPEC-R146
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-23
+- GAP-01
+- GAP-04
+rationale: 再調整状態へ戻す代替はあるが、全医療機関の認可と48時間非表示との優先関係が未確定。DEC-24の採用判断前に一致と判定しない。

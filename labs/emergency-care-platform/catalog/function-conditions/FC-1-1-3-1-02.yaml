@@ -2,8 +2,7 @@ id: FC-1-1-3-1-02
 functionReview: FREV-1-1-3-1
 title: 登録通知へ患者番号・登録日時・通知先医療機関一覧リンク・年代/年齢・性別・主訴等を含める
 part: overview
-disposition: pending
-specifications: []
-reason: SPEC-R13は内容が適切であることの一般条件であり、救急隊のイベント別必須項目一覧がない。SPEC-R28は医療機関宛。
-owner: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-nextAction: 救急隊への登録通知本文を独立して分解し、リンクと変更後の年齢を照合する。
+disposition: mapped
+specifications:
+- SPEC-R142
+reason: SPEC-R142の受入条件へ分解し、AS-R142の判定とREVIEW-142の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。2025-02-16の備考に基づき、変更前の年代を年齢へ読み替える。医療機関宛のSPEC-R28、宛先・配信全体のSPEC-R13とは別の本文条件。生年月日等を追加の必須本文項目と推測しない。

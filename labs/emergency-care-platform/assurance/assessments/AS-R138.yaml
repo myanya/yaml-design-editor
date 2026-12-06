@@ -1,0 +1,12 @@
+id: AS-R138
+title: SMS受信用電話番号の必須・形式と例外入力
+specification: SPEC-R138
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+- GAP-09
+rationale: 登録時の必須・マスタ照合の代替はあるが、専用入力欄の電話番号型・ハイフン制御は未実装。

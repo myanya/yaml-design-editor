@@ -3,8 +3,8 @@ title: 患者入力から確認・時間超過へ
 screen: ITEM-SCREEN-1-1-2-1
 audience: rescue
 dataStage: draft
-condition: 有効な入力で次へ。最初の画像から10分以上なら時間経過再起動要求画面へ進む。
-display: 入力値・画像候補・救急隊情報を扱う。入力17項目・3制御の細目はINPUT-01〜20。
+condition: ログイン不要で患者入力を開始する。有効な入力で次へ。指定の入力不備ではエラーを表示して確認画面に進まない。最初の画像から10分以上なら時間経過再起動要求画面へ進む。
+display: 入力17項目・3制御はINPUT-01〜20。電話番号の必須・形式とマスタ不一致の画面案内を区別し、入力から確認へ進む際にGPS位置を取得する。
 navigation: defined
 transitions:
 - trigger: 次へ（入力と画像期限を満たす）
@@ -47,6 +47,11 @@ specifications:
 - SPEC-R16
 - SPEC-R17
 - SPEC-R132
+- SPEC-R136
+- SPEC-R138
+- SPEC-R139
+- SPEC-R140
+- SPEC-R141
 capabilities:
 - CAP-A01
 - CAP-A25
@@ -58,6 +63,11 @@ sources:
 - FR-F-1-1-2-7
 - FR-F-2-4-2-1
 - FR-SCREEN-POLICY
-remaining: YDEは登録操作と画像期限の確認操作で代替。登録前に値を保持する専用WebフォームとGPS取得は未実現。 ポリシーへのフッターリンクは未実現。
+- FR-F-1-1-1-1
+- FR-F-1-1-2-4
+- FR-F-1-1-2-5
+- FR-F-1-1-2-8
+- FR-F-1-1-2-9
+remaining: YDEは登録操作と画像期限の確認操作で代替。登録前に値を保持する専用WebフォームとGPS取得は未実現。 ポリシーへのフッターリンクは未実現。 DEC-23でSPEC-R136・SPEC-R138・SPEC-R139・SPEC-R140・SPEC-R141へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
 review: DEC-20
 commands: []

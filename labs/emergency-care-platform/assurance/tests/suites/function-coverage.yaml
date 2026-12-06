@@ -1,6 +1,6 @@
 id: TEST-FUNCTION-COVERAGE
 title: 原機能行の条件照合と処置の整合
-description: 55機能行・130条件の照合範囲、未処理12、将来案4、背景4、末端仕様対応110を確認する。構造検査は原文の意味的な網羅や実装の充足の証明ではない。
+description: 55機能行の130条件を、末端仕様対応122・分解照合待ち0・将来案4・背景4として管理する。追加12仕様の判定は未充足11・保留1、すべて未実行。条件の構造・対応の検査は全原文の網羅や実装の充足の証明ではない。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-FC-001
@@ -92,7 +92,7 @@ steps:
     - FREV-2-4-2-1
     - FREV-2-4-2-2
 - id: CHECK-FC-003
-  title: 取り込み待ち12条件を取り込み済みに混ぜない
+  title: 抽出済み130条件の分解・照合待ちが残っていない
   source: assurance/tests/suites/function-coverage.yaml
   command: view
   args:
@@ -103,19 +103,7 @@ steps:
     - current
     - ids
     operator: unordered-equals
-    expected:
-    - FC-1-1-1-1-01
-    - FC-1-1-2-1-03
-    - FC-1-1-2-4-01
-    - FC-1-1-2-5-02
-    - FC-1-1-2-8-01
-    - FC-1-1-2-9-02
-    - FC-1-1-3-1-02
-    - FC-1-2-8-1-02
-    - FC-1-3-1-2-02
-    - FC-1-3-2-1-02
-    - FC-1-3-3-2-01
-    - FC-1-3-4-1-02
+    expected: []
 - id: CHECK-FC-004
   title: 130条件と4種類の処置、将来案・背景を保持する
   source: assurance/tests/suites/function-coverage.yaml
@@ -154,7 +142,7 @@ steps:
     - projected
     - mapped
     operator: count
-    expected: 110
+    expected: 122
   project:
     future:
       $each: current.rows
@@ -181,7 +169,7 @@ steps:
         $then:
           $copy: id
 - id: CHECK-FC-005
-  title: 原行から備考の未処理・変更・背景へ逆引きする
+  title: 原行から紙配置の仕様化・変更・背景へ逆引きする
   source: assurance/tests/suites/function-coverage.yaml
   command: view
   args:
@@ -334,6 +322,18 @@ steps:
   - file: catalog/function-conditions/FC-1-1-1-1-01.yaml
     ops:
     - op: set
+      path: disposition
+      value: pending
+    - op: set
+      path: specifications
+      value: []
+    - op: set
+      path: owner
+      value: 点検担当
+    - op: set
+      path: nextAction
+      value: 受入条件を照合する
+    - op: set
       path: owner
       value: ''
 - id: CHECK-FC-011
@@ -361,6 +361,18 @@ steps:
   prepare:
   - file: catalog/function-conditions/FC-1-1-1-1-01.yaml
     ops:
+    - op: set
+      path: disposition
+      value: pending
+    - op: set
+      path: specifications
+      value: []
+    - op: set
+      path: owner
+      value: 点検担当
+    - op: set
+      path: nextAction
+      value: 受入条件を照合する
     - op: set
       path: nextAction
       value: ''
@@ -588,3 +600,502 @@ steps:
   - catalog/function-conditions/FC-1-2-5-7-03.yaml
   - catalog/function-reviews/FREV-1-1-1-1.yaml
   - catalog/function-reviews/FREV-1-1-2-1.yaml
+- id: CHECK-FC-020
+  title: 仕様化した12条件を未充足/保留・未実行のまま表示する
+  source: assurance/tests/suites/function-coverage.yaml
+  command: view
+  args:
+  - function-specifications
+  checks:
+  - title: 条件FC-1-1-1-1-01の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r136
+    operator: equals
+    expected:
+    - condition: FC-1-1-1-1-01
+      specification: SPEC-R136
+      assessment: AS-R136
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-1-2-1-03の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r137
+    operator: equals
+    expected:
+    - condition: FC-1-1-2-1-03
+      specification: SPEC-R137
+      assessment: AS-R137
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-1-2-4-01の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r138
+    operator: equals
+    expected:
+    - condition: FC-1-1-2-4-01
+      specification: SPEC-R138
+      assessment: AS-R138
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-1-2-5-02の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r139
+    operator: equals
+    expected:
+    - condition: FC-1-1-2-5-02
+      specification: SPEC-R139
+      assessment: AS-R139
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-1-2-8-01の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r140
+    operator: equals
+    expected:
+    - condition: FC-1-1-2-8-01
+      specification: SPEC-R140
+      assessment: AS-R140
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-1-2-9-02の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r141
+    operator: equals
+    expected:
+    - condition: FC-1-1-2-9-02
+      specification: SPEC-R141
+      assessment: AS-R141
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-1-3-1-02の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r142
+    operator: equals
+    expected:
+    - condition: FC-1-1-3-1-02
+      specification: SPEC-R142
+      assessment: AS-R142
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-2-8-1-02の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r143
+    operator: equals
+    expected:
+    - condition: FC-1-2-8-1-02
+      specification: SPEC-R143
+      assessment: AS-R143
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-3-1-2-02の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r144
+    operator: equals
+    expected:
+    - condition: FC-1-3-1-2-02
+      specification: SPEC-R144
+      assessment: AS-R144
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-3-2-1-02の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r145
+    operator: equals
+    expected:
+    - condition: FC-1-3-2-1-02
+      specification: SPEC-R145
+      assessment: AS-R145
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  - title: 条件FC-1-3-3-2-01の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r146
+    operator: equals
+    expected:
+    - condition: FC-1-3-3-2-01
+      specification: SPEC-R146
+      assessment: AS-R146
+      disposition: mapped
+      result: withheld
+      executed: false
+  - title: 条件FC-1-3-4-1-02の対応と判定・実行状態を区別
+    path:
+    - projected
+    - r147
+    operator: equals
+    expected:
+    - condition: FC-1-3-4-1-02
+      specification: SPEC-R147
+      assessment: AS-R147
+      disposition: mapped
+      result: unfulfilled
+      executed: false
+  project:
+    r136:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R136
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r137:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R137
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r138:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R138
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r139:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R139
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r140:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R140
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r141:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R141
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r142:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R142
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r143:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R143
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r144:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R144
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r145:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R145
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r146:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R146
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+    r147:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          equals: SPEC-R147
+        $then:
+          condition:
+            $copy: values.条件
+          specification:
+            $copy: values.仕様
+          assessment:
+            $copy: values.評価
+          disposition:
+            $copy: values.処置
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+- id: CHECK-FC-021
+  title: SPEC-R136から操作・画面・原条件・未実施計画を辿る
+  source: assurance/tests/suites/function-coverage.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R136
+  checks:
+  - title: current/children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A01
+    - CAP-A26
+    - REVIEW-136
+    - SCREEN-01
+    - FC-1-1-1-1-01
+- id: CHECK-FC-022
+  title: SPEC-R146から操作・画面・原条件・未実施計画を辿る
+  source: assurance/tests/suites/function-coverage.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R146
+  checks:
+  - title: current/children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - CAP-A05
+    - CAP-V02
+    - CAP-V03
+    - CAP-V12
+    - REVIEW-146
+    - SCREEN-06
+    - SCREEN-09
+    - FC-1-3-3-2-01
+- id: CHECK-FC-023
+  title: 保留仕様を証跡なしで充足へ変える誤りを拒否する
+  source: assurance/tests/suites/function-coverage.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 充足にはモデル参照・検証実行・証跡
+  prepare:
+  - file: assurance/assessments/AS-R146.yaml
+    ops:
+    - op: set
+      path: result
+      value: fulfilled
+  restore:
+  - assurance/assessments/AS-R146.yaml
+- id: CHECK-FC-024
+  title: 差異から対象仕様を外した確認計画の不整合を拒否する
+  source: assurance/tests/suites/function-coverage.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 確認計画の対象仕様
+  prepare:
+  - file: assurance/gaps/GAP-23.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+  restore:
+  - assurance/assessments/AS-R146.yaml
+  - assurance/gaps/GAP-23.yaml
+- id: CHECK-FC-025
+  title: 追加した負例を復元し、既存モデルと整合する
+  source: assurance/tests/suites/function-coverage.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - assurance/assessments/AS-R146.yaml
+  - assurance/gaps/GAP-23.yaml

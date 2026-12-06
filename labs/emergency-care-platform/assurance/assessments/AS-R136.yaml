@@ -1,0 +1,12 @@
+id: AS-R136
+title: 救急隊の患者情報登録フォームのログイン不要入口
+specification: SPEC-R136
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-01
+- GAP-03
+rationale: YDEのローカル登録操作はあるが、匿名で到達できる専用Webフォームと公開範囲は未実装。

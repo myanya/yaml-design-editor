@@ -4,10 +4,10 @@ kind: task
 parent: WP-20
 order: 2003
 breakdown: defined
-status: in-progress
+status: done
 owner: Codex
-summary: 55機能行の機能概要・備考を130条件に整理。末端仕様対応110、分解・照合待ち12、将来案4、背景4。132末端仕様と判定を維持し、未処理条件に理由・担当・次の確認を記録した。
-nextAction: function-pendingの12条件を仕様と受入条件へ分解し、原文の条件に不足する既存受入条件を照合する。
+summary: 55機能行の本文・備考から抽出した130条件を、末端仕様対応122・将来案4・背景4へ整理し、分解待ちを0件にした。追加12仕様に受入条件・評価・未実施計画を接続した。
+nextAction: この分解は完了。取り込みの意味的な抜け・重複、他の列・IDなし業務行・全資料の監査はWP-20-06へ継続する。判断待ちと実現・受入は差異/確認計画で管理する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml
 - catalog/specifications/SPEC-R48.yaml
@@ -25,6 +25,7 @@ evidence:
 - output/er-mapping.md
 - assurance/decisions/DEC-22.yaml
 - output/function-coverage.md
+- assurance/decisions/DEC-23.yaml
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

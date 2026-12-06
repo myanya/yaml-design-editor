@@ -7,114 +7,147 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 ## 次に処理する条件
 
-### FC-1-1-1-1-01 救急隊の患者情報登録Webフォームをログイン不要で表示する
+この節に行がなければ、現在抽出した条件の分解・照合待ちは0件です。全資料の取り込み監査や、各仕様の実現・受入とは別です。
 
-機能行: [FREV-1-1-1-1](../catalog/function-reviews/FREV-1-1-1-1.yaml) ／ 欄: 機能概要
 
-理由: 医療機関ログインSPEC-R21とは利用者・入口が異なる。独立したゲスト入口の受入条件が未作成。
+## 条件と仕様の判定
 
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
+1行は原条件と末端仕様の組です。同じ仕様への複数の対応を、仕様数や充足率の分母に重ねて数えません。
 
-次の確認: ゲスト表示の仕様を分解し、患者入力・照会・公開ポリシーの公開範囲を区別する。
-### FC-1-1-2-1-03 車両番号に対応するQRコードを印刷した紙を車両に配置する
-
-機能行: [FREV-1-1-2-1](../catalog/function-reviews/FREV-1-1-2-1.yaml) ／ 欄: 備考
-
-理由: QRレコードやプリセットの仕様だけでは紙の配布・配置を確認できない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 車両と配布物の照合・更新・配置の運用受入条件を作る。
-### FC-1-1-2-4-01 SMS受信用電話番号を電話番号型・ハイフンなし・入力必須とする
-
-機能行: [FREV-1-1-2-4](../catalog/function-reviews/FREV-1-1-2-4.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R22はマスタ照合、SPEC-R12は+例外であり、入力形式と必須を明記していない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 必須・形式・+例外を両立する仕様と受入条件を作り、入力対応表へ接続する。
-### FC-1-1-2-5-02 マスタ照合エラーを入力時に表示する
-
-機能行: [FREV-1-1-2-5](../catalog/function-reviews/FREV-1-1-2-5.yaml) ／ 欄: 機能概要
-
-理由: 登録拒否の検証だけでは入力時のエラー表示タイミングを証明しない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 入力時・次へ・登録時の検査と表示を分けてSPEC-R22/R85との対応を確定する。
-### FC-1-1-2-8-01 無効な生年月日・3桁EVM不備・SMS番号未入力でエラーを表示し確認画面へ進めない
-
-機能行: [FREV-1-1-2-8](../catalog/function-reviews/FREV-1-1-2-8.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R03/R36/R85は日付・EVM・入力案内を扱うが、3条件すべてと確認画面への遷移禁止をまとめた受入条件は未確定。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 日付、EVM各桁、電話未入力の負例を分け、入力検証仕様と画面契約の条件を照合する。
-### FC-1-1-2-9-02 入力画面から確認画面へ移るときに位置情報を取得する
-
-機能行: [FREV-1-1-2-9](../catalog/function-reviews/FREV-1-1-2-9.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R17の受入条件には取得タイミングが明記されていない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 確認遷移時の取得と拒否・失敗時の条件を区別して追記候補を作る。
-### FC-1-1-3-1-02 登録通知へ患者番号・登録日時・通知先医療機関一覧リンク・年代/年齢・性別・主訴等を含める
-
-機能行: [FREV-1-1-3-1](../catalog/function-reviews/FREV-1-1-3-1.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R13は内容が適切であることの一般条件であり、救急隊のイベント別必須項目一覧がない。SPEC-R28は医療機関宛。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 救急隊への登録通知本文を独立して分解し、リンクと変更後の年齢を照合する。
-### FC-1-2-8-1-02 回答通知へ患者番号・医療機関・受入可否・回答日時を含める
-
-機能行: [FREV-1-2-8-1](../catalog/function-reviews/FREV-1-2-8-1.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R13ではイベント別本文項目が明示されていない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 回答通知の必須項目と値の対応を受入条件へ分解する。
-### FC-1-3-1-2-02 他院確定患者への不正遷移等で参照できない場合はエラーメッセージを画面表示する
-
-機能行: [FREV-1-3-1-2](../catalog/function-reviews/FREV-1-3-1-2.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R14のエラーを返すという受入条件だけでは画面表示を明記していない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 認可拒否と画面の案内を分けてSPEC-R14/R87及び画面契約へ接続する。
-### FC-1-3-2-1-02 確定通知へ患者番号・確定医療機関・確定日時を含める
-
-機能行: [FREV-1-3-2-1](../catalog/function-reviews/FREV-1-3-2-1.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R13ではイベント別本文項目が明示されていない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 確定通知の必須項目を分解し、回答日時との混同を検査する。
-### FC-1-3-3-2-01 取り下げ後の患者情報をすべての医療機関ユーザーに表示する
-
-機能行: [FREV-1-3-3-2](../catalog/function-reviews/FREV-1-3-3-2.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R10は状態復帰であり再公開範囲の独立した仕様がない。48時間非表示との優先条件も照合が必要。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 再公開の要求を分解し、未経過/48時間経過、元確定先/他院で可視範囲を確認する。
-### FC-1-3-4-1-02 取り下げ通知へ患者番号・取り下げ医療機関・取り下げ日時を含める
-
-機能行: [FREV-1-3-4-1](../catalog/function-reviews/FREV-1-3-4-1.yaml) ／ 欄: 機能概要
-
-理由: SPEC-R13ではイベント別本文項目が明示されていない。
-
-担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-
-次の確認: 取り下げ通知の必須項目を分解し、確定日時との混同を検査する。
+| 原条件 | 末端仕様 | 評価 | 判定 | 実行状態 | 差異 |
+|---|---|---|---|---|---|
+| [FC-1-1-2-13-04](../catalog/function-conditions/FC-1-1-2-13-04.yaml) | [SPEC-R01](../catalog/specifications/SPEC-R01.yaml) | [AS-R01](../assurance/assessments/AS-R01.yaml) | 充足 | 実行済み | |
+| [FC-1-1-2-13-03](../catalog/function-conditions/FC-1-1-2-13-03.yaml) | [SPEC-R02](../catalog/specifications/SPEC-R02.yaml) | [AS-R02](../assurance/assessments/AS-R02.yaml) | 充足 | 実行済み | [GAP-08](../assurance/gaps/GAP-08.yaml) |
+| [FC-1-2-6-1-02](../catalog/function-conditions/FC-1-2-6-1-02.yaml) | [SPEC-R04](../catalog/specifications/SPEC-R04.yaml) | [AS-R04](../assurance/assessments/AS-R04.yaml) | 充足 | 実行済み | |
+| [FC-1-2-7-1-02](../catalog/function-conditions/FC-1-2-7-1-02.yaml) | [SPEC-R04](../catalog/specifications/SPEC-R04.yaml) | [AS-R04](../assurance/assessments/AS-R04.yaml) | 充足 | 実行済み | |
+| [FC-1-2-9-1-01](../catalog/function-conditions/FC-1-2-9-1-01.yaml) | [SPEC-R05](../catalog/specifications/SPEC-R05.yaml) | [AS-R05](../assurance/assessments/AS-R05.yaml) | 充足 | 実行済み | |
+| [FC-1-2-9-1-03](../catalog/function-conditions/FC-1-2-9-1-03.yaml) | [SPEC-R06](../catalog/specifications/SPEC-R06.yaml) | [AS-R06](../assurance/assessments/AS-R06.yaml) | 充足 | 実行済み | |
+| [FC-1-3-1-1-02](../catalog/function-conditions/FC-1-3-1-1-02.yaml) | [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) | [AS-R07](../assurance/assessments/AS-R07.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) |
+| [FC-1-3-1-1-03](../catalog/function-conditions/FC-1-3-1-1-03.yaml) | [SPEC-R09](../catalog/specifications/SPEC-R09.yaml) | [AS-R09](../assurance/assessments/AS-R09.yaml) | 充足 | 実行済み | |
+| [FC-1-3-3-1-03](../catalog/function-conditions/FC-1-3-3-1-03.yaml) | [SPEC-R10](../catalog/specifications/SPEC-R10.yaml) | [AS-R10](../assurance/assessments/AS-R10.yaml) | 充足 | 実行済み | |
+| [FC-1-1-2-14-01](../catalog/function-conditions/FC-1-1-2-14-01.yaml) | [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) | [AS-R100](../assurance/assessments/AS-R100.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-15-01](../catalog/function-conditions/FC-1-1-2-15-01.yaml) | [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) | [AS-R100](../assurance/assessments/AS-R100.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-16-01](../catalog/function-conditions/FC-1-1-2-16-01.yaml) | [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) | [AS-R101](../assurance/assessments/AS-R101.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-17-01](../catalog/function-conditions/FC-1-1-2-17-01.yaml) | [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) | [AS-R102](../assurance/assessments/AS-R102.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-4-01](../catalog/function-conditions/FC-1-2-5-4-01.yaml) | [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) | [AS-R104](../assurance/assessments/AS-R104.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-4-03](../catalog/function-conditions/FC-1-2-5-4-03.yaml) | [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) | [AS-R104](../assurance/assessments/AS-R104.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-5-01](../catalog/function-conditions/FC-1-2-5-5-01.yaml) | [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) | [AS-R105](../assurance/assessments/AS-R105.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-5-03](../catalog/function-conditions/FC-1-2-5-5-03.yaml) | [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) | [AS-R105](../assurance/assessments/AS-R105.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-4-02](../catalog/function-conditions/FC-1-2-5-4-02.yaml) | [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) | [AS-R106](../assurance/assessments/AS-R106.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-5-02](../catalog/function-conditions/FC-1-2-5-5-02.yaml) | [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) | [AS-R106](../assurance/assessments/AS-R106.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-6-01](../catalog/function-conditions/FC-1-2-5-6-01.yaml) | [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) | [AS-R107](../assurance/assessments/AS-R107.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-7-01](../catalog/function-conditions/FC-1-2-5-7-01.yaml) | [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) | [AS-R108](../assurance/assessments/AS-R108.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-7-02](../catalog/function-conditions/FC-1-2-5-7-02.yaml) | [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) | [AS-R108](../assurance/assessments/AS-R108.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-1-01](../catalog/function-conditions/FC-1-2-5-1-01.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | [AS-R109](../assurance/assessments/AS-R109.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-1-02](../catalog/function-conditions/FC-1-2-5-1-02.yaml) | [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | [AS-R110](../assurance/assessments/AS-R110.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-1-05](../catalog/function-conditions/FC-1-2-5-1-05.yaml) | [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | [AS-R110](../assurance/assessments/AS-R110.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-1-04](../catalog/function-conditions/FC-1-2-5-1-04.yaml) | [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) | [AS-R111](../assurance/assessments/AS-R111.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-2-01](../catalog/function-conditions/FC-1-2-5-2-01.yaml) | [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) | [AS-R112](../assurance/assessments/AS-R112.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-2-02](../catalog/function-conditions/FC-1-2-5-2-02.yaml) | [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) | [AS-R113](../assurance/assessments/AS-R113.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-2-04](../catalog/function-conditions/FC-1-2-5-2-04.yaml) | [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) | [AS-R113](../assurance/assessments/AS-R113.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-3-01](../catalog/function-conditions/FC-1-2-5-3-01.yaml) | [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) | [AS-R114](../assurance/assessments/AS-R114.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-3-02](../catalog/function-conditions/FC-1-2-5-3-02.yaml) | [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) | [AS-R115](../assurance/assessments/AS-R115.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-3-04](../catalog/function-conditions/FC-1-2-5-3-04.yaml) | [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) | [AS-R115](../assurance/assessments/AS-R115.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-1-03](../catalog/function-conditions/FC-1-2-5-1-03.yaml) | [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) | [AS-R116](../assurance/assessments/AS-R116.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-2-03](../catalog/function-conditions/FC-1-2-5-2-03.yaml) | [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) | [AS-R116](../assurance/assessments/AS-R116.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-3-03](../catalog/function-conditions/FC-1-2-5-3-03.yaml) | [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) | [AS-R116](../assurance/assessments/AS-R116.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-8-01](../catalog/function-conditions/FC-1-2-5-8-01.yaml) | [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) | [AS-R117](../assurance/assessments/AS-R117.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-5-9-01](../catalog/function-conditions/FC-1-2-5-9-01.yaml) | [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) | [AS-R119](../assurance/assessments/AS-R119.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-3-1-03](../catalog/function-conditions/FC-1-1-3-1-03.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | [AS-R12](../assurance/assessments/AS-R12.yaml) | 充足 | 実行済み | |
+| [FC-1-2-8-1-03](../catalog/function-conditions/FC-1-2-8-1-03.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | [AS-R12](../assurance/assessments/AS-R12.yaml) | 充足 | 実行済み | |
+| [FC-1-3-2-1-03](../catalog/function-conditions/FC-1-3-2-1-03.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | [AS-R12](../assurance/assessments/AS-R12.yaml) | 充足 | 実行済み | |
+| [FC-1-3-4-1-03](../catalog/function-conditions/FC-1-3-4-1-03.yaml) | [SPEC-R12](../catalog/specifications/SPEC-R12.yaml) | [AS-R12](../assurance/assessments/AS-R12.yaml) | 充足 | 実行済み | |
+| [FC-1-2-5-9-02](../catalog/function-conditions/FC-1-2-5-9-02.yaml) | [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) | [AS-R120](../assurance/assessments/AS-R120.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-6-1-01](../catalog/function-conditions/FC-1-2-6-1-01.yaml) | [SPEC-R121](../catalog/specifications/SPEC-R121.yaml) | [AS-R121](../assurance/assessments/AS-R121.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-7-1-01](../catalog/function-conditions/FC-1-2-7-1-01.yaml) | [SPEC-R121](../catalog/specifications/SPEC-R121.yaml) | [AS-R121](../assurance/assessments/AS-R121.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-6-1-03](../catalog/function-conditions/FC-1-2-6-1-03.yaml) | [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) | [AS-R122](../assurance/assessments/AS-R122.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-7-1-03](../catalog/function-conditions/FC-1-2-7-1-03.yaml) | [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) | [AS-R122](../assurance/assessments/AS-R122.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-9-1-02](../catalog/function-conditions/FC-1-2-9-1-02.yaml) | [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) | [AS-R122](../assurance/assessments/AS-R122.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-3-1-1-01](../catalog/function-conditions/FC-1-3-1-1-01.yaml) | [SPEC-R123](../catalog/specifications/SPEC-R123.yaml) | [AS-R123](../assurance/assessments/AS-R123.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-3-1-1-02](../catalog/function-conditions/FC-1-3-1-1-02.yaml) | [SPEC-R124](../catalog/specifications/SPEC-R124.yaml) | [AS-R124](../assurance/assessments/AS-R124.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-3-1-1-04](../catalog/function-conditions/FC-1-3-1-1-04.yaml) | [SPEC-R124](../catalog/specifications/SPEC-R124.yaml) | [AS-R124](../assurance/assessments/AS-R124.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-3-3-1-01](../catalog/function-conditions/FC-1-3-3-1-01.yaml) | [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) | [AS-R125](../assurance/assessments/AS-R125.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-3-3-1-04](../catalog/function-conditions/FC-1-3-3-1-04.yaml) | [SPEC-R126](../catalog/specifications/SPEC-R126.yaml) | [AS-R126](../assurance/assessments/AS-R126.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-4-1-02](../catalog/function-conditions/FC-1-2-4-1-02.yaml) | [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) | [AS-R128](../assurance/assessments/AS-R128.yaml) | 未充足 | 未実行 | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-4-2-01](../catalog/function-conditions/FC-1-2-4-2-01.yaml) | [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) | [AS-R129](../assurance/assessments/AS-R129.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml) |
+| [FC-1-1-3-1-01](../catalog/function-conditions/FC-1-1-3-1-01.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | [AS-R13](../assurance/assessments/AS-R13.yaml) | 部分充足 | 実行済み | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-2-8-1-01](../catalog/function-conditions/FC-1-2-8-1-01.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | [AS-R13](../assurance/assessments/AS-R13.yaml) | 部分充足 | 実行済み | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-3-2-1-01](../catalog/function-conditions/FC-1-3-2-1-01.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | [AS-R13](../assurance/assessments/AS-R13.yaml) | 部分充足 | 実行済み | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-3-4-1-01](../catalog/function-conditions/FC-1-3-4-1-01.yaml) | [SPEC-R13](../catalog/specifications/SPEC-R13.yaml) | [AS-R13](../assurance/assessments/AS-R13.yaml) | 部分充足 | 実行済み | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-2-4-2-02](../catalog/function-conditions/FC-1-2-4-2-02.yaml) | [SPEC-R130](../catalog/specifications/SPEC-R130.yaml) | [AS-R130](../assurance/assessments/AS-R130.yaml) | 未充足 | 未実行 | [GAP-11](../assurance/gaps/GAP-11.yaml) |
+| [FC-2-4-1-1-01](../catalog/function-conditions/FC-2-4-1-1-01.yaml) | [SPEC-R131](../catalog/specifications/SPEC-R131.yaml) | [AS-R131](../assurance/assessments/AS-R131.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-20](../assurance/gaps/GAP-20.yaml) |
+| [FC-2-4-2-1-01](../catalog/function-conditions/FC-2-4-2-1-01.yaml) | [SPEC-R132](../catalog/specifications/SPEC-R132.yaml) | [AS-R132](../assurance/assessments/AS-R132.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-2-4-2-2-01](../catalog/function-conditions/FC-2-4-2-2-01.yaml) | [SPEC-R133](../catalog/specifications/SPEC-R133.yaml) | [AS-R133](../assurance/assessments/AS-R133.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-1-1-01](../catalog/function-conditions/FC-1-1-1-1-01.yaml) | [SPEC-R136](../catalog/specifications/SPEC-R136.yaml) | [AS-R136](../assurance/assessments/AS-R136.yaml) | 未充足 | 未実行 | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-1-03](../catalog/function-conditions/FC-1-1-2-1-03.yaml) | [SPEC-R137](../catalog/specifications/SPEC-R137.yaml) | [AS-R137](../assurance/assessments/AS-R137.yaml) | 未充足 | 未実行 | [GAP-10](../assurance/gaps/GAP-10.yaml) |
+| [FC-1-1-2-4-01](../catalog/function-conditions/FC-1-1-2-4-01.yaml) | [SPEC-R138](../catalog/specifications/SPEC-R138.yaml) | [AS-R138](../assurance/assessments/AS-R138.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) |
+| [FC-1-1-2-5-02](../catalog/function-conditions/FC-1-1-2-5-02.yaml) | [SPEC-R139](../catalog/specifications/SPEC-R139.yaml) | [AS-R139](../assurance/assessments/AS-R139.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-3-1-2-01](../catalog/function-conditions/FC-1-3-1-2-01.yaml) | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | [AS-R14](../assurance/assessments/AS-R14.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-8-01](../catalog/function-conditions/FC-1-1-2-8-01.yaml) | [SPEC-R140](../catalog/specifications/SPEC-R140.yaml) | [AS-R140](../assurance/assessments/AS-R140.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) |
+| [FC-1-1-2-9-02](../catalog/function-conditions/FC-1-1-2-9-02.yaml) | [SPEC-R141](../catalog/specifications/SPEC-R141.yaml) | [AS-R141](../assurance/assessments/AS-R141.yaml) | 未充足 | 未実行 | [GAP-05](../assurance/gaps/GAP-05.yaml) |
+| [FC-1-1-3-1-02](../catalog/function-conditions/FC-1-1-3-1-02.yaml) | [SPEC-R142](../catalog/specifications/SPEC-R142.yaml) | [AS-R142](../assurance/assessments/AS-R142.yaml) | 未充足 | 未実行 | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-2-8-1-02](../catalog/function-conditions/FC-1-2-8-1-02.yaml) | [SPEC-R143](../catalog/specifications/SPEC-R143.yaml) | [AS-R143](../assurance/assessments/AS-R143.yaml) | 未充足 | 未実行 | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-3-1-2-02](../catalog/function-conditions/FC-1-3-1-2-02.yaml) | [SPEC-R144](../catalog/specifications/SPEC-R144.yaml) | [AS-R144](../assurance/assessments/AS-R144.yaml) | 未充足 | 未実行 | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-3-2-1-02](../catalog/function-conditions/FC-1-3-2-1-02.yaml) | [SPEC-R145](../catalog/specifications/SPEC-R145.yaml) | [AS-R145](../assurance/assessments/AS-R145.yaml) | 未充足 | 未実行 | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-3-3-2-01](../catalog/function-conditions/FC-1-3-3-2-01.yaml) | [SPEC-R146](../catalog/specifications/SPEC-R146.yaml) | [AS-R146](../assurance/assessments/AS-R146.yaml) | 保留 | 未実行 | [GAP-23](../assurance/gaps/GAP-23.yaml) [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-04](../assurance/gaps/GAP-04.yaml) |
+| [FC-1-3-4-1-02](../catalog/function-conditions/FC-1-3-4-1-02.yaml) | [SPEC-R147](../catalog/specifications/SPEC-R147.yaml) | [AS-R147](../assurance/assessments/AS-R147.yaml) | 未充足 | 未実行 | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-2-5-10-01](../catalog/function-conditions/FC-1-2-5-10-01.yaml) | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | [AS-R15](../assurance/assessments/AS-R15.yaml) | 部分充足 | 実行済み | [GAP-04](../assurance/gaps/GAP-04.yaml) |
+| [FC-1-1-2-18-01](../catalog/function-conditions/FC-1-1-2-18-01.yaml) | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | [AS-R16](../assurance/assessments/AS-R16.yaml) | 部分充足 | 実行済み | [GAP-04](../assurance/gaps/GAP-04.yaml) |
+| [FC-1-1-2-9-01](../catalog/function-conditions/FC-1-1-2-9-01.yaml) | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | [AS-R17](../assurance/assessments/AS-R17.yaml) | 未充足 | 未実行 | [GAP-05](../assurance/gaps/GAP-05.yaml) |
+| [FC-1-1-2-13-02](../catalog/function-conditions/FC-1-1-2-13-02.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | [AS-R18](../assurance/assessments/AS-R18.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-13-05](../catalog/function-conditions/FC-1-1-2-13-05.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | [AS-R18](../assurance/assessments/AS-R18.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-3-1-04](../catalog/function-conditions/FC-1-1-3-1-04.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | [AS-R18](../assurance/assessments/AS-R18.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-3-1-04](../catalog/function-conditions/FC-1-2-3-1-04.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | [AS-R18](../assurance/assessments/AS-R18.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-6-2-04](../catalog/function-conditions/FC-1-2-6-2-04.yaml) | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | [AS-R18](../assurance/assessments/AS-R18.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-4-1-01](../catalog/function-conditions/FC-1-2-4-1-01.yaml) | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | [AS-R21](../assurance/assessments/AS-R21.yaml) | 未充足 | 未実行 | [GAP-01](../assurance/gaps/GAP-01.yaml) |
+| [FC-1-1-2-5-01](../catalog/function-conditions/FC-1-1-2-5-01.yaml) | [SPEC-R22](../catalog/specifications/SPEC-R22.yaml) | [AS-R22](../assurance/assessments/AS-R22.yaml) | 充足 | 実行済み | |
+| [FC-1-3-3-1-02](../catalog/function-conditions/FC-1-3-3-1-02.yaml) | [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) | [AS-R26](../assurance/assessments/AS-R26.yaml) | 保留 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-2-3-1-01](../catalog/function-conditions/FC-1-2-3-1-01.yaml) | [SPEC-R27](../catalog/specifications/SPEC-R27.yaml) | [AS-R27](../assurance/assessments/AS-R27.yaml) | 充足 | 実行済み | |
+| [FC-1-2-3-1-03](../catalog/function-conditions/FC-1-2-3-1-03.yaml) | [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) | [AS-R28](../assurance/assessments/AS-R28.yaml) | 充足 | 実行済み | |
+| [FC-1-2-3-1-04](../catalog/function-conditions/FC-1-2-3-1-04.yaml) | [SPEC-R28](../catalog/specifications/SPEC-R28.yaml) | [AS-R28](../assurance/assessments/AS-R28.yaml) | 充足 | 実行済み | |
+| [FC-1-2-3-1-02](../catalog/function-conditions/FC-1-2-3-1-02.yaml) | [SPEC-R29](../catalog/specifications/SPEC-R29.yaml) | [AS-R29](../assurance/assessments/AS-R29.yaml) | 未充足 | 未実行 | [GAP-02](../assurance/gaps/GAP-02.yaml) |
+| [FC-1-2-6-2-01](../catalog/function-conditions/FC-1-2-6-2-01.yaml) | [SPEC-R30](../catalog/specifications/SPEC-R30.yaml) | [AS-R30](../assurance/assessments/AS-R30.yaml) | 充足 | 実行済み | |
+| [FC-1-2-6-2-03](../catalog/function-conditions/FC-1-2-6-2-03.yaml) | [SPEC-R31](../catalog/specifications/SPEC-R31.yaml) | [AS-R31](../assurance/assessments/AS-R31.yaml) | 充足 | 実行済み | |
+| [FC-1-2-6-2-04](../catalog/function-conditions/FC-1-2-6-2-04.yaml) | [SPEC-R31](../catalog/specifications/SPEC-R31.yaml) | [AS-R31](../assurance/assessments/AS-R31.yaml) | 充足 | 実行済み | |
+| [FC-1-2-6-2-02](../catalog/function-conditions/FC-1-2-6-2-02.yaml) | [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) | [AS-R32](../assurance/assessments/AS-R32.yaml) | 未充足 | 未実行 | [GAP-02](../assurance/gaps/GAP-02.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) | [AS-R33](../assurance/assessments/AS-R33.yaml) | 充足 | 実行済み | |
+| [FC-1-1-2-2-01](../catalog/function-conditions/FC-1-1-2-2-01.yaml) | [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) | [AS-R33](../assurance/assessments/AS-R33.yaml) | 充足 | 実行済み | |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) | [AS-R34](../assurance/assessments/AS-R34.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-2-02](../catalog/function-conditions/FC-1-1-2-2-02.yaml) | [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) | [AS-R34](../assurance/assessments/AS-R34.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) | [AS-R35](../assurance/assessments/AS-R35.yaml) | 充足 | 実行済み | |
+| [FC-1-1-2-2-06](../catalog/function-conditions/FC-1-1-2-2-06.yaml) | [SPEC-R35](../catalog/specifications/SPEC-R35.yaml) | [AS-R35](../assurance/assessments/AS-R35.yaml) | 充足 | 実行済み | |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) | [AS-R36](../assurance/assessments/AS-R36.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-2-05](../catalog/function-conditions/FC-1-1-2-2-05.yaml) | [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) | [AS-R36](../assurance/assessments/AS-R36.yaml) | 部分充足 | 実行済み | [GAP-09](../assurance/gaps/GAP-09.yaml) [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-2-04](../catalog/function-conditions/FC-1-1-2-2-04.yaml) | [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) | [AS-R37](../assurance/assessments/AS-R37.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-2-03](../catalog/function-conditions/FC-1-1-2-2-03.yaml) | [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) | [AS-R38](../assurance/assessments/AS-R38.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-6-02](../catalog/function-conditions/FC-1-1-2-6-02.yaml) | [SPEC-R39](../catalog/specifications/SPEC-R39.yaml) | [AS-R39](../assurance/assessments/AS-R39.yaml) | 充足 | 実行済み | |
+| [FC-1-1-2-1-01](../catalog/function-conditions/FC-1-1-2-1-01.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | [AS-R40](../assurance/assessments/AS-R40.yaml) | 部分充足 | 実行済み | [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml) |
+| [FC-1-1-2-1-02](../catalog/function-conditions/FC-1-1-2-1-02.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | [AS-R40](../assurance/assessments/AS-R40.yaml) | 部分充足 | 実行済み | [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml) |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | [AS-R40](../assurance/assessments/AS-R40.yaml) | 部分充足 | 実行済み | [GAP-03](../assurance/gaps/GAP-03.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml) |
+| [FC-2-3-1-1-01](../catalog/function-conditions/FC-2-3-1-1-01.yaml) | [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) | [AS-R41](../assurance/assessments/AS-R41.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) |
+| [FC-2-3-2-1-01](../catalog/function-conditions/FC-2-3-2-1-01.yaml) | [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) | [AS-R42](../assurance/assessments/AS-R42.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) |
+| [FC-2-3-3-1-01](../catalog/function-conditions/FC-2-3-3-1-01.yaml) | [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) | [AS-R43](../assurance/assessments/AS-R43.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) |
+| [FC-2-3-4-1-01](../catalog/function-conditions/FC-2-3-4-1-01.yaml) | [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) | [AS-R44](../assurance/assessments/AS-R44.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) |
+| [FC-2-1-1-1-01](../catalog/function-conditions/FC-2-1-1-1-01.yaml) | [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | [AS-R45](../assurance/assessments/AS-R45.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) |
+| [FC-2-1-2-1-01](../catalog/function-conditions/FC-2-1-2-1-01.yaml) | [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | [AS-R45](../assurance/assessments/AS-R45.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-09](../assurance/gaps/GAP-09.yaml) |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) | [AS-R46](../assurance/assessments/AS-R46.yaml) | 部分充足 | 実行済み | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-6-01](../catalog/function-conditions/FC-1-1-2-6-01.yaml) | [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) | [AS-R46](../assurance/assessments/AS-R46.yaml) | 部分充足 | 実行済み | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-2-1-1-1-02](../catalog/function-conditions/FC-2-1-1-1-02.yaml) | [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | [AS-R47](../assurance/assessments/AS-R47.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml) |
+| [FC-2-1-2-1-02](../catalog/function-conditions/FC-2-1-2-1-02.yaml) | [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | [AS-R48](../assurance/assessments/AS-R48.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-11](../assurance/gaps/GAP-11.yaml) |
+| [FC-2-2-1-1-01](../catalog/function-conditions/FC-2-2-1-1-01.yaml) | [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | [AS-R49](../assurance/assessments/AS-R49.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml) |
+| [FC-2-2-1-1-02](../catalog/function-conditions/FC-2-2-1-1-02.yaml) | [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | [AS-R49](../assurance/assessments/AS-R49.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml) |
+| [FC-2-2-2-1-01](../catalog/function-conditions/FC-2-2-2-1-01.yaml) | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | [AS-R50](../assurance/assessments/AS-R50.yaml) | 部分充足 | 実行済み | [GAP-01](../assurance/gaps/GAP-01.yaml) [GAP-10](../assurance/gaps/GAP-10.yaml) |
+| [FC-1-1-2-3-05](../catalog/function-conditions/FC-1-1-2-3-05.yaml) | [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | [AS-R51](../assurance/assessments/AS-R51.yaml) | 部分充足 | 実行済み | [GAP-04](../assurance/gaps/GAP-04.yaml) |
+| [FC-1-1-2-3-01](../catalog/function-conditions/FC-1-1-2-3-01.yaml) | [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) | [AS-R93](../assurance/assessments/AS-R93.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-3-02](../catalog/function-conditions/FC-1-1-2-3-02.yaml) | [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) | [AS-R94](../assurance/assessments/AS-R94.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-3-03](../catalog/function-conditions/FC-1-1-2-3-03.yaml) | [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) | [AS-R95](../assurance/assessments/AS-R95.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) | [AS-R96](../assurance/assessments/AS-R96.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-3-04](../catalog/function-conditions/FC-1-1-2-3-04.yaml) | [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) | [AS-R96](../assurance/assessments/AS-R96.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-10-01](../catalog/function-conditions/FC-1-1-2-10-01.yaml) | [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) | [AS-R97](../assurance/assessments/AS-R97.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-7-01](../catalog/function-conditions/FC-1-1-2-7-01.yaml) | [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) | [AS-R97](../assurance/assessments/AS-R97.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-11-01](../catalog/function-conditions/FC-1-1-2-11-01.yaml) | [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) | [AS-R98](../assurance/assessments/AS-R98.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-12-01](../catalog/function-conditions/FC-1-1-2-12-01.yaml) | [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) | [AS-R99](../assurance/assessments/AS-R99.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
+| [FC-1-1-2-13-01](../catalog/function-conditions/FC-1-1-2-13-01.yaml) | [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) | [AS-R99](../assurance/assessments/AS-R99.yaml) | 未充足 | 未実行 | [GAP-03](../assurance/gaps/GAP-03.yaml) |
 
 ## 原機能行の照合範囲
 
@@ -180,13 +213,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 ### FC-1-1-1-1-01 救急隊の患者情報登録Webフォームをログイン不要で表示する
 
-原本: [FC-1-1-1-1-01](../catalog/function-conditions/FC-1-1-1-1-01.yaml) ／ 機能行: [FREV-1-1-1-1](../catalog/function-reviews/FREV-1-1-1-1.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-1-1-1-01](../catalog/function-conditions/FC-1-1-1-1-01.yaml) ／ 機能行: [FREV-1-1-1-1](../catalog/function-reviews/FREV-1-1-1-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R136](../catalog/specifications/SPEC-R136.yaml)
 
-理由: 医療機関ログインSPEC-R21とは利用者・入口が異なる。独立したゲスト入口の受入条件が未作成。
+理由: SPEC-R136の受入条件へ分解し、AS-R136の判定とREVIEW-136の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。入口のログイン不要だけを表す。患者情報全体の匿名公開を認める要求ではない。フォームの配布URL・公開範囲と医療機関認証の境界は別途設計する。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: ゲスト表示の仕様を分解し、患者入力・照会・公開ポリシーの公開範囲を区別する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-1-01 QRに埋め込む消防本部/署と車両番号をプリセットし、変更不可にする（名称変更あり）
 
 原本: [FC-1-1-2-1-01](../catalog/function-conditions/FC-1-1-2-1-01.yaml) ／ 機能行: [FREV-1-1-2-1](../catalog/function-reviews/FREV-1-1-2-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -207,13 +240,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-1-03 車両番号に対応するQRコードを印刷した紙を車両に配置する
 
-原本: [FC-1-1-2-1-03](../catalog/function-conditions/FC-1-1-2-1-03.yaml) ／ 機能行: [FREV-1-1-2-1](../catalog/function-reviews/FREV-1-1-2-1.yaml) ／ 欄: 備考 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-1-2-1-03](../catalog/function-conditions/FC-1-1-2-1-03.yaml) ／ 機能行: [FREV-1-1-2-1](../catalog/function-reviews/FREV-1-1-2-1.yaml) ／ 欄: 備考 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R137](../catalog/specifications/SPEC-R137.yaml)
 
-理由: QRレコードやプリセットの仕様だけでは紙の配布・配置を確認できない。
+理由: SPEC-R137の受入条件へ分解し、AS-R137の判定とREVIEW-137の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。別紙1の備考に記載された運用方針。紙の作成・配置をQRレコードの保存と区別する。配布担当・交換頻度・撤去手順は原資料では未指定であり受入前に合意する。消防本部/署から救急隊への2025-02-16変更はSPEC-R40のまま保持する。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 車両と配布物の照合・更新・配置の運用受入条件を作る。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-1-04 当初は隊と車両が多対多と想定したが実証では車両ごとに隊が決まっていた
 
 原本: [FC-1-1-2-1-04](../catalog/function-conditions/FC-1-1-2-1-04.yaml) ／ 機能行: [FREV-1-1-2-1](../catalog/function-reviews/FREV-1-1-2-1.yaml) ／ 欄: 備考 ／ 処置: 背景・経緯として保持
@@ -468,13 +501,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-4-01 SMS受信用電話番号を電話番号型・ハイフンなし・入力必須とする
 
-原本: [FC-1-1-2-4-01](../catalog/function-conditions/FC-1-1-2-4-01.yaml) ／ 機能行: [FREV-1-1-2-4](../catalog/function-reviews/FREV-1-1-2-4.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-1-2-4-01](../catalog/function-conditions/FC-1-1-2-4-01.yaml) ／ 機能行: [FREV-1-1-2-4](../catalog/function-reviews/FREV-1-1-2-4.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R138](../catalog/specifications/SPEC-R138.yaml)
 
-理由: SPEC-R22はマスタ照合、SPEC-R12は+例外であり、入力形式と必須を明記していない。
+理由: SPEC-R138の受入条件へ分解し、AS-R138の判定とREVIEW-138の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。SPEC-R12の通知省略・SPEC-R22のマスタ照合と重複評価しないよう、ここでは入力欄の必須・形式を扱う。電話番号の桁数・国番号・空白、拒否と正規化の方式は未指定で、実証時設定等で確認する。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 必須・形式・+例外を両立する仕様と受入条件を作り、入力対応表へ接続する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-5-01 通知先マスタにない番号を拒否し、特定文字列+は照合エラーを回避する
 
 原本: [FC-1-1-2-5-01](../catalog/function-conditions/FC-1-1-2-5-01.yaml) ／ 機能行: [FREV-1-1-2-5](../catalog/function-reviews/FREV-1-1-2-5.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -484,15 +517,15 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 理由: 本文の条件を末端仕様の要求・受入条件へ対応づけた。実装や検証の充足を意味しない。
 
 残作業の担当: — ／ 次の確認: —
-### FC-1-1-2-5-02 マスタ照合エラーを入力時に表示する
+### FC-1-1-2-5-02 電話番号のマスタ不一致エラーを患者情報入力画面に表示する
 
-原本: [FC-1-1-2-5-02](../catalog/function-conditions/FC-1-1-2-5-02.yaml) ／ 機能行: [FREV-1-1-2-5](../catalog/function-reviews/FREV-1-1-2-5.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-1-2-5-02](../catalog/function-conditions/FC-1-1-2-5-02.yaml) ／ 機能行: [FREV-1-1-2-5](../catalog/function-reviews/FREV-1-1-2-5.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R139](../catalog/specifications/SPEC-R139.yaml)
 
-理由: 登録拒否の検証だけでは入力時のエラー表示タイミングを証明しない。
+理由: SPEC-R139の受入条件へ分解し、AS-R139の判定とREVIEW-139の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。原文が指定するのは入力画面での表示。キー入力毎・フォーカス離脱時・次へ押下時のいずれかという発火タイミングは未指定である。登録操作の拒否だけを画面上の案内の実現としない。将来のレート制限案は現行条件へ混ぜない。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 入力時・次へ・登録時の検査と表示を分けてSPEC-R22/R85との対応を確定する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-5-03 総当たりで番号を推測され得るが、実証では地域関係者だけにURLを周知した
 
 原本: [FC-1-1-2-5-03](../catalog/function-conditions/FC-1-1-2-5-03.yaml) ／ 機能行: [FREV-1-1-2-5](../catalog/function-reviews/FREV-1-1-2-5.yaml) ／ 欄: 備考 ／ 処置: 背景・経緯として保持
@@ -549,13 +582,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-8-01 無効な生年月日・3桁EVM不備・SMS番号未入力でエラーを表示し確認画面へ進めない
 
-原本: [FC-1-1-2-8-01](../catalog/function-conditions/FC-1-1-2-8-01.yaml) ／ 機能行: [FREV-1-1-2-8](../catalog/function-reviews/FREV-1-1-2-8.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-1-2-8-01](../catalog/function-conditions/FC-1-1-2-8-01.yaml) ／ 機能行: [FREV-1-1-2-8](../catalog/function-reviews/FREV-1-1-2-8.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R140](../catalog/specifications/SPEC-R140.yaml)
 
-理由: SPEC-R03/R36/R85は日付・EVM・入力案内を扱うが、3条件すべてと確認画面への遷移禁止をまとめた受入条件は未確定。
+理由: SPEC-R140の受入条件へ分解し、AS-R140の判定とREVIEW-140の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。GCSの各桁の許容値はDEC-08/GAP-09の未指定を維持し、医療上の範囲を推測しない。数字3文字だけの検査をEVM全条件の充足としない。画像10分条件SPEC-R16、登録時の検査とは別に扱う。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 日付、EVM各桁、電話未入力の負例を分け、入力検証仕様と画面契約の条件を照合する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-9-01 端末GPSから出動場所の目安を取得して記録する
 
 原本: [FC-1-1-2-9-01](../catalog/function-conditions/FC-1-1-2-9-01.yaml) ／ 機能行: [FREV-1-1-2-9](../catalog/function-reviews/FREV-1-1-2-9.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -567,13 +600,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-1-2-9-02 入力画面から確認画面へ移るときに位置情報を取得する
 
-原本: [FC-1-1-2-9-02](../catalog/function-conditions/FC-1-1-2-9-02.yaml) ／ 機能行: [FREV-1-1-2-9](../catalog/function-reviews/FREV-1-1-2-9.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-1-2-9-02](../catalog/function-conditions/FC-1-1-2-9-02.yaml) ／ 機能行: [FREV-1-1-2-9](../catalog/function-reviews/FREV-1-1-2-9.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R141](../catalog/specifications/SPEC-R141.yaml)
 
-理由: SPEC-R17の受入条件には取得タイミングが明記されていない。
+理由: SPEC-R141の受入条件へ分解し、AS-R141の判定とREVIEW-141の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。SPEC-R17を取得タイミングまで詳細化する。位置許可の拒否・取得失敗・再取得・戻って再度進む場合の扱いは資料未指定で、記録して後続設計で判断する。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 確認遷移時の取得と拒否・失敗時の条件を区別して追記候補を作る。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-1-3-1-01 入力した番号へ登録を契機に救急隊向けSMSを送る
 
 原本: [FC-1-1-3-1-01](../catalog/function-conditions/FC-1-1-3-1-01.yaml) ／ 機能行: [FREV-1-1-3-1](../catalog/function-reviews/FREV-1-1-3-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -585,13 +618,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-1-3-1-02 登録通知へ患者番号・登録日時・通知先医療機関一覧リンク・年代/年齢・性別・主訴等を含める
 
-原本: [FC-1-1-3-1-02](../catalog/function-conditions/FC-1-1-3-1-02.yaml) ／ 機能行: [FREV-1-1-3-1](../catalog/function-reviews/FREV-1-1-3-1.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-1-3-1-02](../catalog/function-conditions/FC-1-1-3-1-02.yaml) ／ 機能行: [FREV-1-1-3-1](../catalog/function-reviews/FREV-1-1-3-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R142](../catalog/specifications/SPEC-R142.yaml)
 
-理由: SPEC-R13は内容が適切であることの一般条件であり、救急隊のイベント別必須項目一覧がない。SPEC-R28は医療機関宛。
+理由: SPEC-R142の受入条件へ分解し、AS-R142の判定とREVIEW-142の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。2025-02-16の備考に基づき、変更前の年代を年齢へ読み替える。医療機関宛のSPEC-R28、宛先・配信全体のSPEC-R13とは別の本文条件。生年月日等を追加の必須本文項目と推測しない。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 救急隊への登録通知本文を独立して分解し、リンクと変更後の年齢を照合する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-1-3-1-03 +の入力時は通知しない
 
 原本: [FC-1-1-3-1-03](../catalog/function-conditions/FC-1-1-3-1-03.yaml) ／ 機能行: [FREV-1-1-3-1](../catalog/function-reviews/FREV-1-1-3-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -1026,13 +1059,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-2-8-1-02 回答通知へ患者番号・医療機関・受入可否・回答日時を含める
 
-原本: [FC-1-2-8-1-02](../catalog/function-conditions/FC-1-2-8-1-02.yaml) ／ 機能行: [FREV-1-2-8-1](../catalog/function-reviews/FREV-1-2-8-1.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-2-8-1-02](../catalog/function-conditions/FC-1-2-8-1-02.yaml) ／ 機能行: [FREV-1-2-8-1](../catalog/function-reviews/FREV-1-2-8-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R143](../catalog/specifications/SPEC-R143.yaml)
 
-理由: SPEC-R13ではイベント別本文項目が明示されていない。
+理由: SPEC-R143の受入条件へ分解し、AS-R143の判定とREVIEW-143の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。同じ回答の再操作で更新しない条件はSPEC-R06に従い、本仕様で送信を新たに要求しない。配信・宛先全体はSPEC-R13。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 回答通知の必須項目と値の対応を受入条件へ分解する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-2-8-1-03 +の入力時は通知しない
 
 原本: [FC-1-2-8-1-03](../catalog/function-conditions/FC-1-2-8-1-03.yaml) ／ 機能行: [FREV-1-2-8-1](../catalog/function-reviews/FREV-1-2-8-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -1116,13 +1149,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-3-1-2-02 他院確定患者への不正遷移等で参照できない場合はエラーメッセージを画面表示する
 
-原本: [FC-1-3-1-2-02](../catalog/function-conditions/FC-1-3-1-2-02.yaml) ／ 機能行: [FREV-1-3-1-2](../catalog/function-reviews/FREV-1-3-1-2.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-3-1-2-02](../catalog/function-conditions/FC-1-3-1-2-02.yaml) ／ 機能行: [FREV-1-3-1-2](../catalog/function-reviews/FREV-1-3-1-2.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R144](../catalog/specifications/SPEC-R144.yaml)
 
-理由: SPEC-R14のエラーを返すという受入条件だけでは画面表示を明記していない。
+理由: SPEC-R144の受入条件へ分解し、AS-R144の判定とREVIEW-144の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。SPEC-R14の参照拒否と、画面上の案内を分ける。メッセージの具体的文言・戻り先は原資料では未指定。認可の実効性は別に全参照経路で確認する。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 認可拒否と画面の案内を分けてSPEC-R14/R87及び画面契約へ接続する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-3-2-1-01 確定を契機に入力した番号へ救急隊向けSMSを送る
 
 原本: [FC-1-3-2-1-01](../catalog/function-conditions/FC-1-3-2-1-01.yaml) ／ 機能行: [FREV-1-3-2-1](../catalog/function-reviews/FREV-1-3-2-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -1134,13 +1167,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-3-2-1-02 確定通知へ患者番号・確定医療機関・確定日時を含める
 
-原本: [FC-1-3-2-1-02](../catalog/function-conditions/FC-1-3-2-1-02.yaml) ／ 機能行: [FREV-1-3-2-1](../catalog/function-reviews/FREV-1-3-2-1.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-3-2-1-02](../catalog/function-conditions/FC-1-3-2-1-02.yaml) ／ 機能行: [FREV-1-3-2-1](../catalog/function-reviews/FREV-1-3-2-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R145](../catalog/specifications/SPEC-R145.yaml)
 
-理由: SPEC-R13ではイベント別本文項目が明示されていない。
+理由: SPEC-R145の受入条件へ分解し、AS-R145の判定とREVIEW-145の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。確定登録日時とSMS送信/受信日時は同じ意味ではない。配信・宛先全体はSPEC-R13。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 確定通知の必須項目を分解し、回答日時との混同を検査する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-3-2-1-03 +の入力時は通知しない
 
 原本: [FC-1-3-2-1-03](../catalog/function-conditions/FC-1-3-2-1-03.yaml) ／ 機能行: [FREV-1-3-2-1](../catalog/function-reviews/FREV-1-3-2-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -1188,13 +1221,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-3-3-2-01 取り下げ後の患者情報をすべての医療機関ユーザーに表示する
 
-原本: [FC-1-3-3-2-01](../catalog/function-conditions/FC-1-3-3-2-01.yaml) ／ 機能行: [FREV-1-3-3-2](../catalog/function-reviews/FREV-1-3-3-2.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-3-3-2-01](../catalog/function-conditions/FC-1-3-3-2-01.yaml) ／ 機能行: [FREV-1-3-3-2](../catalog/function-reviews/FREV-1-3-3-2.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R146](../catalog/specifications/SPEC-R146.yaml)
 
-理由: SPEC-R10は状態復帰であり再公開範囲の独立した仕様がない。48時間非表示との優先条件も照合が必要。
+理由: SPEC-R146の受入条件へ分解し、AS-R146の判定とREVIEW-146の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。原文の全医療機関への表示とSPEC-R15の48時間非表示を併記する。保存データの物理削除とは別。既存の申告時刻モデルを原資料の優先規則の証拠としない。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 再公開の要求を分解し、未経過/48時間経過、元確定先/他院で可視範囲を確認する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-3-4-1-01 取り下げを契機に入力した番号へ救急隊向けSMSを送る
 
 原本: [FC-1-3-4-1-01](../catalog/function-conditions/FC-1-3-4-1-01.yaml) ／ 機能行: [FREV-1-3-4-1](../catalog/function-reviews/FREV-1-3-4-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
@@ -1206,13 +1239,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 残作業の担当: — ／ 次の確認: —
 ### FC-1-3-4-1-02 取り下げ通知へ患者番号・取り下げ医療機関・取り下げ日時を含める
 
-原本: [FC-1-3-4-1-02](../catalog/function-conditions/FC-1-3-4-1-02.yaml) ／ 機能行: [FREV-1-3-4-1](../catalog/function-reviews/FREV-1-3-4-1.yaml) ／ 欄: 機能概要 ／ 処置: 仕様分解・照合待ち
+原本: [FC-1-3-4-1-02](../catalog/function-conditions/FC-1-3-4-1-02.yaml) ／ 機能行: [FREV-1-3-4-1](../catalog/function-reviews/FREV-1-3-4-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応
 
-末端仕様:
+末端仕様: [SPEC-R147](../catalog/specifications/SPEC-R147.yaml)
 
-理由: SPEC-R13ではイベント別本文項目が明示されていない。
+理由: SPEC-R147の受入条件へ分解し、AS-R147の判定とREVIEW-147の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。取り下げ日時、確定日時、SMSの送受信日時を分ける。後続の再確定で過去の通知の医療機関・日時を読み替えない。配信・宛先全体はSPEC-R13。
 
-残作業の担当: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当 ／ 次の確認: 取り下げ通知の必須項目を分解し、確定日時との混同を検査する。
+残作業の担当: — ／ 次の確認: —
 ### FC-1-3-4-1-03 +の入力時は通知しない
 
 原本: [FC-1-3-4-1-03](../catalog/function-conditions/FC-1-3-4-1-03.yaml) ／ 機能行: [FREV-1-3-4-1](../catalog/function-reviews/FREV-1-3-4-1.yaml) ／ 欄: 機能概要 ／ 処置: 末端仕様に対応

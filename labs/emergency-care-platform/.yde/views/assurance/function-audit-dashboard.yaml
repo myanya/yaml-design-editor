@@ -7,6 +7,9 @@ sections:
 - id: pending
   label: 次に仕様分解・照合する条件
   view: function-pending
+- id: specifications
+  label: 条件の取り込みと仕様の判定を分けて確認
+  view: function-specifications
 - id: rows
   label: 原機能55行の点検範囲
   view: function-reviews

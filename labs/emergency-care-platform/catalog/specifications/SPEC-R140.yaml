@@ -1,0 +1,13 @@
+id: SPEC-R140
+title: 入力不備のエラー表示と確認画面への遷移禁止
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-8
+sources:
+- FR-F-1-1-2-8
+statement: 無効な生年月日、無効なEVMの数字3桁、SMS受信用電話番号の未入力がある場合、患者情報入力画面にエラーを表示し、入力内容確認画面へ遷移しない。
+acceptance: 他の入力を正常に保ち、生年月日の無効日付、GCSの不正形式/合意したEVM範囲外、SMS番号の未入力を1条件ずつ設定する。次へ操作で該当するエラーが表示され、確認画面へ進まないことを各ケースで確認する。値を修正した正常系も比較する。
+originalId: 1-1-2-8
+notes: GCSの各桁の許容値はDEC-08/GAP-09の未指定を維持し、医療上の範囲を推測しない。数字3文字だけの検査をEVM全条件の充足としない。画像10分条件SPEC-R16、登録時の検査とは別に扱う。 分解の範囲と限界はDEC-23。

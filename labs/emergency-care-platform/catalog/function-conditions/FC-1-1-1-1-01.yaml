@@ -2,8 +2,7 @@ id: FC-1-1-1-1-01
 functionReview: FREV-1-1-1-1
 title: 救急隊の患者情報登録Webフォームをログイン不要で表示する
 part: overview
-disposition: pending
-specifications: []
-reason: 医療機関ログインSPEC-R21とは利用者・入口が異なる。独立したゲスト入口の受入条件が未作成。
-owner: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-nextAction: ゲスト表示の仕様を分解し、患者入力・照会・公開ポリシーの公開範囲を区別する。
+disposition: mapped
+specifications:
+- SPEC-R136
+reason: SPEC-R136の受入条件へ分解し、AS-R136の判定とREVIEW-136の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。入口のログイン不要だけを表す。患者情報全体の匿名公開を認める要求ではない。フォームの配布URL・公開範囲と医療機関認証の境界は別途設計する。

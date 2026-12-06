@@ -1,0 +1,11 @@
+id: AS-R141
+title: 入力から確認への遷移時のGPS位置取得
+specification: SPEC-R141
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-05
+rationale: 位置の値を渡す代替はあるが、端末GPSと確認画面への遷移の接続は未実装。

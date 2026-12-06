@@ -7,6 +7,8 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 ## 次に処理する条件
 
+この節に行がなければ、現在抽出した条件の分解・照合待ちは0件です。全資料の取り込み監査や、各仕様の実現・受入とは別です。
+
 {#each pending}
 ### {id} {title}
 
@@ -17,6 +19,16 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 担当: {owner}
 
 次の確認: {nextAction}
+{/each}
+
+## 条件と仕様の判定
+
+1行は原条件と末端仕様の組です。同じ仕様への複数の対応を、仕様数や充足率の分母に重ねて数えません。
+
+| 原条件 | 末端仕様 | 評価 | 判定 | 実行状態 | 差異 |
+|---|---|---|---|---|---|
+{#each trace}
+| [{condition}](../catalog/function-conditions/{condition}.yaml) | [{specification}](../catalog/specifications/{specification}.yaml) | [{assessment}](../assurance/assessments/{assessment}.yaml) | {result} | {executed} |{#each gaps} [{id}](../assurance/gaps/{id}.yaml){/each} |
 {/each}
 
 ## 原機能行の照合範囲

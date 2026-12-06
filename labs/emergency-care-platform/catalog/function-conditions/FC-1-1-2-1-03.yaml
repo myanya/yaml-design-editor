@@ -2,8 +2,7 @@ id: FC-1-1-2-1-03
 functionReview: FREV-1-1-2-1
 title: 車両番号に対応するQRコードを印刷した紙を車両に配置する
 part: note
-disposition: pending
-specifications: []
-reason: QRレコードやプリセットの仕様だけでは紙の配布・配置を確認できない。
-owner: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-nextAction: 車両と配布物の照合・更新・配置の運用受入条件を作る。
+disposition: mapped
+specifications:
+- SPEC-R137
+reason: SPEC-R137の受入条件へ分解し、AS-R137の判定とREVIEW-137の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。別紙1の備考に記載された運用方針。紙の作成・配置をQRレコードの保存と区別する。配布担当・交換頻度・撤去手順は原資料では未指定であり受入前に合意する。消防本部/署から救急隊への2025-02-16変更はSPEC-R40のまま保持する。

@@ -3,11 +3,12 @@ title: 位置情報と外部地図
 kind: external
 impact: 端末GPSと位置変換サービスから出動場所を記録する。
 alternative: 外部接点として台帳で管理する。
-remaining: 端末GPS・Geocoding API・地図リンクは未接続。
+remaining: 端末GPS・Geocoding API・地図リンクは未接続。 DEC-23でSPEC-R141へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
 owner: 依頼者・後続設計担当
 revisit: 外部連携モデルを拡張するとき
 specifications:
 - SPEC-R17
+- SPEC-R141
 causes:
 - not-started
 - external-platform
@@ -16,5 +17,6 @@ rationale: GPS・住所変換は台帳のみで、模擬入力のモデルも実
 models: []
 basis:
 - sources/originals/02-platform-specification.pdf
+- assurance/decisions/DEC-23.yaml
 confirmation: 端末GPSから取得した緯度経度を住所へ変換して登録することを接続記録で確認する。位置許可拒否・API失敗時の扱いは別途合意する。
 nextAction: GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。

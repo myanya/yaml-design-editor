@@ -1,0 +1,13 @@
+id: SPEC-R136
+title: 救急隊の患者情報登録フォームのログイン不要入口
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-1-1
+sources:
+- FR-F-1-1-1-1
+statement: 救急隊はログインを行わずに患者情報登録Webフォームへアクセスできる。
+acceptance: 認証セッションを持たない試験端末から登録フォームを開き、医療機関向けログインやアカウント作成を要求されず患者情報の入力を開始できることを確認する。患者一覧・詳細の閲覧権限や医療機関向け入口とは別に確認する。
+originalId: 1-1-1-1
+notes: 入口のログイン不要だけを表す。患者情報全体の匿名公開を認める要求ではない。フォームの配布URL・公開範囲と医療機関認証の境界は別途設計する。 分解の範囲と限界はDEC-23。

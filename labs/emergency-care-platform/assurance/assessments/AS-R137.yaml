@@ -1,0 +1,11 @@
+id: AS-R137
+title: QRコードの紙媒体と救急車車両番号の一致
+specification: SPEC-R137
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-10
+rationale: QR台帳の登録・更新は可能だが、QR生成・読取と実際の紙の配置は未実施。

@@ -1,0 +1,13 @@
+id: SPEC-R137
+title: QRコードの紙媒体と救急車車両番号の一致
+kind: business
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-2-1
+sources:
+- FR-F-1-1-2-1
+statement: 救急車車両番号に対応するQRコードを紙媒体で、その車両番号が一致する救急車へ配置する。
+acceptance: 試験用の紙媒体QRを読み取り、プリセットされる車両番号・QR台帳の車両番号・配置先の試験車両番号が一致することを確認する。別車両用の紙を配置した例を不一致として識別する。
+originalId: 1-1-2-1
+notes: 別紙1の備考に記載された運用方針。紙の作成・配置をQRレコードの保存と区別する。配布担当・交換頻度・撤去手順は原資料では未指定であり受入前に合意する。消防本部/署から救急隊への2025-02-16変更はSPEC-R40のまま保持する。 分解の範囲と限界はDEC-23。

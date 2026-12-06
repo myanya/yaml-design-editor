@@ -7,13 +7,16 @@ entryViews:
 - time-case-candidates
 specifications:
 - SPEC-R15
+- SPEC-R146
 checks:
 - CHECK-TM-020
 - CHECK-TM-022
 - CHECK-TM-024
 - CHECK-TM-026
 - CHECK-TM-028
+- CHECK-FC-020
 decisions:
 - DEC-11
+- DEC-23
 scope: 申告時刻による期限付き操作、またはcare-dashboardの期限フィルタによる公開範囲を確認する。候補ビュー単体にはフィルタを適用しない。
-limitations: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。
+limitations: 自動時計・実アップロード時刻の保証・認可・全経路の遮断・専用再起動画面は未実現。画像は模擬SVGで、保存データは削除しない。GAP-04を参照。 DEC-23でSPEC-R146へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。

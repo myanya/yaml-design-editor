@@ -1,0 +1,13 @@
+id: SPEC-R145
+title: 救急隊への受入確定SMSの本文項目
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-3-2-1
+sources:
+- FR-F-1-3-2-1
+statement: 受入確定登録時の救急隊宛SMSに、患者番号、受入確定した医療機関、受入確定の登録日時を含める。
+acceptance: 受入確定を行った事案の患者番号・確定医療機関・確定登録日時が本文と一致することを確認する。回答した別の医療機関や回答日時、患者登録日時と混同しない。「+」の通知省略も確認する。
+originalId: 1-3-2-1
+notes: 確定登録日時とSMS送信/受信日時は同じ意味ではない。配信・宛先全体はSPEC-R13。 分解の範囲と限界はDEC-23。

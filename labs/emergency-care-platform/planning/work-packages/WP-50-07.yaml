@@ -6,7 +6,7 @@ order: 5007
 breakdown: defined
 status: done
 owner: Codex
-summary: 26操作・13閲覧と要求の216組、22差異と要求の139組を追跡。17画面契約・ER図の8単位/28項目/6関係・60確認計画を要求やデータ目録から辿れる。
+summary: 26操作・13閲覧と要求の245組、23差異と要求の157組を追跡。17画面契約・ER図の8単位/28項目/6関係・72確認計画を要求やデータ目録から辿れる。
 nextAction: モデル・要求・原資料の対応を追加/変更するたびに台帳と検証を更新する。
 evidence:
 - assurance/capabilities/CAP-A01.yaml

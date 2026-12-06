@@ -1,0 +1,11 @@
+id: AS-R142
+title: 救急隊への登録完了SMSの本文項目
+specification: SPEC-R142
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-02
+rationale: 主要項目の模擬通知記録はあるが、実SMSの本文組立・表示と到達可能な一覧URLは未実装。

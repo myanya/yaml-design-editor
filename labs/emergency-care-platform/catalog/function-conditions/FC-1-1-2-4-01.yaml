@@ -2,8 +2,7 @@ id: FC-1-1-2-4-01
 functionReview: FREV-1-1-2-4
 title: SMS受信用電話番号を電話番号型・ハイフンなし・入力必須とする
 part: overview
-disposition: pending
-specifications: []
-reason: SPEC-R22はマスタ照合、SPEC-R12は+例外であり、入力形式と必須を明記していない。
-owner: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-nextAction: 必須・形式・+例外を両立する仕様と受入条件を作り、入力対応表へ接続する。
+disposition: mapped
+specifications:
+- SPEC-R138
+reason: SPEC-R138の受入条件へ分解し、AS-R138の判定とREVIEW-138の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。SPEC-R12の通知省略・SPEC-R22のマスタ照合と重複評価しないよう、ここでは入力欄の必須・形式を扱う。電話番号の桁数・国番号・空白、拒否と正規化の方式は未指定で、実証時設定等で確認する。

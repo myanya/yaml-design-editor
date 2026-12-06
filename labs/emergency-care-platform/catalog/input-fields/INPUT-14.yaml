@@ -5,6 +5,7 @@ screen: ITEM-SCREEN-1-1-2-1
 dataItem: ITEM-DATA-01
 specifications:
 - SPEC-R40
+- SPEC-R137
 sources:
 - FR-F-1-1-2-1
 - FR-FIELD-INPUT
@@ -14,7 +15,7 @@ erTreatment: listed
 sourceType: QRによる事前設定
 sourceRule: QRから設定し編集不可。
 binding: mapped
-remaining: モデルは選んだ隊の車両番号を登録時に転記。実QR読取と編集不可の画面を再現したものではない。
+remaining: モデルは選んだ隊の車両番号を登録時に転記。実QR読取と編集不可の画面を再現したものではない。 DEC-23でSPEC-R137へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
 review: DEC-16
 modelField: care-case.vehicle
 modelPath: vehicle

@@ -8,7 +8,7 @@ model:
 - review-image-input
 - register-case-with-images
 evidence:
-- RUN-YAML-16
+- RUN-YAML-17
 gaps:
 - GAP-04
-rationale: RUN-YAML-16のTEST-TIMEで期限境界の操作拒否と公開範囲の除外を確認した。原本・直接参照は残り、実時計・アップロード時刻の保証・専用フォーム・全経路の認可が未実現のため部分充足。
+rationale: RUN-YAML-17のTEST-TIMEで期限境界の操作拒否と公開範囲の除外を確認した。原本・直接参照は残り、実時計・アップロード時刻の保証・専用フォーム・全経路の認可が未実現のため部分充足。

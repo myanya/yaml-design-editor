@@ -1,0 +1,12 @@
+id: AS-R144
+title: 他院確定患者を参照できないときの画面エラー
+specification: SPEC-R144
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-01
+- GAP-03
+rationale: YDEのビューによる選別はあるが、医療機関の認可と参照拒否時の専用画面表示は未実装。

@@ -1,0 +1,13 @@
+id: SPEC-R143
+title: 救急隊への受入可否回答SMSの本文項目
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-2-8-1
+sources:
+- FR-F-1-2-8-1
+statement: 受入可否回答レコードの登録または更新に伴う救急隊宛SMSに、患者番号、回答した医療機関、受入可否、回答日時を含める。
+acceptance: 初回回答と回答変更のそれぞれについて、対象の回答レコードと本文の患者番号・医療機関・受入可否・回答日時が一致することを確認する。別の医療機関の回答や患者登録日時と混同しない。「+」の通知省略も確認する。
+originalId: 1-2-8-1
+notes: 同じ回答の再操作で更新しない条件はSPEC-R06に従い、本仕様で送信を新たに要求しない。配信・宛先全体はSPEC-R13。 分解の範囲と限界はDEC-23。

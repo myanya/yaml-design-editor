@@ -7,12 +7,15 @@ entryViews:
 - emergency-qr-master
 specifications:
 - SPEC-R50
+- SPEC-R137
 checks:
 - CHECK-S-016
 - CHECK-S-017
 - CHECK-S-019
 - CHECK-S-021
+- CHECK-FC-020
 decisions:
 - DEC-10
+- DEC-23
 scope: 模擬台帳の登録・保存値・一覧への反映を確認する。
-limitations: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。
+limitations: 実認証・管理者権限・QR生成読取と台帳の保守を区別する。参照中削除の拒否と画像ファイルを残す扱いはDEC-10の実験条件。判定は仕様ごとの評価台帳で確認する。 DEC-23でSPEC-R137へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。

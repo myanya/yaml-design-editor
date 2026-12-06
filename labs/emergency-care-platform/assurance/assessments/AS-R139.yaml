@@ -1,0 +1,11 @@
+id: AS-R139
+title: 入力画面での電話番号マスタ不一致エラー表示
+specification: SPEC-R139
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 登録操作は未登録番号を拒否するが、患者入力画面のマスタ照合エラー表示は未実装。

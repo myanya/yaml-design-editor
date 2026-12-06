@@ -1,0 +1,11 @@
+id: AS-R147
+title: 救急隊への受入確定取り下げSMSの本文項目
+specification: SPEC-R147
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-02
+rationale: 取り下げの模擬通知は記録するが、実SMS本文の組立・表示は未実装。

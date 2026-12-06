@@ -3,7 +3,7 @@ title: 専用画面と表示条件
 kind: presentation
 impact: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 alternative: YDEのフォーム・操作・一覧で代表手順を再現する。
-remaining: 入力20項目と14画面契約を照合し、6件の実行ボタン対応を遷移から分けた。専用の回答ボタン・確認画面・表示連動・共通の戻りは未実現。取り下げの実行ボタン原文「受入確定」はDEC-04の判断待ち。未指定の保存効果・遷移先・表示優先順を補完していない。 ログイン・再設定・共通ログアウト・ポリシーの公開と入口も未実現。
+remaining: 入力20項目と14画面契約を照合し、6件の実行ボタン対応を遷移から分けた。専用の回答ボタン・確認画面・表示連動・共通の戻りは未実現。取り下げの実行ボタン原文「受入確定」はDEC-04の判断待ち。未指定の保存効果・遷移先・表示優先順を補完していない。 ログイン・再設定・共通ログアウト・ポリシーの公開と入口も未実現。 DEC-23でSPEC-R136・SPEC-R138・SPEC-R139・SPEC-R140・SPEC-R144へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
 owner: 依頼者・後続設計担当
 revisit: 画面仕様の全件分解と生成UIの設計時
 specifications:
@@ -59,6 +59,11 @@ specifications:
 - SPEC-R132
 - SPEC-R133
 - SPEC-R134
+- SPEC-R136
+- SPEC-R138
+- SPEC-R139
+- SPEC-R140
+- SPEC-R144
 causes:
 - not-started
 handling: alternative-model
@@ -74,5 +79,6 @@ basis:
 - assurance/decisions/DEC-18.yaml
 - assurance/decisions/DEC-19.yaml
 - assurance/decisions/DEC-20.yaml
+- assurance/decisions/DEC-23.yaml
 confirmation: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
 nextAction: 59件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。16原画面の契約は整理したが専用UIの実装や受入完了ではない。残る機能・ER項目をWP-20-03/04で照合する。

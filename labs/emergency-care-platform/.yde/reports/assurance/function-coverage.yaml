@@ -101,5 +101,35 @@ build:
         $first:
         - $copy: values.次の確認
         - —
+  trace:
+    $each:
+      $view: function-specifications
+    $build:
+      condition:
+        $copy: values.条件
+      specification:
+        $copy: values.仕様
+      assessment:
+        $copy: values.評価
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+      executed:
+        $map:
+          $copy: values.実行済み
+        $using:
+          'true': 実行済み
+          'false': 未実行
+      gaps:
+        $each: values.差異
+        $build:
+          id:
+            $copy: .
 template: function-coverage.md
 output: output/function-coverage.md

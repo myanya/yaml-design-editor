@@ -1,0 +1,20 @@
+id: GAP-23
+title: 取り下げ後の再表示と48時間非表示の優先関係
+kind: unknown
+impact: 取り下げた患者情報を全医療機関に再表示する要求と、登録48時間後に非表示とする要求の重なりを判断できない。
+alternative: 両方の原文をSPEC-R146とSPEC-R15に保持し、期限未満の再表示と期限境界の判断待ちを確認計画で分ける。既存の状態復帰・申告時刻による代替を維持する。
+remaining: 48時間ちょうど/経過後の取り下げ、再表示後の期限到達、全参照経路での可視範囲の合意と確認は未完了。既存モデルの挙動を原資料の優先規則として採用しない。
+owner: 依頼者・業務/認可/時間制御の設計担当
+revisit: DEC-24で優先関係と境界の期待値を合意したとき
+specifications:
+- SPEC-R146
+causes:
+- undecided
+handling: specification-review
+rationale: 別紙1の両行は要求を明記するが、重なる場合の優先関係を明記しない。YDEの機能制約ではなく仕様の判断待ち。
+models: []
+basis:
+- assurance/decisions/DEC-24.yaml
+- sources/originals/03-business-functions.pdf
+confirmation: 48時間未満/ちょうど/経過後と元確定先/他院、一覧/詳細の組合せで期待値を合意し、実装環境で確認する。
+nextAction: DEC-24の候補をレビューし、合意した期待値をREVIEW-146と自動検証へ反映する。

@@ -1,0 +1,11 @@
+id: AS-R145
+title: 救急隊への受入確定SMSの本文項目
+specification: SPEC-R145
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-02
+rationale: 確定の模擬通知は記録するが、実SMS本文の組立・表示は未実装。

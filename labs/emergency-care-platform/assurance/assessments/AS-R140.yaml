@@ -1,0 +1,12 @@
+id: AS-R140
+title: 入力不備のエラー表示と確認画面への遷移禁止
+specification: SPEC-R140
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+- GAP-09
+rationale: 日付等の登録時検査はあるが、3条件を入力画面で案内して確認画面への遷移を止める専用フローは未実装。

@@ -1,0 +1,13 @@
+id: SPEC-R144
+title: 他院確定患者を参照できないときの画面エラー
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-3-1-2
+sources:
+- FR-F-1-3-1-2
+statement: 他の医療機関が受入確定した患者情報への不正な遷移等により参照できない場合、エラーメッセージを画面上に表示する。
+acceptance: 医療機関Aで確定した架空患者へ医療機関Bの画面から遷移を試み、参照が拒否されて画面にエラーが表示されることを確認する。行を一覧から隠すだけ、CLI/APIのエラーだけで画面案内を満たしたとしない。
+originalId: 1-3-1-2
+notes: SPEC-R14の参照拒否と、画面上の案内を分ける。メッセージの具体的文言・戻り先は原資料では未指定。認可の実効性は別に全参照経路で確認する。 分解の範囲と限界はDEC-23。

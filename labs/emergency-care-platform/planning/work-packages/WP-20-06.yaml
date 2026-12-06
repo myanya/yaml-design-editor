@@ -6,11 +6,12 @@ order: 2006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 別紙1の全6ページから55機能行の本文・備考を初回点検し、原行参照だけでは追えなかった12条件を可視化。全資料の取り込み監査は途中。
-nextAction: 条件台帳の意味的な抜け・重複を再点検し、役割列・画面ID・L3説明・機能IDのない業務行、報告書等の未処理範囲へ点検を広げる。
+summary: 本文・備考55行の130条件を初回点検し、残った12条件を仕様化した。抽出済みの分解待ちは0件だが、全資料・全列の意味的な取り込み監査は途中。
+nextAction: 役割列・画面ID・L3説明・機能IDのない業務行と報告書等を点検し、既存の条件・受入条件の抜け/重複も再照合する。
 evidence:
 - assurance/decisions/DEC-22.yaml
 - output/function-coverage.md
+- assurance/decisions/DEC-23.yaml
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

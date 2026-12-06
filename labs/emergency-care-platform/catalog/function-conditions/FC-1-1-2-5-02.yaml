@@ -1,9 +1,8 @@
 id: FC-1-1-2-5-02
 functionReview: FREV-1-1-2-5
-title: マスタ照合エラーを入力時に表示する
+title: 電話番号のマスタ不一致エラーを患者情報入力画面に表示する
 part: overview
-disposition: pending
-specifications: []
-reason: 登録拒否の検証だけでは入力時のエラー表示タイミングを証明しない。
-owner: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-nextAction: 入力時・次へ・登録時の検査と表示を分けてSPEC-R22/R85との対応を確定する。
+disposition: mapped
+specifications:
+- SPEC-R139
+reason: SPEC-R139の受入条件へ分解し、AS-R139の判定とREVIEW-139の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。原文が指定するのは入力画面での表示。キー入力毎・フォーカス離脱時・次へ押下時のいずれかという発火タイミングは未指定である。登録操作の拒否だけを画面上の案内の実現としない。将来のレート制限案は現行条件へ混ぜない。

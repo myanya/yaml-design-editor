@@ -2,8 +2,7 @@ id: FC-1-1-2-9-02
 functionReview: FREV-1-1-2-9
 title: 入力画面から確認画面へ移るときに位置情報を取得する
 part: overview
-disposition: pending
-specifications: []
-reason: SPEC-R17の受入条件には取得タイミングが明記されていない。
-owner: Codex（仕様分解）。採用・未指定条件の判断は依頼者と後続設計担当
-nextAction: 確認遷移時の取得と拒否・失敗時の条件を区別して追記候補を作る。
+disposition: mapped
+specifications:
+- SPEC-R141
+reason: SPEC-R141の受入条件へ分解し、AS-R141の判定とREVIEW-141の未実施計画へ接続した。対応済みは充足・実施済みを意味しない。SPEC-R17を取得タイミングまで詳細化する。位置許可の拒否・取得失敗・再取得・戻って再度進む場合の扱いは資料未指定で、記録して後続設計で判断する。
