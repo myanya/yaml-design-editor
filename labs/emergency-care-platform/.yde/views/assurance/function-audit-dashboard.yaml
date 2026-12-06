@@ -22,3 +22,9 @@ sections:
 - id: external-business
   label: 機能IDのない電話業務も保持
   view: business-context-external
+- id: description-pending
+  label: 業務説明の未照合・解釈待ち
+  view: business-context-pending
+- id: description-specifications
+  label: 業務説明と受入条件・実装判定
+  view: business-description-specifications

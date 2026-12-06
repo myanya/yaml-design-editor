@@ -138,3 +138,19 @@ sections:
       path: disposition
     - label: 対応・未処理・採用しない理由
       path: reason
+- label: 対応する業務説明と残る解釈
+  backlinks:
+    relation: business-description-specification
+    schemaIds:
+    - business-context
+    columns:
+    - label: 説明欄の出典
+      path: descriptionSource
+    - label: L3説明
+      path: description
+    - label: 処置
+      path: descriptionReview
+    - label: 対応理由
+      path: reason
+    - label: 判断待ち
+      path: descriptionIssues

@@ -25,8 +25,13 @@ screenId: 1-2-4-2
 screenName: パスワードリセット画面
 screenKind: assigned
 screen: ITEM-SCREEN-1-2-4-2
-descriptionReview: pending
-reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
-owner: Codex（資料・仕様照合）
-nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
-review: DEC-25
+descriptionReview: mapped
+reason: パスワードを忘れた利用者自身による変更はSPEC-R129の入口とSPEC-R130のメール受信・新しいパスワード入力/変更に対応する。管理者のマスタ更新で代用せず、未指定の再設定後の遷移等は既存の確認事項を維持する。
+owner: Codex（資料と受入条件の照合）。依頼者・後続設計担当（未指定条件と実環境の確認）。
+nextAction: 対応先の受入条件・評価・未実施確認計画を確認する。原資料や受入条件を変更したときは当行の対応理由を再照合し、参照の存在だけで充足と判定しない。
+review: DEC-26
+descriptionSpecifications:
+- SPEC-R129
+- SPEC-R130
+descriptionIssues: []
+descriptionSource: FR-L3-1-2-4-2

@@ -1,0 +1,12 @@
+id: AS-R148
+title: QR読取を起点とする患者情報登録フォームの起動
+specification: SPEC-R148
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-10
+- GAP-03
+rationale: QR読取・URLとフォーム起動の接続は未実装。既存のQR台帳CRUDと登録操作の証跡は、この端末経路を確認していない。

@@ -1,0 +1,12 @@
+id: AS-R149
+title: 画像期限経過後の患者情報登録フォームの再起動
+specification: SPEC-R149
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-04
+- GAP-03
+rationale: 再起動という業務を原文から保持したが、再起動方法と未登録値・旧画像・時刻の扱いは未確定。再起動を実行する画面も未実装であり、DEC-28の合意前に一致と判定しない。

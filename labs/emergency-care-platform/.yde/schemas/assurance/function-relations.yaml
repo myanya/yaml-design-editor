@@ -22,3 +22,10 @@ relations:
   - function-condition
   target:
   - specification
+- name: business-description-specification
+  label: 説明から対応する末端仕様
+  inverseLabel: 対応する業務説明
+  source:
+  - business-context
+  target:
+  - specification

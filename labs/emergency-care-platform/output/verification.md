@@ -11,11 +11,11 @@
 | TEST-ACCESS-CONTRACTS ログイン・再設定・ポリシーの画面条件 | 12 | 12手順で既存認証仕様・入口/公開画面・未実施計画を逆引きし、段階と参照の矛盾を拒否する。実認証・再設定メール・セッション失効や公開画面の動作を実行した証跡ではない。 |
 | TEST-ACTION-CONTRACTS 回答・確定・取り下げ画面と実行ボタンの対応 | 9 | 9手順で確認画面・実行ボタン・共通の戻り/エラーの逆引きと再生成を確認し、閲覧への誤参照・表記判断の欠落・未知状態を拒否する。実画面やボタン文言の採用判断の証跡ではない。 |
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
-| TEST-BUSINESS-CONTEXT 別紙1の列転記とシステム外業務の保持 | 13 | 57行の位置・列・対象者記号・画面目録・機能照合と未照合の担当を検査する。55説明の意味の網羅や仕様の充足は証明しない。 |
+| TEST-BUSINESS-CONTEXT 別紙1の列転記と業務説明の対応・判断待ち | 23 | 57業務行、54説明の受入条件への対応、1説明の一部対応・解釈待ち、電話2行の保持を検査する。新規2仕様は未充足1・保留1の未実行。構造検査は意味的網羅や仕様の充足の証明ではない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
 | TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
 | TEST-FUNCTION-COVERAGE 原機能行の条件照合と処置の整合 | 25 | 55機能行の130条件を、末端仕様対応122・分解照合待ち0・将来案4・背景4として管理する。追加12仕様の判定は未充足11・保留1、すべて未実行。条件の構造・対応の検査は全原文の網羅や実装の充足の証明ではない。 |
-| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画72件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
+| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画74件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
 | TEST-INPUT-MAPPING 入力項目・画面・ER図・業務モデルの対応 | 12 | 20項目の参照と業務モデルの入れ子の保持先、要求と原画面からの逆引き、YDEの一覧生成、対応の欠落・矛盾を12手順で検査する。原画面・実撮影等の実施証跡ではない。 |
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
@@ -150,8 +150,8 @@
 | [CHECK-B-096 証跡なし充足・重複評価を検出](../assurance/tests/suites/business.yaml) | validate | 3 | — | verify.py / CLI 096 |
 | [CHECK-B-097 負例を復元した後の検証](../assurance/tests/suites/business.yaml) | validate | 2 | — | — |
 | [CHECK-BC-001 原本の構造・参照と列の整合を確認](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
-| [CHECK-BC-002 ヘッダとフッタを除く全業務行を位置で識別](../assurance/tests/suites/business-context.yaml) | view | 3 | — | — |
-| [CHECK-BC-003 機能照合の参照があってもL3説明は意味の照合待ち](../assurance/tests/suites/business-context.yaml) | view | 1 | — | — |
+| [CHECK-BC-002 ヘッダとフッタを除く全業務行を位置で識別](../assurance/tests/suites/business-context.yaml) | view | 4 | — | — |
+| [CHECK-BC-003 番号以外の検索範囲を対応済みにせず解釈待ちに残す](../assurance/tests/suites/business-context.yaml) | view | 2 | — | — |
 | [CHECK-BC-004 電話業務を脱落させず架空の機能を付けない](../assurance/tests/suites/business-context.yaml) | view | 2 | — | — |
 | [CHECK-BC-005 監査一覧をYAML原本から再生成](../assurance/tests/suites/business-context.yaml) | report | 4 | — | — |
 | [CHECK-BC-006 機能照合参照の欠落を拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
@@ -161,7 +161,17 @@
 | [CHECK-BC-010 機能ありのL3説明をシステム外へ除外する誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
 | [CHECK-BC-011 画面IDの原記号を空欄へ読み替える誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
 | [CHECK-BC-012 対象者欄の管理者を提示先の救急隊へ読み替える誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
-| [CHECK-BC-013 未照合の担当欠落を拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-013 照合担当の欠落を拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-014 業務説明の対応と追加仕様の未実行・保留を分けて表示](../assurance/tests/suites/business-context.yaml) | view | 2 | — | — |
+| [CHECK-BC-015 対応済みの説明から末端仕様参照を外す誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-016 非評価の親仕様だけで説明を対応完了にする誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-017 解釈待ちの判断記録を落とす誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-018 システム外の電話業務へ機能仕様対応を混ぜる誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-019 機能概要の抜粋をL3説明の出典として流用する誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-020 参照だけを残し照合理由を削除する誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-021 解釈待ちの次の確認を削除する誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
+| [CHECK-BC-022 負例を復元して監査ダッシュボードの新しい区画を解決](../assurance/tests/suites/business-context.yaml) | view | 2 | — | — |
+| [CHECK-BC-023 新規仕様からL3説明と未実施計画へ逆引き](../assurance/tests/suites/business-context.yaml) | view | 1 | — | — |
 | [CHECK-D-001 登録・事案・回答・各マスタの対象をダッシュボードから選べる](../assurance/tests/suites/dashboard.yaml) | view | 9 | — | — |
 | [CHECK-D-002 各区画の対象が既存操作の受け手と一致する](../assurance/tests/suites/dashboard.yaml) | action | 1 | — | — |
 | [CHECK-D-003 登録入口のPF-01から患者を登録する](../assurance/tests/suites/dashboard.yaml) | action | 2 | — | — |
@@ -1007,6 +1017,30 @@
 - 期待結果: 取り下げ対象の患者番号・取り下げた医療機関・取り下げ日時が本文と一致することを確認する。搬送先を空にした後も、通知には取り下げた医療機関を識別できる値が含まれ、確定日時や後の再確定先と混同しない。「+」の通知省略も確認する。
 - 残す証跡: 対象仕様・原資料の版、環境と端末、入力・操作順・時刻、画面/通知/保持値の比較、合意済み条件と未確認ケースを別の実行記録へ保存する。
 - 限界: 未実施の確認計画。YAMLの構造・参照検証や代替モデルの既存証跡を、この仕様の画面・外部接続・運用の実行済み証跡にしない。 取り下げの模擬通知は記録するが、実SMS本文の組立・表示は未実装。
+
+### REVIEW-148 QR読取を起点とする患者情報登録フォームの起動の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-148.yaml) / [対象仕様](../catalog/specifications/SPEC-R148.yaml) / [差異と確認先](../assurance/gaps/GAP-10.yaml)
+
+- 確認する人: 依頼者・業務/画面/QR・端末の設計・試験担当
+- 実施前の合意: 専用フォームと端末連携を実装した試験環境。架空患者・画像・試験QRを使用する。
+- 初期条件: 架空の救急隊・車両に対応する試験QR、公開範囲を合意した試験フォーム、認証セッションのない試験端末を用意する。
+- 操作・確認手順: QRを端末で読み取り、読取結果のURLと開いたフォームを記録する。入力開始を確認し、ログイン不要・隊/車両の対応は各関連仕様と照合する。
+- 期待結果: 試験用QRを実端末で読み取り、読取結果から患者情報登録フォームが開いて入力を開始できることを、QR・遷移先・端末の操作記録で確認する。URLを手入力して開くことやQR台帳の登録だけで代用しない。ログイン不要はSPEC-R136、プリセットはSPEC-R40と併せて確認する。
+- 残す証跡: 原資料と実装の版、端末・ブラウザ、入力・操作順・時刻、遷移先と画面、合意事項と未確認事項を実行記録に残す。
+- 限界: 未実施の確認計画。台帳の検証、既存CRUD、申告時刻による代替モデルを端末経路の実行済み証跡としない。 QR読取・URLとフォーム起動の接続は未実装。既存のQR台帳CRUDと登録操作の証跡は、この端末経路を確認していない。
+
+### REVIEW-149 画像期限経過後の患者情報登録フォームの再起動の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-149.yaml) / [対象仕様](../catalog/specifications/SPEC-R149.yaml) / [差異と確認先](../assurance/gaps/GAP-04.yaml)
+
+- 確認する人: 依頼者・業務/画面/QR・端末の設計・試験担当
+- 実施前の合意: 専用フォームと端末連携を実装した試験環境。架空患者・画像・試験QRを使用する。
+- 初期条件: 架空患者と画像を入力し、最初の画像から600秒の境界を再現できる試験環境を用意する。実施前にDEC-28の再起動手順と状態の扱いを合意する。
+- 操作・確認手順: 599秒/600秒の無効化を別仕様で確認し、期限後に合意した再起動手順を行う。フォームの再表示と入力開始、未登録値・画像・時刻の扱いを記録し、合意した期待値と照合する。
+- 期待結果: 期限経過後の無効化と再起動要求をSPEC-R16で確認した上で、合意した操作によりフォームを再び開いて入力を開始できることを実端末で確認する。再起動の方法、未登録値・画像・最初の画像時刻の保持/破棄と再登録条件はDEC-28の合意後に期待値を確定する。合意前に期限がリセットされると仮定して充足にしない。
+- 残す証跡: 原資料と実装の版、端末・ブラウザ、入力・操作順・時刻、遷移先と画面、合意事項と未確認事項を実行記録に残す。
+- 限界: 未実施の確認計画。台帳の検証、既存CRUD、申告時刻による代替モデルを端末経路の実行済み証跡としない。 再起動という業務を原文から保持したが、再起動方法と未登録値・旧画像・時刻の扱いは未確定。再起動を実行する画面も未実装であり、DEC-28の合意前に一致と判定しない。
 
 ### REVIEW-21 医療機関の二要素認証とガイドの操作の確認計画
 

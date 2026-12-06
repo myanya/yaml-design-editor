@@ -154,7 +154,11 @@ root:
     required: true
     values:
     - value: pending
-      label: 転記済み・意味の照合待ち
+      label: 未照合
+    - value: mapped
+      label: 受入条件へ対応（充足とは別）
+    - value: unclear
+      label: 一部対応・原文の解釈待ち
     - value: external
       label: システム外の業務として保持
   - key: reason
@@ -175,6 +179,31 @@ root:
     required: true
     idPatterns:
     - DEC-*
+  - key: descriptionSource
+    label: L3説明欄の出典
+    type: ref
+    required: true
+    idPatterns:
+    - FR-*
+  - key: descriptionSpecifications
+    label: L3説明から対応する末端仕様
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: business-description-specification
+  - key: descriptionIssues
+    label: 残る解釈の判断
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - DEC-*
 constraints:
 - id: business-context-function-review
   match:
@@ -307,12 +336,13 @@ constraints:
   - of: x
     path: functionKind
     equals: external
-  - of: x
-    path: descriptionReview
-    equals: pending
-  expect: absent
   level: error
   message: 機能の有無とL3説明の処置を揃え、機能ありの説明をシステム外へ除外しないでください。
+  check:
+  - eq:
+    - of: x
+      path: descriptionReview
+    - external
 - id: business-context-function-disposition
   match:
   - node:
@@ -458,3 +488,102 @@ constraints:
   level: error
   message: 対象者欄の原記号と役割参照を揃えてください。閲覧者への読み替えはしません。
   expect: absent
+- id: business-description-mapped-specs
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: descriptionReview
+    equals: mapped
+  - of: x
+    path: descriptionSpecifications
+    empty: true
+  expect: absent
+  level: error
+  message: L3説明の対応済みには末端仕様の参照と対応理由が必要です。
+- id: business-description-no-specs-external
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: descriptionReview
+    equals: external
+  - of: x
+    path: descriptionSpecifications
+    empty: false
+  expect: absent
+  level: error
+  message: 未照合・システム外の行を仕様対応済みとして扱わないでください。
+- id: business-description-no-specs-pending
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: descriptionReview
+    equals: pending
+  - of: x
+    path: descriptionSpecifications
+    empty: false
+  expect: absent
+  level: error
+  message: 未照合・システム外の行を仕様対応済みとして扱わないでください。
+- id: business-description-unclear-decision
+  match:
+  - node:
+      entity: business-context
+      bind: x
+  where:
+  - of: x
+    path: descriptionReview
+    equals: unclear
+  - of: x
+    path: descriptionIssues
+    empty: true
+  expect: absent
+  level: error
+  message: 原文の解釈待ちには判断記録・担当・次の確認を残してください。
+- id: business-description-leaf-only
+  match:
+  - node:
+      entity: business-context
+      bind: c
+  - edge:
+      relation: business-description-specification
+  - node:
+      entity: specification
+      bind: s
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+  level: error
+  message: L3説明の対応先は評価単位の末端仕様にしてください。原行への参照だけで完了にしません。
+- id: business-description-source-text
+  match:
+  - node:
+      entity: business-context
+      bind: c
+  - edge:
+      via: descriptionSource
+  - node:
+      entity: source-fragment
+      bind: f
+  where:
+  - of: c
+    path: functionKind
+    equals: function
+  check:
+  - eq:
+    - of: c
+      path: description
+    - of: f
+      path: excerpt
+  level: error
+  message: L3説明の転記は説明欄の出典抜粋と一致させてください。

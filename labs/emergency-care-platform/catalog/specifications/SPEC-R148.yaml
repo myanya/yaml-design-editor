@@ -1,0 +1,13 @@
+id: SPEC-R148
+title: QR読取を起点とする患者情報登録フォームの起動
+kind: screen
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+parent: SPEC-F-1-1-1-1
+sources:
+- FR-L3-1-1-1-1
+- FR-L3-2-2-1-1
+statement: 救急隊がQRコードを読み取り、患者情報登録Webフォームを起動する。ログイン不要の条件、隊・車両のプリセット、QRレコード保守とは確認する経路を分ける。
+acceptance: 試験用QRを実端末で読み取り、読取結果から患者情報登録フォームが開いて入力を開始できることを、QR・遷移先・端末の操作記録で確認する。URLを手入力して開くことやQR台帳の登録だけで代用しない。ログイン不要はSPEC-R136、プリセットはSPEC-R40と併せて確認する。
+notes: L3説明の照合で追加。DEC-26に取り込み範囲を記録。既存の代替モデルの実行実績から本仕様の実現を推定しない。

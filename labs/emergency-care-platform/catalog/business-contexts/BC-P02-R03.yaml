@@ -23,8 +23,12 @@ screenId: 1-1-2-2
 screenName: 入力内容確認画面
 screenKind: assigned
 screen: ITEM-SCREEN-1-1-2-2
-descriptionReview: pending
-reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
-owner: Codex（資料・仕様照合）
-nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
-review: DEC-25
+descriptionReview: mapped
+reason: 入力内容の確認はSPEC-R97の確認画面で表示と入力内容を照合する受入条件に対応する。BC-P01-R08は到達、当行は表示確認であり、同じ仕様の異なる観点として追跡し二重の評価単位を作らない。
+owner: Codex（資料と受入条件の照合）。依頼者・後続設計担当（未指定条件と実環境の確認）。
+nextAction: 対応先の受入条件・評価・未実施確認計画を確認する。原資料や受入条件を変更したときは当行の対応理由を再照合し、参照の存在だけで充足と判定しない。
+review: DEC-26
+descriptionSpecifications:
+- SPEC-R97
+descriptionIssues: []
+descriptionSource: FR-L3-1-1-2-10

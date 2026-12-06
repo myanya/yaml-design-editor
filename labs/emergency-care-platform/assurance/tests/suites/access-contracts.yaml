@@ -22,6 +22,7 @@ steps:
     - REVIEW-21
     - SCREEN-15
     - FC-1-2-4-1-01
+    - BC-P03-R02
 - id: CHECK-AU-002
   title: 状態別の入口とホームを既存の代替一覧へ対応づける
   source: assurance/tests/suites/access-contracts.yaml
@@ -41,6 +42,7 @@ steps:
     - SCREEN-09
     - SCREEN-15
     - FC-1-2-4-1-02
+    - BC-P03-R02
 - id: CHECK-AU-003
   title: 再設定メールと新パスワードに架空の実行操作を割り当てない
   source: assurance/tests/suites/access-contracts.yaml
@@ -58,6 +60,7 @@ steps:
     - REVIEW-130
     - SCREEN-16
     - FC-1-2-4-2-02
+    - BC-P03-R03
 - id: CHECK-AU-004
   title: 両役割の公開ポリシーを1つの原画面で管理
   source: assurance/tests/suites/access-contracts.yaml
@@ -75,6 +78,9 @@ steps:
     - REVIEW-131
     - SCREEN-17
     - FC-2-4-1-1-01
+    - BC-P06-R12
+    - BC-P06-R13
+    - BC-P06-R14
 - id: CHECK-AU-005
   title: フォームのフッターリンクを患者登録の実行と区別して追跡
   source: assurance/tests/suites/access-contracts.yaml
@@ -96,6 +102,7 @@ steps:
     - SCREEN-01
     - SCREEN-17
     - FC-2-4-2-1-01
+    - BC-P06-R13
 - id: CHECK-AU-006
   title: ログイン後の各画面からログアウトの要求を逆引き
   source: assurance/tests/suites/access-contracts.yaml

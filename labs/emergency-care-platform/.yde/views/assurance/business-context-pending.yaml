@@ -1,5 +1,5 @@
 id: business-context-pending
-name: L3説明の意味を照合する行
+name: L3説明の未照合・解釈待ち
 description: 対象者の〇は原記号の転記。閲覧権限や実装済みの宣言ではない。長音記号と未転記を区別する。
 rows:
   match:
@@ -9,7 +9,9 @@ rows:
   where:
   - of: x
     path: descriptionReview
-    equals: pending
+    oneOf:
+    - pending
+    - unclear
 columns:
 - label: PDFページ
   path: pdfPage
@@ -64,4 +66,13 @@ columns:
   schemaId: business-context
 - label: 次の確認
   path: nextAction
+  schemaId: business-context
+- label: 説明欄の出典
+  path: descriptionSource
+  schemaId: business-context
+- label: 対応仕様
+  path: descriptionSpecifications
+  schemaId: business-context
+- label: 判断待ち
+  path: descriptionIssues
   schemaId: business-context

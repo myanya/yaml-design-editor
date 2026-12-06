@@ -27,6 +27,7 @@ body: |
   | UX-398 | 製品の論理ERをモデルの物理構造と同一視 | 原構造・代替対応・未指定の条件を別々に保持 |
   | UX-401 | イベント別の本文項目と業務日時を同一視 | 出典付きのイベント契約・状態変更前の値・未指定条件を保持 |
   | UX-402 | 対象者の〇を閲覧権限と見なし、IDなし業務を落とす | 列記号・役割の用途・業務行の位置・未照合を保持 |
+  | UX-403 | 同じ行の参照を複製して別列の未対応を隠す | 列別の出典・対応理由・部分対応・判断待ちを保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -498,3 +499,38 @@ body: |
   完了条件: 行位置・原ID・記号・列名・転記/解釈の区別を普通のYAMLへ出力できる。機能IDがない業務も安定して識別し、未照合には担当と次の確認を要求する。SDKなしでもYDEの検証・一覧・レポートを使え、役割や権限の意味を推測して変更しない。
 
   現物: [提示側と提示先](../labs/emergency-care-platform/catalog/business-contexts/BC-P06-R12.yaml)、[架電の行](../labs/emergency-care-platform/catalog/business-contexts/BC-P02-R13.yaml)、[画面IDの長音記号](../labs/emergency-care-platform/catalog/business-contexts/BC-P02-R02.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-25.yaml)。
+
+  #### 19. 意味の照合理由と部分対応を保持する（UX-403）
+
+  別紙1の1-1-1-1では機能概要がログイン不要のアクセス、L3説明がQR読取からの起動を含む。SPEC-R136へ参照があるだけで後者も確認可能とはいえず、SPEC-R148を追加した。また1-2-5-3の「患者番号等」は番号部分をSPEC-R114/115へ対応できるが、「等」は未指定である。検索結果の表示列を検索入力の列へ自動転用しない。
+
+  ```python
+  # 提案: 意味の一致はSDKが判定しない。レビューした範囲と残りを宣言する。
+  search_review = SemanticReview(source=l3_cell.ref())
+  search_review.matches(
+      phrase="患者番号から検索する", specs=[number_search.ref(), result_list.ref()],
+      reason="番号全体・末尾の受入条件と結果表示へ対応")
+  search_review.unresolved(
+      phrase="等", decision=search_scope_decision.ref(),
+      owner="業務設計担当", next_action="番号以外の検索項目の有無を確認")
+  # 全体はunclear。仕様への参照があってもmappedに自動変換しない。
+  ```
+
+  出力例（説明の転記・位置等の他の必須項目は省略）:
+
+  ```yaml
+  id: BC-P03-R06
+  descriptionSource: FR-L3-1-2-5-3
+  descriptionReview: unclear
+  descriptionSpecifications: [SPEC-R114, SPEC-R115]
+  descriptionIssues: [DEC-27]
+  reason: 番号検索は対応するが「等」の追加項目は未確定。
+  owner: 業務設計担当
+  nextAction: 追加検索項目の有無と範囲を確認する。
+  ```
+
+  診断したい例: 機能概要の抜粋をL3説明の出典へ転用する、親仕様だけを末端対応にする、照合理由が空、解釈待ちの判断/担当/次の確認が欠ける、追加した仕様の評価を自動で充足・実行済みにする。出典位置と転記の一致は機械検査できるが、文章の意味の網羅を構造検証の成功から断定しない。
+
+  完了条件: 列別出典と照合理由、部分対応の仕様と残る判断を通常のYAMLへ出力する。仕様追加時に評価・差異・未実施計画へ接続し、既存判定を変えた場合は差分として示す。YDEのビューから受入条件・実装判定を別々に辿れ、SDKを外しても編集・生成一覧・検証が使える。
+
+  現物: [QR起動](../labs/emergency-care-platform/catalog/specifications/SPEC-R148.yaml)、[一部対応の検索](../labs/emergency-care-platform/catalog/business-contexts/BC-P03-R06.yaml)、[判断待ち](../labs/emergency-care-platform/assurance/decisions/DEC-27.yaml)、[照合範囲](../labs/emergency-care-platform/assurance/decisions/DEC-26.yaml)。

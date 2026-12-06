@@ -1,0 +1,11 @@
+id: RUN-YAML-19
+title: L3説明55行の受入条件照合と追加2仕様の管理後の全件検証
+recordedAt: '2026-12-07T04:02:07'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 02237f37d7b96221d2841d47b0a3c3e47fbc99fc5f819b523766b21caa01a4f5
+evidence: assurance/evidence/yaml-tests-19.json
+command: 既存scripts/run_checks.pyのRunnerとprobesを、scratchpad/emergency-care-l3-review/full-check.pyから1スイートずつ独立コピーで実行。入力ハッシュ・CLI版・ランタイムSHA-256を固定して全18スイートを確認。実行環境・各スイートの開始/完了は証跡execution。通常の全件再実行コマンドはREADMEの受入検証を参照。 後半4スイートはlate-check.py、その完了後に業務シナリオはbusiness-check.pyで独立実行し、成功記録を照合して集約した。この並行実行は全体テスト完了後に開始し、ラボは最大2コピーに制限した。
+scope: 全18スイート383手順と検証器の負例5件。YAMLの手順順・ID・全比較・原本版を照合し、CLIランタイムSHA-256が前後で一致することを確認。コピーを1スイート/負例ごとに破棄し容量を制限した。別紙1の55説明をFR-L3として列別に保持し、54行を末端仕様へ対応、検索の「等」の1行は一部対応・解釈待ち。システム外の電話2業務は保持。QR起動SPEC-R148は未充足、期限後再起動SPEC-R149は保留、どちらも未実行・証跡なしの確認計画を持つ。検索範囲DEC-27、再起動の方法と未登録値/旧画像/時刻DEC-28、取り下げ後の48時間条件DEC-24は判断待ち。構造・参照検査が意味的網羅や実装充足を証明するわけではない。146末端仕様は充足18・部分21・未充足82・保留10・未評価15。既存144件の判定と39実行状態を変えず、実行済み39件の参照証跡だけ本記録へ更新した。130機能条件と原資料・業務モデルは変更なし。確認計画74件は全て未実施。全87ページの監査・外部基準の採用合意・3目標の全件受入は未完了。GUI個別操作、実QR起動/再起動、認証・SMS・実時計・実端末の確認を実施した記録ではない。SDK要望UX-403はバックログであり未実装。

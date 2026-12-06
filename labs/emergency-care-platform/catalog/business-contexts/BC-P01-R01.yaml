@@ -24,8 +24,13 @@ functionReview: FREV-1-1-1-1
 screenId: ー
 screenName: ー
 screenKind: dash
-descriptionReview: pending
-reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
-owner: Codex（資料・仕様照合）
-nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
-review: DEC-25
+descriptionReview: mapped
+reason: QR読取を起点にフォームが開く一連の経路は既存のログイン不要条件だけでは確認できないためSPEC-R148を追加した。ログインなしで入力を開始する条件はSPEC-R136。QRの値のプリセットと紙配置はSPEC-R40/137の別条件として保持する。
+owner: Codex（資料と受入条件の照合）。依頼者・後続設計担当（未指定条件と実環境の確認）。
+nextAction: 対応先の受入条件・評価・未実施確認計画を確認する。原資料や受入条件を変更したときは当行の対応理由を再照合し、参照の存在だけで充足と判定しない。
+review: DEC-26
+descriptionSpecifications:
+- SPEC-R148
+- SPEC-R136
+descriptionIssues: []
+descriptionSource: FR-L3-1-1-1-1

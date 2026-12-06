@@ -1,0 +1,60 @@
+id: business-description-specifications
+name: 業務説明から受入条件・判定を辿る
+description: 業務行と末端仕様の組。説明の対応状態と、仕様の充足・実行済みを別々に表示する。原文の解釈待ちも隠さない。
+rows:
+  match:
+  - node:
+      entity: business-context
+      bind: c
+  - edge:
+      relation: business-description-specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+columns:
+- label: 業務行
+  of: c
+  path: id
+- label: L3説明
+  of: c
+  path: description
+- label: 説明の処置
+  of: c
+  path: descriptionReview
+- label: 説明欄の出典
+  of: c
+  path: descriptionSource
+- label: 対応理由
+  of: c
+  path: reason
+- label: 判断待ち
+  of: c
+  path: descriptionIssues
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 出典
+  of: s
+  path: sources
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

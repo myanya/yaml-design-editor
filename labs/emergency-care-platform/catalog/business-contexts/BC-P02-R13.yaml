@@ -26,3 +26,6 @@ reason: 原資料がシステム処理を含まないと明記する電話業務
 owner: Codex（資料・仕様照合）
 nextAction: 後続の業務シナリオで、電話による合意と受入確定登録の境界を確認する。通話の自動化は原要求に加えない。
 review: DEC-25
+descriptionSpecifications: []
+descriptionIssues: []
+descriptionSource: FR-BIZ-1-2-1

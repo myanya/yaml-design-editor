@@ -6,15 +6,18 @@ order: 2006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 機能概要・備考の130条件に加え、別紙1の全57業務行の列を転記した。電話業務2行をシステム外として保持。55行のL3説明と既存条件・受入条件の意味の照合は未完了。
-nextAction: BCの55件の照合待ちをL3説明から確認し、既存対応・追加分解・不明を記録する。報告書等の全資料と、条件・受入条件の抜け/重複の再点検も継続する。
+summary: 機能概要・備考130条件と、別紙1の55業務説明を初回照合した。54説明を受入条件へ対応、検索の「等」は一部対応・解釈待ち。QR起動と期限後再起動の2仕様を追加。報告書・フロー図等の全資料監査は継続。
+nextAction: WP-10-02と連携し、報告書・フロー図・ガイド等の残る資料箇所を点検する。DEC-27/28の検索範囲・再起動条件の採用判断を確認し、未指定条件を既存仕様へ黙って補わない。
 evidence:
 - assurance/decisions/DEC-22.yaml
 - output/function-coverage.md
 - assurance/decisions/DEC-23.yaml
 - assurance/decisions/DEC-25.yaml
 - output/business-context-audit.md
-references: []
+- assurance/decisions/DEC-26.yaml
+references:
+- DEC-27
+- DEC-28
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 出典から仕様への取り込み漏れを点検する

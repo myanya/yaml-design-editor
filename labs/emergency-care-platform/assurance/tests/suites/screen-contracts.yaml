@@ -160,6 +160,8 @@ steps:
     - SCREEN-06
     - FC-1-2-5-4-01
     - FC-1-2-5-4-03
+    - BC-P03-R01
+    - BC-P04-R01
 - id: CHECK-SC-004
   title: 一つの原画面から調整中と自院確定後の両契約を逆引き
   source: assurance/tests/suites/screen-contracts.yaml

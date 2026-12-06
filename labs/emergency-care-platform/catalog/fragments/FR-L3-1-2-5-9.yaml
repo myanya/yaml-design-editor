@@ -1,0 +1,14 @@
+id: FR-L3-1-2-5-9
+title: L3説明 1-2-5-9
+source: SRC-03
+pdfPage: 4
+printedPage: 4 / 6
+location: 業務仕様・機能仕様一覧／業務行6（ヘッダを除く）／業務Lv.3の説明欄
+originalId: SRC-03:function:1-2-5-9:business-description
+disposition: adopt
+review: reviewed
+reason: 機能概要・備考とは別の列として転記し、BCの対応理由と末端仕様の受入条件を照合した。取り込み対応と実装の充足を分ける。
+excerpt: '医療機関向けのWebサイトにおける患者情報の詳細を確認する画面上で、患者に
+
+  対する自院の受入可否回答・受入確定登録の対応状況を確認する'
+notes: 原文の折返しを保持。原資料全体の取り込み監査完了を意味しない。DEC-26参照。

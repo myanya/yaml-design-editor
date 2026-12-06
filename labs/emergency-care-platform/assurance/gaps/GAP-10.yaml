@@ -3,7 +3,7 @@ title: QR画像・URL・読取結果の整合
 kind: unimplemented
 impact: QR画像から救急隊・車両を読み、患者入力画面に編集不能な初期値を設定する。
 alternative: YDEでQRレコードの画像ファイル・URL・隊・車両を管理する。画像の存在・許可拡張子と隊参照を検証する。
-remaining: QR生成・デコード・URLと画像の一致・紙媒体との一致・フォーム起動と編集禁止は未実装。付属SVGは代用品であり、QRを読み取れることの証跡ではない。YDE本体の拡張は行わず後続の生成・外部連携で判断する。 原図の旧名称・QRコードURL・実証中のQR画像要求を別々に保持する。 DEC-23でSPEC-R137へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
+remaining: QR生成・デコード・URLと画像の一致・紙媒体との一致・フォーム起動と編集禁止は未実装。付属SVGは代用品であり、QRを読み取れることの証跡ではない。YDE本体の拡張は行わず後続の生成・外部連携で判断する。 原図の旧名称・QRコードURL・実証中のQR画像要求を別々に保持する。 DEC-23でSPEC-R137へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。 SPEC-R148でQR読取を起点とする患者情報登録フォームの起動を独立して追跡する。
 owner: 後続設計担当
 revisit: QR生成・読取と患者フォームの連携方式を決めたとき
 specifications:
@@ -11,6 +11,7 @@ specifications:
 - SPEC-R49
 - SPEC-R50
 - SPEC-R137
+- SPEC-R148
 causes:
 - not-started
 - external-platform
@@ -23,5 +24,6 @@ basis:
 - assurance/tests/suites/support.yaml
 - assurance/decisions/DEC-21.yaml
 - assurance/decisions/DEC-23.yaml
+- assurance/decisions/DEC-26.yaml
 confirmation: 実QRの生成・読取結果、URL/画像/紙媒体の一致、フォームの隊・車両の初期値と編集禁止を確認する。
 nextAction: QR生成読取とフォームの接続方式を決める。

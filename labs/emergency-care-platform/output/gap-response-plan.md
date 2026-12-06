@@ -10,8 +10,8 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 |---|---|---|---|---|---|
 | [GAP-01 本人確認とアクセス制御](../assurance/gaps/GAP-01.yaml) | 認証・認可 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。 |
 | [GAP-02 SMS・サイト内通知](../assurance/gaps/GAP-02.yaml) | 外部連携 | 外部基盤・運用が必要  | 代替モデルあり | 依頼者・後続設計担当 | SMSとサイト通知の接点・結果・失敗時の運用を設計する。 |
-| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 59件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。16原画面の契約は整理したが専用UIの実装や受入完了ではない。残る機能・ER項目をWP-20-03/04で照合する。 |
-| [GAP-04 時刻による公開停止](../assurance/gaps/GAP-04.yaml) | 実行環境 | 外部基盤・運用が必要 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。 |
+| [GAP-03 専用画面と表示条件](../assurance/gaps/GAP-03.yaml) | 画面差異 | 詳細化・実装が未着手  | 代替モデルあり | 依頼者・後続設計担当 | 未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。追加したQR起動と期限後の再起動を含め、DEC-27/28の未指定条件を確認する。 |
+| [GAP-04 時刻による公開停止](../assurance/gaps/GAP-04.yaml) | 実行環境 | 外部基盤・運用が必要 詳細化・実装が未着手 仕様・判断が未確定  | 代替モデルあり | 依頼者・後続設計担当 | 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。 DEC-28で再起動手順と未登録値・旧画像・時刻の扱いを合意する。 |
 | [GAP-05 位置情報と外部地図](../assurance/gaps/GAP-05.yaml) | 外部連携 | 詳細化・実装が未着手 外部基盤・運用が必要  | 確認計画を記録 | 依頼者・後続設計担当 | GPS/Geocodingの入出力・失敗時の扱いと、目安地点の確認方法を決める。 |
 | [GAP-06 業務モデルの未実装範囲](../assurance/gaps/GAP-06.yaml) | 未実装 | 詳細化・実装が未着手  | 詳細化未着手 | 依頼者・後続設計担当 | WP-20-03の追加分をWP-40-06で再点検する。 |
 | [GAP-07 保管期限が未確定](../assurance/gaps/GAP-07.yaml) | 仕様未確定 | 仕様・判断が未確定 外部基盤・運用が必要  | 仕様・判断の確認待ち | 依頼者・後続設計担当 | 情報管理責任者に、保持期間と削除・復元の対象範囲を確認する。 |
@@ -86,7 +86,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 原画面の手順・項目・通知・エラー・確認文言を実現する。
 
-対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) [SPEC-R121](../catalog/specifications/SPEC-R121.yaml) [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) [SPEC-R123](../catalog/specifications/SPEC-R123.yaml) [SPEC-R124](../catalog/specifications/SPEC-R124.yaml) [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) [SPEC-R126](../catalog/specifications/SPEC-R126.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) [SPEC-R131](../catalog/specifications/SPEC-R131.yaml) [SPEC-R132](../catalog/specifications/SPEC-R132.yaml) [SPEC-R133](../catalog/specifications/SPEC-R133.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) [SPEC-R136](../catalog/specifications/SPEC-R136.yaml) [SPEC-R138](../catalog/specifications/SPEC-R138.yaml) [SPEC-R139](../catalog/specifications/SPEC-R139.yaml) [SPEC-R140](../catalog/specifications/SPEC-R140.yaml) [SPEC-R144](../catalog/specifications/SPEC-R144.yaml)
+対象仕様: [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) [SPEC-R32](../catalog/specifications/SPEC-R32.yaml) [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) [SPEC-R37](../catalog/specifications/SPEC-R37.yaml) [SPEC-R38](../catalog/specifications/SPEC-R38.yaml) [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R46](../catalog/specifications/SPEC-R46.yaml) [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) [SPEC-R95](../catalog/specifications/SPEC-R95.yaml) [SPEC-R96](../catalog/specifications/SPEC-R96.yaml) [SPEC-R97](../catalog/specifications/SPEC-R97.yaml) [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) [SPEC-R100](../catalog/specifications/SPEC-R100.yaml) [SPEC-R101](../catalog/specifications/SPEC-R101.yaml) [SPEC-R102](../catalog/specifications/SPEC-R102.yaml) [SPEC-R103](../catalog/specifications/SPEC-R103.yaml) [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) [SPEC-R113](../catalog/specifications/SPEC-R113.yaml) [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) [SPEC-R115](../catalog/specifications/SPEC-R115.yaml) [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) [SPEC-R118](../catalog/specifications/SPEC-R118.yaml) [SPEC-R119](../catalog/specifications/SPEC-R119.yaml) [SPEC-R120](../catalog/specifications/SPEC-R120.yaml) [SPEC-R121](../catalog/specifications/SPEC-R121.yaml) [SPEC-R122](../catalog/specifications/SPEC-R122.yaml) [SPEC-R123](../catalog/specifications/SPEC-R123.yaml) [SPEC-R124](../catalog/specifications/SPEC-R124.yaml) [SPEC-R125](../catalog/specifications/SPEC-R125.yaml) [SPEC-R126](../catalog/specifications/SPEC-R126.yaml) [SPEC-R127](../catalog/specifications/SPEC-R127.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) [SPEC-R131](../catalog/specifications/SPEC-R131.yaml) [SPEC-R132](../catalog/specifications/SPEC-R132.yaml) [SPEC-R133](../catalog/specifications/SPEC-R133.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) [SPEC-R136](../catalog/specifications/SPEC-R136.yaml) [SPEC-R138](../catalog/specifications/SPEC-R138.yaml) [SPEC-R139](../catalog/specifications/SPEC-R139.yaml) [SPEC-R140](../catalog/specifications/SPEC-R140.yaml) [SPEC-R144](../catalog/specifications/SPEC-R144.yaml) [SPEC-R148](../catalog/specifications/SPEC-R148.yaml) [SPEC-R149](../catalog/specifications/SPEC-R149.yaml)
 
 分類の根拠: 専用画面の全条件は未分解で、汎用フォームとの差がある。試していない条件をYDEの制約に分類しない。
 
@@ -94,9 +94,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: care-dashboard
 
-残る差異: 入力20項目と14画面契約を照合し、6件の実行ボタン対応を遷移から分けた。専用の回答ボタン・確認画面・表示連動・共通の戻りは未実現。取り下げの実行ボタン原文「受入確定」はDEC-04の判断待ち。未指定の保存効果・遷移先・表示優先順を補完していない。 ログイン・再設定・共通ログアウト・ポリシーの公開と入口も未実現。 DEC-23でSPEC-R136・SPEC-R138・SPEC-R139・SPEC-R140・SPEC-R144へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
+残る差異: 入力20項目と14画面契約を照合し、6件の実行ボタン対応を遷移から分けた。専用の回答ボタン・確認画面・表示連動・共通の戻りは未実現。取り下げの実行ボタン原文「受入確定」はDEC-04の判断待ち。未指定の保存効果・遷移先・表示優先順を補完していない。 ログイン・再設定・共通ログアウト・ポリシーの公開と入口も未実現。 DEC-23でSPEC-R136・SPEC-R138・SPEC-R139・SPEC-R140・SPEC-R144へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。 SPEC-R148でQR読取を起点とする患者情報登録フォームの起動を独立して追跡する。 SPEC-R149で画像期限経過後の患者情報登録フォームの再起動を独立して追跡する。
 
-根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) [assurance/decisions/DEC-16.yaml](../assurance/decisions/DEC-16.yaml) [output/input-field-mapping.md](../output/input-field-mapping.md) [assurance/decisions/DEC-17.yaml](../assurance/decisions/DEC-17.yaml) [output/screen-contracts.md](../output/screen-contracts.md) [assurance/decisions/DEC-18.yaml](../assurance/decisions/DEC-18.yaml) [assurance/decisions/DEC-19.yaml](../assurance/decisions/DEC-19.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml)
+根拠・再現手順: [assurance/DASHBOARD.md](../assurance/DASHBOARD.md) [assurance/decisions/DEC-16.yaml](../assurance/decisions/DEC-16.yaml) [output/input-field-mapping.md](../output/input-field-mapping.md) [assurance/decisions/DEC-17.yaml](../assurance/decisions/DEC-17.yaml) [output/screen-contracts.md](../output/screen-contracts.md) [assurance/decisions/DEC-18.yaml](../assurance/decisions/DEC-18.yaml) [assurance/decisions/DEC-19.yaml](../assurance/decisions/DEC-19.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml) [assurance/decisions/DEC-26.yaml](../assurance/decisions/DEC-26.yaml)
 
 確認先: 依頼者・後続設計担当
 
@@ -104,13 +104,13 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 確認する内容と証跡: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
 
-次の作業: 59件の未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。16原画面の契約は整理したが専用UIの実装や受入完了ではない。残る機能・ER項目をWP-20-03/04で照合する。
+次の作業: 未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。追加したQR起動と期限後の再起動を含め、DEC-27/28の未指定条件を確認する。
 
 ### GAP-04 時刻による公開停止
 
 要求: 画像の10分制限と事案の48時間制限を各経路へ適用する。
 
-対象仕様: [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) [SPEC-R146](../catalog/specifications/SPEC-R146.yaml)
+対象仕様: [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) [SPEC-R146](../catalog/specifications/SPEC-R146.yaml) [SPEC-R149](../catalog/specifications/SPEC-R149.yaml)
 
 分類の根拠: 申告時刻による期限判定は実行できるが、実アップロード時刻・時計・認可は接続していない。
 
@@ -118,9 +118,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: review-image-input register-case-with-images set-simulation-time
 
-残る差異: 自動時計、実アップロードの開始時刻の保証、専用の再起動画面、全参照経路の遮断は未実装。呼出し時刻と最初の画像時刻は申告値で、改ざん防止や確認から登録への画面状態管理はない。管理用の既存区画・候補ビュー・ID詳細・YAML・画像ファイルは直接参照できる。非表示とデータ削除を同一視しない。タイムゾーンの変換・夏時間・うるう秒は対象外。 DEC-23でSPEC-R146へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
+残る差異: 自動時計、実アップロードの開始時刻の保証、専用の再起動画面、全参照経路の遮断は未実装。呼出し時刻と最初の画像時刻は申告値で、改ざん防止や確認から登録への画面状態管理はない。管理用の既存区画・候補ビュー・ID詳細・YAML・画像ファイルは直接参照できる。非表示とデータ削除を同一視しない。タイムゾーンの変換・夏時間・うるう秒は対象外。 DEC-23でSPEC-R146へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。 SPEC-R149で画像期限経過後の患者情報登録フォームの再起動を独立して追跡する。
 
-根拠・再現手順: [assurance/tests/suites/time-control.yaml](../assurance/tests/suites/time-control.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml)
+根拠・再現手順: [assurance/tests/suites/time-control.yaml](../assurance/tests/suites/time-control.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml) [assurance/decisions/DEC-26.yaml](../assurance/decisions/DEC-26.yaml)
 
 確認先: 依頼者・後続設計担当
 
@@ -128,7 +128,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 確認する内容と証跡: 信頼する時刻を使用し、600秒・172800秒の境界を全参照経路で拒否する。再起動画面と画像追加時の開始時刻保持も画面・接続試験で確認する。
 
-次の作業: 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。
+次の作業: 時刻源・期限判定の配置・ファイル認可・フォーム状態を設計する。 DEC-28で再起動手順と未登録値・旧画像・時刻の扱いを合意する。
 
 ### GAP-05 位置情報と外部地図
 
@@ -254,7 +254,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: QR画像から救急隊・車両を読み、患者入力画面に編集不能な初期値を設定する。
 
-対象仕様: [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R137](../catalog/specifications/SPEC-R137.yaml)
+対象仕様: [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R137](../catalog/specifications/SPEC-R137.yaml) [SPEC-R148](../catalog/specifications/SPEC-R148.yaml)
 
 分類の根拠: 画像・URL・隊の台帳保守は検証済みだが、QR生成・読取・フォーム起動は未実装。
 
@@ -262,9 +262,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: register-emergency-qr update-emergency-qr
 
-残る差異: QR生成・デコード・URLと画像の一致・紙媒体との一致・フォーム起動と編集禁止は未実装。付属SVGは代用品であり、QRを読み取れることの証跡ではない。YDE本体の拡張は行わず後続の生成・外部連携で判断する。 原図の旧名称・QRコードURL・実証中のQR画像要求を別々に保持する。 DEC-23でSPEC-R137へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
+残る差異: QR生成・デコード・URLと画像の一致・紙媒体との一致・フォーム起動と編集禁止は未実装。付属SVGは代用品であり、QRを読み取れることの証跡ではない。YDE本体の拡張は行わず後続の生成・外部連携で判断する。 原図の旧名称・QRコードURL・実証中のQR画像要求を別々に保持する。 DEC-23でSPEC-R137へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。 SPEC-R148でQR読取を起点とする患者情報登録フォームの起動を独立して追跡する。
 
-根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml)
+根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml) [assurance/decisions/DEC-26.yaml](../assurance/decisions/DEC-26.yaml)
 
 確認先: 後続設計担当
 
@@ -661,6 +661,8 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) | true | 確定後は確定した医療機関だけが患者情報を参照できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R140](../catalog/specifications/SPEC-R140.yaml) | true | 無効な生年月日、無効なEVMの数字3桁、SMS受信用電話番号の未入力がある場合、患者情報入力画面にエラーを表示し、入力内容確認画面へ遷移しない。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R144](../catalog/specifications/SPEC-R144.yaml) | true | 他の医療機関が受入確定した患者情報への不正な遷移等により参照できない場合、エラーメッセージを画面上に表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R148](../catalog/specifications/SPEC-R148.yaml) | true | 救急隊がQRコードを読み取り、患者情報登録Webフォームを起動する。ログイン不要の条件、隊・車両のプリセット、QRレコード保守とは確認する経路を分ける。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R149](../catalog/specifications/SPEC-R149.yaml) | true | 最初の画像から10分が経過して登録操作が無効となった場合、救急隊が患者情報登録Webフォームを再起動する。再起動要求の表示と実際の再起動を分ける。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R18](../catalog/specifications/SPEC-R18.yaml) | true | 2025-02-16の変更後は、生年月日から年齢を算出する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R19](../catalog/specifications/SPEC-R19.yaml) | false | 基本属性・主訴・既往歴・バイタルを入力する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R26](../catalog/specifications/SPEC-R26.yaml) | true | 取り下げの確認画面から操作の意味を識別できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
@@ -679,6 +681,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R98](../catalog/specifications/SPEC-R98.yaml) | true | 入力内容確認画面の「前へ」で患者情報入力画面へ戻り、入力されていた情報を保持する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R99](../catalog/specifications/SPEC-R99.yaml) | true | 入力内容確認画面の「登録」を押すと登録処理を行い、登録完了画面へ遷移する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R146](../catalog/specifications/SPEC-R146.yaml) | true | 受入確定を取り下げた患者情報を、すべての医療機関ユーザーに表示する。登録から48時間経過後の非表示要求も保持し、重なった場合の優先関係は判断待ちとする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R149](../catalog/specifications/SPEC-R149.yaml) | true | 最初の画像から10分が経過して登録操作が無効となった場合、救急隊が患者情報登録Webフォームを再起動する。再起動要求の表示と実際の再起動を分ける。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R15](../catalog/specifications/SPEC-R15.yaml) | true | 登録から48時間経過した事案を医療機関へ非表示にする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | true | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | true | 画像は最初の画像がアップロードされてから10分間を有効期間とし、10分経過時点で非公開にする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
@@ -700,6 +703,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R36](../catalog/specifications/SPEC-R36.yaml) | true | JCSの単一選択とGCSのEVM入力規則を備える。 | [GAP-09](../assurance/gaps/GAP-09.yaml) | 依頼者・資料照合担当 |
 | [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) | true | 管理者が医療機関名・メール・二次医療圏を登録・参照・更新・削除する。 | [GAP-09](../assurance/gaps/GAP-09.yaml) | 依頼者・資料照合担当 |
 | [SPEC-R137](../catalog/specifications/SPEC-R137.yaml) | true | 救急車車両番号に対応するQRコードを紙媒体で、その車両番号が一致する救急車へ配置する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
+| [SPEC-R148](../catalog/specifications/SPEC-R148.yaml) | true | 救急隊がQRコードを読み取り、患者情報登録Webフォームを起動する。ログイン不要の条件、隊・車両のプリセット、QRレコード保守とは確認する経路を分ける。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
 | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | true | QRコードの救急隊・車両を入力画面へ事前設定し編集できなくする。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
 | [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) | true | システム管理者が救急隊・救急車車両番号・QRコード画像を含むレコードを登録する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
 | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | true | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |

@@ -1,6 +1,6 @@
 id: TEST-GAPS
 title: 差異の理由・代替・再評価計画
-description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画72件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
+description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画74件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-G-001
@@ -386,6 +386,14 @@ steps:
       spec: SPEC-R146
     - gap: GAP-02
       spec: SPEC-R147
+    - gap: GAP-10
+      spec: SPEC-R148
+    - gap: GAP-03
+      spec: SPEC-R148
+    - gap: GAP-04
+      spec: SPEC-R149
+    - gap: GAP-03
+      spec: SPEC-R149
   project:
     pairs:
       $each: current.rows
@@ -441,13 +449,13 @@ steps:
   args:
   - conformance
   checks:
-  - title: 全144評価
+  - title: 全146評価
     path:
     - current
     - ids
     operator: count
-    expected: 144
-  - title: 既存の未実行と追加12件を維持
+    expected: 146
+  - title: 既存の未実行と追加2件を維持
     path:
     - projected
     - unexecuted
@@ -558,7 +566,9 @@ steps:
     - AS-R145
     - AS-R146
     - AS-R147
-  - title: 既存132判定を維持し、追加12件は未充足11・保留1
+    - AS-R148
+    - AS-R149
+  - title: 既存144判定を維持し追加2件は未充足1・保留1
     path:
     - projected
     - results
@@ -852,6 +862,10 @@ steps:
       result: withheld
     - id: AS-R147
       result: unfulfilled
+    - id: AS-R148
+      result: unfulfilled
+    - id: AS-R149
+      result: withheld
   project:
     unexecuted:
       $each: current.rows
@@ -1190,6 +1204,8 @@ steps:
     - REVIEW-145
     - REVIEW-146
     - REVIEW-147
+    - REVIEW-148
+    - REVIEW-149
 - id: CHECK-G-018
   title: 仕様から人による確認計画を逆引き
   source: assurance/tests/suites/gap-management.yaml

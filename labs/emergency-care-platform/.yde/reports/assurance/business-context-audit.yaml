@@ -44,8 +44,10 @@ build:
         $map:
           $copy: values.L3説明の処置
         $using:
-          pending: 転記済み・意味の照合待ち
+          pending: 未照合
           external: システム外の業務として保持
+          mapped: 受入条件へ対応（充足とは別）
+          unclear: 一部対応・原文の解釈待ち
       reason:
         $copy: values.理由
       owner:
@@ -54,5 +56,41 @@ build:
         $copy: values.次の確認
       id:
         $copy: id
+      descriptionSource:
+        $copy: values.説明欄の出典
+      specifications:
+        $each: values.対応仕様
+        $build:
+          id:
+            $copy: .
+      issues:
+        $each: values.判断待ち
+        $build:
+          id:
+            $copy: .
+  matches:
+    $each:
+      $view: business-description-specifications
+    $build:
+      context:
+        $copy: values.業務行
+      spec:
+        $copy: values.仕様
+      acceptance:
+        $copy: values.受入条件
+      assessment:
+        $copy: values.評価
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+          out-of-scope: 対象外
+      executed:
+        $copy: values.実行済み
 template: business-context-audit.md
 output: output/business-context-audit.md

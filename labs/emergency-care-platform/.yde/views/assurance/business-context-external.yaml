@@ -65,3 +65,12 @@ columns:
 - label: 次の確認
   path: nextAction
   schemaId: business-context
+- label: 説明欄の出典
+  path: descriptionSource
+  schemaId: business-context
+- label: 対応仕様
+  path: descriptionSpecifications
+  schemaId: business-context
+- label: 判断待ち
+  path: descriptionIssues
+  schemaId: business-context

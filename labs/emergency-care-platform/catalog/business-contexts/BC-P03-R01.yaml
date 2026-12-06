@@ -26,8 +26,15 @@ functionReview: FREV-1-2-3-1
 screenId: ー
 screenName: ー
 screenKind: dash
-descriptionReview: pending
-reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
-owner: Codex（資料・仕様照合）
-nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
-review: DEC-25
+descriptionReview: mapped
+reason: 選択医療圏の医療機関という宛先条件はSPEC-R27、登録通知の情報はSPEC-R28、実受信はSPEC-R29、新規患者の詳細確認はSPEC-R104へ対応する。通知受信を二要素認証や全患者へのアクセス許可とみなさない。
+owner: Codex（資料と受入条件の照合）。依頼者・後続設計担当（未指定条件と実環境の確認）。
+nextAction: 対応先の受入条件・評価・未実施確認計画を確認する。原資料や受入条件を変更したときは当行の対応理由を再照合し、参照の存在だけで充足と判定しない。
+review: DEC-26
+descriptionSpecifications:
+- SPEC-R27
+- SPEC-R28
+- SPEC-R29
+- SPEC-R104
+descriptionIssues: []
+descriptionSource: FR-L3-1-2-3-1

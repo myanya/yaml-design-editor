@@ -1,0 +1,27 @@
+id: WP-20-08
+title: 別紙1のL3説明を受入条件へ照合する
+kind: task
+parent: WP-20
+order: 2008
+breakdown: defined
+status: done
+owner: Codex
+summary: 55説明を全行照合。54行を末端仕様へ対応づけ、検索範囲の1行は一部対応・解釈待ち。QR起動と期限後再起動を2仕様に追加し、判定・未実施計画・判断記録へ接続した。
+nextAction: WP-20-06で報告書等の全資料の取り込み監査を続ける。DEC-27/28の未指定条件は依頼者・後続設計担当と確認する。
+evidence:
+- assurance/decisions/DEC-26.yaml
+- output/business-context-audit.md
+references:
+- DEC-27
+- DEC-28
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 業務説明の行為・条件・目的を受入条件と照合し、追加要求と曖昧さを追跡する。
+deliverables:
+- L3説明欄の出典と行ごとの対応理由
+- 末端仕様・判定へ辿れるビューと生成一覧
+- 追加仕様2件と未実施確認計画、未指定条件の判断記録
+acceptance:
+- 55説明を既存対応・追加分解・解釈待ちへ理由付きで処置している。
+- 新たな要求には受入条件・評価・差異・未実施確認計画があり、解釈待ちには担当・次の確認がある。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

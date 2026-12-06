@@ -1,5 +1,5 @@
 id: business-contexts
-name: 別紙1の業務行と未照合の説明
+name: 別紙1の業務行と説明の照合結果
 description: 対象者の〇は原記号の転記。閲覧権限や実装済みの宣言ではない。長音記号と未転記を区別する。
 rows:
   match:
@@ -60,4 +60,13 @@ columns:
   schemaId: business-context
 - label: 次の確認
   path: nextAction
+  schemaId: business-context
+- label: 説明欄の出典
+  path: descriptionSource
+  schemaId: business-context
+- label: 対応仕様
+  path: descriptionSpecifications
+  schemaId: business-context
+- label: 判断待ち
+  path: descriptionIssues
   schemaId: business-context

@@ -1,0 +1,14 @@
+id: FR-L3-1-1-2-18
+title: L3説明 1-1-2-18
+source: SRC-03
+pdfPage: 2
+printedPage: 2 / 6
+location: 業務仕様・機能仕様一覧／業務行11（ヘッダを除く）／業務Lv.3の説明欄
+originalId: SRC-03:function:1-1-2-18:business-description
+disposition: adopt
+review: reviewed
+reason: 機能概要・備考とは別の列として転記し、BCの対応理由と末端仕様の受入条件を照合した。取り込み対応と実装の充足を分ける。
+excerpt: '患者情報を登録するWebフォーム上で、1枚目の画像をアップロードしてから10分後
+
+  に登録操作が無効となり、Webフォームを再起動する'
+notes: 原文の折返しを保持。原資料全体の取り込み監査完了を意味しない。DEC-26参照。

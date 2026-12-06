@@ -25,8 +25,14 @@ screenId: 1-1-2-1
 screenName: 患者情報入力画面
 screenKind: assigned
 screen: ITEM-SCREEN-1-1-2-1
-descriptionReview: pending
-reason: L3説明と対象者・画面列を転記した。機能概要・備考との重複や追加条件は未照合。機能照合の参照だけではL3説明を取り込み済みにしない。
-owner: Codex（資料・仕様照合）
-nextAction: L3説明を機能概要・備考の条件と末端仕様の受入条件に照合し、既存対応・追加分解・不明を理由付きで記録する。
-review: DEC-25
+descriptionReview: mapped
+reason: 複数画像の入力をSPEC-R93の複数候補選択とSPEC-R94の撮影、登録をSPEC-R96の選択集合と登録結果の一致へ対応する。バイタルサイン・お薬手帳は画像の例であり、画像内容の自動解析や新たな必須画像種別へ読み替えない。
+owner: Codex（資料と受入条件の照合）。依頼者・後続設計担当（未指定条件と実環境の確認）。
+nextAction: 対応先の受入条件・評価・未実施確認計画を確認する。原資料や受入条件を変更したときは当行の対応理由を再照合し、参照の存在だけで充足と判定しない。
+review: DEC-26
+descriptionSpecifications:
+- SPEC-R93
+- SPEC-R94
+- SPEC-R96
+descriptionIssues: []
+descriptionSource: FR-L3-1-1-2-3
