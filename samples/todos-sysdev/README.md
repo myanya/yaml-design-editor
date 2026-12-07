@@ -39,7 +39,7 @@
 エンティティと型の確定項目は `design/basic/final/` の `entities/<エンティティ>.yaml`・`types.yaml`・`classes.yaml` です。変換定義 `basic-types`・`basic-classes`・`basic-entities` が、業務モデルと人が書く入力から直接作ります（中間ファイルを読みません）。
 エンティティのレコードは、操作・画面と同じく 1 件 1 ファイルです（ファイル名は、業務モデルのエンティティ型の ID。ステップ 5-4）。ファイルに分けると配列の順が無いので、エンティティの並び順は、レコードの `seq`（業務モデルでの並び順）で持ち、エンティティを行にするビューは `order: { path: seq }` で並べます。
 エンティティの中の項目・操作を行にするビューは、`order: [{ of: e, path: seq }, { schemaId: basic-entity-list }]`（親のエンティティの `seq` の順 → 文書の中の順）で並べます。
-古い多段のパイプライン（導出記録と合成の記録を作る変換定義 10 本と、`derived/`・`composed/` の中間ファイル 10 本）は、削除しました（ステップ 5-3）。`composed/final.yaml` は、確定の後の検証（`basic-final`）が検証したファイルの一覧です。
+古い多段のパイプライン（導出記録と合成の記録を作る変換定義 10 本と、`derived/`・`composed/` の中間ファイル 10 本）は、削除しました（ステップ 5-3）。`composed/review.yaml` は、確定の後の検証（`basic-final`）が検証したファイルの一覧です（ステップ 6-4 で、`composed/final.yaml` から名前を変えました）。
 説明の食い違い、オーバーライドの競合、存在しない対象、受け付けない属性・方式・追加、値の制約のオーバーライドの入力エラー（`unique` の形と `default` の値を含む）、同じ ID の入力、同じ ID になる型・項目、型・参照のエラーがあれば生成を止めます。業務モデルの説明の食い違いは、業務モデルを直します（TODO の ID の説明は 2026-11-25 にそろえ、オーバーライド `COR-001` を無くしました）。
 
 今回の到達点と残る作業は [生成処理と対応範囲](docs/entity-generation-contract.md) にまとめました。
@@ -67,7 +67,7 @@
 | `.yde/views/design/` | 基本・詳細・プログラム設計・共用のビュー（`input/` は生成用、`review/` は個別・横断のレビュー用）。スキーマと変換定義も、段ごとのフォルダ（`basic/`・`detail/`・`program/`）に分ける |
 | `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（基本設計は、全体の方針指定 `policies.yaml` と個別のオーバーライド `decisions.yaml`。詳細設計は、個別のオーバーライド `decisions.yaml`＝テーブル・カラムへのオーバーライドも含む、方式の指定 `specifications.yaml`、物理設計の台帳と型対応表 `tables/`、画面デザイン `appearance/`、Java の型対応 `application/`） |
 | `design/basic/final/`・`design/detail/final/` | 確定項目と設計書（ビューと後段の生成が同じ値を読む） |
-| `design/basic/composed/`・`design/detail/composed/` | 検証結果（確定項目としては使わない）。基本設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、型・区分・エンティティの確定値の検証結果（`final.yaml`）。詳細設計は、入力ファイルの検証結果（`documents/input-check.yaml`）と、テーブルの確定値の検証結果（`review.yaml`）など。導出記録（`derived/`）と合成途中の候補は、無くなりました |
+| `design/basic/composed/`・`design/detail/composed/` | 検証結果（確定項目としては使わない）。名前は、段ごとに同じ（ステップ 6-4）。`input-check.yaml` は、入力バリデーションの結果（基本設計は `basic-document-input-gate`、詳細設計は `detail-document-input-gate`。テーマと画面のクラスの追加も、ここで検証する）。`review.yaml` は、段の全体の検査の結果（基本設計は、型・区分・エンティティの確定値の検証 `basic-final`。詳細設計は、テーブルの確定値の検証 `system-final`）。導出記録（`derived/`）と合成途中の候補は、無くなりました |
 | `design/detail/reports/ddl/` | 確定したテーブル設計から出力する DDL |
 | `.yde/reports/design/` と `design/detail/reports/ddl/` | DDL のレポート（テーブル設計書のビューからひな形で作る）と、作った DDL `schema.sql`（派生物） |
 | `design/program/` | プログラム設計（詳細設計から置き場所を分けた。ステップ 6-1）。`inputs/settings.yaml` は、業務モデルから導けないアプリ方式の設定（人が書く）。`final/` は、検査後の確定値 `application.yaml` と、行モデル・Mapper・状態型と例外・Service・Form・Controller と画面・出力計画の確定項目（`application-*.yaml`）。`composed/` は、入力と受け渡しの検査の結果。`reports/application-files.json` は、アプリの生成記録。Java の型対応（`java-types.yaml`）とテーマ（`application-theme.yaml`）は、詳細設計の全体の方針指定なので、`design/detail/` に残る |
@@ -277,7 +277,7 @@
 | ページ | 箱の単位 | 見るもの |
 |---|---|---|
 | [設計書の依存マップ](docs/design-dependency-map.html) | 設計書の種類（33） | 設計書が、ほかのどの設計書から作られているか |
-| [ファイル単位の生成グラフ](docs/design-file-graph.html) | 変換定義 1 本の出力と人の入力（58） | どのファイルを読んで、どの順に作られるか |
+| [ファイル単位の生成グラフ](docs/design-file-graph.html) | 変換定義 1 本の出力と人の入力（53） | どのファイルを読んで、どの順に作られるか |
 | [目指す形への対応](docs/design-target-map.html) | 目指す形の段に置いた、ファイルのグループ（42） | いまのファイルが目指す形のどこに該当し、どの流れが外れているか |
 | [理想のファイル体系](docs/design-ideal-graph.html) | 理想のファイルの種類（57） | 理想の依存関係と、いまのどのファイルに該当するか、いまあって理想に無いファイル |
 | [移行の進み具合](docs/design-progress.html) | 目標のファイル（段 × 系統）と、無くすもの | 目標のファイル体系のどこまで来たか。箱ごとに済んだこと・残っていること（変換定義とファイルから計算） |

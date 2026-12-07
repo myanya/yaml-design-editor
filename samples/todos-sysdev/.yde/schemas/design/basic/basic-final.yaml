@@ -2,7 +2,7 @@ id: basic-final
 name: 基本設計の確定値の検証結果
 kind: document
 description: 変換定義 basic-final が、基本設計の型・区分・エンティティのレコードを検証した結果。検証に通ったファイルの一覧を持つ。生成物で、手で直さない
-match: design/basic/composed/final.yaml
+match: design/basic/composed/review.yaml
 root:
   type: object
   fields:

@@ -560,8 +560,8 @@ class TodosSystemDocumentsTest {
         // ほかの人が書く入力: 先頭の inputId を読めないファイルは、それを読む定義の入力バリデーションが、ファイルと、書く inputId を示して止める
         // （これまでは、黙って読まれないか、後の定義が「依存先の生成が成功していません」や、入力のファイルを示さない文面で止まっていた。UX-426）
         for ((file, inputId, target, expected) in listOf(
-            listOf("design/detail/inputs/appearance/classes.yaml", "INPUT-detail-appearance-classes", "detail-screen-styles", "application-theme-input-gate: 画面のクラスの追加（design/detail/inputs/appearance/classes.yaml）を読めません"),
-            listOf("design/detail/inputs/appearance/theme.yaml", "INPUT-application-theme", "application-theme", "application-theme-input-gate: 画面デザイン台帳（design/detail/inputs/appearance/theme.yaml）を読めません"),
+            listOf("design/detail/inputs/appearance/classes.yaml", "INPUT-detail-appearance-classes", "detail-screen-styles", "detail-document-input-gate: 画面のクラスの追加（design/detail/inputs/appearance/classes.yaml）を読めません"),
+            listOf("design/detail/inputs/appearance/theme.yaml", "INPUT-application-theme", "application-theme", "detail-document-input-gate: 画面デザイン台帳（design/detail/inputs/appearance/theme.yaml）を読めません"),
             listOf("design/detail/inputs/application/java-types.yaml", "INPUT-application-java-types", "application-java-types", "detail-document-input-gate: Java の型対応（design/detail/inputs/application/java-types.yaml）を読めません"),
             listOf("design/detail/inputs/tables/ledger.yaml", "INPUT-detail-ledger", "detail-session", "detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません"),
             listOf("design/detail/inputs/tables/sql-types.yaml", "INPUT-detail-sql-types", "detail-tables", "detail-document-input-gate: 型対応表（design/detail/inputs/tables/sql-types.yaml）を読めません"),
@@ -574,10 +574,24 @@ class TodosSystemDocumentsTest {
         }
         assertTrue(errors(store(without = "design/detail/inputs/tables/ledger.yaml"), "detail-tables").any {
             it.startsWith("detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません") })
+        // 詳細設計の入力バリデーションは 1 本（ステップ 6-4 で、テーマの入力バリデーションをまとめた）。テーマ・画面のクラスの追加の入力エラーは、
+        // テーマを読まない部分生成でも止まり、テーマだけを作る部分生成も、ほかの入力ファイルの入力エラーで止まる
+        changed("design/detail/inputs/appearance/theme.yaml") { it.replace("background: '#080D19'", "background: 'blue-ish'") }.let { input ->
+            val message = "design/detail/inputs/appearance/theme.yaml:[theme, colors, background]: 「背景」は形式（^#[0-9A-Fa-f]{6}\$）に一致していません（現在値: blue-ish）"
+            for (target in listOf("application-theme", "detail-screen-styles", "detail-session")) {
+                val stopped = errors(input, target)
+                assertTrue(stopped.any { it.startsWith("detail-document-input-gate.input") && message in it }, "$target: $stopped")
+            }
+        }
+        changed("design/detail/inputs/tables/ledger.yaml") { it.replace("inputId: INPUT-detail-ledger", "inputId: INPUT-other") }.let { input ->
+            assertTrue(errors(input, "application-theme").any { it.startsWith("detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません") })
+        }
+        assertTrue(Files.notExists(sample.resolve(".yde/transforms/design/detail/application-theme-input-gate.yaml")), "テーマだけの入力バリデーションの定義は無い")
+        assertTrue(Files.notExists(sample.resolve("design/detail/composed/appearance")) && Files.notExists(sample.resolve("design/detail/composed/documents")), "検証結果は composed/ の直下")
         // ID が文字でない要素: 画面のクラスの追加は、ファイル全体の検証（条件 text-id）が、台帳の索引と型対応表の行は、入力バリデーションの検査が止める（検証でも、条件 text-id が指摘する）
         changed("design/detail/inputs/appearance/classes.yaml") { it.replace("  - id: DCSS-001", "  - id: [DCSS-001]") }.let { input ->
             val message = "画面のクラスの追加の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）"
-            assertTrue(errors(input, "detail-screen-styles").any { it.startsWith("application-theme-input-gate") && "design/detail/inputs/appearance/classes.yaml:[additions, 0]: $message" in it })
+            assertTrue(errors(input, "detail-screen-styles").any { it.startsWith("detail-document-input-gate") && "design/detail/inputs/appearance/classes.yaml:[additions, 0]: $message" in it })
             assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/appearance/classes.yaml:additions[0]: $message") })
         }
         changed("design/detail/inputs/tables/ledger.yaml") { it.replace("    id: IDX-ix_todo_status_due_on", "    id: [IDX-ix_todo_status_due_on]") }.let { input ->
@@ -639,7 +653,7 @@ class TodosSystemDocumentsTest {
         // 業務の画面の表示項目にはならない（詳細画面の項目は、業務モデルのエンティティの側面から作る。オーバーライド適用後の業務モデルのファイルは無い）
         val detailItems = rows(raw(Files.readString(sample.resolve("design/basic/final/screens/todo.yaml"))), "items").map { it["item"] }
         assertTrue("FLD-todo.title" in detailItems && "FLD-todo.version" !in detailItems, detailItems.toString())
-        assertTrue(Files.notExists(sample.resolve("design/basic/composed/documents/model.yaml")))
+        assertTrue(Files.notExists(sample.resolve("design/basic/composed/model.yaml")))
         // 指定を外すと、項目は出ない
         val policies = TodosSysdevFiles.POLICIES
         val without = store()

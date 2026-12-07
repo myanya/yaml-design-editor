@@ -513,7 +513,7 @@
     {
       "id": "jtypes",
       "name": "Java 型の対応",
-      "column": "prog",
+      "column": "detail",
       "lane": "arch",
       "transforms": [
         "application-java-types"
@@ -540,10 +540,9 @@
     {
       "id": "theme",
       "name": "画面テーマ",
-      "column": "prog",
+      "column": "detail",
       "lane": "arch",
       "transforms": [
-        "application-theme-input-gate",
         "application-theme"
       ],
       "ids": [
@@ -1233,8 +1232,7 @@
         ],
         "members": [
           "t:detail-document-input-gate",
-          "t:system-final",
-          "t:application-theme-input-gate"
+          "t:system-final"
         ]
       },
       {
@@ -1850,10 +1848,9 @@
           "in:design/detail/inputs/appearance/theme.yaml",
           "in:design/detail/inputs/appearance/classes.yaml",
           "t:application-java-types",
-          "t:application-theme",
-          "t:application-theme-input-gate"
+          "t:application-theme"
         ],
-        "note": "型対応表（SQL・Java）とテーマ。詳細設計は、技術スタックの言葉で「何を作るか」を書くので、型の名前はここで決めます。完全修飾名やアクセサ名は、プログラム設計が決めます。"
+        "note": "型対応表（SQL・Java）とテーマ。詳細設計は、技術スタックの言葉で「何を作るか」を書くので、型の名前はここで決めます。完全修飾名やアクセサ名は、プログラム設計が決めます。いまは、型対応表（tables/sql-types.yaml）・Java の型対応（application/java-types.yaml）・テーマ（appearance/theme.yaml）・画面のクラスの追加（appearance/classes.yaml）の 4 ファイルです。置き場所と名前（方式の指定 specifications.yaml を含めて、基本設計と同じ 2 つの役割にどうまとめるか）は、まだ決めていません（「まとめ直す」のままにしてあります）。入力バリデーションは、detail-document-input-gate の 1 本です（ステップ 6-4 で、テーマの入力バリデーション application-theme-input-gate をまとめました）。"
       },
       {
         "id": "c-dec",
@@ -1870,7 +1867,7 @@
           "in:design/detail/inputs/decisions.yaml",
           "in:design/detail/inputs/specifications.yaml"
         ],
-        "note": "索引の追加、リネーム、CSS コンポーネントの追加など。レコードへの個別のオーバーライドは、design/detail/inputs/decisions.yaml の 1 つの一覧に書きます（ID は DDEC-。対象の ID と置き換える値）。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも、ここに書きます（ステップ 6-3 で、tables/corrections.yaml と DCOR- を無くしました）。置き換えられる値は、対象の種類ごとに決まっています。"
+        "note": "索引の追加、リネーム、CSS コンポーネントの追加など。レコードへの個別のオーバーライドは、design/detail/inputs/decisions.yaml の 1 つの一覧にまとまりました（ID は DDEC-。対象の ID と置き換える値）。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも、ここに書きます（ステップ 6-3 で、tables/corrections.yaml と DCOR- を無くしました）。置き換えられる値は、対象の種類ごとに決まっています。テーブルの台帳（tables/ledger.yaml）と方式の指定（specifications.yaml）の置き場所と名前は、まだ決めていません（「まとめ直す」のままにしてあります）。"
       },
       {
         "id": "c-tbl",
@@ -2510,7 +2507,12 @@
       {
         "id": 6,
         "name": "仕上げ",
-        "does": "プログラム設計を別の置き場所へ。人の入力を、段ごとの全体の方針指定と個別のオーバーライドにまとめる"
+        "does": "プログラム設計を別の置き場所へ。人の入力を、段ごとの全体の方針指定と個別のオーバーライドにまとめる。検証結果の名前を揃える"
+      },
+      {
+        "id": 7,
+        "name": "確認",
+        "does": "形の違う別の業務モデルで、変換定義を直さずに通るかを確認する"
       }
     ],
     "lanes": [
@@ -2594,7 +2596,8 @@
       "source": "読む元",
       "place": "置き場所",
       "view": "ビュー",
-      "remove": "無くす"
+      "remove": "無くす",
+      "check": "確認"
     },
     "targets": [
       {
@@ -2691,7 +2694,7 @@
         "lane": "biz",
         "label": "操作",
         "files": "operations/<操作>.yaml",
-        "count": 14
+        "count": 15
       },
       {
         "id": "err",
@@ -2715,7 +2718,7 @@
         "lane": "screen",
         "label": "画面",
         "files": "screens/<画面>.yaml",
-        "count": 18
+        "count": 19
       },
       {
         "id": "trn",
@@ -2730,7 +2733,7 @@
         "layer": "basic",
         "lane": "common",
         "label": "検証結果",
-        "files": "composed/final.yaml ほか",
+        "files": "composed/input-check.yaml・composed/review.yaml",
         "count": 2
       },
       {
@@ -2835,7 +2838,7 @@
         "lane": "biz",
         "label": "処理フロー",
         "files": "processes/<操作>.yaml",
-        "count": 14
+        "count": 15
       },
       {
         "id": "eh",
@@ -2859,7 +2862,7 @@
         "lane": "screen",
         "label": "画面コンポーネントと入力",
         "files": "screen-designs/{lists,details,operations}/<画面>.yaml",
-        "count": 18
+        "count": 19
       },
       {
         "id": "hdl",
@@ -2890,8 +2893,8 @@
         "layer": "detail",
         "lane": "common",
         "label": "検証結果",
-        "files": "composed/review.yaml ほか",
-        "count": 3
+        "files": "composed/input-check.yaml・composed/review.yaml",
+        "count": 2
       },
       {
         "id": "w-tbl",
@@ -3026,7 +3029,7 @@
         "layer": "program",
         "lane": "common",
         "label": "検証結果",
-        "files": "design/program/composed/",
+        "files": "composed/input-check.yaml・form-check.yaml・process-contract.yaml",
         "count": 3
       },
       {
@@ -4363,10 +4366,328 @@
         "done": {
           "missing": "design/basic/inputs/documents/additions.yaml"
         }
+      },
+      {
+        "target": "b-chk",
+        "subject": "basic-document-input-gate",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "検証結果の名前を、段ごとに input-check.yaml（入力バリデーションの結果）と review.yaml（段の全体の検査の結果）に揃える（ステップ 6-4）",
+        "done": {
+          "exists": "design/basic/composed/input-check.yaml"
+        }
+      },
+      {
+        "target": "b-chk",
+        "subject": "design/basic/composed/documents/",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "検証結果は composed/ の直下に置く（documents/ のフォルダを無くす。ステップ 6-4）",
+        "done": {
+          "missing": "design/basic/composed/documents"
+        }
+      },
+      {
+        "target": "b-chk",
+        "subject": "basic-final",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "検証結果の名前を、段ごとに input-check.yaml（入力バリデーションの結果）と review.yaml（段の全体の検査の結果）に揃える（ステップ 6-4）",
+        "done": {
+          "exists": "design/basic/composed/review.yaml"
+        }
+      },
+      {
+        "target": "b-chk",
+        "subject": "design/basic/composed/final.yaml",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "検証結果の名前を、段ごとに input-check.yaml（入力バリデーションの結果）と review.yaml（段の全体の検査の結果）に揃える（ステップ 6-4）",
+        "done": {
+          "missing": "design/basic/composed/final.yaml"
+        }
+      },
+      {
+        "target": "d-chk",
+        "subject": "detail-document-input-gate",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "検証結果の名前を、段ごとに input-check.yaml（入力バリデーションの結果）と review.yaml（段の全体の検査の結果）に揃える（ステップ 6-4）",
+        "done": {
+          "exists": "design/detail/composed/input-check.yaml"
+        }
+      },
+      {
+        "target": "d-chk",
+        "subject": "design/detail/composed/documents/",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "検証結果は composed/ の直下に置く（documents/ のフォルダを無くす。ステップ 6-4）",
+        "done": {
+          "missing": "design/detail/composed/documents"
+        }
+      },
+      {
+        "target": "d-chk",
+        "subject": "application-theme-input-gate",
+        "action": "削除する",
+        "step": 6,
+        "aspect": "remove",
+        "why": "テーマの入力バリデーションを detail-document-input-gate にまとめる（詳細設計の入力バリデーションを 1 本、検証結果を input-check.yaml の 1 つにする。ステップ 6-4）",
+        "done": {
+          "gone": [
+            "application-theme-input-gate"
+          ]
+        }
+      },
+      {
+        "target": "d-chk",
+        "subject": "design/detail/composed/appearance/input-check.yaml",
+        "action": "削除する",
+        "step": 6,
+        "aspect": "remove",
+        "why": "テーマの入力バリデーションの検証結果を無くす（detail-document-input-gate の input-check.yaml にまとめる。ステップ 6-4）",
+        "done": {
+          "missing": "design/detail/composed/appearance"
+        }
+      },
+      {
+        "target": "psv",
+        "subject": "規則ライブラリ process-records（lib-process-records.yaml）",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/transforms/design/detail/lib-process-records.yaml"
+        }
+      },
+      {
+        "target": "psv",
+        "subject": "生成入力のビュー detail-model-methods",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/detail-model-methods.yaml"
+        }
+      },
+      {
+        "target": "psv",
+        "subject": "生成入力のビュー detail-model-status-constants",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/detail-model-status-constants.yaml"
+        }
+      },
+      {
+        "target": "rt",
+        "subject": "生成入力のビュー error-handling-input",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/error-handling-input.yaml"
+        }
+      },
+      {
+        "target": "frm",
+        "subject": "生成入力のビュー detail-model-forms",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/detail-model-forms.yaml"
+        }
+      },
+      {
+        "target": "web",
+        "subject": "生成入力のビュー detail-model-controllers",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/detail-model-controllers.yaml"
+        }
+      },
+      {
+        "target": "web",
+        "subject": "生成入力のビュー detail-model-pages-details",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/detail-model-pages-details.yaml"
+        }
+      },
+      {
+        "target": "web",
+        "subject": "生成入力のビュー detail-model-pages-operations",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/detail-model-pages-operations.yaml"
+        }
+      },
+      {
+        "target": "web",
+        "subject": "生成入力のビュー detail-model-session-attributes",
+        "action": "移す",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計の変換定義だけが使う定義を、プログラム設計の置き場所へ移す（参照元の段に置く。ステップ 6-4）",
+        "done": {
+          "missing": ".yde/views/design/detail/input/detail-model-session-attributes.yaml"
+        }
+      },
+      {
+        "target": "psv",
+        "subject": "application-service-inputs",
+        "action": "変える",
+        "step": 6,
+        "aspect": "source",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "done": {
+          "notReads": [
+            "application-service-inputs",
+            [
+              "t:basic-messages"
+            ]
+          ]
+        }
+      },
+      {
+        "target": "psv",
+        "subject": "application-service-bindings",
+        "action": "変える",
+        "step": 6,
+        "aspect": "source",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "done": {
+          "notReads": [
+            "application-service-bindings",
+            [
+              "t:basic-messages"
+            ]
+          ]
+        }
+      },
+      {
+        "target": "psv",
+        "subject": "application-service-programs",
+        "action": "変える",
+        "step": 6,
+        "aspect": "source",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "done": {
+          "notReads": [
+            "application-service-programs",
+            [
+              "t:basic-messages"
+            ]
+          ]
+        }
+      },
+      {
+        "target": "p-chk",
+        "subject": "application-process-gate",
+        "action": "変える",
+        "step": 6,
+        "aspect": "source",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "done": {
+          "notReads": [
+            "application-process-gate",
+            [
+              "t:basic-messages"
+            ]
+          ]
+        }
+      },
+      {
+        "target": "frm",
+        "subject": "application-web-forms",
+        "action": "変える",
+        "step": 6,
+        "aspect": "source",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ビュー messages-input を読んでいる。ステップ 6-5。未着手）",
+        "done": {
+          "notReads": [
+            "application-web-forms",
+            [
+              "t:basic-messages"
+            ]
+          ]
+        }
+      },
+      {
+        "target": "web",
+        "subject": "application-web",
+        "action": "変える",
+        "step": 6,
+        "aspect": "source",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ビュー messages-input を読んでいる。ステップ 6-5。未着手）",
+        "done": {
+          "notReads": [
+            "application-web",
+            [
+              "t:basic-messages"
+            ]
+          ]
+        }
+      },
+      {
+        "target": "d-pol",
+        "subject": "design/detail/inputs/application/java-types.yaml ほか",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "全体の方針指定（型対応表・Java の型対応・テーマ・画面のクラスの追加・方式の指定）の置き場所と名前を整理する。詳細設計の入力（7 ファイル）を、基本設計と同じ 2 つの役割にどうまとめるかは、オーナーに確認中（未着手。完了条件は仮で、プログラム設計の名前のフォルダ design/detail/inputs/application/ が無くなること。まとめ方が決まったら、条件を直す）",
+        "done": {
+          "missing": "design/detail/inputs/application"
+        }
+      },
+      {
+        "target": "d-dec",
+        "subject": "design/detail/inputs/tables/ledger.yaml",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "テーブルの台帳（索引の追加）の置き場所と名前を整理する。詳細設計の入力（7 ファイル）のまとめ方は、オーナーに確認中（未着手。完了条件は仮で、tables/ledger.yaml が無くなること。まとめ方が決まったら、条件を直す）",
+        "done": {
+          "missing": "design/detail/inputs/tables/ledger.yaml"
+        }
+      },
+      {
+        "target": "m-s",
+        "subject": "別の業務モデル（形の違うもの）",
+        "action": "追加する",
+        "step": 7,
+        "aspect": "check",
+        "why": "形の違う別の業務モデルで、変換定義を直さずに生成が通るかを確認する（ステップ 7。未着手。完了条件は仮で、確認の記録 docs/model-portability.md を置くこと。確認の方法が決まったら、条件を直す）",
+        "done": {
+          "exists": "docs/model-portability.md"
+        }
       }
     ],
     "goals": {
-      "transforms": 43
+      "transforms": 42
     },
     "baseline": {
       "comment": "計画を立てた時点（2026-11-27）の数と、変換定義の名前（無くす対象の書き間違いを見つけるため）",

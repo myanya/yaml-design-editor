@@ -16,7 +16,9 @@
 台帳は YDE のフォームで編集でき、ダッシュボード「画面デザイン」で配色などの確定値とコンポーネントのクラスを確認できる。
 ビューとレポートは確定値だけを読む。未確定の台帳を直接画面へ反映しない。
 
-`application-theme-input-gate` が色や単位、対応する出力方式を検査し、`application-theme` が保存する。
+詳細設計の入力バリデーション `detail-document-input-gate` が色や単位、対応する出力方式を検査し、`application-theme` が保存する
+（ステップ 6-4 で、テーマだけの入力バリデーション `application-theme-input-gate` を、ここへまとめた。検証結果は `design/detail/composed/input-check.yaml`）。
+台帳と画面のクラスの追加の入力エラーは、詳細設計のどの部分生成でも止まり、テーマだけを作る部分生成（`generate <ws> application-theme`）も、詳細設計のほかの入力ファイルの入力エラーで止まる。
 色は 6 桁の 16 進数、長さは px、アニメーションの時間は 0〜200 ms とする。文字列を CSS の宣言や外部資源として解釈しない。
 CSS の通常の宣言はコンポーネントの対応表で管理し、`applies` に記す。従来の Tailwind ユーティリティ名から通常の CSS 宣言へ変更した。
 Tailwind の `@apply` や Node の工程、外部フォントは使わず、独立アプリだけで配信する。

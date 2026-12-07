@@ -565,7 +565,7 @@ class TodosEntityFoundationTest {
             assertEquals(listOf("seq: '$from'" to "seq: '$to'"), old.zip(new).filter { it.first != it.second }, name)
         }
         // 検証したファイルの一覧（basic-final）も、seq の順
-        val validated = (YamlIO.parseToRaw(Files.readString(dir.resolve("design/basic/composed/final.yaml"))) as Map<*, *>)["validated"] as List<*>
+        val validated = (YamlIO.parseToRaw(Files.readString(dir.resolve("design/basic/composed/review.yaml"))) as Map<*, *>)["validated"] as List<*>
         assertEquals(listOf("category", "label", "tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile), validated.take(5))
         // 業務モデルからエンティティ型を削除すると、そのファイルを削除し、seq を元に戻す計画になる
         Files.delete(schema)
@@ -620,9 +620,9 @@ class TodosEntityFoundationTest {
         assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities", "basic-final"), plan.outputs.map { it.generator }.toSet())
         // 古い多段のパイプラインの中間ファイル（derived/ と、composed/ の候補・変更の記録・解決し直した業務モデル）は無い
         assertTrue(Files.notExists(root.resolve("design/basic/derived")))
-        assertEquals(listOf("documents", "final.yaml"), Files.list(root.resolve("design/basic/composed")).use { paths -> paths.map { it.fileName.toString() }.sorted().toList() })
+        assertEquals(listOf("input-check.yaml", "review.yaml"), Files.list(root.resolve("design/basic/composed")).use { paths -> paths.map { it.fileName.toString() }.sorted().toList() })
         // 確定値の検証結果は、検証したファイルの一覧だけを持つ（レコードのコピーを持たない）
-        val checked = doc(root, "design/basic/composed/final.yaml")
+        val checked = doc(root, "design/basic/composed/review.yaml")
         assertEquals(setOf("id", "status", "validated"), checked.keys)
         // エンティティは 1 エンティティ 1 ファイル。並びは seq（業務モデルでの並び順）で、ファイルの名前の順（todo-task が todo より先）ではない
         assertEquals(listOf("category", "tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile) + listOf("design/basic/final/types.yaml", "design/basic/final/classes.yaml"), checked["validated"])

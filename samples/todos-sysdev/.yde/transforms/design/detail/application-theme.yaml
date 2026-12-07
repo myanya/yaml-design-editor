@@ -2,7 +2,7 @@ id: application-theme
 name: 画面デザイン台帳を確定する
 scope: design
 dependsOn:
-  - application-theme-input-gate
+  - detail-document-input-gate
 output: design/detail/final/application-theme.yaml
 input:
   $view: application-theme-ledger-input

@@ -2,12 +2,15 @@
 
 - `.yde/schemas/business/` と `.yde/views/business/` は samples/todos のコピーです。ここを直さず、samples/todos を直してから丸ごとコピーします（オーナーの指示があったとき）。
 - `design/basic/`（基本設計）・`design/detail/`（詳細設計）・`design/program/`（プログラム設計）の `inputs/` は手書き入力、`composed/`（検証結果）・`final/`（確定項目）は生成物です（導出記録の `derived/` は、無くなりました）。生成物は手で直さず、入力か生成定義を直し、`generate samples/todos-sysdev --apply` で作り直します。生成物が最新かは `TodosSysdevTest` がチェックします。
+  - 検証結果（`composed/`）の名前は、段ごとに同じです（ステップ 6-4）。`input-check.yaml` は入力バリデーションの結果、`review.yaml` は段の全体の検査の結果です
+    （基本設計は `basic-document-input-gate`・`basic-final`、詳細設計は `detail-document-input-gate`・`system-final`。プログラム設計は `input-check.yaml`・`form-check.yaml`・`process-contract.yaml`）。
+    `composed/` の下にフォルダ（`documents/`・`appearance/` など）を作りません。入力バリデーションは、段ごとに 1 本です。入力のファイルを増やすときは、その段の入力バリデーションに追加します（定義と検証結果のファイルを増やさない）。
 - 設計項目一覧は独自の ID（ENT・FLD・TYP など）を持ち、業務モデルを導出元として参照します。確定項目への移行は ADR-0039 に従います。導出記録の中の識別子を、確定項目と同じ ID の出現として登録しません。ほかの設計書も ID 付きレコードで、作る元のレコードを ID で参照します（`source`・`sources`）（`designId` を持つドキュメント形式の設計書は、残っていません）。
 - 基本設計の型・区分・エンティティは、変換定義 `basic-types`・`basic-classes`・`basic-entities` の各 1 本が、業務モデル（`$of: model`）と人が書く入力（ビュー）から直接作ります（ADR-0042）。中間ファイルを読みません。`stage` を再適用しません。
   - 3 本が共有する規則（値の組み立て `value`・`field`、宣言の対応付け `target-field`、確定と根拠 `complete`）は、規則ライブラリ `basic-values`（`.yde/transforms/design/basic/lib-basic-values.yaml`）にあります。直すときは、ライブラリの 1 か所を直します。
   - 入力エラーの検査は、各定義の `checks`（`build` の前に評価する検査）に書きます。文面を指定して止めるときは `$fail` を使い、文面は `$fail` の中で `$format` で組み立てます（[生成のマニュアル](../../docs/manual/generate.md)「入力エラーで生成を止める」）。
     規則へ「評価させるためだけ」の引数を渡す書き方と、必ず失敗する `$validate` で止める書き方（以前の規則 `reject`）に戻しません。規則ライブラリには `checks` を書けないので、検査の規則を呼ぶ `checks` は、取り込む定義に書きます。
-  - `basic-final` は、確定の後の検証だけです（3 本に依存する。3 本は `basic-final` を読まない）。3 種のレコードを、スキーマと ID 参照で検証し、検証したファイルの一覧を `design/basic/composed/final.yaml` に保存します。ここにレコードの確定や、入力エラーの検査を戻しません（部分生成では `basic-final` が実行されないため）。
+  - `basic-final` は、確定の後の検証だけです（3 本に依存する。3 本は `basic-final` を読まない）。3 種のレコードを、スキーマと ID 参照で検証し、検証したファイルの一覧を `design/basic/composed/review.yaml` に保存します。ここにレコードの確定や、入力エラーの検査を戻しません（部分生成では `basic-final` が実行されないため）。
   - エンティティのレコードは、操作・画面と同じく 1 件 1 ファイルです（`design/basic/final/entities/<業務モデルのエンティティ型の ID>.yaml`。文書の根がレコード `ENT-`。ステップ 5-4）。
     `basic-entities` は `each: entities` で、全エンティティのレコードを組み立ててから、その要素のレコードを取り出します（方式の適用と根拠が、ほかのエンティティを読むため）。検査（`checks`）は、`each` の展開の前に 1 回だけ評価されます。
     - ファイルに分けると配列の順が無いので、エンティティの並び順は、レコードの `seq`（業務モデルでの並び順。`'01'` から）で持ちます。エンティティ（`ENT-`）を行にするビューは、`order: { path: seq }` で並べます
@@ -17,7 +20,7 @@
       ビュー `basic-model-fields` は、ID で 1 件を取得するときに使います（行の順は、エンティティの `seq` の順 → 文書の中の順）。
     - 操作（`ACT-`）も 1 件 1 ファイルです。操作の中の要素（入力 `PRM-`・効果 `EFF-`）を行にするビューは、操作を `a` に束縛して、`order: [{ of: a, path: seq }, { schemaId: basic-operation }]` で並べます。
     - 確定値の検証（`basic-final`・`system-final`）は、検証する文書の場所を、レコードの `source` から組み立てます（`$entries`）。ファイル名の規則を変えるときは、`basic-entities` の `output` と一緒に直します。
-  - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本の変換定義 10 本）と、中間ファイル（`design/basic/derived/` と、`composed/` の `final.yaml` と `documents/` 以外）、そのスキーマとビューは、削除しました（ステップ 5-3）。
+  - 古い多段のパイプライン（`basic-derived`・`basic-targets`・`basic-descriptions`・`basic-type-*`・`basic-field-*`・候補 2 本の変換定義 10 本）と、中間ファイル（`design/basic/derived/` と、`composed/` の検証結果 2 本以外）、そのスキーマとビューは、削除しました（ステップ 5-3）。
     業務モデルをコピーしたファイル、宣言の対応付けのファイル、候補のファイルを、作り直しません（`design/basic/composed/` に置くのは、検証結果だけです）。
 - 基本設計で人が書く入力は 2 ファイルです。全体の方針指定は `design/basic/inputs/policies.yaml`（区分の定義 `additions`＝`ADD-`、方式の指定 `specifications`＝`SPC-`）、
   個別のオーバーライドは `design/basic/inputs/decisions.yaml`（1 つの一覧 `decisions`＝`BDEC-`。エンティティ・項目・区分・操作・操作の入力・画面とその部品・メッセージを、対象の ID で書く。区分の割当も、対象 `ENT-…`・`set: {entityClass: CLS-…}` でここに書く）。
@@ -71,6 +74,8 @@
 - 中間ファイル（参照解決済みの操作・参照解決済みの画面）と、名前のマッピングテーブル（URL・Mapper・Service・セッション）は削除しました。参照元の変換定義が、基本設計のレコードを直接読み、ID の参照先を定義の中のルールで解決します。同じ形の中間ファイルを作り直しません。
 - 変換定義の中に、レコードの ID を直接書きません（`id: EXC-refused` ではなく、`$format: EXC-{kind}` のように組み立てます）。ID の文字で検索したときに、定義の文書がレコードと一緒に見つからないようにするためです。生成するファイルの ID（`SYS-…`・`APP-…`・`CMP-…`・`DRV-…`）は、直接書いています。
 - `.yde/` の設計の定義は基本（`design/basic/`）・詳細（`design/detail/`）・プログラム設計（`design/program/`）・共用に分け、ビューは `input/` と `review/` を分けます。フォルダを定義 ID の名前空間にせず、既存 ID を維持します。
+  - 規則ライブラリと生成入力のビューは、参照元の段に置きます（読む・取り込むのがプログラム設計の変換定義だけなら、詳細設計のレコードを読むビューでも、プログラム設計の置き場所。ステップ 6-1・6-4）。
+    詳細設計の変換定義も読むものと、アプリのレポートが読むもの（`application-theme-input`・`detail-model-screen-styles`）は、詳細設計の置き場所に置いています。参照元が変わったら、置き場所も見直します。
 - 設計のテスト入力は `.yde/` の定義と `design/` に限定します。生成アプリの `app/` や、その `build/`・`.gradle/`、ワークスペースの表示状態をコピーしません。
 - `app/` は独立した Gradle プロジェクトです。YDE 本体の settings に登録しません。生成方法・固定資源・検証は `docs/application-generation.md` に従います。生成済みファイルは `scripts/generate-app.ps1` から更新し、記録や競合検査を迂回して上書きしません。
 - アプリの型・操作・画面が変わる変更（業務モデル・生成の定義・ひな形）では、`verification/` の検証テストも合わせて直し、`scripts/verify-app.ps1`（PowerShell が無ければ `scripts/verify-app.sh`）を手元で通します。この検証は `./gradlew test` に入れていません（毎回の待ちが長くなり開発が滞るので、意図して外に出しています。オーナーの判断 2026-11-24）。GitHub Actions の `todos-application` が push ごとに回すので、そこで失敗が見つかったら、そのとき直します。
@@ -107,7 +112,7 @@
   - 処理のレコードは、Service が受け取る入力パラメータの定義（`inputs`。基本設計の操作の入力を、参照先を解決したもの）も持ちます。Service の入力のプログラム設計（`application-service-inputs`）は、基本設計を読まず、これを読みます。
   - オーバーライドは `decisions.yaml` に書きます（対象 `PRC-`。`serviceClass`・`serviceMethod`）。
   - 処理フローを入力にする変換定義（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）は、入力アダプタ（`process-document` 以下のルール）で、ID から名前・テキスト・定数名を解決してから読みます。
-    入力アダプタは、規則ライブラリ `process-records`（`.yde/transforms/design/detail/lib-process-records.yaml`。`kind: library`）に 1 つだけあり、4 本は `uses: [process-records]` で取り込みます（YDE 本体の機能。[生成のマニュアル](../../docs/manual/generate.md)「規則ライブラリ（規則を定義の間で共有する）」）。
+    入力アダプタは、規則ライブラリ `process-records`（`.yde/transforms/design/program/lib-process-records.yaml`。`kind: library`。取り込むのがプログラム設計の変換定義だけなので、ステップ 6-4 で、プログラム設計の置き場所へ移しました）に 1 つだけあり、4 本は `uses: [process-records]` で取り込みます（YDE 本体の機能。[生成のマニュアル](../../docs/manual/generate.md)「規則ライブラリ（規則を定義の間で共有する）」）。
     直すときは、ライブラリの 1 か所を直します。アダプタが読むビュー（`basic-model-messages`・`detail-model-methods`・`detail-model-status-constants`）を作る定義は、取り込む 4 本の `dependsOn` に書きます。
     取り込んだ規則と同じ ID の規則を、4 本の `rules` に書くとエラーになります。ほかのグループの重複した規則（画面コンポーネント 3 本・Web のプログラム設計など）は、まだ定義ごとにあります。
 - `design/detail/final/error-handling.yaml`（エラーハンドリング）も ID 付きレコードです。変換定義は `detail-error-handling` の 1 本で、入力は処理フローのレコード（`PRC-`）と、基本設計の画面のレコードだけです。例外 `EXC-<種類>` に ID を振り、共通の例外ハンドラと、操作ごとに投げる例外（`operations`）は、例外と処理を ID で参照します。操作ごとの例外は、処理フローのステップから決めます（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）。オーバーライドは `decisions.yaml`（対象 `EXC-`。`class`）。エラー設計書は、ビュー `error-handling-definition`・`error-handling-definition-operations` です。
@@ -125,7 +130,7 @@
   - 置き換えられるのは、詳細設計で決めるもの（物理設計の名前・SQL の型・NOT NULL・索引と外部キーの名前と動き、クラスやメソッドの名前など）だけです。レコードの ID、出どころ（`source`・`entity`・`item`・`table`・`originalName`）、並び（`seq`）、基本設計から届く値（`base`・`maxLength`・`default` など）は、置き換えられません（業務モデルか基本設計を直します）。
   - 各変換定義は、`decisions` の一覧（ビュー `detail-decisions-input`）から、対象の接頭辞で、自分の扱う種類だけを読みます。対象の種類を増やすときは、対象の形と `set` のキー（スキーマ `detail-decisions`）、その種類の変換定義（置き換えられるキーの検査と、対象が無いと止まる `$compose`）を一緒に直します。どの定義も読まない種類を、対象の形に追加しません（黙って読まれなくなります）。
   - `set` に書けるキーと値の種類は、スキーマ `detail-decisions` が決めます（すべての種類のキーを並べた 1 つの object。種類ごとの絞り込みは、条件 `set-fits-<種類>`。値の種類は、項目の型と条件 `text-set-<キー>`・`flag-set-<キー>`。空の `set` は、条件 `set-not-empty`）。入力のスキーマなので、`./yde validate` でも、どの部分生成でも、同じ入力が止まります。`detail-tables` は `set` をレコードへそのまま適用するので、この条件を外しません。置き換えられる属性を増やすときは、スキーマの `set` の項目と、種類ごとの条件（増やす種類の条件からキーを外し、ほかの種類の条件の一覧にキーを追加する）を一緒に直します。基本設計の `set`（スキーマ `basic-design-contract`）も同じ形です。
-  - `decisions.yaml` と `specifications.yaml` は、先頭の `inputId`（`INPUT-detail-decisions`・`INPUT-detail-specifications`）で、ファイル全体を読んで検証します（ID を読めない要素・同じ ID・`DCOR-` の ID も、ここで止まる）。`inputId` が違うファイルと、置いていないファイルは、入力バリデーションの検査（`checks` の `$fail`）が止めます。この検査と、スキーマの条件 `text-id`（ID が文字でない要素を止める）を外しません（外すと、ID を読めない要素が、何も言われずに読まれなくなります。UX-424）。入力バリデーションは、既存の `detail-document-input-gate` に追加します（検査の記録のファイルを増やさない）。
+  - `decisions.yaml` と `specifications.yaml` は、先頭の `inputId`（`INPUT-detail-decisions`・`INPUT-detail-specifications`）で、ファイル全体を読んで検証します（ID を読めない要素・同じ ID・`DCOR-` の ID も、ここで止まる）。`inputId` が違うファイルと、置いていないファイルは、入力バリデーションの検査（`checks` の `$fail`）が止めます（台帳・型対応表・Java の型対応・画面デザイン台帳・画面のクラスの追加も、同じ定義 `detail-document-input-gate` が止めます。テーマだけの入力バリデーション `application-theme-input-gate` は、ステップ 6-4 でここへまとめました。分けた定義に戻しません）。この検査と、スキーマの条件 `text-id`（ID が文字でない要素を止める）を外しません（外すと、ID を読めない要素が、何も言われずに読まれなくなります。UX-424）。入力バリデーションは、既存の `detail-document-input-gate` に追加します（検査の記録のファイルを増やさない）。
 - 状態の型で置き換えられるのは、enum の名前と、判定のメソッドの名前だけです。遷移は業務の事実なので変えられません。定数の名前も変えられません（enum の定数の名前が、そのままテーブルに保存する値になるため。変えるなら、保存する値と定数の対応を持つ仕組みが先に要ります）。
 - 変換の条件の `matches` は、正規表現が文字列の全体に合うときだけ成り立ちます。接頭辞で分けるときは `startsWith` を使います。
 - **作業の始め方（オーナーの指示。2026-11-27）。** 移行の作業（ステップ、またはその中のグループ）を始める前に、次を説明して、オーナーの確認を取ってから着手します。

@@ -8,7 +8,6 @@ description: >-
   同じクラスの二重の追加・存在しない対象・変更できない属性は、合成がエラーで止める。オーバーライド前のファイルは作らない
 scope: business
 dependsOn:
-  - application-theme-input-gate
   - detail-document-input-gate
 output: design/detail/final/screen-designs/styles.yaml
 input:

@@ -27,8 +27,8 @@
 | `design/basic/final/types.yaml` | 確定した論理型 | 生成（`basic-types`） |
 | `design/basic/final/classes.yaml` | 確定した区分 | 生成（`basic-classes`） |
 | `design/basic/final/entities/<エンティティ>.yaml` | 確定したエンティティ・項目・操作・C/U。1 エンティティ 1 ファイル（ファイル名は、業務モデルのエンティティ型の ID）。エンティティの並び順は、レコードの `seq` | 生成（`basic-entities`） |
-| `design/basic/composed/final.yaml` | 確定の後の検証結果（検証したファイルの一覧） | 生成（`basic-final`） |
-| `design/basic/composed/documents/input-check.yaml` | 入力バリデーションの結果 | 生成（`basic-document-input-gate`） |
+| `design/basic/composed/review.yaml` | 確定の後の検証結果（検証したファイルの一覧。ステップ 6-4 で、`composed/final.yaml` から名前を変えた） | 生成（`basic-final`） |
+| `design/basic/composed/input-check.yaml` | 入力バリデーションの結果（ステップ 6-4 で、`composed/documents/` のフォルダを無くした） | 生成（`basic-document-input-gate`） |
 
 旧 `ledger.yaml` の区分定義は追加へ、割当は個別のオーバーライド（対象 `ENT-…`、`set` の `entityClass`）へ移した。
 人が書く入力は、この 2 ファイルだけである（ステップ 6-2 で、`inputs/entities/additions.yaml`・`inputs/entities/corrections.yaml`・`inputs/operations/corrections.yaml`・`inputs/screens/corrections.yaml`・`inputs/decisions.yaml` の 5 ファイルをまとめた。

@@ -1,7 +1,13 @@
 # ファイル体系の全体と、いまのファイルをどうするか
 
-状態: **案（オーナーの承認前）**。2026-11-27 に、進め方を「種類ごとに横へ」から「系統ごとに縦へ」に変える提案として書きました。
-承認されたら、[移行計画](system-model-plan.md) の「進め方」をこの内容で置き換えます。
+状態: **進行中（ステップ 1〜6-4 が済み。2026-12-07）**。2026-11-27 に、進め方を「種類ごとに横へ」から「系統ごとに縦へ」に変える提案として書き、オーナーの確認を取って、この内容で進めています（下の「決まったこと」）。
+[移行計画](system-model-plan.md) の「進め方」の段階の表は、見直す前の計画のまま残してあります（進めた記録は、移行計画の「進み具合」の表に続けています）。
+
+残っているのは、次の 3 つです（[移行の進み具合](design-progress.html) では、まだ済んでいないタスクとして出ます）。
+
+- ステップ 6-5: プログラム設計の変換定義 6 本が、基本設計のメッセージ（`design/basic/final/messages.yaml`）を直接読んでいる。詳細設計のレコードだけを読む形にする。
+- 詳細設計の人が書く入力（7 ファイル）の置き場所と名前。基本設計と同じ 2 つの役割（全体の方針指定・個別のオーバーライド）にどうまとめるかを、オーナーに確認中です。
+- ステップ 7: 形の違う別の業務モデルで、変換定義を直さずに通るかを確認する。
 
 構造と進み具合は、[移行の進み具合](design-progress.html) で見られます（目標のファイル体系を段と系統の格子に置き、箱ごとに済んだこと・残っていることを計算して出すページ）。
 
@@ -110,8 +116,8 @@
 | `.yde/schemas/business/`・`.yde/views/business/` | 業務モデル | そのまま | ― |
 | `design/basic/inputs/policies.yaml`（全体の方針指定） | 区分の定義、方式の指定（同時更新の検出など） | 済み（ステップ 6-2 で、`entities/additions.yaml` と、`entities/corrections.yaml` の方式の指定をまとめた） | 6 |
 | `design/basic/inputs/decisions.yaml`（個別のオーバーライド） | 区分の割当、項目・操作・画面・メッセージなどへのオーバーライド（対象の ID と置き換える値） | 済み（ステップ 6-2 で、`entities/`・`operations/`・`screens/` の 3 ファイルと `decisions.yaml` を、1 つの一覧にまとめた。ID は `BDEC-`） | 6 |
-| `design/detail/inputs/`（全体の方針指定） | SQL の型対応、Java の型対応、テーマ | 3 ファイル。そのまま | ― |
-| `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳（`tables/ledger.yaml`）、詳細設計のレコードへのオーバーライド（`decisions.yaml`。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも含む。対象の ID と置き換える値） | 済み（ステップ 6-3 で、`tables/corrections.yaml` を `decisions.yaml` の 1 つの一覧にまとめた。ID は `DDEC-`。方式の指定は `specifications.yaml`。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した） | 1〜4・6 |
+| `design/detail/inputs/`（全体の方針指定） | SQL の型対応、Java の型対応、テーマ | 型対応表 `tables/sql-types.yaml`・Java の型対応 `application/java-types.yaml`・テーマ `appearance/theme.yaml` の 3 ファイルと、画面のクラスの追加 `appearance/classes.yaml`・方式の指定 `specifications.yaml`。置き場所と名前（基本設計と同じ 2 つの役割へのまとめ方）は、オーナーに確認中 | 6（残り） |
+| `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳（`tables/ledger.yaml`）、詳細設計のレコードへのオーバーライド（`decisions.yaml`。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも含む。対象の ID と置き換える値） | 済み（ステップ 6-3 で、`tables/corrections.yaml` を `decisions.yaml` の 1 つの一覧にまとめた。ID は `DDEC-`。方式の指定は `specifications.yaml`。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した）。台帳 `tables/ledger.yaml` の置き場所と名前は、まだ決めていない（オーナーに確認中） | 1〜4・6 |
 | `design/program/inputs/settings.yaml` | パッケージ、版、ポートなど | 済み（ステップ 6-1 で、`design/detail/inputs/application/settings.yaml` から移した） | 6 |
 
 ### 基本設計（抽象システムモデル）: `design/basic/final/`
@@ -126,14 +132,15 @@
 | `states.yaml` | 状態と遷移 | 1 | そのまま | ― |
 | `rules.yaml` | データ制約 | 1 | そのまま | ― |
 | `queries.yaml` | 一覧の検索条件 | 1 | そのまま | ― |
-| `operations/<操作>.yaml` | 操作 | 14 | 済み（業務モデルを直接読む。ステップ 5-1） | 5 |
-| `screens/<画面>.yaml` | 画面 | 18 | 済み（業務モデルを直接読む。ステップ 5-1） | 5 |
+| `operations/<操作>.yaml` | 操作 | 15 | 済み（業務モデルを直接読む。ステップ 5-1） | 5 |
+| `screens/<画面>.yaml` | 画面 | 19 | 済み（業務モデルを直接読む。ステップ 5-1） | 5 |
 | `transitions.yaml` | 画面遷移 | 1 | 済み（ID 付きレコード） | 4 |
 | `errors.yaml` | エラー | 1 | 済み（ID 付きレコード） | 3 |
 | `messages.yaml` | メッセージ | 1 | 済み（ID 付きレコード） | 3 |
-| （検証結果） | 確定前の検査の結果 | 2 | `composed/final.yaml`・`composed/documents/input-check.yaml` | ― |
+| （検証結果） | 入力バリデーションの結果と、確定の後の検証の結果 | 2 | 済み（`design/basic/composed/input-check.yaml`・`review.yaml`。ステップ 6-4 で、`documents/input-check.yaml`・`final.yaml` から名前を揃えた） | 6 |
 
 定義書（ビュー。ファイルを持たない）: エンティティ・アクション・画面・画面遷移（ステップ 4）・エラー・メッセージ・ドメイン（ステップ 3）の 7 種とも済みです。
+「数」は、いまのファイルの数です（2026-12-07 に数え直した。計画を立てた時点は、操作 14・画面 18。ステップ 2-3 で、操作「作業項目を削除する」を追加した）。
 
 ### 詳細設計（具体システムモデル）: `design/detail/final/`
 
@@ -145,15 +152,16 @@
 | `tables.yaml` | テーブル | エンティティ、型 | ― | 1 | 済み（変換定義は 1 本。カラムが、次の段の要る値を渡す） | 2 |
 | `table-access/<エンティティ>.yaml` | テーブルアクセス | 操作、検索条件、制約、エンティティ、画面 | テーブル | 4 | 済み（ID 付きレコード。`ACC-`・`MTH-`） | 2 |
 | `status/<状態の流れ>.yaml` | 状態の型 | 状態と遷移 | ― | 1 | 済み（ID 付きレコード） | 1 |
-| `processes/<操作>.yaml` | 処理フロー | 操作、制約、エラー | テーブルアクセス、状態の型 | 14 | 済み（ID 付きレコード） | 3 |
+| `processes/<操作>.yaml` | 処理フロー | 操作、制約、エラー | テーブルアクセス、状態の型 | 15 | 済み（ID 付きレコード） | 3 |
 | `error-handling.yaml` | エラーハンドリング | エラー、メッセージ | 処理フロー | 1 | 済み（ID 付きレコード） | 3 |
 | `screen-designs/styles.yaml` | 画面のクラスの対応表 | ― | ― | 1 | 済み（ID 付きレコード） | 4 |
-| `screen-designs/{lists,details,operations}/<画面>.yaml` | 画面コンポーネントと入力 | 画面、メッセージ、エンティティ | クラスの対応表 | 18 | 済み（ID 付きレコード。業務モデルは読まない） | 4 |
+| `screen-designs/{lists,details,operations}/<画面>.yaml` | 画面コンポーネントと入力 | 画面、メッセージ、エンティティ | クラスの対応表 | 19 | 済み（ID 付きレコード。業務モデルは読まない） | 4 |
 | `controllers/<エンティティ>.yaml`・`controllers/dashboards/<一覧>.yaml` | URL と遷移 | 画面遷移、画面 | 処理フロー、コンポーネントと入力、セッション、テーブルアクセス | 5 | 済み（ID 付きレコード。業務モデルは読まない） | 4 |
 | `session.yaml` | セッション | 画面遷移 | ― | 1 | 済み（ID 付きレコード） | 4 |
-| （検証結果） | 検査の結果 | ― | ― | 2〜3 | `composed/` の下 | 4 |
+| （検証結果） | 入力バリデーションの結果と、段の全体の検査の結果 | ― | ― | 2 | 済み（`design/detail/composed/input-check.yaml`・`review.yaml`。ステップ 6-4 で、`documents/input-check.yaml` の場所を直し、テーマの入力バリデーションの結果 `appearance/input-check.yaml` をまとめた） | 4・6 |
 
 設計書（ビュー。ファイルを持たない）: テーブルと、ほかの 7 種（テーブルアクセス・状態チェック・処理・エラー・画面・画面遷移・セッション情報）とも済みです。
+「数」は、いまのファイルの数です（2026-12-07 に数え直した。計画を立てた時点は、処理フロー 14・画面コンポーネントと入力 18）。
 
 ### プログラム設計: `design/program/final/`
 
@@ -166,11 +174,11 @@
 | `application-data-model.yaml` | 行モデル | テーブル | 済み（置き場所は同上。読む元は、テーブルと Java の型対応の確定値だけ） | 2 | 6 |
 | `application-access.yaml` | Mapper | テーブルアクセス、テーブル | 済み（置き場所は同上） | 2 | 6 |
 | `application-runtime-model.yaml` | 状態型と例外 | 状態の型、エラーハンドリング | 済み（置き場所は同上） | 1・3 | 6 |
-| `application-service-inputs.yaml`・`-bindings.yaml`・`-programs.yaml` | Service | 処理フロー、テーブルアクセス | 置き場所は済み（同上）。3 本とも、基本設計のメッセージ（`design/basic/final/messages.yaml`）を、規則ライブラリ `process-records` を通して直接読んでいる | 3 | 6 |
-| `application-web-forms.yaml` | Form | 画面コンポーネントと入力 | 置き場所は済み（同上）。基本設計のメッセージも直接読んでいる | 4 | 6 |
-| `application-web-bindings.yaml`・`application-web.yaml` | Controller と画面 | URL と遷移、コンポーネントと入力、セッション | 置き場所は済み（同上）。`application-web` は、基本設計のメッセージも直接読んでいる | 4 | 6 |
+| `application-service-inputs.yaml`・`-bindings.yaml`・`-programs.yaml` | Service | 処理フロー、テーブルアクセス | 置き場所は済み（同上。規則ライブラリ `process-records` も、ステップ 6-4 でプログラム設計の置き場所へ移した）。3 本とも、基本設計のメッセージ（`design/basic/final/messages.yaml`）を、規則ライブラリ `process-records` を通して直接読んでいる（ステップ 6-5 に残る） | 3 | 6 |
+| `application-web-forms.yaml` | Form | 画面コンポーネントと入力 | 置き場所は済み（同上）。基本設計のメッセージも直接読んでいる（ステップ 6-5 に残る） | 4 | 6 |
+| `application-web-bindings.yaml`・`application-web.yaml` | Controller と画面 | URL と遷移、コンポーネントと入力、セッション | 置き場所は済み（同上）。`application-web` は、基本設計のメッセージも直接読んでいる（ステップ 6-5 に残る） | 4 | 6 |
 | `application-output-plan.yaml` | 出力計画 | ― | 済み（置き場所は同上） | ― | 6 |
-| （検証結果） | 入力と受け渡しの検査 | ― | 済み（`design/program/composed/` へ移した）。`process-contract.yaml` を作る `application-process-gate` は、基本設計のメッセージも直接読んでいる | ― | 6 |
+| （検証結果） | 入力と受け渡しの検査 | ― | 済み（`design/program/composed/` へ移した）。`process-contract.yaml` を作る `application-process-gate` は、基本設計のメッセージも直接読んでいる（ステップ 6-5 に残る） | ― | 6 |
 
 ### ソースコード: `app/`
 
@@ -990,7 +998,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     （基本設計・詳細設計とも。これまでは、行があるので通り、ファイル全体の検証が行われないまま、ID を読めない要素が黙って読まれなかった）。
   - 詳細設計とプログラム設計の、ほかの人が書く入力にも、同じ検査を入れた（UX-426 を解決した）。先頭の `inputId` を読めない（別の値・配列・ファイルが無い）と、入力バリデーションの検査が、ファイルと、書く `inputId` を示して止める。
     詳細設計項目台帳（`tables/ledger.yaml`）・型対応表（`tables/sql-types.yaml`）・Java の型対応（`application/java-types.yaml`）は `detail-document-input-gate`、
-    画面デザイン台帳（`appearance/theme.yaml`）と画面のクラスの追加（`appearance/classes.yaml`）は `application-theme-input-gate`、`settings.yaml` は `application-input-gate` が検査する。
+    画面デザイン台帳（`appearance/theme.yaml`）と画面のクラスの追加（`appearance/classes.yaml`）は `application-theme-input-gate`（ステップ 6-4 で、`detail-document-input-gate` にまとめた）、`settings.yaml` は `application-input-gate` が検査する。
     `application-java-types` は、`detail-document-input-gate` に依存させた（入力を読めないと、この定義は、エラーを出さずに何も作らないため。UX-429）。
     ID が文字でない要素は、画面のクラスの追加（`DCSS-`）は、ファイル全体の検証（スキーマ `detail-appearance-classes` の条件 `text-id`）が、台帳の索引と型対応表の行は、`detail-document-input-gate` の検査が止める
     （スキーマ `detail-ledger`・`detail-sql-types` にも条件 `text-id` を追加した。`./yde validate` が指摘する）。
@@ -1011,7 +1019,80 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     （ビューは、行の ID と値が一致する別の文書の要素を取得できない。`tables.yaml` の `decisions` の要素は ID を持たない）。
     戻すには、レコードに、適用したオーバーライドの ID を書く（生成物の形が変わる）か、本体のビューに、値の一致で別の行を取得する列を追加する（UX-430）。
 
-作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
+オーナーの確認済み（ステップ 6-4）: 検証結果（`composed/` の下）の名前を、段ごとに `input-check.yaml`（入力バリデーションの結果）と `review.yaml`（段の全体の検査の結果）に揃える。
+`documents/` のフォルダは無くす。計画文書と、進み具合の定義を現状に合わせる。詳細設計の人が書く入力（7 ファイル）を、基本設計と同じ 2 つの役割にどうまとめるかは、確認中（6-4 では変えない）。
+これに合わせて、テーマの入力バリデーションを詳細設計の入力バリデーションにまとめ（段ごとに `input-check.yaml` を 1 つにするため）、
+プログラム設計だけが使う定義をプログラム設計の置き場所へ移した（UX-422 の 3。置き場所のルールは、6-1 と同じ「参照元の段に置く」）。
+
+- 6-4 検証結果のファイルの名前を揃え、プログラム設計だけが使う定義を移し、計画文書と設計の地図を現状に合わせた（2026-12-07）。
+  変えたのは、サンプルの定義・スキーマ・生成物の場所・テスト・設計の地図・文書だけである（本体と、人が書く入力のファイルは変えていない）。変換定義・スキーマ・ビューの `id` と、生成物のレコードの ID は変えていない。
+  - 既存の挙動の変更:
+    - 検証結果のファイルの場所が変わる。検証結果をパスで読んでいる外部のスクリプトなどは、読む場所を直す必要がある。
+    - テーマ（画面デザイン台帳 `appearance/theme.yaml`）と画面のクラスの追加（`appearance/classes.yaml`）の入力エラーが、詳細設計のどの部分生成でも止まる（例 `generate <ws> detail-session`。
+      これまでは、テーマと画面のクラスを作る定義 `application-theme`・`detail-screen-styles` と、その下流だけが止まった）。全体の生成のエラーは、5 件から 27 件になる（入力バリデーションの 1 件と、それに依存する定義の「依存先の生成が成功していません」）。
+    - テーマだけを作る部分生成（`generate <ws> application-theme`）が、詳細設計のほかの入力（個別のオーバーライド・方式の指定・台帳・型対応表・Java の型対応・読まれないファイル）の入力エラーでも止まる。
+    - テーマと画面のクラスの追加のエラーの文面は、先頭の定義の ID だけが変わる（`application-theme-input-gate…` → `detail-document-input-gate…`。後ろは同じ）。
+      作業用のコピーで、11 通りの入力エラー（`inputId` が別の値・配列、ファイルが無い、色・単位・出力方式の不正な値、知らないキー、`id` の配列）を、まとめる前と後で実行して、文面が同じことをチェックした。
+      入力バリデーションが止めない入力エラー（クラス名 `class` に書いた配列。前も後も、`detail-screen-styles` が止める）は、変わらない（devtrack UX-433）。
+    - 定義 `application-theme-input-gate` と、その出力 `design/detail/composed/appearance/input-check.yaml`（レコードの ID `SYS-application-theme-input-check`）は、無くなった。
+  - 検証結果の対応（`git mv`。内容は同じ）:
+
+    | 前 | 後 | 作る変換定義 |
+    |---|---|---|
+    | `design/basic/composed/documents/input-check.yaml` | `design/basic/composed/input-check.yaml` | `basic-document-input-gate` |
+    | `design/basic/composed/final.yaml` | `design/basic/composed/review.yaml` | `basic-final` |
+    | `design/detail/composed/documents/input-check.yaml` | `design/detail/composed/input-check.yaml` | `detail-document-input-gate` |
+    | `design/detail/composed/appearance/input-check.yaml` | 無くした（上の `input-check.yaml` にまとめた） | `application-theme-input-gate`（削除した） |
+    | `design/detail/composed/review.yaml` | そのまま | `system-final` |
+    | `design/program/composed/{input-check,form-check,process-contract}.yaml` | そのまま | `application-input-gate`・`application-form-gate`・`application-process-gate` |
+
+  - スキーマの `match`: `basic-final` は `design/basic/composed/review.yaml`、`system-input-check` は `design/{basic,detail}/composed/input-check.yaml` にした。
+    プログラム設計の `input-check.yaml` には、これまでどおり `application-input-check`（`match: design/program/composed/*-check.yaml`）が付く。
+    `system-input-check` の `match` を `design/*/composed/input-check.yaml` と書くと、プログラム設計の `input-check.yaml` にも一致して、先に読まれる `system-input-check` が付く
+    （スキーマは、スキーマのファイルの場所の順で、最初に一致したものが付く。`common/` は `program/` より前）ので、段の名前を並べて書いた。
+  - テーマの入力バリデーションのまとめ方: `detail-document-input-gate` の `$validate` に、スキーマ 3 本（`application-theme-values`・`application-theme-ledger`・`detail-appearance-classes`）と、
+    文書 2 つ（`theme.yaml`・`classes.yaml`）を追加し、「ファイルを読めない」の検査（`checks` の `$fail`）に、2 ファイルの分を追加した。
+    `application-theme`・`detail-screen-styles` の `dependsOn` は、`detail-document-input-gate` にした。循環はできない（入力バリデーションは、どの定義にも依存しない）。いまの入力は、そのまま通る。
+  - プログラム設計の置き場所へ移したもの（`git mv`。`id` は同じ。UX-422 の 3）:
+
+    | 種類 | 移す前 | 移した後 | 数 |
+    |---|---|---|---|
+    | 規則ライブラリ | `.yde/transforms/design/detail/lib-process-records.yaml`（`process-records`） | `.yde/transforms/design/program/` | 1 |
+    | 生成入力のビュー | `.yde/views/design/detail/input/` の `detail-model-controllers`・`detail-model-forms`・`detail-model-pages-details`・`detail-model-pages-operations`・`detail-model-session-attributes`・`error-handling-input` | `.yde/views/design/program/input/` | 6 |
+    | 生成入力のビュー（同じ条件だったもの） | `.yde/views/design/detail/input/` の `detail-model-methods`・`detail-model-status-constants` | `.yde/views/design/program/input/` | 2 |
+
+    `detail-model-methods` は、規則ライブラリ `process-records` と `application-web`・`application-web-bindings` だけが、`detail-model-status-constants` は、規則ライブラリだけが読む
+    （規則ライブラリを移すと、参照元がプログラム設計の変換定義だけになる）。
+  - 詳細設計の置き場所に残したもの: 詳細設計の変換定義も読むビュー（`detail-model-processes`・`detail-model-table-access`・`detail-model-pages-lists`・`detail-model-status`・`application-java-types-input` など）。
+    アプリのレポートが読むビュー（`application-theme-input`＝`application-web` と、レポート `app-theme-css`・`app-design-preview`・`app-design-preview-controller` が読む。
+    `detail-model-screen-styles`＝同じレポート 3 本だけが読む）は、レポートが読むので、移していない
+    （6-1 の説明の「`application-theme-input` は `detail-screen-styles` が読む」は、事実と違った。`detail-screen-styles` は、このビューを読んでいない）。
+    どの定義も読まないビュー（`detail-model-session`・`sql-type-map`）も、そのままにした（devtrack UX-432）。
+  - 生成物の差分は、検証結果のファイルの場所だけ（3 本を移して、1 本を削除した。内容は 1 バイトも変わらない。先頭のコメントの定義の場所も、変換定義を移していないので同じ）。
+    `design/**/final/**`・`design/detail/reports/`・`design/program/**`・`app/` は、1 バイトも変わらない。
+  - 設計の地図（`scripts/design-map.json`）:
+    - 依存マップの箱「Java 型の対応」（`application-java-types`）と「画面テーマ」（`application-theme`）を、列「プログラム設計」から列「詳細設計」へ移した（UX-422 の 1。どちらも、詳細設計の全体の方針指定）。
+      集計は、基本設計と詳細設計の間の「内容を読む」線が 47 本から 48 本（画面コンポーネントと入力 ← Java 型の対応 が、詳細設計の中の線になった）、
+      「後ろの工程を読む線」が 1 本（同じ線）から 0 本になった。「工程を 1 つ飛ばして内容を読む線」は、5 本のまま変わらない（どれも、プログラム設計が基本設計のメッセージを読む線）。
+      「順序だけの線（全体）」は、8 本から 7 本になった（テーマの入力バリデーションをまとめたので、画面のクラスの対応表 ← 画面テーマ の順序だけの線が無くなった）。
+    - 理想のファイル体系の「全体の方針指定」と「個別のオーバーライド」（詳細設計）の箱は、「まとめ直す」のままにしてある（詳細設計の入力のまとめ方を、確認中のため）。説明を、いまの状態に直した。
+    - 進み具合のページ: 6-4 のタスク 17 件（検証結果の名前と置き場所 8 件、移した定義 9 件）を追加して、すべて済みになった。まだ済んでいないタスク 9 件を追加した
+      （プログラム設計の 6 本が基本設計のメッセージを直接読む＝6-5、詳細設計の入力の置き場所 2 件、ステップ 7 の 1 件。詳細設計の入力とステップ 7 の完了条件は仮で、決まったら直す）。
+      タスクは 127 件のうち 118 件が済み、箱は 51 のうち 45 が目標の形、6 が「形は目標どおり」（読む元か置き場所が残る。Service・Form・Controller と画面・プログラム設計の検証結果・詳細設計の入力の 2 つ）である
+      （6-3 の後は、101 件のうち 101 件、51 のうち 51。残っているものが、ページに出ていなかった）。変換定義は 43 本から 42 本になり、目標の数も 42 本にした。
+      箱の数（操作 15・処理フロー 15・画面 19・画面コンポーネントと入力 19。検証結果は詳細設計も 2）を、いまのファイルの数に直した。
+  - 一緒に直したもの: テスト（`TodosSystemDocumentsTest`・`TodosEntityFoundationTest`。検証結果の場所と、テーマの入力エラーの文面の先頭。テーマの入力エラーがテーマを読まない部分生成でも止まること、
+    テーマだけの部分生成がほかの入力ファイルの入力エラーで止まることの試験を追加した）、文書（この文書の先頭の状態と「1. 目標のファイル体系」の数・「いま」の欄、[移行計画](system-model-plan.md)、
+    [契約](entity-generation-contract.md)、[画面デザインの台帳と生成](appearance-generation.md)、README、`AGENTS.md`）。
+  - まだ残っていること（6-4 では直していない）:
+    - プログラム設計の変換定義 6 本が、基本設計のメッセージ（`design/basic/final/messages.yaml`）を直接読んでいる（6-1 の項と同じ。ステップ 6-5）。
+      ビュー `messages-input`（`.yde/views/design/basic/input/`）は、プログラム設計の変換定義 2 本とアプリのレポート 1 本だけが読むが、基本設計の置き場所にある（読む線を無くすときに、一緒に決める）。
+    - 詳細設計の人が書く入力（`decisions.yaml`・`specifications.yaml`・`tables/ledger.yaml`・`tables/sql-types.yaml`・`application/java-types.yaml`・`appearance/theme.yaml`・`appearance/classes.yaml` の 7 ファイル）の
+      置き場所と名前。個別のオーバーライドは `decisions.yaml` にまとまったが、台帳・方式の指定・型対応表・テーマ・画面のクラスの追加を、基本設計と同じ 2 つの役割にどうまとめるかは、オーナーに確認中である
+      （6-1 と 6-3 の項で「6-4 に残る」と書いた、`design/detail/inputs/application/` のフォルダの名前と、台帳・方式の指定・画面のクラスの置き場所の整理は、ここに含まれる）。
+    - ステップ 7（形の違う別の業務モデルで、変換定義を直さずに通るかの確認）。
+
+作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります（いまは 42 本。ステップ 6-4 で、テーマの入力バリデーションをまとめた）。
 
 ### 人の入力（16 種）
 
@@ -1037,6 +1118,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 ### 基本設計の生成物と変換定義（35 本）
 
 「どうする」は、そのファイルを作る変換定義の扱いです。行数は変換定義の行数です。
+「いまのファイル」は、計画を立てた時点の場所です。検証結果の 2 本は、ステップ 6-4 で名前を揃えました（`basic/composed/final.yaml` は `basic/composed/review.yaml`、`basic/composed/documents/input-check.yaml` は `basic/composed/input-check.yaml`）。
 
 | いまのファイル | 作る変換定義（行数） | どうする | ステップ | 行き先・理由 |
 |---|---|---|---|---|
@@ -1079,6 +1161,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 ### 詳細設計の生成物と変換定義（29 本）
 
 「どうする」は、そのファイルを作る変換定義の扱いです。行数は変換定義の行数です。
+「いまのファイル」は、計画を立てた時点の場所です。入力バリデーションの結果は、ステップ 6-4 で `detail/composed/input-check.yaml` へ移しました（`detail/composed/documents/` のフォルダは無くした）。
 
 | いまのファイル | 作る変換定義（行数） | どうする | ステップ | 行き先・理由 |
 |---|---|---|---|---|
@@ -1116,6 +1199,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 
 「どうする」は、そのファイルを作る変換定義の扱いです。行数は変換定義の行数です。
 「いまのファイル」は、計画を立てた時点の場所です。「移す」「ステップ 6 で移す」と書いた 14 本は、ステップ 6-1 で `design/program/` へ移しました（`detail/final/application*.yaml` は `program/final/`、`detail/composed/application/` は `program/composed/`）。
+テーマの入力バリデーション（`application-theme-input-gate`。「そのまま」と書いた行）は、ステップ 6-4 で、詳細設計の入力バリデーション `detail-document-input-gate` にまとめて、定義と出力（`detail/composed/appearance/input-check.yaml`）を無くしました。
 
 | いまのファイル | 作る変換定義（行数） | どうする | ステップ | 行き先・理由 |
 |---|---|---|---|---|

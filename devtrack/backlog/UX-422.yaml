@@ -1,6 +1,6 @@
 id: UX-422
 title: todos-sysdev の設計の地図と計画の文書に、プログラム設計を移した後も、いまの形と合わない所が残っている（依存マップの列・目標のファイル体系の数・詳細設計の置き場所に残る定義）
-status: todo
+status: resolved
 kind: doc
 origin_on: 2026-12-04
 origin: samples/todos-sysdev のステップ 6-1（プログラム設計を design/program/ へ移す）で、パスの参照を洗い出したとき。どれも 6-1 より前からあり、6-1 の対象（置き場所の移動）ではないので、直していない
@@ -18,3 +18,8 @@ memo: |-
   直すなら: 1 は、箱の column を detail にして、集計の変化を確認する。2 は、表の数を直す（か、計画を立てた時点の数と明記する）。3 は、置き場所のルール（読む元の段に置くか、参照元の段に置くか）を決めてから移す。
 features:
   - C-21
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "samples/todos-sysdev のステップ 6-4 で、3 つとも直した。1. 依存マップの箱「Java 型の対応」（application-java-types）と「画面テーマ」（application-theme）を、列「詳細設計」へ移した（scripts/design-map.json の nodes の column）。集計は、基本設計と詳細設計の間の「内容を読む」線が 47 本から 48 本（画面コンポーネントと入力 ← Java 型の対応 が、詳細設計の中の線になった）、「後ろの工程を読む線」が 1 本（同じ線）から 0 本。「工程を 1 つ飛ばして内容を読む線」は 5 本のまま変わらなかった（どれも、プログラム設計が基本設計のメッセージを読む線）。2. docs/file-system-plan.md の「1. 目標のファイル体系」の表の数を、いまのファイルの数に直した（操作 15・処理フロー 15・画面 19・画面コンポーネントと入力 19。計画を立てた時点の数は、表の下に書いた）。進み具合のページの箱の数（scripts/design-map.json の plan.targets の count）も同じに直した。3. 置き場所のルールを「参照元の段に置く」（6-1 と同じ）と決めて、規則ライブラリ process-records（lib-process-records.yaml）を .yde/transforms/design/program/ へ、生成入力のビュー 8 本（挙げた 6 本と、同じ条件だった detail-model-methods・detail-model-status-constants）を .yde/views/design/program/input/ へ移した（git mv。id は同じ。生成物は変わらない）。アプリのレポートが読むビュー（application-theme-input・detail-model-screen-styles）と、どの定義も読まないビュー（detail-model-session・sql-type-map）は移していない（UX-432）。確認: generate --check・validate・generate-app.py --check・design-map.py --check と、全モジュールのテスト"

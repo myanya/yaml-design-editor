@@ -17,7 +17,7 @@ description: >-
   （エンティティ・項目・エンティティの操作は basic-entities、区分は basic-classes、操作と操作の入力は basic-operations、画面とその部品は basic-screens、メッセージは basic-messages）
 scope: design
 dependsOn: []
-output: design/basic/composed/documents/input-check.yaml
+output: design/basic/composed/input-check.yaml
 input:
   $validate:
     schemas:

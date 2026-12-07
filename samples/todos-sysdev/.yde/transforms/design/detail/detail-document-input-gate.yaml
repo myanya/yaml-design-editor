@@ -1,23 +1,26 @@
 id: detail-document-input-gate
-name: 詳細設計の入力ファイル（個別のオーバーライドと方式の指定）を検証する
+name: 詳細設計の入力ファイル（個別のオーバーライド・方式の指定・画面デザイン台帳・画面のクラスの追加）を検証する
 description: >-
   人が書く入力ファイルを、スキーマで検証する（入力バリデーション）。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
-  対象は 2 ファイル。個別のオーバーライド（design/detail/inputs/decisions.yaml。DDEC-）と、方式の指定（design/detail/inputs/specifications.yaml。DSPC-）。
+  ファイル全体を検証するのは 4 ファイル。個別のオーバーライド（design/detail/inputs/decisions.yaml。DDEC-）、方式の指定（design/detail/inputs/specifications.yaml。DSPC-）、
+  画面デザイン台帳（design/detail/inputs/appearance/theme.yaml。色・単位・対応する出力方式）、画面のクラスの追加（design/detail/inputs/appearance/classes.yaml。DCSS-）。
+  画面デザイン台帳と画面のクラスの追加は、ステップ 6-4 で、別の定義（application-theme-input-gate）から、ここへまとめた（詳細設計の入力バリデーションは、この 1 本。検証結果も 1 ファイル）。
   ファイル全体を検証するので、ID の形が違う要素（例 DCOR- で書いたオーバーライド）、ID が文字でない要素、対象にできない種類の ID（知らない接頭辞）、
   同じ ID の要素（ID は、文書の中で 1 つだけ）、スキーマに無いキー（set の知らないキー・古い一覧のキー corrections）も、ここで止まる。
   個別のオーバーライドの、対象の種類に無い set のキー・空の set・値の種類の違い（文字で書く値に書いた配列など）も、スキーマ detail-decisions の条件
   （set-fits-…・set-not-empty・text-set-…・flag-set-…）が、ここで止める（どの種類の対象でも。基本設計の入力バリデーションと同じ形）。
   テーブルの変換定義 detail-tables は、set をレコードへそのまま適用するので、ここで止めないと、生成元や基本設計から届く値まで置き換えられる。
-  ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い・2 ファイルの inputId の入れ替え）は、この定義の検査（checks）が止める。
+  ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い・2 ファイルの inputId の入れ替え）は、この定義の検査（checks）が止める（4 ファイルとも）。
   詳細設計項目台帳（tables/ledger.yaml）・型対応表（tables/sql-types.yaml）・Java の型対応（application/java-types.yaml）も、読めないときは、この定義の検査が止める
   （台帳の索引と型対応表の行の、文字でない ID も）。この 2 ファイルは、参照先のレコードが生成の途中でできるので、ここでは、ファイル全体をスキーマで検証しない。
   入力のフォルダ（design/detail/inputs/）にある、どの定義も読まない YAML も、そこに書かれた ID を示して、この定義の検査が止める（スキーマとビュー detail-unread-inputs）。
   対象の無いオーバーライドと競合は、その種類のレコードを作る変換定義の $compose が止める（テーブルの種類は detail-tables）。
   テーブルの種類の値の中身（選択肢に無い値・存在しない参照先）は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する。
-  詳細設計のレコードを作る定義が依存するので、部分生成でも入力エラーで止まる
+  詳細設計のレコードを作る定義と、テーマを確定する定義（application-theme）が依存するので、部分生成でも入力エラーで止まる
+  （テーマ・画面のクラスの追加の入力エラーは、詳細設計のどの部分生成でも止まり、テーマだけを作る部分生成も、ほかの入力ファイルの入力エラーで止まる）
 scope: design
 dependsOn: []
-output: design/detail/composed/documents/input-check.yaml
+output: design/detail/composed/input-check.yaml
 input:
   $validate:
     schemas:
@@ -29,6 +32,9 @@ input:
             oneOf:
               - detail-decisions
               - detail-specifications
+              - application-theme-values
+              - application-theme-ledger
+              - detail-appearance-classes
         $then:
           $copy: declared
     documents:
@@ -46,6 +52,20 @@ input:
           row:
             $view: detail-specifications
             $one: true
+      # 画面デザイン台帳（全体の方針指定。ファイル全体）
+      design/detail/inputs/appearance/theme.yaml:
+        $apply: input-document
+        $with:
+          row:
+            $view: application-theme-ledger-input
+            $one: true
+      # 画面のクラスの追加（全体の指定。ファイル全体）
+      design/detail/inputs/appearance/classes.yaml:
+        $apply: input-document
+        $with:
+          row:
+            $view: detail-appearance-classes
+            $one: true
 checks:
   # 入力のフォルダ（design/detail/inputs/）に、どの定義も読まないファイルが無いこと（古い場所のファイル・名前を書き間違えたファイル・分けたファイル）。
   # 読まれないファイルは、スキーマ detail-unread-inputs（受け皿）に一致する。そこに書かれた ID（inputId と、一覧の要素の id）ごとに止める。
@@ -60,7 +80,8 @@ checks:
   # 行があるかではなく、そのファイルから読めたか（列 record＝そのファイルの内容の inputId）を見る。行は ID で決まるので、
   # 2 ファイルの inputId を入れ替えると、行はあるが、どちらの列も空になる（ID だけを見ると、検証が行われないまま通る）。
   # 詳細設計項目台帳と型対応表（テーブルの変換定義 detail-tables が、ファイル全体を 1 件で読む）も、読めないと、索引と型対応が無いまま進むので、ここで止める。
-  # Java の型対応（application-java-types が、ファイル全体を検証して確定する）は、読めないと、その定義が、エラーを出さずに何も作らない（input が無い値になる）ので、ここで止める
+  # Java の型対応（application-java-types が、ファイル全体を検証して確定する）は、読めないと、その定義が、エラーを出さずに何も作らない（input が無い値になる）ので、ここで止める。
+  # 画面デザイン台帳と画面のクラスの追加も、読めないと、ファイル全体の検証が行われない（画面のクラスの追加は、1 件ずつ読むビューが別なので、検証されないまま適用される）
   - $fail:
       $let:
         decisions:
@@ -88,6 +109,16 @@ checks:
             $view: application-java-types-source
           $build:
             $copy: values.record.inputId
+        theme:
+          $each:
+            $view: application-theme-ledger-input
+          $build:
+            $copy: values.record.inputId
+        classes:
+          $each:
+            $view: detail-appearance-classes
+          $build:
+            $copy: values.record.inputId
       $build:
         - $when:
             - path: $decisions
@@ -109,6 +140,14 @@ checks:
             - path: $javaTypes
               empty: true
           $then: Java の型対応（design/detail/inputs/application/java-types.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-application-java-types にします（inputId が違うと、型対応が読まれません）
+        - $when:
+            - path: $theme
+              empty: true
+          $then: 画面デザイン台帳（design/detail/inputs/appearance/theme.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-application-theme にします（inputId が違うと、ファイルの検証が行われません）
+        - $when:
+            - path: $classes
+              empty: true
+          $then: 画面のクラスの追加（design/detail/inputs/appearance/classes.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-appearance-classes にします（inputId が違うと、ファイルの検証が行われません。追加するクラスが無いときは、additions を空の一覧 [] にします）
   # 詳細設計項目台帳の索引と、型対応表の行の ID（id）が、文字であること。この 2 ファイルは、参照先（テーブル・カラム・論理型のレコード）が生成の途中でできるので、
   # ここでは、ファイル全体をスキーマで検証できない（内容は、テーブルのレコードになった後で、確定の後の検証 system-final が検証する）。
   # 文字でない ID は、レコードの ID にならず、後の定義が、入力のファイルを示さない文面で止まるので、ここで止める（./yde validate は、スキーマの条件 text-id が指摘する）

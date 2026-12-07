@@ -1,0 +1,25 @@
+id: UX-432
+title: todos-sysdev の詳細設計の生成入力のビューの置き場所に、どの定義も読まないビュー（detail-model-session・sql-type-map）と、アプリのレポートだけが読むビュー（detail-model-screen-styles）がある
+status: todo
+kind: doc
+origin_on: 2026-12-07
+origin: samples/todos-sysdev のステップ 6-4 で、プログラム設計の変換定義だけが使う定義を移すために、.yde/views/design/detail/input/ のビューの参照元を洗い出したとき
+memo: |-
+  対象: samples/todos-sysdev の .yde/views/design/detail/input/（6-4 の後は 22 本）。置き場所のルールは「参照元の段に置く」（6-1・6-4）。
+  1. どの定義（変換定義・ビュー・レポート・スキーマ）も読まないビューが 2 本ある。
+     - detail-model-session（セッションのレコードを 1 件で読む）。説明は「Web のプログラム設計が、セッション属性のキーとロールを取得するのに使う」だが、
+       application-web・application-web-bindings が読むのは detail-model-session-attributes（セッション属性 1 件ずつ）で、このビューは読んでいない。
+     - sql-type-map（型対応表を、論理型の値と並べて表示する）。生成の入力ではなく、人が見る表（レビュー用のビュー）の形だが、input/ にある。ダッシュボードからも参照されていない。
+  2. アプリのレポートだけが読むビューがある。
+     - detail-model-screen-styles: レポート app-theme-css・app-design-preview・app-design-preview-controller の 3 本だけが読む（変換定義は読まない）。
+     - application-theme-input: 変換定義 application-web（プログラム設計）と、同じレポート 3 本が読む（詳細設計の変換定義は読まない）。
+       docs/file-system-plan.md の 6-1 の項は「application-theme-input は detail-screen-styles が読む」と書いているが、detail-screen-styles は、このビューを読んでいない
+       （6-4 の項に、事実と違うと書いた。6-1 の項は、記録なので書き換えていない）。
+     6-1 のルール（プログラム設計の変換定義とアプリのレポートだけが読むなら移す）に従うなら、2 本ともプログラム設計の置き場所になる。
+     ただし、CSS とデザイン確認の画面は、詳細設計（テーマの確定値・画面のクラスの対応表）から直接作るので、詳細設計の側に置く考え方もある。6-4 では、レポートが読むものは移さなかった。
+  判断が要る点: (a) 1 の 2 本を削除するか（sql-type-map は、review/ へ移してダッシュボード「テーブル設計書」に並べる案もある）。(b) 2 の 2 本を、どちらの段に置くか（レポートの参照元を、どの段として数えるか）。
+  確認の方法: ビューの ID で .yde/ の下を検索して、参照元の定義を数えた。
+features:
+  - C-21
+related:
+  - UX-422

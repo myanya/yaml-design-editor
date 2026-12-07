@@ -1,7 +1,7 @@
 id: system-input-check
 name: system-input-check
 kind: document
-match: design/*/composed/documents/input-check.yaml
+match: design/{basic,detail}/composed/input-check.yaml
 root:
   type: object
   fields:

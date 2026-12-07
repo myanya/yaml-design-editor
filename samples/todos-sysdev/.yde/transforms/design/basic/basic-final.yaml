@@ -15,7 +15,7 @@ dependsOn:
   - basic-types
   - basic-classes
   - basic-entities
-output: design/basic/composed/final.yaml
+output: design/basic/composed/review.yaml
 input:
   $apply: validate-final
   $with:
