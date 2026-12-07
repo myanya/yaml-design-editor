@@ -26,7 +26,7 @@ input:
       $with:
         # 個別のオーバーライドの一覧（design/basic/inputs/decisions.yaml）のうち、この定義が扱う対象（画面 SCR-・絞り込み FLT-・セクションと表 SEC-・ボタン BTN-）のもの。
         # ほかの種類の対象（エンティティ・項目・操作・メッセージなど）は、その種類のレコードを作る変換定義が読む
-        corrections:
+        decisions:
           $each:
             $view: basic-decisions-input
           $build:
@@ -152,7 +152,7 @@ rules:
   - id: composed-items
     with:
       - items
-      - corrections
+      - decisions
     build:
       $compose:
         derived:
@@ -169,7 +169,7 @@ rules:
         additions: []
         changes:
           $each: .
-          $of: corrections
+          $of: decisions
           $flatten: true
           $build:
             $apply: correction-changes

@@ -594,6 +594,19 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
+    fun `区分の割当が無いエンティティは 検証が 個別のオーバーライドでの書き方を示す`() = copy { dir ->
+        // タグの区分の割当（サンプルの BDEC-002）を外す。生成は止まらず、区分を参照しないエンティティのレコードができる
+        assignments(dir, "ENT-tag")
+        val plan = plan(dir, "[]")
+        assertEquals(emptyList(), plan.errors)
+        plan.outputs.forEach { Files.writeString(dir.resolve(it.document.value), it.text) }
+        // 設計の網羅の検査（スキーマ design-coverage の条件 entity-has-class）が、いまの書き方（個別のオーバーライド。対象 ENT-…、set の entityClass）を示す
+        val errors = TodosSysdevFiles.validationErrors(FileSystemDocumentStore(dir), dir).filter { "ENT-tag" in it }
+        assertTrue(errors.any { "エンティティ「ENT-tag」に区分を割り当ててください。個別のオーバーライド（design/basic/inputs/decisions.yaml）に、対象 ENT-tag、set の entityClass（区分 CLS-…）で書きます" in it }, errors.toString())
+        assertTrue(errors.none { "指定一覧" in it }, errors.toString())
+    }
+
+    @Test
     fun `区分の割当は 個別のオーバーライドで決まり 版の項目の追加先も確定した区分に従う`() = copy { dir ->
         val policies = dir.resolve(TodosSysdevFiles.POLICIES)
         val original = Files.readString(policies)

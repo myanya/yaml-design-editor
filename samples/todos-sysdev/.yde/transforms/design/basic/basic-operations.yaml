@@ -35,7 +35,7 @@ input:
         $apply: composed-items
         $with:
           items: $items
-          corrections:
+          decisions:
             $apply: operation-decisions
 checks:
   # 操作と入力へのオーバーライドの属性の値の種類（文字数と数の範囲は数、pattern・format・名称・説明・入力の送り方は文字、required・multiline は真偽値）
@@ -842,7 +842,7 @@ rules:
   - id: composed-items
     with:
       - items
-      - corrections
+      - decisions
     build:
       $compose:
         derived:
@@ -859,7 +859,7 @@ rules:
         additions: []
         changes:
           $each: .
-          $of: corrections
+          $of: decisions
           $flatten: true
           $build:
             $apply: correction-changes

@@ -1,0 +1,26 @@
+id: UX-430
+title: テーブル設計書のビューで、行（テーブル・カラム・索引・外部キー・SQL の型）に、適用したオーバーライドの ID を出せない（ビューが、値の一致で別の文書の行を取得できない）
+status: todo
+kind: feature
+origin_on: 2026-12-07
+origin: samples/todos-sysdev の、テーブル設計書のビューの「オーバーライド」の列を、生成物を変えずに戻せるかを調べたとき（ステップ 6-3 で列を削除した）
+memo: |-
+  対象: samples/todos-sysdev のビュー table-definition-summary・table-definition-columns・table-definition-indexes・table-definition-foreign-keys・sql-type-map。
+  6-3 で、詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml）の対象（target）を、ref ではなく文字にした（まだ無いレコードの ID を書けるようにするため）。
+  このため、レコード（TBL-・COL-・IDX-・FKY-・SQL-）から、オーバーライド（DDEC-）を逆にたどる列（参照元を取得する列）が作れなくなり、5 本のビューから「オーバーライド」の列を削除した。
+  生成物（design/detail/final/tables.yaml）を変えずに戻す方法は、見つからなかった。調べた方法は、次の 3 つである。
+  1. 入力のオーバーライドを、対象の ID で取得する。ビューの問い合わせの where は、固定の値とパラメータとの比較だけで、行ごとの値（その行の ID）とは比較できない。
+     値の式にも、別のビュー・別の文書の一覧を、値の一致で絞る関数が無い。
+  2. 生成物の decisions（適用したオーバーライドの記録）から取得する。tables.yaml の先頭の decisions は、ID を持たない要素の一覧（target・path・candidates・selected。型は any）で、
+     行（レコード）の側から、target が自分の ID と一致する要素を選べない（1 と同じ理由）。
+  3. レコードの行に、適用したオーバーライドの ID を持たせる（基本設計のエンティティ定義書と同じ形。基本設計は、項目のレコードの origins に、適用したオーバーライドの ID があり、ビューの列がそのパスを読む）。
+     これは、変換定義 detail-tables が、レコード（TBL-・COL-・IDX-・FKY-・SQL-）に、適用したオーバーライドの ID の一覧を書くことになり、生成物の形が変わる
+     （スキーマ detail-table-list にキーを追加する。いまのサンプルは、詳細設計のオーバーライドが 0 件なので、キーを省略する形にすれば、いまの tables.yaml の内容は変わらないが、
+     オーバーライドを書いたときのレコードの形と、レコードを読む後の定義・テストが変わる）。
+  対応の候補: (a) サンプルで 3 を行う（生成物の形を変える判断が要る）。
+  (b) 本体のビューに、値の一致で別の行を取得する列（例: 列の定義に、ビューの名前と、照合する列を書く）を追加する。入力の target を文字のままにして、列を戻せる。
+  確認の方法: ビューの定義（列の path・参照元の列・値の式）と、問い合わせの where の語彙を読み、tables.yaml の decisions の形を確認した。
+features:
+  - C-21
+related:
+  - UX-428

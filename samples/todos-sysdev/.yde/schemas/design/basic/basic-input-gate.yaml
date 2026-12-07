@@ -79,7 +79,7 @@ definitions:
         check: [{ eq: [{ path: entry }, ''] }]
         level: error
         message: '{left.raw}は、未対応の属性です。区分（CLS-）で置き換えられるのは、label・description です'
-      - id: operation-attributes
+      - id: entity-operation-attributes
         description: 操作（OPS-）で置き換えられる属性
         where: [{ path: target, startsWith: OPS- }, { not: { path: attribute, oneOf: [label, description] } }]
         check: [{ eq: [{ path: entry }, ''] }]

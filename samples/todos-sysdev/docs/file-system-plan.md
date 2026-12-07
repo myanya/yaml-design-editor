@@ -883,7 +883,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     `set` は、対象の種類を問わないマップである（本体のスキーマは、対象の接頭辞で `set` のキーを切り替えられない。UX-423）。
     対象の種類ごとの `set` のキーは、入力バリデーションの行の検査（次）が止める。
   - 入力バリデーション: 変換定義は `basic-document-input-gate` の 1 本のまま。2 ファイルを、それぞれ 1 件の行（`inputId`）として読んで、ファイル全体をスキーマで検証する（エラーは、書いたファイルと場所で出る）。
-    行ごとの検査（対象の種類ごとの `set` のキー・方式・設定）のスキーマは、`basic-entity-input-gate` を `basic-input-gate` に変えた（検証する文書も `input-gate.yaml` の 1 つ。操作・画面・メッセージの `set` のキーの検査を足した）。
+    行ごとの検査（対象の種類ごとの `set` のキー・方式・設定）のスキーマは、`basic-entity-input-gate` を `basic-input-gate` に変えた（検証する文書も `input-gate.yaml` の 1 つ。操作・画面・メッセージの `set` のキーの検査を追加した）。
     新しい検査: 2 ファイルのどちらかを `inputId` の行として読めないとき（ファイルが無い・`inputId` が違う・文字でない）は、止める。
     読めないと、ファイル全体の検証が行われず、ID を読めない要素が黙って読まれなくなるためである（UX-411 の残りを塞いだ）。
   - ビュー（`.yde/views/design/basic/input/`）: `basic-description-corrections-input`・`basic-operation-corrections-input`・`basic-operation-corrections`・`basic-screen-corrections-input`・`basic-screen-corrections` を削除した。
@@ -895,9 +895,9 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 生成物の差分は、`design/basic/final/entities/{category,tag,todo,todo-task}.yaml` の根拠（`origins`）の 1 件ずつだけ
     （`kind: rule`・`source: SPC-class-ENT-…` → `kind: correction`・`source: BDEC-00x`。区分の値 `entityClass` は同じ）。
     検証結果（`design/basic/composed/**`）、詳細設計、プログラム設計、`app/` は、1 バイトも変わらない。
-  - 一緒に直したもの: テスト（`Todos*Test`。入力を書く場所と ID を新しい形にして、1 つの一覧に種類の違う対象を並べる試験と、古い形の入力が止まる試験を足した）、
+  - 一緒に直したもの: テスト（`Todos*Test`。入力を書く場所と ID を新しい形にして、1 つの一覧に種類の違う対象を並べる試験と、古い形の入力が止まる試験を追加した）、
     設計の地図の設定とスクリプト（`scripts/design-map.json`・`design-map.py`。`design-map.py` は、入力バリデーションが検証する人の入力のファイルを、変換定義の出力として数えないようにした）、文書、`AGENTS.md`（基本設計の入力の説明）。
-  - 設計の地図: 5 枚を作り直した。進み具合のページで、6-2 のタスク 5 件（`policies.yaml` が在る・古い 4 ファイルが無い。`entities/corrections.yaml` が無いことを、条件に 1 件足した）が済みになり、
+  - 設計の地図: 5 枚を作り直した。進み具合のページで、6-2 のタスク 5 件（`policies.yaml` が在る・古い 4 ファイルが無い。`entities/corrections.yaml` が無いことを、条件に 1 件追加した）が済みになり、
     タスクは 100 件のうち 100 件が済み、箱は 51 のうち 51 が目標の形になった（6-1 の後は、99 件のうち 95 件、51 のうち 49）。
     理想のファイル体系のページの「全体の方針指定」と「個別のオーバーライド」（基本設計）の箱は、「いまと同じ形」になった。
 
@@ -912,11 +912,11 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
       テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドは、`decisions.yaml` の `decisions` に、ほかの種類と並べて書く。
     - 古い形の入力は止まる。ID が `DCOR-` のオーバーライドは、ID の形（`^DDEC-\S+$`）で止まり、文面が書き直す先（`DDEC-…`）を示す。一覧のキー `corrections` は、スキーマに無い項目として止まる。
     - テーブルの種類の `set` に書けるキーが決まった（これまでは `any` で、どのキーも通った）。対象の種類で置き換えられないキーは、入力バリデーションが止める
-      （レコードの ID・出どころ・並び・基本設計から届く値は、`set` に無い項目として。ほかの種類のキーは、検査 `table-attribute` が）。
+      （レコードの ID・生成元・並び・基本設計から届く値は、`set` に無い項目として。ほかの種類のキーは、検査 `table-attribute` が）。
       例: `COL-…` に `maxLength`・`source`・`seq`、`TBL-…` に `sqlType`、`FK-…` に `columns`、`SQL-…` に `description`。
     - テーブルの種類へのオーバーライドも、入力バリデーションが検証する。これまで、`tables/corrections.yaml` は入力バリデーションの対象でなく、生成で止まるのは、存在しない対象（`detail-tables` の合成）と、
       オーバーライドの後のレコードの型と参照（`system-final`）だけだった。そのため、同じ ID を 2 回書いても、ID の形が違っても（`DCOR-1`）、要素に知らないキーを書いても、`generate` は `errors: []` で適用した
-      （出どころ `source` も、参照できる ID を書けば置き換えられた）。いまは、どれもファイル全体の検証で止まる。対象にできない種類の ID（知らない接頭辞。`ENC-…`・基本設計の `ENT-…` など）も、対象の形で止まる。
+      （生成元 `source` も、参照できる ID を書けば置き換えられた）。いまは、どれもファイル全体の検証で止まる。対象にできない種類の ID（知らない接頭辞。`ENC-…`・基本設計の `ENT-…` など）も、対象の形で止まる。
     - 入力を複数のファイルに分ける書き方（`tables/corrections-*.yaml`）は、無くなった。
     - ID を読めない要素（`id: [DDEC-900]`）と、読めない `inputId`（別の値・配列・ファイルが無い）が止まる（UX-424。これまでは `errors: []` で、その要素やファイルが黙って読まれなかった）。
       方式の指定（`specifications.yaml`）にも同じ穴があったので、同じ方法で塞いだ（`id: [DSPC-001]` と書くと、論理削除が黙って外れていた）。2 ファイルは、どちらも必ず置く。
@@ -933,13 +933,13 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     | `tables/ledger.yaml`（台帳）・`tables/sql-types.yaml`（型対応表）・`specifications.yaml`（方式の指定） | そのまま |
 
   - スキーマ（2 本 → 1 本）: `detail-corrections` を削除し、`detail-decisions` が、すべての種類の対象を受け付ける。対象の形は `オーバーライドの対象`（接頭辞の一覧。16 種）で決める。
-    `set` は、キーを並べた閉じた形（`unknownFields: error`）で、テーブルの種類のキー（`primaryKeyName`・`label`・`description`・`sqlType`・`notNull`・`unique`・`columns`・`onDelete`・`sql`・`literal`）を足した。
-    テーブルの種類のキーの値は `any` にした（値の型と参照先は、これまでどおり、オーバーライドの後のレコードを `system-final` が検証する。既存のテストが、この止まり方を確かめているため）。
+    `set` は、キーを並べた閉じた形（`unknownFields: error`）で、テーブルの種類のキー（`primaryKeyName`・`label`・`description`・`sqlType`・`notNull`・`unique`・`columns`・`onDelete`・`sql`・`literal`）を追加した。
+    テーブルの種類のキーの値は `any` にした（値の型と参照先は、これまでどおり、オーバーライドの後のレコードを `system-final` が検証する。既存のテストが、この止まり方を検証しているため）。
     対象の種類では `set` の形を切り替えられないので（UX-423）、ほかの種類のキーを書いたテーブルの種類のオーバーライドは、スキーマでは止まらない。入力バリデーションの検査が止める（次）。
-    条件を足した: `text-id`（ID が文字でない）、`no-dcor-id`（`DCOR-` の ID に、書き直す先を示す）、`table-keeps-identity`・`table-keeps-basic-values`（テーブルの種類に、ID・出どころ・並び・基本設計から届く値を書いたときに、直す場所を示す）、`method-name`。
-    方式の指定のスキーマ `detail-specifications` にも、`text-id`・`text-rule`・`text-target`・`text-reason` を足した。
+    条件を追加した: `text-id`（ID が文字でない）、`no-dcor-id`（`DCOR-` の ID に、書き直す先を示す）、`table-keeps-identity`・`table-keeps-basic-values`（テーブルの種類に、ID・生成元・並び・基本設計から届く値を書いたときに、直す場所を示す）、`method-name`。
+    方式の指定のスキーマ `detail-specifications` にも、`text-id`・`text-rule`・`text-target`・`text-reason` を追加した。
   - 入力バリデーション: 変換定義は `detail-document-input-gate` の 1 本のまま。`decisions.yaml` と `specifications.yaml` を、それぞれ 1 件の行（`inputId`）として読んで、ファイル全体をスキーマで検証する（これは前から）。
-    検査（`checks`）を 2 つ足した。(1) 2 ファイルのどちらかを `inputId` の行として読めないときは、止める。(2) テーブルの種類へのオーバーライドの `set` のキーを、対象の種類ごとの一覧と照らす（規則 `table-attribute`）。
+    検査（`checks`）を 2 つ追加した。(1) 2 ファイルのどちらかを `inputId` の行として読めないときは、止める。(2) テーブルの種類へのオーバーライドの `set` のキーを、対象の種類ごとの一覧と照らす（規則 `table-attribute`）。
     基本設計の 6-2 は、行ごとの検査を別のスキーマ（`basic-input-gate`）に持つが、ここでは、キーの一覧だけなので、変換定義の検査に書いた（スキーマと検証する文書を増やさない）。
   - 変換定義: `detail-tables` は、`decisions` の一覧から、対象の接頭辞（`TBL-`・`COL-`・`IDX-`・`FK-`・`SQL-`）で自分の扱う種類だけを選ぶ（ほかの定義は、前からこの形）。
     適用の規則（`$compose`。優先度 `individual`、根拠はオーバーライドの ID）は変えていない。
@@ -951,7 +951,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     外部キーは `name`・`onDelete`、型対応表の行は `sql`・`literal`。外した属性と理由は、契約の節の表にある。
   - 生成物の差分は無い（`design/**/final/**`・`design/**/composed/**`・`design/detail/reports/`・`app/` は、1 バイトも変わらない。どちらの一覧も空だったため）。
   - 一緒に直したもの: テスト（`TodosSystemDocumentsTest`・`TodosJavaModelsTest`・`TodosMappersTest`・`TodosServiceBindingsTest`。入力を書く場所と ID を新しい形にして、
-    1 つの一覧に種類の違う対象を並べる試験と、置き換えられない属性・古い形・読めない ID と `inputId` が止まる試験を足した）、設計の地図の設定（`scripts/design-map.json`）、文書、`AGENTS.md`（詳細設計の入力の説明）。
+    1 つの一覧に種類の違う対象を並べる試験と、置き換えられない属性・古い形・読めない ID と `inputId` が止まる試験を追加した）、設計の地図の設定（`scripts/design-map.json`）、文書、`AGENTS.md`（詳細設計の入力の説明）。
   - 設計の地図: 5 枚を作り直した。進み具合のページで、6-3 のタスク 1 件（`tables/corrections.yaml` が無い）が済みになり、タスクは 101 件のうち 101 件が済み、箱は 51 のうち 51 が目標の形のままである。
     理想のファイル体系のページの「個別のオーバーライド」（詳細設計）の箱は、読む元から `tables/corrections.yaml` を外した（「まとめ直す」のままにしてある。台帳・方式の指定・画面のクラスの置き場所と名前の整理が、6-4 に残るため）。
   - 見つけたこと（直していない。devtrack に登録した）: 詳細設計のほかの人の入力（画面のクラスの台帳・Java の型対応・テーマ・テーブルの台帳・型対応表）にも、ID を読めない要素と読めない `inputId` の穴がある（UX-426）。
@@ -1003,6 +1003,13 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     - 画面デザイン台帳・Java の型対応・`settings.yaml` の `inputId` を読めないときの文面が変わる（これまでは、後の定義の「依存先の生成が成功していません」だけ）。
       詳細設計項目台帳・型対応表の、読めない `inputId`・ファイルが無い・文字でない ID の文面も変わる（これまでは、`detail-tables` の合成のエラー。例 `…$compose（(root)）.additions は配列で書きます`）。
       これらは、`detail-document-input-gate` が止めるので、テーブルを作らない部分生成（例 `generate <ws> detail-session`）でも止まる。
+  - 古い語と名前の整理。設計の網羅の検査（スキーマ `design-coverage` の条件 `entity-has-class`）の文面を、いまの書き方（個別のオーバーライド。対象 `ENT-…`、`set` の `entityClass`）を示す文面にした
+    （これまでは「区分をオーバーライド・指定一覧に指定してください」。区分は、方式の指定では割り当てられない）。
+    スキーマ `basic-input-gate` の、重複していた条件 ID `operation-attributes` を分けた（エンティティの操作 `OPS-` の条件を `entity-operation-attributes` にした。条件の ID だけで、文面は変わらない）。
+    変換定義 `basic-operations`・`basic-screens` の規則 `composed-items` の引数名 `corrections` を `decisions` にした（名前だけ。結果は変わらない）。
+  - テーブル設計書のビューの「オーバーライド」の列（6-3 で削除した 5 本）は、戻していない。生成物（`design/detail/final/tables.yaml`）の形を変えずに戻す方法が無かった
+    （ビューは、行の ID と値が一致する別の文書の要素を取得できない。`tables.yaml` の `decisions` の要素は ID を持たない）。
+    戻すには、レコードに、適用したオーバーライドの ID を書く（生成物の形が変わる）か、本体のビューに、値の一致で別の行を取得する列を追加する（UX-430）。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
