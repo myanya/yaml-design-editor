@@ -1,0 +1,20 @@
+id: UX-438
+title: "スキーマの読み取りのエラーに、項目の場所が付かない（ファイル名と文面だけ。「maxLength は整数で書きます」など）"
+status: todo
+kind: usability
+origin_on: 2026-12-07
+origin: 数でない maxLength・min を読み込みエラーにしたとき（UX-395）に、CLI の validate で読み込みエラーの文面を確かめたとき（今までの読み取りのエラーでも同じ）
+memo: |-
+  再現: スキーマの項目に { key: s, type: string, maxLength: '10' } と書いて validate。読み込みエラーは、次の 1 件になる。
+    .yde/schemas/item.yaml: maxLength は整数で書きます: 10（数ではなく、文字として読まれています）
+  どの項目のことかは、文面に出ない。rows: 0（rows は 1 以上が必要です: 0）・unique: abc（unique は true か、比べる項目のキーの一覧で書きます: abc）も同じ。
+  maxLength: abc のように、メタスキーマの検証もエラーにする値は、スキーマ文書の検証の指摘（root.fields[0].maxLength: 「最大文字数」は整数である必要があります（現在値: abc））で場所が分かる。
+  引用符を付けた数（'10'）は、メタスキーマの検証が通す（数として読める文字を、int の値として受け付ける）ので、場所の分かる指摘が出ない。項目の多いスキーマでは、値で検索して探すことになる。
+  $fieldIssues でも、読み取りのエラーは、子の定義の場所が付かない 1 件になる（定義の検査とメタスキーマの検証の違反には、item.name: … の形で場所が付く）。
+  原因（コードを読んだ範囲）: SchemaTreeParser.parseField は、項目の場所（sourcePath）を受け取っているが、エラーの文面には使っていない。
+  対応の候補: 読み取りのエラーの文面に、項目の場所（root.fields[0] か、キーの並び root.s）を付ける。定義の検査の文面（item.yaml [root.s]: …）と同じ形にそろえる。
+  確認の方法: 一時のワークスペースでの CLI の validate。画面では見ていない。
+features:
+  - S-04
+related:
+  - UX-395

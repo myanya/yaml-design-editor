@@ -1,0 +1,19 @@
+id: UX-437
+title: 使われている定義（definitions）の定義エラーが、場所の違う 3 件の読み込みエラーになる（definitions.スキーマ#名前・使う箇所・definitions.名前）
+status: todo
+kind: usability
+origin_on: 2026-12-07
+origin: 項目の default の点検（UX-394）のテストで、型の定義に書いた誤りの読み込みエラーの件数を確かめたとき（default に限らず、今までの定義の点検でも同じ）
+memo: |-
+  再現: スキーマ item の definitions に 旗: { type: string, minLength: 5, maxLength: 2 } と書き、root の項目で { key: f, type: 旗 } と使う。読み込みエラーが 3 件になる。
+    item.yaml [definitions.item#旗]: minLength が maxLength を超えています
+    item.yaml [root.f]: minLength が maxLength を超えています
+    item.yaml [definitions.旗]: minLength が maxLength を超えています
+  使っていない定義なら、item.yaml [definitions.旗] の 1 件だけになる。
+  原因（コードを読んだ範囲）: SchemaDefinitionChecks.issuesOf は、項目から参照を辿るときに、定義を「definitions.<スキーマ#名前>」の場所で点検し、
+  定義の一覧を回すときに「definitions.<名前>」の場所でもう一度点検する。場所の文字が違うので、同じ指摘が 1 件にまとまらない。使う箇所でも、解決した項目の制約を点検する。
+  影響: 誤りは 1 か所なのに、3 件に見える。件数が多いと、どこを直せばよいかが分かりにくい。
+  対応の候補: 参照を辿るときの場所を、定義の一覧と同じ書き方（自分のスキーマの定義なら definitions.<名前>）にそろえて、1 件にまとめる。使う箇所の指摘は、使う側で狭めた制約が原因のときだけにする。
+  確認の方法: 一時のワークスペースでの CLI の validate。画面では見ていない。
+features:
+  - S-04

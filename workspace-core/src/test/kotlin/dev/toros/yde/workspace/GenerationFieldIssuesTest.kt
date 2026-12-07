@@ -161,6 +161,35 @@ class GenerationFieldIssuesTest {
     }
 
     @Test
+    fun `項目の定義に書いた default は 定義の検査が 型と制約で点検する`() {
+        val prefix = "default が、この項目の型と制約に合いません: "
+        assertEquals(listOf(prefix + "「値」は整数である必要があります（現在値: abc）"), issues("field: { type: int, default: abc }"))
+        assertEquals(
+            listOf(prefix + "「初期値」の値「NOPE」は選択肢 [OPEN, DONE] に含まれていません"),
+            issues("field: { label: 初期値, type: enum, values: [OPEN, DONE], default: NOPE }"),
+        )
+        assertEquals(listOf(prefix + "「値」は 3 文字以内で入力してください（現在 6 文字）"), issues("field: { type: string, maxLength: 3, default: abcdef }"))
+        assertEquals(listOf(prefix + "「値」は 1 以上で入力してください（現在値: 0）"), issues("field: { type: int, min: 1, default: 0 }"))
+        assertEquals(emptyList(), issues("field: { type: int, min: 0, default: 3 }"))
+        // 子の定義の default には、項目からの相対の場所が付く
+        assertEquals(
+            listOf("item.n: " + prefix + "「n」は整数である必要があります（現在値: x）"),
+            issues("field: { type: array, item: { type: object, fields: [{ key: n, type: int, default: x }] } }"),
+        )
+        // 名前付きの型（schemas で渡した型）の制約でも点検する
+        assertEquals(
+            listOf(prefix + "「値」は 200 文字以内で入力してください（現在 201 文字）"),
+            issues("field: { type: common#title, default: ${"x".repeat(201)} }\n$common"),
+        )
+        // 定義に違反があるので、value は検証しない
+        assertEquals(listOf(prefix + "「値」は整数である必要があります（現在値: abc）"), issues("field: { type: int, default: abc }\nvalue: xyz"))
+        // 定義の検査が見ないもの: 警告だけの値（string の項目の配列）・実在しない日付（構造の検証の外）。こちらは、value に渡せば検証する
+        assertEquals(emptyList(), issues("field: { type: string, default: [a] }\nwarnings: true"))
+        assertEquals(emptyList(), issues("field: { type: date, default: 2026-02-30 }"))
+        assertEquals(listOf("「値」は日付として読めません（現在値: 2026-02-30）"), issues("field: { type: date }\nvalue: 2026-02-30"))
+    }
+
+    @Test
     fun `型は 渡した schemas と組込みの型だけで解決する`() {
         // 組込みの型（text・line・word）は解決できる
         assertEquals(1, issues("field: { type: word }\nvalue: a b").size, "空白を含む値は、1 語の型の違反")

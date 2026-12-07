@@ -1,6 +1,6 @@
 id: UX-394
 title: "スキーマの定義の検査が、項目の default を見ない（type が int の項目に default: abc と書いても読み込める）"
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-01
 origin: 変換の語 $fieldIssues を追加するときに、default をスキーマの定義の検査に追加するかを判断したとき
@@ -15,3 +15,9 @@ memo: |-
   確認の方法: CLI（一時のワークスペースで validate）。画面では見ていない。
 features:
   - S-04
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "スキーマの定義の検査（SchemaDefinitionChecks の checkDefault）で、項目の default を、その項目の構造の検証にかけ、エラーになる値を定義の誤り（読み込みエラー）にした。重さは「min が max を超えています」と同じ。文面は「item.yaml [root.n]: default が、この項目の型と制約に合いません: 「n」は整数である必要があります（現在値: abc）」の形（後ろは、構造の検証の文面のまま）。検証は、解決した項目（型の連鎖の制約と、使う側が狭めた制約を合わせたもの）1 つだけのスキーマから導出した構造のスキーマで行う（FieldDef の制約を読み直さない）。対象は、値を 1 つ書く基底の種類（string・int・number・boolean・enum・date・time・datetime・file）で、型・選択肢・文字数・数の範囲・pattern・日付と時刻の形を見る。オブジェクト型の項目を使う側で書き直した箇所も、合成した制約で点検する。点検しないもの: 式を受け取る項目（expression: true）と auto の項目の初期値、object・array・map・any の初期値、ref・id の初期値、必須（null・空文字は「値が無い」）、警告だけの値（string の項目の配列・マップ）、形には合うが実在しない日付（構造の検証の外）。日付の初期値に today のような特別な値は無い（SchemaScaffold・フォームの初期値・操作の受け取る値のどれも、書いた値をそのまま使う）ので、date の default: today は読み込みエラーになる。$fieldIssues は、同じ検査を使っているので、field に default を書けば違反として返る（子の定義には場所が付く）。既存の挙動の変更: 型と制約に合わない default を書いたスキーマは、変更前は読み込めていた。変更後は読み込みエラーになる（スキーマは割り当たるが、生成・操作・保存済みレポートは、読み込みエラーがある間は止まる）。設計画面では、初期値の欄に入力している途中（int の欄に - だけ、など）も「確認」に同じ指摘が出て、プレビューは作られない（ほかの定義の点検と同じ扱い。コードを読んで確かめた）。リポジトリ内のワークスペース（samples・templates・devtrack・test-fixtures・labs。スキーマの default は約 280 件）に、新しく読み込みエラーになる default は無く、validate の結果は変わらない。点検の時間は、初期値のある項目 1 つにつき 0.1〜0.2 ミリ秒（200 項目のスキーマで 15〜40 ミリ秒。samples/todos-sysdev のスキーマ 70 件の定義の検査は、合計 20〜40 ミリ秒）。操作の受け取る値（params）の default は対象外（UX-436）。テスト: SchemaDefaultChecksTest・GenerationFieldIssuesTest・仕様の例 EX-field-default-mismatch。確認の方法: テストと、一時のワークスペースでの CLI の validate。画面では見ていない。"
+    targets: FEATURES-S-04

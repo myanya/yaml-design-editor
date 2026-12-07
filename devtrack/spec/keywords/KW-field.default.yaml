@@ -5,7 +5,7 @@ group: presentation
 status: stable
 forms:
   - value: "任意の値"
-    meaning: "要素や文書を新しく作るときの初期値。"
+    meaning: "要素や文書を新しく作るときの初期値。値を 1 つ書く型（string・int・number・boolean・enum・date・time・datetime・file と、それらを基底にする型）の項目では、型と制約（選択肢・文字数・数の範囲・pattern・日付と時刻の形。型の連鎖と、使う側で狭めた制約を合わせたもの）に合わない値は、スキーマの読み込みエラーです（例 default が、この項目の型と制約に合いません: 「件数」は整数である必要があります（現在値: abc））。式を受け取る項目（expression: true）、auto の項目、object・array・map・any・ref・id の項目の初期値は点検しません。必須は使いません（null・空文字は「値が無い」）。"
 evidence:
   metaschema: "builtin-schemas/schema.yaml の definitions.field"
   reader: "semantic-core/schema/SchemaTreeParser.kt の parseField"

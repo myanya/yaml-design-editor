@@ -7,9 +7,12 @@ import dev.toros.yde.semantic.schema.FieldRole
 import dev.toros.yde.semantic.schema.FieldType
 import dev.toros.yde.semantic.schema.RelationDef
 import dev.toros.yde.semantic.schema.SchemaKind
+import dev.toros.yde.semantic.schema.SchemaTree
 import dev.toros.yde.semantic.schema.ValueFormat
 import dev.toros.yde.semantic.schema.globToRegex
+import dev.toros.yde.yaml.YamlIO
 import dev.toros.yde.yaml.structure.UnknownFieldsPolicy
+import dev.toros.yde.yaml.validate.Severity
 
 /** スキーマの定義の点検で見つかった誤り1件（path は、スキーマ文書の中の場所の表示）。 */
 data class SchemaIssue(val message: String, val path: String)
@@ -25,6 +28,12 @@ object SchemaDefinitionChecks {
 
     /** relation（関係名）を書ける項目の種類: 参照と、ID を持つ要素を書く項目（保有の名前。P40）。 */
     private val RELATION_TYPES = setOf(FieldType.REF, FieldType.ARRAY, FieldType.OBJECT, FieldType.MAP)
+
+    /** 初期値（default）を点検する基底の種類: 値を 1 つ書く種類のうち、ID に関わらないもの（[issuesOf] の checkDefault）。 */
+    private val DEFAULT_CHECKED_TYPES = setOf(
+        FieldType.STRING, FieldType.INT, FieldType.NUMBER, FieldType.BOOLEAN, FieldType.ENUM,
+        FieldType.DATE, FieldType.TIME, FieldType.DATETIME, FieldType.FILE,
+    )
 
     /** スキーマ置き場に書かれたスキーマの点検の結果を、読み込みエラーの文面にする（文面は、root にあったときと同じ）。 */
     fun loadErrors(written: List<WorkspaceSchema>, registry: Map<String, RelationDef>): List<String> {
@@ -311,19 +320,52 @@ object SchemaDefinitionChecks {
         }
 
         /**
+         * 初期値（default）の点検（UX-394）: 初期値が、その項目の構造の検証（型・選択肢・文字数・数の範囲・形式）のエラーになるなら、定義の誤りにする
+         * （新しい文書・要素に、そのまま入る値なので、書いた時点で、検証を通らない値だと分かる）。f は、解決した項目（型の連鎖の制約を合成したもの）。
+         * 検証は、この項目 1 つだけのスキーマから導出した構造のスキーマで行う（FieldDef の制約を、ここで読み直さない）。
+         * 点検しないもの:
+         * - 式を受け取る項目（expression）と、保存時に自動で入る値の項目（auto）の初期値: そのまま検証される値ではない
+         * - object・array・map（と any）の初期値: 中の項目の必須や、定義に無いキーまで見ることになり、書きかけの形を誤りにしてしまう
+         * - ref・id の初期値: 構造の検証は、ID の形しか見ない（参照先の存在は、文書の検証が見る）
+         * 必須（required・requiredFrom）は使わない（値が null・空文字の初期値は「値が無い」）。警告だけの値（string の項目の配列・マップ）は指摘しない。
+         * 日付・時刻が実在するか（2026-02-30）は、構造の検証ではなく文書の検証の検査なので、ここでは見ない。
+         */
+        val defaultErrors = HashMap<FieldDef, List<String>>()
+        fun checkDefault(f: FieldDef, path: String) {
+            val default = f.default ?: return
+            if (f.ref != null || f.expression || f.auto != null || f.type !in DEFAULT_CHECKED_TYPES) return
+            // 選択肢の無い enum と、読めない正規表現は、それぞれの点検が指摘する（初期値の指摘を重ねない）
+            if (f.type == FieldType.ENUM && f.values.isEmpty()) return
+            if (f.patterns.any { runCatching { Regex(it) }.isFailure }) return
+            val probe = f.copy(
+                key = f.key ?: "default", required = false, requiredFrom = null, typeName = null, lineage = emptyList(),
+                cases = emptyMap(), declarations = emptyList(),
+            )
+            val errors = defaultErrors.getOrPut(probe) {
+                val structures = DerivedStructures(SchemaTree(id, FieldDef(type = FieldType.OBJECT, fields = listOf(probe), definitionScope = id)))
+                runCatching { structures.validate(YamlIO.fromAny(mapOf(probe.key to default))) }.getOrDefault(emptyList())
+                    .filter { it.severity == Severity.ERROR }.map { it.message }.distinct()
+            }
+            errors.forEach { issues += SchemaIssue("default が、この項目の型と制約に合いません: $it", path) }
+        }
+
+        /**
          * 入れ物の型を使う側の点検（オブジェクト型。P33 第三弾）: 定義にあるキーを書き直した項目は「同じ項目を狭める」——
          * 型を書くなら定義側の型を狭めた型（基底の種類が同じで、連鎖に定義側の型を含む）であること・決まりは緩めないこと。
          * 足した項目（定義に無いキー）は普通の項目として点検する。同一性（entity）は型が持てば使う側では書けない。
          * 配列の要素・map の値にも同じ規則を当てる。
+         * merged は、使う側を定義に合成した項目（解決の結果）。書き直した項目の初期値は、合成した制約で点検する
+         * （使う側が狭めた制約に、定義の初期値が合わなくなる場合と、使う側の初期値が、定義の制約に合わない場合の両方）。
          */
         fun checkContainerNarrowing(
-            use: FieldDef, base: FieldDef, name: String, path: String, stack: Set<DefinitionKey>,
+            use: FieldDef, base: FieldDef, merged: FieldDef?, name: String, path: String, stack: Set<DefinitionKey>,
             checkField: (FieldDef, String, Set<DefinitionKey>) -> Unit,
         ) {
             if (use.entity != null && base.entity != null) {
                 issues += SchemaIssue("entity（同一性）は型「$name」に既にあるため書けません（entity.type は変えられません）", path)
             }
             val baseKeys = base.fields.associateBy { it.key }
+            val mergedKeys = merged?.fields.orEmpty().associateBy { it.key }
             use.fields.forEachIndexed { index, u ->
                 val childPath = "$path.${u.key ?: index}"
                 val d = u.key?.let { baseKeys[it] }
@@ -333,6 +375,8 @@ object SchemaDefinitionChecks {
                     return@forEachIndexed
                 }
                 val rd = tree.resolve(d) ?: d
+                val mergedChild = mergedKeys[u.key]?.let { tree.resolve(it) ?: it }
+                mergedChild?.let { checkDefault(it, childPath) }
                 if (u.typeGiven) {
                     val ru = tree.resolve(u) ?: u
                     val written = u.typeName ?: u.ref?.let { "\$$it" } ?: u.type.id
@@ -346,10 +390,11 @@ object SchemaDefinitionChecks {
                     if (u.ref == null) checkConstraints(u, childPath)
                 }
                 checkNarrowing(u, rd, DefinitionKey(name.substringBefore('#'), "${name.substringAfter('#')}.${u.key}"), childPath)
-                if (u.fields.isNotEmpty() || u.item != null || u.value != null) checkContainerNarrowing(u, rd, "$name.${u.key}", childPath, stack, checkField)
+                if (u.fields.isNotEmpty() || u.item != null || u.value != null) checkContainerNarrowing(u, rd, mergedChild, "$name.${u.key}", childPath, stack, checkField)
             }
-            use.item?.let { ui -> base.item?.let { di -> checkContainerNarrowing(FieldDef(fields = listOf(ui.copy(key = "item"))), FieldDef(fields = listOf((tree.resolve(di) ?: di).copy(key = "item"))), name, path, stack, checkField) } }
-            use.value?.let { uv -> base.value?.let { dv -> checkContainerNarrowing(FieldDef(fields = listOf(uv.copy(key = "value"))), FieldDef(fields = listOf((tree.resolve(dv) ?: dv).copy(key = "value"))), name, path, stack, checkField) } }
+            fun holder(f: FieldDef?, key: String): FieldDef? = f?.let { FieldDef(fields = listOf(it.copy(key = key))) }
+            use.item?.let { ui -> base.item?.let { di -> checkContainerNarrowing(holder(ui, "item")!!, holder(tree.resolve(di) ?: di, "item")!!, holder(merged?.item, "item"), name, path, stack, checkField) } }
+            use.value?.let { uv -> base.value?.let { dv -> checkContainerNarrowing(holder(uv, "value")!!, holder(tree.resolve(dv) ?: dv, "value")!!, holder(merged?.value, "value"), name, path, stack, checkField) } }
         }
 
         fun check(field: FieldDef, path: String, stack: Set<DefinitionKey>) {
@@ -375,9 +420,10 @@ object SchemaDefinitionChecks {
                         issues += SchemaIssue("displayはarray / map型でのみ使用できます", path)
                     }
                     checkConstraints(resolved, path)
+                    checkDefault(resolved, path)
                     val base = tree.resolve(target) ?: target
                     checkNarrowing(field, base, key, path)
-                    checkContainerNarrowing(field, base, key.toString(), path, stack) { f, p, s -> check(f, p, s) }
+                    checkContainerNarrowing(field, base, resolved, key.toString(), path, stack) { f, p, s -> check(f, p, s) }
                     if (field.entity != null && resolved.type != FieldType.OBJECT) {
                         issues += SchemaIssue("entity（同一性）は object でのみ使用できます", path)
                     }
@@ -386,6 +432,7 @@ object SchemaDefinitionChecks {
             }
             if (field.entity != null && field.type != FieldType.OBJECT) issues += SchemaIssue("entity（同一性）は object でのみ使用できます", path)
             checkConstraints(field, path)
+            checkDefault(field, path)
             if (field.cases.isNotEmpty() && field.type != FieldType.ENUM) {
                 issues += SchemaIssue("casesはenum型でのみ使用できます", path)
             }

@@ -1,0 +1,20 @@
+id: UX-436
+title: 操作の受け取る値（params）の default は、スキーマの定義の検査で点検されない（型と制約に合わない値でも読み込める）
+status: todo
+kind: spec
+origin_on: 2026-12-07
+origin: 項目の default をスキーマの定義の検査に追加したとき（UX-394）に、default を使うほかの場所を調べたとき
+memo: |-
+  再現: スキーマの actions の params に { key: amount, type: int, min: 1, default: abc } と書く。読み込みエラーにならない（スキーマ文書の検証の指摘も出ない）。
+  操作を実行して、amount を渡さなかったときに、受け取る値の検証（ActionPlanner の prepareActionParams）が、初めてエラーにする。
+  UX-394 で点検するようにしたのは、項目（root・definitions の fields / item / value / cases）の default だけ。params は、SchemaTreeParser.parseField で読むが、SchemaDefinitionChecks の項目の点検を通らない。
+  同じく対象外にしたもの（UX-394 の記録に書いた）:
+    - object・array・map の項目の default（中の項目の型・必須を見ない。書きかけの形を誤りにしないため）
+    - 形には合うが実在しない日付・時刻の default（2026-02-30。構造の検証の外。文書の検証の検査 CodedDocumentChecks.valueIssues が見る）
+    - ref・id の項目の default
+  対応の候補: params の default を、項目と同じ点検（checkDefault）にかける。object・array・map と、実在しない日付は、指摘の重さ（読み込みエラーか、スキーマ文書の警告か）を決めてから行う。
+  確認の方法: 一時のワークスペースでの CLI の validate。画面では見ていない。
+features:
+  - S-04
+related:
+  - UX-394

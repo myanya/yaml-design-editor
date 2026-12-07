@@ -1,0 +1,23 @@
+id: EX-field-default-mismatch
+title: "項目の制約に合わない default を書いたスキーマは、読み込みエラーになる"
+area: schema
+compare_with: [EX-field-min-max]
+illustrates: [KW-field.default]
+files:
+  - path: ".yde/schemas/task.yaml"
+    text: |-
+      id: task
+      match: "tasks/*.yaml"
+      root:
+        type: object
+        fields:
+          - { key: id, type: id, required: true }
+          # 初期値は、新しい文書にそのまま入る。範囲の外の値は、書いた時点で誤り
+          - { key: points, label: ポイント, type: int, min: 1, max: 5, default: 8 }
+  - path: "tasks/a.yaml"
+    text: |-
+      id: TASK-1
+      points: 3
+expect:
+  result: schema-error
+  message: "default が、この項目の型と制約に合いません: 「ポイント」は 5 以下で入力してください（現在値: 8）"

@@ -21,7 +21,7 @@
 | `BehaviorRuntime` | workspace-core/workspace/BehaviorRuntime.kt | 既存の `SemanticRules` による State 4 値判定と Action / Event の前後差分の Lifecycle 照合（S-29・S-31） |
 | `BehaviorImpact` | workspace-core/workspace/BehaviorImpact.kt | Action の直接変更から参照・保有を介する State 影響候補の抽出（S-30） |
 | `WorkspaceReader` | workspace-core | スキーマ文書・組込みスキーマ・derive の展開を読み込み、スキーマの定義の点検を読み込みエラーへ足す（`buildSchemas`） |
-| `SchemaDefinitionChecks` | workspace-core/workspace/SchemaDefinitionChecks.kt | スキーマの定義の点検（種別ごとに書けるもの・型と制約の食い違い・`$ref` の参照先・cases・フェーズ・`filePattern`）と宣言のない関係名の点検 |
+| `SchemaDefinitionChecks` | workspace-core/workspace/SchemaDefinitionChecks.kt | スキーマの定義の点検（種別ごとに書けるもの・型と制約の食い違い・初期値 `default` が型と制約に合うこと・`$ref` の参照先・cases・フェーズ・`filePattern`）と宣言のない関係名の点検 |
 | `BuiltinSchemas` / `BuiltinSchemaResources` | schema/BuiltinSchemas.kt・workspace-core 資源 `builtin-schemas/` | 予約ディレクトリ用の組込みスキーマ（メタスキーマ `builtin-schema`・`builtin-relations`・`builtin-view`・`builtin-activity` ほか） |
 | `PhasesDef` / `currentPhaseIndex` / `requiredAt` / `PhaseProgress` | semantic-core/schema/ | フェーズの宣言・文書の現在フェーズ・フェーズ考慮の実効必須・記入の進み具合 |
 | `StructureSchema` / `StructureField` / `StructureParser` / `StructureValidator` | yaml-core/structure/ | 最小の構造のスキーマとその検証 |
@@ -82,6 +82,9 @@
 - **循環**: 定義自身の `ref` を辿って戻る循環は定義の点検（`SchemaTree.typeChainCycle`）が誤りにする。object の再帰は `fields` / `item` / `value` を通るので循環にならない。
 - **狭める合成**（`SchemaTree.narrow`）: 最小は大きい方・最大は小さい方・形式は重ねる（`patterns`＝全てに一致）・選択肢は部分集合・`cases` は定義に無いときだけ・参照の絞り込みは層を重ねる（`idPatternLayers`。全ての層に合う ID だけ）・範囲は共通部分・未定義の項目の扱いは厳しい方。
 - 表示のヒントと `default` は使う側が優先。緩める書き方は `SchemaDefinitionChecks.checkNarrowing` が定義エラーにし、合成は誤りがあっても広がらない向きに倒す。
+- 初期値 `default` は、合成した項目（型の連鎖の制約と、使う側が狭めた制約を合わせたもの）の構造の検証でエラーになれば、定義エラーにする（`SchemaDefinitionChecks` の `checkDefault`）。
+  検証は、その項目 1 つだけのスキーマから導出した構造スキーマで行い、`FieldDef` の制約を点検の側で読み直さない。対象は、値を 1 つ書く基底の種類（string・int・number・boolean・enum・date・time・datetime・file）。
+  式を受け取る項目（`expression`）・保存時に自動で入る値の項目（`auto`）・object / array / map / any・ref / id の初期値は点検しない。必須は使わず、警告だけの値と、実在しない日付（文書の検証の検査）も指摘しない。
 - **構造スキーマへの展開**: 導出（`DerivedStructures`）はスカラーの連鎖を導出の前に解決し、基底の種類と合成した制約を項目に展開する。コンテナの定義への参照は、追加の無い利用箇所なら `$ref` のまま（再帰のため）、項目を追加・上書きした利用箇所なら合成した中身を展開する（再帰の閉じ方は「構造スキーマの導出」）。yaml-core は型の名前を知らず、追加したのは形式の一覧（`StructureField.patterns`）だけ。
 - **意味の基底型の直列化**: `id` / `ref` は `word`（空白なし）で、導出が同じ形式を足す。`date` / `time` / `datetime` は正準の形（`ValueSemantics.canonicalPattern`）を足した `string`。存在の検証はコードの検査 `value`（`CodedDocumentChecks.valueIssues`）が行う。
 - **ファイルの場所（`file`）**も `string` のままで、書き方の判別と正規化は `FilePath`、許す拡張子は `FieldDef.extensions`（狭める制約）、存在と許可はコードの検査 `fileIssues`。

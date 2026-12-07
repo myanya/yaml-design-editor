@@ -139,6 +139,32 @@ id: TASK-1
 due: 2026-02-30
 ```
 
+## 項目の制約に合わない default を書いたスキーマは、読み込みエラーになる
+
+- ID: EX-field-default-mismatch
+- 示す仕様: KW-field.default
+- 結果: スキーマの読み込みの誤りになる（文面に「default が、この項目の型と制約に合いません: 「ポイント」は 5 以下で入力してください（現在値: 8）」を含む）
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    # 初期値は、新しい文書にそのまま入る。範囲の外の値は、書いた時点で誤り
+    - { key: points, label: ポイント, type: int, min: 1, max: 5, default: 8 }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+points: 3
+```
+
 ## enum の項目に、values に無い値を書くとエラーになる
 
 - ID: EX-field-enum-values
