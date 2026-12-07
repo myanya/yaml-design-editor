@@ -953,23 +953,35 @@ class TodosFieldCorrectionsTest {
         // 項目（FLD-）の値の制約: basic-entities の検査（checks）が止める。値の種類が合わない属性は、ほかの検査（緩い値・基底の種類）を重ねて報告しない
         for ((change, attribute, expected) in listOf(
             Triple("FLD-todo.title, set: {maxLength: [1]}", "maxLength", number),
-            Triple("FLD-todo.title, set: {maxLength: abc}", "maxLength", number),
             Triple("FLD-todo.title, set: {maxLength: '50'}", "maxLength", number),
             Triple("FLD-todo.title, set: {minLength: {a: 1}}", "minLength", number),
             Triple("FLD-todo.title, set: {min: null}", "min", number),
-            Triple("FLD-todo.title, set: {max: ''}", "max", number),
+            Triple("FLD-todo.title, set: {max: [10]}", "max", number),
             Triple("FLD-todo.title, set: {pattern: [a]}", "pattern", text),
             Triple("FLD-todo.title, set: {pattern: 5}", "pattern", text),
             Triple("FLD-todo.title, set: {pattern: ''}", "pattern", text),
             Triple("FLD-todo.title, set: {format: [a]}", "format", text),
             Triple("FLD-todo.title, set: {format: null}", "format", text),
             Triple("FLD-todo.title, set: {required: [true]}", "required", flag),
-            Triple("FLD-todo.title, set: {required: abc}", "required", flag),
-            Triple("FLD-todo.title, set: {required: 'true'}", "required", flag),
+            Triple("FLD-todo.title, set: {required: {a: true}}", "required", flag),
             Triple("FLD-todo.title, set: {required: null}", "required", flag),
         )) {
             val plan = plan(dir, "[{id: BDEC-900, target: $change, reason: 検査}]")
             assertEquals(listOf(stopped("basic-entities", "FLD-todo.title", attribute, expected)), plan.errors, change)
+            assertTrue(plan.transaction.operations.isEmpty(), change)
+        }
+        // 真偽値・数で書く値に書いた、種類の違う値 1 つ（文字・空文字・引用符を付けた真偽値）は、入力のスキーマ（set の値の型）が先に止める。
+        // basic-entities・basic-operations の検査には届かない（入力バリデーションで止まるので、どの部分生成でも止まる。下の「set のキーと値の型は…」）
+        fun typed(key: String, message: String) = "basic-document-input-gate.input: \$validate: 検査に失敗しました\ndesign/basic/inputs/decisions.yaml:[decisions, 4, set, $key]: $message"
+        for ((change, key, message) in listOf(
+            Triple("FLD-todo.title, set: {maxLength: abc}", "maxLength", "「最大の長さ」は数値である必要があります（現在値: abc）"),
+            Triple("FLD-todo.title, set: {max: ''}", "max", "「最大」は数値である必要があります（現在値: ）"),
+            Triple("FLD-todo.title, set: {required: abc}", "required", "「必須」は真偽値である必要があります（現在値: abc）"),
+            Triple("FLD-todo.title, set: {required: 'true'}", "required", "「必須」は真偽値である必要があります（現在値: true）"),
+        )) {
+            val plan = plan(dir, "[{id: BDEC-900, target: $change, reason: 検査}]")
+            assertEquals(typed(key, message), plan.errors.firstOrNull(), change)
+            assertTrue(plan.errors.drop(1).all { "依存先の生成が成功していません（" in it }, "$change: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty(), change)
         }
         // 名称・説明・区分（FLD-・ENT-・CLS-・OPS-）: 入力バリデーションが止める
@@ -986,19 +998,130 @@ class TodosFieldCorrectionsTest {
             val errors = plan(dir, "[{id: BDEC-900, target: $change, reason: 検査}]").errors
             assertTrue(errors.any { it.startsWith("basic-document-input-gate") && expected in it }, "$change: $errors")
         }
-        // 操作と入力（ACT-・PRM-）: 配列とマップも、種類の違う値 1 つも、basic-operations の検査（checks）が止める
-        // （個別のオーバーライドの一覧は、種類の違う対象を並べるので、set の値の種類を、入力のスキーマでは決められない）
+        // 操作と入力（ACT-・PRM-）: 配列とマップと、文字で書く値の違いは、basic-operations の検査（checks）が止める
+        // （真偽値・数で書く値に書いた、種類の違う値 1 つは、項目と同じく、入力のスキーマが先に止める）
         for ((change, target, attribute, expected) in listOf(
             listOf("PRM-register-todo.title, set: {maxLength: [200]}", "PRM-register-todo.title", "maxLength", number),
             listOf("PRM-register-todo.title, set: {pattern: [a]}", "PRM-register-todo.title", "pattern", text),
             listOf("PRM-register-todo.title, set: {required: {a: 1}}", "PRM-register-todo.title", "required", flag),
             listOf("PRM-register-todo.title, set: {label: [a]}", "PRM-register-todo.title", "label", "文字で書きます（数・真偽値・配列・マップ・null は書けません）"),
             listOf("ACT-register-todo, set: {description: {a: 1}}", "ACT-register-todo", "description", "文字で書きます（数・真偽値・配列・マップ・null は書けません）"),
-            listOf("PRM-register-todo.title, set: {maxLength: abc}", "PRM-register-todo.title", "maxLength", number),
+            listOf("PRM-register-todo.title, set: {maxLength: '50'}", "PRM-register-todo.title", "maxLength", number),
         )) {
             operationCorrections(dir, "[{id: BDEC-900, target: $change, reason: 検査}]")
             assertEquals(listOf(stopped("basic-operations", target, attribute, expected)), plan(dir, "[]", target = "basic-operations").errors, change)
         }
+        operationCorrections(dir, "[{id: BDEC-900, target: PRM-register-todo.title, set: {maxLength: abc}, reason: 検査}]")
+        assertEquals(typed("maxLength", "「最大の長さ」は数値である必要があります（現在値: abc）"), plan(dir, "[]", target = "basic-operations").errors.firstOrNull())
+    }
+
+    @Test
+    fun `set のキーと値の型は 入力のスキーマが止め 検証でも どの部分生成でも 同じ入力が止まる`() = copy { dir ->
+        val file = TodosSysdevFiles.DECISIONS
+        fun listed(entries: List<String>) = entries.mapIndexed { index, entry -> "{id: BDEC-9${"%02d".format(index + 1)}, target: $entry, reason: 検査}" }.joinToString(", ", "[", "]")
+        fun gate(plan: dev.toros.yde.workspace.GenerationPlan) = plan.errors.filter { it.startsWith("basic-document-input-gate") }.joinToString("\n")
+            .also { assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString()) }
+        // 検証（yde validate と同じ検査。生成を通さない）の、個別のオーバーライドのファイルのエラー
+        fun validated() = TodosSysdevFiles.validationErrors(FileSystemDocumentStore(dir), dir).filter { it.startsWith("$file:") }
+        assertEquals(emptyList(), validated(), "サンプルのままなら、指摘は無い")
+        // (1) 真偽値・数で書く値に書いた、種類の違う値。操作の入力（PRM-）も、項目（FLD-）も、set の値の型が止める。
+        // 操作のレコードを作らない部分生成（basic-entities・basic-classes など）でも、検証でも止まる（6-2 より前の、操作の入力と同じ範囲）
+        val typed = listOf(
+            Triple("PRM-register-todo.title, set: {maxLength: abc}", "maxLength", "「最大の長さ」は数値である必要があります（現在値: abc）"),
+            Triple("PRM-register-todo.details, set: {required: 'yes'}", "required", "「必須」は真偽値である必要があります（現在値: yes）"),
+            Triple("PRM-register-todo.due, set: {multiline: abc}", "multiline", "「複数行」は真偽値である必要があります（現在値: abc）"),
+            Triple("PRM-edit-todo.summary, set: {min: abc}", "min", "「最小」は数値である必要があります（現在値: abc）"),
+            Triple("PRM-cancel-todo.reason, set: {max: abc}", "max", "「最大」は数値である必要があります（現在値: abc）"),
+            Triple("PRM-complete-todo.result, set: {minLength: abc}", "minLength", "「最小の長さ」は数値である必要があります（現在値: abc）"),
+            Triple("PRM-edit-todo.title, set: {multiline: 'true'}", "multiline", "「複数行」は真偽値である必要があります（現在値: true）"),
+            Triple("FLD-todo.title, set: {maxLength: abc}", "maxLength", "「最大の長さ」は数値である必要があります（現在値: abc）"),
+            Triple("FLD-todo.summary, set: {required: 'true'}", "required", "「必須」は真偽値である必要があります（現在値: true）"),
+        )
+        for (target in listOf(null, "basic-entities", "basic-classes", "basic-operations", "basic-screens", "basic-messages")) {
+            val stopped = gate(plan(dir, listed(typed.map { it.first }), target = target))
+            typed.forEachIndexed { index, (entry, key, message) ->
+                assertTrue("$file:[decisions, ${4 + index}, set, $key]: $message" in stopped, "$target・$entry: $stopped")
+            }
+        }
+        validated().let { errors ->
+            typed.forEachIndexed { index, (entry, key, message) -> assertTrue("$file:decisions[${4 + index}].set.$key: $message" in errors, "$entry: $errors") }
+        }
+        // (2) 知らないキーと、ほかの種類のキー。set に並べたキー（すべての種類の合併）に無いキーは「スキーマに定義されていない項目」、
+        // 対象の種類に無いキーは、種類ごとの条件（set-fits-…）が、検証でも止める（生成では、行の検査も、属性の名前を示して止める）
+        val keys = listOf(
+            "FLD-todo.title, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "ENT-todo, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "CLS-master, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "OPS-todo.register-todo, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "ACT-register-todo, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "PRM-register-todo.title, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "SCR-todo-dashboard, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "FLT-todo-dashboard.category, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "SEC-todo-dashboard.all, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "BTN-todo.edit-todo, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "MSG-complete-todo.no-open-task, set: {foo: 1}" to "スキーマに定義されていない項目です: foo",
+            "ENT-todo, set: {maxLength: 5}" to "オーバーライド BDEC-912 の set に、エンティティ（ENT-）では置き換えられない属性があります。エンティティで置き換えられるのは、label・description・entityClass（区分の割当）です",
+            "FLD-todo.title, set: {multiline: true}" to "オーバーライド BDEC-913 の set に、項目（FLD-）では置き換えられない属性があります",
+            "FLD-todo.title, set: {entityClass: CLS-master}" to "オーバーライド BDEC-914 の set に、項目（FLD-）では置き換えられない属性があります",
+            "FLD-todo.title, set: {type: TYP-common.文章}" to "オーバーライド BDEC-915 は受け付けません。項目の型（参照先 type・基底の種類 base）の変更は、オーバーライドではなく、業務モデル（.yde/schemas/business）を直します",
+            "CLS-master, set: {entityClass: CLS-master}" to "オーバーライド BDEC-916 の set に、区分（CLS-）・エンティティの操作（OPS-）では置き換えられない属性があります。置き換えられるのは、label・description です",
+            "OPS-todo.register-todo, set: {required: true}" to "オーバーライド BDEC-917 の set に、区分（CLS-）・エンティティの操作（OPS-）では置き換えられない属性があります",
+            "ACT-register-todo, set: {maxLength: 5}" to "操作（ACT-）で置き換えられるのは、名称・説明・入力の送り方です（入力の制約と選択肢は、入力 PRM- を対象にします）",
+            "ACT-register-todo, set: {url: /x}" to "オーバーライド BDEC-919 の set に、操作（ACT-）・操作の入力（PRM-）では置き換えられない属性があります",
+            "PRM-register-todo.title, set: {submit: x}" to "入力の送り方（submit）は、操作（ACT-）を対象にします",
+            "PRM-register-todo.title, set: {unique: true}" to "オーバーライド BDEC-921 の set に、操作（ACT-）・操作の入力（PRM-）では置き換えられない属性があります",
+            "SCR-todo-dashboard, set: {maxLength: 5}" to "オーバーライド BDEC-922 の set に、画面（SCR-）・絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）では置き換えられない属性があります",
+            "FLT-todo-dashboard.category, set: {url: /x}" to "絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）で置き換えられるのは、名称だけです",
+            "SEC-todo-dashboard.all, set: {text: x}" to "オーバーライド BDEC-924 の set に、画面（SCR-）・絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）では置き換えられない属性があります",
+            "BTN-todo.edit-todo, set: {submit: x}" to "オーバーライド BDEC-925 の set に、画面（SCR-）・絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）では置き換えられない属性があります",
+            "MSG-complete-todo.no-open-task, set: {label: x}" to "オーバーライド BDEC-926 の set に、メッセージ（MSG-）では置き換えられない属性があります。メッセージで置き換えられるのは、text（テキスト）です",
+            "TYP-text, set: {maxLength: 5}" to "オーバーライド BDEC-927 は受け付けません。型（TYP-）の制約と説明は、オーバーライドではなく、業務モデル（.yde/schemas/business）を直します",
+            "CRUD-todo.register-todo, set: {label: x}" to "オーバーライド BDEC-928 は受け付けません。書込（CRUD-）には、置き換えられる属性がありません",
+        )
+        assertEquals(28, keys.size)
+        plan(dir, listed(keys.map { it.first }), target = "basic-classes").let { plan ->
+            val lines = gate(plan).lines()
+            keys.forEachIndexed { index, (entry, message) ->
+                assertTrue(lines.any { it.startsWith("$file:[decisions, ${4 + index}") && message in it }, "$entry: $lines")
+            }
+            // 生成では、行の検査（スキーマ basic-input-gate）も、属性の名前を示して止める（同じ入力が 2 行になる）
+            assertTrue(lines.any { it.startsWith("input-gate.yaml:") && "オーバーライド BDEC-922（対象 SCR-todo-dashboard の maxLength）は、未対応の属性です" in it }, lines.toString())
+        }
+        validated().let { errors ->
+            keys.forEachIndexed { index, (entry, message) ->
+                assertTrue(errors.any { it.startsWith("$file:decisions[${4 + index}]") && message in it }, "$entry: $errors")
+            }
+        }
+        // (3) 対象の種類に合うキーだけなら、検証は、どの種類でも指摘しない（種類ごとの条件が、正しいキーを止めない）
+        val valid = listOf(
+            "ENT-tag, set: {label: 札, description: 説明, entityClass: CLS-master}",
+            "FLD-todo.summary, set: {label: 概要, description: 説明, required: true, default: なし, minLength: 1, maxLength: 50, pattern: '.*', format: text, unique: false}",
+            "FLD-todo.priority, set: {values: [HIGH, LOW]}", "FLD-todo-task.sort, set: {min: 1, max: 10}",
+            "CLS-master, set: {label: マスタ, description: 説明}", "OPS-todo.register-todo, set: {label: 登録, description: 説明}",
+            "ACT-edit-todo, set: {label: 編集, description: 説明, submit: 保存}",
+            "PRM-register-todo.summary, set: {label: 概要, description: 説明, required: true, default: なし, minLength: 1, maxLength: 50, pattern: '.*', format: text, multiline: true, initial: なし}",
+            "PRM-register-todo.priority, set: {values: [HIGH, LOW]}", "PRM-add-todo-task.sort, set: {min: 1, max: 10}",
+            "SCR-todo, set: {label: 詳細, description: 説明, url: /todos-x}", "SCR-complete-todo, set: {executeRequest: POST /x, backRequest: POST /y}", "SCR-complete-todo.input, set: {request: GET /x}",
+            "FLT-todo-dashboard.category, set: {label: 分類}", "SEC-todo-dashboard.all, set: {label: すべて}", "BTN-todo.edit-todo, set: {label: 直す}",
+            "MSG-complete-todo.no-open-task, set: {text: 未完了の作業があります。}",
+        )
+        decisions(dir).entities = listed(valid)
+        writeDecisions(dir)
+        assertEquals(emptyList(), validated())
+        // (4) 空の set。対象が在っても無くても、検証でも、どの部分生成でも止まる（対象の無いオーバーライドが、何も言われずに通ることはない）
+        val empty = listOf("MSG-nothing, set: {}", "FLD-todo.title, set: {}", "SCR-todo-dashboard, set: {}", "TYP-text, set: {}", "CRUD-nothing, set: {}")
+        for (target in listOf(null, "basic-messages")) {
+            val lines = gate(plan(dir, listed(empty), target = target)).lines()
+            empty.forEachIndexed { index, entry ->
+                assertTrue(lines.any { it.startsWith("$file:[decisions, ${4 + index}]: オーバーライド BDEC-90${index + 1} の set が空です。置き換える属性を 1 つ以上書きます") }, "$target・$entry: $lines")
+            }
+        }
+        validated().let { errors ->
+            empty.forEachIndexed { index, entry -> assertTrue(errors.any { it.startsWith("$file:decisions[${4 + index}]: オーバーライド BDEC-90${index + 1} の set が空です") }, "$entry: $errors") }
+        }
+        // 直した後は、何も止まらない
+        assertEquals(emptyList(), plan(dir, "[]", target = "basic-classes").errors)
+        assertEquals(emptyList(), validated())
     }
 
     @Test

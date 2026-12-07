@@ -1,6 +1,12 @@
 package dev.toros.yde.app.core
 
+import dev.toros.yde.app.schema.BuiltinSchemas
+import dev.toros.yde.workspace.DocumentStore
+import dev.toros.yde.workspace.WorkspaceCheckRunner
+import dev.toros.yde.workspace.WorkspaceReader
+import dev.toros.yde.workspace.layout.WorkspaceLayout
 import dev.toros.yde.yaml.YamlIO
+import dev.toros.yde.yaml.model.pretty
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -28,6 +34,18 @@ internal object TodosSysdevFiles {
             val target = destination.resolve(root.relativize(source))
             Files.createDirectories(target.parent)
             Files.copy(source, target)
+        }
+    }
+
+    /**
+     * ワークスペース全体の検証（`yde validate` と同じ検査）のエラー。1 件は「文書:場所: 文面」の形（例 `design/basic/inputs/decisions.yaml:decisions[4].set.maxLength: …`）。
+     * 生成（`Generators.plan`）を通さないので、入力バリデーション（生成の定義）の検査は含まない。入力のスキーマだけで指摘されることを確かめるときに使う。
+     */
+    fun validationErrors(store: DocumentStore, root: Path): List<String> {
+        val ws = WorkspaceReader.load(store, builtins = BuiltinSchemas.kernelSchemas(WorkspaceLayout.of(root)))
+        check(ws.schemaErrors.isEmpty()) { ws.schemaErrors.toString() }
+        return WorkspaceCheckRunner.validateAll(ws).flatMap { (doc, validation) ->
+            validation.issues.filter { it.severity.name == "ERROR" }.map { "${doc.value}:${it.path.pretty()}: ${it.message}" }
         }
     }
 

@@ -291,15 +291,16 @@ ID 付きレコードについて決めたこと:
 |---|---|---|
 | ID の形が違う（`DCOR-001` など）・ID が文字でない（`id: [DDEC-900]`）・同じ ID が 2 つ・対象にできない種類の ID（知らない接頭辞。`ENC-`・基本設計の `ENT-` など）・一覧のキーが違う（`corrections`）・`set` に無いキー | 入力バリデーション `detail-document-input-gate` の、ファイル全体の検証（スキーマ `detail-decisions`。ID の形 `^DDEC-\S+$`・条件 `text-id`・`no-dcor-id`・対象の形・`unknownFields: error`） | 書いたファイルと場所（`design/detail/inputs/decisions.yaml:[decisions, n, …]`）。`DCOR-` の ID は、「DDEC-… で書きます」を添える |
 | テーブルの種類の、レコードの ID・出どころ・並び・基本設計から届く値（`source`・`seq`・`maxLength` など） | 同上（`set` に無いキーとして止まり、条件 `table-keeps-identity`・`table-keeps-basic-values` が、直す場所を示す） | 同上 |
-| テーブルの種類の、対象の種類に合わないキー（`TBL-` に `sqlType`、`FK-` に `columns` など。ほかの種類では書けるキー） | 入力バリデーション `detail-document-input-gate` の検査（`checks`。規則 `table-attribute`。種類ごとの、置き換えられる属性の一覧） | `detail-document-input-gate: オーバーライド DDEC-…（対象 … の …）は、置き換えられない属性です。…で置き換えられるのは、…です` |
-| ほかの種類の、対象の種類に合わないキー（`SES-` に `class` など） | その種類のレコードを作る変換定義（置き換えられるキーの一覧） | その変換定義のエラー（オーバーライドの ID を示す） |
+| 対象の種類に合わないキー（`TBL-` に `sqlType`、`FK-` に `columns`、`SES-` に `class` など。ほかの種類では書けるキー） | 同上（スキーマ `detail-decisions` の、種類ごとの条件 `set-fits-<種類>`。その種類で置き換えられないキーが、`set` に無いことを求める）。テーブルの種類でない種類（`ENM-`〜`SES-`）は、その種類のレコードを作る変換定義も、置き換えられるキーの一覧で検査する（入力バリデーションが先に止めるので、通常は届かない） | `design/detail/inputs/decisions.yaml:[decisions, n]: オーバーライド DDEC-… の set に、…（XXX-）では置き換えられない属性があります。…で置き換えられるのは、…です` |
+| 値の種類の誤り（文字で書く値の配列・マップ・数・真偽値、真偽値で書く `notNull`・`unique` の文字・数・配列・マップ。`notNull: maybe`・`name: [a, b]` など）と、空の `set`（`set: {}`） | 同上（`set` の項目の型 boolean と、条件 `text-set-<キー>`・`flag-set-<キー>`・`set-not-empty`） | `design/detail/inputs/decisions.yaml:[decisions, n, set, notNull]: 「NOT NULL」は真偽値である必要があります（現在値: maybe）`、`…[decisions, n]: オーバーライド DDEC-… の名前（set.name）は、文字で書きます…`、`…の set が空です。置き換える属性を 1 つ以上書きます…` |
 | 存在しない対象（`COL-todo.nothing` など） | その種類のレコードを作る変換定義の `$compose`（テーブルの種類は `detail-tables`） | `…: 変更対象「…」が今回の導出・追加にありません（根拠: DDEC-…）` |
 | 先頭の `inputId` が `INPUT-detail-decisions` でない・ファイルが無い | 入力バリデーション `detail-document-input-gate` の検査（`checks` の `$fail`） | `detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません。…` |
-| テーブルの種類の、値の型の誤り（`notNull: maybe`・`onDelete: wrong`）と、存在しない参照先（`sqlType: SQL-nothing`・索引の `columns` の `COL-nothing`） | 確定の後の検証 `system-final`（オーバーライドの後のテーブルのレコードを、スキーマ `detail-table-list` と ID 参照で検証する） | `system-final.input: … design/detail/final/tables.yaml:[…]` |
+| テーブルの種類の、値の中身の誤り（選択肢に無い値 `onDelete: wrong`）と、存在しない参照先（`sqlType: SQL-nothing`・索引の `columns` の `COL-nothing`） | 確定の後の検証 `system-final`（オーバーライドの後のテーブルのレコードを、スキーマ `detail-table-list` と ID 参照で検証する） | `system-final.input: … design/detail/final/tables.yaml:[…]` |
 | Java の型と合わない SQL の型（`SQL-boolean` に `sql: VARCHAR`）・カラム名の重なり | 行モデルのプログラム設計 `application-data-model` の検証 | `application-data-model: …` |
 
 - 入力バリデーションは、詳細設計のレコードを作る定義すべてが依存するので、部分生成（例 `generate <ws> detail-session`）でも止まる。`system-final` は、全体の生成と、`system-final` を含む部分生成で実行される。
-- `set` の形は 1 つで、対象の種類では切り替えられない（UX-423）。そのため、テーブルの種類の、対象に合わないキーは、`./yde validate` では指摘されず、生成の入力バリデーションで止まる。`set` に無いキーと、ID・対象の形は、`./yde validate` でも指摘される。
+- `set` は、すべての種類のキーを並べた 1 つの object（`unknownFields: error`）で、種類ごとの絞り込みは、スキーマの条件（`set-fits-<種類>`）で書く。入力のスキーマだけで決まるので、`set` のキー・値の種類・空の `set`・ID と対象の形は、`./yde validate` でも、どの部分生成でも、同じ範囲が指摘される（基本設計のオーバーライドと同じ形）。
+  対象の種類を増やすとき・置き換えられる属性を増やすときは、`set` の項目と、その種類の条件 `set-fits-<種類>`（ほかの種類の条件の「書けないキー」の一覧にも、増やしたキーを書く）と、値の種類の条件（`text-set-<キー>`・`flag-set-<キー>`）を一緒に直す。
 - ID を読めない要素（`id` が文字でない）は、1 件ずつ読むビューの行にならないので、ファイル全体の検証で止める。`inputId` を読めないと、ファイル全体の検証が行われないので、検査で止める（UX-424。基本設計の UX-411 と同じ対処）。
   方式の指定（`design/detail/inputs/specifications.yaml`。`DSPC-`。先頭は `inputId: INPUT-detail-specifications`）も、同じ 2 つで止める（スキーマ `detail-specifications` の条件 `text-id`・`text-rule`・`text-target`・`text-reason`）。
 - 古い場所のファイル（`design/detail/inputs/tables/corrections.yaml`）は、どのスキーマにも一致しないので、置いても、検証も適用もされない（何も指摘されない。UX-425）。

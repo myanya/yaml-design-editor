@@ -237,18 +237,26 @@ class TodosSystemDocumentsTest {
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
             assertEquals(before, input.read(id)?.text)
         }
-        // テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）へのオーバーライドは、入力バリデーションが set のキーだけを絞る。
-        // 値の型の誤りと存在しない参照先は、入力のスキーマでは止まらない。
+        // テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）へのオーバーライドは、入力バリデーションが、set のキーと値の種類（文字・真偽値）を絞る。
+        // 値の中身（選択肢に無い値・存在しない参照先）は、入力のスキーマでは止まらない。
         // オーバーライドの後のテーブルの確定値の検証（system-final）が、生成の定義のエラーとして止める
         val tableCases = listOf(
-            "{id: DDEC-901, target: COL-category.name, set: {notNull: maybe}, reason: 検証}" to "maybe",
             "{id: DDEC-901, target: COL-todo.title, set: {sqlType: SQL-nothing}, reason: 検証}" to "SQL-nothing",
+            "{id: DDEC-901, target: FK-fk_todo_category, set: {onDelete: wrong}, reason: 検証}" to "wrong",
         )
         for ((correction, expected) in tableCases) {
             val input = store()
             input.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [$correction]\n")
             val plan = Generators.plan(WorkspaceSession(input))
             assertTrue(plan.errors.any { it.startsWith("system-final") && "design/detail/final/tables.yaml" in it && expected in it }, "$correction: ${plan.errors}")
+            assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
+        }
+        // 真偽値で書く値に書いた、種類の違う値（notNull: maybe）は、入力のスキーマ（set の値の型）が先に止める（system-final には届かない）
+        store().also { it.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-901, target: COL-category.name, set: {notNull: maybe}, reason: 検証}]\n") }.let { input ->
+            val plan = Generators.plan(WorkspaceSession(input))
+            assertTrue(plan.errors.any { it.startsWith("detail-document-input-gate") &&
+                "design/detail/inputs/decisions.yaml:[decisions, 0, set, notNull]: 「NOT NULL」は真偽値である必要があります（現在値: maybe）" in it }, plan.errors.toString())
+            assertTrue(plan.errors.none { it.startsWith("system-final.input") }, plan.errors.toString())
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
         }
         // 操作の項目へのオーバーライド: 無い対象・入力以外の項目・書けないキー・識別する値・振る舞い・対象に合わないキーは、どれも止める
@@ -355,17 +363,18 @@ class TodosSystemDocumentsTest {
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
         }
         val listed = "design/detail/inputs/decisions.yaml:[decisions, 0"
-        // 置き換えられない属性（ほかの種類では書けるキー）: テーブルの種類ごとに、置き換えられる属性を示して止まる
+        // 置き換えられない属性（ほかの種類では書けるキー）: 入力のスキーマの、種類ごとの条件（set-fits-…）が、置き換えられる属性を示して止める
+        val unfit = "$listed]: オーバーライド DDEC-900 の set に、"
         for ((entry, expected) in listOf(
-            "{id: DDEC-900, target: TBL-todo, set: {sqlType: SQL-boolean}, reason: 検証}" to "オーバーライド DDEC-900（対象 TBL-todo の sqlType）は、置き換えられない属性です。テーブル（TBL-）で置き換えられるのは、name（テーブル名）・primaryKeyName（主キーの制約名）・label（テーブル日本語名）です",
-            "{id: DDEC-900, target: COL-todo.title, set: {name: subject, class: Other}, reason: 検証}" to "オーバーライド DDEC-900（対象 COL-todo.title の class）は、置き換えられない属性です。カラム（COL-）で置き換えられるのは、name（カラム名）・sqlType（型対応表の行 SQL-…）・notNull（NOT NULL）・label（カラム日本語名）・description（説明）です",
-            "{id: DDEC-900, target: IDX-ix_todo_category, set: {onDelete: cascade}, reason: 検証}" to "オーバーライド DDEC-900（対象 IDX-ix_todo_category の onDelete）は、置き換えられない属性です。索引（IDX-）で置き換えられるのは、name（索引名）・unique（一意）・columns（索引のカラムと並び）です",
-            "{id: DDEC-900, target: FK-fk_todo_category, set: {columns: []}, reason: 検証}" to "オーバーライド DDEC-900（対象 FK-fk_todo_category の columns）は、置き換えられない属性です。外部キー（FK-）で置き換えられるのは、name（制約名）・onDelete（削除したときの動き）です",
-            "{id: DDEC-900, target: SQL-boolean, set: {description: 説明}, reason: 検証}" to "オーバーライド DDEC-900（対象 SQL-boolean の description）は、置き換えられない属性です。型対応表の行（SQL-）で置き換えられるのは、sql（SQL の型）・literal（初期値の出力方法）です",
-        )) stopped(plan(decided(entry)), "detail-document-input-gate: $expected")
-        // 置き換えられない属性が 1 つでもあると、ほかの種類のレコードを作る部分生成でも止まる（テーブルの種類でないオーバーライドは、ここでは止めない）
+            "{id: DDEC-900, target: TBL-todo, set: {sqlType: SQL-boolean}, reason: 検証}" to "テーブル（TBL-）では置き換えられない属性があります。テーブルで置き換えられるのは、name（テーブル名）・primaryKeyName（主キーの制約名）・label（テーブル日本語名）です",
+            "{id: DDEC-900, target: COL-todo.title, set: {name: subject, class: Other}, reason: 検証}" to "カラム（COL-）では置き換えられない属性があります。カラムで置き換えられるのは、name（カラム名）・sqlType（型対応表の行 SQL-…）・notNull（NOT NULL）・label（カラム日本語名）・description（説明）です",
+            "{id: DDEC-900, target: IDX-ix_todo_category, set: {onDelete: cascade}, reason: 検証}" to "索引（IDX-）では置き換えられない属性があります。索引で置き換えられるのは、name（索引名）・unique（一意）・columns（索引のカラムと並び）です",
+            "{id: DDEC-900, target: FK-fk_todo_category, set: {columns: []}, reason: 検証}" to "外部キー（FK-）では置き換えられない属性があります。外部キーで置き換えられるのは、name（制約名）・onDelete（削除したときの動き）です",
+            "{id: DDEC-900, target: SQL-boolean, set: {description: 説明}, reason: 検証}" to "型対応表の行（SQL-）では置き換えられない属性があります。型対応表の行で置き換えられるのは、sql（SQL の型）・literal（初期値の出力方法）です",
+        )) stopped(plan(decided(entry)), unfit + expected)
+        // 置き換えられない属性が 1 つでもあると、ほかの種類のレコードを作る部分生成でも止まる
         stopped(plan(decided("{id: DDEC-900, target: SES-token, set: {key: confirmationToken}, reason: 検証}", "{id: DDEC-901, target: TBL-todo, set: {key: other}, reason: 検証}"), target = "detail-session"),
-            "オーバーライド DDEC-901（対象 TBL-todo の key）は、置き換えられない属性です")
+            "design/detail/inputs/decisions.yaml:[decisions, 1]: オーバーライド DDEC-901 の set に、テーブル（TBL-）では置き換えられない属性があります")
         // レコードの ID・出どころ・並びと、基本設計から届く値は、set に無い項目として止まり、直す場所を示す
         stopped(plan(decided("{id: DDEC-900, target: COL-todo.title, set: {source: FLD-todo.summary, seq: '09'}, reason: 検証}")),
             "$listed, set, source]: スキーマに定義されていない項目です: source", "$listed, set, seq]: スキーマに定義されていない項目です: seq",
@@ -375,7 +384,7 @@ class TodosSystemDocumentsTest {
             "$listed]: オーバーライド DDEC-900: テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）では、基本設計から届く値と、そこから決まる構成", "は、置き換えられません（基本設計の項目へのオーバーライド design/basic/inputs/decisions.yaml か、業務モデルを直します）")
         for (attribute in listOf("id: TBL-other", "entity: tag", "originalName: other", "kind: detail", "columns: []", "typo: 不明")) {
             val key = attribute.substringBefore(":")
-            val expected = if (key == "columns") "オーバーライド DDEC-900（対象 TBL-todo の columns）は、置き換えられない属性です" else "$listed, set, $key]: スキーマに定義されていない項目です: $key"
+            val expected = if (key == "columns") unfit + "テーブル（TBL-）では置き換えられない属性があります" else "$listed, set, $key]: スキーマに定義されていない項目です: $key"
             stopped(plan(decided("{id: DDEC-900, target: TBL-todo, set: {$attribute}, reason: 検証}")), expected)
         }
         // 古い形の ID（DCOR-）は、ID の形で止まり、書き直す先を示す。対象の種類に関係なく、どの種類のレコードを作る部分生成でも止まる
@@ -435,6 +444,76 @@ class TodosSystemDocumentsTest {
         val accepted = plan(decided("{id: DDEC-900, target: COL-todo.title, set: {name: subject}, reason: 検証}", "{id: DDEC-901, target: SES-token, set: {key: confirmationToken}, reason: 検証}"))
         assertEquals(emptyList(), accepted.errors)
         assertEquals(emptyList(), planned(store(), "detail-tables").errors)
+    }
+
+    @Test
+    fun `詳細設計の set のキーと値の種類と 空の set は 入力のスキーマが止め 検証でも どの部分生成でも 同じ入力が止まる`() {
+        val file = DETAIL_DECISIONS
+        fun input(entries: List<String>) = store().also { it.write(DocumentId(file), "inputId: INPUT-detail-decisions\ndecisions:\n" + entries.joinToString("") { "  - $it\n" }) }
+        fun validated(entries: List<String>) = TodosSysdevFiles.validationErrors(input(entries), sample).filter { it.startsWith("$file:") }
+        fun gate(entries: List<String>, target: String?) = Generators.plan(WorkspaceSession(input(entries)), setOfNotNull(target))
+            .errors.filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
+        fun entry(number: Int, target: String, set: String) = "{id: DDEC-9${number.toString().padStart(2, '0')}, target: $target, set: {$set}, reason: 検証}"
+        // 種類ごとの対象と、その種類では置き換えられない属性（ほかの種類では書けるキー）。
+        // テーブルの種類でない対象（ENM-〜SES-）は、これまで、それぞれの種類のレコードを作る定義だけが止めていた（検証と、ほかの種類の部分生成では止まらなかった）
+        val kinds = listOf(
+            Triple("ENM-todo-lifecycle", "key: abc", "状態の型（ENM-）"), Triple("ENG-todo-ACTIVE", "serviceClass: Foo", "判定（ENG-）"),
+            Triple("ACC-category", "class: Foo", "テーブルアクセスのグループ（ACC-）"), Triple("MTH-category.insert", "method: foo", "テーブルアクセスのメソッド（MTH-）"),
+            Triple("PRC-add-category", "enum: Foo", "処理（PRC-）"), Triple("EXC-notFound", "mapper: Foo", "例外（EXC-）"),
+            Triple("CSS-page", "name: foo", "画面のクラス（CSS-）"), Triple("FRM-add-category", "serviceMethod: foo", "Form（FRM-）"),
+            Triple("CTL-category", "method: foo", "Controller（CTL-）"), Triple("HDL-category.addCategory", "class: Foo", "Controller のハンドラ（HDL-）"),
+            Triple("SES-csrf", "serviceClass: Foo", "セッション属性（SES-）"), Triple("TBL-todo", "sqlType: SQL-boolean", "テーブル（TBL-）"),
+            Triple("COL-todo.title", "class: Other", "カラム（COL-）"), Triple("IDX-ix_todo_category", "onDelete: cascade", "索引（IDX-）"),
+            Triple("FK-fk_todo_category", "columns: []", "外部キー（FK-）"), Triple("SQL-common.文章", "description: 説明", "型対応表の行（SQL-）"),
+        )
+        val crossed = kinds.mapIndexed { index, (target, set, _) -> entry(index + 1, target, set) }
+        val unfit = kinds.mapIndexed { index, (_, _, kind) -> "$file:[decisions, $index]: オーバーライド DDEC-9${(index + 1).toString().padStart(2, '0')} の set に、${kind}では置き換えられない属性があります" }
+        validated(crossed).let { errors -> unfit.forEach { expected ->
+            assertTrue(errors.any { it.replace("decisions[", "[decisions, ").startsWith(expected) }, "$expected: $errors")
+        } }
+        for (target in listOf(null, "detail-tables", "detail-session", "detail-status")) {
+            val stopped = gate(crossed, target)
+            unfit.forEach { assertTrue(it in stopped, "$target: $it: $stopped") }
+        }
+        // 値の種類: 文字で書く値の配列・マップ・数と、真偽値で書く値の文字・配列。これまで、配列とマップは、黙って読まれないか、後段の分かりにくい文面で止まっていた
+        val wrong = listOf(
+            "SES-csrf" to "key: [a]" to "のセッション属性のキー（set.key）は、文字で書きます", "PRC-add-category" to "serviceClass: [Foo]" to "の Service のクラス名（set.serviceClass）は、文字で書きます",
+            "EXC-notFound" to "class: {a: b}" to "のクラス名（set.class）は、文字で書きます", "CSS-page" to "applies: [x]" to "の CSS の宣言（set.applies）は、文字で書きます",
+            "MTH-category.insert" to "name: [a]" to "の名前（set.name）は、文字で書きます", "COL-todo.title" to "notNull: [true]" to "の NOT NULL（set.notNull）は、true か false で書きます",
+            "IDX-ix_todo_status_due_on" to "unique: abc" to "の一意（set.unique）は、true か false で書きます", "COL-todo.summary" to "name: [a, b]" to "の名前（set.name）は、文字で書きます",
+            "COL-category.name" to "notNull: 'true'" to "の NOT NULL（set.notNull）は、true か false で書きます", "COL-todo.details" to "label: {a: b}" to "の日本語名（set.label）は、文字で書きます",
+            "SQL-common.文章" to "literal: [x]" to "の初期値の出力方法（set.literal）は、文字で書きます", "TBL-category" to "name: 5" to "の名前（set.name）は、文字で書きます",
+            "COL-todo.title" to "sqlType: [SQL-boolean]" to "の型対応（set.sqlType）は、文字で書きます", "FK-fk_todo_category" to "onDelete: [cascade]" to "の削除したときの動き（set.onDelete）は、文字で書きます",
+        )
+        val typed = wrong.mapIndexed { index, (written, _) -> entry(index + 1, written.first, written.second) }
+        val kindMessages = wrong.mapIndexed { index, (_, message) -> "$file:[decisions, $index]: オーバーライド DDEC-9${(index + 1).toString().padStart(2, '0')} $message" }
+        validated(typed).let { errors -> kindMessages.forEach { expected ->
+            assertTrue(errors.any { it.replace("decisions[", "[decisions, ").startsWith(expected) }, "$expected: $errors")
+        } }
+        for (target in listOf(null, "detail-tables", "detail-session")) {
+            val stopped = gate(typed, target)
+            kindMessages.forEach { assertTrue(it in stopped, "$target: $it: $stopped") }
+        }
+        // 空の set: 何も置き換えないオーバーライドは、種類に関係なく止まる（これまで、テーブルの種類は後段の文面で止まり、ほかの種類は黙って読まれなかった）
+        val empty = listOf("SES-notice", "TBL-todo", "PRC-add-category", "COL-todo.title").mapIndexed { index, target -> entry(index + 1, target, "") }
+        val emptyMessages = empty.indices.map { "$file:[decisions, $it]: オーバーライド DDEC-90${it + 1} の set が空です。置き換える属性を 1 つ以上書きます（置き換えるものが無いときは、このオーバーライドを削除します）" }
+        validated(empty).let { errors -> emptyMessages.forEach { expected ->
+            assertTrue(errors.any { it.replace("decisions[", "[decisions, ").startsWith(expected) }, "$expected: $errors")
+        } }
+        for (target in listOf(null, "detail-tables", "detail-session")) {
+            val stopped = gate(empty, target)
+            emptyMessages.forEach { assertTrue(it in stopped, "$target: $it: $stopped") }
+        }
+        // 種類ごとの、置き換えられる属性だけのオーバーライドは、検証で指摘されない
+        val valid = listOf(
+            "ENM-todo-lifecycle" to "enum: TaskState", "ENG-todo-ACTIVE" to "method: isLive", "ACC-category" to "mapper: CategoryStore", "MTH-category.insert" to "name: add",
+            "PRC-add-category" to "serviceClass: CategoryOps, serviceMethod: add", "EXC-notFound" to "class: MissingException", "CSS-page" to "applies: 'color: red'",
+            "FRM-add-category" to "class: NewCategoryForm", "CTL-category" to "class: CategoryPages", "HDL-category.addCategory" to "method: add", "SES-csrf" to "key: csrfToken",
+            "TBL-todo" to "name: todo_records, primaryKeyName: pk_records, label: TODO の記録", "COL-todo.title" to "name: subject, sqlType: SQL-common.文章, notNull: true, label: 件名, description: 説明",
+            "IDX-ix_todo_category" to "name: ix_todo_group, unique: false, columns: [category_id]", "FK-fk_todo_category" to "name: fk_todo_group, onDelete: restrict", "SQL-common.文章" to "sql: VARCHAR(4000), literal: string",
+        ).mapIndexed { index, (target, set) -> entry(index + 1, target, set) }
+        assertEquals(emptyList(), validated(valid))
+        assertEquals("", gate(valid, "detail-session"))
     }
 
     @Test

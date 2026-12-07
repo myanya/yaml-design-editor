@@ -4,8 +4,8 @@ kind: document
 description: >-
   変換定義 basic-document-input-gate が、検証（$validate）の中でだけ使う文書の形。ファイルとしては保存しない。
   人が書く個別のオーバーライド（BDEC-。decisions.yaml）の置き換える値・方式の指定（SPC-）・追加（ADD-。どちらも policies.yaml）を 1 件ずつ並べ、受け付けないものを、原因の分かるエラーにする。
-  個別のオーバーライドは、対象の種類（ID の接頭辞）ごとに、set に書けるキーが決まっている。ここの条件が、種類に合わないキーを止める
-  （操作と入力・画面の部品の、対象に合わないキーは、入力のスキーマ basic-design-contract の条件 correction-… が止める）。
+  個別のオーバーライドは、対象の種類（ID の接頭辞）ごとに、set に書けるキーが決まっている。ここの条件が、種類に合わないキーを、属性の名前を示して止める
+  （同じ入力を、入力のスキーマ basic-design-contract の条件 set-fits-…・correction-… も止める。そちらは、yde validate でも指摘する。種類ごとの属性の一覧は、両方で同じにする）。
   受け付ける範囲を変えるときは、ここの条件と、適用する変換定義（basic-types・basic-classes・basic-entities・basic-operations・basic-screens・basic-messages と、規則ライブラリ basic-values）を一緒に直す。
   entry は、エラーの文面に出す入力の名前（ID・対象・属性）。対象・方式・追加するものが文字でない入力は、ここには届かない（入力のスキーマ basic-design-contract の条件 text-… が止める）
 match: input-gate.yaml

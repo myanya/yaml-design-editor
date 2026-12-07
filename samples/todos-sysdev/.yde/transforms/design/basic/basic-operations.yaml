@@ -1363,8 +1363,8 @@ rules:
                 startsWith: PRM-
         $then:
           $copy: values.decision
-  # 操作と入力へのオーバーライド（ACT-・PRM-）の属性の値の種類の入力エラー（規則ライブラリ basic-attributes）。入力のスキーマは、set の値の型を決めない
-  # （種類の違う対象を 1 つの一覧に書くため）ので、数・文字・真偽値の違いも、配列・マップも、ここで検査する
+  # 操作と入力へのオーバーライド（ACT-・PRM-）の属性の値の種類の入力エラー（規則ライブラリ basic-attributes）。入力のスキーマ（basic-design-contract の set の値の型）は、
+  # 真偽値・数で書く値に書いた、種類の違う値 1 つ（例 maxLength: abc）だけを止める。配列・マップ・null・引用符を付けた数と、文字で書く値の違いは、ここで検査する
   - id: attribute-kind-checks
     build:
       $fail:

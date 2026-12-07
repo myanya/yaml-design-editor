@@ -9,9 +9,12 @@ description: >-
   （テーブル・カラム・索引・外部キーの名前、SQL の型、NOT NULL、削除したときの動き、クラス・メソッド・Mapper・セッション属性の名前、CSS の宣言）だけ。
   レコードの ID、出どころ（source・entity・item・table・originalName）、並び（seq）、基本設計から届く値（基底の種類・最大の長さ・初期値・名称・状態の遷移）は置き換えられない
   （業務モデルか基本設計を直す）。定数（ENC-）の名前も変えられない（enum の定数の名前が、そのままテーブルに保存する値になるため）。
-  set に書けるキーは、ここに並ぶものだけ（ほかは、スキーマに無い項目として止まる）。対象の種類に合わないキーは、テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）は
-  入力バリデーション（変換定義 detail-document-input-gate の検査）が、ほかの種類は、その種類のレコードを作る変換定義が止める。
-  テーブルの種類の値の型と参照先は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する
+  set に書けるキーは、ここに並ぶものだけ（ほかは、スキーマに無い項目として止まる）。すべての種類のキーを並べていて、対象の種類に無いキーは、
+  ここの条件（set-fits-…。種類ごとに、その種類で置き換えられないキーが在ってはならない）が止める。空の set（set-not-empty）と、
+  値の種類の違い（文字で書く値・true か false で書く値に書いた、配列・マップ・ほかの種類の値。text-set-…・flag-set-…）も、ここで止める。
+  基本設計の個別のオーバーライド（スキーマ basic-design-contract の「オーバーライド」）と同じ形。yde validate でも、どの部分生成でも（入力バリデーション
+  detail-document-input-gate が、このスキーマでファイル全体を検証する）止まる。
+  テーブルの種類の値の中身（選択肢に無い値・存在しない参照先）は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する
 match: design/detail/inputs/decisions.yaml
 definitions:
   オーバーライドの対象:
@@ -46,11 +49,14 @@ root:
             label: 置き換える値
             type: object
             required: true
-            description: 項目のキーと新しい値。ここに並ぶキーだけを置き換えられる。どのキーを書けるかは、対象の種類ごとに決まっている
+            description: >-
+              項目のキーと新しい値。ここに並ぶキーだけを置き換えられる（すべての種類のキーを並べている。スキーマは、対象の接頭辞で set の形を切り替えられない）。
+              どのキーを書けるかは、対象の種類ごとに決まっていて、種類に無いキーは、下の条件（set-fits-…）が止める
             unknownFields: error
             fields:
               # --- テーブル・カラム・索引・外部キー・型対応表の行（TBL-・COL-・IDX-・FK-・SQL-）。
-              #     値の型と参照先は、オーバーライドの後のレコードを system-final が検証する（ここでは、キーだけを決める） ---
+              #     値の種類（文字・真偽値）は、ここの型と、下の条件（text-set-…・flag-set-…）が止める。
+              #     値の中身（選択肢に無い値・存在しない参照先）は、オーバーライドの後のレコードを system-final が検証する ---
               - key: name
                 label: 名前
                 type: string
@@ -59,27 +65,27 @@ root:
                   テーブルアクセスのメソッド（MTH-）では、メソッドの名前（小文字で始まる英数字。下の条件 method-name）
               - key: primaryKeyName
                 label: 主キーの制約名
-                type: any
+                type: string
                 description: テーブル（TBL-）の、主キーの制約名（既定は pk_テーブル名）
               - key: label
                 label: 日本語名
-                type: any
+                type: string
                 description: テーブル（TBL-）のテーブル日本語名、カラム（COL-）のカラム日本語名。テーブル設計書に出す名前
               - key: description
                 label: 説明
-                type: any
+                type: string
                 description: カラム（COL-）の説明。テーブル設計書に出す
               - key: sqlType
                 label: 型対応
-                type: any
+                type: string
                 description: カラム（COL-）の、型対応表の行の ID（SQL-…）。SQL の型を、このカラムだけ別の行にする
               - key: notNull
                 label: NOT NULL
-                type: any
+                type: boolean
                 description: カラム（COL-）の NOT NULL（true・false）
               - key: unique
                 label: 一意
-                type: any
+                type: boolean
                 description: 索引（IDX-）を、一意の索引にするか（true・false）
               - key: columns
                 label: 索引のカラム
@@ -87,15 +93,15 @@ root:
                 description: 索引（IDX-）のカラム（この順）と並び。カラムの ID（column COL-…）と、並び（order。asc・desc）の一覧
               - key: onDelete
                 label: 削除したときの動き
-                type: any
+                type: string
                 description: 外部キー（FK-）の、参照先の行を削除したときの動き（cascade・set-null・restrict・no-action）
               - key: sql
                 label: SQL の型
-                type: any
+                type: string
                 description: 型対応表の行（SQL-）の、SQL の型の書き方（例 VARCHAR({maxLength})）
               - key: literal
                 label: 初期値の出力方法
-                type: any
+                type: string
                 description: 型対応表の行（SQL-）の、初期値の出力方法（string・number・boolean・date）
               # --- 状態の型・テーブルアクセス・処理・例外・画面・Controller・セッション ---
               - key: enum
@@ -169,6 +175,364 @@ root:
             expect: absent
             level: error
             message: 'オーバーライド {id} の ID は、DDEC-… で書きます（テーブル・カラムへのオーバーライドの ID の DCOR- は、無くしました。ほかの種類と同じ DDEC- を使います）'
+          # --- set の形。空の set と、対象の種類に無いキーを止める（set に並べたキーのうち、その種類で置き換えられないものが在ってはならない）。
+          #     基本設計の個別のオーバーライド（スキーマ basic-design-contract の「オーバーライド」）と同じ形。set のキーを増やすときは、fields に追加して、
+          #     そのキーを書けない種類の条件（set-fits-…）の一覧にも追加する（追加しないと、ほかの種類でも書けてしまう） ---
+          - id: set-not-empty
+            description: set には、置き換える属性を 1 つ以上書く
+            where: [{ path: set, is: map }, { path: set, empty: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set が空です。置き換える属性を 1 つ以上書きます（置き換えるものが無いときは、このオーバーライドを削除します）'
+          - id: set-fits-table
+            description: テーブル（TBL-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: TBL- }
+              - or:
+                  [{ path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.class, exists: true },
+                   { path: set.key, exists: true }, { path: set.applies, exists: true }, { path: set.serviceClass, exists: true },
+                   { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、テーブル（TBL-）では置き換えられない属性があります。テーブルで置き換えられるのは、name（テーブル名）・primaryKeyName（主キーの制約名）・label（テーブル日本語名）です。レコードの ID・生成元・並び・カラムと索引の構成は、置き換えられません（業務モデルか基本設計を直します）'
+          - id: set-fits-column
+            description: カラム（COL-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: COL- }
+              - or:
+                  [{ path: set.primaryKeyName, exists: true }, { path: set.unique, exists: true }, { path: set.columns, exists: true },
+                   { path: set.onDelete, exists: true }, { path: set.sql, exists: true }, { path: set.literal, exists: true },
+                   { path: set.enum, exists: true }, { path: set.method, exists: true }, { path: set.mapper, exists: true },
+                   { path: set.class, exists: true }, { path: set.key, exists: true }, { path: set.applies, exists: true },
+                   { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、カラム（COL-）では置き換えられない属性があります。カラムで置き換えられるのは、name（カラム名）・sqlType（型対応表の行 SQL-…）・notNull（NOT NULL）・label（カラム日本語名）・description（説明）です。レコードの ID・生成元・並び・主キーの順・参照先と、基本設計から届く値（基底の種類 base・最大の長さ maxLength・初期値 default）は、置き換えられません（業務モデルか基本設計を直します）'
+          - id: set-fits-index
+            description: 索引（IDX-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: IDX- }
+              - or:
+                  [{ path: set.primaryKeyName, exists: true }, { path: set.label, exists: true }, { path: set.description, exists: true },
+                   { path: set.sqlType, exists: true }, { path: set.notNull, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.class, exists: true },
+                   { path: set.key, exists: true }, { path: set.applies, exists: true }, { path: set.serviceClass, exists: true },
+                   { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、索引（IDX-）では置き換えられない属性があります。索引で置き換えられるのは、name（索引名）・unique（一意）・columns（索引のカラムと並び）です。レコードの ID・張るテーブル・生成元・並びは、置き換えられません（人が追加した索引は、詳細設計項目台帳 design/detail/inputs/tables/ledger.yaml を直します）'
+          - id: set-fits-foreign-key
+            description: 外部キー（FK-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: FK- }
+              - or:
+                  [{ path: set.primaryKeyName, exists: true }, { path: set.label, exists: true }, { path: set.description, exists: true },
+                   { path: set.sqlType, exists: true }, { path: set.notNull, exists: true }, { path: set.unique, exists: true },
+                   { path: set.columns, exists: true }, { path: set.sql, exists: true }, { path: set.literal, exists: true },
+                   { path: set.enum, exists: true }, { path: set.method, exists: true }, { path: set.mapper, exists: true },
+                   { path: set.class, exists: true }, { path: set.key, exists: true }, { path: set.applies, exists: true },
+                   { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、外部キー（FK-）では置き換えられない属性があります。外部キーで置き換えられるのは、name（制約名）・onDelete（削除したときの動き）です。レコードの ID・カラム・参照先のテーブル・並びは、置き換えられません（参照は業務の事実なので、業務モデルを直します）'
+          - id: set-fits-sql-type
+            description: 型対応表の行（SQL-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: SQL- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.enum, exists: true }, { path: set.method, exists: true }, { path: set.mapper, exists: true },
+                   { path: set.class, exists: true }, { path: set.key, exists: true }, { path: set.applies, exists: true },
+                   { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、型対応表の行（SQL-）では置き換えられない属性があります。型対応表の行で置き換えられるのは、sql（SQL の型）・literal（初期値の出力方法）です。行の ID・対応する論理型・並び・説明は、置き換えられません（型対応表 design/detail/inputs/tables/sql-types.yaml を直します）'
+          - id: set-fits-status-type
+            description: 状態の型（ENM-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: ENM- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.method, exists: true },
+                   { path: set.mapper, exists: true }, { path: set.class, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、状態の型（ENM-）では置き換えられない属性があります。状態の型で置き換えられるのは、enum（Java の enum の名前）です。定数の名前（ENC-）と状態の遷移は、置き換えられません'
+          - id: set-fits-status-guard
+            description: 判定（ENG-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: ENG- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.mapper, exists: true }, { path: set.class, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、判定（ENG-）では置き換えられない属性があります。判定で置き換えられるのは、method（判定のメソッドの名前）です'
+          - id: set-fits-access-group
+            description: テーブルアクセスのグループ（ACC-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: ACC- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.class, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、テーブルアクセスのグループ（ACC-）では置き換えられない属性があります。テーブルアクセスのグループで置き換えられるのは、mapper（Mapper の名前）です'
+          - id: set-fits-access-method
+            description: テーブルアクセスのメソッド（MTH-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: MTH- }
+              - or:
+                  [{ path: set.primaryKeyName, exists: true }, { path: set.label, exists: true }, { path: set.description, exists: true },
+                   { path: set.sqlType, exists: true }, { path: set.notNull, exists: true }, { path: set.unique, exists: true },
+                   { path: set.columns, exists: true }, { path: set.onDelete, exists: true }, { path: set.sql, exists: true },
+                   { path: set.literal, exists: true }, { path: set.enum, exists: true }, { path: set.method, exists: true },
+                   { path: set.mapper, exists: true }, { path: set.class, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、テーブルアクセスのメソッド（MTH-）では置き換えられない属性があります。テーブルアクセスのメソッドで置き換えられるのは、name（メソッドの名前）です'
+          - id: set-fits-process
+            description: 処理（PRC-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: PRC- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.class, exists: true },
+                   { path: set.key, exists: true }, { path: set.applies, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、処理（PRC-）では置き換えられない属性があります。処理で置き換えられるのは、serviceClass（Service のクラス名）・serviceMethod（Service のメソッド名）です'
+          - id: set-fits-exception
+            description: 例外（EXC-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: EXC- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、例外（EXC-）では置き換えられない属性があります。例外で置き換えられるのは、class（例外のクラス名）です'
+          - id: set-fits-screen-class
+            description: 画面のクラス（CSS-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: CSS- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.class, exists: true },
+                   { path: set.key, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、画面のクラス（CSS-）では置き換えられない属性があります。画面のクラスで置き換えられるのは、applies（CSS の宣言）です'
+          - id: set-fits-form
+            description: Form（FRM-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: FRM- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、Form（FRM-）では置き換えられない属性があります。Form で置き換えられるのは、class（Form のクラス名）です'
+          - id: set-fits-controller
+            description: Controller（CTL-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: CTL- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、Controller（CTL-）では置き換えられない属性があります。Controller で置き換えられるのは、class（Controller のクラス名）です'
+          - id: set-fits-handler
+            description: Controller のハンドラ（HDL-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: HDL- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.mapper, exists: true }, { path: set.class, exists: true }, { path: set.key, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、Controller のハンドラ（HDL-）では置き換えられない属性があります。Controller のハンドラで置き換えられるのは、method（メソッド名）です'
+          - id: set-fits-session
+            description: セッション属性（SES-）で置き換えられる属性
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: SES- }
+              - or:
+                  [{ path: set.name, exists: true }, { path: set.primaryKeyName, exists: true }, { path: set.label, exists: true },
+                   { path: set.description, exists: true }, { path: set.sqlType, exists: true }, { path: set.notNull, exists: true },
+                   { path: set.unique, exists: true }, { path: set.columns, exists: true }, { path: set.onDelete, exists: true },
+                   { path: set.sql, exists: true }, { path: set.literal, exists: true }, { path: set.enum, exists: true },
+                   { path: set.method, exists: true }, { path: set.mapper, exists: true }, { path: set.class, exists: true },
+                   { path: set.applies, exists: true }, { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の set に、セッション属性（SES-）では置き換えられない属性があります。セッション属性で置き換えられるのは、key（キー）です'
+          # --- set の値の種類。文字で書く値と、true・false で書く値に書いた、配列・マップ・ほかの種類の値を止める（本体の構造の検証は、スカラーの項目に書いた配列・マップをエラーにしない）。
+          #     ここで止めないと、テーブルの確定の後の検証（system-final）も警告だけで通し、後のプログラム設計の定義が、オーバーライドの ID を示さない文面で止める（UX-427） ---
+          - id: text-set-name
+            description: 名前（set.name）は文字で書く
+            where: [{ path: set.name, exists: true }, { not: { path: set.name, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の名前（set.name）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-primaryKeyName
+            description: 主キーの制約名（set.primaryKeyName）は文字で書く
+            where: [{ path: set.primaryKeyName, exists: true }, { not: { path: set.primaryKeyName, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の主キーの制約名（set.primaryKeyName）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-label
+            description: 日本語名（set.label）は文字で書く
+            where: [{ path: set.label, exists: true }, { not: { path: set.label, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の日本語名（set.label）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-description
+            description: 説明（set.description）は文字で書く
+            where: [{ path: set.description, exists: true }, { not: { path: set.description, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の説明（set.description）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-sqlType
+            description: 型対応（set.sqlType）は文字で書く
+            where: [{ path: set.sqlType, exists: true }, { not: { path: set.sqlType, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の型対応（set.sqlType）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-onDelete
+            description: 削除したときの動き（set.onDelete）は文字で書く
+            where: [{ path: set.onDelete, exists: true }, { not: { path: set.onDelete, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の削除したときの動き（set.onDelete）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-sql
+            description: SQL の型（set.sql）は文字で書く
+            where: [{ path: set.sql, exists: true }, { not: { path: set.sql, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の SQL の型（set.sql）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-literal
+            description: 初期値の出力方法（set.literal）は文字で書く
+            where: [{ path: set.literal, exists: true }, { not: { path: set.literal, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の初期値の出力方法（set.literal）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-enum
+            description: enum の名前（set.enum）は文字で書く
+            where: [{ path: set.enum, exists: true }, { not: { path: set.enum, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の enum の名前（set.enum）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-method
+            description: メソッドの名前（set.method）は文字で書く
+            where: [{ path: set.method, exists: true }, { not: { path: set.method, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} のメソッドの名前（set.method）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-mapper
+            description: Mapper の名前（set.mapper）は文字で書く
+            where: [{ path: set.mapper, exists: true }, { not: { path: set.mapper, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の Mapper の名前（set.mapper）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-class
+            description: クラス名（set.class）は文字で書く
+            where: [{ path: set.class, exists: true }, { not: { path: set.class, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} のクラス名（set.class）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-key
+            description: セッション属性のキー（set.key）は文字で書く
+            where: [{ path: set.key, exists: true }, { not: { path: set.key, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} のセッション属性のキー（set.key）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-applies
+            description: CSS の宣言（set.applies）は文字で書く
+            where: [{ path: set.applies, exists: true }, { not: { path: set.applies, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の CSS の宣言（set.applies）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-serviceClass
+            description: Service のクラス名（set.serviceClass）は文字で書く
+            where: [{ path: set.serviceClass, exists: true }, { not: { path: set.serviceClass, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の Service のクラス名（set.serviceClass）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-set-serviceMethod
+            description: Service のメソッド名（set.serviceMethod）は文字で書く
+            where: [{ path: set.serviceMethod, exists: true }, { not: { path: set.serviceMethod, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の Service のメソッド名（set.serviceMethod）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: flag-set-notNull
+            description: NOT NULL（set.notNull）は true か false で書く
+            where: [{ path: set.notNull, exists: true }, { not: { path: set.notNull, is: boolean } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の NOT NULL（set.notNull）は、true か false で書きます（引用符を付けた文字・数・配列・マップは書けません）'
+          - id: flag-set-unique
+            description: 一意（set.unique）は true か false で書く
+            where: [{ path: set.unique, exists: true }, { not: { path: set.unique, is: boolean } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の一意（set.unique）は、true か false で書きます（引用符を付けた文字・数・配列・マップは書けません）'
           # --- テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）。置き換えられない値を書いたときに、直す場所を示す（キーそのものは、set に無い項目としても止まる） ---
           - id: table-keeps-identity
             description: テーブルの種類のレコードの ID・出どころ・並びは、置き換えられない

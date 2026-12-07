@@ -1,6 +1,6 @@
 id: UX-427
 title: todos-sysdev のテーブル・カラムへのオーバーライドで、文字で書く値（name など）に配列・マップを書くと、確定の後の検証（system-final）は警告だけで通し、後のプログラム設計の定義が分かりにくい文面で止める
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-07
 origin: samples/todos-sysdev のステップ 6-3 で、テーブルの種類へのオーバーライドの set のキーを絞り、値の型の誤りがどこで止まるかを試したとき
@@ -19,3 +19,8 @@ features:
 related:
   - UX-423
   - UX-424
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "samples/todos-sysdev のスキーマ detail-decisions に、set の値の種類の条件を追加した（対応の候補 (a)。テーブルの種類だけでなく、すべての種類のキー）。文字で書く値（name・primaryKeyName・label・description・sqlType・onDelete・sql・literal・enum・method・mapper・class・key・applies・serviceClass・serviceMethod）は条件 text-set-<キー>（is: string でないと止める）、真偽値で書く値（notNull・unique）は項目の型 boolean と条件 flag-set-<キー> で決める。再現の入力（COL-todo.title に name: [a, b]）は、入力バリデーション（detail-document-input-gate）が「design/detail/inputs/decisions.yaml:[decisions, 0]: オーバーライド DDEC-900 の名前（set.name）は、文字で書きます（数・真偽値・配列・マップは書けません）」で止める（./yde validate でも指摘される）。notNull: maybe も、system-final ではなく、入力バリデーションで止まる。選択肢に無い値（onDelete: wrong）と存在しない参照先（sqlType: SQL-nothing）は、これまで通り system-final が止める。確認: 作業用コピーで CLI の validate と generate を実行した。テストは TodosSystemDocumentsTest「詳細設計の set のキーと値の種類と 空の set は 入力のスキーマが止め 検証でも どの部分生成でも 同じ入力が止まる」"

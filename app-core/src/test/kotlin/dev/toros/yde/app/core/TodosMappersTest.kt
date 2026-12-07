@@ -143,17 +143,20 @@ class TodosMappersTest {
     @Test
     fun `無い対象と置き換えられない値へのオーバーライドは確定前に拒否して元の出力を保つ`() {
         val original = Files.readString(sample.resolve("design/program/final/application-access.yaml"))
+        // 無い対象は、テーブルアクセスの変換定義（$compose）が止める。
+        // 対象の種類では置き換えられない属性（メソッドに mapper、グループに name）は、入力のスキーマの条件（set-fits-…）が、入力バリデーションで先に止める
         val cases = listOf(
-            "{id: DDEC-x, target: MTH-todo.missingMethod, set: {name: other}, reason: 検証}",
-            "{id: DDEC-x, target: ACC-missing, set: {mapper: OtherMapper}, reason: 検証}",
-            "{id: DDEC-x, target: MTH-todo.findById, set: {mapper: OtherMapper}, reason: 検証}",
-            "{id: DDEC-x, target: ACC-todo, set: {name: other}, reason: 検証}",
+            "{id: DDEC-x, target: MTH-todo.missingMethod, set: {name: other}, reason: 検証}" to "detail-table-access",
+            "{id: DDEC-x, target: ACC-missing, set: {mapper: OtherMapper}, reason: 検証}" to "detail-table-access",
+            "{id: DDEC-x, target: MTH-todo.findById, set: {mapper: OtherMapper}, reason: 検証}" to "detail-document-input-gate",
+            "{id: DDEC-x, target: ACC-todo, set: {name: other}, reason: 検証}" to "detail-document-input-gate",
         )
-        for (case in cases) {
+        for ((case, stopper) in cases) {
             val input = store()
             write(input, "design/detail/inputs/decisions.yaml", "inputId: INPUT-detail-decisions\ndecisions:\n  - $case\n")
             val plan = Generators.plan(WorkspaceSession(input), setOf("application-access"))
-            assertTrue(plan.errors.any { "detail-table-access" in it && "DDEC-x" in it }, "$case: ${plan.errors}")
+            assertTrue(plan.errors.any { it.startsWith(stopper) && "DDEC-x" in it }, "$case: ${plan.errors}")
+            if (stopper == "detail-document-input-gate") assertTrue(plan.errors.any { "オーバーライド DDEC-x の set に、テーブルアクセスの" in it && "では置き換えられない属性があります" in it }, "$case: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty(), case)
             assertEquals(original, input.read(DocumentId("design/program/final/application-access.yaml"))!!.text)
         }

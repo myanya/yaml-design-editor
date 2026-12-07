@@ -157,13 +157,15 @@ class TodosWebDesignTest {
         assertEquals("FRM-complete-todo", operation["form"])
         val web = plan.outputs.single { it.document.value == "design/program/final/application-web.yaml" }.text
         assertTrue("FinishTodoForm" in web && "CompleteTodoForm" !in web)
-        for (line in listOf(
-            "{id: DDEC-902, target: FRM-nothing, set: {class: OtherForm}, reason: 検証}",
-            "{id: DDEC-903, target: FRM-complete-todo, set: {name: other}, reason: 検証}")) {
+        // 無い対象は、画面コンポーネントの変換定義（$compose）が止める。
+        // Form では置き換えられない属性（name）は、入力のスキーマの条件（set-fits-form）が、入力バリデーションで先に止める
+        for ((line, stopper) in listOf(
+            "{id: DDEC-902, target: FRM-nothing, set: {class: OtherForm}, reason: 検証}" to "detail-pages-operations",
+            "{id: DDEC-903, target: FRM-complete-todo, set: {name: other}, reason: 検証}" to "detail-document-input-gate")) {
             val wrong = InMemoryDocumentStore(sources)
             wrong.write(DocumentId(decisions), decided(line))
             val stopped = Generators.plan(WorkspaceSession(wrong), setOf("detail-pages-operations"))
-            assertTrue(stopped.errors.any { "detail-pages-operations" in it && "FRM-" in it }, "$line: ${stopped.errors}")
+            assertTrue(stopped.errors.any { it.startsWith(stopper) && "FRM-" in it }, "$line: ${stopped.errors}")
             assertTrue(stopped.transaction.operations.isEmpty())
         }
     }

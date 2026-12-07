@@ -5,11 +5,12 @@ description: >-
   対象は 2 ファイル。個別のオーバーライド（design/detail/inputs/decisions.yaml。DDEC-）と、方式の指定（design/detail/inputs/specifications.yaml。DSPC-）。
   ファイル全体を検証するので、ID の形が違う要素（例 DCOR- で書いたオーバーライド）、ID が文字でない要素、対象にできない種類の ID（知らない接頭辞）、
   同じ ID の要素（ID は、文書の中で 1 つだけ）、スキーマに無いキー（set の知らないキー・古い一覧のキー corrections）も、ここで止まる。
+  個別のオーバーライドの、対象の種類に無い set のキー・空の set・値の種類の違い（文字で書く値に書いた配列など）も、スキーマ detail-decisions の条件
+  （set-fits-…・set-not-empty・text-set-…・flag-set-…）が、ここで止める（どの種類の対象でも。基本設計の入力バリデーションと同じ形）。
+  テーブルの変換定義 detail-tables は、set をレコードへそのまま適用するので、ここで止めないと、生成元や基本設計から届く値まで置き換えられる。
   ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い）は、この定義の検査（checks）が止める。
-  テーブルの種類（テーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL-）へのオーバーライドの、対象の種類に合わない set のキーも、この定義の検査（checks。規則 table-attribute）が止める
-  （テーブルの変換定義 detail-tables は、set をレコードへそのまま適用するので、ここで止めないと、出どころや基本設計から届く値まで置き換えられる）。
-  ほかの種類の、対象に合わないキーは、その種類のレコードを作る変換定義が止める。対象の無いオーバーライドと競合は、その種類のレコードを作る変換定義の $compose が止める
-  （テーブルの種類は detail-tables）。テーブルの種類の値の型と参照先は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する。
+  対象の無いオーバーライドと競合は、その種類のレコードを作る変換定義の $compose が止める（テーブルの種類は detail-tables）。
+  テーブルの種類の値の中身（選択肢に無い値・存在しない参照先）は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する。
   詳細設計のレコードを作る定義が依存するので、部分生成でも入力エラーで止まる
 scope: design
 dependsOn: []
@@ -66,32 +67,6 @@ checks:
             - path: $specifications
               empty: true
           $then: 方式の指定（design/detail/inputs/specifications.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-specifications にします（inputId が違うと、ファイルの検証が行われません。方式の指定が無いときは、specifications を空の一覧 [] にします）
-  # テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）へのオーバーライドで、置き換えられる属性。対象の種類ごとに決まっていて、ほかのキーは受け付けない。
-  # 置き換えられるのは、物理設計で決めるもの（名前・SQL の型・NOT NULL・索引と外部キーの名前と動き）だけ。
-  # レコードの ID、出どころ（source・entity・item・table・originalName）、並び（seq）、基本設計から届く値（base・maxLength・default など）は、置き換えられない。
-  # 対象が文字でないオーバーライドは、入力のスキーマ（detail-decisions の条件 text-target）が止めるので、ここでは調べない
-  - $fail:
-      $each:
-        $view: detail-decisions-input
-      $bind: decision
-      $flatten: true
-      $build:
-        $when:
-          - path: values.decision.target
-            is: string
-        $then:
-          $eachEntry: values.decision.set
-          $flatten: true
-          $build:
-            $apply: table-attribute
-            $with:
-              decision:
-                $copy: id
-                $of: decision
-              target:
-                $copy: values.decision.target
-                $of: decision
-              attribute: $key
 build:
   id: SYS-detail-input-check
   status: validated
@@ -102,150 +77,3 @@ rules:
     build:
       $copy: values.record
       $of: row
-  # テーブルの種類へのオーバーライドの属性 1 つ。対象の種類で置き換えられない属性なら、文面を返す（置き換えられる属性と、テーブルの種類でない対象は、何も返さない）
-  - id: table-attribute
-    with:
-      - decision
-      - target
-      - attribute
-    when:
-      - of: target
-        path: .
-        startsWith: TBL-
-      - not:
-          of: attribute
-          path: .
-          oneOf:
-            - name
-            - primaryKeyName
-            - label
-    build:
-      - $format: オーバーライド {d}（対象 {t} の {a}）は、置き換えられない属性です。テーブル（TBL-）で置き換えられるのは、name（テーブル名）・primaryKeyName（主キーの制約名）・label（テーブル日本語名）です。レコードの ID・出どころ・並び・カラムと索引の構成は、置き換えられません（業務モデルか基本設計を直します）
-        $with:
-          d:
-            $copy: .
-            $of: decision
-          t:
-            $copy: .
-            $of: target
-          a:
-            $copy: .
-            $of: attribute
-  - id: table-attribute
-    with:
-      - decision
-      - target
-      - attribute
-    when:
-      - of: target
-        path: .
-        startsWith: COL-
-      - not:
-          of: attribute
-          path: .
-          oneOf:
-            - name
-            - sqlType
-            - notNull
-            - label
-            - description
-    build:
-      - $format: オーバーライド {d}（対象 {t} の {a}）は、置き換えられない属性です。カラム（COL-）で置き換えられるのは、name（カラム名）・sqlType（型対応表の行 SQL-…）・notNull（NOT NULL）・label（カラム日本語名）・description（説明）です。レコードの ID・出どころ・並び・主キーの順・参照先と、基本設計から届く値（基底の種類 base・最大の長さ maxLength・初期値 default）は、置き換えられません（業務モデルか基本設計を直します）
-        $with:
-          d:
-            $copy: .
-            $of: decision
-          t:
-            $copy: .
-            $of: target
-          a:
-            $copy: .
-            $of: attribute
-  - id: table-attribute
-    with:
-      - decision
-      - target
-      - attribute
-    when:
-      - of: target
-        path: .
-        startsWith: IDX-
-      - not:
-          of: attribute
-          path: .
-          oneOf:
-            - name
-            - unique
-            - columns
-    build:
-      - $format: オーバーライド {d}（対象 {t} の {a}）は、置き換えられない属性です。索引（IDX-）で置き換えられるのは、name（索引名）・unique（一意）・columns（索引のカラムと並び）です。レコードの ID・張るテーブル・出どころ・並びは、置き換えられません（人が追加した索引は、詳細設計項目台帳 design/detail/inputs/tables/ledger.yaml を直します）
-        $with:
-          d:
-            $copy: .
-            $of: decision
-          t:
-            $copy: .
-            $of: target
-          a:
-            $copy: .
-            $of: attribute
-  - id: table-attribute
-    with:
-      - decision
-      - target
-      - attribute
-    when:
-      - of: target
-        path: .
-        startsWith: FK-
-      - not:
-          of: attribute
-          path: .
-          oneOf:
-            - name
-            - onDelete
-    build:
-      - $format: オーバーライド {d}（対象 {t} の {a}）は、置き換えられない属性です。外部キー（FK-）で置き換えられるのは、name（制約名）・onDelete（削除したときの動き）です。レコードの ID・カラム・参照先のテーブル・並びは、置き換えられません（参照は業務の事実なので、業務モデルを直します）
-        $with:
-          d:
-            $copy: .
-            $of: decision
-          t:
-            $copy: .
-            $of: target
-          a:
-            $copy: .
-            $of: attribute
-  - id: table-attribute
-    with:
-      - decision
-      - target
-      - attribute
-    when:
-      - of: target
-        path: .
-        startsWith: SQL-
-      - not:
-          of: attribute
-          path: .
-          oneOf:
-            - sql
-            - literal
-    build:
-      - $format: オーバーライド {d}（対象 {t} の {a}）は、置き換えられない属性です。型対応表の行（SQL-）で置き換えられるのは、sql（SQL の型）・literal（初期値の出力方法）です。行の ID・対応する論理型・並び・説明は、置き換えられません（型対応表 design/detail/inputs/tables/sql-types.yaml を直します）
-        $with:
-          d:
-            $copy: .
-            $of: decision
-          t:
-            $copy: .
-            $of: target
-          a:
-            $copy: .
-            $of: attribute
-  - id: table-attribute
-    with:
-      - decision
-      - target
-      - attribute
-    build: []

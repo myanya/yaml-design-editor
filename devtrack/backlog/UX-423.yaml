@@ -1,6 +1,6 @@
 id: UX-423
 title: スキーマで、マップのキーと値の形を、同じ要素の別の項目の値（対象の ID の接頭辞など）で切り替えられない（todos-sysdev の個別のオーバーライドの set を、対象の種類ごとに型で検証できない）
-status: todo
+status: resolved
 kind: feature
 origin_on: 2026-12-04
 origin: samples/todos-sysdev のステップ 6-2（基本設計の入力を 2 ファイルにまとめる）で、種類の違う対象へのオーバーライドを 1 つの一覧（decisions）にしたとき
@@ -23,3 +23,8 @@ features:
   - C-21
 related:
   - UX-411
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "本体は変えずに、samples/todos-sysdev のスキーマの条件で、同じ範囲を検証できるようにした（対応の候補 (b) は、いまの語で書けた）。set を、すべての種類のキーを並べた 1 つの object（unknownFields: error。数・真偽値で書く属性は項目の型）にして、種類ごとの絞り込みを、条件 set-fits-<種類>（where で対象の接頭辞、or でその種類では置き換えられないキーがあること、expect: absent）で書いた。影響 1 と 3 は無くなった: 再現の入力（SCR-todo-dashboard に maxLength）は、./yde validate でも、どの部分生成でも「design/basic/inputs/decisions.yaml:[decisions, n]: オーバーライド BDEC-900 の set に、画面（SCR-）…では置き換えられない属性があります。…」で止まり、PRM- の maxLength: abc は「…[decisions, n, set, maxLength]: 「最大の長さ」は数値である必要があります（現在値: abc）」で止まる。影響 2 は、書いたファイルの場所の行が先に出るようになった（行にまとめた文書 input-gate.yaml の行は、どの属性かを示すために残した）。詳細設計（design/detail/inputs/decisions.yaml。スキーマ detail-decisions）も同じ形にした。確認: 作業用コピーで CLI の validate と generate を実行した。テストは TodosFieldCorrectionsTest「set のキーと値の型は 入力のスキーマが止め 検証でも どの部分生成でも 同じ入力が止まる」と TodosSystemDocumentsTest「詳細設計の set のキーと値の種類と 空の set は 入力のスキーマが止め 検証でも どの部分生成でも 同じ入力が止まる」。残り（影響 4 のフォームの入力欄、条件の文面にどのキーかを出せないこと、キーを増やすたびに全種類の条件を直すこと）は、UX-428 に登録した"
