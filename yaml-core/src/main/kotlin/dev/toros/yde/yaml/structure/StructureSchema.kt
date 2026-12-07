@@ -212,16 +212,16 @@ object StructureParser {
             item = m["item"]?.let { child(it, "item") },
             value = m["value"]?.let { child(it, "value") },
             fields = children(m["fields"], "fields"),
-            minLength = (m["minLength"] as? Number)?.toInt(),
-            maxLength = (m["maxLength"] as? Number)?.toInt(),
+            minLength = intOf(m, "minLength", "$where.minLength"),
+            maxLength = intOf(m, "maxLength", "$where.maxLength"),
             // 形式は 1 つ（文字列）でも一覧（すべてに一致）でも書ける
             patterns = when (val p = m["pattern"]) {
                 null -> emptyList()
                 is List<*> -> p.map { it.toString() }
                 else -> listOf(p.toString())
             },
-            min = (m["min"] as? Number)?.toDouble(),
-            max = (m["max"] as? Number)?.toDouble(),
+            min = numberOf(m, "min", "$where.min"),
+            max = numberOf(m, "max", "$where.max"),
             unique = parseUnique(m["unique"], "$where.unique"),
             unknownFields = m["unknownFields"]?.toString()?.let { raw ->
                 UnknownFieldsPolicy.parse(raw) ?: error("$where.unknownFields は allow / warning / error のいずれかである必要があります: $raw")
@@ -231,6 +231,29 @@ object StructureParser {
             shapes = shapes,
         )
     }
+
+    /**
+     * 整数で書く制約（minLength・maxLength など）の値。書いていない（値が null も）なら null。整数でない値（文字・小数・真偽値・配列・マップ。
+     * 引用符を付けた数も文字）は、「書いていない」と同じにせず、定義のエラーにする（書いた制約が、黙って効かなくなるのを防ぐ）。
+     * where は、文面に出す場所（省けばキー）。利用者が書くスキーマの読み取り（semantic-core の SchemaTreeParser）も、同じ読み方を使う。
+     */
+    fun intOf(m: Map<*, *>, key: String, where: String = key): Int? = when (val raw = m[key]) {
+        null -> null
+        is Int -> raw
+        is Long -> raw.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt() ?: error("$where は整数で書きます: ${shown(raw)}")
+        else -> error("$where は整数で書きます: ${shown(raw)}")
+    }
+
+    /** 数で書く制約（min・max）の値。書いていない（値が null も）なら null。数でない値は、定義のエラーにする（[intOf] と同じ）。 */
+    fun numberOf(m: Map<*, *>, key: String, where: String = key): Double? = when (val raw = m[key]) {
+        null -> null
+        is Number -> raw.toDouble()
+        else -> error("$where は数で書きます: ${shown(raw)}")
+    }
+
+    /** 文面に出す値。数として読める文字（引用符を付けた数など）は、数に見えて分かりにくいので、理由を添える。 */
+    private fun shown(raw: Any?): String =
+        if (raw is String && raw.trim().toDoubleOrNull() != null) "$raw（数ではなく、文字として読まれています）" else raw.toString()
 
     /**
      * 配列の重ならない決まり: `true`（スカラーの要素の値）・キーの一覧（object の要素の、その項目の組）・

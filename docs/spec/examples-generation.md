@@ -555,7 +555,7 @@ build:
 issues: []
 broken:
   - "pattern が正規表現として不正です: ("
-  - "「最大文字数」は整数である必要があります（現在値: many）"
+  - "「必須」は真偽値である必要があります（現在値: maybe）"
 ```
 
 `.yde/transforms/final.yaml`
@@ -576,7 +576,7 @@ build:
       field: {type: string, pattern: {$copy: set.pattern}, maxLength: {$copy: set.maxLength}, format: {$copy: set.format}}
   broken:
     $fieldIssues:
-      field: {type: string, pattern: '(', maxLength: many}
+      field: {type: string, pattern: '(', required: maybe}
 ```
 
 ## $fieldIssues の value で、初期値を項目の定義で検証する（名前付きの型は schemas で渡す）

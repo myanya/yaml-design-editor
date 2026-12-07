@@ -21,7 +21,7 @@ files:
             field: {type: string, pattern: {$copy: set.pattern}, maxLength: {$copy: set.maxLength}, format: {$copy: set.format}}
         broken:
           $fieldIssues:
-            field: {type: string, pattern: '(', maxLength: many}
+            field: {type: string, pattern: '(', required: maybe}
 expect:
   result: ok
   generate:
@@ -31,4 +31,4 @@ expect:
           issues: []
           broken:
             - "pattern が正規表現として不正です: ("
-            - "「最大文字数」は整数である必要があります（現在値: many）"
+            - "「必須」は真偽値である必要があります（現在値: maybe）"

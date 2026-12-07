@@ -88,6 +88,32 @@ id: TASK-1
 after: TASK-9
 ```
 
+## 数で書く制約に数でない値を書いたスキーマは、読み込みエラーになる
+
+- ID: EX-field-constraint-not-number
+- 示す仕様: KW-field.maxLength・KW-field.minLength・KW-field.min・KW-field.max・KW-field.rows
+- 結果: スキーマの読み込みの誤りになる（文面に「maxLength は整数で書きます: 20」を含む）
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    # 引用符を付けた数は文字。制約なしとして読み込まず、読み込みエラーにする
+    - { key: title, type: string, maxLength: '20' }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+title: 件名
+```
+
 ## date の項目は、形に合っていても存在しない日付はエラーになる
 
 - ID: EX-field-date-invalid

@@ -106,9 +106,9 @@ object SchemaModels {
      * 入力は {field: 項目の定義, value: 値, schemas: [スキーマ文書, …], warnings: true / false}（field は必須）。
      *
      * 検査は、項目を 1 つだけ持つ検査用のスキーマ文書を組み立てて、既存の経路で行う（検査を書き足さない）:
-     * 1. 読み取り（SchemaDocuments）のエラー。読み取れなければ、その 1 件で終わる
+     * 1. 読み取り（SchemaDocuments）のエラー（数で書く制約 maxLength・min などの、数でない値も）。読み取れなければ、その 1 件で終わる
      * 2. スキーマの定義の検査（[SchemaDefinitionChecks.issuesOf] のうち、この項目とその子の指摘）と、宣言のない関係名
-     * 3. メタスキーマによる、定義の構造の検証（属性の値の型など。読み取りが黙って無視する値を落とさない）
+     * 3. メタスキーマによる、定義の構造の検証（属性の値の型など。読み取りが false として読む、真偽値でない required などを落とさない）
      * 4. 値の検証（value のキーがあり、1〜3 にエラーが無いときだけ）: 文書の検証（DocumentValidator）が、項目の値 1 つについて行う検査と同じ
      *    - 導出した構造のスキーマによる検証（型・選択肢・文字数・範囲・pattern・unique・必須）
      *    - 式を受け取る項目（expression: true）の値が、式として読めるか（[CodedDocumentChecks.expressionIssues]）
@@ -205,7 +205,7 @@ object SchemaModels {
             if (relative.isEmpty()) issue.message else "$relative: ${issue.message}"
         }
         found += undeclared.map { "関係「$it」は関係レジストリに宣言されていません" }
-        // 3) メタスキーマによる定義の構造の検証（読み取りは、数でない maxLength などを黙って無視する。属性に書いた配列・マップもここで型のエラーになる）
+        // 3) メタスキーマによる定義の構造の検証（読み取りは、真偽値でない required などを false として読む。真偽値の属性に書いた配列・マップもここで型のエラーになる）
         val definitionPath = listOf<Any>("root", "fields", 0)
         val meta = built.schemas.firstOrNull { it.id == WorkspaceReader.META_SCHEMA_ID } ?: error("$op: メタスキーマを読めません")
         val metaIssues = meta.structures.validate(YamlIO.fromAny(schemaRaw))

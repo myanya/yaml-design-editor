@@ -6,7 +6,7 @@ status: stable
 forms:
   - applies_to: [string]
     value: "整数"
-    meaning: "文字数の上限。"
+    meaning: "文字数の上限。整数でない値（文字・小数・引用符を付けた数・配列・マップ）は、スキーマの読み込みエラーです（例 maxLength は整数で書きます: abc）。"
 features: [S-18]
 evidence:
   metaschema: "builtin-schemas/schema.yaml の definitions.field"

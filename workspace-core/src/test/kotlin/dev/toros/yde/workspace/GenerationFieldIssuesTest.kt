@@ -34,12 +34,20 @@ class GenerationFieldIssuesTest {
         assertEquals(listOf("minLength / maxLength は string / text 型でのみ使用できます"), issues("field: { type: int, maxLength: 3 }"))
         // 読み取りのエラー（読み取れない定義は、その 1 件で終わる）
         assertEquals(listOf("unique は true か、比べる項目のキーの一覧で書きます: abc"), issues("field: { type: array, item: { type: string }, unique: abc, pattern: '(' }"))
-        // メタスキーマによる定義の検証（読み取りは、数でない maxLength を黙って無視する）
-        assertEquals(listOf("「最大文字数」は整数である必要があります（現在値: abc）"), issues("field: { type: string, maxLength: abc }"))
+        // 数で書く制約（minLength・maxLength・min・max・rows）に書いた、数でない値も、読み取りのエラー（書いていないのと同じにしない）
+        assertEquals(listOf("maxLength は整数で書きます: abc"), issues("field: { type: string, maxLength: abc }"))
+        assertEquals(listOf("maxLength は整数で書きます: abc"), issues("field: { type: string, pattern: '(', min: 1, maxLength: abc }"))
+        assertEquals(listOf("minLength は整数で書きます: 1.5"), issues("field: { type: string, minLength: 1.5 }"))
+        assertEquals(listOf("maxLength は整数で書きます: 10（数ではなく、文字として読まれています）"), issues("field: { type: string, maxLength: '10' }"))
+        assertEquals(listOf("min は数で書きます: abc"), issues("field: { type: int, min: abc }"))
+        assertEquals(listOf("max は数で書きます: abc"), issues("field: { type: number, max: abc }"))
+        assertEquals(listOf("rows は整数で書きます: many"), issues("field: { type: string, rows: many }"))
+        // メタスキーマによる定義の検証（読み取りは、真偽値でない required を false として読む）
+        assertEquals(listOf("「必須」は真偽値である必要があります（現在値: abc）"), issues("field: { type: string, required: abc }"))
         // 違反は、すべて集める（定義の検査 → メタスキーマの順）
         assertEquals(
-            listOf("min / max は int / number 型でのみ使用できます", "pattern が正規表現として不正です: (", "「最大文字数」は整数である必要があります（現在値: abc）"),
-            issues("field: { type: string, pattern: '(', min: 1, maxLength: abc }"),
+            listOf("min / max は int / number 型でのみ使用できます", "pattern が正規表現として不正です: (", "「必須」は真偽値である必要があります（現在値: abc）"),
+            issues("field: { type: string, pattern: '(', min: 1, required: abc }"),
         )
         // 書いた key は読まない（内部の固定のキーで検査する）。key が無くても、長い説明の文字でも同じ
         assertEquals(listOf("pattern が正規表現として不正です: ("), issues("field: { key: 'オーバーライド COR-900 の pattern', type: string, pattern: '(' }"))
@@ -48,7 +56,12 @@ class GenerationFieldIssuesTest {
     @Test
     fun `子の定義の違反には 項目からの相対の場所が付く`() {
         assertEquals(
-            listOf("item.name: pattern が正規表現として不正です: (", "item.fields[1]: 「最大文字数」は整数である必要があります（現在値: x）"),
+            listOf("item.name: pattern が正規表現として不正です: (", "item.fields[1]: 「必須」は真偽値である必要があります（現在値: x）"),
+            issues("field: { type: array, item: { type: object, fields: [{ key: name, type: string, pattern: '(' }, { key: n, type: string, required: x }] } }"),
+        )
+        // 読み取りのエラーは、子の定義でも、場所の付かない 1 件（読み取りは、最初のエラーで終わる）
+        assertEquals(
+            listOf("maxLength は整数で書きます: x"),
             issues("field: { type: array, item: { type: object, fields: [{ key: name, type: string, pattern: '(' }, { key: n, type: string, maxLength: x }] } }"),
         )
         assertEquals(listOf("values: enumには選択肢が必要です"), issues("field: { type: enum }"))
@@ -73,7 +86,8 @@ class GenerationFieldIssuesTest {
         assertEquals(emptyList(), issues("field: { type: string, required: true }"))
         // 定義に違反があれば、値は検証しない（読めない定義で値を判定しない）
         assertEquals(listOf("pattern が正規表現として不正です: ("), issues("field: { type: string, pattern: '(', maxLength: 1 }\nvalue: abc"))
-        assertEquals(listOf("「最大文字数」は整数である必要があります（現在値: x）"), issues("field: { type: string, maxLength: x, pattern: '[0-9]+' }\nvalue: abc"))
+        assertEquals(listOf("「必須」は真偽値である必要があります（現在値: x）"), issues("field: { type: string, required: x, pattern: '[0-9]+' }\nvalue: abc"))
+        assertEquals(listOf("maxLength は整数で書きます: x"), issues("field: { type: string, maxLength: x, pattern: '[0-9]+' }\nvalue: abc"))
     }
 
     @Test
@@ -131,8 +145,8 @@ class GenerationFieldIssuesTest {
             listOf("スキーマに定義されていない項目です: maxLenght", "「値」は整数である必要があります（現在値: abc）"),
             issues("field: { type: int, maxLenght: 3 }\nvalue: abc\nwarnings: true"),
         )
-        // 本体が指摘しない値は、この語も指摘しない（本体と同じ厳しさ）: 数でない maxLength を書いた int の項目（その型で使えない属性の警告だけ）
-        assertEquals(emptyList(), issues("field: { type: int, maxLength: abc }"))
+        // その型で使えない属性でも、数でない値は、読み取りのエラー（数で書けば、型に合わない属性の違反になる）
+        assertEquals(listOf("maxLength は整数で書きます: abc"), issues("field: { type: int, maxLength: abc }"))
     }
 
     @Test
@@ -200,20 +214,20 @@ class GenerationFieldIssuesTest {
     }
 
     @Test
-    fun `属性の値が配列やマップのときは メタスキーマの検証の違反になる`() {
-        // 本体の読み取りは、数でない maxLength・min を読まないが、メタスキーマの検証が、int・number・boolean の属性に書いた配列・マップを型のエラーにする。
-        // 定義に違反があるので、値は検証しない
+    fun `属性の値が配列やマップのときは 読み取りのエラーか メタスキーマの検証の違反になる`() {
+        // 数で書く制約（maxLength・minLength・min・max）の配列・マップは、読み取りのエラー。真偽値で書く required の配列・マップは、
+        // メタスキーマの検証が、型のエラーにする。定義に違反があるので、値は検証しない
         for ((attribute, message) in listOf(
-            "maxLength: [1]" to "「最大文字数」は整数である必要があります（配列が書かれています）",
-            "maxLength: { a: 1 }" to "「最大文字数」は整数である必要があります（マップが書かれています）",
-            "minLength: [1]" to "「最小文字数」は整数である必要があります（配列が書かれています）",
+            "maxLength: [1]" to "maxLength は整数で書きます: [1]",
+            "maxLength: { a: 1 }" to "maxLength は整数で書きます: {a=1}",
+            "minLength: [1]" to "minLength は整数で書きます: [1]",
             "required: [true]" to "「必須」は真偽値である必要があります（配列が書かれています）",
         )) {
             assertEquals(listOf(message), issues("field: { type: string, $attribute }"), attribute)
             assertEquals(listOf(message), issues("field: { type: string, $attribute }\nvalue: abcdef\nwarnings: true"), attribute)
         }
-        assertEquals(listOf("「最小値」は整数である必要があります（配列が書かれています）"), issues("field: { type: int, min: [1] }\nvalue: 0"))
-        assertEquals(listOf("「最小値」は数値である必要があります（マップが書かれています）"), issues("field: { type: number, min: { a: 1 } }"))
+        assertEquals(listOf("min は数で書きます: [1]"), issues("field: { type: int, min: [1] }\nvalue: 0"))
+        assertEquals(listOf("min は数で書きます: {a=1}"), issues("field: { type: number, min: { a: 1 } }"))
         // pattern の配列は、文字にした正規表現（[a]）として読む。エラーにはならず、警告だけ
         assertEquals(emptyList(), issues("field: { type: string, pattern: [a] }"))
         assertEquals(listOf("「形式（正規表現）」はスカラー値を想定しています"), issues("field: { type: string, pattern: [a] }\nwarnings: true"))
@@ -242,7 +256,7 @@ class GenerationFieldIssuesTest {
             build: { ok: true }
         """
         assertEquals(
-            listOf("final: オーバーライド COR-001 の maxLength は数で書きます", "final: 「最大文字数」は整数である必要があります（配列が書かれています）"),
+            listOf("final: オーバーライド COR-001 の maxLength は数で書きます", "final: maxLength は整数で書きます: [1]"),
             plan(definition).errors,
         )
     }

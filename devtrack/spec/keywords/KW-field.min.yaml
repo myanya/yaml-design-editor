@@ -6,7 +6,7 @@ status: stable
 forms:
   - applies_to: [int, number]
     value: "数"
-    meaning: "値の下限。"
+    meaning: "値の下限。数でない値（文字・引用符を付けた数・配列・マップ）は、スキーマの読み込みエラーです（例 min は数で書きます: abc）。"
 features: [S-18]
 evidence:
   metaschema: "builtin-schemas/schema.yaml の definitions.field"

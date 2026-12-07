@@ -161,11 +161,12 @@ object SchemaTreeParser {
                 require(type == FieldType.REF || namedType != null) { "target（参照対象種別）は type: ref のフィールドでのみ定義できます" }
                 RefTarget.parse(it.toString())
             } ?: RefTarget.ENTITY,
-            minLength = (m["minLength"] as? Number)?.toInt(),
-            maxLength = (m["maxLength"] as? Number)?.toInt(),
+            // 数で書く制約は、数でない値を「書いていない」と同じにしない（読み込みのエラーにする。StructureParser.intOf・numberOf）
+            minLength = StructureParser.intOf(m, "minLength"),
+            maxLength = StructureParser.intOf(m, "maxLength"),
             pattern = m["pattern"]?.toString(),
-            min = (m["min"] as? Number)?.toDouble(),
-            max = (m["max"] as? Number)?.toDouble(),
+            min = StructureParser.numberOf(m, "min"),
+            max = StructureParser.numberOf(m, "max"),
             unique = m["unique"]?.let { raw ->
                 // 型の名前を書いた項目は、基底の種類が解決まで分からない（配列でなければ定義の点検が指摘する）
                 require(type == FieldType.ARRAY || namedType != null || explicitRef != null || !m.containsKey("type")) { "unique（要素が重ならない）は type: array の項目でのみ書けます" }
@@ -217,7 +218,7 @@ object SchemaTreeParser {
             textDisplay = textDisplay,
             placeholder = m["placeholder"]?.toString(),
             sample = m["sample"],
-            rows = (m["rows"] as? Number)?.toInt()?.also { require(it > 0) { "rows は 1 以上が必要です: $it" } },
+            rows = StructureParser.intOf(m, "rows")?.also { require(it > 0) { "rows は 1 以上が必要です: $it" } },
             format = m["format"]?.toString()?.takeIf { it.isNotBlank() },
         )
     }

@@ -245,4 +245,25 @@ class StructureValidatorTest {
         assertFailsWith<IllegalStateException> { schema("id: s\nroot:\n  type: object\n  fields:\n    - { key: a, type: array, unique: yes-please }") }
         assertFailsWith<IllegalArgumentException> { schema("id: s\nroot:\n  type: object\n  fields:\n    - { key: a, type: array, unique: [] }") }
     }
+
+    @Test
+    fun `数で書く制約に 数でない値を書いた構造のスキーマは 読み込みのエラーになる`() {
+        fun failure(attrs: String): String? =
+            assertFailsWith<IllegalStateException>(attrs) { schema("id: s\nroot:\n  type: object\n  fields:\n    - { key: a, $attrs }") }.message
+        // 制約は、書いたとおりに読む。書いていない制約と、値の無い（null の）制約は、制約なし
+        val read = schema("id: s\nroot:\n  type: object\n  fields:\n    - { key: a, type: string, minLength: 1, maxLength: 5 }\n    - { key: n, type: number, min: 0.5, max: 10 }\n    - { key: e, type: string, maxLength: }")
+        assertEquals(listOf<Int?>(1, 5), read.root.fields[0].let { listOf(it.minLength, it.maxLength) })
+        assertEquals(listOf<Double?>(0.5, 10.0), read.root.fields[1].let { listOf(it.min, it.max) })
+        assertEquals(null, read.root.fields[2].maxLength)
+        // 整数で書く制約（文字数）: 文字・小数・真偽値・配列・マップ・引用符を付けた数は、制約なしと同じにしない
+        assertEquals("root.fields[0].maxLength は整数で書きます: abc", failure("type: string, maxLength: abc"))
+        assertEquals("root.fields[0].minLength は整数で書きます: 1.5", failure("type: string, minLength: 1.5"))
+        assertEquals("root.fields[0].maxLength は整数で書きます: true", failure("type: string, maxLength: true"))
+        assertEquals("root.fields[0].maxLength は整数で書きます: [1]", failure("type: string, maxLength: [1]"))
+        assertEquals("root.fields[0].maxLength は整数で書きます: 10（数ではなく、文字として読まれています）", failure("type: string, maxLength: '10'"))
+        // 数で書く制約（数の範囲）
+        assertEquals("root.fields[0].min は数で書きます: abc", failure("type: int, min: abc"))
+        assertEquals("root.fields[0].max は数で書きます: {a=1}", failure("type: number, max: {a: 1}"))
+        assertEquals("root.fields[0].max は数で書きます: 1（数ではなく、文字として読まれています）", failure("type: int, max: '1'"))
+    }
 }

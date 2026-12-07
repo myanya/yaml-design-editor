@@ -1,0 +1,25 @@
+id: UX-435
+title: スキーマの読み取りが、真偽値でない required・expression を false として読む（ほかにも、数・真偽値でない値を既定値として読む読み取りがある）
+status: todo
+kind: bug
+origin_on: 2026-12-07
+origin: 数でない maxLength・min を読み込みエラーにしたとき（UX-395）に、同じ読み方（as? Boolean・as? Number）のほかの箇所を調べたとき
+memo: |-
+  再現: スキーマに { key: s, type: string, required: 'true' } と書く（required: yes-please・required: [true] でも同じ）。スキーマは読み込める（読み込みエラーにならない）。項目は、必須でないものとして扱われる。
+  スキーマ文書の検証では、エラー「「必須」は真偽値である必要があります（現在値: true）」が出る（メタスキーマによる検証）。expression: 'true' も同じ（「「値の式を受け取る」は真偽値である必要があります（現在値: true）」）。
+  原因: semantic-core の SchemaTreeParser が (m["required"] as? Boolean) ?: false・(m["expression"] as? Boolean) ?: false と読む。yaml-core の StructureParser.parseField の required も同じ。
+  影響: 読み込みエラーだけを見る入口（generate の $schemaModel など）では、必須のつもりの項目が、必須でないまま通る。$fieldIssues は、メタスキーマの検証を行うので、違反として返す。
+  UX-395 では、数で書く制約（minLength・maxLength・min・max・rows）だけを読み込みエラーにした。required・expression は、指示の範囲の外なので変えていない。
+  同じ読み方の、ほかの箇所（コードを読んだ範囲。どれも、数・真偽値でない値を、書いていないのと同じか、既定値として読む。メタスキーマの検証が指摘するかは、箇所ごとに未確認）:
+    - semantic-core の SemanticDeclParser: 関係の cardinality の inMin・inMax・outMin・outMax、acyclic、entity の defines
+    - semantic-core の QuerySpec: 件数の条件の min・max、limit
+    - semantic-core の Action: 採番の digits
+    - workspace-core の ViewDefinitions: editable
+    - app-core の Traverse（limitPerHop）・Skills（timeoutSeconds・digits・headerRow・table・required）、agent の Definitions（limits・maxAttempts・count・budgetChars・limit・minChangedFiles・everyMinutes・debounceSeconds・meta・unresolved）
+  対応の候補: 項目の required・expression を、真偽値でなければ読み込みエラーにする（「required は true / false で書きます: …」。TransformDef の flag と同じ形）。
+  ほかの箇所は、利用者が書く定義かどうかと、メタスキーマの検証が先に指摘するかを箇所ごとに調べて、同じ扱いにするかを決める。
+  確認の方法: 一時のワークスペースでの CLI の validate（required: 'true'・expression: 'true'）と、コードの検索（as? Boolean・as? Number）。画面では見ていない。
+features:
+  - S-04
+related:
+  - UX-395

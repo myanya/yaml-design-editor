@@ -37,6 +37,17 @@ class DiagramDefinitionsTest {
     }
 
     @Test
+    fun `入力の制約に数でない値を書いた記法は 読み込みのエラーになる`() {
+        fun failure(field: String) = assertFailsWith<IllegalStateException> {
+            definition("id: person\ntarget: node\ninput:\n  type: object\n  fields: [$field]\nbuild: {kind: box}")
+        }.message
+        // 書いた制約が、黙って効かなくなるのを防ぐ（スキーマの項目の制約と同じ）
+        assertEquals("root.fields[0].maxLength は整数で書きます: abc", failure("{key: title, type: string, maxLength: abc}"))
+        assertEquals("root.fields[0].min は数で書きます: abc", failure("{key: size, type: int, min: abc}"))
+        assertEquals(5, definition("id: person\ntarget: node\ninput:\n  type: object\n  fields: [{key: title, type: string, maxLength: 5}]\nbuild: {kind: box}").input.root.fields.single().maxLength)
+    }
+
+    @Test
     fun `別文書の画像と配列の子の来歴を二段の変換でも保つ`() {
         val def = definition("""
             id: person

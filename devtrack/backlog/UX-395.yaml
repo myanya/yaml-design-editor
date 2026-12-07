@@ -1,6 +1,6 @@
 id: UX-395
 title: スキーマの読み取りが、数でない maxLength・minLength・min・max を黙って無視する（その型で使えない属性のときは、警告しか出ない）
-status: todo
+status: resolved
 kind: bug
 origin_on: 2026-12-01
 origin: 変換の語 $fieldIssues を追加するときに、項目の定義の検査で黙って通る値を調べたとき
@@ -20,3 +20,9 @@ memo: |-
   テスト: GenerationFieldIssuesTest「属性の値が配列やマップのときは 指摘しないことがある」。manual/generate.md「項目の定義を検査する」に、属性ごとに is で先に検査すると書いた。
 features:
   - S-04
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "数で書く制約（minLength・maxLength・rows は整数、min・max は数）の読み取りを、yaml-core の StructureParser.intOf・numberOf にまとめ、数でない値（文字・小数（整数の制約）・真偽値・配列・マップ・引用符を付けた数）を、スキーマの読み込みエラーにした（「maxLength は整数で書きます: abc」「min は数で書きます: abc」「maxLength は整数で書きます: 10（数ではなく、文字として読まれています）」）。semantic-core の SchemaTreeParser（スキーマの項目・定義・操作の params・ダッシュボードの入力）と、StructureParser.parseField（図の記法の input など、構造のスキーマを直接書く場所。文面は場所つきで「root.fields[0].maxLength は整数で書きます: abc」）の両方が使う。既存の挙動の変更: これらの値は、変更前は「書いていない」と同じに読まれ、制約なしで読み込めていた（再現 1・2 と、配列・マップ・引用符を付けた数）。変更後は、そのスキーマが読み込みエラーになり、スキーマが割り当たらない（生成・操作・保存済みレポートは、読み込みエラーがある間は止まる）。$fieldIssues は、読み取りのエラー 1 件として返す（メタスキーマの「「最大文字数」は整数である必要があります」と、同じ定義のほかの違反は、一緒には返らない）。設計画面で入力している途中（制約の欄に数でない文字がある間）も、同じ読み込みエラーになる: スキーマの設計 UI は、解析のエラーを「確認」に出して、プレビューを作らないが、編集は続けられる（コードを読んで確かめた。rows: 0・unique: abc など、今までの読み取りのエラーと同じ扱い）。required・expression の、真偽値でない値は変えていない（false として読む。メタスキーマの検証はエラーにする。UX-435 に登録）。リポジトリ内のワークスペース（samples・templates・devtrack・test-fixtures・labs）に、該当する書き方は無く、validate の結果は変わらない。テスト: SchemaTreeParserTest・StructureValidatorTest・DiagramDefinitionsTest・GenerationFieldIssuesTest・仕様の例 EX-field-constraint-not-number。確認の方法: テストと、一時のワークスペースでの CLI の validate。画面では見ていない。"
+    targets: FEATURES-S-04

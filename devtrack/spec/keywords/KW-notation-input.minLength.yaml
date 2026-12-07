@@ -5,4 +5,4 @@ order: 11
 status: stable
 forms:
   - value: "整数"
-    meaning: "文字数の下限。"
+    meaning: "文字数の下限。整数でない値は、記法の読み込みエラーです。"

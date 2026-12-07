@@ -307,7 +307,8 @@ internal fun CompactScalar(map: YNode.Map, key: String, label: String, doc: Open
 
 /**
  * 数値制約の入力（R16-01 / UX-73）: 空欄で項目削除、数値として書き込む
- * （数値でない入力は文字列のまま書き、メタスキーマ検証が型不適合として指摘する）。
+ * （数値でない入力は文字列のまま書く。その間、スキーマは読み込みのエラーになり（「maxLength は整数で書きます: …」。UX-395）、
+ * 「確認」に解析のエラーとして出て、プレビューは作られない。編集は続けられ、数値に直せば戻る）。
  */
 @Composable
 private fun CompactNumberScalar(map: YNode.Map, key: String, label: String, doc: OpenDocument, integer: Boolean) {
