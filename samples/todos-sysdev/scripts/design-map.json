@@ -80,7 +80,6 @@
     "INPUT-*",
     "SPC-*",
     "ADD-*",
-    "DCOR-*",
     "DDEC-*",
     "BDEC-*",
     "DSPC-*",
@@ -1867,11 +1866,10 @@
         "status": "merge",
         "current": [
           "in:design/detail/inputs/tables/ledger.yaml",
-          "in:design/detail/inputs/tables/corrections.yaml",
           "in:design/detail/inputs/decisions.yaml",
           "in:design/detail/inputs/specifications.yaml"
         ],
-        "note": "索引の追加、リネーム、CSS コンポーネントの追加など。"
+        "note": "索引の追加、リネーム、CSS コンポーネントの追加など。レコードへの個別のオーバーライドは、design/detail/inputs/decisions.yaml の 1 つの一覧に書きます（ID は DDEC-。対象の ID と置き換える値）。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも、ここに書きます（ステップ 6-3 で、tables/corrections.yaml と DCOR- を無くしました）。置き換えられる値は、対象の種類ごとに決まっています。"
       },
       {
         "id": "c-tbl",
@@ -2803,7 +2801,7 @@
         "layer": "detail",
         "lane": "in",
         "label": "個別のオーバーライド",
-        "files": "design/detail/inputs/（テーブルの台帳、項目へのオーバーライド）",
+        "files": "design/detail/inputs/（テーブルの台帳、レコードへのオーバーライド decisions.yaml）",
         "count": 1
       },
       {
@@ -3742,6 +3740,17 @@
         "why": "文書へのオーバーライド・追加を、項目へのオーバーライドに置き換える",
         "done": {
           "missing": "design/detail/inputs/documents/additions.yaml"
+        }
+      },
+      {
+        "target": "d-dec",
+        "subject": "design/detail/inputs/tables/corrections.yaml",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "個別のオーバーライドを 1 か所にまとめる（テーブル・カラムへのオーバーライドも、decisions.yaml に書く）",
+        "done": {
+          "missing": "design/detail/inputs/tables/corrections.yaml"
         }
       },
       {

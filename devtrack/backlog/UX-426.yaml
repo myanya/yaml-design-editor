@@ -1,0 +1,21 @@
+id: UX-426
+title: todos-sysdev の詳細設計のほかの人が書く入力（画面のクラスの台帳・Java の型対応・テーマ・テーブルの台帳・型対応表）で、id が文字でない要素と、inputId を読めないファイルが、黙って読まれないか、原因の分からない文面で止まる
+status: todo
+kind: spec
+origin_on: 2026-12-07
+origin: samples/todos-sysdev のステップ 6-3 で、詳細設計の個別のオーバーライドと方式の指定の穴（UX-424）を塞いだ後に、design/detail/inputs/ のほかのファイルで同じ入力を試したとき
+memo: |-
+  対象: samples/todos-sysdev の design/detail/inputs/ の、6-3 で直していないファイル（6-3 の対象は decisions.yaml と specifications.yaml）。
+  (1) 画面のクラスの台帳（appearance/classes.yaml。DCSS-）: 要素の id を [DCSS-001] にして ./yde generate samples/todos-sysdev → errors: []。そのクラスが黙って外れる差分になる（画面のスタイルのレコードが変わる）。
+      先頭の inputId を配列にすると、ファイルの検証が行われず、upToDate: true・errors: []。
+  (2) Java の型対応（application/java-types.yaml）・テーマ（appearance/theme.yaml）: inputId を読めないと、それを読む定義が「依存先の生成が成功していません」で止まるだけで、原因（どのファイルの inputId か）が文面に出ない。
+  (3) テーブルの台帳（tables/ledger.yaml）・型対応表（tables/sql-types.yaml）: inputId や要素の ID を読めないと、detail-tables の合成（$compose）や後の検証が、入力のファイルを示さない文面で止まる。
+  原因: UX-411・UX-424 と同じ（生成の定義が、入力をビューの行＝索引に載った ID の要素で読むので、ID を読めない要素とファイルは、検証にも適用にも届かない）。
+  対応の候補: 6-2・6-3 と同じ 2 つ（ファイル全体をスキーマで検証する・inputId の行を読めないときに入力バリデーションの検査で止める）を、これらのファイルにも入れる。
+  ステップ 6-4（詳細設計の入力の名前と置き場所の整理）で一緒に見るのがよい。
+  確認の方法: 作業用コピーで CLI の generate を実行した（6-3 の作業中。直していない）。
+features:
+  - C-21
+related:
+  - UX-411
+  - UX-424

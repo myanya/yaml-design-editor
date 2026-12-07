@@ -63,9 +63,11 @@ class TodosJavaModelsTest {
     @Test
     fun `物理名のオーバーライドは行モデルへ伝わり SQLとJavaの不一致と名前衝突は停止する`() {
         val input = store()
-        val correctionFile = "design/detail/inputs/tables/corrections.yaml"
+        // カラムと型対応表の行へのオーバーライドは、詳細設計の個別のオーバーライド（decisions.yaml。DDEC-）に書く
+        val correctionFile = "design/detail/inputs/decisions.yaml"
         val correction = raw(input.read(DocumentId(correctionFile))!!.text).toMutableMap()
-        correction["corrections"] = listOf(mapOf("id" to "DCOR-java", "target" to "COL-todo.title", "set" to mapOf("name" to "subject"), "reason" to "物理名のオーバーライドの検証"))
+        assertEquals("INPUT-detail-decisions", correction["inputId"])
+        correction["decisions"] = listOf(mapOf("id" to "DDEC-java", "target" to "COL-todo.title", "set" to mapOf("name" to "subject"), "reason" to "物理名のオーバーライドの検証"))
         write(input, correctionFile, correction)
         val changed = Generators.plan(WorkspaceSession(input), setOf("application-data-model"))
         assertEquals(emptyList(), changed.errors)
@@ -74,9 +76,9 @@ class TodosJavaModelsTest {
         val title = rows(todo, "columns").single { it["source"] == "COL-todo.title" }
         assertEquals("subject", title["column"])
         assertEquals("subject", title["name"])
-        correction["corrections"] = listOf(
-            mapOf("id" to "DCOR-collision", "target" to "COL-todo.title", "set" to mapOf("name" to "id"), "reason" to "衝突の検証"),
-            mapOf("id" to "DCOR-type", "target" to "SQL-boolean", "set" to mapOf("sql" to "VARCHAR"), "reason" to "型の不一致の検証"),
+        correction["decisions"] = listOf(
+            mapOf("id" to "DDEC-collision", "target" to "COL-todo.title", "set" to mapOf("name" to "id"), "reason" to "衝突の検証"),
+            mapOf("id" to "DDEC-type", "target" to "SQL-boolean", "set" to mapOf("sql" to "VARCHAR"), "reason" to "型の不一致の検証"),
         )
         write(input, correctionFile, correction)
         val failed = Generators.plan(WorkspaceSession(input), setOf("application-data-model"))

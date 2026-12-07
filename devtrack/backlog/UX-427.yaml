@@ -1,0 +1,21 @@
+id: UX-427
+title: todos-sysdev のテーブル・カラムへのオーバーライドで、文字で書く値（name など）に配列・マップを書くと、確定の後の検証（system-final）は警告だけで通し、後のプログラム設計の定義が分かりにくい文面で止める
+status: todo
+kind: spec
+origin_on: 2026-12-07
+origin: samples/todos-sysdev のステップ 6-3 で、テーブルの種類へのオーバーライドの set のキーを絞り、値の型の誤りがどこで止まるかを試したとき
+memo: |-
+  対象: samples/todos-sysdev の design/detail/inputs/decisions.yaml の、テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）へのオーバーライド（6-3 より前は design/detail/inputs/tables/corrections.yaml。同じ動き）。
+  再現: decisions に {id: DDEC-900, target: COL-todo.title, set: {name: [a, b]}, reason: x} を書いて ./yde generate samples/todos-sysdev。
+  結果: 入力バリデーション（detail-document-input-gate）と system-final は止めない（本体の構造の検証は、文字の項目に書いた配列・マップを警告にするだけ）。
+  後の定義（application-data-model・application-access）が、オーバーライドの ID も入力のファイルも示さない文面で止まる。
+  真偽値・選択肢・参照の誤り（notNull: maybe・onDelete: wrong・sqlType: SQL-nothing）は、system-final が、テーブルのレコードの場所を示して止める（こちらは問題ない）。
+  6-3 では、テーブルの種類の set のキーの値を any のままにした（値の型と参照先は、オーバーライドの後のレコードを system-final が検証する形を残したため。既存のテストが、この止まり方を確かめている）。
+  対応の候補: (a) スキーマ detail-decisions に、テーブルの種類の文字の値（name・primaryKeyName・label・description・sql）が文字であることの条件（is: string）を足す。
+  (b) テーブルのレコードのスキーマ（detail-table-list）に、同じ条件を足して、system-final で止める。(c) 本体で、文字の項目に書いた配列・マップをエラーにする（影響が広い）。
+  確認の方法: 作業用コピーで CLI の generate を実行した（6-3 の作業中。直していない）。
+features:
+  - C-21
+related:
+  - UX-423
+  - UX-424

@@ -55,14 +55,12 @@ class TodosMappersTest {
     @Test
     fun `物理名とメソッド名のオーバーライドを確定したMapperへ伝える`() {
         val input = store()
-        write(input, "design/detail/inputs/tables/corrections.yaml", """
-            corrections:
-              - {id: DCOR-mapper-title, target: COL-todo.title, set: {name: subject}, reason: 検証}
-        """)
-        // 名前のオーバーライドは、テーブルアクセスの項目（グループ ACC-・メソッド MTH-）を ID で参照する
+        // 物理名のオーバーライド（カラム COL-）と、名前のオーバーライド（テーブルアクセスのグループ ACC-・メソッド MTH-）は、
+        // 同じ一覧（詳細設計の個別のオーバーライド decisions.yaml）に、対象の ID で書く
         write(input, "design/detail/inputs/decisions.yaml", """
             inputId: INPUT-detail-decisions
             decisions:
+              - {id: DDEC-mapper-title, target: COL-todo.title, set: {name: subject}, reason: 検証}
               - {id: DDEC-mapper, target: ACC-todo, set: {mapper: TodoStore}, reason: 検証}
               - {id: DDEC-select, target: MTH-todo.selectTodoDashboardAll, set: {name: readAll}, reason: 検証}
         """)

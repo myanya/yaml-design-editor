@@ -50,14 +50,11 @@ class TodosServiceBindingsTest {
     @Test
     fun `物理名と呼出名のオーバーライドがServiceの本体まで届き 状態は状態の型の項目から読む`() {
         val input = store()
-        put(input, "design/detail/inputs/tables/corrections.yaml", raw("""
-            corrections:
-              - {id: DCOR-service-title, target: COL-todo.title, set: {name: subject}, reason: 検証}
-        """.trimIndent()))
         // 状態の遷移（どの状態のときに操作できるか）は、詳細設計では変えられない（業務の事実。基本設計の「状態と遷移」から渡す）
-        // Mapper の名前は、テーブルアクセスの項目（ACC-）への個別のオーバーライドで替える
+        // カラムの物理名（COL-）と、Mapper の名前（テーブルアクセスの項目 ACC-）は、同じ一覧（詳細設計の個別のオーバーライド）で替える
         put(input, "design/detail/inputs/decisions.yaml", mapOf(
             "inputId" to "INPUT-detail-decisions", "decisions" to listOf(
+                mapOf("id" to "DDEC-service-title", "target" to "COL-todo.title", "set" to mapOf("name" to "subject"), "reason" to "検証"),
                 mapOf("id" to "DDEC-store", "target" to "ACC-todo", "set" to mapOf("mapper" to "TodoStore"), "reason" to "検証"),
             )))
         val plan = Generators.plan(WorkspaceSession(input), setOf("application-service-programs"))

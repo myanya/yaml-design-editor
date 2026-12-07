@@ -1,6 +1,6 @@
 id: table-definition-indexes
 name: テーブル設計書（索引）
-description: 詳細設計項目一覧に確定した索引の一覧。導出した索引と台帳の索引を含み、オーバーライドも生成時に反映済み。主キーの索引はカラム一覧で見る。
+description: 詳細設計項目一覧に確定した索引の一覧。導出した索引と台帳の索引を含み、個別のオーバーライド（design/detail/inputs/decisions.yaml。対象 IDX-）も生成時に反映済み（適用したオーバーライドは、詳細設計項目一覧の decisions に残る）。主キーの索引はカラム一覧で見る。
 params:
   - table
 rows:
@@ -56,7 +56,3 @@ columns:
     path: source
   - label: 張る理由（台帳）
     path: reason
-  - label: オーバーライド
-    backlinks:
-      schemaIds:
-        - detail-corrections

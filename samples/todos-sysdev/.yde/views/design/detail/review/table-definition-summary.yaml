@@ -1,6 +1,6 @@
 id: table-definition-summary
 name: テーブル設計書（概要）
-description: 確定した詳細設計項目一覧のテーブルの概要。日本語名と区分は基本設計の確定項目を参照する。DDL もこの表を読む。オーバーライドと台帳の索引は生成時に合成済み。
+description: 確定した詳細設計項目一覧のテーブルの概要。日本語名と区分は基本設計の確定項目を参照する。DDL もこの表を読む。個別のオーバーライド（design/detail/inputs/decisions.yaml。対象 TBL-）と台帳の索引は生成時に合成済み（適用したオーバーライドは、詳細設計項目一覧の decisions に残る）。
 params:
   - table
 rows:
@@ -59,7 +59,3 @@ columns:
     path: parent
   - label: 導出元
     path: source
-  - label: オーバーライド
-    backlinks:
-      schemaIds:
-        - detail-corrections

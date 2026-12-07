@@ -20,6 +20,14 @@ class TodosSystemDocumentsTest {
     private fun rows(value: Map<*, *>, key: String) = (value[key] as List<*>).map { it as Map<*, *> }
     private fun map(value: Map<*, *>, key: String) = value[key] as Map<*, *>
 
+    private companion object {
+        /** 詳細設計の個別のオーバーライド（人が書く入力。種類の違う対象を 1 つの一覧に書く。DDEC-）。 */
+        const val DETAIL_DECISIONS = "design/detail/inputs/decisions.yaml"
+
+        /** 詳細設計の方式の指定（人が書く入力。DSPC-）。 */
+        const val DETAIL_SPECIFICATIONS = "design/detail/inputs/specifications.yaml"
+    }
+
     @Test
     fun `設計用のコピーはアプリと表示状態を入力へ混ぜない`() {
         val original = Files.createTempDirectory("sysdev-inputs")
@@ -84,21 +92,16 @@ class TodosSystemDocumentsTest {
         assertEquals(detailed["confirm"], cell(screen, "confirm"))
         assertEquals(listOf("PAGE-complete-todo", "SCR-complete-todo"), listOf(detailed["id"], detailed["source"]), "操作の画面コンポーネントと入力は ID 付きレコードで、基本設計の画面を参照する")
     }
-    /** ワークスペースの入力のコピー */
-    private fun store(): InMemoryDocumentStore {
+    /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
+    private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
             .associate { sample.relativize(it).toString().replace('\\', '/') to Files.readString(it) }
-        return InMemoryDocumentStore(files)
+        return InMemoryDocumentStore(files.filterKeys { it != without })
     }
 
     @Test
     fun `物理名と呼出先と画面入力とメッセージとセッションのオーバーライドを後段へ渡す`() {
         val input = store()
-        input.write(DocumentId("design/detail/inputs/tables/corrections.yaml"), """
-            corrections:
-              - {id: DCOR-901, target: TBL-todo, set: {name: todo_records}, reason: 物理名}
-              - {id: DCOR-902, target: COL-todo.result, set: {name: completion_result}, reason: 物理名}
-        """.trimIndent())
         // 基本設計のレコードへの個別のオーバーライドは、種類の違う対象を、1 つの一覧（decisions.yaml）に書く。
         // メッセージのテキストは、メッセージ（MSG-）を ID で参照する。
         // 操作は、基本設計の「操作」の項目（操作 ACT-・入力 PRM-）を ID で参照する。
@@ -113,10 +116,13 @@ class TodosSystemDocumentsTest {
             "{id: BDEC-922, target: SCR-complete-todo, set: {executeRequest: 'POST /todo/{id}/finish'}, reason: URL}",
             "{id: BDEC-923, target: BTN-todo.complete-todo, set: {label: 完了}, reason: ボタンの名称}",
         )))
-        // テーブルアクセスへの個別のオーバーライドは、詳細設計のレコード（グループ ACC-・メソッド MTH-）を ID で参照する
-        input.write(DocumentId("design/detail/inputs/decisions.yaml"), """
+        // 詳細設計のレコードへの個別のオーバーライドも、種類の違う対象を、1 つの一覧（decisions.yaml。DDEC-）に書く。
+        // 物理名は、テーブル（TBL-）とカラム（COL-）を、テーブルアクセスは、グループ（ACC-）とメソッド（MTH-）を ID で参照する
+        input.write(DocumentId(DETAIL_DECISIONS), """
             inputId: INPUT-detail-decisions
             decisions:
+              - {id: DDEC-911, target: TBL-todo, set: {name: todo_records}, reason: 物理名}
+              - {id: DDEC-912, target: COL-todo.result, set: {name: completion_result}, reason: 物理名}
               - {id: DDEC-901, target: ACC-todo, set: {mapper: TodoStore}, reason: 保存先}
               - {id: DDEC-902, target: MTH-todo.completeTodo, set: {name: saveCompletion}, reason: 呼出名}
               - {id: DDEC-903, target: PRC-complete-todo, set: {serviceClass: CompletionService, serviceMethod: finish}, reason: 呼出名}
@@ -132,6 +138,13 @@ class TodosSystemDocumentsTest {
         assertEquals(listOf("TodoStore", "saveCompletion"), listOf(access["mapper"], method["name"]), "名前のオーバーライドはレコードへ直接該当する")
         assertEquals("TBL-todo", method["table"], "テーブルは ID で参照する（名前をコピーしない）")
         assertEquals("COL-todo.result", rows(method, "set").single { it["item"] == "result" }["column"])
+        // テーブルとカラムの名前は、テーブルのレコードへ直接適用する（ID は変わらない）。適用したオーバーライドは、詳細設計項目一覧の decisions に残る
+        val tables = doc("design/detail/final/tables.yaml")
+        val todoTable = rows(tables, "tables").single { it["id"] == "TBL-todo" }
+        assertEquals(listOf("todo_records", "todo"), listOf(todoTable["name"], todoTable["originalName"]))
+        assertEquals("completion_result", rows(todoTable, "columns").single { it["id"] == "COL-todo.result" }["name"])
+        assertEquals(setOf("TBL-todo" to "DDEC-911", "COL-todo.result" to "DDEC-912"),
+            rows(tables, "decisions").map { applied -> applied["target"] to rows(applied, "selected").single().let { map(it, "source")["id"] } }.toSet())
         val mapperSql = plan.outputs.single { it.document.value == "design/program/final/application-access.yaml" }.text
         assertTrue("todo_records" in mapperSql && "completion_result" in mapperSql, "物理名のオーバーライドは、テーブルの項目から Mapper のプログラム設計へ届く")
         val process = doc("design/detail/final/processes/complete-todo.yaml")
@@ -224,15 +237,16 @@ class TodosSystemDocumentsTest {
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
             assertEquals(before, input.read(id)?.text)
         }
-        // テーブルへのオーバーライドの set は any なので、型の誤りと存在しない参照先は、入力のスキーマでは止まらない。
-        // テーブルの確定値の検証（system-final）が、生成の定義のエラーとして止める
+        // テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）へのオーバーライドは、入力バリデーションが set のキーだけを絞る。
+        // 値の型の誤りと存在しない参照先は、入力のスキーマでは止まらない。
+        // オーバーライドの後のテーブルの確定値の検証（system-final）が、生成の定義のエラーとして止める
         val tableCases = listOf(
-            "{id: DCOR-901, target: COL-category.name, set: {notNull: maybe}, reason: 検証}" to "maybe",
-            "{id: DCOR-901, target: COL-todo.title, set: {sqlType: SQL-nothing}, reason: 検証}" to "SQL-nothing",
+            "{id: DDEC-901, target: COL-category.name, set: {notNull: maybe}, reason: 検証}" to "maybe",
+            "{id: DDEC-901, target: COL-todo.title, set: {sqlType: SQL-nothing}, reason: 検証}" to "SQL-nothing",
         )
         for ((correction, expected) in tableCases) {
             val input = store()
-            input.write(DocumentId("design/detail/inputs/tables/corrections.yaml"), "corrections: [$correction]\n")
+            input.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [$correction]\n")
             val plan = Generators.plan(WorkspaceSession(input))
             assertTrue(plan.errors.any { it.startsWith("system-final") && "design/detail/final/tables.yaml" in it && expected in it }, "$correction: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
@@ -279,6 +293,148 @@ class TodosSystemDocumentsTest {
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
             assertEquals(before, input.read(id)?.text)
         }
+    }
+
+    @Test
+    fun `テーブルとカラムと ほかの種類へのオーバーライドを 1 つの一覧に書くと それぞれのレコードに すべて適用される`() {
+        // テーブル・カラム・外部キー・索引・型対応表の行（detail-tables）と、処理（detail-processes）・状態の型（detail-status）を、1 つの decisions に並べる
+        val input = store()
+        input.write(DocumentId(DETAIL_DECISIONS), """
+            inputId: INPUT-detail-decisions
+            decisions:
+              - {id: DDEC-901, target: TBL-todo, set: {name: todo_records, primaryKeyName: pk_records}, reason: 物理名}
+              - {id: DDEC-902, target: COL-todo.title, set: {name: subject, notNull: true}, reason: 物理名}
+              - {id: DDEC-903, target: PRC-complete-todo, set: {serviceMethod: finish}, reason: 呼出名}
+              - {id: DDEC-904, target: FK-fk_todo_category, set: {name: fk_todo_group, onDelete: restrict}, reason: 使われている分類は削除させない}
+              - {id: DDEC-905, target: IDX-ix_todo_category, set: {name: ix_todo_group}, reason: 索引名}
+              - {id: DDEC-906, target: ENM-todo-lifecycle, set: {enum: TaskState}, reason: 型の名前}
+              - {id: DDEC-907, target: SQL-common.文章, set: {sql: VARCHAR(4000)}, reason: 長さを決める}
+        """.trimIndent())
+        val plan = Generators.plan(WorkspaceSession(input))
+        assertEquals(emptyList(), plan.errors)
+        fun doc(path: String) = raw(plan.outputs.single { it.document.value == path }.text)
+        // テーブルの種類（detail-tables）。名前を変えても、レコードの ID と出どころは変わらない
+        val tables = doc("design/detail/final/tables.yaml")
+        val todo = rows(tables, "tables").single { it["id"] == "TBL-todo" }
+        assertEquals(listOf("todo_records", "pk_records", "ENT-todo", "todo", "todo"), listOf(todo["name"], todo["primaryKeyName"], todo["source"], todo["entity"], todo["originalName"]))
+        val title = rows(todo, "columns").single { it["id"] == "COL-todo.title" }
+        assertEquals(listOf("subject", true, "FLD-todo.title", "title", 100), listOf(title["name"], title["notNull"], title["source"], title["item"], title["maxLength"]))
+        assertEquals(listOf("fk_todo_group", "restrict"), rows(todo, "foreignKeys").single { it["id"] == "FK-fk_todo_category" }.let { listOf(it["name"], it["onDelete"]) })
+        assertEquals("ix_todo_group", rows(todo, "indexes").single { it["id"] == "IDX-ix_todo_category" }["name"])
+        assertEquals("VARCHAR(4000)", rows(tables, "mappings").single { it["id"] == "SQL-common.文章" }["sql"])
+        // 適用したオーバーライドは、詳細設計項目一覧の decisions に残る（ほかの種類のオーバーライドは、テーブルには残らない）
+        assertEquals(setOf("DDEC-901", "DDEC-902", "DDEC-904", "DDEC-905", "DDEC-907"),
+            rows(tables, "decisions").flatMap { applied -> rows(applied, "selected").map { map(it, "source")["id"] } }.toSet())
+        // 処理（detail-processes）と状態の型（detail-status）
+        assertEquals("finish", map(doc("design/detail/final/processes/complete-todo.yaml"), "service")["method"])
+        val status = doc("design/detail/final/status/todo-lifecycle.yaml")
+        assertEquals(listOf<Any?>("TaskState", listOf(listOf("DDEC-906"))), listOf(status["enum"], rows(status, "decisions").map { it["by"] }))
+        // 下流（Mapper のプログラム設計）まで、物理名が届く
+        val access = plan.outputs.single { it.document.value == "design/program/final/application-access.yaml" }.text
+        assertTrue("todo_records" in access && "subject" in access, "物理名のオーバーライドは、Mapper のプログラム設計へ届く")
+        assertEquals("validated", doc("design/detail/composed/review.yaml")["status"])
+        // 1 件でも対象が無いと、テーブルの種類のレコードを作る定義が止める（ほかの種類のオーバーライドに紛れて、読まれないことはない）
+        for (target in listOf("TBL-nothing", "COL-todo.nothing", "IDX-nothing", "FK-nothing", "SQL-nothing")) {
+            val missing = store()
+            missing.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [" +
+                "{id: DDEC-908, target: PRC-complete-todo, set: {serviceMethod: finish}, reason: 検証}, {id: DDEC-909, target: $target, set: {${if (target.startsWith("SQL-")) "sql" else "name"}: other}, reason: 検証}]\n")
+            val stopped = Generators.plan(WorkspaceSession(missing), setOf("detail-tables"))
+            assertTrue(stopped.errors.any { it.startsWith("detail-tables") && "変更対象「$target」が今回の導出・追加にありません" in it && "DDEC-909" in it }, "$target: ${stopped.errors}")
+            assertTrue(stopped.transaction.operations.isEmpty(), target)
+        }
+    }
+
+    @Test
+    fun `詳細設計の個別のオーバーライドの 置き換えられない属性と 古い形と 読めない ID は 入力バリデーションが止める`() {
+        fun planned(input: InMemoryDocumentStore, target: String?) = Generators.plan(WorkspaceSession(input), setOfNotNull(target))
+        fun plan(decisions: String, target: String? = "detail-tables") = planned(store().also { it.write(DocumentId(DETAIL_DECISIONS), decisions) }, target)
+        fun decided(vararg entries: String) = "inputId: INPUT-detail-decisions\ndecisions: [${entries.joinToString(", ")}]\n"
+        fun stopped(plan: dev.toros.yde.workspace.GenerationPlan, vararg expected: String) {
+            val gate = plan.errors.filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
+            assertTrue(gate.isNotEmpty() && expected.all { it in gate }, "${expected.toList()}: ${plan.errors}")
+            assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
+        }
+        val listed = "design/detail/inputs/decisions.yaml:[decisions, 0"
+        // 置き換えられない属性（ほかの種類では書けるキー）: テーブルの種類ごとに、置き換えられる属性を示して止まる
+        for ((entry, expected) in listOf(
+            "{id: DDEC-900, target: TBL-todo, set: {sqlType: SQL-boolean}, reason: 検証}" to "オーバーライド DDEC-900（対象 TBL-todo の sqlType）は、置き換えられない属性です。テーブル（TBL-）で置き換えられるのは、name（テーブル名）・primaryKeyName（主キーの制約名）・label（テーブル日本語名）です",
+            "{id: DDEC-900, target: COL-todo.title, set: {name: subject, class: Other}, reason: 検証}" to "オーバーライド DDEC-900（対象 COL-todo.title の class）は、置き換えられない属性です。カラム（COL-）で置き換えられるのは、name（カラム名）・sqlType（型対応表の行 SQL-…）・notNull（NOT NULL）・label（カラム日本語名）・description（説明）です",
+            "{id: DDEC-900, target: IDX-ix_todo_category, set: {onDelete: cascade}, reason: 検証}" to "オーバーライド DDEC-900（対象 IDX-ix_todo_category の onDelete）は、置き換えられない属性です。索引（IDX-）で置き換えられるのは、name（索引名）・unique（一意）・columns（索引のカラムと並び）です",
+            "{id: DDEC-900, target: FK-fk_todo_category, set: {columns: []}, reason: 検証}" to "オーバーライド DDEC-900（対象 FK-fk_todo_category の columns）は、置き換えられない属性です。外部キー（FK-）で置き換えられるのは、name（制約名）・onDelete（削除したときの動き）です",
+            "{id: DDEC-900, target: SQL-boolean, set: {description: 説明}, reason: 検証}" to "オーバーライド DDEC-900（対象 SQL-boolean の description）は、置き換えられない属性です。型対応表の行（SQL-）で置き換えられるのは、sql（SQL の型）・literal（初期値の出力方法）です",
+        )) stopped(plan(decided(entry)), "detail-document-input-gate: $expected")
+        // 置き換えられない属性が 1 つでもあると、ほかの種類のレコードを作る部分生成でも止まる（テーブルの種類でないオーバーライドは、ここでは止めない）
+        stopped(plan(decided("{id: DDEC-900, target: SES-token, set: {key: confirmationToken}, reason: 検証}", "{id: DDEC-901, target: TBL-todo, set: {key: other}, reason: 検証}"), target = "detail-session"),
+            "オーバーライド DDEC-901（対象 TBL-todo の key）は、置き換えられない属性です")
+        // レコードの ID・出どころ・並びと、基本設計から届く値は、set に無い項目として止まり、直す場所を示す
+        stopped(plan(decided("{id: DDEC-900, target: COL-todo.title, set: {source: FLD-todo.summary, seq: '09'}, reason: 検証}")),
+            "$listed, set, source]: スキーマに定義されていない項目です: source", "$listed, set, seq]: スキーマに定義されていない項目です: seq",
+            "$listed]: オーバーライド DDEC-900: テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）のレコードの ID（id）・出どころ（source・entity・item・table・originalName・addedBy）・並び（seq）は、置き換えられません")
+        stopped(plan(decided("{id: DDEC-900, target: COL-todo.title, set: {maxLength: 5, base: int}, reason: 検証}")),
+            "$listed, set, maxLength]: スキーマに定義されていない項目です: maxLength", "$listed, set, base]: スキーマに定義されていない項目です: base",
+            "$listed]: オーバーライド DDEC-900: テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）では、基本設計から届く値と、そこから決まる構成", "は、置き換えられません（基本設計の項目へのオーバーライド design/basic/inputs/decisions.yaml か、業務モデルを直します）")
+        for (attribute in listOf("id: TBL-other", "entity: tag", "originalName: other", "kind: detail", "columns: []", "typo: 不明")) {
+            val key = attribute.substringBefore(":")
+            val expected = if (key == "columns") "オーバーライド DDEC-900（対象 TBL-todo の columns）は、置き換えられない属性です" else "$listed, set, $key]: スキーマに定義されていない項目です: $key"
+            stopped(plan(decided("{id: DDEC-900, target: TBL-todo, set: {$attribute}, reason: 検証}")), expected)
+        }
+        // 古い形の ID（DCOR-）は、ID の形で止まり、書き直す先を示す。対象の種類に関係なく、どの種類のレコードを作る部分生成でも止まる
+        for (target in listOf("detail-tables", "detail-status", "detail-session", "detail-screen-styles")) {
+            stopped(plan(decided("{id: DCOR-001, target: COL-todo.title, set: {name: subject}, reason: 検証}"), target = target),
+                "$listed, id]: 「オーバーライドの ID」は形式（^DDEC-\\S+\$）に一致していません（現在値: DCOR-001）",
+                "$listed]: オーバーライド DCOR-001 の ID は、DDEC-… で書きます（テーブル・カラムへのオーバーライドの ID の DCOR- は、無くしました")
+        }
+        // 対象にできない種類の ID（知らない接頭辞・基本設計のレコード・名前を変えられない定数 ENC-）は、対象の形で止まる
+        for (target in listOf("XYZ-todo", "ENT-todo", "FLD-todo.title", "ENC-todo-OPEN", "todo")) {
+            stopped(plan(decided("{id: DDEC-900, target: $target, set: {name: other}, reason: 検証}")), "$listed, target]: 「対象」は形式（", "に一致していません（現在値: $target）")
+        }
+        // 同じ ID のオーバーライドは、種類の違う対象でも、文書の中の重複として止まる
+        stopped(plan(decided("{id: DDEC-900, target: COL-todo.title, set: {name: subject}, reason: A}", "{id: DDEC-900, target: PRC-complete-todo, set: {serviceMethod: finish}, reason: B}")),
+            "$listed]: ID「DDEC-900」がこの文書内で重複しています", "design/detail/inputs/decisions.yaml:[decisions, 1]: ID「DDEC-900」がこの文書内で重複しています")
+        // ID を読めない要素（文字でない ID）は、1 件ずつ読むビューの行にならない。ファイル全体の検証が止める（黙って読まれないことはない。UX-424）
+        for (id in listOf("[DDEC-900]", "{a: DDEC-900}", "12")) {
+            for (target in listOf("COL-todo.title" to "detail-tables", "SES-token" to "detail-session")) {
+                val attribute = if (target.first.startsWith("COL-")) "name" else "key"
+                stopped(plan(decided("{id: $id, target: ${target.first}, set: {$attribute: other}, reason: 検証}"), target = target.second), "design/detail/inputs/decisions.yaml:[decisions, 0")
+            }
+        }
+        stopped(plan(decided("{id: [DDEC-900], target: SES-token, set: {key: other}, reason: 検証}"), target = null),
+            "$listed]: オーバーライドの ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）")
+        // 文字でない対象と理由も、入力の ID を示して止まる
+        stopped(plan(decided("{id: DDEC-900, target: [COL-todo.title], set: {name: other}, reason: 検証}")), "$listed]: オーバーライド DDEC-900 の対象（target）は、文字で書きます")
+        stopped(plan(decided("{id: DDEC-900, target: COL-todo.title, set: {name: other}, reason: [検証]}")), "$listed]: オーバーライド DDEC-900 の理由（reason）は、文字で書きます")
+        // 古い形の一覧のキー（corrections）は、スキーマに無い項目として止まる
+        stopped(plan("inputId: INPUT-detail-decisions\ncorrections: [{id: DDEC-900, target: COL-todo.title, set: {name: subject}, reason: 検証}]\n"),
+            "design/detail/inputs/decisions.yaml:[corrections]: スキーマに定義されていない項目です: corrections")
+        // ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い）は、検証されないまま、ID を読めない要素が黙って読まれなくなるので、止める
+        val unreadable = "detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-decisions にします"
+        for (inputId in listOf("INPUT-other", "[INPUT-detail-decisions]")) {
+            stopped(plan("inputId: $inputId\ndecisions: [{id: [DDEC-900], target: SES-token, set: {key: other}, reason: 検証}]\n", target = null), unreadable)
+            stopped(plan("inputId: $inputId\ndecisions: [{id: DDEC-900, target: COL-todo.title, set: {source: FLD-todo.summary}, reason: 検証}]\n"), unreadable)
+        }
+        stopped(planned(store(without = DETAIL_DECISIONS), "detail-tables"), unreadable)
+        // 方式の指定（specifications.yaml）も同じ。ID を読めない指定は、方式が黙って適用されなくなるので、止める
+        fun specified(text: String, target: String? = "detail-tables") = planned(store().also { it.write(DocumentId(DETAIL_SPECIFICATIONS), text) }, target)
+        val specification = "design/detail/inputs/specifications.yaml:[specifications, 0"
+        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: [DSPC-001], rule: soft-delete, target: ENT-todo-task, reason: 検証}]\n", target = null),
+            "$specification]: 方式の指定の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）")
+        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: DSPC-001, rule: [soft-delete], target: ENT-todo-task, reason: 検証}]\n"),
+            "$specification]: 方式の指定 DSPC-001 の方式（rule）は、文字で書きます")
+        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: DSPC-001, rule: soft-delete, target: [ENT-todo-task], reason: 検証}]\n"),
+            "$specification]: 方式の指定 DSPC-001 の対象（target）は、文字で書きます")
+        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: SPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}]\n"),
+            "$specification, id]: 「指定の ID」は形式（^DSPC-\\S+\$）に一致していません（現在値: SPC-001）")
+        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: A}, {id: DSPC-001, rule: soft-delete, target: ENT-todo, reason: B}]\n"),
+            "$specification]: ID「DSPC-001」がこの文書内で重複しています")
+        val unreadableSpecifications = "detail-document-input-gate: 方式の指定（design/detail/inputs/specifications.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-specifications にします"
+        for (inputId in listOf("INPUT-other", "[INPUT-detail-specifications]")) {
+            stopped(specified("inputId: $inputId\nspecifications: [{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}]\n", target = null), unreadableSpecifications)
+        }
+        stopped(planned(store(without = DETAIL_SPECIFICATIONS), "detail-tables"), unreadableSpecifications)
+        // 入力を元に戻すと、止まらない（置き換えられる属性だけのオーバーライドは、適用される）
+        val accepted = plan(decided("{id: DDEC-900, target: COL-todo.title, set: {name: subject}, reason: 検証}", "{id: DDEC-901, target: SES-token, set: {key: confirmationToken}, reason: 検証}"))
+        assertEquals(emptyList(), accepted.errors)
+        assertEquals(emptyList(), planned(store(), "detail-tables").errors)
     }
 
     @Test

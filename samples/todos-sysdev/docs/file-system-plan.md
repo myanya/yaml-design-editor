@@ -58,7 +58,8 @@
 - エンティティの項目（`ENT-`）に、表題の項目（`title`）を追加した。参照の候補と、参照先の名称の読み出しに要るため（次の段が要る情報を、前の段が渡す）。
 - 基本設計のレコードを参照元の形に組む規則を、変換定義の中に持った（`detail-table-access` の `item-entity`・`item-action`、`application-access` の `access-document`）。
   途中のファイルは無いが、同じ趣旨の規則が定義ごとにある。変換定義の規則を定義の間で共有できないためで、YDE 本体の課題として登録した（devtrack UX-384）。
-- テーブルと列へのオーバーライド（`DCOR-`）の `set` は、キーの検査が無い（知らないキーは警告だけで通る）。ステップ 6 で個別のオーバーライドにまとめるときに絞る。
+- テーブルと列へのオーバーライド（`DCOR-`）の `set` は、キーの検査が無い（知らないキーは警告だけで通る）。ステップ 6 で個別のオーバーライドにまとめるときに絞る
+  （ステップ 6-3 で、`design/detail/inputs/decisions.yaml` にまとめて、`set` のキーを対象の種類ごとに絞った。ID は `DDEC-`）。
 - メソッドの中の `columns`（項目のキーの並び）と `groupBy` の `of`（エンティティ型の名前）は、まだ名前のまま。カラムとテーブルを参照する場所（`column`・`table`・`counts`・`via`）は ID にした。
 
 ### ステップ 2-3 でやったこと（2026-11-28。論理削除の技術検証）
@@ -110,7 +111,7 @@
 | `design/basic/inputs/policies.yaml`（全体の方針指定） | 区分の定義、方式の指定（同時更新の検出など） | 済み（ステップ 6-2 で、`entities/additions.yaml` と、`entities/corrections.yaml` の方式の指定をまとめた） | 6 |
 | `design/basic/inputs/decisions.yaml`（個別のオーバーライド） | 区分の割当、項目・操作・画面・メッセージなどへのオーバーライド（対象の ID と置き換える値） | 済み（ステップ 6-2 で、`entities/`・`operations/`・`screens/` の 3 ファイルと `decisions.yaml` を、1 つの一覧にまとめた。ID は `BDEC-`） | 6 |
 | `design/detail/inputs/`（全体の方針指定） | SQL の型対応、Java の型対応、テーマ | 3 ファイル。そのまま | ― |
-| `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳、テーブルと列へのオーバーライド、詳細設計のレコードへのオーバーライド | 済み（テーブルの分はそのまま。ほかは `decisions.yaml` と `specifications.yaml`。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した） | 1〜4 |
+| `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳（`tables/ledger.yaml`）、詳細設計のレコードへのオーバーライド（`decisions.yaml`。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも含む。対象の ID と置き換える値） | 済み（ステップ 6-3 で、`tables/corrections.yaml` を `decisions.yaml` の 1 つの一覧にまとめた。ID は `DDEC-`。方式の指定は `specifications.yaml`。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した） | 1〜4・6 |
 | `design/program/inputs/settings.yaml` | パッケージ、版、ポートなど | 済み（ステップ 6-1 で、`design/detail/inputs/application/settings.yaml` から移した） | 6 |
 
 ### 基本設計（抽象システムモデル）: `design/basic/final/`
@@ -325,6 +326,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
       テーブルへのオーバーライド（`design/detail/inputs/tables/corrections.yaml`）の `set` は `any` で、`detail-tables` は `$validate` を持たないので、型の誤り（例 `notNull: maybe`）と存在しない参照先（例 `sqlType: SQL-nothing`）を、
       生成の定義のエラーとして止めるのは、ここだけである。`generate` は作る文書も検証するので、同じ指摘は `issues` にも出るが、そのエラーは `--allow-errors` で書ける。ここで止めたものは書けない。
       この違いを残すかどうかは判断が要るので、検査を削除せずに残した（`TodosSystemDocumentsTest` が 2 つの例でチェックする）。
+      （ステップ 6-3 で、テーブルへのオーバーライドは `design/detail/inputs/decisions.yaml` に移り、`set` のキーは入力バリデーションが絞るようになった。値の型と参照先を止めるのは、いまもここである。）
     - 出力 `design/detail/composed/review.yaml` は、確定した文書と入力の一覧（`documents`・`inputs`。どちらも空だった）をやめ、検証したファイルの一覧（`validated`）だけにした。スキーマ `system-review` もその形にした。
       全体レビューのダッシュボード（ビュー `system-review`）は変えていない。
   - 参照元の無い定義を削除した: 入力ビュー `application-basic-field-input`・`physical-columns-input`・`basic-model-transitions`、スキーマ `basic-ledger`（区分参照の型。使う定義が無い）・`system-derived`（`derived/documents/` の文書の形。該当するファイルが無い）。
@@ -899,6 +901,62 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
     タスクは 100 件のうち 100 件が済み、箱は 51 のうち 51 が目標の形になった（6-1 の後は、99 件のうち 95 件、51 のうち 49）。
     理想のファイル体系のページの「全体の方針指定」と「個別のオーバーライド」（基本設計）の箱は、「いまと同じ形」になった。
 
+オーナーの確認済み（ステップ 6-3）: 詳細設計の個別のオーバーライドを、`design/detail/inputs/decisions.yaml` の 1 つの一覧にまとめる（`tables/corrections.yaml` と `DCOR-` を無くして、ID を `DDEC-` に統一する）。
+テーブルの種類の `set` のキーは、物理設計の決定に絞る。
+
+- 6-3 詳細設計のテーブルへのオーバーライドを、`design/detail/inputs/decisions.yaml` にまとめた（2026-12-07）。
+  変えたのは、サンプルの入力・定義・スキーマ・ビュー・テスト・スクリプト・文書だけである（本体は変えていない）。対象の種類・置き換えられる属性・検査の段の正は、
+  [移行計画](system-model-plan.md)「詳細設計の個別のオーバーライド」。
+  - 既存の挙動の変更:
+    - 入力のファイルと ID の形が変わる。`design/detail/inputs/tables/corrections.yaml` は読まれない（置いても、どのスキーマにも一致しないので、検証も適用もされない。UX-425）。
+      テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドは、`decisions.yaml` の `decisions` に、ほかの種類と並べて書く。
+    - 古い形の入力は止まる。ID が `DCOR-` のオーバーライドは、ID の形（`^DDEC-\S+$`）で止まり、文面が書き直す先（`DDEC-…`）を示す。一覧のキー `corrections` は、スキーマに無い項目として止まる。
+    - テーブルの種類の `set` に書けるキーが決まった（これまでは `any` で、どのキーも通った）。対象の種類で置き換えられないキーは、入力バリデーションが止める
+      （レコードの ID・出どころ・並び・基本設計から届く値は、`set` に無い項目として。ほかの種類のキーは、検査 `table-attribute` が）。
+      例: `COL-…` に `maxLength`・`source`・`seq`、`TBL-…` に `sqlType`、`FK-…` に `columns`、`SQL-…` に `description`。
+    - テーブルの種類へのオーバーライドも、入力バリデーションが検証する。これまで、`tables/corrections.yaml` は入力バリデーションの対象でなく、生成で止まるのは、存在しない対象（`detail-tables` の合成）と、
+      オーバーライドの後のレコードの型と参照（`system-final`）だけだった。そのため、同じ ID を 2 回書いても、ID の形が違っても（`DCOR-1`）、要素に知らないキーを書いても、`generate` は `errors: []` で適用した
+      （出どころ `source` も、参照できる ID を書けば置き換えられた）。いまは、どれもファイル全体の検証で止まる。対象にできない種類の ID（知らない接頭辞。`ENC-…`・基本設計の `ENT-…` など）も、対象の形で止まる。
+    - 入力を複数のファイルに分ける書き方（`tables/corrections-*.yaml`）は、無くなった。
+    - ID を読めない要素（`id: [DDEC-900]`）と、読めない `inputId`（別の値・配列・ファイルが無い）が止まる（UX-424。これまでは `errors: []` で、その要素やファイルが黙って読まれなかった）。
+      方式の指定（`specifications.yaml`）にも同じ穴があったので、同じ方法で塞いだ（`id: [DSPC-001]` と書くと、論理削除が黙って外れていた）。2 ファイルは、どちらも必ず置く。
+    - ID の重複は、対象の種類が違っても止まる（1 つの一覧になったため。これまでは、テーブルの分とほかの分でファイルが違ったので、同じ番号を使えた）。
+    - テーブルアクセスのメソッド（`MTH-`）の名前（`set.name`）の形の検査は、項目の `pattern` から、条件 `method-name` に移した（`name` は、テーブルの種類では別の形の名前を書くため）。
+      止まる入力は同じで、文面が変わる（`オーバーライド … のメソッドの名前（set.name）は、小文字で始まる英数字で書きます…`）。
+    - テーブル設計書のビュー（概要・カラム一覧・索引・外部キー）と型対応表のビューの「オーバーライド」の列を削除した（次の「ビュー」）。
+  - 入力の対応:
+
+    | 前 | 後 |
+    |---|---|
+    | `tables/corrections.yaml` の `corrections`（`DCOR-`。テーブル・カラム・索引・外部キー・型対応表の行） | `decisions.yaml` の `decisions`（`DDEC-`。対象と `set` の書き方は同じ。`set` のキーは絞った） |
+    | `decisions.yaml` の `decisions`（`DDEC-`。状態の型・判定・テーブルアクセス・処理・例外・画面のクラス・Form・Controller・ハンドラ・セッション属性） | 同上（書き方と ID は同じ） |
+    | `tables/ledger.yaml`（台帳）・`tables/sql-types.yaml`（型対応表）・`specifications.yaml`（方式の指定） | そのまま |
+
+  - スキーマ（2 本 → 1 本）: `detail-corrections` を削除し、`detail-decisions` が、すべての種類の対象を受け付ける。対象の形は `オーバーライドの対象`（接頭辞の一覧。16 種）で決める。
+    `set` は、キーを並べた閉じた形（`unknownFields: error`）で、テーブルの種類のキー（`primaryKeyName`・`label`・`description`・`sqlType`・`notNull`・`unique`・`columns`・`onDelete`・`sql`・`literal`）を足した。
+    テーブルの種類のキーの値は `any` にした（値の型と参照先は、これまでどおり、オーバーライドの後のレコードを `system-final` が検証する。既存のテストが、この止まり方を確かめているため）。
+    対象の種類では `set` の形を切り替えられないので（UX-423）、ほかの種類のキーを書いたテーブルの種類のオーバーライドは、スキーマでは止まらない。入力バリデーションの検査が止める（次）。
+    条件を足した: `text-id`（ID が文字でない）、`no-dcor-id`（`DCOR-` の ID に、書き直す先を示す）、`table-keeps-identity`・`table-keeps-basic-values`（テーブルの種類に、ID・出どころ・並び・基本設計から届く値を書いたときに、直す場所を示す）、`method-name`。
+    方式の指定のスキーマ `detail-specifications` にも、`text-id`・`text-rule`・`text-target`・`text-reason` を足した。
+  - 入力バリデーション: 変換定義は `detail-document-input-gate` の 1 本のまま。`decisions.yaml` と `specifications.yaml` を、それぞれ 1 件の行（`inputId`）として読んで、ファイル全体をスキーマで検証する（これは前から）。
+    検査（`checks`）を 2 つ足した。(1) 2 ファイルのどちらかを `inputId` の行として読めないときは、止める。(2) テーブルの種類へのオーバーライドの `set` のキーを、対象の種類ごとの一覧と照らす（規則 `table-attribute`）。
+    基本設計の 6-2 は、行ごとの検査を別のスキーマ（`basic-input-gate`）に持つが、ここでは、キーの一覧だけなので、変換定義の検査に書いた（スキーマと検証する文書を増やさない）。
+  - 変換定義: `detail-tables` は、`decisions` の一覧から、対象の接頭辞（`TBL-`・`COL-`・`IDX-`・`FK-`・`SQL-`）で自分の扱う種類だけを選ぶ（ほかの定義は、前からこの形）。
+    適用の規則（`$compose`。優先度 `individual`、根拠はオーバーライドの ID）は変えていない。
+  - ビュー: `detail-corrections-input` を削除した。`detail-decisions-input`（1 件ずつ。行は `DDEC-*`）と `detail-decisions`（ファイル全体）が、すべての種類のオーバーライドを読む。
+    テーブル設計書のビュー 4 本（`table-definition-summary`・`table-definition-columns`・`table-definition-indexes`・`table-definition-foreign-keys`）と型対応表のビュー `sql-type-map` の
+    「オーバーライド」の列（スキーマ `detail-corrections` の文書からの参照を逆にたどる）を削除した。対象は文字で、ID 参照ではないので、逆にたどれない。
+    適用したオーバーライドは、詳細設計項目一覧（`design/detail/final/tables.yaml`）の `decisions` に残る。
+  - 置き換えられる属性（テーブルの種類）: テーブルは `name`・`primaryKeyName`・`label`、カラムは `name`・`sqlType`・`notNull`・`label`・`description`、索引は `name`・`unique`・`columns`、
+    外部キーは `name`・`onDelete`、型対応表の行は `sql`・`literal`。外した属性と理由は、契約の節の表にある。
+  - 生成物の差分は無い（`design/**/final/**`・`design/**/composed/**`・`design/detail/reports/`・`app/` は、1 バイトも変わらない。どちらの一覧も空だったため）。
+  - 一緒に直したもの: テスト（`TodosSystemDocumentsTest`・`TodosJavaModelsTest`・`TodosMappersTest`・`TodosServiceBindingsTest`。入力を書く場所と ID を新しい形にして、
+    1 つの一覧に種類の違う対象を並べる試験と、置き換えられない属性・古い形・読めない ID と `inputId` が止まる試験を足した）、設計の地図の設定（`scripts/design-map.json`）、文書、`AGENTS.md`（詳細設計の入力の説明）。
+  - 設計の地図: 5 枚を作り直した。進み具合のページで、6-3 のタスク 1 件（`tables/corrections.yaml` が無い）が済みになり、タスクは 101 件のうち 101 件が済み、箱は 51 のうち 51 が目標の形のままである。
+    理想のファイル体系のページの「個別のオーバーライド」（詳細設計）の箱は、読む元から `tables/corrections.yaml` を外した（「まとめ直す」のままにしてある。台帳・方式の指定・画面のクラスの置き場所と名前の整理が、6-4 に残るため）。
+  - 見つけたこと（直していない。devtrack に登録した）: 詳細設計のほかの人の入力（画面のクラスの台帳・Java の型対応・テーマ・テーブルの台帳・型対応表）にも、ID を読めない要素と読めない `inputId` の穴がある（UX-426）。
+    テーブルの種類へのオーバーライドの、文字で書く値に配列・マップを書くと、`system-final` は警告だけで通し、後の定義が分かりにくい文面で止める（UX-427）。
+
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 
 ### 人の入力（16 種）
@@ -916,7 +974,7 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 | `design/detail/inputs/documents/corrections.yaml` | （人が書く） | 削除する | 4 画面 | 詳細設計の文書へのオーバーライド。同上 |
 | `design/basic/inputs/entities/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義と方式の指定（全体の方針指定）と、区分の割当とオーバーライド（個別のオーバーライド）が同居している。ステップ 6 で分ける（ステップ 6-2 で、方式の指定は `design/basic/inputs/policies.yaml`、区分の割当は `design/basic/inputs/decisions.yaml` へ移して、ファイルを削除した） |
 | `design/basic/inputs/entities/additions.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義（全体の方針指定。ステップ 6-2 で、`design/basic/inputs/policies.yaml` へ移して、ファイルを削除した） |
-| `design/detail/inputs/tables/corrections.yaml` | （人が書く） | そのまま | ― | テーブルと列への個別のオーバーライド |
+| `design/detail/inputs/tables/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | テーブルと列への個別のオーバーライド（ステップ 6-3 で、`design/detail/inputs/decisions.yaml` の一覧へまとめて、ファイルを削除した。ID は `DCOR-` から `DDEC-` にした） |
 | `design/detail/inputs/tables/ledger.yaml` | （人が書く） | そのまま | ― | テーブルの台帳（詳細設計の個別のオーバーライド） |
 | `design/detail/inputs/tables/sql-types.yaml` | （人が書く） | そのまま | ― | SQL の型対応（詳細設計の全体の方針指定） |
 | `design/detail/inputs/specifications.yaml` | （人が書く） | そのまま | ― | 詳細設計の方式の指定（全体の方針指定。ステップ 2-3 で追加した。論理削除） |

@@ -14,6 +14,7 @@ memo: |-
   判断が要る点: (a) 入力のフォルダ（design/*/inputs/）にスキーマの付かない YAML があったら、検証で指摘する仕組みを本体に足すか（ワークスペースの設定で、場所ごとに「スキーマが要る」と決める）。
   (b) サンプルの側で、古い場所に一致するスキーマ（必ずエラーにする型）を置くか（validate は止まるが、generate は、ID を読める要素が無いと止められない）。(c) 文書に書くだけにするか（いまは、これ）。
   確認の方法: 作業用コピーで CLI の validate と generate --check を実行した。
+  追記（2026-12-07。ステップ 6-3）: 詳細設計も同じだった。6-3 で削除した design/detail/inputs/tables/corrections.yaml の場所にファイルを置くと（DCOR-001 と DDEC-950 のオーバーライドを書いた）、validate は errors: 0、generate --check は upToDate: true・errors: [] で、適用されない。
 features:
   - C-21
 related:

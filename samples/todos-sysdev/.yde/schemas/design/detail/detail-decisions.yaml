@@ -2,12 +2,25 @@ id: detail-decisions
 name: 詳細設計のレコードへの個別のオーバーライド
 kind: document
 description: >-
-  詳細設計（具体システムモデル）の項目への個別のオーバーライド（ADR-0042）。項目を ID で参照して、値を置き換える。
-  基本設計の操作・画面へのオーバーライドと同じ書き方（対象の ID と set）。詳細設計のレコードを ID 付きレコードにするたびに、対象と、置き換えられる値を追加する。
-  いまの対象は、状態の型（ENM-）と判定（ENG-）、テーブルアクセスのグループ（ACC-）とメソッド（MTH-）、処理（PRC-）、例外（EXC-）、画面のクラス（CSS-）、Form（FRM-）、Controller（CTL-）とハンドラ（HDL-）、セッション属性（SES-）で、変更できるのは名前（enum・method・mapper・name・serviceClass・serviceMethod・class・key）と CSS の宣言（applies）。
-  状態の遷移・名称・対応する基本設計のレコードは変えられない（業務の事実と、基本設計から渡す値なので、上流を直す）。
-  定数（ENC-）の名前も変えられない（enum の定数の名前が、そのままテーブルに保存する値になるため）。人が書く。
+  詳細設計（具体システムモデル）のレコードへの個別のオーバーライド（ADR-0042）。レコードを ID で参照して、値を置き換える（対象の ID と set）。人が書く。
+  種類の違う対象を、1 つの一覧（decisions）に並べる（ID は DDEC-）。対象は、テーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL-、
+  状態の型 ENM-・判定 ENG-、テーブルアクセスのグループ ACC-・メソッド MTH-、処理 PRC-、例外 EXC-、画面のクラス CSS-、Form FRM-、Controller CTL-・ハンドラ HDL-、セッション属性 SES-。
+  置き換えられる値は、対象の種類ごとに決まっている（docs/system-model-plan.md「詳細設計の個別のオーバーライド」）。置き換えられるのは、詳細設計で決めるもの
+  （テーブル・カラム・索引・外部キーの名前、SQL の型、NOT NULL、削除したときの動き、クラス・メソッド・Mapper・セッション属性の名前、CSS の宣言）だけ。
+  レコードの ID、出どころ（source・entity・item・table・originalName）、並び（seq）、基本設計から届く値（基底の種類・最大の長さ・初期値・名称・状態の遷移）は置き換えられない
+  （業務モデルか基本設計を直す）。定数（ENC-）の名前も変えられない（enum の定数の名前が、そのままテーブルに保存する値になるため）。
+  set に書けるキーは、ここに並ぶものだけ（ほかは、スキーマに無い項目として止まる）。対象の種類に合わないキーは、テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）は
+  入力バリデーション（変換定義 detail-document-input-gate の検査）が、ほかの種類は、その種類のレコードを作る変換定義が止める。
+  テーブルの種類の値の型と参照先は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する
 match: design/detail/inputs/decisions.yaml
+definitions:
+  オーバーライドの対象:
+    type: string
+    pattern: ^(TBL|COL|IDX|FK|SQL|ENM|ENG|ACC|MTH|PRC|EXC|CSS|FRM|CTL|HDL|SES)-\S+$
+    description: >-
+      詳細設計のレコードの ID。テーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL-、状態の型 ENM-・判定 ENG-、
+      テーブルアクセスのグループ ACC-・メソッド MTH-、処理 PRC-、例外 EXC-、画面のクラス CSS-、Form FRM-、Controller CTL-・ハンドラ HDL-、セッション属性 SES-。
+      ここに無い接頭辞の ID は、対象にできない（読む変換定義が無いので、対象の形で止める）
 root:
   type: object
   fields:
@@ -27,17 +40,64 @@ root:
             pattern: ^DDEC-\S+$
           - key: target
             label: 対象
-            type: string
+            type: オーバーライドの対象
             required: true
-            pattern: ^(ENM|ENG|ACC|MTH|PRC|EXC|CSS|FRM|CTL|HDL|SES)-\S+$
-            description: 詳細設計のレコードの ID
           - key: set
             label: 置き換える値
             type: object
             required: true
-            description: 項目のキーと新しい値。ここに並ぶキーだけを置き換えられる
+            description: 項目のキーと新しい値。ここに並ぶキーだけを置き換えられる。どのキーを書けるかは、対象の種類ごとに決まっている
             unknownFields: error
             fields:
+              # --- テーブル・カラム・索引・外部キー・型対応表の行（TBL-・COL-・IDX-・FK-・SQL-）。
+              #     値の型と参照先は、オーバーライドの後のレコードを system-final が検証する（ここでは、キーだけを決める） ---
+              - key: name
+                label: 名前
+                type: string
+                description: >-
+                  テーブル（TBL-）のテーブル名、カラム（COL-）のカラム名、索引（IDX-）の索引名、外部キー（FK-）の制約名。レコードの ID は変わらない。
+                  テーブルアクセスのメソッド（MTH-）では、メソッドの名前（小文字で始まる英数字。下の条件 method-name）
+              - key: primaryKeyName
+                label: 主キーの制約名
+                type: any
+                description: テーブル（TBL-）の、主キーの制約名（既定は pk_テーブル名）
+              - key: label
+                label: 日本語名
+                type: any
+                description: テーブル（TBL-）のテーブル日本語名、カラム（COL-）のカラム日本語名。テーブル設計書に出す名前
+              - key: description
+                label: 説明
+                type: any
+                description: カラム（COL-）の説明。テーブル設計書に出す
+              - key: sqlType
+                label: 型対応
+                type: any
+                description: カラム（COL-）の、型対応表の行の ID（SQL-…）。SQL の型を、このカラムだけ別の行にする
+              - key: notNull
+                label: NOT NULL
+                type: any
+                description: カラム（COL-）の NOT NULL（true・false）
+              - key: unique
+                label: 一意
+                type: any
+                description: 索引（IDX-）を、一意の索引にするか（true・false）
+              - key: columns
+                label: 索引のカラム
+                type: any
+                description: 索引（IDX-）のカラム（この順）と並び。カラムの ID（column COL-…）と、並び（order。asc・desc）の一覧
+              - key: onDelete
+                label: 削除したときの動き
+                type: any
+                description: 外部キー（FK-）の、参照先の行を削除したときの動き（cascade・set-null・restrict・no-action）
+              - key: sql
+                label: SQL の型
+                type: any
+                description: 型対応表の行（SQL-）の、SQL の型の書き方（例 VARCHAR({maxLength})）
+              - key: literal
+                label: 初期値の出力方法
+                type: any
+                description: 型対応表の行（SQL-）の、初期値の出力方法（string・number・boolean・date）
+              # --- 状態の型・テーブルアクセス・処理・例外・画面・Controller・セッション ---
               - key: enum
                 label: enum の名前
                 type: string
@@ -53,11 +113,6 @@ root:
                 type: string
                 pattern: ^[A-Z][A-Za-z0-9]*$
                 description: テーブルアクセスのグループ（ACC-）の、Mapper の名前
-              - key: name
-                label: メソッドの名前
-                type: string
-                pattern: ^[a-z][A-Za-z0-9]*$
-                description: テーブルアクセスのメソッド（MTH-）の名前。メソッドの ID は変わらない
               - key: class
                 label: クラス名
                 type: string
@@ -87,4 +142,78 @@ root:
             type: text
             required: true
         unknownFields: error
+        constraints:
+          # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）。
+          # ID が文字でない要素は、1 件ずつ読むビューの行にならないので、ここで止めないと、黙って読まれない
+          - id: text-id
+            description: オーバーライドの ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライドの ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-target
+            description: 対象は、ID を文字で書く
+            where: [{ path: target, exists: true }, { not: { path: target, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の対象（target）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-reason
+            description: 理由は文字で書く
+            where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: no-dcor-id
+            description: テーブルへのオーバーライドの古い ID（DCOR-）は使えない
+            where: [{ path: id, is: string }, { path: id, startsWith: DCOR- }]
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} の ID は、DDEC-… で書きます（テーブル・カラムへのオーバーライドの ID の DCOR- は、無くしました。ほかの種類と同じ DDEC- を使います）'
+          # --- テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）。置き換えられない値を書いたときに、直す場所を示す（キーそのものは、set に無い項目としても止まる） ---
+          - id: table-keeps-identity
+            description: テーブルの種類のレコードの ID・出どころ・並びは、置き換えられない
+            where:
+              - { path: target, is: string }
+              - { path: target, matches: '^(TBL|COL|IDX|FK|SQL)-.*' }
+              - or:
+                  - { path: set.id, exists: true }
+                  - { path: set.seq, exists: true }
+                  - { path: set.source, exists: true }
+                  - { path: set.entity, exists: true }
+                  - { path: set.item, exists: true }
+                  - { path: set.table, exists: true }
+                  - { path: set.originalName, exists: true }
+                  - { path: set.addedBy, exists: true }
+            expect: absent
+            level: error
+            message: 'オーバーライド {id}: テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）のレコードの ID（id）・出どころ（source・entity・item・table・originalName・addedBy）・並び（seq）は、置き換えられません（業務モデルか基本設計を直します）'
+          - id: table-keeps-basic-values
+            description: 基本設計から届く値（項目の型と制約）は、詳細設計では置き換えられない
+            where:
+              - { path: target, is: string }
+              - { path: target, matches: '^(TBL|COL|IDX|FK|SQL)-.*' }
+              - or:
+                  - { path: set.base, exists: true }
+                  - { path: set.maxLength, exists: true }
+                  - { path: set.default, exists: true }
+                  - { path: set.kind, exists: true }
+                  - { path: set.parent, exists: true }
+                  - { path: set.role, exists: true }
+                  - { path: set.primaryKey, exists: true }
+                  - { path: set.referencesTable, exists: true }
+                  - { path: set.referencesColumn, exists: true }
+                  - { path: set.type, exists: true }
+            expect: absent
+            level: error
+            message: 'オーバーライド {id}: テーブルの種類（TBL-・COL-・IDX-・FK-・SQL-）では、基本設計から届く値と、そこから決まる構成（基底の種類 base・最大の長さ maxLength・初期値 default・主／明細 kind・親テーブル parent・役割 role・主キーの順 primaryKey・参照先 referencesTable・referencesColumn・論理型 type）は、置き換えられません（基本設計の項目へのオーバーライド design/basic/inputs/decisions.yaml か、業務モデルを直します）'
+          - id: method-name
+            description: テーブルアクセスのメソッド（MTH-）の名前は、小文字で始まる英数字
+            where:
+              - { path: target, is: string }
+              - { path: target, startsWith: MTH- }
+              - { path: set.name, exists: true }
+              - { not: { path: set.name, matches: '^[a-z][A-Za-z0-9]*$' } }
+            expect: absent
+            level: error
+            message: 'オーバーライド {id} のメソッドの名前（set.name）は、小文字で始まる英数字で書きます（対象は、テーブルアクセスのメソッド MTH-）'
   unknownFields: error

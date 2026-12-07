@@ -1,6 +1,6 @@
 id: table-definition-foreign-keys
 name: テーブル設計書（外部キー）
-description: 詳細設計項目一覧に確定した外部キーの一覧。ネストの親への複合キーと、参照のカラムの参照先・削除時の扱いを表示する。
+description: 詳細設計項目一覧に確定した外部キーの一覧。ネストの親への複合キーと、参照のカラムの参照先・削除時の扱いを表示する。個別のオーバーライド（design/detail/inputs/decisions.yaml。対象 FK-）は生成時に反映済み（適用したオーバーライドは、詳細設計項目一覧の decisions に残る）。
 params:
   - table
 rows:
@@ -60,7 +60,3 @@ columns:
       first:
         - path: onDelete
         - 指定しない
-  - label: オーバーライド
-    backlinks:
-      schemaIds:
-        - detail-corrections

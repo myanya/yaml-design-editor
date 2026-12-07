@@ -1,7 +1,7 @@
 id: detail-tables
 name: 詳細設計項目一覧（テーブル）
 description: >-
-  変換定義は 1 本で、個別のオーバーライド（design/detail/inputs/tables/ のオーバーライド・索引の追加・型対応表）をレコードへ直接適用して確定する（オーバーライド前のファイルは作らない。ADR-0042）。
+  変換定義は 1 本で、個別のオーバーライド（design/detail/inputs/decisions.yaml のうち、対象がテーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL- のもの）と、索引の追加（台帳）・型対応表（design/detail/inputs/tables/）をレコードへ直接適用して確定する（オーバーライド前のファイルは作らない。ADR-0042）。
   基本設計のレコード（エンティティ・項目・論理型）から、テーブル・カラム・索引・外部キーの設計項目を 1 本の一覧にする。持つのは、詳細設計にだけ出てくるもの （テーブル名・カラム名・主キーの順と名前・型対応への参照・親のキーと並び順・索引・外部キー）と、次の段（行モデルのプログラム設計）が要るので渡すもの（基底の種類・最大の長さ・初期値）。名称・必須・論理型・選択肢は
   導出元（基本設計項目一覧のエンティティ・項目・論理型）を参照でたどって読む（テーブル設計書のビューと DDL のレポート）。 業務モデルの形からテーブルへのマッピング方法（深さによらない）: エンティティ型 → 主のテーブル（子エンティティは、親の ID
   と、親の中の位置＝配列なら並び順・マップならキー）・ 配列とマップの項目 → 明細テーブル（親のキー＋並び順かキーが主キー。行の中の配列・マップは、さらに下の明細テーブルで、親への外部キーは複合）・ 名前の有無によらない object（エンティティでない）→
@@ -610,17 +610,24 @@ rules:
                   document: design/detail/inputs/tables/ledger.yaml
             changes:
               $concat:
+                # 個別のオーバーライド（design/detail/inputs/decisions.yaml）のうち、テーブル・カラム・索引・外部キー・型対応表の行を対象にするもの。
+                # 種類の違う対象が 1 つの一覧に並ぶので、対象の接頭辞で選ぶ。set に書けるキーは、入力バリデーション（detail-document-input-gate の検査）が絞る
                 - $each:
-                    $view: detail-corrections-input
+                    $view: detail-decisions-input
+                  $flatten: true
                   $build:
-                    target:
-                      $copy: values.record.target
-                    set:
-                      $copy: values.record.set
-                    priority: individual
-                    source:
-                      id:
-                        $copy: id
+                    $when:
+                      - path: values.decision.target
+                        matches: ^(TBL|COL|IDX|FK|SQL)-.*$
+                    $then:
+                      - target:
+                          $copy: values.decision.target
+                        set:
+                          $copy: values.decision.set
+                        priority: individual
+                        source:
+                          id:
+                            $copy: id
                 # 方式の指定の対象が、基本設計のエンティティにも区分にも無いときは、対象の無い変更として合成に渡し、エラーで止める
                 - $each:
                     $view: detail-specifications-input

@@ -1,6 +1,6 @@
 id: UX-424
 title: todos-sysdev の詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml）で、id が文字でない要素と、inputId を読めないファイルを、yde generate が黙って読まない
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-04
 origin: samples/todos-sysdev のステップ 6-2 で、基本設計の入力の同じ穴（UX-411）を塞いだ後に、詳細設計の入力で同じ入力を試したとき
@@ -19,3 +19,9 @@ features:
   - C-21
 related:
   - UX-411
+  - UX-426
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "samples/todos-sysdev のステップ 6-3 で、詳細設計の入力バリデーション（detail-document-input-gate）に、基本設計の 6-2 と同じ 2 つを入れた。(1) ファイル全体の検証（スキーマ detail-decisions に条件 text-id を足した。id が文字でない要素 id: [DDEC-900]・id: 12 は、generate でも、書いたファイルと場所で止まる）。(2) 先頭の inputId の行を読めないとき（ファイルが無い・値が違う・文字でない）に止める検査（checks の $fail。「個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません。…先頭の inputId を INPUT-detail-decisions にします」）。方式の指定（design/detail/inputs/specifications.yaml。DSPC-）にも同じ穴があったので（id: [DSPC-001] と書くと、論理削除が黙って外れる差分になり、errors: [] だった）、同じ 2 つで塞いだ（スキーマ detail-specifications の条件 text-id・text-rule・text-target・text-reason と、inputId の検査）。確認: 作業用コピーで CLI の generate を実行した。テストは TodosSystemDocumentsTest「詳細設計の個別のオーバーライドの 置き換えられない属性と 古い形と 読めない ID は 入力バリデーションが止める」。詳細設計のほかの人が書く入力（画面のクラスの台帳・Java の型対応・テーマ・テーブルの台帳・型対応表）に残る同じ形の穴は、UX-426 に登録した"
