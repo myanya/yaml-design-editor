@@ -303,7 +303,17 @@ ID 付きレコードについて決めたこと:
   対象の種類を増やすとき・置き換えられる属性を増やすときは、`set` の項目と、その種類の条件 `set-fits-<種類>`（ほかの種類の条件の「書けないキー」の一覧にも、増やしたキーを書く）と、値の種類の条件（`text-set-<キー>`・`flag-set-<キー>`）を一緒に直す。
 - ID を読めない要素（`id` が文字でない）は、1 件ずつ読むビューの行にならないので、ファイル全体の検証で止める。`inputId` を読めないと、ファイル全体の検証が行われないので、検査で止める（UX-424。基本設計の UX-411 と同じ対処）。
   方式の指定（`design/detail/inputs/specifications.yaml`。`DSPC-`。先頭は `inputId: INPUT-detail-specifications`）も、同じ 2 つで止める（スキーマ `detail-specifications` の条件 `text-id`・`text-rule`・`text-target`・`text-reason`）。
-- 古い場所のファイル（`design/detail/inputs/tables/corrections.yaml`）は、どのスキーマにも一致しないので、置いても、検証も適用もされない（何も指摘されない。UX-425）。
+- 入力のフォルダ（`design/detail/inputs/`）にある、どの定義も読まないファイル（古い場所の `tables/corrections.yaml`・名前を書き間違えたファイル・分けたファイル）は、受け皿のスキーマ `detail-unread-inputs` に一致して、必ずエラーになる
+  （`./yde validate` が、ファイルの場所を示す）。生成は、入力バリデーションの検査が、そこに書かれた ID（`inputId` と、一覧の要素の `id`）ごとに止める
+  （`detail-document-input-gate: 詳細設計の入力のフォルダ（design/detail/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID DCOR-001）…`）。
+  ID を 1 つも持たないファイルは、生成では止められない（検査が読むビューの行は、ID で決まる。`./yde validate` は指摘する）。プログラム設計（`design/program/inputs/`。スキーマ `program-unread-inputs`。`application-input-gate`）も同じ。
+  正しい入力のファイルには、それぞれのスキーマが先に一致する（スキーマは、スキーマのファイルの場所の順で、最初に一致したものが付く）。入力のファイルを増やすときは、そのスキーマを、受け皿より前に並ぶ名前で書く。
+- 2 ファイルの `inputId` を入れ替えると、ファイル全体を読むビューの行はあるが、どちらのファイルも読めていない。検査は、行があるかではなく、そのファイルから読めたか（列 `record` の `inputId`）を見て止める。
+- ほかの人が書く入力（詳細設計項目台帳 `tables/ledger.yaml`・型対応表 `tables/sql-types.yaml`・Java の型対応 `application/java-types.yaml`・画面デザイン台帳 `appearance/theme.yaml`・画面のクラスの追加 `appearance/classes.yaml`、
+  プログラム設計の `settings.yaml`）も、先頭の `inputId` を読めない（別の値・配列・ファイルが無い）と、入力バリデーションの検査が、ファイルと、書く `inputId` を示して止める（UX-426）。
+  台帳・型対応表・Java の型対応は `detail-document-input-gate`、画面デザイン台帳と画面のクラスの追加は `application-theme-input-gate`、`settings.yaml` は `application-input-gate` が検査する。
+  ID が文字でない要素は、画面のクラスの追加（`DCSS-`）はファイル全体の検証（条件 `text-id`）が、台帳の索引と型対応表の行は `detail-document-input-gate` の検査が止める（`./yde validate` は、条件 `text-id` が指摘する）。
+  台帳と型対応表は、参照先（テーブル・カラム・論理型のレコード）が生成の途中でできるので、入力バリデーションでは、ファイル全体をスキーマで検証できない（内容は、テーブルのレコードになった後で、`system-final` が検証する）。
 - テーブル設計書のビュー（概要・カラム一覧・索引・外部キー）と型対応表のビューの「オーバーライド」の列（オーバーライドからの参照を逆にたどる）は、削除した。対象は文字で、参照ではないためである。
   適用したオーバーライドは、詳細設計項目一覧（`design/detail/final/tables.yaml`）の `decisions` に残る。
 

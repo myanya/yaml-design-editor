@@ -597,9 +597,10 @@ class TodosEntityFoundationTest {
             val views = Regex("""\${'$'}view: (\S+)""").findAll(text).map { it.groupValues[1] }.toSet() +
                 (if (definitions.getValue(id).uses.isEmpty()) emptySet() else Regex("""\${'$'}view: (\S+)""")
                     .findAll(Files.readString(root.resolve(TodosSysdevFiles.definition(root, "transforms", "lib-basic-values")))).map { it.groupValues[1] }.toSet())
-            // 読むビューは、人が書く入力（個別のオーバーライド BDEC-・方式の指定 SPC-・追加 ADD-。1 件ずつと、ファイル全体）と、確定したレコード（ENT-・TYP-・CLS-）だけ
+            // 読むビューは、人が書く入力（個別のオーバーライド BDEC-・方式の指定 SPC-・追加 ADD-。1 件ずつと、ファイル全体。
+            // 入力のフォルダにある、読まれないファイル＝basic-unread-inputs も、人が置いたファイル）と、確定したレコード（ENT-・TYP-・CLS-）だけ
             val allowed = setOf("basic-decisions-input", "basic-specifications-input", "basic-additions-input", "system-classes-input",
-                "basic-model-entities", "basic-model-types", "basic-decisions", "basic-policies")
+                "basic-model-entities", "basic-model-types", "basic-decisions", "basic-policies", "basic-unread-inputs")
             assertTrue(allowed.containsAll(views), "$id: ${views - allowed}")
         }
         // 系譜: 型とエンティティは、業務モデルの型・エンティティ・操作を直接読む。区分と検証は、業務モデルを読まない

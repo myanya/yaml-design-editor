@@ -1,7 +1,9 @@
 id: application-java-types
 name: Java の型対応を検査して確定する
 scope: design
-dependsOn: []
+# 入力のファイルを読めること（先頭の inputId）は、入力バリデーションが検査する（読めないと、この定義は、エラーを出さずに何も作らない）
+dependsOn:
+  - detail-document-input-gate
 output: design/detail/final/java-types.yaml
 input:
   $apply: validated-result

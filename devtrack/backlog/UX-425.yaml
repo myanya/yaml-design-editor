@@ -1,6 +1,6 @@
 id: UX-425
 title: todos-sysdev の人が書く入力のフォルダに置いた、どのスキーマにも一致しないファイル（古い場所の corrections.yaml など）は、検証も適用もされず、何も指摘されない
-status: todo
+status: resolved
 kind: usability
 origin_on: 2026-12-04
 origin: samples/todos-sysdev のステップ 6-2 で、基本設計の入力の 4 ファイルを削除した後に、古い場所へファイルを置いて試したとき
@@ -19,3 +19,8 @@ features:
   - C-21
 related:
   - UX-419
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "samples/todos-sysdev の側で、入力のフォルダごとに、受け皿のスキーマを置いた（判断が要る点の (b)）。スキーマ basic-unread-inputs・detail-unread-inputs・program-unread-inputs（match は design/<工程>/inputs/**/*.yaml。必ずエラーになる条件つき）が、どの入力のスキーマにも一致しない YAML に付く（正しい入力のファイルには、それぞれのスキーマが先に一致する。スキーマは、スキーマのファイルの場所の順で、最初に一致したものが付く）。./yde validate は「このファイルは、基本設計の入力として読まれません。…」を、ファイルの場所で出す。生成は、受け皿の ID を読むビュー（同じ名前）と、入力バリデーション（basic-document-input-gate・detail-document-input-gate・application-input-gate）の検査 $fail が、そこに書かれた ID（inputId と、一覧の要素の id）ごとに「…入力のフォルダ（design/basic/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID COR-900）。…」で止める（部分生成でも）。再現の入力（entities/corrections.yaml・decision.yaml・decisions-2.yaml・詳細設計の tables/corrections.yaml）は、validate も generate も指摘する。残る制限: ID を 1 つも持たないファイル（受け皿が宣言したキーに ID が無いファイル）は、生成では止められない（validate は指摘する）。生成の文面には、ファイルの場所を出せない（ビューの行に、文書の場所が無い。ID を出している）。確認: 作業用コピーで CLI の validate と generate を実行した。テストは TodosFieldCorrectionsTest「入力のフォルダにある 読まれないファイルと 入れ替えた inputId は 検証と生成が止める」と TodosSystemDocumentsTest「詳細設計とプログラム設計の 読まれない入力ファイルと 読めない入力は 検証と生成が止める」"

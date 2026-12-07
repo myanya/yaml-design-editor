@@ -8,6 +8,7 @@ description: >-
   型（TYP-）へのオーバーライドと、項目（FLD-）の型の変更は、ここで止める（業務モデルを直す。ADR-0042）。
   基本設計のレコードを作る定義が依存するので、部分生成でも入力エラーで止まる。
   ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い）は、この定義の検査（checks）が止める。
+  入力のフォルダ（design/basic/inputs/）にある、2 ファイル以外の YAML（どの定義も読まない）も、そこに書かれた ID を示して、この定義の検査が止める（スキーマとビュー basic-unread-inputs）。
   同じ ID の入力は、ファイル全体の検証が止める（ID は、文書の中で 1 つだけ）。方式の指定の組み合わせ（同じ区分への版の重複）は、この定義の検査（checks）が止める。
   文字で書く場所（対象 target・方式 rule・追加するもの kind・理由 reason・方式の設定・追加する区分の名前など）に書いた、数・真偽値・配列・マップは、
   入力のスキーマの条件（basic-design-contract のオーバーライド・指定・追加の text-…。条件の is）が止める。
@@ -169,20 +170,30 @@ input:
               kind:
                 $copy: values.record.kind
 checks:
+  # 入力のフォルダ（design/basic/inputs/）に、どの定義も読まないファイルが無いこと（古い場所のファイル・名前を書き間違えたファイル・分けたファイル）。
+  # 読まれないファイルは、スキーマ basic-unread-inputs（受け皿）に一致する。そこに書かれた ID（inputId と、一覧の要素の id）ごとに止める。
+  # ビューの行は ID で決まるので、ID を 1 つも持たないファイルは、ここでは止められない（./yde validate は指摘する）
+  - $fail:
+      $each:
+        $view: basic-unread-inputs
+      $build:
+        $format: 基本設計の入力のフォルダ（design/basic/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID {id}）。基本設計の入力は、policies.yaml（区分の定義と方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルに書きます。内容を移して、そのファイルを削除します（場所は、./yde validate が示します）
   # 入力ファイルを、ファイル全体として読めること。ファイル全体を読むビューの行は、先頭の inputId で決まる。
-  # inputId が決まった値でない（別の値・配列など）と、行にならず、ファイル全体の検証が行われない（ID を読めない要素が、黙って読まれなくなる）
+  # inputId が決まった値でない（別の値・配列など）と、行にならず、ファイル全体の検証が行われない（ID を読めない要素が、黙って読まれなくなる）。
+  # 行があるかではなく、そのファイルから読めたか（列 record＝そのファイルの内容の inputId）を見る。行は ID で決まるので、
+  # 2 ファイルの inputId を入れ替えると、行はあるが、どちらの列も空になる（ID だけを見ると、検証が行われないまま通る）
   - $fail:
       $let:
         decisions:
           $each:
             $view: basic-decisions
           $build:
-            $copy: id
+            $copy: values.record.inputId
         policies:
           $each:
             $view: basic-policies
           $build:
-            $copy: id
+            $copy: values.record.inputId
       $build:
         - $when:
             - path: $decisions

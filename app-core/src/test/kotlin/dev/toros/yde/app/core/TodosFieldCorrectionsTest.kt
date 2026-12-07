@@ -821,6 +821,57 @@ class TodosFieldCorrectionsTest {
     }
 
     @Test
+    fun `入力のフォルダにある 読まれないファイルと 入れ替えた inputId は 検証と生成が止める`() = copy { dir ->
+        fun gate(target: String?): String {
+            val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOfNotNull(target))
+            if (plan.errors.isNotEmpty()) assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
+            return plan.errors.filter { it.startsWith("basic-document-input-gate") }.joinToString("\n")
+        }
+        fun validated() = TodosSysdevFiles.validationErrors(FileSystemDocumentStore(dir), dir).filter { it.startsWith("design/basic/inputs/") }
+        // サンプルの入力（2 ファイル）は、受け皿のスキーマ basic-unread-inputs に一致しない（一致すると、必ずエラーになる）
+        assertEquals(emptyList(), validated())
+        assertEquals("", gate("basic-screens"))
+        val unread = ": このファイルは、基本設計の入力として読まれません。基本設計で人が書く入力は、design/basic/inputs/ の policies.yaml（区分の定義と方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルです"
+        val stopped = "basic-document-input-gate: 基本設計の入力のフォルダ（design/basic/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID "
+        val entry = "{id: BDEC-950, target: FLD-todo.title, set: {maxLength: 60}, reason: 検証}"
+        // 古い場所のファイル・名前を書き間違えたファイル・分けたファイルは、検証が場所を示し、生成は、そこに書かれた ID ごとに止まる（部分生成でも）
+        for ((file, text, ids) in listOf(
+            Triple("design/basic/inputs/entities/corrections.yaml", "corrections: [{id: COR-900, target: FLD-todo.title, set: {maxLength: 60}, reason: 検証}, $entry]\n", listOf("COR-900", "BDEC-950")),
+            Triple("design/basic/inputs/decision.yaml", "inputId: INPUT-basic-decision\ndecisions: [$entry]\n", listOf("INPUT-basic-decision", "BDEC-950")),
+            Triple("design/basic/inputs/decisions-2.yaml", "decisions: [$entry]\n", listOf("BDEC-950")),
+        )) {
+            val path = dir.resolve(file)
+            Files.createDirectories(path.parent)
+            Files.writeString(path, text)
+            assertEquals(listOf(file), validated().filter { unread in it }.map { it.substringBefore(":") }, file)
+            for (target in listOf(null, "basic-screens")) {
+                val errors = gate(target)
+                ids.forEach { assertTrue("$stopped$it）。基本設計の入力は、policies.yaml（区分の定義と方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルに書きます" in errors, "$file $target $it: $errors") }
+            }
+            Files.delete(path)
+        }
+        // ID を 1 つも持たないファイルは、検証は指摘するが、生成は止められない（入力バリデーションが読むビューの行は、ID で決まる）
+        val empty = dir.resolve("design/basic/inputs/entities/corrections.yaml")
+        Files.writeString(empty, "corrections: []\nspecifications: []\n")
+        assertEquals(1, validated().count { unread in it })
+        assertEquals("", gate("basic-screens"))
+        Files.delete(empty)
+        // 2 ファイルの inputId を入れ替えると、ファイル全体を読むビューの行はあるが、どちらのファイルも読めていない（検証されない）ので、止める
+        val decisions = dir.resolve(TodosSysdevFiles.DECISIONS)
+        val policies = dir.resolve(TodosSysdevFiles.POLICIES)
+        val original = Files.readString(decisions) to Files.readString(policies)
+        Files.writeString(decisions, original.first.replace("inputId: INPUT-basic-decisions", "inputId: INPUT-basic-policies") + "  - {id: [BDEC-900], target: FLD-todo.title, set: {maxLength: 60}, reason: 検証}\n")
+        Files.writeString(policies, original.second.replace("inputId: INPUT-basic-policies", "inputId: INPUT-basic-decisions"))
+        gate(null).let { errors ->
+            assertTrue("basic-document-input-gate: 個別のオーバーライド（design/basic/inputs/decisions.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-basic-decisions にします" in errors, errors)
+            assertTrue("basic-document-input-gate: 全体の方針指定（design/basic/inputs/policies.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-basic-policies にします" in errors, errors)
+        }
+        Files.writeString(decisions, original.first)
+        Files.writeString(policies, original.second)
+        assertEquals(emptyList(), Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("basic-screens")).errors, "入力を元に戻すと、止まらない")
+    }
+
+    @Test
     fun `文字を書く場所に書いた配列とマップと数は 入力バリデーションが 入力の ID と場所を示して止める`() = copy { dir ->
         val tail = "は、文字で書きます（数・真偽値・配列・マップは書けません）"
         // エラーの一覧は、入力バリデーションのエラー 1 件（指摘は 1 行だけで、その行に、場所と文面がある）と、それに依存する定義の「依存先の生成が成功していません」だけ。

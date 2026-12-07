@@ -23,6 +23,28 @@ input:
           row:
             $view: application-architecture-input
             $one: true
+checks:
+  # 入力のフォルダ（design/program/inputs/）に、どの定義も読まないファイルが無いこと（古い場所のファイル・名前を書き間違えたファイル・分けたファイル）。
+  # 読まれないファイルは、スキーマ program-unread-inputs（受け皿）に一致する。そこに書かれた ID（inputId と、一覧の要素の id）ごとに止める。
+  # ビューの行は ID で決まるので、ID を 1 つも持たないファイルは、ここでは止められない（./yde validate は指摘する）
+  - $fail:
+      $each:
+        $view: program-unread-inputs
+      $build:
+        $format: プログラム設計の入力のフォルダ（design/program/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID {id}）。プログラム設計の入力は、settings.yaml（アプリの方式設定）の 1 ファイルに書きます。内容を移して、そのファイルを削除します（場所は、./yde validate が示します）
+  # 入力ファイルを、ファイル全体として読めること（先頭の inputId が決まった値でない・ファイルが無いと、ファイル全体を読むビューの行にならず、検証が行われない）
+  - $fail:
+      $let:
+        settings:
+          $each:
+            $view: application-architecture-input
+          $build:
+            $copy: values.record.inputId
+      $build:
+        - $when:
+            - path: $settings
+              empty: true
+          $then: アプリの方式設定（design/program/inputs/settings.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-application-settings にします（inputId が違うと、ファイルの検証が行われません）
 build:
   id: SYS-application-input-check
   status: validated

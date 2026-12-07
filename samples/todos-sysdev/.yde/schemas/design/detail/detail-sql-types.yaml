@@ -52,3 +52,11 @@ root:
           - key: description
             label: 説明
             type: text
+        constraints:
+          # 本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で止める（生成では、入力バリデーション detail-document-input-gate の検査が止める）
+          - id: text-id
+            description: 型対応表の行の ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: '型対応表の行の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'

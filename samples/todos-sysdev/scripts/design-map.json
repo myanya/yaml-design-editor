@@ -83,7 +83,8 @@
     "DDEC-*",
     "BDEC-*",
     "DSPC-*",
-    "DCSS-*"
+    "DCSS-*",
+    "[*]"
   ],
   "ignore": [
     "basic-document-input-gate",

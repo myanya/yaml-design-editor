@@ -1,6 +1,6 @@
 id: UX-426
 title: todos-sysdev の詳細設計のほかの人が書く入力（画面のクラスの台帳・Java の型対応・テーマ・テーブルの台帳・型対応表）で、id が文字でない要素と、inputId を読めないファイルが、黙って読まれないか、原因の分からない文面で止まる
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-07
 origin: samples/todos-sysdev のステップ 6-3 で、詳細設計の個別のオーバーライドと方式の指定の穴（UX-424）を塞いだ後に、design/detail/inputs/ のほかのファイルで同じ入力を試したとき
@@ -19,3 +19,8 @@ features:
 related:
   - UX-411
   - UX-424
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "6-2・6-3 と同じ方法（ファイル全体の検証と、inputId の行を読めないときに入力バリデーションの検査で止める）を、残りの入力にも入れた。(1) 画面のクラスの追加（appearance/classes.yaml）: スキーマ detail-appearance-classes に条件 text-id を追加し、id: [DCSS-001] は、application-theme-input-gate のファイル全体の検証が「design/detail/inputs/appearance/classes.yaml:[additions, 0]: 画面のクラスの追加の ID（id）は、文字で書きます…」で止める。読めない inputId とファイルが無いときは、同じ定義の検査が「画面のクラスの追加（…classes.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-appearance-classes にします…」で止める（これまで、ファイルが無いと、追加したクラスが無いまま生成されていた。ファイルは必ず置く）。(2) 画面デザイン台帳（appearance/theme.yaml）は application-theme-input-gate、Java の型対応（application/java-types.yaml）は detail-document-input-gate（application-java-types を依存させた）、プログラム設計の settings.yaml は application-input-gate の検査が、ファイルと、書く inputId を示して止める。(3) 詳細設計項目台帳（tables/ledger.yaml）と型対応表（tables/sql-types.yaml）は、detail-document-input-gate の検査が、読めないファイルと、文字でない ID（索引名・SQL の型を添える）を止める（./yde validate は、スキーマの条件 text-id が指摘する）。この 2 ファイルは、参照先（テーブル・カラム・論理型のレコード）が生成の途中でできるので、入力バリデーションでは、ファイル全体をスキーマで検証していない（内容は、テーブルのレコードになった後で system-final が検証する）。確認: 作業用コピーで CLI の validate と generate を実行した。テストは TodosSystemDocumentsTest「詳細設計とプログラム設計の 読まれない入力ファイルと 読めない入力は 検証と生成が止める」。生成の定義の input が無い値になると、エラーを出さずに何も作らないことは、UX-429 に登録した"

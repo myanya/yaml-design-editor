@@ -278,6 +278,14 @@
 ID が読めない要素（`id` が文字でない・形が違う）は、1 件ずつ読む入力ビューの行にならないが、入力バリデーションが、ファイル全体を読んで検証するので、生成でも止まる
 （例 `design/basic/inputs/decisions.yaml:[decisions, 4, id]: 「オーバーライドの ID」は形式（^BDEC-\S+$）に一致していません（現在値: COR-900）`）。
 ファイル全体を読むビューの行は、先頭の `inputId` で決まるので、`inputId` が決まった値でないファイルは、入力バリデーションの検査（`$fail`）が止める。
+検査は、行があるかではなく、そのファイルから読めたか（列 `record` の `inputId`）を見る（2 ファイルの `inputId` を入れ替えた入力も止まる）。
+
+入力のフォルダ（`design/basic/inputs/`）にある、2 ファイル以外の YAML（古い場所の `entities/corrections.yaml`・名前を書き間違えた `decision.yaml`・分けた `decisions-2.yaml` など）は、どの定義も読まない。
+受け皿のスキーマ `basic-unread-inputs`（`match: design/basic/inputs/**/*.yaml`。2 ファイルには、`basic-decisions`・`basic-policies` が先に一致する）に一致して、必ずエラーになる
+（`./yde validate` が、ファイルの場所を示す。例 `design/basic/inputs/entities/corrections.yaml: このファイルは、基本設計の入力として読まれません。…`）。
+生成は、入力バリデーションの検査が、そこに書かれた ID（`inputId` と、`decisions`・`corrections`・`additions`・`specifications` の要素の `id`）ごとに止める
+（例 `basic-document-input-gate: 基本設計の入力のフォルダ（design/basic/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID COR-900）。…`。部分生成でも止まる）。
+ID を 1 つも持たないファイル（例 `corrections: []` だけ）は、生成では止められない（検査が読むビューの行は、ID で決まる）。`./yde validate` は指摘する。
 
 方式の指定には、次の制限がある。
 

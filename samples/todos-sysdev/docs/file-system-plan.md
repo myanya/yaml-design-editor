@@ -980,6 +980,29 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
       （これまでは、`SES-…` の `key: [a]`・`EXC-…` の `class: {a: b}`・`COL-…` の `notNull: [true]`・`SES-…` の `set: {}` が `errors: []` で、`COL-…` の `name: [a, b]` などは、後の定義の分かりにくい文面で止まっていた）。
       `notNull: maybe` は、`system-final` ではなく、入力バリデーションで止まる（`…[decisions, n, set, notNull]: 「NOT NULL」は真偽値である必要があります（現在値: maybe）`）。
       選択肢に無い値（`onDelete: wrong`）と存在しない参照先（`sqlType: SQL-nothing`）は、これまで通り `system-final` が止める。
+  - 入力のフォルダにある、読まれないファイルを指摘する（UX-425 を解決した）。`design/basic/inputs/`・`design/detail/inputs/`・`design/program/inputs/` に、
+    受け皿のスキーマ（`basic-unread-inputs`・`detail-unread-inputs`・`program-unread-inputs`。`match` は `design/<工程>/inputs/**/*.yaml`。必ずエラーになる条件つき）を置いた。
+    どの入力のスキーマにも一致しない YAML（古い場所のファイル・名前を書き間違えたファイル・分けたファイル）は、ここに一致して、`./yde validate` が、ファイルの場所で指摘する。
+    生成は、受け皿の ID を読むビュー（スキーマと同じ名前）と、入力バリデーション（`basic-document-input-gate`・`detail-document-input-gate`・`application-input-gate`）の検査 `$fail` が、
+    そこに書かれた ID（`inputId` と、一覧の要素の `id`）ごとに止める。正しい入力のファイルには、それぞれのスキーマが先に一致する（スキーマは、スキーマのファイルの場所の順で、最初に一致したものが付く）。
+    制限: ID を 1 つも持たないファイルは、生成では止められない（`./yde validate` は指摘する）。生成の文面には、ファイルの場所を出せない（ビューの行に、文書の場所が無いので、ID を出す）。
+  - 2 ファイルの `inputId` を入れ替えた入力を止める。入力バリデーションの検査は、ファイル全体を読むビューに行があるかではなく、そのファイルから読めたか（列 `record` の `inputId`）を見る
+    （基本設計・詳細設計とも。これまでは、行があるので通り、ファイル全体の検証が行われないまま、ID を読めない要素が黙って読まれなかった）。
+  - 詳細設計とプログラム設計の、ほかの人が書く入力にも、同じ検査を入れた（UX-426 を解決した）。先頭の `inputId` を読めない（別の値・配列・ファイルが無い）と、入力バリデーションの検査が、ファイルと、書く `inputId` を示して止める。
+    詳細設計項目台帳（`tables/ledger.yaml`）・型対応表（`tables/sql-types.yaml`）・Java の型対応（`application/java-types.yaml`）は `detail-document-input-gate`、
+    画面デザイン台帳（`appearance/theme.yaml`）と画面のクラスの追加（`appearance/classes.yaml`）は `application-theme-input-gate`、`settings.yaml` は `application-input-gate` が検査する。
+    `application-java-types` は、`detail-document-input-gate` に依存させた（入力を読めないと、この定義は、エラーを出さずに何も作らないため。UX-429）。
+    ID が文字でない要素は、画面のクラスの追加（`DCSS-`）は、ファイル全体の検証（スキーマ `detail-appearance-classes` の条件 `text-id`）が、台帳の索引と型対応表の行は、`detail-document-input-gate` の検査が止める
+    （スキーマ `detail-ledger`・`detail-sql-types` にも条件 `text-id` を追加した。`./yde validate` が指摘する）。
+    台帳と型対応表は、参照先（テーブル・カラム・論理型のレコード）が生成の途中でできるので、入力バリデーションでは、ファイル全体をスキーマで検証していない。
+  - 既存の挙動の変更（入力のファイル）:
+    - 入力のフォルダにある、どの入力のスキーマにも一致しない YAML が、`./yde validate` のエラーになる。ID を持つものは、生成も止まる（これまでは、何も指摘されなかった）。
+    - 2 ファイルの `inputId` を入れ替えた入力が、生成で止まる（これまでは `errors: []`）。
+    - 画面のクラスの追加（`appearance/classes.yaml`）は、必ず置く（これまで、ファイルが無いか、`inputId` を読めないと、追加したクラスが無いまま生成されていた。追加が無いときは `additions: []`）。
+      要素の `id` が文字でない（`id: [DCSS-001]`）と、ファイル全体の検証で止まる（これまでは、そのクラスが黙って外れた）。
+    - 画面デザイン台帳・Java の型対応・`settings.yaml` の `inputId` を読めないときの文面が変わる（これまでは、後の定義の「依存先の生成が成功していません」だけ）。
+      詳細設計項目台帳・型対応表の、読めない `inputId`・ファイルが無い・文字でない ID の文面も変わる（これまでは、`detail-tables` の合成のエラー。例 `…$compose（(root)）.additions は配列で書きます`）。
+      これらは、`detail-document-input-gate` が止めるので、テーブルを作らない部分生成（例 `generate <ws> detail-session`）でも止まる。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります。
 

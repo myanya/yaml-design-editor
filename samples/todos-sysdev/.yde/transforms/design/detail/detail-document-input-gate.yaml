@@ -8,7 +8,10 @@ description: >-
   個別のオーバーライドの、対象の種類に無い set のキー・空の set・値の種類の違い（文字で書く値に書いた配列など）も、スキーマ detail-decisions の条件
   （set-fits-…・set-not-empty・text-set-…・flag-set-…）が、ここで止める（どの種類の対象でも。基本設計の入力バリデーションと同じ形）。
   テーブルの変換定義 detail-tables は、set をレコードへそのまま適用するので、ここで止めないと、生成元や基本設計から届く値まで置き換えられる。
-  ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い）は、この定義の検査（checks）が止める。
+  ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い・2 ファイルの inputId の入れ替え）は、この定義の検査（checks）が止める。
+  詳細設計項目台帳（tables/ledger.yaml）・型対応表（tables/sql-types.yaml）・Java の型対応（application/java-types.yaml）も、読めないときは、この定義の検査が止める
+  （台帳の索引と型対応表の行の、文字でない ID も）。この 2 ファイルは、参照先のレコードが生成の途中でできるので、ここでは、ファイル全体をスキーマで検証しない。
+  入力のフォルダ（design/detail/inputs/）にある、どの定義も読まない YAML も、そこに書かれた ID を示して、この定義の検査が止める（スキーマとビュー detail-unread-inputs）。
   対象の無いオーバーライドと競合は、その種類のレコードを作る変換定義の $compose が止める（テーブルの種類は detail-tables）。
   テーブルの種類の値の中身（選択肢に無い値・存在しない参照先）は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する。
   詳細設計のレコードを作る定義が依存するので、部分生成でも入力エラーで止まる
@@ -44,20 +47,47 @@ input:
             $view: detail-specifications
             $one: true
 checks:
+  # 入力のフォルダ（design/detail/inputs/）に、どの定義も読まないファイルが無いこと（古い場所のファイル・名前を書き間違えたファイル・分けたファイル）。
+  # 読まれないファイルは、スキーマ detail-unread-inputs（受け皿）に一致する。そこに書かれた ID（inputId と、一覧の要素の id）ごとに止める。
+  # ビューの行は ID で決まるので、ID を 1 つも持たないファイルは、ここでは止められない（./yde validate は指摘する）
+  - $fail:
+      $each:
+        $view: detail-unread-inputs
+      $build:
+        $format: 詳細設計の入力のフォルダ（design/detail/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID {id}）。詳細設計の入力は、decisions.yaml・specifications.yaml・tables/ledger.yaml・tables/sql-types.yaml・application/java-types.yaml・appearance/theme.yaml・appearance/classes.yaml の 7 ファイルに書きます。内容を移して、そのファイルを削除します（場所は、./yde validate が示します）
   # 入力ファイルを、ファイル全体として読めること。ファイル全体を読むビューの行は、先頭の inputId で決まる。
-  # inputId が決まった値でない（別の値・配列など）と、行にならず、ファイル全体の検証が行われない（ID を読めない要素が、黙って読まれなくなる）
+  # inputId が決まった値でない（別の値・配列など）と、行にならず、ファイル全体の検証が行われない（ID を読めない要素が、黙って読まれなくなる）。
+  # 行があるかではなく、そのファイルから読めたか（列 record＝そのファイルの内容の inputId）を見る。行は ID で決まるので、
+  # 2 ファイルの inputId を入れ替えると、行はあるが、どちらの列も空になる（ID だけを見ると、検証が行われないまま通る）。
+  # 詳細設計項目台帳と型対応表（テーブルの変換定義 detail-tables が、ファイル全体を 1 件で読む）も、読めないと、索引と型対応が無いまま進むので、ここで止める。
+  # Java の型対応（application-java-types が、ファイル全体を検証して確定する）は、読めないと、その定義が、エラーを出さずに何も作らない（input が無い値になる）ので、ここで止める
   - $fail:
       $let:
         decisions:
           $each:
             $view: detail-decisions
           $build:
-            $copy: id
+            $copy: values.record.inputId
         specifications:
           $each:
             $view: detail-specifications
           $build:
-            $copy: id
+            $copy: values.record.inputId
+        ledger:
+          $each:
+            $view: detail-ledger-input
+          $build:
+            $copy: values.record.inputId
+        sqlTypes:
+          $each:
+            $view: detail-sql-types-input
+          $build:
+            $copy: values.record.inputId
+        javaTypes:
+          $each:
+            $view: application-java-types-source
+          $build:
+            $copy: values.record.inputId
       $build:
         - $when:
             - path: $decisions
@@ -67,6 +97,49 @@ checks:
             - path: $specifications
               empty: true
           $then: 方式の指定（design/detail/inputs/specifications.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-specifications にします（inputId が違うと、ファイルの検証が行われません。方式の指定が無いときは、specifications を空の一覧 [] にします）
+        - $when:
+            - path: $ledger
+              empty: true
+          $then: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-ledger にします（inputId が違うと、追加した索引が読まれません。追加する索引が無いときは、indexes を空の一覧 [] にします）
+        - $when:
+            - path: $sqlTypes
+              empty: true
+          $then: 型対応表（design/detail/inputs/tables/sql-types.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-sql-types にします（inputId が違うと、型対応が読まれません）
+        - $when:
+            - path: $javaTypes
+              empty: true
+          $then: Java の型対応（design/detail/inputs/application/java-types.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-application-java-types にします（inputId が違うと、型対応が読まれません）
+  # 詳細設計項目台帳の索引と、型対応表の行の ID（id）が、文字であること。この 2 ファイルは、参照先（テーブル・カラム・論理型のレコード）が生成の途中でできるので、
+  # ここでは、ファイル全体をスキーマで検証できない（内容は、テーブルのレコードになった後で、確定の後の検証 system-final が検証する）。
+  # 文字でない ID は、レコードの ID にならず、後の定義が、入力のファイルを示さない文面で止まるので、ここで止める（./yde validate は、スキーマの条件 text-id が指摘する）
+  - $fail:
+      $each:
+        $view: detail-ledger-input
+      $flatten: true
+      $build:
+        $each: values.record.indexes
+        $flatten: true
+        $build:
+          - $when:
+              - not:
+                  path: id
+                  is: string
+            $then:
+              $format: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）の索引（索引名 {name}）の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません。省略もできません）
+  - $fail:
+      $each:
+        $view: detail-sql-types-input
+      $flatten: true
+      $build:
+        $each: values.record.mappings
+        $flatten: true
+        $build:
+          - $when:
+              - not:
+                  path: id
+                  is: string
+            $then:
+              $format: 型対応表（design/detail/inputs/tables/sql-types.yaml）の行（SQL の型 {sql}）の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません。省略もできません）
 build:
   id: SYS-detail-input-check
   status: validated

@@ -25,6 +25,8 @@
   - 各変換定義は、`decisions` の一覧（ビュー `basic-decisions-input`）から、対象の接頭辞で、自分の扱う種類だけを読みます。対象の種類を増やすときは、対象の形（スキーマ `basic-design-contract` の「オーバーライドの対象」）、
     受け付ける属性（スキーマ `basic-input-gate`）、適用する定義の `$compose`（対象が無いと止まる）の 3 つを一緒に直します。どの定義も読まない種類を、対象の形に追加しません（黙って読まれなくなります）。
   - どちらのファイルも、先頭の `inputId`（`INPUT-basic-policies`・`INPUT-basic-decisions`）で、ファイル全体を読んで検証します（ID を読めない要素も、ここで止まる）。`inputId` が違うファイルは、入力バリデーションの検査が止めます。この検査を外しません。
+  - 入力のフォルダ（`design/basic/inputs/`・`design/detail/inputs/`・`design/program/inputs/`）には、受け皿のスキーマ（`basic-unread-inputs`・`detail-unread-inputs`・`program-unread-inputs`）があります。どの入力のスキーマにも一致しない YAML は、ここに一致して、`./yde validate` と生成（入力バリデーションの検査）が止めます。
+    入力のファイルを増やすときは、そのファイルのスキーマを、受け皿より前に並ぶ名前（スキーマのファイルの場所の順）で書きます（書かないと、受け皿が止めます）。受け皿を外しません（古い場所のファイルや、名前を書き間違えたファイルが、何も言われずに読まれなくなります）。
 - 業務の事実の誤りや食い違いは、オーバーライドではなく業務モデルを直します（ADR-0042）。TODO の ID の説明は、オーナーが選んだ代表の文に業務モデルの側でそろえ、オーバーライドを無くしました。基本設計の個別のオーバーライドは、いま、区分の割当の 4 件だけです。
 - 基本設計の入力エラーは、入力バリデーション（`basic-document-input-gate`。ファイル全体のスキーマ検証と、受け付ける範囲の検査＝スキーマ `basic-input-gate`）と、レコードを作る定義の検査（`checks`。`$fail`・`$compose`）が止めます。
   対応範囲を変えるときは、スキーマ `basic-input-gate` の条件と、適用する規則（`basic-values` の `value`・`complete`）と、レコードを作る定義の検査を一緒に直し、`docs/entity-generation-contract.md` を更新してください。

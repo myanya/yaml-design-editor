@@ -517,6 +517,80 @@ class TodosSystemDocumentsTest {
     }
 
     @Test
+    fun `詳細設計とプログラム設計の 読まれない入力ファイルと 読めない入力は 検証と生成が止める`() {
+        fun errors(input: InMemoryDocumentStore, target: String?) = Generators.plan(WorkspaceSession(input), setOfNotNull(target)).also { plan ->
+            if (plan.errors.isNotEmpty()) assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
+        }.errors
+        fun changed(file: String, change: (String) -> String) = store().also { input ->
+            val text = input.read(DocumentId(file))!!.text
+            input.write(DocumentId(file), change(text).also { assertTrue(it != text, file) })
+        }
+        fun validated(input: InMemoryDocumentStore, folder: String) = TodosSysdevFiles.validationErrors(input, sample).filter { it.startsWith(folder) }
+        // サンプルの入力は、受け皿のスキーマ（detail-unread-inputs・program-unread-inputs）に一致しない（一致すると、必ずエラーになる）
+        store().let { input ->
+            assertEquals(emptyList(), validated(input, "design/detail/inputs/"))
+            assertEquals(emptyList(), validated(input, "design/program/inputs/"))
+        }
+        // 読まれないファイル（古い場所・名前の書き間違い）: 検証が場所を示し、生成は、そこに書かれた ID ごとに止まる（部分生成でも）
+        val old = "design/detail/inputs/tables/corrections.yaml"
+        store().also { it.write(DocumentId(old), "corrections: [{id: DCOR-001, target: COL-todo.title, set: {name: subject}, reason: 検証}, {id: DDEC-950, target: COL-todo.title, set: {name: subject}, reason: 検証}]\n") }.let { input ->
+            assertEquals(listOf("$old:(root): このファイルは、詳細設計の入力として読まれません"), validated(input, "design/detail/inputs/").map { it.substringBefore("。") })
+            for (target in listOf(null, "detail-session")) {
+                val stopped = errors(input, target).filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
+                for (id in listOf("DCOR-001", "DDEC-950")) {
+                    assertTrue("detail-document-input-gate: 詳細設計の入力のフォルダ（design/detail/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID $id）" in stopped, "$target $id: $stopped")
+                }
+            }
+        }
+        val extra = "design/program/inputs/settings-2.yaml"
+        store().also { it.write(DocumentId(extra), "inputId: INPUT-application-settings-2\nsettings: {name: other}\n") }.let { input ->
+            assertEquals(listOf("$extra:(root): このファイルは、プログラム設計の入力として読まれません"), validated(input, "design/program/inputs/").map { it.substringBefore("。") })
+            val stopped = errors(input, "application-configuration")
+            assertTrue(stopped.any { it.startsWith("application-input-gate: プログラム設計の入力のフォルダ（design/program/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID INPUT-application-settings-2）") }, stopped.toString())
+        }
+        // 2 ファイルの inputId の入れ替え: どちらのファイルも読めていない（検証されない）ので、止める
+        store().also { input ->
+            input.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-specifications\ndecisions: [{id: [DDEC-900], target: SES-token, set: {key: other}, reason: 検証}]\n")
+            input.write(DocumentId(DETAIL_SPECIFICATIONS), input.read(DocumentId(DETAIL_SPECIFICATIONS))!!.text.replace("inputId: INPUT-detail-specifications", "inputId: INPUT-detail-decisions"))
+        }.let { input ->
+            val stopped = errors(input, "detail-session").joinToString("\n")
+            assertTrue("detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません" in stopped, stopped)
+            assertTrue("detail-document-input-gate: 方式の指定（design/detail/inputs/specifications.yaml）を読めません" in stopped, stopped)
+        }
+        // ほかの人が書く入力: 先頭の inputId を読めないファイルは、それを読む定義の入力バリデーションが、ファイルと、書く inputId を示して止める
+        // （これまでは、黙って読まれないか、後の定義が「依存先の生成が成功していません」や、入力のファイルを示さない文面で止まっていた。UX-426）
+        for ((file, inputId, target, expected) in listOf(
+            listOf("design/detail/inputs/appearance/classes.yaml", "INPUT-detail-appearance-classes", "detail-screen-styles", "application-theme-input-gate: 画面のクラスの追加（design/detail/inputs/appearance/classes.yaml）を読めません"),
+            listOf("design/detail/inputs/appearance/theme.yaml", "INPUT-application-theme", "application-theme", "application-theme-input-gate: 画面デザイン台帳（design/detail/inputs/appearance/theme.yaml）を読めません"),
+            listOf("design/detail/inputs/application/java-types.yaml", "INPUT-application-java-types", "application-java-types", "detail-document-input-gate: Java の型対応（design/detail/inputs/application/java-types.yaml）を読めません"),
+            listOf("design/detail/inputs/tables/ledger.yaml", "INPUT-detail-ledger", "detail-session", "detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません"),
+            listOf("design/detail/inputs/tables/sql-types.yaml", "INPUT-detail-sql-types", "detail-tables", "detail-document-input-gate: 型対応表（design/detail/inputs/tables/sql-types.yaml）を読めません"),
+            listOf("design/program/inputs/settings.yaml", "INPUT-application-settings", "application-configuration", "application-input-gate: アプリの方式設定（design/program/inputs/settings.yaml）を読めません"),
+        )) {
+            for (written in listOf("[$inputId]", "INPUT-other")) {
+                val stopped = errors(changed(file) { it.replace("inputId: $inputId", "inputId: $written") }, target)
+                assertTrue(stopped.any { it.startsWith("$expected。ファイルを置いて、先頭の inputId を $inputId にします") }, "$file $written: $stopped")
+            }
+        }
+        assertTrue(errors(store(without = "design/detail/inputs/tables/ledger.yaml"), "detail-tables").any {
+            it.startsWith("detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません") })
+        // ID が文字でない要素: 画面のクラスの追加は、ファイル全体の検証（条件 text-id）が、台帳の索引と型対応表の行は、入力バリデーションの検査が止める（検証でも、条件 text-id が指摘する）
+        changed("design/detail/inputs/appearance/classes.yaml") { it.replace("  - id: DCSS-001", "  - id: [DCSS-001]") }.let { input ->
+            val message = "画面のクラスの追加の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）"
+            assertTrue(errors(input, "detail-screen-styles").any { it.startsWith("application-theme-input-gate") && "design/detail/inputs/appearance/classes.yaml:[additions, 0]: $message" in it })
+            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/appearance/classes.yaml:additions[0]: $message") })
+        }
+        changed("design/detail/inputs/tables/ledger.yaml") { it.replace("    id: IDX-ix_todo_status_due_on", "    id: [IDX-ix_todo_status_due_on]") }.let { input ->
+            assertTrue(errors(input, "detail-tables").any { it.startsWith("detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）の索引（索引名 ix_todo_status_due_on）の ID（id）は、文字で書きます") })
+            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/tables/ledger.yaml:indexes[0]: 詳細設計項目台帳の索引の ID（id）は、文字で書きます") })
+        }
+        changed("design/detail/inputs/tables/sql-types.yaml") { it.replace("    id: SQL-common.TODO番号", "    id: [SQL-common.TODO番号]") }.let { input ->
+            assertTrue(errors(input, "detail-tables").any { it.startsWith("detail-document-input-gate: 型対応表（design/detail/inputs/tables/sql-types.yaml）の行（SQL の型 VARCHAR）の ID（id）は、文字で書きます") })
+            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/tables/sql-types.yaml:mappings[0]: 型対応表の行の ID（id）は、文字で書きます") })
+        }
+    }
+
+    @Test
     fun `方式の指定は区分のエンティティに項目を追加し テーブルの列まで届く`() {
         fun items(entity: Map<*, *>) = rows(entity, "items")
         // サンプルは、区分 CLS-transaction を対象に、同時更新を版で検出する方式（optimistic-lock）を指定している

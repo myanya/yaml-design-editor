@@ -1,0 +1,11 @@
+id: detail-unread-inputs
+name: 詳細設計の入力のフォルダにある、読まれないファイルの ID
+description: 詳細設計の入力のフォルダ（design/detail/inputs/）の、どの定義も読まないファイル（スキーマ detail-unread-inputs に一致したファイル）に書かれた ID。1 件でもあると、入力バリデーションの検査が止める
+rows:
+  idPattern: '*'
+  schemaIds:
+    - detail-unread-inputs
+columns:
+  - label: record
+    path: .
+    schemaId: detail-unread-inputs

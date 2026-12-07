@@ -1,0 +1,28 @@
+id: detail-unread-inputs
+name: 詳細設計の入力のフォルダにある、読まれないファイル
+kind: document
+description: >-
+  詳細設計の入力のフォルダ（design/detail/inputs/）にある、どの定義も読まないファイルの受け皿。詳細設計で人が書く入力は、decisions.yaml（個別のオーバーライド）・specifications.yaml（方式の指定）・tables/ledger.yaml（詳細設計項目台帳）・tables/sql-types.yaml（型対応表）・application/java-types.yaml（Java の型対応）・appearance/theme.yaml（画面デザイン台帳）・appearance/classes.yaml（画面のクラスの追加）の 7 ファイル。
+  ほかの YAML（古い場所のファイル・名前を書き間違えたファイル・分けたファイル）は、置いても読まれないので、このスキーマに一致させて、必ずエラーにする（./yde validate が指摘する）。
+  そこに書かれた ID（inputId と、一覧の要素の id）は、入力バリデーションの検査が読んで、生成も止める（ビュー detail-unread-inputs）。ID を 1 つも持たないファイルは、生成では止められない。
+  正しい入力のファイルには、それぞれのスキーマ（detail-decisions・detail-specifications・detail-ledger・detail-sql-types・application-java-types-input・application-theme-ledger・detail-appearance-classes）が先に一致する（スキーマは、スキーマのファイルの場所の順で、最初に一致したものが付く。このファイルの名前は、入力のスキーマより後ろに並ぶ）。
+  入力のファイルを増やすときは、そのファイルのスキーマを、このスキーマより前に並ぶ名前で書く（書かないと、ここに一致して止まる）
+match: "design/detail/inputs/**/*.yaml"
+root:
+  type: object
+  fields:
+    - { key: inputId, type: id }
+    - { key: decisions, type: array, item: { type: object, fields: [{ key: id, type: id }] } }
+    - { key: corrections, type: array, item: { type: object, fields: [{ key: id, type: id }] } }
+    - { key: specifications, type: array, item: { type: object, fields: [{ key: id, type: id }] } }
+    - { key: additions, type: array, item: { type: object, fields: [{ key: id, type: id }] } }
+    - { key: indexes, type: array, item: { type: object, fields: [{ key: id, type: id }] } }
+    - { key: mappings, type: array, item: { type: object, fields: [{ key: id, type: id }] } }
+  constraints:
+    - id: unread-input-file
+      description: 入力のフォルダにある、どの定義も読まないファイル（必ずエラーにする。条件は、どのファイルでも成り立つ）
+      where:
+        - or: [{ path: inputId, exists: true }, { not: { path: inputId, exists: true } }]
+      expect: absent
+      level: error
+      message: 'このファイルは、詳細設計の入力として読まれません。詳細設計で人が書く入力は、design/detail/inputs/ の decisions.yaml・specifications.yaml・tables/ledger.yaml・tables/sql-types.yaml・application/java-types.yaml・appearance/theme.yaml・appearance/classes.yaml の 7 ファイルです（テーブル・カラムへのオーバーライドも decisions.yaml に書きます）。内容をどれかへ移して、このファイルを削除します'

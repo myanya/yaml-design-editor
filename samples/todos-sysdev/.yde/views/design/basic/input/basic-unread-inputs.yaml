@@ -1,0 +1,11 @@
+id: basic-unread-inputs
+name: 基本設計の入力のフォルダにある、読まれないファイルの ID
+description: 基本設計の入力のフォルダ（design/basic/inputs/）の、どの定義も読まないファイル（スキーマ basic-unread-inputs に一致したファイル）に書かれた ID。1 件でもあると、入力バリデーションの検査が止める
+rows:
+  idPattern: '*'
+  schemaIds:
+    - basic-unread-inputs
+columns:
+  - label: record
+    path: .
+    schemaId: basic-unread-inputs
