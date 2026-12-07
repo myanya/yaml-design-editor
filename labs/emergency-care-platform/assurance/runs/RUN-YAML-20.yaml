@@ -1,0 +1,11 @@
+id: RUN-YAML-20
+title: 別紙2の3ページ・41監査項目と実業務の接点を追加した後の全件検証
+recordedAt: '2026-12-07T11:28:35'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261124.10-dirty | commit: c096d54c'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 02237f37d7b96221d2841d47b0a3c3e47fbc99fc5f819b523766b21caa01a4f5
+evidence: assurance/evidence/yaml-tests-20.json
+command: 既存scripts/run_checks.pyのRunnerとprobesをscratchpad/emergency-care-flow-audit/full-check.pyから独立コピーで実行。全スイートを入力ハッシュ・CLI版・ランタイムSHA-256を固定して実行し、全手順ID・比較数を照合してpolicy順に集約した。全体テスト中は1コピー、その完了後は最大2コピーで実行した。各コピーは完了ごとに破棄。環境・開始完了・照合方式は証跡execution。通常の全件再実行コマンドはREADMEの受入検証を参照。
+scope: 全19スイート401手順と検証器の負例5件。原資料PDF全3ページを描画と本文で照合した記録DEC-29と、41項目のYAML台帳を検証。33項目は受入条件へ対応、1項目は一部対応・実業務の解釈待ち、3項目はシステム外、4項目は図の記法・文脈。監査項目数は図の全ノード/矢印数や充足率ではない。電話での患者番号照合SPEC-R150は未充足、実搬送への引き継ぎSPEC-R151はDEC-30の合意待ちで保留。両方未実行、全76確認計画は未実施。148末端仕様の判定は充足18・部分21・未充足83・保留11・未評価15。既存146判定と39実行状態を変えず、39件の参照証跡だけ本記録へ更新した。130機能条件・57業務行の照合・原資料・業務モデルは変更なし。24差異・163組の差異対応を保持。構造検査は図の意味的網羅・実通話・実搬送を証明しない。GUIの個別クリック、実SMS・認証・実時計の確認は実施していない。全87ページの監査と当面3目標の全件受入は継続中。SDK要望UX-404はバックログであり未実装。

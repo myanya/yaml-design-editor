@@ -1,0 +1,27 @@
+id: WP-20-09
+title: 別紙2の3ページと分岐・図注を照合する
+kind: task
+parent: WP-20
+order: 2009
+breakdown: defined
+status: done
+owner: Codex
+summary: 3ページを41監査項目へ分け、処理・状態・分岐・通知・注記を受入条件へ対応した。電話照合と実搬送への引き継ぎを2仕様へ追加し、実搬送との接点1項目を解釈待ちに残した。
+nextAction: WP-10-02／WP-20-06で簡易ガイド・報告書等の残る資料を照合する。DEC-30の確認順と連絡手順は業務運用担当と合意する。
+evidence:
+- assurance/decisions/DEC-29.yaml
+- output/flow-audit.md
+references:
+- DEC-30
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 基本経路・回答修正・確定取り下げを図中の位置から追跡し、実業務との接点を判定と分離する。
+deliverables:
+- 図の位置・原業務ID・転記と線の解釈を分けたYAML台帳
+- 受入条件・判定へのビューとYDE生成一覧
+- 追加2仕様と未実施確認計画、実搬送との接点の判断記録
+acceptance:
+- 全3ページの処理・状態帯・分岐・通知・図注を監査項目として処置している。
+- 対応先は末端仕様で、解釈待ちには判断・担当・次の確認がある。
+- 図の照合と実装・実運用の判定を混同していない。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

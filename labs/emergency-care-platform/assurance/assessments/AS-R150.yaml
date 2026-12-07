@@ -1,0 +1,11 @@
+id: AS-R150
+title: 電話調整時の共通患者番号による同定
+specification: SPEC-R150
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-24
+rationale: 患者番号の採番と電話済みの申告はあるが、救急隊・医療機関による番号照合の訓練は未実施。

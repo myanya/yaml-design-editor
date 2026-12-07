@@ -8,8 +8,8 @@ model:
 - emergency-qr
 - register-emergency-qr
 evidence:
-- RUN-YAML-19
+- RUN-YAML-20
 gaps:
 - GAP-01
 - GAP-10
-rationale: RUN-YAML-19のTEST-SUPPORTで台帳の登録・参照・更新・削除、参照切れ・画像不備の拒否と無変更を確認した。実認証・QR生成読取・管理者権限は未実現のため部分充足とする。
+rationale: RUN-YAML-20のTEST-SUPPORTで台帳の登録・参照・更新・削除、参照切れ・画像不備の拒否と無変更を確認した。実認証・QR生成読取・管理者権限は未実現のため部分充足とする。

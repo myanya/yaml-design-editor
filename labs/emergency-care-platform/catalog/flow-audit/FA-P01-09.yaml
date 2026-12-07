@@ -1,0 +1,17 @@
+id: FA-P01-09
+title: 医療機関の受電
+pdfPage: 1
+order: 9
+source: FR-FLOW-P01-09
+location: 医療機関レーンのルート①・1-2-2
+kind: process
+originalIds:
+- 1-2-2
+excerpt: ルート①／受電
+disposition: external
+specifications: []
+decisions: []
+interpretation: 通話の受電はシステム処理を伴わない外部業務として保持する。電話確認の申告を実通話の証拠としない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: システム外の業務または図の記法として保持し、患者の状態や自動操作を推測して追加しない。
+review: DEC-29

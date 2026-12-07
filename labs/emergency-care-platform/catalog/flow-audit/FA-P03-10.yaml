@@ -1,0 +1,22 @@
+id: FA-P03-10
+title: 取り下げ確認から架電に戻る経路
+pdfPage: 3
+order: 10
+source: FR-FLOW-P03-10
+location: 1-3-4から上方を回り1-2-1へ戻る矢印
+kind: boundary
+originalIds:
+- 1-3-4
+- 1-2-1
+excerpt: 受入確定取り下げ確認／架電（※受入確定まで繰り返し行われる）
+disposition: unclear
+specifications:
+- SPEC-R10
+- SPEC-R08
+- SPEC-R151
+decisions:
+- DEC-30
+interpretation: モデル上の再調整・再確定は対応できる。現実の搬送が開始済みの場合の連絡・調整・中断判断の手順は図にないため、通常の状態巻き戻しだけで実搬送も巻き戻るとは解釈しない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: DEC-30で運用の担当・確認順・取り下げ時の連絡を確認し、合意前に実搬送を自動化しない。
+review: DEC-29

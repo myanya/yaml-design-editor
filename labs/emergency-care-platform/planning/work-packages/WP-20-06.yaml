@@ -6,8 +6,8 @@ order: 2006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 機能概要・備考130条件と、別紙1の55業務説明を初回照合した。54説明を受入条件へ対応、検索の「等」は一部対応・解釈待ち。QR起動と期限後再起動の2仕様を追加。報告書・フロー図等の全資料監査は継続。
-nextAction: WP-10-02と連携し、報告書・フロー図・ガイド等の残る資料箇所を点検する。DEC-27/28の検索範囲・再起動条件の採用判断を確認し、未指定条件を既存仕様へ黙って補わない。
+summary: 別紙1の130条件・55説明と別紙2の3ページを初回照合した。図の41項目を処置し、電話照合・実搬送への引き継ぎを2仕様へ追加した。検索・再起動・実搬送との接点の未指定条件と、残る資料の監査は継続中。
+nextAction: 簡易ガイド・報告書等の残る資料の図注・例外を照合する。DEC-27/28/30の未指定条件は担当と確認し、仕様へ推定で補わない。
 evidence:
 - assurance/decisions/DEC-22.yaml
 - output/function-coverage.md
@@ -15,6 +15,8 @@ evidence:
 - assurance/decisions/DEC-25.yaml
 - output/business-context-audit.md
 - assurance/decisions/DEC-26.yaml
+- assurance/decisions/DEC-29.yaml
+- output/flow-audit.md
 references:
 - DEC-27
 - DEC-28

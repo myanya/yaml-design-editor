@@ -5,5 +5,5 @@ pdfPage: 2
 printedPage: '2'
 location: SRC-04 PDF 2ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: ページ全体を描画・本文で照合し、9監査項目へ分解した。詳細はcatalog/flow-auditとDEC-29、未指定の実搬送との接点はDEC-30。内容確認済みは実装の充足ではない。

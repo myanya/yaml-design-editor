@@ -1,0 +1,17 @@
+id: FA-P01-07
+title: 電話で共通患者を特定する番号
+pdfPage: 1
+order: 7
+source: FR-FLOW-P01-07
+location: 救急隊と医療機関の間・電話アイコン上の注記
+kind: note
+originalIds: []
+excerpt: 救急隊と医療機関の間で共通の患者を特定するために、患者番号（例.PA-000001）を使用する
+disposition: mapped
+specifications:
+- SPEC-R150
+decisions: []
+interpretation: 採番済みであることだけでは双方が同じ患者を特定した証明にならない。電話照合の確認単位を追加する。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

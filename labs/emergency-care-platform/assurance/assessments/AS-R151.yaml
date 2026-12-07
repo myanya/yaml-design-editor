@@ -1,0 +1,11 @@
+id: AS-R151
+title: 受入確定後の実搬送への引き継ぎ
+specification: SPEC-R151
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-24
+rationale: 実搬送への引き継ぎは未実施。担当・確認順と取り下げが重なる時の運用はDEC-30の合意前であり判定を保留する。

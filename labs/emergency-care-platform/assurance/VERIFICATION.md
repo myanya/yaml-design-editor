@@ -18,7 +18,7 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
-| [gap-management.yaml](tests/suites/gap-management.yaml) | 23差異・要求157組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 24差異・要求163組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [external-standards.yaml](tests/suites/external-standards.yaml) | 4基準の確認待ち状態・要求からの逆引き・一覧再生成・採用と対象外の合意条件を検査する13手順 |
 | [input-mapping.yaml](tests/suites/input-mapping.yaml) | 患者入力20項目の構造・参照、業務モデルの入れ子の保持先、原画面と要求からの逆引き、一覧生成、欠落・矛盾の拒否を12手順で確認 |
@@ -28,9 +28,11 @@
 | [access-contracts.yaml](tests/suites/access-contracts.yaml) | 認証・再設定・公開画面の逆引き・対象外の段階・一覧生成・患者入力との矛盾を検査する12手順 |
 | [er-mapping.yaml](tests/suites/er-mapping.yaml) | ER図8単位・28項目・6関係の保持先・参照型、逆引きと再生成、所属の誤りや未指定条件の補完の拒否を確認する19手順 |
 | [function-coverage.yaml](tests/suites/function-coverage.yaml) | 55原行・130条件の処置、条件/仕様/判定/実行状態の一覧・双方向の逆引き・再生成、親仕様参照・空参照・未処理の担当/次の確認欠落・原行の欠落/重複・備考矛盾・証跡のない充足・確認計画の不整合等を検査する25手順 |
+| [flow-audit.yaml](tests/suites/flow-audit.yaml) | 別紙2の41監査項目、出典位置・分岐・図注の処置、追加2仕様の未実行、逆引き・生成・欠落や推定の拒否を18手順で確認 |
+| [business-context.yaml](tests/suites/business-context.yaml) | 別紙1の57業務行と55説明の対応・判断待ちを23手順で確認 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
-`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全72計画を`verification-catalog`へ生成し、版照合にも含めます。
+`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全76計画を`verification-catalog`へ生成し、版照合にも含めます。
 
 `assurance/scenarios/`は仕様に結び付いた受入シナリオの概要です。`verification`参照から実行スイートへ辿れます。
 具体的な入力と期待値はスイートの`steps`に置き、旧Pythonの何番目から移したかを`legacy`に残しています。
@@ -82,7 +84,7 @@ CLI呼出し前に前回の出力ファイルを取り除き、出力ファイ�
 ## 変更と実行記録
 
 1. YDEでYAML原本を更新し、ワークスペース検証を行います。
-2. `work-progress`・`verification-catalog`・`operation-traceability`・`gap-response-plan`・`external-baselines`・`patient-input-mapping`・`screen-contracts`・`er-mapping`・`function-coverage`のレポートを再生成します。生成Markdownは直接編集しません。
+2. `work-progress`・`verification-catalog`・`operation-traceability`・`gap-response-plan`・`external-baselines`・`patient-input-mapping`・`screen-contracts`・`er-mapping`・`function-coverage`・`business-context-audit`・`flow-audit-report`のレポートを再生成します。生成Markdownは直接編集しません。
 3. [READMEのコマンド](../README.md#受入検証と証跡の更新)で全スイートを実行します。`--suite`を付けた部分実行は全件の証跡として扱いません。
 4. 成功した証跡の版を`--check-evidence`で照合し、別名で保存します。実行記録と適合評価の参照を更新します。
 
@@ -97,19 +99,20 @@ CLIの証跡はGUIの表示・クリック操作、実SMS・通話・認証の�
 
 ER図の照合は`assurance/tests/suites/er-mapping.yaml`の19手順で確認します。8データ単位・28代表項目・6関係線を実際の業務モデルへ照合し、転記・所有者・未指定条件の矛盾を検出します。台帳の整合と認可の実効性は別の確認です。
 
-## 現在の実行記録
+## 実行記録の確認
 
-[RUN-YAML-17](runs/RUN-YAML-17.yaml)と[実行証跡](evidence/yaml-tests-17.json)に、360手順と検証器の負例5ケースの成功を記録しました。
-内訳は機能条件25、ER照合19、認証画面12、操作画面9、一覧対応8、画面契約13、入力対応12、外部基準13、差異管理22、要求追跡13、時間条件37、ダッシュボード21、業務97、進捗26、標準状態遷移1（2ケース）、入力規則6、ユーザー・QR保守26です。未実行のLifecycle登録入口1遷移も期待値として残しています。
+結果・対象範囲・判定件数は`assurance/runs/`の実行記録YAMLに、各手順の実測値と比較結果はそこから参照する証跡JSONに記録します。この節では判定件数を重複管理せず、実行記録を参照します。[READMEの証跡照合コマンド](../README.md#受入検証と証跡の更新)で、既定の証跡が現在のYAML原本と一致するか確認します。検証内容と未実施の確認計画の一覧は、YAMLから生成する[検証カタログ](../output/verification.md)を参照します。
+
+過去の実行記録と証跡は当時の結果として保持します。既存判定の変更、追加仕様の判定、証跡参照の更新だけを行った範囲は、それぞれの実行記録の`scope`で区別します。未実行のLifecycle登録入口1遷移も期待値として残しています。
 受け手PF-01が必要な登録操作は、業務ダッシュボードの登録入口でPF-01を選んで実行します。画面確認の既存証跡は[dashboard-ui-01.json](evidence/dashboard-ui-01.json)です。今回追加した条件・仕様・判定・実行状態の一覧と、原機能行/仕様からの逆引きはCLIで確認し、GUIの個別クリックは未確認です。
 
-既存132件の判定値と実行状態を維持し、再実行した39件を今回の証跡へ対応づけました。追加12仕様は未充足11・保留1で、すべて未実行です。合計144件の内訳は充足18・部分充足21・未充足81・保留9・未評価15です。72件の確認計画はすべて未実施です。SPEC-R21は未充足、SPEC-R26の表記は保留、DEC-04は提案中、SPEC-R87は未評価を維持します。構造・参照・生成の検証は、認可の実効性・実認証・実メール・公開ページ・実通話・実端末操作の実績ではありません。[RUN-YAML-01](runs/RUN-YAML-01.yaml)・[RUN-YAML-02](runs/RUN-YAML-02.yaml)・[RUN-YAML-03](runs/RUN-YAML-03.yaml)・[RUN-YAML-04](runs/RUN-YAML-04.yaml)・[RUN-YAML-05](runs/RUN-YAML-05.yaml)・[RUN-YAML-06](runs/RUN-YAML-06.yaml)・[RUN-YAML-07](runs/RUN-YAML-07.yaml)・[RUN-YAML-08](runs/RUN-YAML-08.yaml)・[RUN-YAML-09](runs/RUN-YAML-09.yaml)・[RUN-YAML-10](runs/RUN-YAML-10.yaml)・[RUN-YAML-11](runs/RUN-YAML-11.yaml)・[RUN-YAML-12](runs/RUN-YAML-12.yaml)・[RUN-YAML-13](runs/RUN-YAML-13.yaml)・[RUN-YAML-14](runs/RUN-YAML-14.yaml)・[RUN-YAML-15](runs/RUN-YAML-15.yaml)・[RUN-YAML-16](runs/RUN-YAML-16.yaml)と旧証跡も当時の記録として保持します。
+構造・参照・生成の検証は、認可の実効性・実認証・実メール・公開ページ・実通話・実端末操作の実績ではありません。未実施計画の構造が検査を通っても、業務を実施した判定には変えません。
 
 ER図は[ER対応表](../output/er-mapping.md)で8データ単位・28代表項目・6関係を追跡します。保持先と参照型はYDE生成入力へ照合しました。代表項目の省略を不要の根拠とせず、1:Nの最小件数・削除連鎖は未指定のままです。レコードタイプと別型・保有配列、応対者と模擬ユーザー、内部IDと業務番号、ファイルと参照配列を区別します。WP-20-04の資料照合の完了は、全仕様の充足や専用UIの受入完了を意味しません。
 
-患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は245組、23差異と要求は157組です。
+患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は245組、24差異と要求は163組です。
 外部基準4件の採用判断は全件確認待ちです。元9資料・追加9ファイルを取得記録のSHA-256で照合し、未取得の本文・分冊と全条項の未照合は[基準一覧](../output/external-baselines.md)に保持します。3目標全体の受入は未完了です。
 
-55機能行の本文・備考の初回点検は[条件の取り込み点検](../output/function-coverage.md)に生成します。抽出済み130条件（末端仕様対応122・未処理0・将来案4・背景4）を管理します。残っていた12条件をSPEC-R136〜147と受入条件・判定・確認計画へ分解し、WP-20-03を完了しました。取り下げ後の再表示と48時間非表示の優先関係はDEC-24で提案中、GAP-23/SPEC-R146で保留です。条件の構造・参照・逆引きの検証は、原文の意味的な網羅や実装の充足とは別です。役割列・画面ID・L3説明・IDのない業務行と全資料の取り込み監査は継続中です。
+別紙1の本文・備考の初回点検は[条件の取り込み点検](../output/function-coverage.md)、対象者列・画面ID・L3説明・機能IDのない業務行は[業務列の照合](../output/business-context-audit.md)、別紙2の処理・分岐・図注は[業務フローの照合](../output/flow-audit.md)へ生成します。取り込み対応と実装・運用の判定は別です。簡易ガイド・報告書等の残る監査と未指定条件の判断は[階層進捗](../output/progress.md)で追跡します。
 
 資料ハッシュの照合では、RUN-YAML-15の`sourcesHash`欄に旧値が残り、当時の証跡JSONの`hashes.sources`と不一致であることが分かりました。当時と今回の証跡JSONの値は同じで、取得資料のチェックサムも正常です。過去の記録は保持し、RUN-YAML-16とRUN-YAML-17の値はそれぞれの証跡JSONから取り込んでいます。記録と証跡の不一致を検出するSDK要望をUX-389へ追記しました。

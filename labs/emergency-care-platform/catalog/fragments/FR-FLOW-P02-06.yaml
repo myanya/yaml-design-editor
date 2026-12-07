@@ -1,0 +1,12 @@
+id: FR-FLOW-P02-06
+title: 誤登録・状況変更による回答修正
+source: SRC-04
+pdfPage: 2
+printedPage: '2'
+location: 冒頭説明・緑枠の説明・修正要から1-2-9へ
+disposition: adopt
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 医療機関が登録した受入可否を、誤登録や受入状況の変更によって修正する業務を想定する／修正要／受入可否更新
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。
+originalId: 1-2-9

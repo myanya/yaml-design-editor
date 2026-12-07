@@ -1,0 +1,19 @@
+id: FA-P01-04
+title: QRからログインなしで起動
+pdfPage: 1
+order: 4
+source: FR-FLOW-P01-04
+location: 救急隊1-1-1と直下の注記
+kind: process
+originalIds:
+- 1-1-1
+excerpt: Webフォーム起動／ログイン無／QRコードから起動
+disposition: mapped
+specifications:
+- SPEC-R148
+- SPEC-R136
+decisions: []
+interpretation: QRを読む端末経路と認証不要の入口を別の受入条件へ対応づける。QR台帳のCRUDを起動の証跡にしない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

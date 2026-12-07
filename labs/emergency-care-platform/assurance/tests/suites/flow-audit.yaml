@@ -1,0 +1,521 @@
+id: TEST-FLOW-AUDIT
+title: 別紙2の処理・分岐・図注と実業務の接点
+description: 41監査項目の出典・位置・処置・末端仕様・判断、未実行の追加2仕様、一覧の再生成、対応の欠落・矛盾を検査する。構造検査は意味的網羅・実通話・実搬送を証明しない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-FA-001
+  title: 図の照合台帳・出典・仕様・判断の整合
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-FA-002
+  title: 41監査項目をページごとの出現として保持
+  source: assurance/tests/suites/flow-audit.yaml
+  command: view
+  args:
+  - flow-audits
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - FA-P01-01
+    - FA-P01-02
+    - FA-P01-03
+    - FA-P01-04
+    - FA-P01-05
+    - FA-P01-06
+    - FA-P01-07
+    - FA-P01-08
+    - FA-P01-09
+    - FA-P01-10
+    - FA-P01-11
+    - FA-P01-12
+    - FA-P01-13
+    - FA-P01-14
+    - FA-P01-15
+    - FA-P01-16
+    - FA-P01-17
+    - FA-P01-18
+    - FA-P01-19
+    - FA-P01-20
+    - FA-P01-21
+    - FA-P02-01
+    - FA-P02-02
+    - FA-P02-03
+    - FA-P02-04
+    - FA-P02-05
+    - FA-P02-06
+    - FA-P02-07
+    - FA-P02-08
+    - FA-P02-09
+    - FA-P03-01
+    - FA-P03-02
+    - FA-P03-03
+    - FA-P03-04
+    - FA-P03-05
+    - FA-P03-06
+    - FA-P03-07
+    - FA-P03-08
+    - FA-P03-09
+    - FA-P03-10
+    - FA-P03-11
+  - title: projected/distribution
+    path:
+    - projected
+    - distribution
+    operator: unordered-equals
+    expected:
+    - value: mapped
+      count: 33
+    - value: unclear
+      count: 1
+    - value: external
+      count: 3
+    - value: context
+      count: 4
+  project:
+    distribution:
+      $group: current.rows
+      $by:
+        $copy: values.取り込みの処置
+      $build:
+        value:
+          $copy: key
+        count:
+          $value:
+            count:
+              path: items
+- id: CHECK-FA-003
+  title: 実搬送との接点を対応完了にせず判断待ちへ残す
+  source: assurance/tests/suites/flow-audit.yaml
+  command: view
+  args:
+  - flow-audit-pending
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - FA-P03-10
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: DEC-30
+- id: CHECK-FA-004
+  title: 図の対応と新規2仕様の未実行判定を分ける
+  source: assurance/tests/suites/flow-audit.yaml
+  command: view
+  args:
+  - flow-audit-specifications
+  checks:
+  - title: projected/new
+    path:
+    - projected
+    - new
+    operator: unordered-equals
+    expected:
+    - context: FA-P01-02
+      spec: SPEC-R151
+      result: withheld
+      executed: false
+    - context: FA-P01-07
+      spec: SPEC-R150
+      result: unfulfilled
+      executed: false
+    - context: FA-P01-19
+      spec: SPEC-R151
+      result: withheld
+      executed: false
+    - context: FA-P02-03
+      spec: SPEC-R150
+      result: unfulfilled
+      executed: false
+    - context: FA-P02-09
+      spec: SPEC-R151
+      result: withheld
+      executed: false
+    - context: FA-P03-03
+      spec: SPEC-R150
+      result: unfulfilled
+      executed: false
+    - context: FA-P03-10
+      spec: SPEC-R151
+      result: withheld
+      executed: false
+    - context: FA-P03-11
+      spec: SPEC-R151
+      result: withheld
+      executed: false
+  project:
+    new:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          oneOf:
+          - SPEC-R150
+          - SPEC-R151
+        $then:
+          context:
+            $copy: values.図の監査項目
+          spec:
+            $copy: values.仕様
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+- id: CHECK-FA-005
+  title: 電話照合仕様から3ページの図注と未実施計画へ戻る
+  source: assurance/tests/suites/flow-audit.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R150
+  checks:
+  - title: current/children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - REVIEW-150
+    - FA-P01-07
+    - FA-P02-03
+    - FA-P03-03
+- id: CHECK-FA-006
+  title: 図の取り込み点検ダッシュボードを解決
+  source: assurance/tests/suites/flow-audit.yaml
+  command: view
+  args:
+  - flow-audit-dashboard
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+- id: CHECK-FA-007
+  title: 一覧をYAMLとYDEのビューから再生成
+  source: assurance/tests/suites/flow-audit.yaml
+  command: report
+  args:
+  - flow-audit-report
+  - --out
+  - output/flow-audit.md
+  checks:
+  - title: texts/output/flow-audit.md
+    path:
+    - texts
+    - output/flow-audit.md
+    operator: text-contains
+    expected: 41監査項目
+  - title: texts/output/flow-audit.md
+    path:
+    - texts
+    - output/flow-audit.md
+    operator: text-contains
+    expected: FA-P03-10
+  - title: texts/output/flow-audit.md
+    path:
+    - texts
+    - output/flow-audit.md
+    operator: text-contains
+    expected: 修正不要の終了円を患者の終端状態とみなさず
+  texts:
+  - output/flow-audit.md
+  sameFiles:
+  - output/flow-audit.md
+- id: CHECK-FA-008
+  title: 出典と異なるページの転記を拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 図のページ・位置・抜粋を出典と一致
+  restore: &id001
+  - catalog/flow-audit/FA-P01-01.yaml
+  - catalog/flow-audit/FA-P01-03.yaml
+  - catalog/flow-audit/FA-P01-07.yaml
+  - catalog/flow-audit/FA-P02-07.yaml
+  - catalog/flow-audit/FA-P03-10.yaml
+  prepare:
+  - file: catalog/flow-audit/FA-P01-07.yaml
+    ops:
+    - op: set
+      path: pdfPage
+      value: 2
+- id: CHECK-FA-009
+  title: 出典と異なる図注の転記を拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 図のページ・位置・抜粋を出典と一致
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P01-07.yaml
+    ops:
+    - op: set
+      path: excerpt
+      value: 氏名で同定する
+- id: CHECK-FA-010
+  title: 末端仕様なしの対応完了を拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 対応済みの図の項目には末端仕様
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P01-07.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+- id: CHECK-FA-011
+  title: 親仕様だけの対応完了を拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 図の対応先は評価単位の末端仕様
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P01-07.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-F-1-1-1-1
+- id: CHECK-FA-012
+  title: 判断なしの解釈待ちを拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 解釈待ちには判断記録
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P03-10.yaml
+    ops:
+    - op: set
+      path: decisions
+      value: []
+- id: CHECK-FA-013
+  title: システム外の出動へ仕様を推定して足す誤りを拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: システム外・記法の項目
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P01-03.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-R02
+- id: CHECK-FA-014
+  title: 凡例を実装対応済みにしない
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 凡例は図の記法
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P01-01.yaml
+    ops:
+    - op: set
+      path: disposition
+      value: mapped
+- id: CHECK-FA-015
+  title: 解釈・理由の欠落を拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P01-07.yaml
+    ops:
+    - op: set
+      path: interpretation
+      value: ''
+- id: CHECK-FA-016
+  title: 判断待ちの次の確認の欠落を拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P03-10.yaml
+    ops:
+    - op: set
+      path: nextAction
+      value: ''
+- id: CHECK-FA-017
+  title: 原資料の終了円から架空の状態項目を追加する誤りを拒否
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id001
+  prepare:
+  - file: catalog/flow-audit/FA-P02-07.yaml
+    ops:
+    - op: set
+      path: terminalState
+      value: closed
+- id: CHECK-FA-018
+  title: 負例を復元して原本と同じ整合状態へ戻す
+  source: assurance/tests/suites/flow-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore: *id001

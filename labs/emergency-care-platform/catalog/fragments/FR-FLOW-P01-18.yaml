@@ -1,0 +1,12 @@
+id: FR-FLOW-P01-18
+title: 確定SMSと救急隊の登録確認
+source: SRC-04
+pdfPage: 1
+printedPage: '1'
+location: 患者情報から1-3-2へのSMS線
+disposition: adopt
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: SMS／受入確定登録確認
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。
+originalId: 1-3-2

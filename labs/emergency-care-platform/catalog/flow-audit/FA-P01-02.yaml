@@ -1,0 +1,20 @@
+id: FA-P01-02
+title: 三つの業務分類と患者情報の状態
+pdfPage: 1
+order: 2
+source: FR-FLOW-P01-02
+location: 上段の業務分類・患者情報ステータス帯と冒頭説明
+kind: state
+originalIds: []
+excerpt: 1-1. 患者情報登録／1-2. 搬送先調整／1-3. 搬送／搬送先調整中／搬送先確定
+disposition: mapped
+specifications:
+- SPEC-R02
+- SPEC-R09
+- SPEC-R71
+- SPEC-R151
+decisions: []
+interpretation: 業務分類と患者レコードの状態を区別する。登録時は調整中、受入確定登録で確定となる。物理的な搬送完了状態はこの帯にはない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

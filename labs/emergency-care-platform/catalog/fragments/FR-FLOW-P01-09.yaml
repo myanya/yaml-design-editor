@@ -1,0 +1,12 @@
+id: FR-FLOW-P01-09
+title: 医療機関の受電
+source: SRC-04
+pdfPage: 1
+printedPage: '1'
+location: 医療機関レーンのルート①・1-2-2
+disposition: reference
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: ルート①／受電
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。
+originalId: 1-2-2

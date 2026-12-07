@@ -1,0 +1,52 @@
+id: flow-audit-pending
+name: 業務フローの解釈待ち
+description: 41監査項目は図のノード数や仕様の充足率ではない。原業務IDはページをまたいで再掲される。
+rows:
+  match:
+  - node:
+      entity: flow-audit
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: unclear
+columns:
+- label: PDFページ
+  path: pdfPage
+  schemaId: flow-audit
+- label: ページ内の監査番号
+  path: order
+  schemaId: flow-audit
+- label: 図の出典
+  path: source
+  schemaId: flow-audit
+- label: 図中の位置
+  path: location
+  schemaId: flow-audit
+- label: 対象の種類
+  path: kind
+  schemaId: flow-audit
+- label: 原業務ID
+  path: originalIds
+  schemaId: flow-audit
+- label: 原ラベル・本文の抜粋
+  path: excerpt
+  schemaId: flow-audit
+- label: 取り込みの処置
+  path: disposition
+  schemaId: flow-audit
+- label: 対応する末端仕様
+  path: specifications
+  schemaId: flow-audit
+- label: 残る判断
+  path: decisions
+  schemaId: flow-audit
+- label: 線・分岐・注記の解釈と対応理由
+  path: interpretation
+  schemaId: flow-audit
+- label: 担当
+  path: owner
+  schemaId: flow-audit
+- label: 次の確認
+  path: nextAction
+  schemaId: flow-audit

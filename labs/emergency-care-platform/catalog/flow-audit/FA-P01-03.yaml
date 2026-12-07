@@ -1,0 +1,16 @@
+id: FA-P01-03
+title: 救急隊の出動
+pdfPage: 1
+order: 3
+source: FR-FLOW-P01-03
+location: 救急隊レーン左端の開始円から1-1-1へ
+kind: boundary
+originalIds: []
+excerpt: 出動
+disposition: external
+specifications: []
+decisions: []
+interpretation: 実際の出動はシステム外の開始条件として保持する。出動指令・車両制御・開始イベントの自動取得を図から追加しない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: システム外の業務または図の記法として保持し、患者の状態や自動操作を推測して追加しない。
+review: DEC-29

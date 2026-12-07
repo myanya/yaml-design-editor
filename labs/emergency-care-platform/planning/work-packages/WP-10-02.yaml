@@ -6,9 +6,11 @@ order: 1002
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 機能行の転記はあるが、図注・報告書の細目は照合途中。
-nextAction: 対象箇所ごとの採用・参考・将来・対象外を整理する。
-evidence: []
+summary: 別紙2の3ページを描画・本文で照合し、処理・分岐・通知・注記を41項目へ整理した。電話照合と実搬送の引き継ぎを追加仕様にし、接点の未指定条件をDEC-30へ残した。簡易ガイド・報告書等の細目は照合途中。
+nextAction: 簡易ガイド・報告書等の残る資料の図注・例外を照合する。DEC-27/28/30の未指定条件は担当と確認し、仕様へ推定で補わない。
+evidence:
+- assurance/decisions/DEC-29.yaml
+- output/flow-audit.md
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

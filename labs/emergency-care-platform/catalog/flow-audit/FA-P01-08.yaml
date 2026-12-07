@@ -1,0 +1,18 @@
+id: FA-P01-08
+title: 確定まで繰り返す架電
+pdfPage: 1
+order: 8
+source: FR-FLOW-P01-08
+location: 救急隊1-2-1の横長枠と医療機関1-2-2への線
+kind: process
+originalIds:
+- 1-2-1
+- 1-2-2
+excerpt: 架電（※受入確定まで繰り返し行われる）
+disposition: external
+specifications: []
+decisions: []
+interpretation: 架電そのものはシステム外の業務。回数・間隔・病院の優先順位は未指定で、自動架電・自動選定を実装条件へ加えない。電話後の確定条件は別項目でSPEC-R07/08に対応する。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: システム外の業務または図の記法として保持し、患者の状態や自動操作を推測して追加しない。
+review: DEC-29

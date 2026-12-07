@@ -5,7 +5,7 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、23差異を管理。L3説明から追加したQR起動・期限後再起動の2仕様は実行未着手。実端末・専用画面・認証・SMS等は未接続で、再起動や48時間条件の判断待ちを分けている。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、24差異を管理。QR起動・期限後再起動、電話での番号照合・実搬送への引き継ぎは未実行。専用画面・実端末・認証・SMS等の未接続と、運用や時間条件の判断待ちを分けている。
 nextAction: WP-40-06で新しい受入条件と既存モデルを再点検し、専用UI・外部接続・運用の未実現を差異で管理する。
 evidence:
 - assurance/decisions/DEC-20.yaml

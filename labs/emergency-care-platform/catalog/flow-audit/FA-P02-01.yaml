@@ -1,0 +1,16 @@
+id: FA-P02-01
+title: 例外図の凡例と反復表示
+pdfPage: 2
+order: 1
+source: FR-FLOW-P02-01
+location: 右上凡例・システムレーン
+kind: notation
+originalIds: []
+excerpt: 業務処理　データテーブル　条件分岐　開始/終了
+disposition: context
+specifications: []
+decisions: []
+interpretation: 同じ原業務IDが1ページと3ページにも現れる。ページごとの出現を保持し、受入可否の登録と更新で描かれた円柱を別の回答テーブルと解釈しない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: システム外の業務または図の記法として保持し、患者の状態や自動操作を推測して追加しない。
+review: DEC-29

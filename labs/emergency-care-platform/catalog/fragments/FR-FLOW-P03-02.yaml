@@ -1,0 +1,11 @@
+id: FR-FLOW-P03-02
+title: 取り下げで調整中へ差し戻す
+source: SRC-04
+pdfPage: 3
+printedPage: '3'
+location: 冒頭の説明と上段の三つの状態帯
+disposition: adopt
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 取り下げを行った場合、患者情報のステータスは搬送先調整中に差し戻される。
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。

@@ -1,0 +1,22 @@
+id: FA-P03-05
+title: 初回可否の分岐・登録・SMS
+pdfPage: 3
+order: 5
+source: FR-FLOW-P03-05
+location: 二つの菱形、1-2-6・1-2-7、受入可否と1-2-8の間
+kind: message
+originalIds:
+- 1-2-6
+- 1-2-7
+- 1-2-8
+excerpt: 受入可／受入不可／受入可能登録／受入不可登録／登録／SMS／受入可否回答確認
+disposition: mapped
+specifications:
+- SPEC-R04
+- SPEC-R13
+- SPEC-R143
+decisions: []
+interpretation: 受入可否を確定とは別の回答として保持する。取り下げ図にも初回回答と通知の経路が再掲される。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

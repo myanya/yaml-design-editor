@@ -1,0 +1,20 @@
+id: FA-P03-08
+title: 誤った受入確定の取り下げと患者更新
+pdfPage: 3
+order: 8
+source: FR-FLOW-P03-08
+location: 緑枠の説明、1-3-3と患者情報への更新線
+kind: process
+originalIds:
+- 1-3-3
+excerpt: 医療機関が誤登録した受入確定を取り下げる業務を想定する／受入確定取り下げ／更新
+disposition: mapped
+specifications:
+- SPEC-R10
+- SPEC-R11
+- SPEC-R126
+decisions: []
+interpretation: 取り下げは確定病院の操作として状態と搬送先へ反映する。誤登録の理由コードや申請承認フローは図にない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

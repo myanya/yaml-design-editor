@@ -1,0 +1,11 @@
+id: FR-FLOW-P02-07
+title: 修正不要の終了円
+source: SRC-04
+pdfPage: 2
+printedPage: '2'
+location: 緑枠内・修正不要から小さい円への線
+disposition: reference
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 修正不要
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。

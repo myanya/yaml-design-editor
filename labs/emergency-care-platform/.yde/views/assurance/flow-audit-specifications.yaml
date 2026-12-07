@@ -1,0 +1,63 @@
+id: flow-audit-specifications
+name: 業務フローから受入条件・判定を辿る
+description: 取り込み対応と実装・運用の判定は別。実業務の実施をYDEの構造検証から推定しない。
+rows:
+  match:
+  - node:
+      entity: flow-audit
+      bind: c
+  - edge:
+      relation: flow-audit-specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+columns:
+- label: 図の監査項目
+  of: c
+  path: id
+- label: PDFページ
+  of: c
+  path: pdfPage
+- label: 原ラベル・本文の抜粋
+  of: c
+  path: excerpt
+- label: 処置
+  of: c
+  path: disposition
+- label: 図の出典
+  of: c
+  path: source
+- label: 対応理由
+  of: c
+  path: interpretation
+- label: 判断待ち
+  of: c
+  path: decisions
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 出典
+  of: s
+  path: sources
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

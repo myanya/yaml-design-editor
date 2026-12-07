@@ -1,0 +1,10 @@
+id: flow-relations
+kind: relations
+relations:
+- name: flow-audit-specification
+  label: 図から対応する末端仕様
+  inverseLabel: 業務フローの照合
+  source:
+  - flow-audit
+  target:
+  - specification

@@ -1,0 +1,24 @@
+id: FA-P02-09
+title: 確定への直接経路と搬送
+pdfPage: 2
+order: 9
+source: FR-FLOW-P02-09
+location: 最初の菱形から1-3-1、患者情報更新・SMS、上段の搬送円
+kind: boundary
+originalIds:
+- 1-3-1
+excerpt: 受入確定／受入確定登録／更新／SMS／受入確定次第 即座に搬送に進む
+disposition: mapped
+specifications:
+- SPEC-R07
+- SPEC-R08
+- SPEC-R09
+- SPEC-R13
+- SPEC-R145
+- SPEC-R151
+decisions:
+- DEC-30
+interpretation: 修正ループを必ず通ってから確定する図ではない。基本図の電話前提を維持し、搬送着手は運用の確認へ分ける。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: DEC-30で運用の担当・確認順・取り下げ時の連絡を確認し、合意前に実搬送を自動化しない。
+review: DEC-29

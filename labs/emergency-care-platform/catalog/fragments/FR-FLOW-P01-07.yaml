@@ -1,0 +1,11 @@
+id: FR-FLOW-P01-07
+title: 電話で共通患者を特定する番号
+source: SRC-04
+pdfPage: 1
+printedPage: '1'
+location: 救急隊と医療機関の間・電話アイコン上の注記
+disposition: adopt
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 救急隊と医療機関の間で共通の患者を特定するために、患者番号（例.PA-000001）を使用する
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。

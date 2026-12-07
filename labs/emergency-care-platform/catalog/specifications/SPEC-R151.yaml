@@ -1,0 +1,14 @@
+id: SPEC-R151
+title: 受入確定後の実搬送への引き継ぎ
+kind: business
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-FLOW-P01-19
+- FR-FLOW-P02-09
+- FR-FLOW-P03-10
+- FR-FLOW-P03-11
+statement: 受入確定次第、即座に搬送に進む業務上の引き継ぎを行う。システム上の確定・通知・確認と実際の搬送着手を区別する。
+acceptance: DEC-30で担当・確認順・連絡手順を合意した後、架空事案の訓練で電話合意、確定登録、確認・連絡、搬送着手に相当する引き継ぎを時系列で確認する。通知遅延や取り下げが重なるケースも合意した手順と照合する。原文の「即座に」を任意の秒数へ置き換えず、confirmedの保存やSMS記録だけで実搬送の開始・完了としない。
+notes: 搬送開始後の取り下げ時の連絡・再調整手順は未指定。臨床判断・車両制御・実搬送を自動化せず、DEC-30の判断待ちとして保持する。

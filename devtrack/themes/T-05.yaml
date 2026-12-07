@@ -534,3 +534,41 @@ body: |
   完了条件: 列別出典と照合理由、部分対応の仕様と残る判断を通常のYAMLへ出力する。仕様追加時に評価・差異・未実施計画へ接続し、既存判定を変えた場合は差分として示す。YDEのビューから受入条件・実装判定を別々に辿れ、SDKを外しても編集・生成一覧・検証が使える。
 
   現物: [QR起動](../labs/emergency-care-platform/catalog/specifications/SPEC-R148.yaml)、[一部対応の検索](../labs/emergency-care-platform/catalog/business-contexts/BC-P03-R06.yaml)、[判断待ち](../labs/emergency-care-platform/assurance/decisions/DEC-27.yaml)、[照合範囲](../labs/emergency-care-platform/assurance/decisions/DEC-26.yaml)。
+
+  #### 20. 図の出現と局所的な分岐・実業務の境界（UX-404）
+
+  別紙2では同じ1-2-1（架電）や1-3-1（受入確定登録）が複数ページに現れる。同じ「患者情報」の円柱も登録・参照・確定更新・取り下げ更新で再掲される。原IDだけで図の出現を統合せず、ページ・図中位置・原ラベルを持つ出典と、線の解釈を別々に出力したい。
+
+  ```python
+  # 提案API。SDKが矢印の意味や患者の終端状態を推測するものではない。
+  occurrence = DiagramOccurrence(source=appendix2, page=2,
+      location="緑枠内・修正不要から小さい円への線", original_ids=[])
+  review = occurrence.review(excerpt="修正不要")
+  review.context(reason="回答修正を行わない分岐の終了。患者の終了状態ではない")
+  handoff = DiagramOccurrence(source=appendix2, page=3,
+      location="1-3-4から上方を回り1-2-1へ戻る矢印",
+      original_ids=["1-3-4", "1-2-1"])
+  handoff.partial(specs=[withdrawal.ref(), transport_handoff.ref()],
+      decision=handoff_order.ref(), owner="業務運用担当",
+      next_action="実搬送との接点の連絡・確認順を合意する")
+  ```
+
+  出力例（出典・担当等の他の必須項目は省略）:
+
+  ```yaml
+  id: FA-P02-07
+  pdfPage: 2
+  source: FR-FLOW-P02-07
+  kind: branch
+  originalIds: []
+  excerpt: 修正不要
+  disposition: context
+  specifications: []
+  interpretation: 回答修正を行わない分岐。患者の終端状態を生成しない。
+  ```
+
+  診断したい例: 原業務IDの同じ別ページを上書きする、ラベルの同じ円柱から重複テーブルを作る、線の交差を合流と断定する、終了円からclosed状態を推定する、確定から搬送の線へSMS到達待ちや所要秒数を無断で補う。転記と位置の一致は検査できても、線の意味の妥当性は別のレビューが必要である。
+
+  完了条件: 出現のIDと原業務IDを分け、位置・抜粋・解釈・処置・末端仕様・判断を通常のYAMLへ出力できる。局所分岐と業務全体の状態、システム外の実作業を区別し、未指定の接点には担当と次の確認を残す。SDKなしでもYDEの検証・一覧・Markdown生成を使える。
+
+  現物: [局所的な終了](../labs/emergency-care-platform/catalog/flow-audit/FA-P02-07.yaml)、[実業務との接点](../labs/emergency-care-platform/catalog/flow-audit/FA-P03-10.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-29.yaml)、[運用の判断待ち](../labs/emergency-care-platform/assurance/decisions/DEC-30.yaml)。

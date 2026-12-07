@@ -1,0 +1,16 @@
+id: FA-P03-01
+title: 取り下げ図の凡例と状態の再掲
+pdfPage: 3
+order: 1
+source: FR-FLOW-P03-01
+location: 右上凡例・システムレーン
+kind: notation
+originalIds: []
+excerpt: 業務処理　データテーブル　条件分岐　開始/終了
+disposition: context
+specifications: []
+decisions: []
+interpretation: 同じ患者情報の円柱を参照・確定更新・取り下げ更新で描く。ページ位置で出現を区別し、同じ原業務IDを別の業務へ採番し直さない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: システム外の業務または図の記法として保持し、患者の状態や自動操作を推測して追加しない。
+review: DEC-29

@@ -1,0 +1,15 @@
+id: flow-audit-dashboard
+name: 業務フローの取り込み点検
+kind: dashboard
+default: false
+description: 別紙2の3ページを図中の位置から受入条件・評価へ辿る。実搬送や実通話の実行画面ではない。
+sections:
+- id: pending
+  label: 実業務との接点で残る判断
+  view: flow-audit-pending
+- id: all
+  label: 処理・分岐・通知・図注の照合
+  view: flow-audits
+- id: specs
+  label: 対応仕様の受入条件と実装・運用の判定
+  view: flow-audit-specifications

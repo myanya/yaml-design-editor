@@ -1,0 +1,12 @@
+id: FR-FLOW-P02-08
+title: 更新保存・SMS・再度の修正要否判断
+source: SRC-04
+pdfPage: 2
+printedPage: '2'
+location: 1-2-9から受入可否への更新線、1-2-8へのSMS線、左に戻るループ
+disposition: adopt
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 更新／受入可否／SMS／修正要／修正不要
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。
+originalId: 1-2-9・1-2-8

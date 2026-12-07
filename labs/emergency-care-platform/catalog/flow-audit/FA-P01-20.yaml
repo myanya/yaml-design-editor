@@ -1,0 +1,18 @@
+id: FA-P01-20
+title: 電話照会を基本運用とするルート①
+pdfPage: 1
+order: 20
+source: FR-FLOW-P01-20
+location: 下部の青枠・ルート①の説明と最終行
+kind: note
+originalIds: []
+excerpt: 救急隊から医療機関に架電し、電話を通じて対象患者の受入確定（搬送先が確定した状態）をする／※ルート①を基本運用とする
+disposition: mapped
+specifications:
+- SPEC-R07
+- SPEC-R08
+decisions: []
+interpretation: 事前の自主回答を確定の必須条件にしない。電話自体の実施と本人確認は代替モデルの外に残る。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

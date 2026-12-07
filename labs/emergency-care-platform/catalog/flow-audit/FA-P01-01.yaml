@@ -1,0 +1,16 @@
+id: FA-P01-01
+title: 凡例とデータ記号
+pdfPage: 1
+order: 1
+source: FR-FLOW-P01-01
+location: 右上の凡例・下段システムレーン
+kind: notation
+originalIds: []
+excerpt: 業務処理　データテーブル　条件分岐　開始/終了
+disposition: context
+specifications: []
+decisions: []
+interpretation: 矩形・円柱・菱形・円の凡例を保持する。患者情報の円柱は複数箇所に再掲され、別テーブルの宣言とは読まない。線の交差を処理の合流と自動判定せず、矢印の端と登録・参照・更新・SMSの文字を照合した。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: システム外の業務または図の記法として保持し、患者の状態や自動操作を推測して追加しない。
+review: DEC-29

@@ -1,0 +1,21 @@
+id: FA-P01-11
+title: 両ルートから二要素認証付きサイトへ
+pdfPage: 1
+order: 11
+source: FR-FLOW-P01-11
+location: 1-2-2・1-2-3から1-2-4への矢印とログイン注記
+kind: process
+originalIds:
+- 1-2-2
+- 1-2-3
+- 1-2-4
+excerpt: 医療機関向けサイト起動／ログイン有（二要素認証）
+disposition: mapped
+specifications:
+- SPEC-R21
+- SPEC-R128
+decisions: []
+interpretation: 電話を受けた場合も登録通知を検知した場合もサイト起動へ接続する。認証済みかどうかの入口と二要素認証を別々に確認する。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

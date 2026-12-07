@@ -1,0 +1,16 @@
+id: FA-P02-07
+title: 修正不要の終了円
+pdfPage: 2
+order: 7
+source: FR-FLOW-P02-07
+location: 緑枠内・修正不要から小さい円への線
+kind: branch
+originalIds: []
+excerpt: 修正不要
+disposition: context
+specifications: []
+decisions: []
+interpretation: 回答修正を行わない分岐の終了である。搬送事案全体の終了や患者削除・確定を表す円とは扱わず、terminal状態を自動生成しない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: システム外の業務または図の記法として保持し、患者の状態や自動操作を推測して追加しない。
+review: DEC-29

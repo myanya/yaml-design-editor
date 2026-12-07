@@ -1,0 +1,21 @@
+id: FA-P03-03
+title: 繰返し架電・患者番号・電話後の確定
+pdfPage: 3
+order: 3
+source: FR-FLOW-P03-03
+location: 救急隊1-2-1、電話アイコン上と最初の菱形上の注記
+kind: note
+originalIds:
+- 1-2-1
+- 1-2-2
+excerpt: 架電（※受入確定まで繰り返し行われる）／患者番号（例. PA-000001）を使用する／受入確定は必ず”電話”後
+disposition: mapped
+specifications:
+- SPEC-R07
+- SPEC-R08
+- SPEC-R150
+decisions: []
+interpretation: 取り下げ後の再確定にも電話前提を維持する。患者番号の同定と電話確認申告の違いを残す。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

@@ -1,0 +1,12 @@
+id: FR-FLOW-P02-09
+title: 確定への直接経路と搬送
+source: SRC-04
+pdfPage: 2
+printedPage: '2'
+location: 最初の菱形から1-3-1、患者情報更新・SMS、上段の搬送円
+disposition: adopt
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 受入確定／受入確定登録／更新／SMS／受入確定次第 即座に搬送に進む
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。
+originalId: 1-3-1

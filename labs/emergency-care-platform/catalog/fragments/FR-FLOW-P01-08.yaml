@@ -1,0 +1,12 @@
+id: FR-FLOW-P01-08
+title: 確定まで繰り返す架電
+source: SRC-04
+pdfPage: 1
+printedPage: '1'
+location: 救急隊1-2-1の横長枠と医療機関1-2-2への線
+disposition: reference
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 架電（※受入確定まで繰り返し行われる）
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。
+originalId: 1-2-1・1-2-2

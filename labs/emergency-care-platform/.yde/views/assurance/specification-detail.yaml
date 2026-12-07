@@ -154,3 +154,19 @@ sections:
       path: reason
     - label: 判断待ち
       path: descriptionIssues
+- label: 対応する業務フローの処理・図注
+  backlinks:
+    relation: flow-audit-specification
+    schemaIds:
+    - flow-audit
+    columns:
+    - label: 図の出典
+      path: source
+    - label: 図中の位置
+      path: location
+    - label: 処置
+      path: disposition
+    - label: 対応理由
+      path: interpretation
+    - label: 判断待ち
+      path: decisions

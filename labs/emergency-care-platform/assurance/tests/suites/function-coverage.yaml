@@ -212,6 +212,7 @@ steps:
     - FC-1-1-2-13-01
     - BC-P01-R02
     - BC-P02-R06
+    - FA-P01-05
 - id: CHECK-FC-007
   title: YAML原本から生成した一覧に未処理と範囲を残す
   source: assurance/tests/suites/function-coverage.yaml
@@ -1002,6 +1003,7 @@ steps:
     - SCREEN-01
     - FC-1-1-1-1-01
     - BC-P01-R01
+    - FA-P01-04
 - id: CHECK-FC-022
   title: SPEC-R146から操作・画面・原条件・未実施計画を辿る
   source: assurance/tests/suites/function-coverage.yaml

@@ -14,8 +14,9 @@
 | TEST-BUSINESS-CONTEXT 別紙1の列転記と業務説明の対応・判断待ち | 23 | 57業務行、54説明の受入条件への対応、1説明の一部対応・解釈待ち、電話2行の保持を検査する。新規2仕様は未充足1・保留1の未実行。構造検査は意味的網羅や仕様の充足の証明ではない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
 | TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
+| TEST-FLOW-AUDIT 別紙2の処理・分岐・図注と実業務の接点 | 18 | 41監査項目の出典・位置・処置・末端仕様・判断、未実行の追加2仕様、一覧の再生成、対応の欠落・矛盾を検査する。構造検査は意味的網羅・実通話・実搬送を証明しない。 |
 | TEST-FUNCTION-COVERAGE 原機能行の条件照合と処置の整合 | 25 | 55機能行の130条件を、末端仕様対応122・分解照合待ち0・将来案4・背景4として管理する。追加12仕様の判定は未充足11・保留1、すべて未実行。条件の構造・対応の検査は全原文の網羅や実装の充足の証明ではない。 |
-| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画74件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
+| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画76件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
 | TEST-INPUT-MAPPING 入力項目・画面・ER図・業務モデルの対応 | 12 | 20項目の参照と業務モデルの入れ子の保持先、要求と原画面からの逆引き、YDEの一覧生成、対応の欠落・矛盾を12手順で検査する。原画面・実撮影等の実施証跡ではない。 |
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
@@ -212,6 +213,24 @@
 | [CHECK-ER-017 保持先なしと定義参照の同時指定を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-ER-018 原図にない追加データ目録へ架空のER対応を強制しない](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-ER-019 負例を復元してER対応を再検証](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-FA-001 図の照合台帳・出典・仕様・判断の整合](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-002 41監査項目をページごとの出現として保持](../assurance/tests/suites/flow-audit.yaml) | view | 2 | — | — |
+| [CHECK-FA-003 実搬送との接点を対応完了にせず判断待ちへ残す](../assurance/tests/suites/flow-audit.yaml) | view | 2 | — | — |
+| [CHECK-FA-004 図の対応と新規2仕様の未実行判定を分ける](../assurance/tests/suites/flow-audit.yaml) | view | 1 | — | — |
+| [CHECK-FA-005 電話照合仕様から3ページの図注と未実施計画へ戻る](../assurance/tests/suites/flow-audit.yaml) | view | 1 | — | — |
+| [CHECK-FA-006 図の取り込み点検ダッシュボードを解決](../assurance/tests/suites/flow-audit.yaml) | view | 1 | — | — |
+| [CHECK-FA-007 一覧をYAMLとYDEのビューから再生成](../assurance/tests/suites/flow-audit.yaml) | report | 3 | — | — |
+| [CHECK-FA-008 出典と異なるページの転記を拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-009 出典と異なる図注の転記を拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-010 末端仕様なしの対応完了を拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-011 親仕様だけの対応完了を拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-012 判断なしの解釈待ちを拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-013 システム外の出動へ仕様を推定して足す誤りを拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-014 凡例を実装対応済みにしない](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
+| [CHECK-FA-015 解釈・理由の欠落を拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 1 | — | — |
+| [CHECK-FA-016 判断待ちの次の確認の欠落を拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 1 | — | — |
+| [CHECK-FA-017 原資料の終了円から架空の状態項目を追加する誤りを拒否](../assurance/tests/suites/flow-audit.yaml) | validate | 1 | — | — |
+| [CHECK-FA-018 負例を復元して原本と同じ整合状態へ戻す](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
 | [CHECK-FC-001 構造と参照を検証する](../assurance/tests/suites/function-coverage.yaml) | validate | 2 | — | — |
 | [CHECK-FC-002 原機能55行の照合台帳が重複・欠落なく存在する](../assurance/tests/suites/function-coverage.yaml) | view | 1 | — | — |
 | [CHECK-FC-003 抽出済み130条件の分解・照合待ちが残っていない](../assurance/tests/suites/function-coverage.yaml) | view | 1 | — | — |
@@ -250,7 +269,7 @@
 | [CHECK-FM-011 要求との紐づけが空の対応を拒否](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-FM-012 負例を復元して整合を確認](../assurance/tests/suites/input-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-G-001 差異の分類・根拠・仕様参照を検証](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
-| [CHECK-G-002 全23差異の対応方針を一覧で確認](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
+| [CHECK-G-002 全24差異の対応方針を一覧で確認](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-003 未分解の親仕様も含めて要求から差異を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-004 対応方針ごとの件数を日本語の見出しで集計](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-005 差異の確認計画をYAMLから生成](../assurance/tests/suites/gap-management.yaml) | report | 1 | — | — |
@@ -1041,6 +1060,30 @@
 - 期待結果: 期限経過後の無効化と再起動要求をSPEC-R16で確認した上で、合意した操作によりフォームを再び開いて入力を開始できることを実端末で確認する。再起動の方法、未登録値・画像・最初の画像時刻の保持/破棄と再登録条件はDEC-28の合意後に期待値を確定する。合意前に期限がリセットされると仮定して充足にしない。
 - 残す証跡: 原資料と実装の版、端末・ブラウザ、入力・操作順・時刻、遷移先と画面、合意事項と未確認事項を実行記録に残す。
 - 限界: 未実施の確認計画。台帳の検証、既存CRUD、申告時刻による代替モデルを端末経路の実行済み証跡としない。 再起動という業務を原文から保持したが、再起動方法と未登録値・旧画像・時刻の扱いは未確定。再起動を実行する画面も未実装であり、DEC-28の合意前に一致と判定しない。
+
+### REVIEW-150 電話調整時の共通患者番号による同定の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-150.yaml) / [対象仕様](../catalog/specifications/SPEC-R150.yaml) / [差異と確認先](../assurance/gaps/GAP-24.yaml)
+
+- 確認する人: 依頼者・救急隊と医療機関の業務運用担当・試験担当
+- 実施前の合意: 架空患者と試験用の画面・通知を用いる机上/模擬通話訓練。本番患者・実搬送・実SMSは使用しない。
+- 初期条件: 番号が異なる複数の架空患者と、各役割の確認画面を用意し、担当・記録方法を合意する。
+- 操作・確認手順: 救急隊役が患者番号を伝え、医療機関役が対応する患者情報を確認する。一致と不一致を別ケースにし、確認結果を記録する。
+- 期待結果: 複数の架空患者を用意し、救急隊が提示する患者番号と医療機関が参照する患者番号・患者情報が一致することを模擬通話で確認する。不一致の番号では同一患者を確認した記録にしない。採番の成功や電話済みの申告だけを照合済みの証跡としない。
+- 残す証跡: 資料・手順・モデルの版、架空事案番号、役割、確認した番号・操作・時刻・結果、未確認事項を実行記録へ保存する。
+- 限界: 未実施の確認計画。YAML台帳の検証や既存業務モデルの実行は、この人による訓練の実績ではない。
+
+### REVIEW-151 受入確定後の実搬送への引き継ぎの確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-151.yaml) / [対象仕様](../catalog/specifications/SPEC-R151.yaml) / [差異と確認先](../assurance/gaps/GAP-24.yaml)
+
+- 確認する人: 依頼者・救急隊と医療機関の業務運用担当・試験担当
+- 実施前の合意: 架空患者と試験用の画面・通知を用いる机上/模擬通話訓練。本番患者・実搬送・実SMSは使用しない。
+- 初期条件: DEC-30で引き継ぎ担当・確認順・取り下げ時の連絡を合意し、正常・通知遅延・取り下げが重なる架空事案を用意する。
+- 操作・確認手順: 電話合意・確定・確認と連絡・搬送着手相当の引き継ぎを模擬し、各時刻と担当を記録する。通知遅延と取り下げが重なるケースを合意手順と照合する。
+- 期待結果: DEC-30で担当・確認順・連絡手順を合意した後、架空事案の訓練で電話合意、確定登録、確認・連絡、搬送着手に相当する引き継ぎを時系列で確認する。通知遅延や取り下げが重なるケースも合意した手順と照合する。原文の「即座に」を任意の秒数へ置き換えず、confirmedの保存やSMS記録だけで実搬送の開始・完了としない。
+- 残す証跡: 資料・手順・モデルの版、架空事案番号、役割、確認した番号・操作・時刻・結果、未確認事項を実行記録へ保存する。
+- 限界: 未実施の確認計画。YAML台帳の検証や既存業務モデルの実行は、この人による訓練の実績ではない。
 
 ### REVIEW-21 医療機関の二要素認証とガイドの操作の確認計画
 

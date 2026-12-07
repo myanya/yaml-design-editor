@@ -1,0 +1,12 @@
+id: FR-FLOW-P01-15
+title: 受入可否レコードの登録
+source: SRC-04
+pdfPage: 1
+printedPage: '1'
+location: 1-2-6・1-2-7から受入可否への登録線
+disposition: adopt
+review: reviewed
+reason: PDFのページ全体を描画と抽出本文で照合し、図中の位置・文字と解釈を分けて記録した。
+excerpt: 受入可能登録／受入不可登録／登録／受入可否
+notes: ／は複数の原ラベル・抜粋の区切りとして付けた。改行・全角空白を読みやすく整えた転記であり、矢印の解釈はFA側に記録する。監査項目IDは実験側の採番で、原図のノードIDではない。
+originalId: 1-2-6・1-2-7

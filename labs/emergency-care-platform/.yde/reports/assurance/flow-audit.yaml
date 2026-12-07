@@ -1,0 +1,85 @@
+id: flow-audit-report
+name: 別紙2の業務フロー・図注の照合
+build:
+  rows:
+    $each:
+      $view: flow-audits
+    $build:
+      pdfPage:
+        $copy: values.PDFページ
+      location:
+        $copy: values.図中の位置
+      excerpt:
+        $copy: values.原ラベル・本文の抜粋
+      interpretation:
+        $copy: values.線・分岐・注記の解釈と対応理由
+      owner:
+        $copy: values.担当
+      nextAction:
+        $copy: values.次の確認
+      source:
+        $copy: values.図の出典
+      id:
+        $copy: id
+      title:
+        $copy: title
+      originalIds:
+        $each: values.原業務ID
+        $build:
+          id:
+            $copy: .
+      specifications:
+        $each: values.対応する末端仕様
+        $build:
+          id:
+            $copy: .
+      decisions:
+        $each: values.残る判断
+        $build:
+          id:
+            $copy: .
+      kind:
+        $map:
+          $copy: values.対象の種類
+        $using:
+          notation: 記法
+          state: 状態帯
+          boundary: 実業務との接点
+          process: 処理
+          message: 通知・データ線
+          branch: 分岐
+          note: 注記
+      disposition:
+        $map:
+          $copy: values.取り込みの処置
+        $using:
+          mapped: 受入条件へ対応（充足とは別）
+          unclear: 一部対応・運用の解釈待ち
+          external: システム外の業務
+          context: 図の記法・文脈
+  matches:
+    $each:
+      $view: flow-audit-specifications
+    $build:
+      context:
+        $copy: values.図の監査項目
+      spec:
+        $copy: values.仕様
+      acceptance:
+        $copy: values.受入条件
+      assessment:
+        $copy: values.評価
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+          out-of-scope: 対象外
+      executed:
+        $copy: values.実行済み
+template: flow-audit.md
+output: output/flow-audit.md

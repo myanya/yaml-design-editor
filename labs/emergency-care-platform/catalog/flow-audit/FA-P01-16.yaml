@@ -1,0 +1,22 @@
+id: FA-P01-16
+title: 回答通知から救急隊の架電へ
+pdfPage: 1
+order: 16
+source: FR-FLOW-P01-16
+location: 受入可否から1-2-8へのSMS線と1-2-1へ戻る矢印
+kind: message
+originalIds:
+- 1-2-8
+- 1-2-1
+excerpt: SMS／受入可否回答確認
+disposition: mapped
+specifications:
+- SPEC-R13
+- SPEC-R143
+- SPEC-R07
+- SPEC-R08
+decisions: []
+interpretation: 救急隊が回答を確認して架電による調整へ進む。SMSの受信を自動確定の契機とはしない。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29

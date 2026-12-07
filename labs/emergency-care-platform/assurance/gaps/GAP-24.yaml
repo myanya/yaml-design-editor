@@ -1,0 +1,24 @@
+id: GAP-24
+title: 電話での患者同定と実搬送への引き継ぎ
+kind: nonfunctional
+impact: 共通患者番号を双方で照合し、確定後に実搬送へ引き継ぐ運用を確認する必要がある。
+alternative: 番号・確定状態・模擬通知は既存モデルにあり、原図の接点を仕様と未実施の訓練計画へ分解した。実運用の代行モデルはない。
+remaining: 電話での番号照合と実搬送への引き継ぎは未実施。通知遅延や取り下げが重なる場合の担当・確認順・連絡方法はDEC-30で判断待ち。
+owner: 依頼者・救急隊/医療機関の業務運用担当
+revisit: DEC-30の運用手順を合意し、架空事案の訓練を実施するとき
+specifications:
+- SPEC-R150
+- SPEC-R151
+causes:
+- not-started
+- external-platform
+- undecided
+handling: confirmation-plan
+rationale: 未実施の運用と未確定の手順であり、YDEの表現不能を実証したものではない。確定状態の保存を現実の搬送着手や完了と同一視しない。
+models: []
+basis:
+- sources/originals/04-business-flows.pdf
+- assurance/decisions/DEC-29.yaml
+- assurance/decisions/DEC-30.yaml
+confirmation: REVIEW-150で番号の一致/不一致、REVIEW-151で正常・通知遅延・取り下げを含む引き継ぎを確認する。
+nextAction: 電話照合と搬送への引き継ぎの担当・確認順・記録を合意し、机上/模擬通話で検証する。

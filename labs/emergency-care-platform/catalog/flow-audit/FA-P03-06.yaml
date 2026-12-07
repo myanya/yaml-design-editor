@@ -1,0 +1,22 @@
+id: FA-P03-06
+title: 確定登録・患者更新・救急隊への確認通知
+pdfPage: 3
+order: 6
+source: FR-FLOW-P03-06
+location: 1-3-1、患者情報の更新線、SMSから1-3-2へ
+kind: message
+originalIds:
+- 1-3-1
+- 1-3-2
+excerpt: 受入確定登録／更新／SMS／受入確定登録確認
+disposition: mapped
+specifications:
+- SPEC-R07
+- SPEC-R09
+- SPEC-R13
+- SPEC-R145
+decisions: []
+interpretation: 取り下げ要否を判断する前に確定登録がある。確定の保存と実通知を別々に確認する。
+owner: Codex（図と受入条件の照合）。依頼者・業務運用担当（電話照合と実搬送への引き継ぎ）。
+nextAction: 対応仕様の判定・未実施の確認計画と残る差異を参照する。
+review: DEC-29
