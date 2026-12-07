@@ -191,7 +191,8 @@
   返った違反の文面（本体の文面のまま）に、オーバーライドの ID・対象と属性を前に付けて、`$fail` で止める
   （例 `basic-entities: オーバーライド BDEC-900（対象 FLD-todo.title）の pattern: pattern が正規表現として不正です: ([a-z`、
   `basic-entities: オーバーライド BDEC-900（対象 FLD-todo.status）の default: 「初期値」の値「NOPE」は選択肢 [OPEN, …] に含まれていません`）。
-- 本体の検査（`$fieldIssues`）は、スカラーの項目に入れた配列・マップを指摘せず、`null` と空文字を「値が無い」と読む。そのため、値の種類は、条件の `is` で先に止める
+- 本体の検査（`$fieldIssues`）は、文字で書く項目（string など）に入れた配列・マップをエラーにせず（警告にとどめる。int・number・boolean・enum の項目に入れた配列・マップは、型のエラーにする）、
+  `null` と空文字を「値が無い」と読む。そのため、値の種類は、条件の `is` で先に止める
   （例 `basic-entities: オーバーライド BDEC-900（対象 FLD-todo.title の default）は受け付けません。基底の種類が string の項目の初期値は、値を 1 つ書きます（配列とマップは書けません）`）。
   `default` の値を本体の検査に渡すのは、文字のある値 1 つだけである。`unique` も、`true`・`false`・キーの一覧のどれでもない値は、本体の検査に渡す前に止める（文面は 1 件だけになる）。
 - 条件の `equals`・`notEquals`・`oneOf` は、文字のあるスカラーの値でだけ成り立ち、値を文字にして比べる（真偽値の `true` と文字の `'true'` は同じ）。
@@ -248,6 +249,8 @@
 - 属性の値の種類（例 `maxLength: [1]`・`maxLength: '50'`・`pattern: [a]`・`required: [true]`）は、規則ライブラリ `basic-attributes` の規則 `kind-violations` が、条件の `is` で検査する
   （例 `basic-entities: オーバーライド BDEC-900（対象 FLD-todo.title の maxLength）は受け付けません。maxLength は、数で書きます（引用符を付けた文字・配列・マップ・null は書けません）`）。
   値の種類が合わない属性では、その属性のほかの検査（業務モデルより緩い値・基底の種類・項目の定義として読めるか）を行わない（値を比べられないため。文面は 1 件になる）。
+  数・真偽値で書く属性に書いた、種類の違う値 1 つ（`maxLength: abc`・`required: 'true'`）と、配列・マップ（`maxLength: [1]`・`required: [true]`）は、この検査より先に、入力バリデーションが、
+  入力のスキーマの `set` の値の型で止める（例 `design/basic/inputs/decisions.yaml:[decisions, 4, set, maxLength]: 「最大の長さ」は数値である必要があります（配列が書かれています）`）。
   人が書く入力のスキーマは、個別のオーバーライドの `set` を、すべての種類のキーを並べた 1 つの object（`unknownFields: error`）で受け取り、種類ごとの絞り込みを、条件（`set-fits-<種類>`）で書く
   （本体のスキーマは、対象の接頭辞で `set` の形を切り替えられないので、「この種類では置き換えられないキーが、`set` に無いこと」を、種類ごとの条件にしている）。
   数・真偽値で書く属性（`minLength`・`maxLength`・`min`・`max`、`required`・`multiline`）は、`set` の項目の型で宣言している。数でない文字（`maxLength: abc`・`max: ''`）と、真偽値でない値（`required: abc`・`required: 'true'`・`multiline: 1`）は、

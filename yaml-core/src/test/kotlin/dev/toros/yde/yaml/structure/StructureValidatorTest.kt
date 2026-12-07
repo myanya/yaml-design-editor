@@ -110,6 +110,85 @@ class StructureValidatorTest {
     }
 
     @Test
+    fun `値を 1 つ書く型の項目に書いた配列とマップは 型のエラーになる`() {
+        val typed = schema(
+            """
+            id: s
+            root:
+              type: object
+              fields:
+                - { key: n, label: 数量, type: int, min: 1 }
+                - { key: r, type: number }
+                - { key: b, type: boolean }
+                - { key: e, label: 状態, type: enum, values: [open, done], required: true }
+                - { key: s, type: string }
+            """
+        )
+        assertEquals(emptyList(), validate(typed, "n: 3\nr: 1.5\nb: true\ne: open\ns: x"))
+        // 型に合わないスカラー（n: abc）と同じ重さ・同じ種類。書かれた配列やマップの中身は文面に出さない
+        for ((document, message) in listOf(
+            "n: [1]" to "「数量」は整数である必要があります（配列が書かれています）",
+            "n: { a: 1 }" to "「数量」は整数である必要があります（マップが書かれています）",
+            "r: [1.5, 2]" to "「r」は数値である必要があります（配列が書かれています）",
+            "r: { a: 1 }" to "「r」は数値である必要があります（マップが書かれています）",
+            "b: [true]" to "「b」は真偽値である必要があります（配列が書かれています）",
+            "b: { a: true }" to "「b」は真偽値である必要があります（マップが書かれています）",
+            "n: []" to "「数量」は整数である必要があります（配列が書かれています）",
+            "b: {}" to "「b」は真偽値である必要があります（マップが書かれています）",
+        )) {
+            val issue = validate(typed, "e: open\n$document").single()
+            assertEquals(Triple(Severity.ERROR, StructuralIssueKind.TYPE, message), Triple(issue.severity, issue.kind, issue.message), document)
+            assertEquals(listOf<Any>(document.substringBefore(':')), issue.path, document)
+        }
+        // enum は、必須でも「未設定」ではなく、型のエラー 1 件にする（値は書かれている）
+        for ((document, message) in listOf(
+            "e: [open]" to "「状態」は選択肢から 1 つを書きます（配列が書かれています）",
+            "e: { open: true }" to "「状態」は選択肢から 1 つを書きます（マップが書かれています）",
+        )) {
+            val issue = validate(typed, document).single()
+            assertEquals(Triple(Severity.ERROR, StructuralIssueKind.TYPE, message), Triple(issue.severity, issue.kind, issue.message), document)
+        }
+        // string の項目は、今までどおり警告
+        val text = validate(typed, "e: open\ns: [a]").single()
+        assertEquals(Severity.WARNING to "「s」はスカラー値を想定しています", text.severity to text.message)
+        // 値が無い（null）ときは、今までどおり指摘しない（必須の enum だけ「未設定」）
+        assertEquals(emptyList(), validate(typed, "e: open\nn:\nr:\nb:"))
+        assertEquals("必須項目「状態」が未設定です", validate(typed, "e:").single().message)
+    }
+
+    @Test
+    fun `値の形ごとの決まりを通る項目は 形で振り分けた先の決まりだけで検証する`() {
+        // 1 つだけならそのまま書ける配列（allowSingle）の導出の出力と同じ形: 並びでなければ要素 1 つの決まり、並びなら配列の決まり
+        val single = schema(
+            """
+            id: s
+            root:
+              type: object
+              fields:
+                - key: sizes
+                  label: 大きさ
+                  shapes:
+                    scalar: { type: int }
+                    object: { type: int }
+                    array: { type: array, item: { type: int } }
+                - key: mode
+                  shapes:
+                    scalar: { type: enum, values: [a, b] }
+            """
+        )
+        // 配列は配列の決まりへ行くので、スカラーの決まり（int）に配列が来ることは無い
+        assertEquals(emptyList(), validate(single, "sizes: 1"))
+        assertEquals(emptyList(), validate(single, "sizes: [1, 2]"))
+        assertEquals("「大きさ[1]」は整数である必要があります（現在値: x）", validate(single, "sizes: [1, x]").single().message)
+        // 要素に書いた配列・マップは、要素 1 つの決まり（int）の型のエラー
+        assertEquals("「大きさ[0]」は整数である必要があります（配列が書かれています）", validate(single, "sizes: [[1]]").single().message)
+        assertEquals("「大きさ」は整数である必要があります（マップが書かれています）", validate(single, "sizes: { a: 1 }").single().message)
+        // 決まりの無い形は、今までどおり書ける形の案内（警告）で、型のエラーは重ねない
+        val form = validate(single, "mode: [a]").single()
+        assertEquals(Severity.WARNING to "「mode」は、スカラーで書きます", form.severity to form.message)
+    }
+
+    @Test
     fun `構造のスキーマに書けない語彙は 読み取りの段階で誤りになる`() {
         // ID・参照・フェーズ・表示のヒントは、構造のスキーマの語彙に無い（導出のときに、意味の側が畳むか落とす）
         for (field in listOf("{ key: id, type: id }", "{ key: uses, type: ref }", "{ key: a, requiredFrom: 詳細設計 }", "{ key: a, relation: uses }", "{ key: a, role: title }")) {

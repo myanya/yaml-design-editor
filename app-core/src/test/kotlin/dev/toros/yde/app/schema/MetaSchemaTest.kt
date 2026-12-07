@@ -230,6 +230,19 @@ class MetaSchemaTest {
         assertTrue(ws.schemaErrors.any { "broken.yaml" in it }, ws.schemaErrors.toString())
     }
 
+    @Test
+    fun `項目の属性に書いた配列とマップは メタスキーマの検証で型のエラーになる`() {
+        // int・number・boolean の属性（maxLength・min・required など）は値を 1 つ書く型の項目なので、配列・マップは型に合わないスカラーと同じエラー
+        fun errors(field: String) = metaErrors("id: s\nmatch: \"docs/*.yaml\"\nroot:\n  type: object\n  fields:\n    - $field\n")
+        assertEquals(emptyList(), errors("{ key: s, type: string, maxLength: 10, required: true }"))
+        assertEquals(listOf("「最大文字数」は整数である必要があります（配列が書かれています）"), errors("{ key: s, type: string, maxLength: [1] }"))
+        assertEquals(listOf("「最小文字数」は整数である必要があります（マップが書かれています）"), errors("{ key: s, type: string, minLength: { a: 1 } }"))
+        assertEquals(listOf("「最小値」は数値である必要があります（配列が書かれています）"), errors("{ key: n, type: number, min: [1] }"))
+        assertEquals(listOf("「必須」は真偽値である必要があります（配列が書かれています）"), errors("{ key: s, type: string, required: [true] }"))
+        // 選択肢から 1 つを書く属性（type）も同じ
+        assertEquals(listOf("「型」は選択肢から 1 つを書きます（配列が書かれています）"), errors("{ key: s, type: [string] }"))
+    }
+
     // ---------------------------------------------------------------- any 型（R11-02）
 
     @Test

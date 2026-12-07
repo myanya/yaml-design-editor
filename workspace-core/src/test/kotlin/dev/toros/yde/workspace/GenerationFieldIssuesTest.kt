@@ -131,9 +131,19 @@ class GenerationFieldIssuesTest {
             listOf("スキーマに定義されていない項目です: maxLenght", "「値」は整数である必要があります（現在値: abc）"),
             issues("field: { type: int, maxLenght: 3 }\nvalue: abc\nwarnings: true"),
         )
-        // 本体が指摘しない値は、この語も指摘しない（本体と同じ厳しさ）: int の項目の配列・数でない maxLength を書いた int の項目
-        assertEquals(emptyList(), issues("field: { type: int }\nvalue: [1]\nwarnings: true"))
+        // 本体が指摘しない値は、この語も指摘しない（本体と同じ厳しさ）: 数でない maxLength を書いた int の項目（その型で使えない属性の警告だけ）
         assertEquals(emptyList(), issues("field: { type: int, maxLength: abc }"))
+    }
+
+    @Test
+    fun `値を 1 つ書く型の項目の値に書いた配列とマップは 型の違反になる`() {
+        // 本体の構造の検証と同じ: int・number・boolean・enum の項目の配列・マップは、型に合わないスカラーと同じエラー（warnings を書かなくても返る）
+        assertEquals(listOf("「値」は整数である必要があります（配列が書かれています）"), issues("field: { type: int }\nvalue: [1]"))
+        assertEquals(listOf("「値」は数値である必要があります（マップが書かれています）"), issues("field: { type: number }\nvalue: { a: 1 }"))
+        assertEquals(listOf("「値」は真偽値である必要があります（配列が書かれています）"), issues("field: { type: boolean }\nvalue: [true]"))
+        assertEquals(listOf("「値」は選択肢から 1 つを書きます（配列が書かれています）"), issues("field: { type: enum, values: [a, b] }\nvalue: [a]"))
+        // string の項目は、今までどおり警告（warnings を書いたときだけ返る）
+        assertEquals(emptyList(), issues("field: { type: string }\nvalue: { a: 1 }"))
     }
 
     @Test
@@ -190,21 +200,27 @@ class GenerationFieldIssuesTest {
     }
 
     @Test
-    fun `属性の値が配列やマップのときは 指摘しないことがある`() {
-        // 本体の読み取りは、数でない maxLength・min を読まず、メタスキーマの検証も配列・マップを指摘しない（警告も出ない）。値の検証にも効かない
-        for (attribute in listOf("maxLength: [1]", "maxLength: { a: 1 }", "minLength: [1]")) {
-            assertEquals(emptyList(), issues("field: { type: string, $attribute }\nwarnings: true"), attribute)
-            assertEquals(emptyList(), issues("field: { type: string, $attribute }\nvalue: abcdef\nwarnings: true"), attribute)
+    fun `属性の値が配列やマップのときは メタスキーマの検証の違反になる`() {
+        // 本体の読み取りは、数でない maxLength・min を読まないが、メタスキーマの検証が、int・number・boolean の属性に書いた配列・マップを型のエラーにする。
+        // 定義に違反があるので、値は検証しない
+        for ((attribute, message) in listOf(
+            "maxLength: [1]" to "「最大文字数」は整数である必要があります（配列が書かれています）",
+            "maxLength: { a: 1 }" to "「最大文字数」は整数である必要があります（マップが書かれています）",
+            "minLength: [1]" to "「最小文字数」は整数である必要があります（配列が書かれています）",
+            "required: [true]" to "「必須」は真偽値である必要があります（配列が書かれています）",
+        )) {
+            assertEquals(listOf(message), issues("field: { type: string, $attribute }"), attribute)
+            assertEquals(listOf(message), issues("field: { type: string, $attribute }\nvalue: abcdef\nwarnings: true"), attribute)
         }
-        assertEquals(emptyList(), issues("field: { type: int, min: [1] }\nvalue: 0\nwarnings: true"))
-        assertEquals(emptyList(), issues("field: { type: string, required: [true] }\nwarnings: true"))
+        assertEquals(listOf("「最小値」は整数である必要があります（配列が書かれています）"), issues("field: { type: int, min: [1] }\nvalue: 0"))
+        assertEquals(listOf("「最小値」は数値である必要があります（マップが書かれています）"), issues("field: { type: number, min: { a: 1 } }"))
         // pattern の配列は、文字にした正規表現（[a]）として読む。エラーにはならず、警告だけ
         assertEquals(emptyList(), issues("field: { type: string, pattern: [a] }"))
         assertEquals(listOf("「形式（正規表現）」はスカラー値を想定しています"), issues("field: { type: string, pattern: [a] }\nwarnings: true"))
         assertEquals(listOf("「値」は形式（[a]）に一致していません（現在値: b）"), issues("field: { type: string, pattern: [a] }\nvalue: b"))
         // pattern のマップは、文字にした {a=1} が正規表現として読めないので、たまたま違反になる
         assertEquals(listOf("pattern が正規表現として不正です: {a=1}"), issues("field: { type: string, pattern: { a: 1 } }"))
-        // 人が書いた値を検査する定義は、先に値の種類の条件（is）で止める
+        // 人が書いた値を検査する定義は、値の種類の条件（is）を先に書けば、どの入力のことかが分かる文面にできる（$fieldIssues の違反も一緒に出る）
         val definition = """
             id: final
             output: design/final.yaml
@@ -225,7 +241,10 @@ class GenerationFieldIssuesTest {
                   ${d}build: { ${d}fieldIssues: { field: { type: string, maxLength: { ${d}copy: set.maxLength } } } }
             build: { ok: true }
         """
-        assertEquals(listOf("final: オーバーライド COR-001 の maxLength は数で書きます"), plan(definition).errors)
+        assertEquals(
+            listOf("final: オーバーライド COR-001 の maxLength は数で書きます", "final: 「最大文字数」は整数である必要があります（配列が書かれています）"),
+            plan(definition).errors,
+        )
     }
 
     @Test

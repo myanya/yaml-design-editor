@@ -1,0 +1,21 @@
+id: UX-434
+title: todos-sysdev の属性の値の種類の検査（規則 kind-violations）のうち、数・真偽値で書く属性の配列・マップの分は、入力バリデーションが先に止めるので届かない
+status: todo
+kind: spec
+origin_on: 2026-12-07
+origin: 構造の検証が int・number・boolean・enum の項目の配列・マップを型のエラーにしたとき（UX-393）に、samples/todos-sysdev の入力エラーの試験（TodosFieldCorrectionsTest）の期待値を直したとき
+memo: |-
+  対象: samples/todos-sysdev の規則ライブラリ basic-attributes（.yde/transforms/design/basic/lib-basic-attributes.yaml）の規則 kind-violations と、それを使う basic-entities・basic-operations の検査。
+  いまの動作: 個別のオーバーライドの set に、数・真偽値で書く属性の配列・マップ（maxLength: [1]・minLength: {a: 1}・max: [10]・required: [true]）を書くと、
+  入力バリデーション（basic-document-input-gate の $validate。入力のスキーマの set の値の型）が、次の文面で先に止める（UX-393 より前は、basic-entities・basic-operations の検査が止めていた）。
+    design/basic/inputs/decisions.yaml:[decisions, 4, set, maxLength]: 「最大の長さ」は数値である必要があります（配列が書かれています）
+  kind-violations の文面「maxLength は、数で書きます（引用符を付けた文字・配列・マップ・null は書けません）」が届くのは、引用符を付けた数（'50'）と null だけになった
+  （文字で書く属性 pattern・format の配列・マップ・数は、今までどおり kind-violations が止める）。
+  対応の候補: 届かない分（数・真偽値で書く属性の配列・マップ）の条件と文面を整理するか、入力のスキーマより先に検査が動く経路が無いことを確かめたうえで、そのままにするかを決める。
+  docs/entity-generation-contract.md「オーバーライドの対応範囲」の、止める場所の表の、値の種類が合わない属性の行（basic-entities・basic-operations の検査）も、合わせて直す
+  （UX-393 の対応では、本体の検査の説明の 1 文と、入力バリデーションが先に止めることの 2 文だけを直した）。
+  確認の方法: テスト（TodosFieldCorrectionsTest「値の種類が合わない属性は 部分生成でも 属性と書き方を示して止まる」）。画面では見ていない。
+features:
+  - C-21
+related:
+  - UX-393

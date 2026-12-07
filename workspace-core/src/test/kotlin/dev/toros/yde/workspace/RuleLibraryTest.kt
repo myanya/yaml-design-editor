@@ -356,11 +356,11 @@ class RuleLibraryTest {
         val (definitions, errors) = Generators.definitions(WorkspaceSession(store))
         assertEquals(setOf("plain", "explicit", "empty", "blank", "specs"), definitions.map { it.id }.toSet())
         assertEquals(setOf("other.yaml", "nested.yaml"), errors.map { it.substringBefore(':') }.toSet(), errors.toString())
-        // 文書の検証では、不正な kind は選択肢の検査で指摘する。スカラーでない値は選択肢の検査の対象外なので、読み込みエラーの指摘で分かる
+        // 文書の検証では、不正な kind は選択肢の検査で指摘する。スカラーでない値（配列・マップ）も、選択肢の項目の型のエラーとして指摘する
         val issues = validated(store)
         assertEquals(setOf("other.yaml", "nested.yaml"), issues.keys)
         assertTrue(issues.getValue("other.yaml").single().let { it.first == Severity.ERROR && it.second == "kind" && "選択肢 [transform, library]" in it.third }, issues.toString())
-        assertTrue(issues.getValue("nested.yaml").single().let { it.first == Severity.ERROR && it.third.startsWith("生成の定義を読み込めません: nested.yaml: kind は ") }, issues.toString())
+        assertEquals(listOf(Triple(Severity.ERROR, "kind", "「種類」は選択肢から 1 つを書きます（配列が書かれています）")), issues.getValue("nested.yaml"), issues.toString())
         // 場所だけで選ぶ処理（新しい文書の初期値など）は、生成の定義のメタスキーマ
         assertEquals(WorkspaceReader.TRANSFORM_SCHEMA_ID, WorkspaceReader.matchingSchema(".yde/transforms/new.yaml", loaded.schemas, loaded.layout) { null }?.id)
     }

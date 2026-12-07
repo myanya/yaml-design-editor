@@ -1,6 +1,6 @@
 id: UX-393
 title: 構造の検証が、int・number・boolean・enum の項目に書いた配列とマップを指摘しない（string・date の項目は警告が出る）
-status: todo
+status: resolved
 kind: bug
 origin_on: 2026-12-01
 origin: 変換の語 $fieldIssues（項目の定義 1 つと値 1 つの検査）を追加するときに、値の検証の厳しさを本体と比べたとき
@@ -20,3 +20,9 @@ memo: |-
   テスト: GenerationFieldIssuesTest「属性の値が配列やマップのときは 指摘しないことがある」（直したら、このテストの期待値も直す）。
 features:
   - V-01
+closed_on: 2026-12-07
+resolutions:
+  - date: 2026-12-07
+    kind: 解決
+    note: "yaml-core の StructureValidator で、int・number・boolean・enum の項目に書いた配列・マップを、型のエラー（種類は TYPE）にした。文面は「「…」は整数である必要があります（配列が書かれています）」「「…」は選択肢から 1 つを書きます（マップが書かれています）」の形で、書かれた中身は出さない。string（と、構造の上で string になる date・id・ref など）の項目は、警告「スカラー値を想定しています」のまま変えていない。値の形ごとの決まり（shapes・allowSingle）を通る項目は、形で振り分けた先の決まりだけで検証する（変わらない）。メタスキーマ経由で、スキーマ文書の maxLength: [1]・min: [1]・required: [true]・type: [string] も、スキーマ文書の検証のエラーになる（$fieldIssues も違反として返す）。既存の挙動の変更: これらの値は、変更前は指摘なし（必須の enum だけ「未設定」）だった。生成の定義の kind: [library] は、文書の検証の指摘が「生成の定義を読み込めません: …」から「「種類」は選択肢から 1 つを書きます（配列が書かれています）」に変わる。samples/todos-sysdev の個別のオーバーライドでは、数・真偽値で書く属性の配列・マップ（set: {maxLength: [1]}・{required: [true]} など）を、basic-entities・basic-operations の検査より先に、入力バリデーション（入力のスキーマの set の値の型）が止める（文面は「「最大の長さ」は数値である必要があります（配列が書かれています）」。サンプルの定義は変えていない。届かなくなった検査の整理は UX-434）。リポジトリ内のワークスペース（samples・templates・devtrack・test-fixtures・labs）の validate の結果は変わらない。テスト: StructureValidatorTest・GenerationFieldIssuesTest・MetaSchemaTest・RuleLibraryTest・TodosFieldCorrectionsTest。確認の方法: テストと、一時のワークスペースでの CLI の validate。画面では見ていない。"
+    targets: FEATURES-V-01

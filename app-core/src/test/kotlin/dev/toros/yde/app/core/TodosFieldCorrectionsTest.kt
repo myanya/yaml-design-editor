@@ -946,9 +946,9 @@ class TodosFieldCorrectionsTest {
             "{id: ADD-900, kind: class, reason: 検査, class: {designId: CLS-x, name: x, label: X, description: {a: b}}}" to "区分の説明（class.description）",
         ).forEach { (addition, place) ->
             Files.writeString(input, TodosSysdevFiles.policies(sample, additions = listOf(addition)))
-            // 追加するもの（kind）が読めないと、本体の構造の検証も、必須と、kind ごとの項目を指摘する
+            // 追加するもの（kind）が読めないと、本体の構造の検証も、値の型（選択肢に配列）と、kind ごとの項目を指摘する
             val others = if ("kind: [class]" in addition) listOf(
-                "design/basic/inputs/policies.yaml:[additions, 2, kind]: 必須項目「追加するもの」が未設定です",
+                "design/basic/inputs/policies.yaml:[additions, 2, kind]: 「追加するもの」は選択肢から 1 つを書きます（配列が書かれています）",
                 "design/basic/inputs/policies.yaml:[additions, 2, class]: 「class」は「追加するもの」が class のときのみ使用できます",
             ) else emptyList()
             stopped("basic-classes", "design/basic/inputs/policies.yaml:[additions, 2]: 追加 ADD-900 の$place$tail", addition, others)
@@ -1015,26 +1015,22 @@ class TodosFieldCorrectionsTest {
         val text = "文字で書きます（空文字・数・真偽値・配列・マップ・null は書けません）"
         val flag = "true か false で書きます（引用符を付けた文字・配列・マップ・null は書けません）"
         // 項目（FLD-）の値の制約: basic-entities の検査（checks）が止める。値の種類が合わない属性は、ほかの検査（緩い値・基底の種類）を重ねて報告しない
+        // （数・真偽値で書く値に書いた配列とマップは、下のとおり、入力のスキーマが先に止める）
         for ((change, attribute, expected) in listOf(
-            Triple("FLD-todo.title, set: {maxLength: [1]}", "maxLength", number),
             Triple("FLD-todo.title, set: {maxLength: '50'}", "maxLength", number),
-            Triple("FLD-todo.title, set: {minLength: {a: 1}}", "minLength", number),
             Triple("FLD-todo.title, set: {min: null}", "min", number),
-            Triple("FLD-todo.title, set: {max: [10]}", "max", number),
             Triple("FLD-todo.title, set: {pattern: [a]}", "pattern", text),
             Triple("FLD-todo.title, set: {pattern: 5}", "pattern", text),
             Triple("FLD-todo.title, set: {pattern: ''}", "pattern", text),
             Triple("FLD-todo.title, set: {format: [a]}", "format", text),
             Triple("FLD-todo.title, set: {format: null}", "format", text),
-            Triple("FLD-todo.title, set: {required: [true]}", "required", flag),
-            Triple("FLD-todo.title, set: {required: {a: true}}", "required", flag),
             Triple("FLD-todo.title, set: {required: null}", "required", flag),
         )) {
             val plan = plan(dir, "[{id: BDEC-900, target: $change, reason: 検査}]")
             assertEquals(listOf(stopped("basic-entities", "FLD-todo.title", attribute, expected)), plan.errors, change)
             assertTrue(plan.transaction.operations.isEmpty(), change)
         }
-        // 真偽値・数で書く値に書いた、種類の違う値 1 つ（文字・空文字・引用符を付けた真偽値）は、入力のスキーマ（set の値の型）が先に止める。
+        // 真偽値・数で書く値に書いた、種類の違う値（文字・空文字・引用符を付けた真偽値と、配列・マップ）は、入力のスキーマ（set の値の型）が先に止める。
         // basic-entities・basic-operations の検査には届かない（入力バリデーションで止まるので、どの部分生成でも止まる。下の「set のキーと値の型は…」）
         fun typed(key: String, message: String) = "basic-document-input-gate.input: \$validate: 検査に失敗しました\ndesign/basic/inputs/decisions.yaml:[decisions, 4, set, $key]: $message"
         for ((change, key, message) in listOf(
@@ -1042,6 +1038,11 @@ class TodosFieldCorrectionsTest {
             Triple("FLD-todo.title, set: {max: ''}", "max", "「最大」は数値である必要があります（現在値: ）"),
             Triple("FLD-todo.title, set: {required: abc}", "required", "「必須」は真偽値である必要があります（現在値: abc）"),
             Triple("FLD-todo.title, set: {required: 'true'}", "required", "「必須」は真偽値である必要があります（現在値: true）"),
+            Triple("FLD-todo.title, set: {maxLength: [1]}", "maxLength", "「最大の長さ」は数値である必要があります（配列が書かれています）"),
+            Triple("FLD-todo.title, set: {minLength: {a: 1}}", "minLength", "「最小の長さ」は数値である必要があります（マップが書かれています）"),
+            Triple("FLD-todo.title, set: {max: [10]}", "max", "「最大」は数値である必要があります（配列が書かれています）"),
+            Triple("FLD-todo.title, set: {required: [true]}", "required", "「必須」は真偽値である必要があります（配列が書かれています）"),
+            Triple("FLD-todo.title, set: {required: {a: true}}", "required", "「必須」は真偽値である必要があります（マップが書かれています）"),
         )) {
             val plan = plan(dir, "[{id: BDEC-900, target: $change, reason: 検査}]")
             assertEquals(typed(key, message), plan.errors.firstOrNull(), change)
@@ -1062,12 +1063,10 @@ class TodosFieldCorrectionsTest {
             val errors = plan(dir, "[{id: BDEC-900, target: $change, reason: 検査}]").errors
             assertTrue(errors.any { it.startsWith("basic-document-input-gate") && expected in it }, "$change: $errors")
         }
-        // 操作と入力（ACT-・PRM-）: 配列とマップと、文字で書く値の違いは、basic-operations の検査（checks）が止める
-        // （真偽値・数で書く値に書いた、種類の違う値 1 つは、項目と同じく、入力のスキーマが先に止める）
+        // 操作と入力（ACT-・PRM-）: 文字で書く値に書いた配列とマップと、引用符を付けた数は、basic-operations の検査（checks）が止める
+        // （真偽値・数で書く値に書いた、種類の違う値と、配列・マップは、項目と同じく、入力のスキーマが先に止める）
         for ((change, target, attribute, expected) in listOf(
-            listOf("PRM-register-todo.title, set: {maxLength: [200]}", "PRM-register-todo.title", "maxLength", number),
             listOf("PRM-register-todo.title, set: {pattern: [a]}", "PRM-register-todo.title", "pattern", text),
-            listOf("PRM-register-todo.title, set: {required: {a: 1}}", "PRM-register-todo.title", "required", flag),
             listOf("PRM-register-todo.title, set: {label: [a]}", "PRM-register-todo.title", "label", "文字で書きます（数・真偽値・配列・マップ・null は書けません）"),
             listOf("ACT-register-todo, set: {description: {a: 1}}", "ACT-register-todo", "description", "文字で書きます（数・真偽値・配列・マップ・null は書けません）"),
             listOf("PRM-register-todo.title, set: {maxLength: '50'}", "PRM-register-todo.title", "maxLength", number),
@@ -1075,8 +1074,14 @@ class TodosFieldCorrectionsTest {
             operationCorrections(dir, "[{id: BDEC-900, target: $change, reason: 検査}]")
             assertEquals(listOf(stopped("basic-operations", target, attribute, expected)), plan(dir, "[]", target = "basic-operations").errors, change)
         }
-        operationCorrections(dir, "[{id: BDEC-900, target: PRM-register-todo.title, set: {maxLength: abc}, reason: 検査}]")
-        assertEquals(typed("maxLength", "「最大の長さ」は数値である必要があります（現在値: abc）"), plan(dir, "[]", target = "basic-operations").errors.firstOrNull())
+        for ((set, key, message) in listOf(
+            Triple("{maxLength: abc}", "maxLength", "「最大の長さ」は数値である必要があります（現在値: abc）"),
+            Triple("{maxLength: [200]}", "maxLength", "「最大の長さ」は数値である必要があります（配列が書かれています）"),
+            Triple("{required: {a: 1}}", "required", "「必須」は真偽値である必要があります（マップが書かれています）"),
+        )) {
+            operationCorrections(dir, "[{id: BDEC-900, target: PRM-register-todo.title, set: $set, reason: 検査}]")
+            assertEquals(typed(key, message), plan(dir, "[]", target = "basic-operations").errors.firstOrNull(), set)
+        }
     }
 
     @Test

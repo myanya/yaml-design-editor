@@ -120,8 +120,8 @@ object SchemaModels {
      * 型の解決は、渡した定義と組込みの型だけで行う（ワークスペースの型は補わない。名前付きの型を使う定義は schemas に渡す）。
      * ほかの文書を読む検査（参照先の存在・ID の重複・ファイルの存在）と、ワークスペースの設定で決まる検査（file 型の値がワークスペースの外か。
      * `.yde/workspace.yaml` の `files:`）、型の constraints（要素ごとの検査）は行わない。
-     * 属性の値が配列・マップのとき（`maxLength: [1]`・`pattern: [a]`）は、本体の読み取りとメタスキーマの検証が指摘しないので、この検査も指摘しない
-     * （人が書いた値を検査する定義は、先に値の種類の条件 `is` で止める）。
+     * 属性の値が配列・マップのとき、int・number・boolean の属性（`maxLength: [1]`・`required: [true]`）は 3 の型のエラーとして返る。
+     * `pattern: [a]` は、本体の読み取りが文字にして読むので、警告だけになる（どの入力のことかが分かる文面にする定義は、先に値の種類の条件 `is` で止める）。
      * 入力エラー（field が無い・未知のキー）と、schemas の側のエラーは、項目の違反として返さず、定義のエラー（例外）にする。
      * 項目の定義の読み込みエラーのうち、1〜3 の文面にできないもの（スキーマをまとめて読むときの検査。例 where の state が指す State が無い）も、
      * 定義のエラーにする（文面は「項目の定義（field）を読み込めません」）。
@@ -205,7 +205,7 @@ object SchemaModels {
             if (relative.isEmpty()) issue.message else "$relative: ${issue.message}"
         }
         found += undeclared.map { "関係「$it」は関係レジストリに宣言されていません" }
-        // 3) メタスキーマによる定義の構造の検証（読み取りは、数でない maxLength などを黙って無視する）
+        // 3) メタスキーマによる定義の構造の検証（読み取りは、数でない maxLength などを黙って無視する。属性に書いた配列・マップもここで型のエラーになる）
         val definitionPath = listOf<Any>("root", "fields", 0)
         val meta = built.schemas.firstOrNull { it.id == WorkspaceReader.META_SCHEMA_ID } ?: error("$op: メタスキーマを読めません")
         val metaIssues = meta.structures.validate(YamlIO.fromAny(schemaRaw))

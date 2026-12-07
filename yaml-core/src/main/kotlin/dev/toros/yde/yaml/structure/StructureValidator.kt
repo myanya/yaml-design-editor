@@ -78,6 +78,16 @@ object StructureValidator {
         }
     }
 
+    /**
+     * スカラーでない値の種類の名前（スカラーなら null）。値を 1 つ書く型（int・number・boolean・enum）の項目に配列やマップが書かれたときの
+     * 文面に使う（中身は文面に出さない）。スカラーでない値を「値が無い」と同じに扱わない——型に合わないスカラーと同じ重さのエラーにする。
+     */
+    private fun nonScalarName(node: YNode): String? = when (node) {
+        is YNode.Scalar -> null
+        is YNode.Seq -> "配列"
+        is YNode.Map -> "マップ"
+    }
+
     private fun unknownSeverity(f: StructureField): Severity? = when (f.unknownFields ?: UnknownFieldsPolicy.WARNING) {
         UnknownFieldsPolicy.ALLOW -> null
         UnknownFieldsPolicy.WARNING -> Severity.WARNING
@@ -163,7 +173,10 @@ object StructureValidator {
             }
             ValueType.ENUM -> {
                 val v = scalarText(node)
-                if (v == null) {
+                val written = nonScalarName(node)
+                if (written != null) {
+                    issues += StructuralIssue(Severity.ERROR, "「$label」は選択肢から 1 つを書きます（${written}が書かれています）", path, StructuralIssueKind.TYPE)
+                } else if (v == null) {
                     if (f.required) issues += StructuralIssue(Severity.ERROR, "必須項目「$label」が未設定です", path, StructuralIssueKind.REQUIRED)
                 } else if (v !in f.values) {
                     issues += StructuralIssue(Severity.ERROR, "「$label」の値「$v」は選択肢 ${f.values} に含まれていません", path, StructuralIssueKind.ENUM)
@@ -171,19 +184,26 @@ object StructureValidator {
             }
             ValueType.INT -> {
                 val v = (node as? YNode.Scalar)?.value
+                val written = nonScalarName(node)
                 val ok = v == null || v is Int || v is Long || (v is String && v.toLongOrNull() != null)
-                if (!ok) issues += StructuralIssue(Severity.ERROR, "「$label」は整数である必要があります（現在値: $v）", path, StructuralIssueKind.TYPE)
+                if (written != null) issues += StructuralIssue(Severity.ERROR, "「$label」は整数である必要があります（${written}が書かれています）", path, StructuralIssueKind.TYPE)
+                else if (!ok) issues += StructuralIssue(Severity.ERROR, "「$label」は整数である必要があります（現在値: $v）", path, StructuralIssueKind.TYPE)
                 else checkRange(f, label, v, path, issues)
             }
             ValueType.NUMBER -> {
                 val v = (node as? YNode.Scalar)?.value
+                val written = nonScalarName(node)
                 val ok = v == null || v is Number || (v is String && v.toDoubleOrNull() != null)
-                if (!ok) issues += StructuralIssue(Severity.ERROR, "「$label」は数値である必要があります（現在値: $v）", path, StructuralIssueKind.TYPE)
+                if (written != null) issues += StructuralIssue(Severity.ERROR, "「$label」は数値である必要があります（${written}が書かれています）", path, StructuralIssueKind.TYPE)
+                else if (!ok) issues += StructuralIssue(Severity.ERROR, "「$label」は数値である必要があります（現在値: $v）", path, StructuralIssueKind.TYPE)
                 else checkRange(f, label, v, path, issues)
             }
             ValueType.BOOLEAN -> {
                 val v = (node as? YNode.Scalar)?.value
-                if (v != null && v !is Boolean) {
+                val written = nonScalarName(node)
+                if (written != null) {
+                    issues += StructuralIssue(Severity.ERROR, "「$label」は真偽値である必要があります（${written}が書かれています）", path, StructuralIssueKind.TYPE)
+                } else if (v != null && v !is Boolean) {
                     issues += StructuralIssue(Severity.ERROR, "「$label」は真偽値である必要があります（現在値: $v）", path, StructuralIssueKind.TYPE)
                 }
             }
