@@ -34,7 +34,7 @@
 項目の制約を狭めたときは、その項目へ書く操作の入力（`PRM-`）も、同じ一覧のオーバーライド（対象は `PRM-`）で同じ値に狭めます（入力のほうが緩いままだと、狭める入力と値を示して、生成が止まります）。選択肢も同じで、操作の入力へのオーバーライドの `values` で、入力の選択肢を絞ります。
 操作についても、同じ `decisions.yaml` に書きます（対象は操作 `ACT-` か入力 `PRM-`。例 `target: PRM-complete-todo.result`・`set: { maxLength: 500 }`。置き換えられるのは名称・説明・入力の制約で、状態・前提・効果は業務モデルを直します）。
 画面（`SCR-`・`FLT-`・`SEC-`・`BTN-`）とメッセージ（`MSG-`）も同じ一覧です。対象の種類ごとの置き換えられる値は、`decisions.yaml` の先頭のコメントと、[生成処理と対応範囲](docs/entity-generation-contract.md)にあります。
-設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。詳細設計の方式の指定は `design/detail/inputs/specifications.yaml`、CSS クラスの追加は `design/detail/inputs/appearance/classes.yaml` に書きます。文書へのオーバーライド・指定・追加の入力（`design/detail/inputs/documents/`）は、ドキュメント形式の設計書と一緒に無くなりました。物理設計は `design/detail/inputs/tables/` の入力（詳細設計項目台帳と型対応表）を使います。テーブル・カラム・索引・外部キーへのオーバーライドも、詳細設計の `decisions.yaml` に書きます（ID は `DDEC-`。ステップ 6-3 で、`tables/corrections.yaml` と `DCOR-` を無くしました）。
+設計書はすべて ID 付きレコードで、ドキュメント形式の設計書は残っていません。個別のオーバーライドは、基本設計は `design/basic/inputs/decisions.yaml`、詳細設計は `design/detail/inputs/decisions.yaml` に、対象のレコードの ID と置き換える値を書きます。存在しない対象と、変更できない属性では、生成が止まります。詳細設計の方式の指定と CSS クラスの追加は、全体の方針指定 `design/detail/inputs/policies.yaml` のセクション `specifications`・`additions` に書きます。文書へのオーバーライド・指定・追加の入力（`design/detail/inputs/documents/`）は、ドキュメント形式の設計書と一緒に無くなりました。物理設計は、型対応表（`policies.yaml` のセクション `sqlTypes`）と、索引の追加（`decisions.yaml` のセクション `indexes`）を使います（ステップ 6-6 で、詳細設計の人が書く入力の 7 ファイルを、この 2 ファイルにまとめました）。テーブル・カラム・索引・外部キーへのオーバーライドも、詳細設計の `decisions.yaml` に書きます（ID は `DDEC-`。ステップ 6-3 で、`tables/corrections.yaml` と `DCOR-` を無くしました）。
 旧台帳の区分定義は追加（`policies.yaml` の `additions`）へ、各エンティティの区分は、個別のオーバーライド（対象 `ENT-…`、`set: {entityClass: CLS-…}`）へ移しました（区分の割当の方式 `entity-class` は、ステップ 6-2 で無くしました）。
 エンティティと型の確定項目は `design/basic/final/` の `entities/<エンティティ>.yaml`・`types.yaml`・`classes.yaml` です。変換定義 `basic-types`・`basic-classes`・`basic-entities` が、業務モデルと人が書く入力から直接作ります（中間ファイルを読みません）。
 エンティティのレコードは、操作・画面と同じく 1 件 1 ファイルです（ファイル名は、業務モデルのエンティティ型の ID。ステップ 5-4）。ファイルに分けると配列の順が無いので、エンティティの並び順は、レコードの `seq`（業務モデルでの並び順）で持ち、エンティティを行にするビューは `order: { path: seq }` で並べます。
@@ -65,7 +65,7 @@
 | `.yde/transforms/design/` | 業務モデルと上流の確定項目から、レコードの作成・検査・保存を行う YAML の計算（変換定義 1 本が、上流から直接作る）。依存は `dependsOn` で宣言 |
 | `.yde/stages/design/` | 段のルール（業務モデルに無いが、システムとして要るものを段の項に追加する。いまは無い） |
 | `.yde/views/design/` | 基本・詳細・プログラム設計・共用のビュー（`input/` は生成用、`review/` は個別・横断のレビュー用）。スキーマと変換定義も、段ごとのフォルダ（`basic/`・`detail/`・`program/`）に分ける |
-| `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（基本設計は、全体の方針指定 `policies.yaml` と個別のオーバーライド `decisions.yaml`。詳細設計は、個別のオーバーライド `decisions.yaml`＝テーブル・カラムへのオーバーライドも含む、方式の指定 `specifications.yaml`、物理設計の台帳と型対応表 `tables/`、画面デザイン `appearance/`、Java の型対応 `application/`） |
+| `design/basic/inputs/`・`design/detail/inputs/` | 人が書く入力（基本設計は、全体の方針指定 `policies.yaml` と個別のオーバーライド `decisions.yaml`。詳細設計も同じ 2 ファイルで、全体の方針指定 `policies.yaml`＝方式の指定・画面のクラスの追加・型対応表・Java の型対応・画面デザイン台帳、個別のオーバーライド `decisions.yaml`＝レコードへのオーバーライド（テーブル・カラムへのオーバーライドも含む）と索引の追加） |
 | `design/basic/final/`・`design/detail/final/` | 確定項目と設計書（ビューと後段の生成が同じ値を読む） |
 | `design/basic/composed/`・`design/detail/composed/` | 検証結果（確定項目としては使わない）。名前は、段ごとに同じ（ステップ 6-4）。`input-check.yaml` は、入力バリデーションの結果（基本設計は `basic-document-input-gate`、詳細設計は `detail-document-input-gate`。テーマと画面のクラスの追加も、ここで検証する）。`review.yaml` は、段の全体の検査の結果（基本設計は、型・区分・エンティティの確定値の検証 `basic-final`。詳細設計は、テーブルの確定値の検証 `system-final`）。導出記録（`derived/`）と合成途中の候補は、無くなりました |
 | `design/detail/reports/ddl/` | 確定したテーブル設計から出力する DDL |
@@ -91,7 +91,7 @@
 | 画面（基本設計） | 一覧画面（ダッシュボードごと）・詳細画面（エンティティ型ごと）・操作の画面（操作ごと。入力・確認・確定をまとめる） | 基本設計の設計項目（`SCR-todo-dashboard`・`SCR-complete-todo.input`・`BTN-todo.complete-todo`） | 生成（ID 付きレコード。画面定義書はビュー） | ― |
 | 画面遷移設計（詳細設計） | Controller ごと（エンティティごと・一覧画面ごと）のレコード | 詳細設計の設計項目（`CTL-todo`・`HDL-todo.completeTodoConfirm`） | 生成（ID 付きレコード。操作・処理フロー・Form・画面・テンプレート・Mapper のメソッド・セッション属性・業務エラーのメッセージを ID で参照する）。ビューは `handler-definition`・`handler-definition-handlers` | Controller |
 | 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 詳細設計の設計項目（テンプレート 1 枚 `PAGE-todo-dashboard`・`PAGE-todo`・`PAGE-complete-todo.input`、Form `FRM-complete-todo`） | 生成。ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルアクセス・処理フローのレコードだけを読む。Form のクラス名のオーバーライドは `design/detail/inputs/decisions.yaml`。ビューは `page-definition`・`page-definition-parts`・`page-definition-forms`） | View（Thymeleaf の手前のコンポーネントツリー）・Form |
-| 画面のクラスの対応表（詳細設計） | 1 本（クラスごとのレコード） | 詳細設計の設計項目（`CSS-table`・`CSS-shell-header`） | 生成（ID 付きレコード。クラスの追加は `design/detail/inputs/appearance/classes.yaml`、宣言のオーバーライドは `design/detail/inputs/decisions.yaml`）。ビューは `screen-style-definition` | 通常の CSS。配色などは画面デザイン台帳の確定値 |
+| 画面のクラスの対応表（詳細設計） | 1 本（クラスごとのレコード） | 詳細設計の設計項目（`CSS-table`・`CSS-shell-header`） | 生成（ID 付きレコード。クラスの追加は `design/detail/inputs/policies.yaml` の `additions`、宣言のオーバーライドは `design/detail/inputs/decisions.yaml`）。ビューは `screen-style-definition` | 通常の CSS。配色などは画面デザイン台帳の確定値 |
 | セッション情報設計（詳細設計） | 1 本（セッション属性ごとのレコード） | 詳細設計の設計項目（`SES-token`） | 生成（ID 付きレコード。属性を put／read するハンドラは、ハンドラのレコードから逆引きする）。ビューは `session-definition`・`session-definition-puts`・`session-definition-reads` | Controller が使うセッションのキー |
 | 処理フロー（詳細設計。処理設計書はビュー） | 操作ごと | 処理 `PRC-complete-todo`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルアクセス・状態の型のレコードだけ） | Service |
 | 状態の型（詳細設計） | Lifecycle ごと | 詳細設計の設計項目（`ENM-todo-lifecycle`・`ENC-todo-OPEN`・`ENG-todo-ACTIVE`） | 生成（ID 付きレコード。基本設計の「状態と遷移」の項目だけを読む。状態チェックはビュー） | 状態の enum と遷移の判定 |
@@ -137,17 +137,17 @@
   - 配列・マップの要素が配列・マップである形と、エンティティのマップは、現変換では未対応として検査が指摘します。現在の案内は前者が行の型で包む、後者がエンティティの配列にする、です。SQL で表現できない意味ではなく、業務モデルの書き直しを求めるか設計側で対応するかはレビューで判断します。
 - 索引は、配列の「同じものは 1 度だけ」から一意の索引（`ux_todo_tags_tag_id`＝親の ID と要素。object の配列なら比べる項目）を、外部キーのカラムから索引（`ix_todo_category`。主キーの先頭のカラムは除く）を作ります。索引のカラムは並び（昇順・降順）を持ちます。
   外部キーは、親エンティティへ 1 つ（親のキーの組。親の行を削除したら一緒に削除する）と、参照のカラムごとに 1 つ（削除したときの動きは指定しない）です。どのカラムがどのカラムを参照するかはカラムの参照先に書き、カラム一覧にも参照先が残ります。
-- 業務モデルから導けない索引（画面の絞り込みや並びのため）は、詳細設計項目台帳（`design/detail/inputs/tables/ledger.yaml`）に人が書きます。いまは、ダッシュボードの「期限超過」で状態と期限で絞るための `ix_todo_status_due_on` です。生成した索引・外部キーの値を変えるとき（名前と、削除したときの動きなど）は、詳細設計の個別のオーバーライド（`design/detail/inputs/decisions.yaml`。対象 `IDX-`・`FK-`）に書きます。
-- 型対応表（`design/detail/inputs/tables/sql-types.yaml`）は人が書きます。論理型ごとに SQL の型の書き方を決め、`VARCHAR({maxLength})` のプレースホルダは利用箇所の確定値で埋まります。論理型が増えて対応が無ければ、カラムの型対応への参照が切れて分かります。ビュー「型対応表（論理型 → SQL）」で、埋めた形と並べて見られます。
+- 業務モデルから導けない索引（画面の絞り込みや並びのため）は、詳細設計の個別のオーバーライドのファイル（`design/detail/inputs/decisions.yaml`）のセクション `indexes`（索引の追加）に人が書きます。いまは、ダッシュボードの「期限超過」で状態と期限で絞るための `ix_todo_status_due_on` です。生成した索引・外部キーの値を変えるとき（名前と、削除したときの動きなど）は、詳細設計の個別のオーバーライド（`design/detail/inputs/decisions.yaml`。対象 `IDX-`・`FK-`）に書きます。
+- 型対応表（詳細設計の全体の方針指定 `design/detail/inputs/policies.yaml` のセクション `sqlTypes`）は人が書きます。論理型ごとに SQL の型の書き方を決め、`VARCHAR({maxLength})` のプレースホルダは利用箇所の確定値で埋まります。論理型が増えて対応が無ければ、カラムの型対応への参照が切れて分かります。ビュー「型対応表（論理型 → SQL）」で、埋めた形と並べて見られます。
 - テーブル設計書は、ダッシュボード「テーブル設計書」です（概要・カラム一覧・索引・外部キー）。詳細設計の個別のオーバーライド（`design/detail/inputs/decisions.yaml`。対象はテーブル `TBL-`・カラム `COL-`・索引 `IDX-`・外部キー `FK-`・型対応表の行 `SQL-`）を生成時に合成した確定値を表示します。テーブル名・カラム名のリネーム（UX-324）は、ここに書けます（例 `{id: DDEC-101, target: COL-todo.title, set: {name: subject}, reason: …}`）。
   置き換えられるのは、物理設計で決めるもの（テーブル・カラム・索引・外部キーの名前、主キーの制約名、カラムの型対応と NOT NULL、外部キーの削除したときの動き、型対応表の行の SQL の型など）だけです。レコードの ID・出どころ・並びと、基本設計から届く値（基底の種類・最大の長さ・初期値）は、置き換えられません（生成が止まります）。種類ごとの一覧と、どの検査が止めるかは、[移行計画](docs/system-model-plan.md)「詳細設計の個別のオーバーライド」にあります。
   概要はテーブル日本語名とテーブル区分（確定したエンティティの区分。明細テーブルは配列・マップを持つエンティティの区分）と主キーの制約名、カラム一覧はカラム日本語名・主キーの順・NOT NULL とその根拠（基本設計の必須か、詳細設計で追加したカラムか）・初期値の設定（設定あり／設定なし）と値と出力方法・自動で入る値を出します。
-  索引は台帳の索引も並べ（張る理由の列）、外部キーは複合のカラムと参照先のカラムを同じ順に並べます。
+  索引は、人が追加した索引（`decisions.yaml` の `indexes`）も並べ（張る理由の列）、外部キーは複合のカラムと参照先のカラムを同じ順に並べます。
 - DDL は、レポート `ddl`（`.yde/reports/design/`）がテーブル設計書のビューの行から作ります（`report samples/todos-sysdev ddl` で `design/detail/reports/ddl/schema.sql` に書く）。主キーは主キーの順と制約名で、索引は CREATE INDEX（降順は DESC）です。外部キーは、すべてのテーブルを作った後に ALTER TABLE で追加します（テーブルの順に左右されない）。テストで H2 に流してチェックしています。
 - 初期値の出力方法は型対応表の `literal` で指定します。`string` は `'OPEN'`、`number` は `1`、`boolean` は `FALSE`、`date` は `DATE '2026-11-16'` の形です。文字列の引用符は二重にし、空文字は `''` にします。値の見た目では型を決めません。未設定と `false`・`0`・空文字・文字そのものの「設定なし」を区別します。
   `auto: created` などの自動値は Service が設定するもので、SQL の DEFAULT にはしません。
   Form と行モデルの Java 型は共通の対応表を使います。Service の初期化式の対応範囲は[アプリの生成](docs/application-generation.md)にまとめています。
-テーブルは、基本設計のレコード（エンティティ・項目・論理型）から変換定義 `detail-tables` の 1 本で作ります（オーバーライド・台帳・型対応もこの中で適用し、オーバーライド前のファイルは作りません）。`detail-tables` の `dependsOn` により、基本設計も同じ生成計画で先に作り直します。
+テーブルは、基本設計のレコード（エンティティ・項目・論理型）から変換定義 `detail-tables` の 1 本で作ります（オーバーライド・索引の追加・型対応もこの中で適用し、オーバーライド前のファイルは作りません）。`detail-tables` の `dependsOn` により、基本設計も同じ生成計画で先に作り直します。
 
 ## ドメインのルール
 

@@ -132,6 +132,7 @@ LSI の論理合成・テクノロジマッピング・配置配線にならっ�
 | 2026-12-04 | ステップ 6-2: 基本設計の人が書く入力を、全体の方針指定（`design/basic/inputs/policies.yaml`。区分の定義と方式の指定）と、個別のオーバーライド（`design/basic/inputs/decisions.yaml`。1 つの一覧）の 2 ファイルにまとめた。個別のオーバーライドの ID を `BDEC-` に統一し（`COR-` を無くした）、区分の割当を個別のオーバーライド（対象 `ENT-…`、`set: {entityClass: CLS-…}`）に書き換えて、方式 `entity-class` を無くした。入力のスキーマは 5 本から 2 本（`basic-policies`・`basic-decisions`）、入力ビューは `*-corrections*` の 5 本を削除して `basic-policies` を足した。古い形の入力（`COR-` の ID・一覧のキー `corrections`・方式 `entity-class`・知らない接頭辞の対象）は、入力バリデーションが止める（[ファイル体系](file-system-plan.md)「ステップ 6 で決まったこと・変えたこと」、[契約](entity-generation-contract.md)） | 進み具合のページの、済んだタスクが 95 件から 100 件（全 100 件。条件を 1 件足した）、目標の形になった箱が 49 から 51（全 51）。生成物は、エンティティ 4 本の区分の根拠（`origins` の種類と ID）だけが変わり、検証結果・詳細設計・プログラム設計・`app/` は変わらない |
 | 2026-12-07 | ステップ 6-3: 詳細設計の個別のオーバーライドを、`design/detail/inputs/decisions.yaml` の 1 つの一覧にまとめた。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライド（`design/detail/inputs/tables/corrections.yaml`。`DCOR-`）を無くし、ID を `DDEC-` に統一した（スキーマ `detail-corrections`・ビュー `detail-corrections-input` を削除）。テーブルの種類の `set` のキーを、物理設計の決定に絞った（種類ごとの一覧は、下の「詳細設計の個別のオーバーライド」）。ID を読めない要素と読めない `inputId` を、入力バリデーションが止めるようにした（UX-424。方式の指定 `specifications.yaml` も）（[ファイル体系](file-system-plan.md)「ステップ 6 で決まったこと・変えたこと」） | 進み具合のページのタスクが 100 件から 101 件（6-3 の 1 件を足して、すべて済み）。生成物（`design/**/final/**`・`app/`）と検証結果は、1 バイトも変わらない |
 | 2026-12-07 | ステップ 6-4: 検証結果（`composed/`）の名前を、段ごとに `input-check.yaml`（入力バリデーションの結果）と `review.yaml`（段の全体の検査の結果）に揃えた（基本設計の `composed/final.yaml` → `composed/review.yaml`、基本設計・詳細設計の `composed/documents/input-check.yaml` → `composed/input-check.yaml`。`documents/` のフォルダは無くした）。テーマの入力バリデーション（`application-theme-input-gate`）を、詳細設計の入力バリデーション（`detail-document-input-gate`）にまとめた（検証結果 `composed/appearance/input-check.yaml` は無くした）。プログラム設計の変換定義だけが使う定義（規則ライブラリ `process-records` と、生成入力のビュー 8 本）を、`.yde/{transforms,views}/design/program/` へ移した。定義の `id` と、生成物のレコードの ID は変えていない。依存マップの箱「Java 型の対応」「画面テーマ」を、列「詳細設計」へ移した（[ファイル体系](file-system-plan.md)「ステップ 6 で決まったこと・変えたこと」） | 変換定義が 43 本から 42 本。ファイル単位の生成グラフの箱が 54 から 53。進み具合のページのタスクが 101 件から 127 件（6-4 の 17 件を追加して済み。まだ済んでいない 9 件を追加した: プログラム設計が基本設計のメッセージを直接読む 6 本、詳細設計の入力の置き場所 2 件、ステップ 7 の 1 件）。目標の形になった箱は 51 から 45（残りの 6 は、形は目標どおりで、読む元か置き場所が残る）。依存マップは、基本設計と詳細設計の間の「内容を読む」線が 47 本から 48 本、「後ろの工程を読む線」が 1 本から 0 本。生成物は、検証結果の場所だけが変わり（内容は同じ）、`design/**/final/**`・`app/` は 1 バイトも変わらない。既存の挙動の変更: テーマ・画面のクラスの追加の入力エラーが、詳細設計のどの部分生成でも止まる。テーマだけを作る部分生成も、詳細設計のほかの入力ファイルの入力エラーで止まる |
+| 2026-12-09 | ステップ 6-6: 詳細設計の人が書く入力（7 ファイル）を、基本設計と同じ 2 つの役割の 2 ファイルにまとめた。全体の方針指定 `design/detail/inputs/policies.yaml`（先頭は `inputId: INPUT-detail-policies`。セクションは、方式の指定 `specifications`・画面のクラスの追加 `additions`・型対応表 `sqlTypes`・Java の型対応 `javaTypes`・画面デザイン台帳 `theme`）と、個別のオーバーライド `design/detail/inputs/decisions.yaml`（レコードへのオーバーライド `decisions` と、索引の追加 `indexes`）。フォルダ `tables/`・`application/`・`appearance/` と `specifications.yaml` は削除した。レコードの ID と内容は変えていない。スキーマは 7 本から 2 本（`detail-policies`・`detail-decisions`）、入力のビューは 10 本から 5 本。Java の型対応のファイルの検証を、入力バリデーション `detail-document-input-gate` にまとめた（下の「詳細設計の人が書く入力」。[ファイル体系](file-system-plan.md)「ステップ 6 で決まったこと・変えたこと」） | 生成物（`design/**/final/**`・`design/**/composed/**`・`design/detail/reports/`・`app/`）は、1 バイトも変わらない。変換定義は 42 本のまま。進み具合のページのタスクが 127 件から 131 件（仮の 2 件を、6-6 の 6 件に置き換えて済み。済んだタスクは 118 件から 124 件）、目標の形になった箱が 45 から 47（51 のうち）。理想のファイル体系の「まとめ直す」が 2 から 0。ファイル単位の生成グラフの人の入力が 10 から 5。既存の挙動の変更: まとめる前の場所のファイルは、読まれないファイルとして止まる。セクションは省けない（無いときは `[]`）。Java の型対応の入力エラーが、詳細設計のどの部分生成でも止まる。索引の追加と型対応表の、省いたセクション・一覧でない値を、入力バリデーションが、入力の場所を示して止める |
 
 ## 進め方
 
@@ -276,11 +277,11 @@ ID 付きレコードについて決めたこと:
 | 属性 | 理由 |
 |---|---|
 | レコードの ID（`id`） | ほかのレコードが、ID で参照している。名前を変えても、ID は変えない |
-| 出どころ（`source`・`entity`・`item`・`table`・`originalName`・`addedBy`） | どの基本設計のレコード・方式の指定から作ったかの記録で、設計の決定ではない |
+| 生成元（`source`・`entity`・`item`・`table`・`originalName`・`addedBy`） | どの基本設計のレコード・方式の指定から作ったかの記録で、設計の決定ではない |
 | 並び（`seq`） | 業務モデルと導出の順で決まる |
 | 基本設計から届く値（カラムの `base`・`maxLength`・`default`） | 項目の型と制約である。詳細設計で変えると、基本設計・画面・Service と食い違う。基本設計の項目（`FLD-`）へのオーバーライドか、業務モデルを直す |
 | テーブルの構成（テーブルの `kind`・`parent`・`columns`・`indexes`・`foreignKeys`、カラムの `role`・`primaryKey`・`referencesTable`・`referencesColumn`、外部キーの `columns`・`referencesTable`） | エンティティの形・識別項目・参照（業務の事実）から決まる。変えると、テーブルアクセスと合わなくなる |
-| 索引の `table`・`source`・`reason`、型対応表の行の `type`・`description` | 人が書いた行（台帳の索引・型対応表）は、そのファイル（`tables/ledger.yaml`・`tables/sql-types.yaml`）を直す |
+| 索引の `table`・`source`・`reason`、型対応表の行の `type`・`description` | 人が書いた行（追加した索引・型対応表）は、その入力（`decisions.yaml` の `indexes`・`policies.yaml` の `sqlTypes`）を直す |
 | 状態の遷移、定数（`ENC-`）の名前、名称 | 遷移は業務の事実。定数の名前は、そのままテーブルに保存する値になる。名称は、基本設計から届く |
 
 残すかどうかを迷って、置き換えられる側に残した属性（オーナーの確認待ち）: テーブルとカラムの `label`・カラムの `description`（明細テーブルと、詳細設計で追加したカラムの名前は、詳細設計にしか無い。
@@ -292,7 +293,7 @@ ID 付きレコードについて決めたこと:
 | 入力 | 止める検査 | エラーの場所と文面 |
 |---|---|---|
 | ID の形が違う（`DCOR-001` など）・ID が文字でない（`id: [DDEC-900]`）・同じ ID が 2 つ・対象にできない種類の ID（知らない接頭辞。`ENC-`・基本設計の `ENT-` など）・一覧のキーが違う（`corrections`）・`set` に無いキー | 入力バリデーション `detail-document-input-gate` の、ファイル全体の検証（スキーマ `detail-decisions`。ID の形 `^DDEC-\S+$`・条件 `text-id`・`no-dcor-id`・対象の形・`unknownFields: error`） | 書いたファイルと場所（`design/detail/inputs/decisions.yaml:[decisions, n, …]`）。`DCOR-` の ID は、「DDEC-… で書きます」を添える |
-| テーブルの種類の、レコードの ID・出どころ・並び・基本設計から届く値（`source`・`seq`・`maxLength` など） | 同上（`set` に無いキーとして止まり、条件 `table-keeps-identity`・`table-keeps-basic-values` が、直す場所を示す） | 同上 |
+| テーブルの種類の、レコードの ID・生成元・並び・基本設計から届く値（`source`・`seq`・`maxLength` など） | 同上（`set` に無いキーとして止まり、条件 `table-keeps-identity`・`table-keeps-basic-values` が、直す場所を示す） | 同上 |
 | 対象の種類に合わないキー（`TBL-` に `sqlType`、`FK-` に `columns`、`SES-` に `class` など。ほかの種類では書けるキー） | 同上（スキーマ `detail-decisions` の、種類ごとの条件 `set-fits-<種類>`。その種類で置き換えられないキーが、`set` に無いことを求める）。テーブルの種類でない種類（`ENM-`〜`SES-`）は、その種類のレコードを作る変換定義も、置き換えられるキーの一覧で検査する（入力バリデーションが先に止めるので、通常は届かない） | `design/detail/inputs/decisions.yaml:[decisions, n]: オーバーライド DDEC-… の set に、…（XXX-）では置き換えられない属性があります。…で置き換えられるのは、…です` |
 | 値の種類の誤り（文字で書く値の配列・マップ・数・真偽値、真偽値で書く `notNull`・`unique` の文字・数・配列・マップ。`notNull: maybe`・`name: [a, b]` など）と、空の `set`（`set: {}`） | 同上（`set` の項目の型 boolean と、条件 `text-set-<キー>`・`flag-set-<キー>`・`set-not-empty`） | `design/detail/inputs/decisions.yaml:[decisions, n, set, notNull]: 「NOT NULL」は真偽値である必要があります（現在値: maybe）`、`…[decisions, n]: オーバーライド DDEC-… の名前（set.name）は、文字で書きます…`、`…の set が空です。置き換える属性を 1 つ以上書きます…` |
 | 存在しない対象（`COL-todo.nothing` など） | その種類のレコードを作る変換定義の `$compose`（テーブルの種類は `detail-tables`） | `…: 変更対象「…」が今回の導出・追加にありません（根拠: DDEC-…）` |
@@ -300,26 +301,72 @@ ID 付きレコードについて決めたこと:
 | テーブルの種類の、値の中身の誤り（選択肢に無い値 `onDelete: wrong`）と、存在しない参照先（`sqlType: SQL-nothing`・索引の `columns` の `COL-nothing`） | 確定の後の検証 `system-final`（オーバーライドの後のテーブルのレコードを、スキーマ `detail-table-list` と ID 参照で検証する） | `system-final.input: … design/detail/final/tables.yaml:[…]` |
 | Java の型と合わない SQL の型（`SQL-boolean` に `sql: VARCHAR`）・カラム名の重なり | 行モデルのプログラム設計 `application-data-model` の検証 | `application-data-model: …` |
 
-- 入力バリデーションは、詳細設計のレコードを作る定義すべてと、テーマを確定する定義（`application-theme`）が依存するので、部分生成（例 `generate <ws> detail-session`）でも止まる
-  （検証結果は `design/detail/composed/input-check.yaml`。テーマ・画面のクラスの追加の入力エラーも、ここで止まる。ステップ 6-4）。`system-final` は、全体の生成と、`system-final` を含む部分生成で実行される。
+- 入力バリデーションは、詳細設計のレコードを作る定義すべてと、テーマ・Java の型対応を確定する定義（`application-theme`・`application-java-types`）が依存するので、部分生成（例 `generate <ws> detail-session`）でも止まる
+  （検証結果は `design/detail/composed/input-check.yaml`。テーマ・画面のクラスの追加の入力エラーも、ここで止まる。ステップ 6-4。Java の型対応の入力エラーも、ここで止まる。ステップ 6-6）。`system-final` は、全体の生成と、`system-final` を含む部分生成で実行される。
 - `set` は、すべての種類のキーを並べた 1 つの object（`unknownFields: error`）で、種類ごとの絞り込みは、スキーマの条件（`set-fits-<種類>`）で書く。入力のスキーマだけで決まるので、`set` のキー・値の種類・空の `set`・ID と対象の形は、`./yde validate` でも、どの部分生成でも、同じ範囲が指摘される（基本設計のオーバーライドと同じ形）。
   対象の種類を増やすとき・置き換えられる属性を増やすときは、`set` の項目と、その種類の条件 `set-fits-<種類>`（ほかの種類の条件の「書けないキー」の一覧にも、増やしたキーを書く）と、値の種類の条件（`text-set-<キー>`・`flag-set-<キー>`）を一緒に直す。
 - ID を読めない要素（`id` が文字でない）は、1 件ずつ読むビューの行にならないので、ファイル全体の検証で止める。`inputId` を読めないと、ファイル全体の検証が行われないので、検査で止める（UX-424。基本設計の UX-411 と同じ対処）。
-  方式の指定（`design/detail/inputs/specifications.yaml`。`DSPC-`。先頭は `inputId: INPUT-detail-specifications`）も、同じ 2 つで止める（スキーマ `detail-specifications` の条件 `text-id`・`text-rule`・`text-target`・`text-reason`）。
-- 入力のフォルダ（`design/detail/inputs/`）にある、どの定義も読まないファイル（古い場所の `tables/corrections.yaml`・名前を書き間違えたファイル・分けたファイル）は、受け皿のスキーマ `detail-unread-inputs` に一致して、必ずエラーになる
+  方式の指定（`design/detail/inputs/policies.yaml` の `specifications`。`DSPC-`）も、同じ 2 つで止める（スキーマ `detail-policies` の条件 `text-id`・`text-rule`・`text-target`・`text-reason`）。
+- 入力のフォルダ（`design/detail/inputs/`）にある、どの定義も読まないファイル（古い場所の `tables/corrections.yaml`・ステップ 6-6 でまとめる前の場所のファイル・名前を書き間違えたファイル・分けたファイル）は、受け皿のスキーマ `detail-unread-inputs` に一致して、必ずエラーになる
   （`./yde validate` が、ファイルの場所を示す）。生成は、入力バリデーションの検査が、そこに書かれた ID（`inputId` と、一覧の要素の `id`）ごとに止める
   （`detail-document-input-gate: 詳細設計の入力のフォルダ（design/detail/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID DCOR-001）…`）。
   ID を 1 つも持たないファイルは、生成では止められない（検査が読むビューの行は、ID で決まる。`./yde validate` は指摘する）。プログラム設計（`design/program/inputs/`。スキーマ `program-unread-inputs`。`application-input-gate`）も同じ。
   正しい入力のファイルには、それぞれのスキーマが先に一致する（スキーマは、スキーマのファイルの場所の順で、最初に一致したものが付く）。入力のファイルを増やすときは、そのスキーマを、受け皿より前に並ぶ名前で書く。
 - 2 ファイルの `inputId` を入れ替えると、ファイル全体を読むビューの行はあるが、どちらのファイルも読めていない。検査は、行があるかではなく、そのファイルから読めたか（列 `record` の `inputId`）を見て止める。
-- ほかの人が書く入力（詳細設計項目台帳 `tables/ledger.yaml`・型対応表 `tables/sql-types.yaml`・Java の型対応 `application/java-types.yaml`・画面デザイン台帳 `appearance/theme.yaml`・画面のクラスの追加 `appearance/classes.yaml`、
-  プログラム設計の `settings.yaml`）も、先頭の `inputId` を読めない（別の値・配列・ファイルが無い）と、入力バリデーションの検査が、ファイルと、書く `inputId` を示して止める（UX-426）。
-  詳細設計の 5 ファイルは `detail-document-input-gate`、`settings.yaml` は `application-input-gate` が検査する
-  （ステップ 6-4 で、画面デザイン台帳と画面のクラスの追加を検査していた `application-theme-input-gate` を、`detail-document-input-gate` にまとめた。文面は、先頭の定義の ID のほかは同じ）。
-  ID が文字でない要素は、画面のクラスの追加（`DCSS-`）はファイル全体の検証（条件 `text-id`）が、台帳の索引と型対応表の行は `detail-document-input-gate` の検査が止める（`./yde validate` は、条件 `text-id` が指摘する）。
-  台帳と型対応表は、参照先（テーブル・カラム・論理型のレコード）が生成の途中でできるので、入力バリデーションでは、ファイル全体をスキーマで検証できない（内容は、テーブルのレコードになった後で、`system-final` が検証する）。
+- 全体の方針指定（`design/detail/inputs/policies.yaml`）と、プログラム設計の `settings.yaml` も、先頭の `inputId` を読めない（別の値・配列・ファイルが無い）と、
+  入力バリデーションの検査が、ファイルと、書く `inputId` を示して止める（UX-426）。詳細設計の 2 ファイルは `detail-document-input-gate`、`settings.yaml` は `application-input-gate` が検査する。
+  セクションごとの決まりは、下の「詳細設計の人が書く入力」にある。
 - テーブル設計書のビュー（概要・カラム一覧・索引・外部キー）と型対応表のビューの「オーバーライド」の列（オーバーライドからの参照を逆にたどる）は、削除した。対象は文字で、参照ではないためである。
   適用したオーバーライドは、詳細設計項目一覧（`design/detail/final/tables.yaml`）の `decisions` に残る。
+
+### 詳細設計の人が書く入力（ステップ 6-6。2026-12-09）
+
+詳細設計で人が書く入力は、基本設計と同じ 2 つの役割の 2 ファイルである（ステップ 6-6 で、7 ファイルをまとめた。レコードの ID と内容は変えていない）。
+この節が、ファイル・セクション・検査の段の正である。
+
+| ファイル（先頭の `inputId`） | セクション | 中身 | 読む変換定義 |
+|---|---|---|---|
+| `design/detail/inputs/policies.yaml`（`INPUT-detail-policies`。全体の方針指定） | `specifications` | 方式の指定（`DSPC-`。いまは論理削除 `soft-delete`） | `detail-tables` |
+| 同上 | `additions` | 画面のクラスの追加（`DCSS-`） | `detail-screen-styles` |
+| 同上 | `sqlTypes` | 型対応表（論理型 → SQL。行は `SQL-…` のレコードになる） | `detail-tables` |
+| 同上 | `javaTypes`（`mappings`・`reason`） | Java の型対応（基底の種類 → Java の型） | `application-java-types` |
+| 同上 | `theme`（`theme`・`reason`） | 画面デザイン台帳（配色・文字・余白・動き・出力方式） | `application-theme` |
+| `design/detail/inputs/decisions.yaml`（`INPUT-detail-decisions`。個別のオーバーライド） | `decisions` | レコードへのオーバーライド（`DDEC-`。対象の ID と `set`。上の節） | 対象の種類のレコードを作る変換定義 |
+| 同上 | `indexes` | 索引の追加（`IDX-`。業務モデルから導けない索引） | `detail-tables` |
+
+決まり:
+
+- セクションは、どれも省けない。一覧のセクション（`specifications`・`additions`・`decisions`・`indexes`）は、中身が無いときも、空の一覧 `[]` を書く
+  （スキーマの条件 `section-<キー>` が、`…のセクション（…）がありません。…が無いときも、…: [] と書きます` で止める）。`sqlTypes`・`javaTypes`・`theme` は、必須の項目である。
+  まとめる前は、ファイルを必ず置く決まりだった（ファイルが無いと、入力バリデーションが止めた）。キーを省いたものを「無い」と読むと、書き忘れ・消し忘れで、
+  方式の指定や索引が、何も言われずに適用されなくなるので、同じ強さの決まりにしてある。
+- 入力のファイルを、これ以上分けない・置き場所を増やさない。入力のフォルダにある、2 ファイル以外の YAML（まとめる前の場所のファイルも）は、読まれないファイルとして、検証と生成が止める（上の節の、受け皿のスキーマ `detail-unread-inputs`）。
+- スキーマは 2 本（`detail-policies`・`detail-decisions`）。セクションの中の形と条件は、まとめる前のスキーマと同じである。Java の型対応の行と、画面デザイン台帳の値の型は、
+  スキーマ `application-java-type-values`・`application-theme-values` の型を参照する。
+- 確定値（`APP-java-types`・`APP-theme`）の `source` は、まとめる前の入力の名前（`INPUT-application-java-types`・`INPUT-application-theme`）のままである
+  （変換定義に定数で書いてある。確定値と、それを読むプログラム設計・`app/` を変えないため。名前を直すかどうかは、UX-440）。
+
+検査の段（どの入力が、どこで止まるか。個別のオーバーライドの `decisions` は、上の節の表）:
+
+| 入力 | 止める検査 | エラーの場所と文面 |
+|---|---|---|
+| 先頭の `inputId` が決まった値でない・配列で書いた・ファイルが無い・2 ファイルの `inputId` の入れ替え | 入力バリデーション `detail-document-input-gate` の検査（`checks` の `$fail`。行があるかではなく、そのファイルから読めたかを見る） | `detail-document-input-gate: 全体の方針指定（design/detail/inputs/policies.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-policies にします…`（`decisions.yaml` は、上の節の表） |
+| セクションのキーを省いた・一覧やマップでない値（`null`・文字など）・直下の知らないキー（`mappings`・`reason`・まとめる前のキー） | 入力バリデーションの、ファイル全体の検証（スキーマ `detail-policies`・`detail-decisions`。条件 `section-<キー>`・必須・型・`unknownFields: error`） | `design/detail/inputs/policies.yaml:[]: 方式の指定のセクション（specifications）がありません。…`、`…policies.yaml:[sqlTypes]: 必須項目「型対応」が未設定です`、`…decisions.yaml:[indexes]: 「索引」は配列である必要があります` |
+| 方式の指定・画面のクラスの追加の、ID の形・文字でない ID・同じ ID・知らないキー・必須の不足・方式の選択肢・対象の形・クラス名の形 | 同上（項目の型・`pattern`・`unknownFields: error`・条件 `text-id` など） | `design/detail/inputs/policies.yaml:[specifications, n, …]`・`[additions, n, …]` |
+| Java の型対応の、知らないキー・基底の種類の誤りと重複・行の不足・名前の不一致・理由が無い | 同上（スキーマ `application-java-type-values` の「対応」の条件） | `design/detail/inputs/policies.yaml:[javaTypes, …]` |
+| 画面デザイン台帳の、色・単位・時間の形・出力方式・知らないキー・理由が無い | 同上（スキーマ `application-theme-values` の「テーマ」） | `design/detail/inputs/policies.yaml:[theme, theme, …]` |
+| 索引の追加・型対応表の、行の ID が文字でない（`id: [IDX-x]`・省略） | 入力バリデーションの検査（`checks` の `$fail`。`./yde validate` は、スキーマの条件 `text-id` が指摘する） | `detail-document-input-gate: 索引の追加（design/detail/inputs/decisions.yaml の indexes）の索引（索引名 …）の ID（id）は、文字で書きます…`、`…型対応表（design/detail/inputs/policies.yaml の sqlTypes）の行（SQL の型 …）の ID（id）は、文字で書きます…` |
+| 索引の追加・型対応表の、行の中身（選択肢に無い値・値の種類の誤り・存在しないカラム・論理型） | 確定の後の検証 `system-final`（テーブルのレコードになった後で、スキーマ `detail-table-list` と ID 参照で検証する）。`./yde validate` は、入力のファイルの場所で指摘する（ID の形・必須の不足・存在しないテーブルも。この 3 つは、生成では止まらない。まとめる前から同じ。UX-441） | `system-final.input: … design/detail/final/tables.yaml:[…]` |
+| 存在しない対象の方式の指定（`target: ENT-nothing`）・すでにあるクラスと同じ名前の追加 | その種類のレコードを作る変換定義（`detail-tables`・`detail-screen-styles`） | `detail-tables: …`・`detail-screen-styles: …` |
+
+- 入力バリデーションは、2 ファイルを、それぞれファイル全体としてスキーマで検証する。どのセクションの入力エラーも、`./yde validate` と、全体の生成と、詳細設計のどの部分生成でも止まる
+  （テーマだけ・Java の型対応だけを作る部分生成も、ほかのセクションの入力エラーで止まる）。
+- 索引の追加（`indexes`）と型対応表（`sqlTypes`）の行だけは、参照先のレコード（テーブル・カラム・論理型）が生成の途中でできるので、入力バリデーションでは、行の中身を検証しない
+  （検証に渡す文書では、この 2 つのセクションが一覧のときだけ、空の一覧にして渡す。変換定義 `detail-document-input-gate` の規則 `input-document`）。
+  行の中身は、テーブルのレコードになった後で、`system-final` が検証する（全体の生成と、`system-final` を含む部分生成）。この範囲は、まとめる前と同じである。
+- セクションを増やすときは、スキーマに項目（一覧なら、条件 `section-<キー>` も）を追加し、受け皿のスキーマ `detail-unread-inputs` が ID を拾うキーにも追加する。
+  参照先が生成の途中でできるセクションは、規則 `input-document` で検証から外し、行の ID の検査を追加する（外したままにすると、ID を読めない行が、黙って読まれなくなる）。
+
 
 ## 段階ごとのチェック方法
 

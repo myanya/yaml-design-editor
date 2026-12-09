@@ -1462,8 +1462,8 @@ class TodosFieldCorrectionsTest {
         val sections = Files.readString(dashboard)
         assertTrue("  - id: all\n" in sections)
         Files.writeString(dashboard, sections.replace("  - id: all\n", pickSection + "\n  - id: all\n"))
-        val types = dir.resolve("design/detail/inputs/tables/sql-types.yaml")
-        Files.writeString(types, Files.readString(types).trimEnd() + "\n" + pickSqlTypes + "\n")
+        val types = dir.resolve(TodosSysdevFiles.DETAIL_POLICIES)
+        Files.writeString(types, TodosSysdevFiles.withSqlTypes(Files.readString(types), pickSqlTypes))
         // 項目（FLD-）と、その項目へ書く入力（PRM-）を、同じ値に絞る（書く順は違えておく。どちらも、業務モデルの順に並ぶ）
         operationCorrections(dir, "[{id: BDEC-801, target: PRM-set-pick.level, set: {values: [MID, HIGH]}, reason: 項目に合わせる}]")
         val plan = plan(dir, "[{id: BDEC-900, target: FLD-pick.level, set: {values: [HIGH, MID]}, reason: 低は使わない}]", target = null)

@@ -35,7 +35,8 @@ Flyway は使わない。既存の列・制約の比較や変更・データ移�
 
 ## 型と出力単位の確定
 
-`design/detail/inputs/application/java-types.yaml` の方式を検査し、`design/detail/final/java-types.yaml` に確定する。
+全体の方針指定 `design/detail/inputs/policies.yaml` のセクション `javaTypes`（Java の型対応。ステップ 6-6 で、`application/java-types.yaml` からまとめた）を、
+詳細設計の入力バリデーション（`detail-document-input-gate`）が検証し、変換定義 `application-java-types` が `design/detail/final/java-types.yaml` に確定する。
 Form の設計と行モデルはこの同じ対応を読む。文字・ID・参照・区分は `String`、整数は `Long`、数は `BigDecimal`、真偽値は `Boolean`、日付は `LocalDate`。
 省略された値と `false`・`0` を区別するため、プリミティブ型へ変換しない。Form の配列は要素の型を使う。
 未知の基底型や対応表の不足を `String` で補わず、生成前の検査で止める。

@@ -7,8 +7,8 @@
 
 | 内容 | 人が書く場所 | 確定項目と利用先 |
 |---|---|---|
-| 配色・文字・余白・幅・動き・名前 | `design/detail/inputs/appearance/theme.yaml` | `final/application-theme.yaml` → 共通 CSS・業務画面・確認画面 |
-| コンポーネントと CSS の対応 | 画面コンポーネントのクラスは変換定義 `detail-screen-styles` が持つ。画面コンポーネントに無いクラスの追加は `inputs/appearance/classes.yaml`（ID は `DCSS-`）、宣言のオーバーライドは `inputs/decisions.yaml`（対象は `CSS-クラス名`、変更できるのは `applies`） | `final/screen-designs/styles.yaml`（クラス 1 つを 1 レコード `CSS-`。追加したクラスは `addedBy` に指定の ID を持つ）→ CSS |
+| 配色・文字・余白・幅・動き・名前 | `design/detail/inputs/policies.yaml` のセクション `theme`（画面デザイン台帳。ステップ 6-6 で、`appearance/theme.yaml` からまとめた） | `final/application-theme.yaml` → 共通 CSS・業務画面・確認画面 |
+| コンポーネントと CSS の対応 | 画面コンポーネントのクラスは変換定義 `detail-screen-styles` が持つ。画面コンポーネントに無いクラスの追加は `inputs/policies.yaml` のセクション `additions`（ID は `DCSS-`）、宣言のオーバーライドは `inputs/decisions.yaml`（対象は `CSS-クラス名`、変更できるのは `applies`） | `final/screen-designs/styles.yaml`（クラス 1 つを 1 レコード `CSS-`。追加したクラスは `addedBy` に指定の ID を持つ）→ CSS |
 | 入力欄・型・制約 | 基本設計から導出した画面設計と、詳細設計のオーバーライド・追加 | `design/detail/final/screen-designs/operations/` → `design/program/final/application-web-forms.yaml` → Form |
 | 入力エラーのメッセージ | 基本設計のメッセージ定義とオーバーライド・追加 | `design/basic/final/messages.yaml` → Form の検査と入力エラー表示 |
 

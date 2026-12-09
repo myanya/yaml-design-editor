@@ -1,17 +1,19 @@
 id: application-theme
 name: 画面デザイン台帳を確定する
 scope: design
+# 入力のファイル全体（design/detail/inputs/policies.yaml。画面デザイン台帳は、セクション theme）は、入力バリデーションが検証する
 dependsOn:
   - detail-document-input-gate
 output: design/detail/final/application-theme.yaml
 input:
-  $view: application-theme-ledger-input
+  $view: detail-policies
   $one: true
 build:
   id: APP-theme
   theme:
-    $copy: values.record.theme
-  source:
-    $copy: values.record.inputId
+    $copy: values.record.theme.theme
+  # 確定値の source は、2 ファイルにまとめる前の入力の名前のまま（ステップ 6-6。確定値と、それを読むプログラム設計・アプリを変えないため）。
+  # いまの入力は、全体の方針指定（先頭の inputId は INPUT-detail-policies）のセクション theme
+  source: INPUT-application-theme
   reason:
-    $copy: values.record.reason
+    $copy: values.record.theme.reason

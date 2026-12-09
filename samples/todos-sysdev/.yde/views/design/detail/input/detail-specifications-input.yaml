@@ -1,11 +1,11 @@
 id: detail-specifications-input
 name: 詳細設計の生成入力（方式の指定）
-description: 詳細設計の方式の指定を 1 件ずつ読む
+description: 詳細設計の方式の指定（DSPC-。design/detail/inputs/policies.yaml の specifications）を 1 件ずつ読む
 rows:
   idPattern: DSPC-*
   schemaIds:
-    - detail-specifications
+    - detail-policies
 columns:
   - label: specification
     path: .
-    fileGlob: design/detail/inputs/specifications.yaml
+    fileGlob: design/detail/inputs/policies.yaml

@@ -1,0 +1,27 @@
+id: UX-440
+title: todos-sysdev の生成物に、詳細設計の入力を 2 ファイルにまとめる前の名前が残っている（確定値の source の INPUT-application-java-types・INPUT-application-theme、DDL の先頭のコメントの「詳細設計項目台帳・補正一覧」）
+status: todo
+kind: spec
+origin_on: 2026-12-09
+origin: samples/todos-sysdev のステップ 6-6 で、詳細設計の人が書く入力（7 ファイル）を policies.yaml と decisions.yaml の 2 ファイルにまとめたとき（生成物を 1 バイトも変えない条件で進めたので、直していない）
+memo: |-
+  対象: samples/todos-sysdev。ステップ 6-6 で、Java の型対応（design/detail/inputs/application/java-types.yaml。inputId は INPUT-application-java-types）と
+  画面デザイン台帳（design/detail/inputs/appearance/theme.yaml。inputId は INPUT-application-theme）を、全体の方針指定 design/detail/inputs/policies.yaml
+  （inputId は INPUT-detail-policies）のセクション javaTypes・theme にまとめた。まとめる前の名前が、次の 3 か所に残っている。
+  (1) 確定値の source。design/detail/final/java-types.yaml（APP-java-types）の source: INPUT-application-java-types と、
+      design/detail/final/application-theme.yaml（APP-theme）の source: INPUT-application-theme。まとめる前は、入力の inputId をコピーしていた。
+      いまは、変換定義（.yde/transforms/design/detail/application-java-types.yaml・application-theme.yaml）に、同じ値を定数で書いて出している。
+      この ID のレコードは、もう無い（参照ではなく文字なので、検証は通る）。テーマの source は、design/program/final/application-web.yaml と
+      app/src/main/resources/web-model.json にも届いている。
+  (2) DDL のレポートの先頭のコメント（.yde/reports/design/detail/ddl.sql の 1 行目）。「テーブル設計書（詳細設計項目一覧・詳細設計項目台帳・型対応表・補正一覧（詳細設計））と
+      基本設計項目一覧・基本設計項目台帳から作る」。台帳は decisions.yaml の indexes（索引の追加）に、補正一覧は個別のオーバーライド（ステップ 6-3）になっている。
+      生成物 design/detail/reports/ddl/schema.sql と app/src/main/resources/schema.sql に、そのまま出る。
+  (3) テーブルの変換定義 detail-tables の、合成の生成元の名前（ledger・sql-types）。入力エラーの文面の根拠に出る
+      （例: 生成対象「IDX-…」が重複しています…（根拠: ledger（design/detail/inputs/decisions.yaml:(root)）））。生成物には出ない。
+  決めること（オーナーの確認）: 確定値の source を、いまの入力の inputId（INPUT-detail-policies）にするか、セクションまで示す形にするか、source を無くすか。
+  直すと、確定値 2 ファイルと application-web.yaml・app/ の 2 ファイルが変わる（内容は、この文字だけ）。
+  対応の候補: (1) は、変換定義の定数を直して、生成物を作り直す。(2) は、レポートのテンプレートの 1 行目を、いまの名前（詳細設計項目一覧・索引の追加・型対応表・個別のオーバーライド）に直す。
+  (3) は、生成元の名前を indexes・sqlTypes に直す（文面だけが変わる）。
+  確認の方法: grep で、INPUT-application-java-types・INPUT-application-theme・詳細設計項目台帳 を、samples/todos-sysdev の design/・app/・.yde/ から探した。
+features:
+  - C-21

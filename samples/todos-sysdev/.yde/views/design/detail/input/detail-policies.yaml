@@ -1,0 +1,11 @@
+id: detail-policies
+name: 詳細設計の全体の方針指定の入力（ファイル全体）
+description: >-
+  人が書く入力 design/detail/inputs/policies.yaml を、1 ファイルまとめて読む（入力バリデーションが、スキーマで検証する）。
+  型対応表（sqlTypes）・Java の型対応（javaTypes）・画面デザイン台帳（theme）は、セクションごとに 1 件なので、参照元の変換定義（detail-tables・application-java-types・application-theme）も、ここから読む
+rows:
+  idPattern: INPUT-detail-policies
+columns:
+  - label: record
+    path: .
+    fileGlob: design/detail/inputs/policies.yaml

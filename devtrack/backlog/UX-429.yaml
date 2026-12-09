@@ -6,7 +6,8 @@ origin_on: 2026-12-07
 origin: samples/todos-sysdev の、人が書く入力の inputId を読めないときの動き（UX-426）を直したとき
 memo: |-
   対象: 本体の生成（workspace の Generators.plan）。input のひな型の結果が「無い」になると、その定義を、エラーを追加せずに飛ばす（完了の扱いにもならない）。
-  再現（直す前の samples/todos-sysdev）: design/detail/inputs/application/java-types.yaml の先頭を inputId: [INPUT-application-java-types] にして ./yde generate。
+  再現（直す前の samples/todos-sysdev）: design/detail/inputs/application/java-types.yaml の先頭を inputId: [INPUT-application-java-types] にして ./yde generate
+  （このファイルは、ステップ 6-6 で design/detail/inputs/policies.yaml のセクション javaTypes にまとめた。application-java-types・application-theme の input は、いまも、ビュー detail-policies の $one）。
   結果: application-java-types（input は、ビューの $one の行を $validate に渡した結果）のエラーは出ない。errors には、後の定義の
   「detail-pages-operations: 依存先の生成が成功していません（application-java-types）」などが並ぶだけで、原因（どのファイルの、何が読めないか）が分からない。
   application-theme（input が $view … $one）・application-configuration も同じだった。

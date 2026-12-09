@@ -5,7 +5,7 @@ kind: usability
 origin_on: 2026-12-03
 origin: 選択肢を絞るオーバーライド（values）の独立レビュー（9f46afc..4e79d58）の指摘 B-4・C-8（試験用の業務モデルが、全体の生成で止まる原因の調査）
 memo: |-
-  対象: samples/todos-sysdev の詳細設計（テーブル）。列の SQL の型は、型対応表（design/detail/inputs/tables/sql-types.yaml）の SQL-論理型 を参照する。
+  対象: samples/todos-sysdev の詳細設計（テーブル）。列の SQL の型は、型対応表（design/detail/inputs/policies.yaml のセクション sqlTypes。ステップ 6-6 より前は design/detail/inputs/tables/sql-types.yaml）の SQL-論理型 を参照する。
   型対応表にあるのは、名前付きの型（SQL-common.…）と、SQL-text・SQL-boolean・SQL-seq・SQL-key・SQL-int だけで、名前の無い id・string・enum の型対応（SQL-id・SQL-string・SQL-enum）は無い。
   サンプルの業務モデルは、エンティティの項目に、名前付きの型だけを使っているので、いまは影響が無い。
   再現 1（子のテーブルを持つエンティティ）: 業務モデルに、項目を {key: id, type: id} と {key: marks, type: array, item: {type: object, fields: […]}} で書いたエンティティを足して、全体の generate を実行する。

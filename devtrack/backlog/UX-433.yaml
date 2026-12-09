@@ -1,17 +1,18 @@
 id: UX-433
-title: todos-sysdev の画面のクラスの追加（appearance/classes.yaml）で、クラス名（class）に配列を書くと、入力バリデーションでは止まらず、後の定義が、入力のファイルを示さない文面で止める
+title: todos-sysdev の画面のクラスの追加（detail の policies.yaml の additions）で、クラス名（class）に配列を書くと、入力バリデーションでは止まらず、後の定義が、入力のファイルを示さない文面で止める
 status: todo
 kind: usability
 origin_on: 2026-12-07
 origin: samples/todos-sysdev のステップ 6-4 で、テーマの入力バリデーションを detail-document-input-gate にまとめる前と後で、入力エラーの文面を比べたとき（まとめる前から同じ）
 memo: |-
-  対象: samples/todos-sysdev の design/detail/inputs/appearance/classes.yaml（画面のクラスの追加。スキーマ detail-appearance-classes）。
+  対象: samples/todos-sysdev の design/detail/inputs/policies.yaml のセクション additions（画面のクラスの追加。スキーマ detail-policies。
+  ステップ 6-6 より前は、design/detail/inputs/appearance/classes.yaml とスキーマ detail-appearance-classes。まとめた後も、止まり方と文面は同じ）。
   再現: additions の要素の classes の 1 件目を、class: [shell-header] と書いて ./yde generate。
   結果: 入力バリデーション（detail-document-input-gate。6-4 より前は application-theme-input-gate）は止めない。画面のクラスの対応表を作る定義が、次の文面で止める。
     detail-screen-styles.input: 変換「detail-screen-styles-input」の $compose（(root)）.additions[0].id は空でない文字で書きます
   入力のファイル・追加の ID（DCSS-001）・クラス名のどれも、文面に出ない。detail-screen-styles に依存しない部分生成（例 generate <ws> detail-session）では、止まらない。
-  期待する結果: 入力バリデーションが、ファイルと場所を示して止める（design/detail/inputs/appearance/classes.yaml:[additions, 0, classes, 0, class]: … 文字で書きます）。./yde validate も指摘する。
-  対応の候補: スキーマ detail-appearance-classes に、クラス名と宣言（class・applies）が文字であることの条件を追加する
+  期待する結果: 入力バリデーションが、ファイルと場所を示して止める（design/detail/inputs/policies.yaml:[additions, 0, classes, 0, class]: … 文字で書きます）。./yde validate も指摘する。
+  対応の候補: スキーマ detail-policies のセクション additions に、クラス名と宣言（class・applies）が文字であることの条件を追加する
   （個別のオーバーライドの text-set-<キー> と同じ書き方。条件の is）。ほかの文字で書く場所（reason）も、同じ条件にする。
   確認の方法: 作業用コピーで CLI の generate を、6-4 の前（HEAD df39bd6）と後の両方で実行した。文面は同じだった。
 features:

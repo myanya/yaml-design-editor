@@ -367,7 +367,7 @@ class TodosSysdevTest {
         assertTrue("  CONSTRAINT pk_todo_tags PRIMARY KEY (todo_id, seq)\n" in ddl, "主キーは主キーの順と制約名")
         assertTrue("CREATE UNIQUE INDEX ux_todo_tags_tag_id ON todo_tags (todo_id, tag_id);" in ddl, "配列の unique は一意の索引")
         assertTrue("CREATE INDEX ix_todo_category ON todo (category);" in ddl)
-        assertTrue("CREATE INDEX ix_todo_status_due_on ON todo (status, due_on);" in ddl, "人が書く詳細設計項目台帳の索引も")
+        assertTrue("CREATE INDEX ix_todo_status_due_on ON todo (status, due_on);" in ddl, "人が追加した索引（個別のオーバーライドの indexes）も")
         assertTrue("ALTER TABLE todo ADD CONSTRAINT fk_todo_category FOREIGN KEY (category) REFERENCES category (id);" in ddl, "外部キーはテーブルを作った後に追加する")
         assertTrue("ALTER TABLE todo_tags ADD CONSTRAINT fk_todo_tags_todo FOREIGN KEY (todo_id) REFERENCES todo (id) ON DELETE CASCADE;" in ddl)
         assertEquals(java.nio.file.Files.readString(root.resolve("design/detail/reports/ddl/schema.sql")), ddl, "サンプルの DDL は最新（report samples/todos-sysdev ddl で作り直す）")
@@ -397,17 +397,17 @@ class TodosSysdevTest {
             TodosSysdevFiles.copy(root, dir)
             java.nio.file.Files.copy(Path.of("test-fixtures/workspaces/todos-sysdev-shapes/shape-list.yaml"), dir.resolve(".yde/schemas/business/shape-list.yaml"))
             fun edit(path: String, change: (String) -> String) = dir.resolve(path).let { java.nio.file.Files.writeString(it, change(java.nio.file.Files.readString(it))) }
-            // 人が書くもの: 区分（基本設計項目台帳）・型対応表・業務モデルから導けない索引（降順を含む。詳細設計項目台帳）
+            // 人が書くもの: 区分（基本設計項目台帳）・型対応表（全体の方針指定の sqlTypes）・業務モデルから導けない索引（降順を含む。個別のオーバーライドの indexes）
             edit(TodosSysdevFiles.DECISIONS) {
                 it.trimEnd() + "\n" +
                     "  - {id: BDEC-shape, target: ENT-shape, set: {entityClass: CLS-transaction}, reason: 見本の区分}\n" +
                     "  - {id: BDEC-shape-spec, target: ENT-shape-spec, set: {entityClass: CLS-transaction}, reason: 見本の区分}\n"
             }
-            edit("design/detail/inputs/tables/sql-types.yaml") {
+            edit(TodosSysdevFiles.DETAIL_POLICIES) {
                 // 組込みの整数（SQL-int）は、サンプルの型対応表にある（方式が追加する項目「版」が使う）
-                it + "  - { seq: '92', id: SQL-shape-list.見本番号, type: TYP-shape-list.見本番号, sql: VARCHAR, literal: string }\n" +
+                TodosSysdevFiles.withSqlTypes(it, "  - { seq: '92', id: SQL-shape-list.見本番号, type: TYP-shape-list.見本番号, sql: VARCHAR, literal: string }\n" +
                     "  - { seq: '93', id: SQL-shape-list.仕様番号, type: TYP-shape-list.仕様番号, sql: VARCHAR, literal: string }\n" +
-                    "  - { seq: '94', id: SQL-number, type: TYP-number, sql: 'DECIMAL(10, 2)', literal: number }\n"
+                    "  - { seq: '94', id: SQL-number, type: TYP-number, sql: 'DECIMAL(10, 2)', literal: number }\n")
             }
             // 型対応表が値の出力方法を決める。空文字・0・false・「設定なし」は未設定と取り違えない
             edit(".yde/schemas/business/shape-list.yaml") {
@@ -425,7 +425,7 @@ class TodosSysdevTest {
                     # 参照
                 """.trimIndent().prependIndent("          ") + "\n")
             }
-            edit("design/detail/inputs/tables/ledger.yaml") {
+            edit(TodosSysdevFiles.DETAIL_DECISIONS) {
                 it + "  - { seq: '02', id: IDX-ix_shape_parts_qty, name: ix_shape_parts_qty, table: TBL-shape_parts, " +
                     "columns: [{ column: COL-shape_parts.code }, { column: COL-shape_parts.qty, order: desc }], reason: 部品コードごとに数量の多い順に並べるため }\n"
             }

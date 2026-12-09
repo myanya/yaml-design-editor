@@ -1,6 +1,6 @@
 id: table-definition-columns
 name: テーブル設計書（カラム一覧）
-description: カラムと確定した基本設計項目を読む。SQL の型のプレースホルダには利用箇所の確定値を渡す。型の継承と基本設計のオーバーライドをビューで計算し直さない。 詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml。対象 COL-）と台帳の追加は保存済みの確定値に含む（適用したオーバーライドは、詳細設計項目一覧の decisions に残る）。
+description: カラムと確定した基本設計項目を読む。SQL の型のプレースホルダには利用箇所の確定値を渡す。型の継承と基本設計のオーバーライドをビューで計算し直さない。 詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml。対象 COL-）と、方式の指定が追加したカラムは、保存済みの確定値に含む（適用したオーバーライドは、詳細設計項目一覧の decisions に残る）。
 params:
   - table
 rows:

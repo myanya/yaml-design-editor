@@ -3,7 +3,7 @@ name: 詳細設計項目一覧（画面のクラスと CSS の対応表）
 kind: document
 description: >-
   具体システムモデルの「画面のクラスと CSS の対応表」。CSS クラス 1 つを 1 レコード（CSS-）にする。配色・文字・余白は画面デザイン台帳の CSS 変数を使う。
-  追加したクラスは、追加した指定（design/detail/inputs/appearance/classes.yaml の DCSS-）を addedBy に持つ。
+  追加したクラスは、追加した指定（design/detail/inputs/policies.yaml の additions。DCSS-）を addedBy に持つ。
   オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、CSS の宣言（applies）。適用したオーバーライドは decisions に残る。
   生成物（.yde/transforms/design/detail/detail-screen-styles.yaml）で、手で直さない
 match: design/detail/final/screen-designs/styles.yaml

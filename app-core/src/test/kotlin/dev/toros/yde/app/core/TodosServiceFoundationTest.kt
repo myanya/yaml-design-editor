@@ -62,14 +62,12 @@ class TodosServiceFoundationTest {
     fun `状態型と例外と並び順の呼出名へのオーバーライドが生成値に届く`() {
         val input = store()
         // 状態の型への個別のオーバーライドは、項目の ID（型 ENM-・判定 ENG-）を対象にして、レコードへ直接適用する
-        put(input, "design/detail/inputs/decisions.yaml", raw("""
-            inputId: INPUT-detail-decisions
-            decisions:
-              - {id: DDEC-901, target: ENM-todo-lifecycle, set: {enum: TaskState}, reason: 検証}
-              - {id: DDEC-902, target: ENG-todo-ACTIVE, set: {method: isOpenTask}, reason: 検証}
-              - {id: DDEC-903, target: MTH-todo-task.maxSeq, set: {name: lastPosition}, reason: 検証}
-              - {id: DDEC-904, target: EXC-refused, set: {class: OperationRefused}, reason: 検証}
-        """.trimIndent()))
+        input.write(DocumentId(TodosSysdevFiles.DETAIL_DECISIONS), TodosSysdevFiles.detailDecisions(sample, listOf(
+            "{id: DDEC-901, target: ENM-todo-lifecycle, set: {enum: TaskState}, reason: 検証}",
+            "{id: DDEC-902, target: ENG-todo-ACTIVE, set: {method: isOpenTask}, reason: 検証}",
+            "{id: DDEC-903, target: MTH-todo-task.maxSeq, set: {name: lastPosition}, reason: 検証}",
+            "{id: DDEC-904, target: EXC-refused, set: {class: OperationRefused}, reason: 検証}",
+        )))
         val plan = Generators.plan(WorkspaceSession(input), setOf("application-runtime-model", "application-process-gate"))
         assertEquals(emptyList(), plan.errors)
         val runtime = raw(plan.outputs.single { it.generator == "application-runtime-model" }.text)

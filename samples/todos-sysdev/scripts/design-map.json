@@ -286,7 +286,7 @@
         "SYS-physical-derived",
         "SYS-physical-final"
       ],
-      "input": "design/detail/inputs/tables/"
+      "input": "design/detail/inputs/"
     },
     {
       "id": "tacc",
@@ -381,7 +381,7 @@
         "CSS-*",
         "SYS-detail-screen-styles"
       ],
-      "input": "design/detail/inputs/appearance/classes.yaml"
+      "input": "design/detail/inputs/policies.yaml"
     },
     {
       "id": "errh",
@@ -521,7 +521,7 @@
       "ids": [
         "APP-java-types"
       ],
-      "input": "design/detail/inputs/application/java-types.yaml"
+      "input": "design/detail/inputs/policies.yaml"
     },
     {
       "id": "conf",
@@ -548,7 +548,7 @@
       "ids": [
         "APP-theme"
       ],
-      "input": "design/detail/inputs/appearance/theme.yaml"
+      "input": "design/detail/inputs/policies.yaml"
     }
   ],
   "files": {
@@ -901,15 +901,13 @@
         "kind": "input",
         "label": [
           "詳細設計の入力",
-          "（型対応・オーバーライド・追加）"
+          "（方針指定・オーバーライド）"
         ],
         "members": [
-          "in:design/detail/inputs/tables/*.yaml",
-          "in:design/detail/inputs/application/java-types.yaml",
-          "in:design/detail/inputs/appearance/*.yaml",
-          "in:design/detail/inputs/decisions.yaml",
-          "in:design/detail/inputs/specifications.yaml"
-        ]
+          "in:design/detail/inputs/policies.yaml",
+          "in:design/detail/inputs/decisions.yaml"
+        ],
+        "note": "全体の方針指定（policies.yaml。方式の指定・画面のクラスの追加・型対応表・Java の型対応・画面デザイン台帳）と、個別のオーバーライド（decisions.yaml。レコードへのオーバーライドと、索引の追加）の 2 ファイルです（ステップ 6-6 で、7 ファイルをまとめました）。"
       },
       {
         "id": "d-tbl",
@@ -1052,7 +1050,7 @@
         "members": [
           "t:detail-screen-styles"
         ],
-        "note": "CSS クラス 1 つを 1 レコード（CSS-）にします。画面コンポーネントに対応するクラスは変換定義が持ち、画面コンポーネントに無いクラスは全体の指定（inputs/appearance/classes.yaml）で追加します（追加した指定の ID が addedBy に残ります）。オーバーライド（inputs/decisions.yaml）は、CSS の宣言を直接適用します。オーバーライド前のファイルと、確定の変換定義はありません。"
+        "note": "CSS クラス 1 つを 1 レコード（CSS-）にします。画面コンポーネントに対応するクラスは変換定義が持ち、画面コンポーネントに無いクラスは全体の方針指定（inputs/policies.yaml の additions）で追加します（追加した指定の ID が addedBy に残ります）。オーバーライド（inputs/decisions.yaml）は、CSS の宣言を直接適用します。オーバーライド前のファイルと、確定の変換定義はありません。"
       },
       {
         "id": "d-sty-view",
@@ -1841,16 +1839,13 @@
         "label": [
           "全体の方針指定"
         ],
-        "status": "merge",
+        "status": "same",
         "current": [
-          "in:design/detail/inputs/tables/sql-types.yaml",
-          "in:design/detail/inputs/application/java-types.yaml",
-          "in:design/detail/inputs/appearance/theme.yaml",
-          "in:design/detail/inputs/appearance/classes.yaml",
+          "in:design/detail/inputs/policies.yaml",
           "t:application-java-types",
           "t:application-theme"
         ],
-        "note": "型対応表（SQL・Java）とテーマ。詳細設計は、技術スタックの言葉で「何を作るか」を書くので、型の名前はここで決めます。完全修飾名やアクセサ名は、プログラム設計が決めます。いまは、型対応表（tables/sql-types.yaml）・Java の型対応（application/java-types.yaml）・テーマ（appearance/theme.yaml）・画面のクラスの追加（appearance/classes.yaml）の 4 ファイルです。置き場所と名前（方式の指定 specifications.yaml を含めて、基本設計と同じ 2 つの役割にどうまとめるか）は、まだ決めていません（「まとめ直す」のままにしてあります）。入力バリデーションは、detail-document-input-gate の 1 本です（ステップ 6-4 で、テーマの入力バリデーション application-theme-input-gate をまとめました）。"
+        "note": "同じ種類すべてに適用する方針（design/detail/inputs/policies.yaml）。方式の指定（DSPC-。いまは論理削除）、画面のクラスの追加（DCSS-）、型対応表（論理型 → SQL。SQL-）、Java の型対応、画面デザイン台帳（テーマ）を、セクションに分けて書きます（ステップ 6-6 で、5 ファイルをまとめました）。詳細設計は、技術スタックの言葉で「何を作るか」を書くので、型の名前はここで決めます。完全修飾名やアクセサ名は、プログラム設計が決めます。Java の型対応とテーマは、確定値（final/java-types.yaml・application-theme.yaml）にしてから、後の段が読みます。入力バリデーションは、detail-document-input-gate の 1 本です（ステップ 6-4 で、テーマの入力バリデーション application-theme-input-gate をまとめました）。"
       },
       {
         "id": "c-dec",
@@ -1861,13 +1856,11 @@
         "label": [
           "個別のオーバーライド"
         ],
-        "status": "merge",
+        "status": "same",
         "current": [
-          "in:design/detail/inputs/tables/ledger.yaml",
-          "in:design/detail/inputs/decisions.yaml",
-          "in:design/detail/inputs/specifications.yaml"
+          "in:design/detail/inputs/decisions.yaml"
         ],
-        "note": "索引の追加、リネーム、CSS コンポーネントの追加など。レコードへの個別のオーバーライドは、design/detail/inputs/decisions.yaml の 1 つの一覧にまとまりました（ID は DDEC-。対象の ID と置き換える値）。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも、ここに書きます（ステップ 6-3 で、tables/corrections.yaml と DCOR- を無くしました）。置き換えられる値は、対象の種類ごとに決まっています。テーブルの台帳（tables/ledger.yaml）と方式の指定（specifications.yaml）の置き場所と名前は、まだ決めていません（「まとめ直す」のままにしてあります）。"
+        "note": "特定の要素だけの決定（design/detail/inputs/decisions.yaml）。レコードへの個別のオーバーライド（ID は DDEC-。対象の ID と置き換える値）を、1 つの一覧に書きます。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも、ここに書きます（ステップ 6-3 で、tables/corrections.yaml と DCOR- を無くしました）。置き換えられる値は、対象の種類ごとに決まっています。業務モデルから導けない索引の追加（IDX-）も、このファイルのセクション indexes に書きます（ステップ 6-6 で、tables/ledger.yaml をまとめました）。"
       },
       {
         "id": "c-tbl",
@@ -2797,15 +2790,15 @@
         "layer": "detail",
         "lane": "in",
         "label": "全体の方針指定",
-        "files": "design/detail/inputs/（SQL と Java の型対応・テーマ）",
-        "count": 3
+        "files": "design/detail/inputs/policies.yaml（方式の指定・画面のクラスの追加・型対応表・Java の型対応・画面デザイン台帳）",
+        "count": 1
       },
       {
         "id": "d-dec",
         "layer": "detail",
         "lane": "in",
         "label": "個別のオーバーライド",
-        "files": "design/detail/inputs/（テーブルの台帳、レコードへのオーバーライド decisions.yaml）",
+        "files": "design/detail/inputs/decisions.yaml（レコードへのオーバーライド、索引の追加）",
         "count": 1
       },
       {
@@ -3765,7 +3758,7 @@
         "aspect": "making",
         "why": "詳細設計の全体の方針指定から、規則で項目を追加する・変える例（技術検証）。テーブルに削除の印を追加し、削除するを「印を立てる」に、参照元に条件を追加する",
         "done": {
-          "exists": "design/detail/inputs/specifications.yaml"
+          "exists": ".yde/views/design/detail/input/detail-specifications-input.yaml"
         }
       },
       {
@@ -4654,13 +4647,57 @@
       },
       {
         "target": "d-pol",
-        "subject": "design/detail/inputs/application/java-types.yaml ほか",
+        "subject": "design/detail/inputs/specifications.yaml",
         "action": "変える",
         "step": 6,
         "aspect": "place",
-        "why": "全体の方針指定（型対応表・Java の型対応・テーマ・画面のクラスの追加・方式の指定）の置き場所と名前を整理する。詳細設計の入力（7 ファイル）を、基本設計と同じ 2 つの役割にどうまとめるかは、オーナーに確認中（未着手。完了条件は仮で、プログラム設計の名前のフォルダ design/detail/inputs/application/ が無くなること。まとめ方が決まったら、条件を直す）",
+        "why": "全体の方針指定を 1 ファイル（design/detail/inputs/policies.yaml）にまとめる（ステップ 6-6）。方式の指定は、セクション specifications",
+        "done": {
+          "missing": "design/detail/inputs/specifications.yaml"
+        }
+      },
+      {
+        "target": "d-pol",
+        "subject": "design/detail/inputs/appearance/classes.yaml",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "全体の方針指定を 1 ファイル（design/detail/inputs/policies.yaml）にまとめる（ステップ 6-6）。画面のクラスの追加は、セクション additions",
+        "done": {
+          "missing": "design/detail/inputs/appearance/classes.yaml"
+        }
+      },
+      {
+        "target": "d-pol",
+        "subject": "design/detail/inputs/tables/sql-types.yaml",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "全体の方針指定を 1 ファイル（design/detail/inputs/policies.yaml）にまとめる（ステップ 6-6）。型対応表（論理型 → SQL）は、セクション sqlTypes",
+        "done": {
+          "missing": "design/detail/inputs/tables/sql-types.yaml"
+        }
+      },
+      {
+        "target": "d-pol",
+        "subject": "design/detail/inputs/application/java-types.yaml",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "全体の方針指定を 1 ファイル（design/detail/inputs/policies.yaml）にまとめる（ステップ 6-6）。Java の型対応は、セクション javaTypes（プログラム設計の名前のフォルダ application/ は無くなる）",
         "done": {
           "missing": "design/detail/inputs/application"
+        }
+      },
+      {
+        "target": "d-pol",
+        "subject": "design/detail/inputs/appearance/theme.yaml",
+        "action": "変える",
+        "step": 6,
+        "aspect": "place",
+        "why": "全体の方針指定を 1 ファイル（design/detail/inputs/policies.yaml）にまとめる（ステップ 6-6）。画面デザイン台帳（テーマ）は、セクション theme",
+        "done": {
+          "missing": "design/detail/inputs/appearance"
         }
       },
       {
@@ -4669,9 +4706,9 @@
         "action": "変える",
         "step": 6,
         "aspect": "place",
-        "why": "テーブルの台帳（索引の追加）の置き場所と名前を整理する。詳細設計の入力（7 ファイル）のまとめ方は、オーナーに確認中（未着手。完了条件は仮で、tables/ledger.yaml が無くなること。まとめ方が決まったら、条件を直す）",
+        "why": "索引の追加を、個別のオーバーライドのファイル（design/detail/inputs/decisions.yaml）のセクション indexes にまとめる（ステップ 6-6。フォルダ tables/ は無くなる）",
         "done": {
-          "missing": "design/detail/inputs/tables/ledger.yaml"
+          "missing": "design/detail/inputs/tables"
         }
       },
       {

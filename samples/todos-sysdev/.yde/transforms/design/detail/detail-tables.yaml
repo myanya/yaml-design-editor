@@ -1,14 +1,14 @@
 id: detail-tables
 name: 詳細設計項目一覧（テーブル）
 description: >-
-  変換定義は 1 本で、個別のオーバーライド（design/detail/inputs/decisions.yaml のうち、対象がテーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL- のもの）と、索引の追加（台帳）・型対応表（design/detail/inputs/tables/）をレコードへ直接適用して確定する（オーバーライド前のファイルは作らない。ADR-0042）。
+  変換定義は 1 本で、個別のオーバーライド（design/detail/inputs/decisions.yaml のうち、対象がテーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL- のもの）と、索引の追加（同じファイルの indexes）・型対応表（design/detail/inputs/policies.yaml の sqlTypes）をレコードへ直接適用して確定する（オーバーライド前のファイルは作らない。ADR-0042）。
   基本設計のレコード（エンティティ・項目・論理型）から、テーブル・カラム・索引・外部キーの設計項目を 1 本の一覧にする。持つのは、詳細設計にだけ出てくるもの （テーブル名・カラム名・主キーの順と名前・型対応への参照・親のキーと並び順・索引・外部キー）と、次の段（行モデルのプログラム設計）が要るので渡すもの（基底の種類・最大の長さ・初期値）。名称・必須・論理型・選択肢は
   導出元（基本設計項目一覧のエンティティ・項目・論理型）を参照でたどって読む（テーブル設計書のビューと DDL のレポート）。 業務モデルの形からテーブルへのマッピング方法（深さによらない）: エンティティ型 → 主のテーブル（子エンティティは、親の ID
   と、親の中の位置＝配列なら並び順・マップならキー）・ 配列とマップの項目 → 明細テーブル（親のキー＋並び順かキーが主キー。行の中の配列・マップは、さらに下の明細テーブルで、親への外部キーは複合）・ 名前の有無によらない object（エンティティでない）→
   埋め込み（中の項目を 親のキー_項目 のカラムに）・要素が名前の無い配列・マップの配列とマップは テーブルにできない形（対応の検査が指摘する）。 テーブルは TBL-テーブル名、カラムは COL-テーブル名.カラム名、索引は IDX-索引名、外部キーは
-  FK-制約名。テーブル名はエンティティ型のスネーク、明細は 親のテーブル名_項目、 カラム名は項目のキー（SQL の予約語は末尾に _）。SQL の型は型対応表（design/detail/inputs/tables/sql-types.yaml）の SQL-論理型 を参照する。
+  FK-制約名。テーブル名はエンティティ型のスネーク、明細は 親のテーブル名_項目、 カラム名は項目のキー（SQL の予約語は末尾に _）。SQL の型は型対応表（design/detail/inputs/policies.yaml の sqlTypes）の SQL-論理型 を参照する。
   外部キーは、親エンティティへ 1 つ（親の主キーのカラムの組。親の行を削除したら一緒に削除する）と、参照のカラムごとに 1 つ（削除したときの動きは指定しない）。 索引は、配列の「同じものは 1 度だけ」（親のキーと要素・比べる項目の一意の索引）と、子エンティティの親の
-  ID（1 件・マップは一意）と、 外部キーのカラム（主キーの先頭のカラムは主キーの索引で足りるので除く）に張る。業務モデルから導けない索引は、人が書く詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）に書く
+  ID（1 件・マップは一意）と、 外部キーのカラム（主キーの先頭のカラムは主キーの索引で足りるので除く）に張る。業務モデルから導けない索引は、人が書く索引の追加（design/detail/inputs/decisions.yaml の indexes）に書く
 scope: business
 dependsOn:
   - basic-types
@@ -41,11 +41,12 @@ output: design/detail/final/tables.yaml
 build:
   $apply: physical
   $with:
+    # 索引の追加（個別のオーバーライドのファイルの indexes）と、型対応表（全体の方針指定のファイルの sqlTypes）。どちらも、ファイル全体を 1 件で読む
     ledger:
-      $view: detail-ledger-input
+      $view: detail-decisions
       $one: true
     types:
-      $view: detail-sql-types-input
+      $view: detail-policies
       $one: true
     document:
       tables:
@@ -587,7 +588,7 @@ rules:
                     document:
                       $copy: .
                       $of: document
-                - $each: values.record.mappings
+                - $each: values.record.sqlTypes
                   $of: types
                   $build:
                     id:
@@ -596,7 +597,7 @@ rules:
                       $copy: .
                     source:
                       id: sql-types
-                      document: design/detail/inputs/tables/sql-types.yaml
+                      document: design/detail/inputs/policies.yaml
             additions:
               $each: values.record.indexes
               $of: ledger
@@ -607,7 +608,7 @@ rules:
                   $copy: .
                 source:
                   id: ledger
-                  document: design/detail/inputs/tables/ledger.yaml
+                  document: design/detail/inputs/decisions.yaml
             changes:
               $concat:
                 # 個別のオーバーライド（design/detail/inputs/decisions.yaml）のうち、テーブル・カラム・索引・外部キー・型対応表の行を対象にするもの。
@@ -1150,7 +1151,7 @@ rules:
           id:
             $copy: id
             $of: specification
-          document: design/detail/inputs/specifications.yaml
+          document: design/detail/inputs/policies.yaml
   - id: unmatched-specification
     with:
       - specification

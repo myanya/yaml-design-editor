@@ -1,0 +1,32 @@
+id: UX-441
+title: todos-sysdev の索引の追加（decisions.yaml の indexes）と型対応表（policies.yaml の sqlTypes）の行の中身の一部が、生成では止まらない（./yde validate だけが指摘するか、どこも指摘しない）
+status: todo
+kind: usability
+origin_on: 2026-12-09
+origin: samples/todos-sysdev のステップ 6-6 で、詳細設計の入力を 2 ファイルにまとめる前と後で、入力エラーの止まり方を比べたとき（まとめる前から同じ）
+memo: |-
+  対象: samples/todos-sysdev の design/detail/inputs/decisions.yaml のセクション indexes（索引の追加。ステップ 6-6 より前は tables/ledger.yaml）と、
+  design/detail/inputs/policies.yaml のセクション sqlTypes（型対応表。前は tables/sql-types.yaml）。
+  この 2 つのセクションの行は、参照先のレコード（テーブル・カラム・論理型）が生成の途中でできるので、入力バリデーション（detail-document-input-gate）では、行の中身を検証しない
+  （検証に渡す文書では、空の一覧にする）。行の中身は、テーブルのレコード（design/detail/final/tables.yaml）になった後で、確定の後の検証（system-final）が検証する。
+  そのため、テーブルのレコードに届かない誤り・届いても検証されない誤りが、生成では止まらない。
+  再現と結果（作業用コピーで、./yde validate と ./yde generate を実行した。まとめる前の 59978bb でも、同じ結果）:
+  - 索引の ID の形が違う（id: IDX-Bad）: validate は指摘する（形式に一致していません）。generate は errors: [] で通る。
+  - 索引の理由が無い（reason を消す）・カラムが無い（columns を消す）: validate は指摘する（必須項目が未設定）。generate は errors: [] で通る。
+  - 索引のテーブルが存在しない（table: TBL-nothing）: validate は指摘する（参照を解決できません）。generate は errors: [] で通る（その索引は、どのテーブルにも付かず、黙って消える）。
+  - 索引・型対応表の行に、知らないキーを書く（foo: 1）: validate も generate も指摘しない（行のスキーマが、知らないキーを止めていない）。
+  - 索引の ID を省く: generate は、テーブルの変換定義が、入力のファイルを示さない文面で止める（detail-tables: 変換「detail-tables」の $compose（(root)）.additions[1].id は空でない文字で書きます）。
+    detail-tables を含まない部分生成（例 generate <ws> detail-session）では、止まらない（ID を配列で書いたときは、入力バリデーションの検査が止める）。
+  - 型対応表を空の一覧にする（sqlTypes: []）: validate と入力バリデーションは通る。全体の生成は、テーブルの変換定義が、分かりにくい文面で止める
+    （detail-tables: 変換「detail-tables」の $compose（tables[3].changes[0].set.columns[1]）.changes[0].set には変更する属性を書きます）。
+  止まるもの（参考）: 選択肢に無い値（literal・並び）・真偽値でない unique・存在しないカラム・論理型は、system-final が、確定値の場所（design/detail/final/tables.yaml:[…]）で止める。
+  期待する結果: どれも、入力のファイルと場所を示して、生成が止まる（部分生成でも）。
+  対応の候補: 入力バリデーションで、参照（table・column・type）だけを外して、行の残りの中身（ID の形・必須・知らないキー・選択肢）をスキーマで検証する
+  （参照の項目を除いた行のスキーマを別に用意するか、検証に渡す文書から参照の項目だけを落とす）。存在しないテーブルは、テーブルの変換定義の $compose の対象の検査で止める。
+  型対応表の行が 1 件も無いことは、スキーマの minItems か条件で止める。行のスキーマに unknownFields: error を付ける。
+  確認の方法: 作業用コピーで CLI の validate・generate・部分生成（detail-session）を、まとめる前（59978bb）と後の両方で実行して比べた。
+features:
+  - C-21
+related:
+  - UX-433
+  - UX-427

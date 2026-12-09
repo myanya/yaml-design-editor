@@ -1,12 +1,11 @@
 # ファイル体系の全体と、いまのファイルをどうするか
 
-状態: **進行中（ステップ 1〜6-4 が済み。2026-12-07）**。2026-11-27 に、進め方を「種類ごとに横へ」から「系統ごとに縦へ」に変える提案として書き、オーナーの確認を取って、この内容で進めています（下の「決まったこと」）。
+状態: **進行中（ステップ 1〜6-4 と 6-6 が済み。2026-12-09）**。2026-11-27 に、進め方を「種類ごとに横へ」から「系統ごとに縦へ」に変える提案として書き、オーナーの確認を取って、この内容で進めています（下の「決まったこと」）。
 [移行計画](system-model-plan.md) の「進め方」の段階の表は、見直す前の計画のまま残してあります（進めた記録は、移行計画の「進み具合」の表に続けています）。
 
-残っているのは、次の 3 つです（[移行の進み具合](design-progress.html) では、まだ済んでいないタスクとして出ます）。
+残っているのは、次の 2 つです（[移行の進み具合](design-progress.html) では、まだ済んでいないタスクとして出ます）。
 
 - ステップ 6-5: プログラム設計の変換定義 6 本が、基本設計のメッセージ（`design/basic/final/messages.yaml`）を直接読んでいる。詳細設計のレコードだけを読む形にする。
-- 詳細設計の人が書く入力（7 ファイル）の置き場所と名前。基本設計と同じ 2 つの役割（全体の方針指定・個別のオーバーライド）にどうまとめるかを、オーナーに確認中です。
 - ステップ 7: 形の違う別の業務モデルで、変換定義を直さずに通るかを確認する。
 
 構造と進み具合は、[移行の進み具合](design-progress.html) で見られます（目標のファイル体系を段と系統の格子に置き、箱ごとに済んだこと・残っていることを計算して出すページ）。
@@ -116,8 +115,8 @@
 | `.yde/schemas/business/`・`.yde/views/business/` | 業務モデル | そのまま | ― |
 | `design/basic/inputs/policies.yaml`（全体の方針指定） | 区分の定義、方式の指定（同時更新の検出など） | 済み（ステップ 6-2 で、`entities/additions.yaml` と、`entities/corrections.yaml` の方式の指定をまとめた） | 6 |
 | `design/basic/inputs/decisions.yaml`（個別のオーバーライド） | 区分の割当、項目・操作・画面・メッセージなどへのオーバーライド（対象の ID と置き換える値） | 済み（ステップ 6-2 で、`entities/`・`operations/`・`screens/` の 3 ファイルと `decisions.yaml` を、1 つの一覧にまとめた。ID は `BDEC-`） | 6 |
-| `design/detail/inputs/`（全体の方針指定） | SQL の型対応、Java の型対応、テーマ | 型対応表 `tables/sql-types.yaml`・Java の型対応 `application/java-types.yaml`・テーマ `appearance/theme.yaml` の 3 ファイルと、画面のクラスの追加 `appearance/classes.yaml`・方式の指定 `specifications.yaml`。置き場所と名前（基本設計と同じ 2 つの役割へのまとめ方）は、オーナーに確認中 | 6（残り） |
-| `design/detail/inputs/`（個別のオーバーライド） | テーブルの台帳（`tables/ledger.yaml`）、詳細設計のレコードへのオーバーライド（`decisions.yaml`。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも含む。対象の ID と置き換える値） | 済み（ステップ 6-3 で、`tables/corrections.yaml` を `decisions.yaml` の 1 つの一覧にまとめた。ID は `DDEC-`。方式の指定は `specifications.yaml`。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した）。台帳 `tables/ledger.yaml` の置き場所と名前は、まだ決めていない（オーナーに確認中） | 1〜4・6 |
+| `design/detail/inputs/policies.yaml`（全体の方針指定） | 方式の指定（論理削除など）、画面のクラスの追加、SQL の型対応、Java の型対応、テーマ | 済み（ステップ 6-6 で、`specifications.yaml`・`appearance/classes.yaml`・`tables/sql-types.yaml`・`application/java-types.yaml`・`appearance/theme.yaml` の 5 ファイルを、セクション `specifications`・`additions`・`sqlTypes`・`javaTypes`・`theme` にまとめた。先頭は `inputId: INPUT-detail-policies`。セクションは省けない） | 6 |
+| `design/detail/inputs/decisions.yaml`（個別のオーバーライド） | 詳細設計のレコードへのオーバーライド（`decisions`。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも含む。対象の ID と置き換える値）、索引の追加（`indexes`。業務モデルから導けない索引） | 済み（ステップ 6-3 で、`tables/corrections.yaml` を `decisions` の 1 つの一覧にまとめた。ID は `DDEC-`。ステップ 6-6 で、テーブルの台帳 `tables/ledger.yaml` を、セクション `indexes` にまとめた。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した。セクションは省けない） | 1〜4・6 |
 | `design/program/inputs/settings.yaml` | パッケージ、版、ポートなど | 済み（ステップ 6-1 で、`design/detail/inputs/application/settings.yaml` から移した） | 6 |
 
 ### 基本設計（抽象システムモデル）: `design/basic/final/`
@@ -1089,7 +1088,120 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
       ビュー `messages-input`（`.yde/views/design/basic/input/`）は、プログラム設計の変換定義 2 本とアプリのレポート 1 本だけが読むが、基本設計の置き場所にある（読む線を無くすときに、一緒に決める）。
     - 詳細設計の人が書く入力（`decisions.yaml`・`specifications.yaml`・`tables/ledger.yaml`・`tables/sql-types.yaml`・`application/java-types.yaml`・`appearance/theme.yaml`・`appearance/classes.yaml` の 7 ファイル）の
       置き場所と名前。個別のオーバーライドは `decisions.yaml` にまとまったが、台帳・方式の指定・型対応表・テーマ・画面のクラスの追加を、基本設計と同じ 2 つの役割にどうまとめるかは、オーナーに確認中である
-      （6-1 と 6-3 の項で「6-4 に残る」と書いた、`design/detail/inputs/application/` のフォルダの名前と、台帳・方式の指定・画面のクラスの置き場所の整理は、ここに含まれる）。
+      （6-1 と 6-3 の項で「6-4 に残る」と書いた、`design/detail/inputs/application/` のフォルダの名前と、台帳・方式の指定・画面のクラスの置き場所の整理は、ここに含まれる）。ステップ 6-6 で、2 ファイルにまとめた（下の 6-6 の項）。
+    - ステップ 7（形の違う別の業務モデルで、変換定義を直さずに通るかの確認）。
+
+オーナーの確認済み（ステップ 6-6）: 詳細設計の人が書く入力（7 ファイル）を、基本設計と同じ 2 つの役割の 2 ファイルにまとめる。全体の方針指定は `design/detail/inputs/policies.yaml`
+（方式の指定・画面のクラスの追加・型対応表・Java の型対応・画面デザイン台帳）、個別のオーバーライドは `design/detail/inputs/decisions.yaml`（レコードへのオーバーライドと、索引の追加）。
+レコードの ID と内容は変えない（変えるのは、書く場所と、ファイルの先頭の `inputId` だけ）。中間のファイルは作らない。
+
+- 6-6 詳細設計の人が書く入力を、`policies.yaml` と `decisions.yaml` の 2 ファイルにまとめた（2026-12-09）。
+  変えたのは、サンプルの入力・定義・スキーマ・ビュー・テスト・設計の地図の設定・文書だけである（本体は変えていない）。入力エラーの止まり方は、まとめる前（`59978bb`）と比べて確認した
+  （158 通りの入力を、`./yde validate`・全体の生成・部分生成で比べた。違いは、下の「既存の挙動の変更」にすべて書いた）。
+  - 入力の対応:
+
+    | 前（ファイルと、先頭の `inputId`） | 後 |
+    |---|---|
+    | `specifications.yaml` の `specifications`（`INPUT-detail-specifications`。`DSPC-`） | `policies.yaml` の `specifications`（書き方と ID は同じ） |
+    | `appearance/classes.yaml` の `additions`（`INPUT-detail-appearance-classes`。`DCSS-`） | `policies.yaml` の `additions`（同上） |
+    | `tables/sql-types.yaml` の `mappings`（`INPUT-detail-sql-types`。行の ID は `SQL-…` の後ろの部分） | `policies.yaml` の `sqlTypes`（キーの名前だけが変わる。行の形と ID は同じ） |
+    | `application/java-types.yaml` の `mappings`・`reason`（`INPUT-application-java-types`） | `policies.yaml` の `javaTypes`（その下に `mappings`・`reason`。行の形は同じ） |
+    | `appearance/theme.yaml` の `theme`・`reason`（`INPUT-application-theme`） | `policies.yaml` の `theme`（その下に `theme`・`reason`。値の形は同じ） |
+    | `tables/ledger.yaml` の `indexes`（`INPUT-detail-ledger`。`IDX-`） | `decisions.yaml` の `indexes`（書き方と ID は同じ） |
+    | `decisions.yaml` の `decisions`（`INPUT-detail-decisions`。`DDEC-`） | 同じ（書き方と ID は同じ） |
+
+    `policies.yaml` の先頭は `inputId: INPUT-detail-policies`、`decisions.yaml` の先頭は `inputId: INPUT-detail-decisions`（変えていない）。
+    フォルダ `tables/`・`application/`・`appearance/` と `specifications.yaml` は削除した。ファイルの先頭のコメント（書き方の説明）は、セクションごとに、2 ファイルの先頭へ移した。
+  - 既存の挙動の変更:
+    - 入力のファイルと、先頭の `inputId` が変わる。まとめる前の場所のファイル（`specifications.yaml`・`tables/ledger.yaml`・`tables/sql-types.yaml`・`application/java-types.yaml`・
+      `appearance/theme.yaml`・`appearance/classes.yaml`）は、読まれないファイルとして止まる。`./yde validate` は、そのファイルを
+      `このファイルは、詳細設計の入力として読まれません…` で指摘し、生成は、全体でも、どの部分生成でも、そこに書かれた ID（`inputId` と、一覧の要素の `id`）ごとに、
+      入力バリデーションの検査が止める（`detail-document-input-gate: 詳細設計の入力のフォルダ（design/detail/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID DSPC-001）…`）。
+      `policies-2.yaml`・`tables/policies.yaml`・`policy.yaml` のような、分けたファイル・書き間違えた名前も同じである。
+    - 型対応表のキーは `mappings` から `sqlTypes` に、Java の型対応と画面デザイン台帳は、セクション（`javaTypes`・`theme`）の下に入れ子になった。
+      `policies.yaml` の直下に `mappings` や `reason` を書くと、スキーマに無い項目として止まる。
+    - セクションは省けない（まとめた後の決まり）。2 ファイルの 7 つのセクションは、どれも必ず書く。一覧のセクション（`specifications`・`additions`・`decisions`・`indexes`）は、
+      中身が無いときも、空の一覧 `[]` を書く。キーを省くと、ファイル全体の検証が、セクションの名前と書き方を示して止める
+      （`…policies.yaml:[]: 方式の指定のセクション（specifications）がありません。方式の指定が無いときも、specifications: [] と書きます（キーを省くと、書き忘れと区別できないので、止めます）`）。
+      `sqlTypes`・`javaTypes`・`theme` は必須の項目で、省くと `必須項目「型対応」が未設定です` のように止まる。
+      まとめる前は、ファイルを必ず置く決まりだった（ファイルが無いと、入力バリデーションが止めた）。セクションのキーを省いたものを「無い」と読むと、書き忘れ・消し忘れで、
+      方式の指定や索引が、何も言われずに適用されなくなるので、同じ強さの決まりにした。
+      これまで、`specifications`・`additions`・`decisions` のキーを省いたファイルは、`errors: []` で通っていた（一覧が空のときと同じ結果だった）。いまは止まる。
+    - 索引の追加（`indexes`）と型対応表（`sqlTypes`）の、キーを省いた・一覧でない値（`null`・文字・マップ）は、入力バリデーションが、入力のファイルと場所を示して止める
+      （`design/detail/inputs/decisions.yaml:[indexes]: 「索引」は配列である必要があります`）。これまでは、全体の生成と、テーブルを作る部分生成だけが、
+      テーブルの変換定義の分かりにくい文面で止まり（`detail-tables: 変換「detail-tables」の $compose（(root)）.additions は配列で書きます…`）、テーブルを読まない部分生成は通っていた。
+      `./yde validate` も、キーを省いたファイルを指摘しなかった。
+    - Java の型対応の入力エラー（知らないキー・基底の種類の誤り・行の不足・理由が無い、など）が、詳細設計のどの部分生成でも止まる（例 `generate <ws> detail-session`）。
+      これまでは、Java の型対応を確定する定義 `application-java-types` が、自分でファイルを検証していたので、その定義を含む生成だけが止まった。
+      検証を入力バリデーションにまとめたので、エラーの先頭が `application-java-types.input: $validate: 検査に失敗しました` から `detail-document-input-gate.input: $validate: 検査に失敗しました` に変わり、
+      全体の生成のエラーの件数が 14 件から 27 件になる（詳細設計のレコードを作る定義が、どれも「依存先の生成が成功していません」で止まるため）。個々の指摘の文面は同じで、場所だけが
+      `design/detail/inputs/policies.yaml:[javaTypes, mappings, 0, base]` のように変わる。
+    - 台帳と型対応表のファイルの、直下の知らないキー（`foo: 1`）が止まる（`スキーマに定義されていない項目です: foo`）。これまでは、この 2 ファイルは、入力バリデーションでファイル全体を検証していなかったので、
+      `./yde validate` でも、生成でも、指摘されなかった。
+    - ファイルを読めないとき（先頭の `inputId` が決まった値でない・配列で書いた・ファイルが無い・2 ファイルの `inputId` の入れ替え）の文面が、7 ファイルの分から 2 ファイルの分になった。
+      止まる入力と、止まる範囲（全体の生成と、どの部分生成でも）は同じである。
+      `detail-document-input-gate: 全体の方針指定（design/detail/inputs/policies.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-policies にします（inputId が違うと、ファイルの検証が行われず、方式の指定・画面のクラスの追加・型対応表・Java の型対応・画面デザイン台帳が読まれません。方式の指定・追加するクラスが無いときは、specifications・additions を空の一覧 [] にします）`、
+      `detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-decisions にします（inputId が違うと、ファイルの検証が行われず、オーバーライドと追加した索引が読まれません。オーバーライド・追加する索引が無いときは、decisions・indexes を空の一覧 [] にします）`。
+    - ID が文字でない行の文面が、書く場所を示す形に変わった（止まる入力は同じ）。
+      `索引の追加（design/detail/inputs/decisions.yaml の indexes）の索引（索引名 …）の ID（id）は、文字で書きます…`、
+      `型対応表（design/detail/inputs/policies.yaml の sqlTypes）の行（SQL の型 …）の ID（id）は、文字で書きます…`。
+    - そのほかの入力エラーは、止まる入力・止まる範囲・文面が同じで、ファイルの場所だけが変わる
+      （例 `design/detail/inputs/specifications.yaml:[specifications, 0, rule]` → `design/detail/inputs/policies.yaml:[specifications, 0, rule]`、
+      `design/detail/inputs/appearance/theme.yaml:[theme, colors, background]` → `design/detail/inputs/policies.yaml:[theme, theme, colors, background]`、
+      `./yde validate` の `mappings[17].type` → `sqlTypes[17].type`）。
+    - ビューの名前が変わる（次の「ビュー」）。テーブル設計書の索引の列の見出し「張る理由（台帳）」は、「張る理由（追加した索引）」にした。
+  - スキーマ（7 本 → 2 本）: `detail-policies`（新しく書いた。`match: design/detail/inputs/policies.yaml`）が、5 つのセクションを 1 つの文書として検証する。
+    セクションの中の形と条件は、まとめる前のスキーマ（`detail-specifications`・`detail-appearance-classes`・`detail-sql-types`・`application-java-types-input`・`application-theme-ledger`）から、そのまま移した
+    （項目・`pattern`・`unknownFields: error`・条件 `text-id`・`text-rule`・`text-target`・`text-reason`。Java の型対応の行と、画面デザイン台帳の値の型は、これまでどおり、
+    スキーマ `application-java-type-values`・`application-theme-values` の型を参照する）。`detail-decisions` に、セクション `indexes`（スキーマ `detail-ledger` の行の形と条件）を追加した。
+    まとめる前の 6 本は削除した。検査は 1 つも減らしていない。追加したのは、セクションを省けないことの条件（`section-specifications`・`section-additions`・`section-decisions`・`section-indexes`）と、
+    `sqlTypes`・`javaTypes`・`theme` の必須だけである。
+    索引の追加の行が参照する型（テーブル参照・カラム参照・索引のカラム）は、確定値のスキーマ `detail-table-list` の型を参照せずに、`detail-decisions` に同じ形を書いた
+    （入力バリデーションへ、確定値のスキーマを渡さずに済ませるため。確定値の索引の形を変えるときは、一緒に直す）。
+    受け皿のスキーマ `detail-unread-inputs` は残した（`match: design/detail/inputs/**/*.yaml`）。2 ファイルには、それぞれのスキーマが先に一致する
+    （スキーマは、スキーマのファイルの場所の順で、最初に一致したものが付く。`detail-decisions` < `detail-policies` < `detail-unread-inputs`。`./yde catalog` で確認した）。
+    受け皿が ID を拾うキーに、`sqlTypes` を追加した（まとめる前の一覧のキーも残してある）。
+  - 入力バリデーション: 変換定義は `detail-document-input-gate` の 1 本のまま。`$validate` の対象を、文書 4 つ（`decisions.yaml`・`specifications.yaml`・`appearance/theme.yaml`・`appearance/classes.yaml`）から、
+    文書 2 つ（`decisions.yaml`・`policies.yaml`）にした。渡すスキーマは、`detail-decisions`・`detail-policies` と、値の型の `application-java-type-values`・`application-theme-values` の 4 つ。
+    2 ファイルを、それぞれ 1 件の行（`inputId`）として読んで、ファイル全体をスキーマで検証する
+    （まとめる前は、台帳と型対応表のファイルは、入力バリデーションの `$validate` の対象でなく、Java の型対応は、確定する定義が検証していた。いまは、どのセクションも、ここで検証する）。
+    索引の追加（`indexes`）と型対応表（`sqlTypes`）の行は、参照先のレコード（テーブル・カラム・論理型）が生成の途中でできるので、これまでどおり、入力バリデーションでは、行の中身を検証しない
+    （検証に渡す文書では、この 2 つのセクションが一覧のときだけ、空の一覧にして渡す。規則 `input-document`。一覧でない値と、省いたキーは、そのまま渡して、スキーマが止める）。
+    行の ID が文字であることは、これまでどおり、検査（`checks` の `$fail`）が見る。行の中身は、テーブルのレコードになった後で、確定の後の検証 `system-final` が検証する。
+    「ファイルを読めない」の検査は、7 ファイルの分を 2 ファイルの分にした（行があるかではなく、そのファイルから読めたか＝列 `record` の `inputId` を見る。2 ファイルの `inputId` を入れ替えると、両方が止まる）。
+    読まれないファイルの検査は、そのままである。
+    Java の型対応を確定する定義 `application-java-types` が持っていた、ファイルの検証（`$validate`）は、ここへまとめた（定義は、入力バリデーションに依存する。前から）。
+  - 変換定義（本数は 42 本のまま）: `detail-tables` は、索引の追加を `decisions.yaml` の `indexes` から、型対応表を `policies.yaml` の `sqlTypes` から、方式の指定を `policies.yaml` の `specifications` から読む。
+    `detail-screen-styles` は、クラスの追加を `policies.yaml` の `additions` から読む。`application-java-types`・`application-theme` は、`policies.yaml` の `javaTypes`・`theme` を読む。
+    確定値（`APP-java-types`・`APP-theme`）の `source` は、まとめる前の入力の名前（`INPUT-application-java-types`・`INPUT-application-theme`）を、変換定義に定数で書いて、そのまま出す。
+    入力の `inputId` をコピーすると、確定値（`design/detail/final/java-types.yaml`・`application-theme.yaml`）と、それを読むプログラム設計・`app/` が変わるためである
+    （生成物を 1 バイトも変えない条件を優先した。名前を直すかどうかは、UX-440）。
+  - ビュー（10 本 → 5 本）: ファイル全体を 1 件で読むビューは、`detail-policies`（新しく書いた。行は `INPUT-detail-policies`）と `detail-decisions`（行は `INPUT-detail-decisions`）の 2 本。
+    1 件ずつ読むビュー `detail-specifications-input`（行は `DSPC-*`）と `detail-appearance-classes-input`（行は `DCSS-*`）は、読むスキーマを `detail-policies` にした（`detail-decisions-input` は、そのまま）。
+    ファイル全体を読むビュー 6 本（`detail-specifications`・`detail-appearance-classes`・`detail-sql-types-input`・`detail-ledger-input`・`application-java-types-source`・`application-theme-ledger-input`）は削除した。
+    型対応表のビュー `sql-type-map` とテーブル設計書のビューは、説明だけを直した（読むのは確定値で、入力ではない）。
+  - 生成物の差分は無い（`design/**/final/**`・`design/**/composed/**`・`design/detail/reports/`・`design/program/**`・`design/basic/**`・`app/` は、1 バイトも変わらない。
+    検証結果 `design/detail/composed/input-check.yaml` も変わらなかった）。入力の内容を変えたときの生成物も、まとめる前と同じになることを、15 通りの変更（オーバーライドを書く・方式の指定を追加する・クラスを追加する・
+    型対応表の行を変える・索引を追加する・テーマの色を変える、など）で、`generate --apply` の結果を比べて確認した（うち 3 通りは、SQL の型を Java の型と合わない値に変えるもので、行モデルの検証の止まり方が同じ）。
+  - 設計の地図: 5 枚を作り直した。
+    - 理想のファイル体系の「全体の方針指定」「個別のオーバーライド」（詳細設計）の箱が、「まとめ直す」から「いまと同じ形」になった（いまと同じ形 48 → 50、まとめ直す 2 → 0。ファイルの種類は 53 → 48）。
+    - ファイル単位の生成グラフ: 人の入力が 10 から 5、読む線が 178 本から 171 本（順序だけの線は 36 本のまま）。
+    - 進み具合のページ: 仮の完了条件だった 2 件（詳細設計の入力の置き場所）を、6-6 のタスク 6 件（`specifications.yaml`・`appearance/classes.yaml`・`tables/sql-types.yaml`・`application/`・`appearance/`・`tables/` が無い）に
+      置き換えて、すべて済みになった。タスクは 131 件のうち 124 件が済み（6-4 の後は 127 件のうち 118 件）、箱は 51 のうち 47 が目標の形（45 から。詳細設計の入力の 2 つが、目標の形になった）、
+      4 が「形は目標どおり」（Service・Form・Controller と画面・プログラム設計の検証結果。6-5 で読む元を直す）である。
+      済んでいないタスクは 7 件（プログラム設計が基本設計のメッセージを直接読む 6 本＝6-5 と、ステップ 7 の 1 件）。
+  - 一緒に直したもの: テスト（`TodosSystemDocumentsTest`・`TodosSysdevTest`・`TodosFieldCorrectionsTest`・`TodosJavaModelsTest`・`TodosWebDesignTest`・`TodosMappersTest`・`TodosServiceBindingsTest`・
+    `TodosServiceFoundationTest` と、共通の `TodosSysdevFiles`。
+    入力を書く場所とエラーの場所を新しい形にして、2 ファイルが先頭の `inputId` とスキーマで読まれること・まとめる前の場所のファイルが止まること・セクションを省けないこと・
+    セクションごとの入力エラーが、検証と、どの部分生成でも止まることの試験を追加した）、設計の地図の設定（`scripts/design-map.json`）、文書（この文書、[移行計画](system-model-plan.md)、
+    [画面デザインの台帳と生成](appearance-generation.md)、[アプリの生成](application-generation.md)、README、`AGENTS.md`）、devtrack の未解決の指摘のメモにあるファイルの場所（UX-335・UX-415・UX-429・UX-431・UX-433）。
+    `scripts/`（`generate-app.py`・`verify-app.sh`・`*.ps1`）と `.github/workflows/` には、まとめる前の場所を読む箇所が無かった（直していない）。
+  - 見つけたこと（直していない。devtrack に登録した）: 生成物に、まとめる前の名前が残っている（確定値の `source` の `INPUT-application-java-types`・`INPUT-application-theme`、
+    DDL の先頭のコメント「詳細設計項目台帳・補正一覧」。直すと、生成物と `app/` が変わる。UX-440）。
+    索引の追加と型対応表の行の中身の一部は、`./yde validate` だけが指摘するか、どこも指摘せず、生成では止まらない（索引の ID の形・理由やカラムが無い・存在しないテーブル・行の知らないキー。
+    型対応表を空の一覧 `sqlTypes: []` にしたときは、テーブルの変換定義が分かりにくい文面で止まる。どれも、まとめる前から同じ。UX-441）。
+  - まだ残っていること（6-6 では直していない）:
+    - プログラム設計の変換定義 6 本が、基本設計のメッセージ（`design/basic/final/messages.yaml`）を直接読んでいる（ステップ 6-5）。
     - ステップ 7（形の違う別の業務モデルで、変換定義を直さずに通るかの確認）。
 
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります（いまは 42 本。ステップ 6-4 で、テーマの入力バリデーションをまとめた）。
@@ -1102,17 +1214,17 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
 | `design/basic/inputs/documents/corrections.yaml` | （人が書く） | 削除する | 4 画面 | 基本設計の文書へのオーバーライド。同上 |
 | `design/basic/inputs/operations/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 操作への個別のオーバーライド。ステップ 6 で「個別のオーバーライド」にまとめる（ステップ 6-2 で、`design/basic/inputs/decisions.yaml` にまとめて、ファイルを削除した） |
 | `design/basic/inputs/screens/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 画面への個別のオーバーライド。同上（同上） |
-| `design/detail/inputs/appearance/theme.yaml` | （人が書く） | そのまま | ― | テーマ（詳細設計の全体の方針指定） |
-| `design/detail/inputs/application/java-types.yaml` | （人が書く） | そのまま | ― | Java の型対応（詳細設計の全体の方針指定） |
+| `design/detail/inputs/appearance/theme.yaml` | （人が書く） | 変える | 6 仕上げ | テーマ（詳細設計の全体の方針指定。ステップ 6-6 で、`design/detail/inputs/policies.yaml` の `theme` にまとめて、ファイルを削除した。ステップ 4 で追加した画面のクラスの追加 `appearance/classes.yaml` も、同じファイルの `additions` にまとめた） |
+| `design/detail/inputs/application/java-types.yaml` | （人が書く） | 変える | 6 仕上げ | Java の型対応（詳細設計の全体の方針指定。ステップ 6-6 で、`design/detail/inputs/policies.yaml` の `javaTypes` にまとめて、ファイルを削除した） |
 | `design/detail/inputs/application/settings.yaml` | （人が書く） | 移す | 6 仕上げ | プログラム設計の全体の方針指定へ移す（ステップ 6-1 で、`design/program/inputs/settings.yaml` へ移した） |
 | `design/detail/inputs/documents/additions.yaml` | （人が書く） | 削除する | 4 画面 | 詳細設計の文書への追加。項目へのオーバーライドに置き換わる |
 | `design/detail/inputs/documents/corrections.yaml` | （人が書く） | 削除する | 4 画面 | 詳細設計の文書へのオーバーライド。同上 |
 | `design/basic/inputs/entities/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義と方式の指定（全体の方針指定）と、区分の割当とオーバーライド（個別のオーバーライド）が同居している。ステップ 6 で分ける（ステップ 6-2 で、方式の指定は `design/basic/inputs/policies.yaml`、区分の割当は `design/basic/inputs/decisions.yaml` へ移して、ファイルを削除した） |
 | `design/basic/inputs/entities/additions.yaml` | （人が書く） | 変える | 6 仕上げ | 区分の定義（全体の方針指定。ステップ 6-2 で、`design/basic/inputs/policies.yaml` へ移して、ファイルを削除した） |
 | `design/detail/inputs/tables/corrections.yaml` | （人が書く） | 変える | 6 仕上げ | テーブルと列への個別のオーバーライド（ステップ 6-3 で、`design/detail/inputs/decisions.yaml` の一覧へまとめて、ファイルを削除した。ID は `DCOR-` から `DDEC-` にした） |
-| `design/detail/inputs/tables/ledger.yaml` | （人が書く） | そのまま | ― | テーブルの台帳（詳細設計の個別のオーバーライド） |
-| `design/detail/inputs/tables/sql-types.yaml` | （人が書く） | そのまま | ― | SQL の型対応（詳細設計の全体の方針指定） |
-| `design/detail/inputs/specifications.yaml` | （人が書く） | そのまま | ― | 詳細設計の方式の指定（全体の方針指定。ステップ 2-3 で追加した。論理削除） |
+| `design/detail/inputs/tables/ledger.yaml` | （人が書く） | 変える | 6 仕上げ | テーブルの台帳（詳細設計の個別のオーバーライド。ステップ 6-6 で、`design/detail/inputs/decisions.yaml` の `indexes` にまとめて、ファイルを削除した） |
+| `design/detail/inputs/tables/sql-types.yaml` | （人が書く） | 変える | 6 仕上げ | SQL の型対応（詳細設計の全体の方針指定。ステップ 6-6 で、`design/detail/inputs/policies.yaml` の `sqlTypes` にまとめて、ファイルを削除した） |
+| `design/detail/inputs/specifications.yaml` | （人が書く） | 変える | 6 仕上げ | 詳細設計の方式の指定（全体の方針指定。ステップ 2-3 で追加した。論理削除。ステップ 6-6 で、`design/detail/inputs/policies.yaml` の `specifications` にまとめて、ファイルを削除した） |
 | `design/basic/inputs/decisions.yaml` | （人が書く） | そのまま | ― | 基本設計のレコードへの個別のオーバーライド（ステップ 3-2 で、メッセージのテキストのために追加した。ステップ 6-2 で、エンティティ・項目・区分・操作・画面へのオーバーライドと、区分の割当も、ここの 1 つの一覧にまとめた） |
 
 ### 基本設計の生成物と変換定義（35 本）

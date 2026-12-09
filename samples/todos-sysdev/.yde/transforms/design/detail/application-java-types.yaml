@@ -1,63 +1,20 @@
 id: application-java-types
-name: Java の型対応を検査して確定する
+name: Java の型対応を確定する
 scope: design
-# 入力のファイルを読めること（先頭の inputId）は、入力バリデーションが検査する（読めないと、この定義は、エラーを出さずに何も作らない）
+# 入力のファイル全体（design/detail/inputs/policies.yaml。Java の型対応は、セクション javaTypes）は、入力バリデーションが検証する
+# （ステップ 6-6 で、この定義が持っていたファイルの検証を、入力バリデーションにまとめた。読めないと、この定義は、エラーを出さずに何も作らない）
 dependsOn:
   - detail-document-input-gate
 output: design/detail/final/java-types.yaml
 input:
-  $apply: validated-result
-  $with:
-    documents:
-      $validate:
-        schemas:
-          $each: schemas
-          $of: model
-          $build:
-            $when:
-              - path: id
-                oneOf:
-                  - application-java-type-values
-                  - application-java-types-input
-            $then:
-              $copy: declared
-        documents:
-          design/detail/inputs/application/java-types.yaml:
-            $apply: input
-            $with:
-              row:
-                $view: application-java-types-source
-                $one: true
+  $view: detail-policies
+  $one: true
 build:
   id: APP-java-types
   mappings:
-    $copy: mappings
-  source:
-    $copy: inputId
+    $copy: values.record.javaTypes.mappings
+  # 確定値の source は、2 ファイルにまとめる前の入力の名前のまま（ステップ 6-6。確定値を変えないため）。
+  # いまの入力は、全体の方針指定（先頭の inputId は INPUT-detail-policies）のセクション javaTypes
+  source: INPUT-application-java-types
   reason:
-    $copy: reason
-rules:
-  - id: input
-    with:
-      - row
-    build:
-      $copy: values.record
-      $of: row
-  - id: validated-result
-    with:
-      - documents
-    build:
-      $apply: first
-      $with:
-        matches:
-          $eachEntry: .
-          $of: documents
-          $flatten: true
-          $build:
-            - $copy: .
-  - id: first
-    with:
-      - matches
-    build:
-      $copy: '[0]'
-      $of: matches
+    $copy: values.record.javaTypes.reason

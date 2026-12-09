@@ -5,9 +5,9 @@ kind: usability
 origin_on: 2026-12-07
 origin: samples/todos-sysdev の、読めない inputId を生成で止める検査（UX-426）を入れた後で、同じ入力を ./yde validate に渡したとき
 memo: |-
-  対象: samples/todos-sysdev の人が書く入力（design/basic/inputs/ の decisions.yaml・policies.yaml、design/detail/inputs/ の 7 ファイル、design/program/inputs/settings.yaml）。
+  対象: samples/todos-sysdev の人が書く入力（design/basic/inputs/ の decisions.yaml・policies.yaml、design/detail/inputs/ の decisions.yaml・policies.yaml（ステップ 6-6 で、7 ファイルをこの 2 ファイルにまとめた）、design/program/inputs/settings.yaml）。
   再現: design/basic/inputs/decisions.yaml の先頭を inputId: INPUT-other にして ./yde validate。結果は errors: 0（警告も増えない）。
-  inputId: [INPUT-detail-appearance-classes]（配列）は、警告「「inputId」はスカラー値を想定しています」が 1 件増えるだけで、エラーにならない。
+  inputId: [INPUT-detail-policies]（配列。登録した時点は、画面のクラスの追加のファイルの [INPUT-detail-appearance-classes]）は、警告「「inputId」はスカラー値を想定しています」が 1 件増えるだけで、エラーにならない。
   ./yde generate は、入力バリデーション（basic-document-input-gate・detail-document-input-gate・application-input-gate。登録した時点は application-theme-input-gate も。ステップ 6-4 で detail-document-input-gate にまとめた）の検査が、
   ファイルと、書く inputId を示して止める（「個別のオーバーライド（design/basic/inputs/decisions.yaml）を読めません。…先頭の inputId を INPUT-basic-decisions にします…」）。
   期待する結果: ./yde validate も、同じ入力を、そのファイルの場所で指摘する（検証だけを実行する人が、生成の前に気づける）。

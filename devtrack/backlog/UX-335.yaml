@@ -14,6 +14,8 @@ memo: |-
   いまは、型から SQL・Java への写し方が、生成の定義（table-designs の sql-type・java-type の規則など）に直書きで、設計書体系としての書き方の層も無い。
   基本設計項目一覧の値は YDE の標準のまま持っている（論理型 common#年月日・auto: created）ので、そこから引くマスタになる。
   論理型を基本設計項目にするか（TYP-年月日 のように型の性質を 1 か所に持つ）の議論とつながる
+  補足（2026-12-08）: SQL の型対応表と Java の型対応は、ステップ 6-6 で、samples/todos-sysdev の design/detail/inputs/policies.yaml のセクション sqlTypes・javaTypes にまとめた
+  （解決の記録にある design/detail/inputs/tables/sql-types.yaml・application/java-types.yaml は、その時点の場所）。
 features:
   - C-21
   - X-15

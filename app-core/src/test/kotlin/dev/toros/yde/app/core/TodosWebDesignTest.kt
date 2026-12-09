@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 /** デザインと Form の確定値を共有し、未確定の台帳やオーバーライドを画面へ混ぜない。 */
 class TodosWebDesignTest {
     private val sample = Path.of("samples/todos-sysdev")
-    private val themeInput = "design/detail/inputs/appearance/theme.yaml"
+    private val themeInput = TodosSysdevFiles.DETAIL_POLICIES
     private val formsOutput = "design/program/final/application-web-forms.yaml"
     private fun raw(text: String) = YamlIO.parseToRaw(text) as Map<*, *>
     private fun rows(value: Map<*, *>, key: String) = (value[key] as List<*>).map { it as Map<*, *> }
@@ -49,7 +49,7 @@ class TodosWebDesignTest {
     }
 
     /**
-     * 画面のクラスは ID 付きレコード（CSS-）。画面コンポーネントに無いクラスは、全体の指定（inputs/appearance/classes.yaml）で追加し、追加した指定の ID が addedBy に残る。
+     * 画面のクラスは ID 付きレコード（CSS-）。画面コンポーネントに無いクラスは、全体の方針指定（inputs/policies.yaml の additions）で追加し、追加した指定の ID が addedBy に残る。
      * 宣言のオーバーライド（inputs/decisions.yaml）は CSS まで届く。同じクラスの二重の追加・存在しない対象・変更できない属性では、生成が止まる。
      */
     @Test
@@ -59,7 +59,7 @@ class TodosWebDesignTest {
         assertEquals(listOf("CSS-shell-header", "DCSS-001"), saved.single { it["class"] == "shell-header" }.let { listOf(it["id"], it["addedBy"]) })
         assertTrue(saved.single { it["class"] == "table" }["addedBy"] == null && saved.count { it["addedBy"] == "DCSS-001" } == 18)
         val decisions = "design/detail/inputs/decisions.yaml"
-        val additions = "design/detail/inputs/appearance/classes.yaml"
+        val additions = TodosSysdevFiles.DETAIL_POLICIES
         fun decided(line: String) = Files.readString(sample.resolve(decisions)).replace("decisions: []", "decisions:\n  - $line\n")
         val copy = Files.createTempDirectory("sysdev-web-styles")
         try {
@@ -75,7 +75,7 @@ class TodosWebDesignTest {
         } finally { copy.toFile().deleteRecursively() }
         val sources = originals()
         for ((file, text) in listOf(
-            additions to sources.getValue(additions) + "      - class: table\n        applies: 'width: 1px'\n",
+            additions to sources.getValue(additions).replace("\nsqlTypes:\n", "\n      - class: table\n        applies: 'width: 1px'\nsqlTypes:\n"),
             decisions to decided("{id: DDEC-902, target: CSS-nothing, set: {applies: 'a: b'}, reason: 検証}"),
             decisions to decided("{id: DDEC-903, target: CSS-table, set: {name: other}, reason: 検証}"))) {
             val store = InMemoryDocumentStore(sources)
@@ -118,10 +118,13 @@ class TodosWebDesignTest {
         val sources = originals()
         for ((key, value) in listOf("colors" to mapOf("primary" to "red; } body { display: none"), "implementation" to "unknown")) {
             val store = InMemoryDocumentStore(sources)
+            // 画面デザイン台帳は、詳細設計の全体の方針指定（policies.yaml）のセクション theme（その中の theme が、テーマの値）
             val input = raw(sources.getValue(themeInput)).toMutableMap()
-            val theme = (input.getValue("theme") as Map<*, *>).toMutableMap()
+            val section = (input.getValue("theme") as Map<*, *>).toMutableMap()
+            val theme = (section.getValue("theme") as Map<*, *>).toMutableMap()
             theme[key] = if (key == "colors") (theme[key] as Map<*, *>).toMutableMap().also { it["primary"] = (value as Map<*, *>)["primary"] } else value
-            input["theme"] = theme
+            section["theme"] = theme
+            input["theme"] = section
             put(store, themeInput, input)
             val plan = Generators.plan(WorkspaceSession(store), setOf("application-theme"))
             assertTrue(plan.errors.isNotEmpty(), key)

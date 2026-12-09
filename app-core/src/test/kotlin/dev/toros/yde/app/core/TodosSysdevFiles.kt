@@ -79,6 +79,53 @@ internal object TodosSysdevFiles {
         return text.substring(0, at) + additions.joinToString("") { "  - $it\n" } + text.substring(at) + specifications.joinToString("") { "  - $it\n" }
     }
 
+    /** 詳細設計の個別のオーバーライド（人が書く入力。レコードへのオーバーライド DDEC- と、索引の追加 IDX-）。 */
+    const val DETAIL_DECISIONS = "design/detail/inputs/decisions.yaml"
+
+    /** 詳細設計の全体の方針指定（人が書く入力。方式の指定 DSPC-・画面のクラスの追加 DCSS-・型対応表 SQL-・Java の型対応・画面デザイン台帳）。 */
+    const val DETAIL_POLICIES = "design/detail/inputs/policies.yaml"
+
+    /**
+     * サンプルの索引の追加（個別のオーバーライドのファイルの、キー indexes の行から最後まで）。
+     * 個別のオーバーライドのファイルを、先頭から書き直す試験が、後ろに付ける（セクションは省けない。省くと、入力バリデーションが止める）。
+     */
+    fun detailIndexes(root: Path): String {
+        val text = Files.readString(root.resolve(DETAIL_DECISIONS)).trimEnd() + "\n"
+        val at = text.indexOf("\nindexes:\n")
+        check(at > 0) { "サンプルの個別のオーバーライドは、decisions の後ろに indexes を書く" }
+        return text.substring(at + 1)
+    }
+
+    /**
+     * 詳細設計の個別のオーバーライドのファイルの文面。レコードへのオーバーライド（decisions）を entries にして、索引の追加（indexes）は、サンプルのまま残す。
+     * entries は、フロー形式の 1 件（例 `{id: DDEC-901, target: COL-todo.title, set: {name: subject}, reason: 検証}`）。
+     */
+    fun detailDecisions(root: Path, entries: List<String>): String =
+        "inputId: INPUT-detail-decisions\n" + (if (entries.isEmpty()) "decisions: []\n" else "decisions:\n" + entries.joinToString("") { "  - $it\n" }) + detailIndexes(root)
+
+    /**
+     * 詳細設計の全体の方針指定のファイルの文面。方式の指定（specifications）を entries にして、ほかのセクションは、サンプルのまま残す。
+     * entries は、フロー形式の 1 件（例 `{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}`）。inputId は、先頭の inputId（読めない入力の試験で変える）。
+     */
+    fun detailPolicies(root: Path, entries: List<String>, inputId: String = "INPUT-detail-policies"): String {
+        val text = Files.readString(root.resolve(DETAIL_POLICIES)).trimEnd() + "\n"
+        val from = text.indexOf("\nspecifications:\n")
+        val to = text.indexOf("\nadditions:\n")
+        check(from > 0 && to > from) { "サンプルの全体の方針指定は、specifications の後ろに additions を書く" }
+        val specifications = if (entries.isEmpty()) "specifications: []\n" else "specifications:\n" + entries.joinToString("") { "  - $it\n" }
+        return "inputId: $inputId\n" + specifications + text.substring(to + 1)
+    }
+
+    /**
+     * 詳細設計の全体の方針指定の文面（text）の、型対応表（セクション sqlTypes）の末尾に、行を追加する。
+     * rows は、行を並べた文面（1 行 1 件のフロー形式。字下げ 2 文字。例 `  - { seq: '92', id: SQL-number, type: TYP-number, sql: 'DECIMAL(10, 2)', literal: number }`）。
+     */
+    fun withSqlTypes(text: String, rows: String): String {
+        val at = text.indexOf("\njavaTypes:\n")
+        check(at > 0 && text.indexOf("\nsqlTypes:\n") in 1 until at) { "サンプルの全体の方針指定は、sqlTypes の後ろに javaTypes を書く" }
+        return text.substring(0, at + 1) + rows.trimEnd() + "\n" + text.substring(at + 1)
+    }
+
     /** 基本設計のエンティティのレコードの場所（1 エンティティ 1 ファイル）。 */
     const val ENTITIES = "design/basic/final/entities"
 

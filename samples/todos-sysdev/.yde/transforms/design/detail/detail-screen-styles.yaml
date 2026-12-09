@@ -3,7 +3,7 @@ name: 詳細設計項目一覧（画面のクラスと CSS の対応表）
 description: >-
   具体システムモデルの「画面のクラスと CSS の対応表」を、ID 付きレコードで作る（ADR-0042）。CSS クラス 1 つを 1 レコード（CSS-）にする。
   画面コンポーネントに対応するクラスの宣言は、この変換定義が持つ。見た目の値（配色・文字・余白）は、画面デザイン台帳の CSS 変数を参照する。
-  画面コンポーネントに無いクラスの追加（design/detail/inputs/appearance/classes.yaml。全体の指定）は、ここで直接追加し、追加した指定の ID を addedBy に残す。
+  画面コンポーネントに無いクラスの追加（design/detail/inputs/policies.yaml の additions。全体の方針指定）は、ここで直接追加し、追加した指定の ID を addedBy に残す。
   詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、クラスの ID を対象にして、ここで直接適用する（変更できるのは CSS の宣言 applies）。
   同じクラスの二重の追加・存在しない対象・変更できない属性は、合成がエラーで止める。オーバーライド前のファイルは作らない
 scope: business
@@ -45,7 +45,7 @@ input:
                 id:
                   $copy: id
                   $of: addition
-                document: design/detail/inputs/appearance/classes.yaml
+                document: design/detail/inputs/policies.yaml
         items:
           - class: page
             applies: 'margin: 0 auto; padding: var(--space-large) var(--space-medium); display: grid; gap: var(--space-large)'

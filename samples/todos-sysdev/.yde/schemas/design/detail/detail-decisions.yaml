@@ -1,20 +1,26 @@
 id: detail-decisions
-name: 詳細設計のレコードへの個別のオーバーライド
+name: 詳細設計の個別のオーバーライド（レコードへのオーバーライドと、索引の追加）
 kind: document
 description: >-
-  詳細設計（具体システムモデル）のレコードへの個別のオーバーライド（ADR-0042）。レコードを ID で参照して、値を置き換える（対象の ID と set）。人が書く。
+  詳細設計（具体システムモデル）の個別のオーバーライド（ADR-0042）。人が書く。レコードへのオーバーライド（decisions）と、索引の追加（indexes）の 2 つのセクションを書く。
+  レコードへのオーバーライドは、レコードを ID で参照して、値を置き換える（対象の ID と set）。
   種類の違う対象を、1 つの一覧（decisions）に並べる（ID は DDEC-）。対象は、テーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL-、
   状態の型 ENM-・判定 ENG-、テーブルアクセスのグループ ACC-・メソッド MTH-、処理 PRC-、例外 EXC-、画面のクラス CSS-、Form FRM-、Controller CTL-・ハンドラ HDL-、セッション属性 SES-。
   置き換えられる値は、対象の種類ごとに決まっている（docs/system-model-plan.md「詳細設計の個別のオーバーライド」）。置き換えられるのは、詳細設計で決めるもの
   （テーブル・カラム・索引・外部キーの名前、SQL の型、NOT NULL、削除したときの動き、クラス・メソッド・Mapper・セッション属性の名前、CSS の宣言）だけ。
-  レコードの ID、出どころ（source・entity・item・table・originalName）、並び（seq）、基本設計から届く値（基底の種類・最大の長さ・初期値・名称・状態の遷移）は置き換えられない
+  レコードの ID、生成元（source・entity・item・table・originalName）、並び（seq）、基本設計から届く値（基底の種類・最大の長さ・初期値・名称・状態の遷移）は置き換えられない
   （業務モデルか基本設計を直す）。定数（ENC-）の名前も変えられない（enum の定数の名前が、そのままテーブルに保存する値になるため）。
   set に書けるキーは、ここに並ぶものだけ（ほかは、スキーマに無い項目として止まる）。すべての種類のキーを並べていて、対象の種類に無いキーは、
   ここの条件（set-fits-…。種類ごとに、その種類で置き換えられないキーが在ってはならない）が止める。空の set（set-not-empty）と、
   値の種類の違い（文字で書く値・true か false で書く値に書いた、配列・マップ・ほかの種類の値。text-set-…・flag-set-…）も、ここで止める。
   基本設計の個別のオーバーライド（スキーマ basic-design-contract の「オーバーライド」）と同じ形。yde validate でも、どの部分生成でも（入力バリデーション
   detail-document-input-gate が、このスキーマでファイル全体を検証する）止まる。
-  テーブルの種類の値の中身（選択肢に無い値・存在しない参照先）は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する
+  テーブルの種類の値の中身（選択肢に無い値・存在しない参照先）は、オーバーライドの後のレコードを、確定の後の検証（system-final）が検証する。
+  索引の追加（indexes。IDX-）は、業務モデルから導けない索引（画面の絞り込みや並びのための索引など）を、詳細設計項目一覧（テーブル）の索引と同じ形で追加する。
+  項目ごとに、張る理由（どの画面・処理のためか）を書く。テーブル設計書（ビュー）と DDL のレポートは、詳細設計項目一覧の索引と一緒に読む。
+  ステップ 6-6 で、台帳のファイル（tables/ledger.yaml。スキーマ detail-ledger）を、このファイルのセクションにまとめた（セクションの中の形と条件は、まとめる前と同じ）。
+  索引の追加だけは、参照先のテーブル・カラムのレコードが生成の途中でできるので、入力バリデーションでは、行の中身を検証しない（行の ID が文字であることは、入力バリデーションの検査が見る）。
+  2 つのセクションは、どちらも省けない（無いときは、空の一覧 [] を書く。下の条件 section-…）
 match: design/detail/inputs/decisions.yaml
 definitions:
   オーバーライドの対象:
@@ -24,6 +30,27 @@ definitions:
       詳細設計のレコードの ID。テーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL-、状態の型 ENM-・判定 ENG-、
       テーブルアクセスのグループ ACC-・メソッド MTH-、処理 PRC-、例外 EXC-、画面のクラス CSS-、Form FRM-、Controller CTL-・ハンドラ HDL-、セッション属性 SES-。
       ここに無い接頭辞の ID は、対象にできない（読む変換定義が無いので、対象の形で止める）
+  # 索引の追加の行が使う型。詳細設計項目一覧（テーブル）のスキーマ detail-table-list の「テーブル参照」「カラム参照」「索引のカラム」と同じ形
+  # （入力バリデーションへ、確定値のスキーマを渡さずに済むように、ここに書く。確定値の索引の形を変えるときは、一緒に直す）
+  追加する索引のカラム:
+    type: object
+    description: 索引のカラム 1 つと、並び（書かなければ昇順）
+    fields:
+      - key: column
+        label: カラム
+        type: ref
+        idPatterns:
+          - COL-*
+        required: true
+      - key: order
+        label: 並び
+        type: enum
+        values:
+          - value: asc
+            label: 昇順
+          - value: desc
+            label: 降順
+        description: 書かなければ昇順
 root:
   type: object
   fields:
@@ -227,7 +254,7 @@ root:
                    { path: set.serviceMethod, exists: true }]
             expect: absent
             level: error
-            message: 'オーバーライド {id} の set に、索引（IDX-）では置き換えられない属性があります。索引で置き換えられるのは、name（索引名）・unique（一意）・columns（索引のカラムと並び）です。レコードの ID・張るテーブル・生成元・並びは、置き換えられません（人が追加した索引は、詳細設計項目台帳 design/detail/inputs/tables/ledger.yaml を直します）'
+            message: 'オーバーライド {id} の set に、索引（IDX-）では置き換えられない属性があります。索引で置き換えられるのは、name（索引名）・unique（一意）・columns（索引のカラムと並び）です。レコードの ID・張るテーブル・生成元・並びは、置き換えられません（人が追加した索引は、索引の追加 design/detail/inputs/decisions.yaml の indexes を直します）'
           - id: set-fits-foreign-key
             description: 外部キー（FK-）で置き換えられる属性
             where:
@@ -257,7 +284,7 @@ root:
                    { path: set.serviceClass, exists: true }, { path: set.serviceMethod, exists: true }]
             expect: absent
             level: error
-            message: 'オーバーライド {id} の set に、型対応表の行（SQL-）では置き換えられない属性があります。型対応表の行で置き換えられるのは、sql（SQL の型）・literal（初期値の出力方法）です。行の ID・対応する論理型・並び・説明は、置き換えられません（型対応表 design/detail/inputs/tables/sql-types.yaml を直します）'
+            message: 'オーバーライド {id} の set に、型対応表の行（SQL-）では置き換えられない属性があります。型対応表の行で置き換えられるのは、sql（SQL の型）・literal（初期値の出力方法）です。行の ID・対応する論理型・並び・説明は、置き換えられません（型対応表 design/detail/inputs/policies.yaml の sqlTypes を直します）'
           - id: set-fits-status-type
             description: 状態の型（ENM-）で置き換えられる属性
             where:
@@ -580,4 +607,69 @@ root:
             expect: absent
             level: error
             message: 'オーバーライド {id} のメソッドの名前（set.name）は、小文字で始まる英数字で書きます（対象は、テーブルアクセスのメソッド MTH-）'
+    - key: indexes
+      label: 索引
+      type: array
+      display: table
+      item:
+        type: object
+        fields:
+          - key: seq
+            label: 項番
+            type: string
+          - key: id
+            label: 設計項目ID
+            type: string
+            required: true
+            pattern: ^IDX-[a-z][a-z0-9_]*$
+            description: IDX-索引名
+          - key: name
+            label: 索引名
+            type: string
+            required: true
+            description: 一意の索引は ux_、そのほかは ix_ で始める
+          - key: table
+            label: テーブル
+            type: ref
+            idPatterns:
+              - TBL-*
+            required: true
+          - key: unique
+            label: 一意
+            type: boolean
+          - key: columns
+            label: カラム
+            type: array
+            required: true
+            item:
+              type: 追加する索引のカラム
+            description: 索引のカラム（この順）と並び
+          - key: reason
+            label: 張る理由
+            type: text
+            required: true
+            description: どの画面・処理の、どの絞り込みや並びのためか
+        constraints:
+          # 本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で止める（生成では、入力バリデーション detail-document-input-gate の検査が止める）
+          - id: text-id
+            description: 索引の ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: '索引の追加の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+  constraints:
+    # セクションのキーは省けない。索引の追加は、まとめる前は、ファイル（tables/ledger.yaml）を必ず置く決まりだった（ファイルが無いと、入力バリデーションが止めた）。
+    # キーを省いたものを「無い」と読むと、書き忘れ・消し忘れで、オーバーライドや索引が、何も言われずに適用されなくなる
+    - id: section-decisions
+      description: 個別のオーバーライドのセクション（decisions）は省けない。オーバーライドが無いときは、空の一覧を書く
+      where: [{ not: { path: decisions, exists: true } }]
+      expect: absent
+      level: error
+      message: '個別のオーバーライドのセクション（decisions）がありません。オーバーライドが無いときも、decisions: [] と書きます（キーを省くと、書き忘れと区別できないので、止めます）'
+    - id: section-indexes
+      description: 索引の追加のセクション（indexes）は省けない。追加する索引が無いときは、空の一覧を書く
+      where: [{ not: { path: indexes, exists: true } }]
+      expect: absent
+      level: error
+      message: '索引の追加のセクション（indexes）がありません。追加する索引が無いときも、indexes: [] と書きます（キーを省くと、書き忘れと区別できないので、止めます）'
   unknownFields: error

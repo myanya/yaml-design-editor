@@ -57,13 +57,11 @@ class TodosMappersTest {
         val input = store()
         // 物理名のオーバーライド（カラム COL-）と、名前のオーバーライド（テーブルアクセスのグループ ACC-・メソッド MTH-）は、
         // 同じ一覧（詳細設計の個別のオーバーライド decisions.yaml）に、対象の ID で書く
-        write(input, "design/detail/inputs/decisions.yaml", """
-            inputId: INPUT-detail-decisions
-            decisions:
-              - {id: DDEC-mapper-title, target: COL-todo.title, set: {name: subject}, reason: 検証}
-              - {id: DDEC-mapper, target: ACC-todo, set: {mapper: TodoStore}, reason: 検証}
-              - {id: DDEC-select, target: MTH-todo.selectTodoDashboardAll, set: {name: readAll}, reason: 検証}
-        """)
+        write(input, TodosSysdevFiles.DETAIL_DECISIONS, TodosSysdevFiles.detailDecisions(sample, listOf(
+            "{id: DDEC-mapper-title, target: COL-todo.title, set: {name: subject}, reason: 検証}",
+            "{id: DDEC-mapper, target: ACC-todo, set: {mapper: TodoStore}, reason: 検証}",
+            "{id: DDEC-select, target: MTH-todo.selectTodoDashboardAll, set: {name: readAll}, reason: 検証}",
+        )))
         val plan = Generators.plan(WorkspaceSession(input), setOf("application-access"))
         assertEquals(emptyList(), plan.errors)
         val mapper = rows(raw(plan.outputs.single { it.generator == "application-access" }.text), "mappers").single { it["name"] == "TodoStore" }
@@ -153,7 +151,7 @@ class TodosMappersTest {
         )
         for ((case, stopper) in cases) {
             val input = store()
-            write(input, "design/detail/inputs/decisions.yaml", "inputId: INPUT-detail-decisions\ndecisions:\n  - $case\n")
+            write(input, TodosSysdevFiles.DETAIL_DECISIONS, TodosSysdevFiles.detailDecisions(sample, listOf(case)))
             val plan = Generators.plan(WorkspaceSession(input), setOf("application-access"))
             assertTrue(plan.errors.any { it.startsWith(stopper) && "DDEC-x" in it }, "$case: ${plan.errors}")
             if (stopper == "detail-document-input-gate") assertTrue(plan.errors.any { "オーバーライド DDEC-x の set に、テーブルアクセスの" in it && "では置き換えられない属性があります" in it }, "$case: ${plan.errors}")
@@ -164,9 +162,10 @@ class TodosMappersTest {
 
     @Test
     fun `論理削除は方式の指定で切り替わり 指定を外すと行を削除し 無い対象は止まる`() {
-        fun plan(specifications: String): dev.toros.yde.workspace.GenerationPlan {
+        // 方式の指定は、全体の方針指定（policies.yaml）の specifications に書く（ほかのセクションは、サンプルのまま）
+        fun plan(vararg specifications: String): dev.toros.yde.workspace.GenerationPlan {
             val input = store()
-            write(input, "design/detail/inputs/specifications.yaml", "inputId: INPUT-detail-specifications\nspecifications: $specifications\n")
+            write(input, TodosSysdevFiles.DETAIL_POLICIES, TodosSysdevFiles.detailPolicies(sample, specifications.toList()))
             return Generators.plan(WorkspaceSession(input), setOf("application-access"))
         }
         fun doc(plan: dev.toros.yde.workspace.GenerationPlan, path: String) = raw(plan.outputs.single { it.document.value == path }.text)
@@ -174,7 +173,7 @@ class TodosMappersTest {
         fun taskMethods(plan: dev.toros.yde.workspace.GenerationPlan) = rows(doc(plan, "design/detail/final/table-access/todo-task.yaml"), "methods").associateBy { it["id"].toString().substringAfter(".") }
         fun flagged(method: Map<*, *>) = (method["where"] as? List<*>).orEmpty().any { (it as Map<*, *>)["column"] == "COL-todo_task.deleted" && it["equals"] == false }
         // 指定あり（サンプルの状態）: 印のカラムが追加され、削除するメソッドは印を立て、読む・数えるメソッドは印の無い行だけを見る
-        val on = plan("[{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}]")
+        val on = plan("{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}")
         assertEquals(emptyList(), on.errors)
         val flag = taskColumns(on).last()
         assertEquals(listOf("deleted", "deleted", "DSPC-001", false, true), listOf(flag["name"], flag["role"], flag["addedBy"], flag["default"], flag["notNull"]))
@@ -188,7 +187,7 @@ class TodosMappersTest {
         val detail = rows(doc(on, "design/detail/final/table-access/todo.yaml"), "methods").single { it["name"] == "findDetail" }
         assertEquals(listOf(mapOf("item" to "deleted", "equals" to false, "column" to "COL-todo_task.deleted")), rows(detail, "includes").single { it["item"] == "tasks" }["where"], "一緒に読む明細も、削除していない行だけ")
         // 指定を外す: カラムも条件も無くなり、行を削除する
-        val off = plan("[]")
+        val off = plan()
         assertEquals(emptyList(), off.errors)
         assertTrue(taskColumns(off).none { it["name"] == "deleted" })
         val hard = taskMethods(off)
@@ -196,7 +195,7 @@ class TodosMappersTest {
         assertTrue(hard.values.none { flagged(it) })
         assertTrue("deleted" !in off.outputs.single { it.generator == "application-access" }.text)
         // 対象が、基本設計のエンティティにも区分にも無い指定は、何も書かずに止める
-        val missing = plan("[{id: DSPC-x, rule: soft-delete, target: ENT-missing, reason: 検証}]")
+        val missing = plan("{id: DSPC-x, rule: soft-delete, target: ENT-missing, reason: 検証}")
         assertTrue(missing.errors.any { "detail-tables" in it && "DSPC-x" in it }, missing.errors.toString())
         assertTrue(missing.transaction.operations.isEmpty())
     }

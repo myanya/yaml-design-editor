@@ -90,9 +90,12 @@ class TodosJavaModelsTest {
     @Test
     fun `対応を削除してもStringに置き換えず確定前に止める`() {
         val input = store()
-        val file = "design/detail/inputs/application/java-types.yaml"
+        // Java の型対応は、詳細設計の全体の方針指定（policies.yaml）のセクション javaTypes に書く
+        val file = TodosSysdevFiles.DETAIL_POLICIES
         val original = raw(input.read(DocumentId(file))!!.text).toMutableMap()
-        original["mappings"] = rows(original, "mappings").filterNot { it["base"] == "boolean" }
+        val javaTypes = (original.getValue("javaTypes") as Map<*, *>).toMutableMap()
+        javaTypes["mappings"] = rows(javaTypes, "mappings").filterNot { it["base"] == "boolean" }
+        original["javaTypes"] = javaTypes
         write(input, file, original)
         val failed = Generators.plan(WorkspaceSession(input), setOf("application-data-model"))
         assertTrue(failed.errors.any { "java" in it && "必須" in it }, failed.errors.toString())

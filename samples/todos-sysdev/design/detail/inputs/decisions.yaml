@@ -1,32 +1,46 @@
-# 詳細設計のレコードへの個別のオーバーライド（対象の ID と set）。人が書く。種類の違う対象を、1 つの一覧に並べる。
-# 対象（target）と、置き換えられる値（set のキー）:
-#   テーブル TBL-…: name（テーブル名）・primaryKeyName（主キーの制約名）・label（テーブル日本語名）
-#   カラム COL-…: name（カラム名）・sqlType（型対応表の行 SQL-…。SQL の型を、このカラムだけ変える）・notNull（NOT NULL）・
-#     label（カラム日本語名）・description（説明）
-#   索引 IDX-…: name（索引名）・unique（一意）・columns（索引のカラムと並び）
-#   外部キー FK-…: name（制約名）・onDelete（削除したときの動き。cascade・set-null・restrict・no-action）
-#   型対応表の行 SQL-…: sql（SQL の型）・literal（初期値の出力方法）
-#   状態の型 ENM-…: enum（Java の enum の名前）
-#   判定     ENG-…: method（判定のメソッドの名前）
-#   テーブルアクセスのグループ ACC-…: mapper（Mapper の名前）
-#   テーブルアクセスのメソッド MTH-…: name（メソッドの名前。ID は変わらない）
-#   処理 PRC-…: serviceClass（Service のクラス名）・serviceMethod（Service のメソッド名）
-#   例外 EXC-…: class（例外のクラス名）
-#   画面のクラス CSS-…: applies（CSS の宣言）
-#   Form FRM-…: class（Form のクラス名）
-#   Controller CTL-…: class（Controller のクラス名）
-#   Controller のハンドラ HDL-…: method（メソッド名。ID は変わらない）
-#   セッション属性 SES-…: key（キー。ID は変わらない）
-# 置き換えられるのは、詳細設計で決めるもの（物理設計の名前・SQL の型・クラスやメソッドの名前など）だけ。名前を変えても、レコードの ID は変わらない。
-# レコードの ID、出どころ（source・entity・item・table・originalName）、並び（seq）、基本設計から届く値（基底の種類 base・最大の長さ maxLength・初期値 default など）は、
-# ここでは変えない（業務モデルか、基本設計の入力 design/basic/inputs/decisions.yaml を直す）。
-# 状態の遷移（どの状態のときに操作できるか）は業務の事実なので、ここでは変えない（業務モデルを直す）。
-# 定数の名前（ENC-…）は、テーブルに保存する値と同じでなければならないので、変えない。
-# 索引を追加するときは、詳細設計項目台帳（tables/ledger.yaml）に書く。SQL の型を、論理型ごとに決めるのは、型対応表（tables/sql-types.yaml）。
-# ID は DDEC-… で、一覧の中で 1 つだけ（テーブルへのオーバーライドの DCOR- は、無くした）。書き方の例:
-#   - {id: DDEC-101, target: TBL-todo, set: {name: todo_records}, reason: テーブル名を、既存のデータベースに合わせる}
-#   - {id: DDEC-102, target: COL-todo.title, set: {name: subject}, reason: カラム名を、既存のデータベースに合わせる}
-#   - {id: DDEC-103, target: FK-fk_todo_category, set: {onDelete: restrict}, reason: 使われている分類は、削除させない}
-#   - {id: DDEC-104, target: PRC-complete-todo, set: {serviceMethod: finish}, reason: メソッド名}
+# 詳細設計の個別のオーバーライド。人が書く。レコードへのオーバーライド（decisions。対象の ID と set）と、索引の追加（indexes）を書く。
+# 2 つのセクションは、どちらも省けない（オーバーライド・追加する索引が無いときは、空の一覧 [] を書く。キーを省くと、入力バリデーションが止める）。
+# decisions: 詳細設計のレコードへの個別のオーバーライド。種類の違う対象を、1 つの一覧に並べる。
+#   対象（target）と、置き換えられる値（set のキー）:
+#     テーブル TBL-…: name（テーブル名）・primaryKeyName（主キーの制約名）・label（テーブル日本語名）
+#     カラム COL-…: name（カラム名）・sqlType（型対応表の行 SQL-…。SQL の型を、このカラムだけ変える）・notNull（NOT NULL）・
+#       label（カラム日本語名）・description（説明）
+#     索引 IDX-…: name（索引名）・unique（一意）・columns（索引のカラムと並び）
+#     外部キー FK-…: name（制約名）・onDelete（削除したときの動き。cascade・set-null・restrict・no-action）
+#     型対応表の行 SQL-…: sql（SQL の型）・literal（初期値の出力方法）
+#     状態の型 ENM-…: enum（Java の enum の名前）
+#     判定     ENG-…: method（判定のメソッドの名前）
+#     テーブルアクセスのグループ ACC-…: mapper（Mapper の名前）
+#     テーブルアクセスのメソッド MTH-…: name（メソッドの名前。ID は変わらない）
+#     処理 PRC-…: serviceClass（Service のクラス名）・serviceMethod（Service のメソッド名）
+#     例外 EXC-…: class（例外のクラス名）
+#     画面のクラス CSS-…: applies（CSS の宣言）
+#     Form FRM-…: class（Form のクラス名）
+#     Controller CTL-…: class（Controller のクラス名）
+#     Controller のハンドラ HDL-…: method（メソッド名。ID は変わらない）
+#     セッション属性 SES-…: key（キー。ID は変わらない）
+#   置き換えられるのは、詳細設計で決めるもの（物理設計の名前・SQL の型・クラスやメソッドの名前など）だけ。名前を変えても、レコードの ID は変わらない。
+#   レコードの ID、生成元（source・entity・item・table・originalName）、並び（seq）、基本設計から届く値（基底の種類 base・最大の長さ maxLength・初期値 default など）は、
+#   ここでは変えない（業務モデルか、基本設計の入力 design/basic/inputs/decisions.yaml を直す）。
+#   状態の遷移（どの状態のときに操作できるか）は業務の事実なので、ここでは変えない（業務モデルを直す）。
+#   定数の名前（ENC-…）は、テーブルに保存する値と同じでなければならないので、変えない。
+#   SQL の型を、論理型ごとに決めるのは、全体の方針指定（policies.yaml の sqlTypes）。
+#   ID は DDEC-… で、一覧の中で 1 つだけ（テーブルへのオーバーライドの DCOR- は、無くした）。書き方の例:
+#     - {id: DDEC-101, target: TBL-todo, set: {name: todo_records}, reason: テーブル名を、既存のデータベースに合わせる}
+#     - {id: DDEC-102, target: COL-todo.title, set: {name: subject}, reason: カラム名を、既存のデータベースに合わせる}
+#     - {id: DDEC-103, target: FK-fk_todo_category, set: {onDelete: restrict}, reason: 使われている分類は、削除させない}
+#     - {id: DDEC-104, target: PRC-complete-todo, set: {serviceMethod: finish}, reason: メソッド名}
+# indexes: 索引の追加。業務モデルから導けない索引（画面の絞り込みや並びのための索引など）を、詳細設計のテーブルのレコードと同じ形で追加する。
+#   ID は IDX-索引名。索引名（name）は、一意の索引は ux_、そのほかは ix_ で始める。テーブル（table。TBL-…）と、カラム（columns。COL-… と並び。この順）を書き、
+#   張る理由（reason。どの画面・処理の、どの絞り込みや並びのためか）を書く。追加した索引の値は、ここを直す。業務モデルから導いた索引の値を変えるのは、decisions（対象 IDX-…）。
 inputId: INPUT-detail-decisions
 decisions: []
+indexes:
+  - seq: '01'
+    id: IDX-ix_todo_status_due_on
+    name: ix_todo_status_due_on
+    table: TBL-todo
+    columns:
+      - column: COL-todo.status
+      - column: COL-todo.due_on
+    reason: ダッシュボードの「期限超過」のセクションで、TODO を状態（未着手・対応中）と期限（今日より前）で絞るため

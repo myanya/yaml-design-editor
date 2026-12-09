@@ -21,12 +21,15 @@ class TodosSystemDocumentsTest {
     private fun map(value: Map<*, *>, key: String) = value[key] as Map<*, *>
 
     private companion object {
-        /** 詳細設計の個別のオーバーライド（人が書く入力。種類の違う対象を 1 つの一覧に書く。DDEC-）。 */
-        const val DETAIL_DECISIONS = "design/detail/inputs/decisions.yaml"
+        /** 詳細設計の個別のオーバーライド（人が書く入力。レコードへのオーバーライド DDEC- と、索引の追加 IDX-）。 */
+        const val DETAIL_DECISIONS = TodosSysdevFiles.DETAIL_DECISIONS
 
-        /** 詳細設計の方式の指定（人が書く入力。DSPC-）。 */
-        const val DETAIL_SPECIFICATIONS = "design/detail/inputs/specifications.yaml"
+        /** 詳細設計の全体の方針指定（人が書く入力。方式の指定 DSPC-・画面のクラスの追加 DCSS-・型対応表 SQL-・Java の型対応・画面デザイン台帳）。 */
+        const val DETAIL_POLICIES = TodosSysdevFiles.DETAIL_POLICIES
     }
+
+    /** サンプルの索引の追加（セクション indexes）。個別のオーバーライドのファイルを先頭から書き直す試験が、後ろに付ける（セクションは省けない） */
+    private val indexes: String get() = TodosSysdevFiles.detailIndexes(sample)
 
     @Test
     fun `設計用のコピーはアプリと表示状態を入力へ混ぜない`() {
@@ -59,7 +62,7 @@ class TodosSystemDocumentsTest {
         assertEquals(emptyList(), views.dashboards.filter { it.id.startsWith("design-review-") }.map { it.id })
         assertTrue(ws.index.entries.keys.none { it.startsWith("DOC-") }, "DOC- の ID は残っていない")
         // ドキュメントへのオーバーライド・指定・追加の入力（inputs/documents）と、その ID（SCOR-・SADD-・SSPC-）も無い。
-        // 人が書く入力は、レコードへのオーバーライド（decisions.yaml）・方式の指定（specifications.yaml）・クラスの追加（appearance/classes.yaml）
+        // 人が書く入力は、個別のオーバーライド（decisions.yaml）と、全体の方針指定（policies.yaml。方式の指定・クラスの追加など）
         assertTrue(Files.notExists(sample.resolve("design/basic/inputs/documents")) && Files.notExists(sample.resolve("design/detail/inputs/documents")))
         assertTrue(ws.index.entries.keys.none { it.startsWith("SCOR-") || it.startsWith("SADD-") || it.startsWith("SSPC-") })
         assertTrue(listOf("system-document-list", "system-document-content", "system-document-summary").all { views.view(it) == null })
@@ -129,7 +132,7 @@ class TodosSystemDocumentsTest {
               - {id: DDEC-904, target: SES-token, set: {key: confirmationToken}, reason: セッションのキー}
               - {id: DDEC-905, target: CTL-todo, set: {class: TodoPageController}, reason: クラス名}
               - {id: DDEC-906, target: HDL-todo.completeTodoConfirm, set: {method: reviewCompletion}, reason: メソッド名}
-        """.trimIndent())
+        """.trimIndent() + "\n" + indexes)
         val plan = Generators.plan(WorkspaceSession(input))
         assertEquals(emptyList(), plan.errors)
         fun doc(path: String) = raw(plan.outputs.single { it.document.value == path }.text)
@@ -229,7 +232,7 @@ class TodosSystemDocumentsTest {
         for ((file, text) in cases) {
             val corrections = "$file: $text"
             val input = store()
-            input.write(DocumentId(file), text)
+            input.write(DocumentId(file), text + indexes)
             val id = DocumentId("design/detail/final/processes/complete-todo.yaml")
             val before = input.read(id)?.text
             val plan = Generators.plan(WorkspaceSession(input))
@@ -246,13 +249,13 @@ class TodosSystemDocumentsTest {
         )
         for ((correction, expected) in tableCases) {
             val input = store()
-            input.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [$correction]\n")
+            input.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [$correction]\n" + indexes)
             val plan = Generators.plan(WorkspaceSession(input))
             assertTrue(plan.errors.any { it.startsWith("system-final") && "design/detail/final/tables.yaml" in it && expected in it }, "$correction: ${plan.errors}")
             assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
         }
         // 真偽値で書く値に書いた、種類の違う値（notNull: maybe）は、入力のスキーマ（set の値の型）が先に止める（system-final には届かない）
-        store().also { it.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-901, target: COL-category.name, set: {notNull: maybe}, reason: 検証}]\n") }.let { input ->
+        store().also { it.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [{id: DDEC-901, target: COL-category.name, set: {notNull: maybe}, reason: 検証}]\n" + indexes) }.let { input ->
             val plan = Generators.plan(WorkspaceSession(input))
             assertTrue(plan.errors.any { it.startsWith("detail-document-input-gate") &&
                 "design/detail/inputs/decisions.yaml:[decisions, 0, set, notNull]: 「NOT NULL」は真偽値である必要があります（現在値: maybe）" in it }, plan.errors.toString())
@@ -317,7 +320,7 @@ class TodosSystemDocumentsTest {
               - {id: DDEC-905, target: IDX-ix_todo_category, set: {name: ix_todo_group}, reason: 索引名}
               - {id: DDEC-906, target: ENM-todo-lifecycle, set: {enum: TaskState}, reason: 型の名前}
               - {id: DDEC-907, target: SQL-common.文章, set: {sql: VARCHAR(4000)}, reason: 長さを決める}
-        """.trimIndent())
+        """.trimIndent() + "\n" + indexes)
         val plan = Generators.plan(WorkspaceSession(input))
         assertEquals(emptyList(), plan.errors)
         fun doc(path: String) = raw(plan.outputs.single { it.document.value == path }.text)
@@ -345,7 +348,7 @@ class TodosSystemDocumentsTest {
         for (target in listOf("TBL-nothing", "COL-todo.nothing", "IDX-nothing", "FK-nothing", "SQL-nothing")) {
             val missing = store()
             missing.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-decisions\ndecisions: [" +
-                "{id: DDEC-908, target: PRC-complete-todo, set: {serviceMethod: finish}, reason: 検証}, {id: DDEC-909, target: $target, set: {${if (target.startsWith("SQL-")) "sql" else "name"}: other}, reason: 検証}]\n")
+                "{id: DDEC-908, target: PRC-complete-todo, set: {serviceMethod: finish}, reason: 検証}, {id: DDEC-909, target: $target, set: {${if (target.startsWith("SQL-")) "sql" else "name"}: other}, reason: 検証}]\n" + indexes)
             val stopped = Generators.plan(WorkspaceSession(missing), setOf("detail-tables"))
             assertTrue(stopped.errors.any { it.startsWith("detail-tables") && "変更対象「$target」が今回の導出・追加にありません" in it && "DDEC-909" in it }, "$target: ${stopped.errors}")
             assertTrue(stopped.transaction.operations.isEmpty(), target)
@@ -356,7 +359,7 @@ class TodosSystemDocumentsTest {
     fun `詳細設計の個別のオーバーライドの 置き換えられない属性と 古い形と 読めない ID は 入力バリデーションが止める`() {
         fun planned(input: InMemoryDocumentStore, target: String?) = Generators.plan(WorkspaceSession(input), setOfNotNull(target))
         fun plan(decisions: String, target: String? = "detail-tables") = planned(store().also { it.write(DocumentId(DETAIL_DECISIONS), decisions) }, target)
-        fun decided(vararg entries: String) = "inputId: INPUT-detail-decisions\ndecisions: [${entries.joinToString(", ")}]\n"
+        fun decided(vararg entries: String) = "inputId: INPUT-detail-decisions\ndecisions: [${entries.joinToString(", ")}]\n" + indexes
         fun stopped(plan: dev.toros.yde.workspace.GenerationPlan, vararg expected: String) {
             val gate = plan.errors.filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
             assertTrue(gate.isNotEmpty() && expected.all { it in gate }, "${expected.toList()}: ${plan.errors}")
@@ -413,33 +416,34 @@ class TodosSystemDocumentsTest {
         stopped(plan(decided("{id: DDEC-900, target: [COL-todo.title], set: {name: other}, reason: 検証}")), "$listed]: オーバーライド DDEC-900 の対象（target）は、文字で書きます")
         stopped(plan(decided("{id: DDEC-900, target: COL-todo.title, set: {name: other}, reason: [検証]}")), "$listed]: オーバーライド DDEC-900 の理由（reason）は、文字で書きます")
         // 古い形の一覧のキー（corrections）は、スキーマに無い項目として止まる
-        stopped(plan("inputId: INPUT-detail-decisions\ncorrections: [{id: DDEC-900, target: COL-todo.title, set: {name: subject}, reason: 検証}]\n"),
+        stopped(plan("inputId: INPUT-detail-decisions\ndecisions: []\ncorrections: [{id: DDEC-900, target: COL-todo.title, set: {name: subject}, reason: 検証}]\n" + indexes),
             "design/detail/inputs/decisions.yaml:[corrections]: スキーマに定義されていない項目です: corrections")
         // ファイル全体を読めない入力（先頭の inputId が決まった値でない・ファイルが無い）は、検証されないまま、ID を読めない要素が黙って読まれなくなるので、止める
         val unreadable = "detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-decisions にします"
         for (inputId in listOf("INPUT-other", "[INPUT-detail-decisions]")) {
-            stopped(plan("inputId: $inputId\ndecisions: [{id: [DDEC-900], target: SES-token, set: {key: other}, reason: 検証}]\n", target = null), unreadable)
-            stopped(plan("inputId: $inputId\ndecisions: [{id: DDEC-900, target: COL-todo.title, set: {source: FLD-todo.summary}, reason: 検証}]\n"), unreadable)
+            stopped(plan("inputId: $inputId\ndecisions: [{id: [DDEC-900], target: SES-token, set: {key: other}, reason: 検証}]\n" + indexes, target = null), unreadable)
+            stopped(plan("inputId: $inputId\ndecisions: [{id: DDEC-900, target: COL-todo.title, set: {source: FLD-todo.summary}, reason: 検証}]\n" + indexes), unreadable)
         }
         stopped(planned(store(without = DETAIL_DECISIONS), "detail-tables"), unreadable)
-        // 方式の指定（specifications.yaml）も同じ。ID を読めない指定は、方式が黙って適用されなくなるので、止める
-        fun specified(text: String, target: String? = "detail-tables") = planned(store().also { it.write(DocumentId(DETAIL_SPECIFICATIONS), text) }, target)
-        val specification = "design/detail/inputs/specifications.yaml:[specifications, 0"
-        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: [DSPC-001], rule: soft-delete, target: ENT-todo-task, reason: 検証}]\n", target = null),
+        // 方式の指定（全体の方針指定 policies.yaml のセクション specifications）も同じ。ID を読めない指定は、方式が黙って適用されなくなるので、止める
+        fun specified(vararg entries: String, inputId: String = "INPUT-detail-policies", target: String? = "detail-tables") =
+            planned(store().also { it.write(DocumentId(DETAIL_POLICIES), TodosSysdevFiles.detailPolicies(sample, entries.toList(), inputId)) }, target)
+        val specification = "design/detail/inputs/policies.yaml:[specifications, 0"
+        stopped(specified("{id: [DSPC-001], rule: soft-delete, target: ENT-todo-task, reason: 検証}", target = null),
             "$specification]: 方式の指定の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）")
-        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: DSPC-001, rule: [soft-delete], target: ENT-todo-task, reason: 検証}]\n"),
+        stopped(specified("{id: DSPC-001, rule: [soft-delete], target: ENT-todo-task, reason: 検証}"),
             "$specification]: 方式の指定 DSPC-001 の方式（rule）は、文字で書きます")
-        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: DSPC-001, rule: soft-delete, target: [ENT-todo-task], reason: 検証}]\n"),
+        stopped(specified("{id: DSPC-001, rule: soft-delete, target: [ENT-todo-task], reason: 検証}"),
             "$specification]: 方式の指定 DSPC-001 の対象（target）は、文字で書きます")
-        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: SPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}]\n"),
+        stopped(specified("{id: SPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}"),
             "$specification, id]: 「指定の ID」は形式（^DSPC-\\S+\$）に一致していません（現在値: SPC-001）")
-        stopped(specified("inputId: INPUT-detail-specifications\nspecifications: [{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: A}, {id: DSPC-001, rule: soft-delete, target: ENT-todo, reason: B}]\n"),
+        stopped(specified("{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: A}", "{id: DSPC-001, rule: soft-delete, target: ENT-todo, reason: B}"),
             "$specification]: ID「DSPC-001」がこの文書内で重複しています")
-        val unreadableSpecifications = "detail-document-input-gate: 方式の指定（design/detail/inputs/specifications.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-specifications にします"
-        for (inputId in listOf("INPUT-other", "[INPUT-detail-specifications]")) {
-            stopped(specified("inputId: $inputId\nspecifications: [{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}]\n", target = null), unreadableSpecifications)
+        val unreadablePolicies = "detail-document-input-gate: 全体の方針指定（design/detail/inputs/policies.yaml）を読めません。ファイルを置いて、先頭の inputId を INPUT-detail-policies にします"
+        for (inputId in listOf("INPUT-other", "[INPUT-detail-policies]")) {
+            stopped(specified("{id: DSPC-001, rule: soft-delete, target: ENT-todo-task, reason: 検証}", inputId = inputId, target = null), unreadablePolicies)
         }
-        stopped(planned(store(without = DETAIL_SPECIFICATIONS), "detail-tables"), unreadableSpecifications)
+        stopped(planned(store(without = DETAIL_POLICIES), "detail-tables"), unreadablePolicies)
         // 入力を元に戻すと、止まらない（置き換えられる属性だけのオーバーライドは、適用される）
         val accepted = plan(decided("{id: DDEC-900, target: COL-todo.title, set: {name: subject}, reason: 検証}", "{id: DDEC-901, target: SES-token, set: {key: confirmationToken}, reason: 検証}"))
         assertEquals(emptyList(), accepted.errors)
@@ -449,7 +453,7 @@ class TodosSystemDocumentsTest {
     @Test
     fun `詳細設計の set のキーと値の種類と 空の set は 入力のスキーマが止め 検証でも どの部分生成でも 同じ入力が止まる`() {
         val file = DETAIL_DECISIONS
-        fun input(entries: List<String>) = store().also { it.write(DocumentId(file), "inputId: INPUT-detail-decisions\ndecisions:\n" + entries.joinToString("") { "  - $it\n" }) }
+        fun input(entries: List<String>) = store().also { it.write(DocumentId(file), TodosSysdevFiles.detailDecisions(sample, entries)) }
         fun validated(entries: List<String>) = TodosSysdevFiles.validationErrors(input(entries), sample).filter { it.startsWith("$file:") }
         fun gate(entries: List<String>, target: String?) = Generators.plan(WorkspaceSession(input(entries)), setOfNotNull(target))
             .errors.filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
@@ -550,57 +554,220 @@ class TodosSystemDocumentsTest {
         }
         // 2 ファイルの inputId の入れ替え: どちらのファイルも読めていない（検証されない）ので、止める
         store().also { input ->
-            input.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-specifications\ndecisions: [{id: [DDEC-900], target: SES-token, set: {key: other}, reason: 検証}]\n")
-            input.write(DocumentId(DETAIL_SPECIFICATIONS), input.read(DocumentId(DETAIL_SPECIFICATIONS))!!.text.replace("inputId: INPUT-detail-specifications", "inputId: INPUT-detail-decisions"))
+            input.write(DocumentId(DETAIL_DECISIONS), "inputId: INPUT-detail-policies\ndecisions: [{id: [DDEC-900], target: SES-token, set: {key: other}, reason: 検証}]\n" + indexes)
+            input.write(DocumentId(DETAIL_POLICIES), input.read(DocumentId(DETAIL_POLICIES))!!.text.replace("inputId: INPUT-detail-policies", "inputId: INPUT-detail-decisions"))
         }.let { input ->
-            val stopped = errors(input, "detail-session").joinToString("\n")
-            assertTrue("detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません" in stopped, stopped)
-            assertTrue("detail-document-input-gate: 方式の指定（design/detail/inputs/specifications.yaml）を読めません" in stopped, stopped)
-        }
-        // ほかの人が書く入力: 先頭の inputId を読めないファイルは、それを読む定義の入力バリデーションが、ファイルと、書く inputId を示して止める
-        // （これまでは、黙って読まれないか、後の定義が「依存先の生成が成功していません」や、入力のファイルを示さない文面で止まっていた。UX-426）
-        for ((file, inputId, target, expected) in listOf(
-            listOf("design/detail/inputs/appearance/classes.yaml", "INPUT-detail-appearance-classes", "detail-screen-styles", "detail-document-input-gate: 画面のクラスの追加（design/detail/inputs/appearance/classes.yaml）を読めません"),
-            listOf("design/detail/inputs/appearance/theme.yaml", "INPUT-application-theme", "application-theme", "detail-document-input-gate: 画面デザイン台帳（design/detail/inputs/appearance/theme.yaml）を読めません"),
-            listOf("design/detail/inputs/application/java-types.yaml", "INPUT-application-java-types", "application-java-types", "detail-document-input-gate: Java の型対応（design/detail/inputs/application/java-types.yaml）を読めません"),
-            listOf("design/detail/inputs/tables/ledger.yaml", "INPUT-detail-ledger", "detail-session", "detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません"),
-            listOf("design/detail/inputs/tables/sql-types.yaml", "INPUT-detail-sql-types", "detail-tables", "detail-document-input-gate: 型対応表（design/detail/inputs/tables/sql-types.yaml）を読めません"),
-            listOf("design/program/inputs/settings.yaml", "INPUT-application-settings", "application-configuration", "application-input-gate: アプリの方式設定（design/program/inputs/settings.yaml）を読めません"),
-        )) {
-            for (written in listOf("[$inputId]", "INPUT-other")) {
-                val stopped = errors(changed(file) { it.replace("inputId: $inputId", "inputId: $written") }, target)
-                assertTrue(stopped.any { it.startsWith("$expected。ファイルを置いて、先頭の inputId を $inputId にします") }, "$file $written: $stopped")
+            for (target in listOf(null, "detail-session", "application-theme")) {
+                val stopped = errors(input, target).joinToString("\n")
+                assertTrue("detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません" in stopped, "$target: $stopped")
+                assertTrue("detail-document-input-gate: 全体の方針指定（design/detail/inputs/policies.yaml）を読めません" in stopped, "$target: $stopped")
             }
         }
-        assertTrue(errors(store(without = "design/detail/inputs/tables/ledger.yaml"), "detail-tables").any {
-            it.startsWith("detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません") })
+        // 先頭の inputId を読めないファイルは、入力バリデーションが、ファイルと、書く inputId を示して止める（どのセクションを読む部分生成でも）。
+        // 詳細設計の入力は 2 ファイル（ステップ 6-6 で、7 ファイルをまとめた）。まとめる前は、ファイルごとに 1 件ずつ、同じ形の文面で止めていた（UX-426）
+        val unreadableDecisions = "detail-document-input-gate: 個別のオーバーライド（design/detail/inputs/decisions.yaml）を読めません"
+        val unreadablePolicies = "detail-document-input-gate: 全体の方針指定（design/detail/inputs/policies.yaml）を読めません"
+        for ((file, inputId, targets, expected) in listOf(
+            listOf(DETAIL_POLICIES, "INPUT-detail-policies", listOf("detail-screen-styles", "application-theme", "application-java-types", "detail-tables"), unreadablePolicies),
+            listOf(DETAIL_DECISIONS, "INPUT-detail-decisions", listOf("detail-session", "detail-tables"), unreadableDecisions),
+            listOf("design/program/inputs/settings.yaml", "INPUT-application-settings", listOf("application-configuration"), "application-input-gate: アプリの方式設定（design/program/inputs/settings.yaml）を読めません"),
+        )) {
+            for (written in listOf("[$inputId]", "INPUT-other")) {
+                val input = changed(file as String) { it.replace("inputId: $inputId", "inputId: $written") }
+                for (target in targets as List<*>) {
+                    val stopped = errors(input, target as String)
+                    assertTrue(stopped.any { it.startsWith("$expected。ファイルを置いて、先頭の inputId を $inputId にします") }, "$file $written $target: $stopped")
+                }
+            }
+        }
+        for (target in listOf("detail-tables", "detail-session", "application-theme", "application-java-types")) {
+            assertTrue(errors(store(without = DETAIL_DECISIONS), target).any { it.startsWith(unreadableDecisions) }, target)
+            assertTrue(errors(store(without = DETAIL_POLICIES), target).any { it.startsWith(unreadablePolicies) }, target)
+        }
         // 詳細設計の入力バリデーションは 1 本（ステップ 6-4 で、テーマの入力バリデーションをまとめた）。テーマ・画面のクラスの追加の入力エラーは、
         // テーマを読まない部分生成でも止まり、テーマだけを作る部分生成も、ほかの入力ファイルの入力エラーで止まる
-        changed("design/detail/inputs/appearance/theme.yaml") { it.replace("background: '#080D19'", "background: 'blue-ish'") }.let { input ->
-            val message = "design/detail/inputs/appearance/theme.yaml:[theme, colors, background]: 「背景」は形式（^#[0-9A-Fa-f]{6}\$）に一致していません（現在値: blue-ish）"
+        changed(DETAIL_POLICIES) { it.replace("background: '#080D19'", "background: 'blue-ish'") }.let { input ->
+            val message = "design/detail/inputs/policies.yaml:[theme, theme, colors, background]: 「背景」は形式（^#[0-9A-Fa-f]{6}\$）に一致していません（現在値: blue-ish）"
             for (target in listOf("application-theme", "detail-screen-styles", "detail-session")) {
                 val stopped = errors(input, target)
                 assertTrue(stopped.any { it.startsWith("detail-document-input-gate.input") && message in it }, "$target: $stopped")
             }
         }
-        changed("design/detail/inputs/tables/ledger.yaml") { it.replace("inputId: INPUT-detail-ledger", "inputId: INPUT-other") }.let { input ->
-            assertTrue(errors(input, "application-theme").any { it.startsWith("detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）を読めません") })
+        changed(DETAIL_DECISIONS) { it.replace("inputId: INPUT-detail-decisions", "inputId: INPUT-other") }.let { input ->
+            assertTrue(errors(input, "application-theme").any { it.startsWith(unreadableDecisions) })
         }
         assertTrue(Files.notExists(sample.resolve(".yde/transforms/design/detail/application-theme-input-gate.yaml")), "テーマだけの入力バリデーションの定義は無い")
         assertTrue(Files.notExists(sample.resolve("design/detail/composed/appearance")) && Files.notExists(sample.resolve("design/detail/composed/documents")), "検証結果は composed/ の直下")
-        // ID が文字でない要素: 画面のクラスの追加は、ファイル全体の検証（条件 text-id）が、台帳の索引と型対応表の行は、入力バリデーションの検査が止める（検証でも、条件 text-id が指摘する）
-        changed("design/detail/inputs/appearance/classes.yaml") { it.replace("  - id: DCSS-001", "  - id: [DCSS-001]") }.let { input ->
+        // ID が文字でない要素: 画面のクラスの追加は、ファイル全体の検証（条件 text-id）が、索引の追加と型対応表の行は、入力バリデーションの検査が止める（検証でも、条件 text-id が指摘する）
+        changed(DETAIL_POLICIES) { it.replace("  - id: DCSS-001", "  - id: [DCSS-001]") }.let { input ->
             val message = "画面のクラスの追加の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）"
-            assertTrue(errors(input, "detail-screen-styles").any { it.startsWith("detail-document-input-gate") && "design/detail/inputs/appearance/classes.yaml:[additions, 0]: $message" in it })
-            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/appearance/classes.yaml:additions[0]: $message") })
+            assertTrue(errors(input, "detail-screen-styles").any { it.startsWith("detail-document-input-gate") && "design/detail/inputs/policies.yaml:[additions, 0]: $message" in it })
+            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/policies.yaml:additions[0]: $message") })
         }
-        changed("design/detail/inputs/tables/ledger.yaml") { it.replace("    id: IDX-ix_todo_status_due_on", "    id: [IDX-ix_todo_status_due_on]") }.let { input ->
-            assertTrue(errors(input, "detail-tables").any { it.startsWith("detail-document-input-gate: 詳細設計項目台帳（design/detail/inputs/tables/ledger.yaml）の索引（索引名 ix_todo_status_due_on）の ID（id）は、文字で書きます") })
-            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/tables/ledger.yaml:indexes[0]: 詳細設計項目台帳の索引の ID（id）は、文字で書きます") })
+        changed(DETAIL_DECISIONS) { it.replace("    id: IDX-ix_todo_status_due_on", "    id: [IDX-ix_todo_status_due_on]") }.let { input ->
+            assertTrue(errors(input, "detail-tables").any { it.startsWith("detail-document-input-gate: 索引の追加（design/detail/inputs/decisions.yaml の indexes）の索引（索引名 ix_todo_status_due_on）の ID（id）は、文字で書きます") })
+            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/decisions.yaml:indexes[0]: 索引の追加の ID（id）は、文字で書きます") })
         }
-        changed("design/detail/inputs/tables/sql-types.yaml") { it.replace("    id: SQL-common.TODO番号", "    id: [SQL-common.TODO番号]") }.let { input ->
-            assertTrue(errors(input, "detail-tables").any { it.startsWith("detail-document-input-gate: 型対応表（design/detail/inputs/tables/sql-types.yaml）の行（SQL の型 VARCHAR）の ID（id）は、文字で書きます") })
-            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/tables/sql-types.yaml:mappings[0]: 型対応表の行の ID（id）は、文字で書きます") })
+        changed(DETAIL_POLICIES) { it.replace("    id: SQL-common.TODO番号", "    id: [SQL-common.TODO番号]") }.let { input ->
+            assertTrue(errors(input, "detail-tables").any { it.startsWith("detail-document-input-gate: 型対応表（design/detail/inputs/policies.yaml の sqlTypes）の行（SQL の型 VARCHAR）の ID（id）は、文字で書きます") })
+            assertTrue(validated(input, "design/detail/inputs/").any { it.startsWith("design/detail/inputs/policies.yaml:sqlTypes[0]: 型対応表の行の ID（id）は、文字で書きます") })
+        }
+    }
+
+    /** 入力ファイルの文面から、先頭のキー key のセクション（次の先頭のキーの手前まで）を外す。replacement は、代わりに書く行。 */
+    private fun withoutSection(text: String, key: String, replacement: String? = null): String {
+        val lines = text.trimEnd().lines()
+        val at = lines.indexOfFirst { it.startsWith("$key:") }
+        assertTrue(at > 0, key)
+        val end = (at + 1 until lines.size).firstOrNull { lines[it].firstOrNull()?.isLetter() == true } ?: lines.size
+        return (lines.take(at) + listOfNotNull(replacement) + lines.drop(end)).joinToString("") { "$it\n" }
+    }
+
+    @Test
+    fun `詳細設計の入力の 2 ファイルは 先頭の inputId とスキーマで読まれ まとめる前の場所のファイルは 読まれないファイルとして止まる`() {
+        fun errors(input: InMemoryDocumentStore, target: String?) = Generators.plan(WorkspaceSession(input), setOfNotNull(target)).also { plan ->
+            if (plan.errors.isNotEmpty()) assertTrue(plan.transaction.operations.isEmpty(), plan.errors.toString())
+        }.errors
+        fun validated(input: InMemoryDocumentStore) = TodosSysdevFiles.validationErrors(input, sample).filter { it.startsWith("design/detail/inputs/") }
+        // 人が書く詳細設計の入力は 2 ファイルだけ（まとめる前のフォルダとファイルは無い）
+        val folder = sample.resolve("design/detail/inputs")
+        assertEquals(listOf("decisions.yaml", "policies.yaml"),
+            Files.walk(folder).use { paths -> paths.filter { Files.isRegularFile(it) }.map { folder.relativize(it).toString().replace('\\', '/') }.toList().sorted() })
+        // それぞれ、自分のスキーマに一致する（受け皿のスキーマ detail-unread-inputs より先に一致する）。先頭の inputId は、ファイルごとに決まった値
+        val ws = Workspace.open(sample)
+        for ((file, schema, inputId) in listOf(Triple(DETAIL_DECISIONS, "detail-decisions", "INPUT-detail-decisions"), Triple(DETAIL_POLICIES, "detail-policies", "INPUT-detail-policies"))) {
+            assertEquals(schema, ws.schemaFor(DocumentId(file))?.id, file)
+            assertEquals(inputId, raw(Files.readString(sample.resolve(file)))["inputId"], file)
+            assertEquals(setOf(DocumentId(file)), ws.index.entries.getValue(inputId).map { it.document }.toSet(), "$inputId は、$file の ID")
+        }
+        // セクションの並びは、ファイルに書いた順（まとめる前の 7 ファイルが、セクションになった）
+        assertEquals(listOf("inputId", "decisions", "indexes"), raw(Files.readString(sample.resolve(DETAIL_DECISIONS))).keys.toList())
+        assertEquals(listOf("inputId", "specifications", "additions", "sqlTypes", "javaTypes", "theme"), raw(Files.readString(sample.resolve(DETAIL_POLICIES))).keys.toList())
+        // まとめる前の場所のファイル（古い場所に置いたまま・マージの取りこぼし）は、どの定義も読まない。検証が場所を示し、生成は、そこに書かれた ID ごとに止まる（部分生成でも）
+        val policies = raw(Files.readString(sample.resolve(DETAIL_POLICIES)))
+        val decisions = raw(Files.readString(sample.resolve(DETAIL_DECISIONS)))
+        fun dumped(value: Map<String, Any?>) = YamlIO.dump(YamlIO.fromAny(value))
+        val before = listOf(
+            Triple("design/detail/inputs/specifications.yaml", "INPUT-detail-specifications", mapOf("specifications" to policies["specifications"])),
+            Triple("design/detail/inputs/appearance/classes.yaml", "INPUT-detail-appearance-classes", mapOf("additions" to policies["additions"])),
+            Triple("design/detail/inputs/tables/sql-types.yaml", "INPUT-detail-sql-types", mapOf("mappings" to policies["sqlTypes"])),
+            Triple("design/detail/inputs/tables/ledger.yaml", "INPUT-detail-ledger", mapOf("indexes" to decisions["indexes"])),
+            Triple("design/detail/inputs/application/java-types.yaml", "INPUT-application-java-types", map(policies, "javaTypes").mapKeys { it.key as String }),
+            Triple("design/detail/inputs/appearance/theme.yaml", "INPUT-application-theme", map(policies, "theme").mapKeys { it.key as String }),
+        )
+        for ((file, inputId, content) in before) {
+            val input = store().also { it.write(DocumentId(file), dumped(mapOf("inputId" to inputId) + content)) }
+            // 検証は、ファイルの場所を示す（同じ ID を 2 か所に書いたことになる要素は、ID の重複も指摘される）
+            assertTrue(validated(input).any { it.startsWith("$file:(root): このファイルは、詳細設計の入力として読まれません") }, "$file: ${validated(input)}")
+            for (target in listOf(null, "detail-session", "application-theme")) {
+                val stopped = errors(input, target).filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
+                assertTrue("detail-document-input-gate: 詳細設計の入力のフォルダ（design/detail/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID $inputId）" in stopped, "$file $target: $stopped")
+            }
+        }
+        // 古い場所のファイルに書いた要素の ID（方式の指定・クラスの追加・型対応表の行・索引）も、ID ごとに止まる
+        store().also { input ->
+            input.write(DocumentId("design/detail/inputs/specifications.yaml"), "specifications: [{id: DSPC-950, rule: soft-delete, target: ENT-todo, reason: 検証}]\n")
+            input.write(DocumentId("design/detail/inputs/appearance/classes.yaml"), "additions: [{id: DCSS-950, reason: 検証, classes: [{class: x-new, applies: 'color: red'}]}]\n")
+            input.write(DocumentId("design/detail/inputs/tables/sql-types.yaml"), "mappings: [{id: SQL-old, sql: VARCHAR, literal: string}]\nsqlTypes: [{id: SQL-new, sql: VARCHAR, literal: string}]\n")
+            input.write(DocumentId("design/detail/inputs/tables/ledger.yaml"), "indexes: [{id: IDX-ix_old, name: ix_old, table: TBL-todo, columns: [{column: COL-todo.title}], reason: 検証}]\n")
+        }.let { input ->
+            val stopped = errors(input, "detail-session").filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
+            for (id in listOf("DSPC-950", "DCSS-950", "SQL-old", "SQL-new", "IDX-ix_old")) assertTrue("（そのファイルに書かれた ID $id）" in stopped, "$id: $stopped")
+        }
+        // 2 ファイルと同じ名前を、別の場所・別の名前で置いたファイル（分けたファイル・名前の書き間違い）も、読まれないファイルとして止まる
+        for (file in listOf("design/detail/inputs/policies-2.yaml", "design/detail/inputs/tables/policies.yaml", "design/detail/inputs/policy.yaml")) {
+            val input = store().also { it.write(DocumentId(file), Files.readString(sample.resolve(DETAIL_POLICIES)).replace("inputId: INPUT-detail-policies", "inputId: INPUT-detail-policies-2")) }
+            assertTrue(validated(input).any { it.startsWith("$file:(root): このファイルは、詳細設計の入力として読まれません") }, file)
+            assertTrue(errors(input, "detail-tables").any { it.startsWith("detail-document-input-gate: 詳細設計の入力のフォルダ（design/detail/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID INPUT-detail-policies-2）") }, file)
+        }
+    }
+
+    @Test
+    fun `詳細設計の入力のセクションは省けず セクションごとの入力エラーは 検証と どの部分生成でも止まる`() {
+        fun gate(input: InMemoryDocumentStore, target: String?) = Generators.plan(WorkspaceSession(input), setOfNotNull(target)).also { plan ->
+            assertTrue(plan.errors.isNotEmpty() && plan.transaction.operations.isEmpty(), plan.errors.toString())
+        }.errors.filter { it.startsWith("detail-document-input-gate") }.joinToString("\n")
+        fun validated(input: InMemoryDocumentStore) = TodosSysdevFiles.validationErrors(input, sample).filter { it.startsWith("design/detail/inputs/") }
+        fun changed(file: String, change: (String) -> String) = store().also { input ->
+            val text = input.read(DocumentId(file))!!.text
+            input.write(DocumentId(file), change(text).also { assertTrue(it != text, file) })
+        }
+        val targets = listOf(null, "detail-session", "detail-tables", "application-theme", "application-java-types")
+        // セクションを省く（キーが無い）と、書き忘れと区別できないので、止める。一覧のセクションは、無いときも [] と書く（まとめる前は、方式の指定・クラスの追加・オーバーライドの
+        // 一覧のキーを省いても、止まらなかった。索引の追加・型対応表のキーを省くと、テーブルを作る定義が、入力のファイルを示さない文面で止まっていた）
+        val sections = listOf(
+            Triple(DETAIL_POLICIES, "specifications", "方式の指定のセクション（specifications）がありません。方式の指定が無いときも、specifications: [] と書きます"),
+            Triple(DETAIL_POLICIES, "additions", "画面のクラスの追加のセクション（additions）がありません。追加するクラスが無いときも、additions: [] と書きます"),
+            Triple(DETAIL_POLICIES, "sqlTypes", "必須項目「型対応」が未設定です"),
+            Triple(DETAIL_POLICIES, "javaTypes", "必須項目「Java の型対応」が未設定です"),
+            Triple(DETAIL_POLICIES, "theme", "必須項目「画面デザイン台帳」が未設定です"),
+            Triple(DETAIL_DECISIONS, "decisions", "個別のオーバーライドのセクション（decisions）がありません。オーバーライドが無いときも、decisions: [] と書きます"),
+            Triple(DETAIL_DECISIONS, "indexes", "索引の追加のセクション（indexes）がありません。追加する索引が無いときも、indexes: [] と書きます"),
+        )
+        for ((file, key, message) in sections) {
+            val input = changed(file) { withoutSection(it, key) }
+            assertTrue(validated(input).any { it.startsWith("$file:") && message in it }, "$key: ${validated(input)}")
+            for (target in targets) {
+                val stopped = gate(input, target)
+                assertTrue(stopped.lines().any { it.startsWith(file) && message in it }, "$key $target: $stopped")
+            }
+        }
+        // 空の一覧は、書ける（方式の指定・クラスの追加・オーバーライド・索引の追加が無い）
+        store().also { input ->
+            input.write(DocumentId(DETAIL_POLICIES), withoutSection(withoutSection(input.read(DocumentId(DETAIL_POLICIES))!!.text, "specifications", "specifications: []"), "additions", "additions: []"))
+            input.write(DocumentId(DETAIL_DECISIONS), withoutSection(input.read(DocumentId(DETAIL_DECISIONS))!!.text, "indexes", "indexes: []"))
+        }.let { input ->
+            assertEquals(emptyList(), validated(input))
+            assertEquals(emptyList(), Generators.plan(WorkspaceSession(input), setOf("detail-document-input-gate")).errors)
+        }
+        // 一覧でないセクション（数・マップ・値なし）と、知らない先頭のキーも、スキーマが止める
+        for ((file, key) in sections.map { it.first to it.second }) {
+            for (written in listOf("$key: 5", "$key:")) {
+                val input = changed(file) { withoutSection(it, key, written) }
+                assertTrue(validated(input).any { it.startsWith("$file:") }, "$written: ${validated(input)}")
+                for (target in listOf(null, "detail-session")) assertTrue(gate(input, target).lines().any { it.startsWith(file) }, "$written $target")
+            }
+        }
+        for (file in listOf(DETAIL_POLICIES, DETAIL_DECISIONS)) {
+            val input = changed(file) { it.trimEnd() + "\nmappings: []\n" }
+            assertTrue(validated(input).any { it.startsWith("$file:mappings: スキーマに定義されていない項目です: mappings") }, validated(input).toString())
+            assertTrue("$file:[mappings]: スキーマに定義されていない項目です: mappings" in gate(input, "detail-session"))
+        }
+        // セクションごとの入力エラー（1 件ずつ）。入力バリデーションは 1 本なので、どのセクションの入力エラーも、そのセクションを読まない部分生成でも止まる
+        // 場所は、入力バリデーション（生成）の書き方と、検証（validate）の書き方の 2 つ
+        data class Case(val input: InMemoryDocumentStore, val file: String, val gatePath: String, val path: String)
+        val cases = listOf(
+            // 方式の指定: 知らない方式
+            Case(changed(DETAIL_POLICIES) { it.replace("    rule: soft-delete\n", "    rule: hard-delete\n") }, DETAIL_POLICIES, "[specifications, 0, rule]: ", "specifications[0].rule: "),
+            // 画面のクラスの追加: クラス名の形
+            Case(changed(DETAIL_POLICIES) { it.replace("      - class: shell-header\n", "      - class: Shell_Header\n") }, DETAIL_POLICIES, "[additions, 0, classes, 0, class]: ", "additions[0].classes[0].class: "),
+            // Java の型対応: 知らない基底の種類（まとめる前は、確定する定義 application-java-types の入力バリデーションが止めていた）と、理由が無い
+            Case(changed(DETAIL_POLICIES) { it.replace("    - base: date\n", "    - base: datetime\n") }, DETAIL_POLICIES, "[javaTypes, mappings, ", "javaTypes.mappings["),
+            Case(changed(DETAIL_POLICIES) { it.replace("  reason: Form ", "  why: Form ") }, DETAIL_POLICIES, "[javaTypes, reason]: 必須項目", "javaTypes.reason: 必須項目"),
+            // 画面デザイン台帳: 単位と、出力方式
+            Case(changed(DETAIL_POLICIES) { it.replace("body: 16px", "body: 16em") }, DETAIL_POLICIES, "[theme, theme, dimensions, body]: ", "theme.theme.dimensions.body: "),
+            Case(changed(DETAIL_POLICIES) { it.replace("implementation: css", "implementation: tailwind") }, DETAIL_POLICIES, "[theme, theme, implementation]: ", "theme.theme.implementation: "),
+            // 個別のオーバーライド: 対象に無い set のキー
+            Case(changed(DETAIL_DECISIONS) { it.replace("decisions: []\n", "decisions:\n  - {id: DDEC-900, target: SES-csrf, set: {serviceClass: Foo}, reason: 検証}\n") }, DETAIL_DECISIONS,
+                "[decisions, 0]: オーバーライド DDEC-900 の set に、セッション属性（SES-）では置き換えられない属性があります", "decisions[0]: オーバーライド DDEC-900 の set に、セッション属性（SES-）では置き換えられない属性があります"),
+        )
+        for (case in cases) {
+            assertTrue(validated(case.input).any { it.startsWith("${case.file}:${case.path}") }, "${case.path}: ${validated(case.input)}")
+            for (target in targets) gate(case.input, target).let { stopped -> assertTrue("${case.file}:${case.gatePath}" in stopped, "${case.gatePath} $target: $stopped") }
+        }
+        // 型対応表と索引の追加の行の中身は、入力バリデーションでは検証しない（参照先のレコードが、生成の途中でできる）。
+        // 型対応表の行が無い論理型と、索引の追加の、存在しないカラムは、テーブルのレコードになった後で、確定の後の検証（system-final）が止める
+        changed(DETAIL_POLICIES) { it.replace("    id: SQL-common.TODO番号\n", "    id: SQL-common.別の番号\n") }.let { input ->
+            val plan = Generators.plan(WorkspaceSession(input))
+            assertTrue(plan.errors.isNotEmpty() && plan.errors.none { it.startsWith("detail-document-input-gate") }, plan.errors.toString())
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
+        changed(DETAIL_DECISIONS) { it.replace("      - column: COL-todo.status\n", "      - column: COL-todo.nothing\n") }.let { input ->
+            val plan = Generators.plan(WorkspaceSession(input))
+            assertTrue(plan.errors.any { it.startsWith("system-final.input: ") } && plan.errors.none { it.startsWith("detail-document-input-gate") }, plan.errors.toString())
+            assertTrue(plan.transaction.operations.isEmpty())
+            // 部分生成でも、入力バリデーションは通る（行の中身は、ここでは見ない）
+            assertEquals(emptyList(), Generators.plan(WorkspaceSession(input), setOf("detail-document-input-gate")).errors)
         }
     }
 

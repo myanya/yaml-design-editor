@@ -1,0 +1,212 @@
+id: detail-policies
+name: 詳細設計の全体の方針指定
+kind: document
+description: >-
+  詳細設計（具体システムモデル）の全体の方針指定（ADR-0042）。人が書く。5 つのセクションを書く。
+  方式の指定（specifications。DSPC-）: 方式（rule）と対象を書くと、詳細設計の変換定義の規則が、項目を追加する・変える。基本設計の方式の指定（楽観ロックなど）と同じ書き方。
+  いまの方式は soft-delete（論理削除）。対象のエンティティのテーブルに削除の印のカラムを追加し、削除のテーブルアクセスを「印を立てる」に、読み取りと件数取得のテーブルアクセスに「削除されていない」の条件を追加する。
+  画面のクラスの追加（additions。DCSS-）: 画面コンポーネントに無い CSS クラス（共通ヘッダー・状態表示・デザイン確認用のコンポーネントなど）を追加する。
+  追加したクラスは、画面のクラスのレコード（CSS-クラス名）になり、addedBy にこの指定の ID が残る。
+  型対応表（sqlTypes。論理型 → SQL）: 基本設計の論理型ごとに、SQL の型の書き方と初期値の出力方法（literal）を決める。プレースホルダ {maxLength} などは論理型の値で埋まる。
+  詳細設計項目一覧（テーブル）のカラムは、SQL-論理型 の ID でここを参照する（無ければ参照切れで分かる）。詳細設計にだけ出てくる型（並び順）もここに書く。
+  Java の型対応（javaTypes）: 基底の種類ごとの Java の型（行の形と条件は、スキーマ application-java-type-values の「対応」）。
+  画面デザイン台帳（theme）: 配色・文字・余白・幅・動きと、出力方式（値の形は、スキーマ application-theme-values の「テーマ」）。
+  個別の項目の値を置き換えるのは、個別のオーバーライド（design/detail/inputs/decisions.yaml）に書く。
+  5 つのセクションは、どれも省けない（方式の指定・画面のクラスの追加が無いときは、空の一覧 [] を書く。下の条件 section-…。型対応表・Java の型対応・画面デザイン台帳は、必須の項目）。
+  ステップ 6-6 で、5 つのファイル（specifications.yaml・appearance/classes.yaml・tables/sql-types.yaml・application/java-types.yaml・appearance/theme.yaml）と、
+  そのスキーマ（detail-specifications・detail-appearance-classes・detail-sql-types・application-java-types-input・application-theme-ledger）を、この 1 つにまとめた（セクションの中の形と条件は、まとめる前と同じ）。
+  yde validate でも、どの部分生成でも（入力バリデーション detail-document-input-gate が、このスキーマでファイル全体を検証する）止まる。
+  型対応表の行だけは、参照先の論理型のレコードが生成の途中でできるので、入力バリデーションでは、行の中身を検証しない（行の ID が文字であることは、入力バリデーションの検査が見る）
+match: design/detail/inputs/policies.yaml
+root:
+  type: object
+  fields:
+    - key: inputId
+      type: id
+      required: true
+    - key: specifications
+      label: 方式の指定
+      type: array
+      item:
+        type: object
+        fields:
+          - key: id
+            label: 指定の ID
+            type: id
+            required: true
+            pattern: ^DSPC-\S+$
+          - key: rule
+            label: 方式
+            type: enum
+            required: true
+            values:
+              - value: soft-delete
+                label: 論理削除（削除せずに、削除の印を立てる）
+          - key: target
+            label: 対象
+            type: string
+            required: true
+            pattern: ^(ENT|CLS)-\S+$
+            description: 基本設計のエンティティ（ENT-）か、区分（CLS-。その区分のエンティティすべて）の ID。無い対象は、テーブルの生成が止める
+          - key: reason
+            label: 理由
+            type: text
+            required: true
+        unknownFields: error
+        constraints:
+          # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で検査する）。
+          # ID が文字でない要素は、1 件ずつ読むビューの行にならないので、ここで止めないと、黙って読まれない（方式が、何も言われずに適用されなくなる）
+          - id: text-id
+            description: 指定の ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: '方式の指定の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-rule
+            description: 方式は文字で書く
+            where: [{ path: rule, exists: true }, { not: { path: rule, is: string } }]
+            expect: absent
+            level: error
+            message: '方式の指定 {id} の方式（rule）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-target
+            description: 対象は、ID を文字で書く
+            where: [{ path: target, exists: true }, { not: { path: target, is: string } }]
+            expect: absent
+            level: error
+            message: '方式の指定 {id} の対象（target）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+          - id: text-reason
+            description: 理由は文字で書く
+            where: [{ path: reason, exists: true }, { not: { path: reason, is: string } }]
+            expect: absent
+            level: error
+            message: '方式の指定 {id} の理由（reason）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+    - key: additions
+      label: クラスの追加
+      type: array
+      item:
+        type: object
+        fields:
+          - key: id
+            label: 指定の ID
+            type: id
+            required: true
+            pattern: ^DCSS-\S+$
+          - key: reason
+            label: 理由
+            type: text
+            required: true
+          - key: classes
+            label: 追加するクラス
+            type: array
+            required: true
+            display: table
+            item:
+              type: object
+              fields:
+                - { key: class, label: クラス, type: string, required: true, pattern: '^[a-z][a-z0-9-]*$' }
+                - { key: applies, label: CSS の宣言, type: string, required: true }
+              unknownFields: error
+        unknownFields: error
+        constraints:
+          # ID が文字でない要素は、1 件ずつ読むビューの行にならないので、ここで止めないと、追加したクラスが、何も言われずに読まれなくなる
+          - id: text-id
+            description: 指定の ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: '画面のクラスの追加の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+    - key: sqlTypes
+      label: 型対応
+      type: array
+      required: true
+      display: table
+      item:
+        type: object
+        fields:
+          - key: seq
+            label: 項番
+            type: string
+          - key: id
+            label: 設計項目ID
+            type: string
+            required: true
+            description: SQL-論理型の ID の部分（common.一行の文）。詳細設計だけの型は SQL-名前
+          - key: type
+            label: 論理型
+            type: ref
+            idPatterns: ["TYP-*"]
+            description: 対応する基本設計の論理型。詳細設計だけの型には無い
+          - key: sql
+            label: SQL の型
+            type: string
+            required: true
+            description: SQL の型の書き方。プレースホルダ {maxLength} などは論理型の値で埋まる（例 VARCHAR({maxLength})）
+          - key: literal
+            label: 初期値の出力方法
+            type: enum
+            required: true
+            values:
+              - value: string
+                label: 文字列（引用符で囲む）
+              - value: number
+                label: 数値（引用符なし）
+              - value: boolean
+                label: 真偽値（TRUE・FALSE）
+              - value: date
+                label: 日付（DATE と引用符）
+            description: 初期値の値を SQL に変換する方法。文字列内の引用符は二重にする。auto の値は Service が設定するので DEFAULT にはしない
+          - key: description
+            label: 説明
+            type: text
+        constraints:
+          # 本体の構造の検証は、文字の項目に書いた配列・マップをエラーにしないので、条件の is で止める（生成では、入力バリデーション detail-document-input-gate の検査が止める）
+          - id: text-id
+            description: 型対応表の行の ID は文字で書く
+            where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+            expect: absent
+            level: error
+            message: '型対応表の行の ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+    - key: javaTypes
+      label: Java の型対応
+      type: object
+      required: true
+      fields:
+        - key: mappings
+          type: array
+          required: true
+          unique:
+            - base
+          item:
+            type: application-java-type-values#対応
+        - key: reason
+          type: text
+          required: true
+      unknownFields: error
+    - key: theme
+      label: 画面デザイン台帳
+      type: object
+      required: true
+      unknownFields: error
+      fields:
+        - key: theme
+          type: application-theme-values#テーマ
+          required: true
+        - key: reason
+          type: text
+          required: true
+  constraints:
+    # セクションのキーは省けない。まとめる前は、セクションごとのファイルを必ず置く決まりだった（ファイルが無いと、入力バリデーションが止めた）。
+    # キーを省いたものを「指定が無い」と読むと、書き忘れ・消し忘れで、方式や画面のクラスが、何も言われずに適用されなくなる
+    - id: section-specifications
+      description: 方式の指定のセクション（specifications）は省けない。指定が無いときは、空の一覧を書く
+      where: [{ not: { path: specifications, exists: true } }]
+      expect: absent
+      level: error
+      message: '方式の指定のセクション（specifications）がありません。方式の指定が無いときも、specifications: [] と書きます（キーを省くと、書き忘れと区別できないので、止めます）'
+    - id: section-additions
+      description: 画面のクラスの追加のセクション（additions）は省けない。追加が無いときは、空の一覧を書く
+      where: [{ not: { path: additions, exists: true } }]
+      expect: absent
+      level: error
+      message: '画面のクラスの追加のセクション（additions）がありません。追加するクラスが無いときも、additions: [] と書きます（キーを省くと、書き忘れと区別できないので、止めます）'
+  unknownFields: error
