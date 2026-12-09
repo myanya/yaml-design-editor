@@ -1,0 +1,11 @@
+id: AS-R154
+title: 自主的な可否回答を架電先選定の参考にする
+specification: SPEC-R154
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-25
+rationale: 可否・通知の代替モデルは存在するが、人による参考情報の利用確認は未実施。

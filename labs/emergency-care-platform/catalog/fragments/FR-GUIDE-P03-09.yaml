@@ -1,0 +1,11 @@
+id: FR-GUIDE-P03-09
+title: 一覧の件数・患者・検索欄の画面例
+source: SRC-07
+pdfPage: 3
+printedPage: 医療機関向け オモテ
+location: 右側・一覧画面のスクリーンショット
+disposition: reference
+review: reviewed
+excerpt: 搬送先調整中の患者一覧／自院が受入確定した患者一覧
+reason: 患者の値、件数、並び、フィルタ表示、年代は図例。全患者の回答必須、固定4件、特定の並び順、入力選択肢の全範囲を導出しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

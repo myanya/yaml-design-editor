@@ -1,0 +1,18 @@
+id: GA-P01-08
+title: 登録後の訂正内容は電話で伝達
+pdfPage: 1
+order: 8
+audience: rescue
+face: front
+source: FR-GUIDE-P01-08
+location: 手順3・下部の注意枠後半
+kind: instruction
+excerpt: 医療機関に電話で修正内容をご連絡ください
+disposition: mapped
+specifications:
+- SPEC-R153
+decisions: []
+interpretation: 訂正内容の伝達を人の業務として追加する。通知レコードの作成や電話済みの申告を、実際の訂正伝達とみなさない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

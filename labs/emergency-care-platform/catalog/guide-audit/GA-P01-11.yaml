@@ -1,0 +1,18 @@
+id: GA-P01-11
+title: 登録前は前へ戻って訂正
+pdfPage: 1
+order: 11
+audience: rescue
+face: front
+source: FR-GUIDE-P01-11
+location: 手順3・確認画面例の案内と前へボタン
+kind: instruction
+excerpt: 誤りがある場合、ページ下部の「前へ」ボタンより内容を修正してください。
+disposition: mapped
+specifications:
+- SPEC-R98
+decisions: []
+interpretation: 登録前の確認画面で戻る操作であり、登録後の修正禁止と矛盾しない。画像の期限延長は意味しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

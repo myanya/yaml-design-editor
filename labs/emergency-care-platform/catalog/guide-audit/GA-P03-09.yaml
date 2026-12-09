@@ -1,0 +1,17 @@
+id: GA-P03-09
+title: 一覧の件数・患者・検索欄の画面例
+pdfPage: 3
+order: 9
+audience: medical
+face: front
+source: FR-GUIDE-P03-09
+location: 右側・一覧画面のスクリーンショット
+kind: screen-example
+excerpt: 搬送先調整中の患者一覧／自院が受入確定した患者一覧
+disposition: context
+specifications: []
+decisions: []
+interpretation: 患者の値、件数、並び、フィルタ表示、年代は図例。全患者の回答必須、固定4件、特定の並び順、入力選択肢の全範囲を導出しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

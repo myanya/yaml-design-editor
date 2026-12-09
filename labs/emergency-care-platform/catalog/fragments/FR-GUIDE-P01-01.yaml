@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-01
+title: 救急車のQRからフォームを起動
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順1・QRからカメラへの矢印
+disposition: adopt
+review: reviewed
+excerpt: 救急車のQRコードをカメラで読み取る
+reason: QRの読取・フォーム起動と車両への配布は別の仕様へ対応する。模擬QR台帳の登録だけを読取実績としない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

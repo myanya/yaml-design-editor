@@ -1,0 +1,19 @@
+id: GA-P03-05
+title: 患者番号の末尾で検索
+pdfPage: 3
+order: 5
+audience: medical
+face: front
+source: FR-GUIDE-P03-05
+location: 右上・患者がすぐに見つからないときの注記
+kind: instruction
+excerpt: 患者番号の末尾の数字で検索するか
+disposition: mapped
+specifications:
+- SPEC-R114
+decisions:
+- DEC-27
+interpretation: 末尾数字検索へ対応する。最小桁数や別紙1の「患者番号等」の他の検索項目までは決まらず、DEC-27を解決済みにしない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

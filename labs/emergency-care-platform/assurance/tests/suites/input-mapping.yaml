@@ -313,6 +313,8 @@ steps:
     - ERR-01
     - FC-1-1-2-3-01
     - BC-P01-R04
+    - GA-P01-02
+    - GA-P01-03
 - id: CHECK-FM-005
   title: 原画面から20項目・制御と画面契約へ逆引き
   source: assurance/tests/suites/input-mapping.yaml

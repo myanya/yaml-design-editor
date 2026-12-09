@@ -1,0 +1,11 @@
+id: FR-GUIDE-P02-08
+title: 会話とSMSの患者・医療機関の例
+source: SRC-07
+pdfPage: 2
+printedPage: 救急隊向け ウラ
+location: 左側・会話図と受入可通知の画面例
+disposition: reference
+review: reviewed
+excerpt: 受入できます/受入できません。／【”受入可”の回答あり】
+reason: 番号・日時・医療機関名と通知本文の例であり、画面例の文字列を運用データや全イベント共通の通知仕様へ昇格しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

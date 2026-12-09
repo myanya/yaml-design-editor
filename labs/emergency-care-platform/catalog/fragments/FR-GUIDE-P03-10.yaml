@@ -1,0 +1,11 @@
+id: FR-GUIDE-P03-10
+title: 認証画面とアプリアイコンの例
+source: SRC-07
+pdfPage: 3
+printedPage: 医療機関向け オモテ
+location: 左側・ログインとAuthenticatorと検証の画面例
+disposition: reference
+review: reviewed
+excerpt: Salesforce Authenticator／IDを検証
+reason: 提供製品と画面・アプリの例。図中の資格情報やコードを実行データ・証跡の秘密値へ転記せず、模擬ユーザー台帳を実認証と扱わない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

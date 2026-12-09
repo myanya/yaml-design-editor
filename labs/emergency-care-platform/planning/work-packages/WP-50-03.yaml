@@ -6,7 +6,7 @@ order: 5003
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 148仕様の判定と39実行、245操作・閲覧対応、163差異対応を管理。別紙2から追加した2仕様は未充足1・保留1の未実行。既存146判定を維持し、全76確認計画は未実施。図の取り込み対応と実装・実運用の判定を別々に表示する。
+summary: 154仕様の判定と39実行、245操作・閲覧対応、169差異対応を管理。簡易ガイドから追加した6仕様は未充足5・保留1で未実行。既存148判定を維持し、全82確認計画は未実施。資料の取り込み対応と実装・実運用の判定を別々に表示する。
 nextAction: WP-20-06の取り込み監査で追加される仕様の評価を続け、外部基準・未指定条件の採用判断と人による確認へ引き継ぐ。
 evidence:
 - assurance/assessments/AS-R15.yaml
@@ -29,6 +29,8 @@ evidence:
 - output/er-mapping.md
 - assurance/decisions/DEC-23.yaml
 - assurance/decisions/DEC-26.yaml
+- assurance/decisions/DEC-31.yaml
+- output/guide-audit.md
 references:
 - GAP-21
 - GAP-22

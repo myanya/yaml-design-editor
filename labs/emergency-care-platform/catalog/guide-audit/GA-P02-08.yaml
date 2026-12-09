@@ -1,0 +1,17 @@
+id: GA-P02-08
+title: 会話とSMSの患者・医療機関の例
+pdfPage: 2
+order: 8
+audience: rescue
+face: back
+source: FR-GUIDE-P02-08
+location: 左側・会話図と受入可通知の画面例
+kind: screen-example
+excerpt: 受入できます/受入できません。／【”受入可”の回答あり】
+disposition: context
+specifications: []
+decisions: []
+interpretation: 番号・日時・医療機関名と通知本文の例であり、画面例の文字列を運用データや全イベント共通の通知仕様へ昇格しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

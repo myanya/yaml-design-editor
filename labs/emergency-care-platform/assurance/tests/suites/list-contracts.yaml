@@ -24,6 +24,8 @@ steps:
     - FC-1-2-5-1-02
     - FC-1-2-5-1-05
     - BC-P03-R04
+    - GA-P03-04
+    - GA-P03-08
 - id: CHECK-LC-002
   title: 患者別回答一覧の仕様から代替と確認計画と原画面へ逆引き
   source: assurance/tests/suites/list-contracts.yaml

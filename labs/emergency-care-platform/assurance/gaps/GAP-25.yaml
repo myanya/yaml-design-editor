@@ -1,0 +1,25 @@
+id: GAP-25
+title: 登録後の訂正・可否回答の参考利用・利用不能時の切替
+kind: nonfunctional
+impact: ガイドの人による業務を、画面表示や通知記録だけで実施済みにしない。
+alternative: 訂正伝達・架電選定・通常手順への切替を仕様と未実施計画へ分離する。業務を代行するモデルはない。
+remaining: 電話での訂正伝達と可否回答の参考利用は未確認。通常の切替手順と復旧時の扱いはDEC-32の合意待ち。
+owner: 依頼者・救急隊/医療機関の業務運用担当
+revisit: DEC-32の通常手順を合意し、架空事案による運用の確認を実施するとき
+specifications:
+- SPEC-R153
+- SPEC-R154
+- SPEC-R155
+causes:
+- not-started
+- external-platform
+- undecided
+handling: confirmation-plan
+rationale: 未実施の運用と資料未指定の手順であり、YDEで表現不能と実証したものではない。
+models: []
+basis:
+- sources/originals/07-quick-guides.pdf
+- assurance/decisions/DEC-31.yaml
+- assurance/decisions/DEC-32.yaml
+confirmation: REVIEW-153で訂正伝達、REVIEW-154で参考情報の利用、REVIEW-155で合意した通常手順への切替を確認する。
+nextAction: 運用担当・通常の手順・記録と復旧時の照合を確認し、机上/模擬通話で検証する。

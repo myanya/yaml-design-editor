@@ -1,0 +1,17 @@
+id: GA-P02-07
+title: 実証時の問い合わせ先
+pdfPage: 2
+order: 7
+audience: rescue
+face: back
+source: FR-GUIDE-P02-07
+location: 右下・困ったときは、第2項
+kind: study-context
+excerpt: 実証に関する問合せ先
+disposition: context
+specifications: []
+decisions: []
+interpretation: 掲載連絡先は実証当時の資料情報として保持する。現在も対応する窓口やこのモデルの通知先とは確認しておらず、連絡を送信しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

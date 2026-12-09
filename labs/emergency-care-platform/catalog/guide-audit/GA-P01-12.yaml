@@ -1,0 +1,17 @@
+id: GA-P01-12
+title: QRと入力・完了画面の値は例示
+pdfPage: 1
+order: 12
+audience: rescue
+face: front
+source: FR-GUIDE-P01-12
+location: 手順1〜4・QR紙面と画面例
+kind: screen-example
+excerpt: QRコード／Sample／患者情報入力画面／入力内容確認画面／登録完了画面
+disposition: context
+specifications: []
+decisions: []
+interpretation: QR・患者番号・氏名・生年月日・車両・選択欄・ブラウザの図例を保持する。実マスタ、固定初期値、全選択肢、対応端末の全範囲には転用しない。登録前後の区別は各指示の項目で扱う。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

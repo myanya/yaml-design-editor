@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-02
+title: 患者情報の入力
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順2・上部の説明
+disposition: adopt
+review: reviewed
+excerpt: 患者の氏名・性別・主訴・画像等を入力する
+reason: 患者属性・性別・画像の入力/保持と選択へ対応する。取得困難時の省略はGA-P01-14で分けて確認する。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

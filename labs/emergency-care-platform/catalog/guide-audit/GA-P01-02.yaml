@@ -1,0 +1,22 @@
+id: GA-P01-02
+title: 患者情報の入力
+pdfPage: 1
+order: 2
+audience: rescue
+face: front
+source: FR-GUIDE-P01-02
+location: 手順2・上部の説明
+kind: instruction
+excerpt: 患者の氏名・性別・主訴・画像等を入力する
+disposition: mapped
+specifications:
+- SPEC-R33
+- SPEC-R34
+- SPEC-R93
+- SPEC-R94
+- SPEC-R96
+decisions: []
+interpretation: 患者属性・性別・画像の入力/保持と選択へ対応する。取得困難時の省略はGA-P01-14で分けて確認する。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

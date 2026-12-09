@@ -1,0 +1,19 @@
+id: GA-P02-02
+title: 自主的な可否回答をSMSで知らせる
+pdfPage: 2
+order: 2
+audience: rescue
+face: back
+source: FR-GUIDE-P02-02
+location: 下部・未受電の医療機関からの回答とSMSの図
+kind: instruction
+excerpt: 医療機関側システムで受入可否が回答された場合、SMS通知があります
+disposition: mapped
+specifications:
+- SPEC-R13
+- SPEC-R143
+decisions: []
+interpretation: 救急隊への通知と回答通知の本文条件へ対応する。模擬記録と実SMSの配信・到達は区別する。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

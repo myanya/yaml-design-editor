@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-05
+title: 写真をあらかじめ撮影する推奨
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順2・下部の注意枠後半
+disposition: reference
+review: reviewed
+excerpt: 予め撮影した写真をまとめてアップロードすることを推奨します
+reason: 時間内の入力に関する推奨。あらかじめ撮影する方法だけを必須とし、その場で撮影する既存の要求を禁止しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

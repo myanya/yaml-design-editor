@@ -1,0 +1,10 @@
+id: guide-relations
+kind: relations
+relations:
+- name: guide-audit-specification
+  label: ガイドから対応する末端仕様
+  inverseLabel: 簡易ガイドの照合
+  source:
+  - guide-audit
+  target:
+  - specification

@@ -1,0 +1,11 @@
+id: AS-R153
+title: 登録後の訂正内容を医療機関へ電話で伝達
+specification: SPEC-R153
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-25
+rationale: 電話での訂正伝達は未実施。受領後の記録方法・確認者は訓練前に決め、ガイドにない記録機能を実装済みとしない。

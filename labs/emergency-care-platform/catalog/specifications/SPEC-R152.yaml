@@ -1,0 +1,11 @@
+id: SPEC-R152
+title: 救急隊による登録後の患者入力内容の修正禁止
+kind: privacy
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-GUIDE-P01-07
+statement: 救急隊が登録を完了した患者情報について、登録後の患者入力内容を画面で修正できない。登録前の確認画面からの訂正と区別する。
+acceptance: 救急隊の利用者で登録済みの氏名・主訴等を変更できないことを、提供する編集経路で確認する。登録前の前へ操作による訂正は可能であることを比較する。医療機関の禁止はSPEC-R135、訂正内容の伝達はSPEC-R153で扱う。
+notes: 既存の患者登録操作に更新操作がないだけでは、フォームや直接編集の禁止を充足しない。認可は未接続。 照合範囲はDEC-31。

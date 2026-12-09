@@ -1,0 +1,18 @@
+id: GA-P01-10
+title: 電話調整では患者番号を提示
+pdfPage: 1
+order: 10
+audience: rescue
+face: front
+source: FR-GUIDE-P01-10
+location: 手順4・下部の注記
+kind: caution
+excerpt: 医療機関に架電する際に「患者番号」は必要です
+disposition: mapped
+specifications:
+- SPEC-R150
+decisions: []
+interpretation: 共通番号による患者の同定へ対応する。番号の画面表示と電話で双方が同じ患者を確認することは別。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

@@ -1,0 +1,19 @@
+id: GA-P04-02
+title: 電話で搬送が確定した後に受入確定を登録
+pdfPage: 4
+order: 2
+audience: medical
+face: back
+source: FR-GUIDE-P04-02
+location: 手順3・上部と右下の受入確定の注記
+kind: instruction
+excerpt: 救急隊との電話で自院への搬送が確定した際は「受入確定」を登録する
+disposition: mapped
+specifications:
+- SPEC-R07
+- SPEC-R124
+decisions: []
+interpretation: 電話合意後の確定操作へ対応する。受入可の回答と確定を同一にしない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

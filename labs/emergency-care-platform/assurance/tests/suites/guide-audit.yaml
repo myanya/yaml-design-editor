@@ -1,0 +1,613 @@
+id: TEST-GUIDE-AUDIT
+title: 簡易ガイドの指示・注記・例示と未実施の運用
+description: 43項目の出典・役割・表裏・処置・末端仕様と判断、追加6仕様と再起動の既知条件、逆引きと再生成、対応の欠落・矛盾を検査する。実運用や全端末の実績ではない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-GA-001
+  title: 簡易ガイドの台帳・出典・仕様・判断の整合
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-GA-002
+  title: 43監査項目と対応28・判断待ち3・文脈12を保持
+  source: assurance/tests/suites/guide-audit.yaml
+  command: view
+  args:
+  - guide-audits
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - GA-P01-01
+    - GA-P01-02
+    - GA-P01-03
+    - GA-P01-04
+    - GA-P01-05
+    - GA-P01-06
+    - GA-P01-07
+    - GA-P01-08
+    - GA-P01-09
+    - GA-P01-10
+    - GA-P01-11
+    - GA-P01-12
+    - GA-P01-13
+    - GA-P01-14
+    - GA-P02-01
+    - GA-P02-02
+    - GA-P02-03
+    - GA-P02-04
+    - GA-P02-05
+    - GA-P02-06
+    - GA-P02-07
+    - GA-P02-08
+    - GA-P03-01
+    - GA-P03-02
+    - GA-P03-03
+    - GA-P03-04
+    - GA-P03-05
+    - GA-P03-06
+    - GA-P03-07
+    - GA-P03-08
+    - GA-P03-09
+    - GA-P03-10
+    - GA-P04-01
+    - GA-P04-02
+    - GA-P04-03
+    - GA-P04-04
+    - GA-P04-05
+    - GA-P04-06
+    - GA-P04-07
+    - GA-P04-08
+    - GA-P04-09
+    - GA-P04-10
+    - GA-P04-11
+  - title: projected/distribution
+    path:
+    - projected
+    - distribution
+    operator: unordered-equals
+    expected:
+    - value: mapped
+      count: 28
+    - value: unclear
+      count: 3
+    - value: context
+      count: 12
+  project:
+    distribution:
+      $group: current.rows
+      $by:
+        $copy: values.取り込みの処置
+      $build:
+        value:
+          $copy: key
+        count:
+          $value:
+            count:
+              path: items
+- id: CHECK-GA-003
+  title: 再起動と両役割の通常手順への切替を判断待ちに残す
+  source: assurance/tests/suites/guide-audit.yaml
+  command: view
+  args:
+  - guide-audit-pending
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - GA-P01-04
+    - GA-P02-06
+    - GA-P04-08
+  - title: 監査項目と判断の組を保持
+    path:
+    - projected
+    - decisions
+    operator: unordered-equals
+    expected:
+    - audit: GA-P01-04
+      decision: DEC-28
+    - audit: GA-P02-06
+      decision: DEC-32
+    - audit: GA-P04-08
+      decision: DEC-32
+  project:
+    decisions:
+      $each: current.rows
+      $build:
+        audit:
+          $copy: id
+        decision:
+          $copy: values.判断ID
+- id: CHECK-GA-004
+  title: 追加6仕様と再起動の未実行判定・既知条件を表示
+  source: assurance/tests/suites/guide-audit.yaml
+  command: view
+  args:
+  - guide-audit-specifications
+  checks:
+  - title: projected/new
+    path:
+    - projected
+    - new
+    operator: unordered-equals
+    expected:
+    - context: GA-P01-04
+      spec: SPEC-R149
+      result: withheld
+      executed: false
+    - context: GA-P01-07
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - context: GA-P01-08
+      spec: SPEC-R153
+      result: unfulfilled
+      executed: false
+    - context: GA-P01-14
+      spec: SPEC-R157
+      result: unfulfilled
+      executed: false
+    - context: GA-P02-04
+      spec: SPEC-R154
+      result: unfulfilled
+      executed: false
+    - context: GA-P02-06
+      spec: SPEC-R155
+      result: withheld
+      executed: false
+    - context: GA-P03-06
+      spec: SPEC-R156
+      result: unfulfilled
+      executed: false
+    - context: GA-P04-05
+      spec: SPEC-R154
+      result: unfulfilled
+      executed: false
+    - context: GA-P04-07
+      spec: SPEC-R156
+      result: unfulfilled
+      executed: false
+    - context: GA-P04-08
+      spec: SPEC-R155
+      result: withheld
+      executed: false
+  - title: 一から再入力の既知条件
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 一から入力し直す
+  project:
+    new:
+      $each: current.rows
+      $build:
+        $when:
+          path: values.仕様
+          oneOf:
+          - SPEC-R149
+          - SPEC-R152
+          - SPEC-R153
+          - SPEC-R154
+          - SPEC-R155
+          - SPEC-R156
+          - SPEC-R157
+        $then:
+          context:
+            $copy: values.ガイドの監査項目
+          spec:
+            $copy: values.仕様
+          result:
+            $copy: values.判定
+          executed:
+            $copy: values.実行済み
+- id: CHECK-GA-005
+  title: 電話訂正の仕様からガイドと未実施計画へ戻る
+  source: assurance/tests/suites/guide-audit.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R153
+  checks:
+  - title: current/children
+    path:
+    - current
+    - children
+    operator: unordered-equals
+    expected:
+    - REVIEW-153
+    - GA-P01-08
+- id: CHECK-GA-006
+  title: 簡易ガイドの取り込み点検ダッシュボードを解決
+  source: assurance/tests/suites/guide-audit.yaml
+  command: view
+  args:
+  - guide-audit-dashboard
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+- id: CHECK-GA-007
+  title: 指示・例・判断待ちをYAMLとYDEのビューから再生成
+  source: assurance/tests/suites/guide-audit.yaml
+  command: report
+  args:
+  - guide-audit-report
+  - --out
+  - output/guide-audit.md
+  checks:
+  - title: 43監査項目
+    path:
+    - texts
+    - output/guide-audit.md
+    operator: text-contains
+    expected: 43監査項目
+  - title: GA-P01-14
+    path:
+    - texts
+    - output/guide-audit.md
+    operator: text-contains
+    expected: GA-P01-14
+  - title: 一から入力し直す
+    path:
+    - texts
+    - output/guide-audit.md
+    operator: text-contains
+    expected: 一から入力し直す
+  - title: 全端末へ強制しません
+    path:
+    - texts
+    - output/guide-audit.md
+    operator: text-contains
+    expected: 全端末へ強制しません
+  texts:
+  - output/guide-audit.md
+  sameFiles:
+  - output/guide-audit.md
+- id: CHECK-GA-008
+  title: ガイドの出典と異なるPDFページを拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ガイドのページ・位置・抜粋・資料を出典と一致
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P01-08.yaml
+    ops:
+    - op: set
+      path: pdfPage
+      value: 2
+- id: CHECK-GA-009
+  title: ガイドの出典と異なる抜粋を拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ガイドのページ・位置・抜粋・資料を出典と一致
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P01-08.yaml
+    ops:
+    - op: set
+      path: excerpt
+      value: 氏名で同定する
+- id: CHECK-GA-010
+  title: 末端仕様なしの対応完了を拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 対応済みのガイドの項目には末端仕様
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P01-08.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+- id: CHECK-GA-011
+  title: 親仕様だけの対応完了を拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ガイドの対応先は評価単位の末端仕様
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P01-08.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-F-1-1-1-1
+- id: CHECK-GA-012
+  title: 判断記録なしの一部対応を拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 解釈待ちには判断記録
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P02-06.yaml
+    ops:
+    - op: set
+      path: decisions
+      value: []
+- id: CHECK-GA-013
+  title: 対象役割と表裏の取り違えを拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ガイドのページと対象役割・表裏
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P03-03.yaml
+    ops:
+    - op: set
+      path: audience
+      value: rescue
+    - op: set
+      path: face
+      value: back
+- id: CHECK-GA-014
+  title: 画面例を仕様対応済みへ昇格しない
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 画面・端末の例、推奨、実証の補足を仕様対応済み
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P01-12.yaml
+    ops:
+    - op: set
+      path: disposition
+      value: mapped
+- id: CHECK-GA-015
+  title: 解釈・理由の欠落を拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P01-08.yaml
+    ops:
+    - op: set
+      path: interpretation
+      value: ''
+- id: CHECK-GA-016
+  title: 判断待ちの次の確認の欠落を拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P02-06.yaml
+    ops:
+    - op: set
+      path: nextAction
+      value: ''
+- id: CHECK-GA-017
+  title: 画面例へ実装モデルを混入する誤りを拒否
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml
+  prepare:
+  - file: catalog/guide-audit/GA-P03-10.yaml
+    ops:
+    - op: set
+      path: model
+      value:
+      - sample-constant
+- id: CHECK-GA-018
+  title: 負例を復元して原本と同じ整合状態へ戻す
+  source: assurance/tests/suites/guide-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - catalog/guide-audit/GA-P01-12.yaml
+  - catalog/guide-audit/GA-P03-03.yaml
+  - catalog/guide-audit/GA-P01-08.yaml
+  - catalog/guide-audit/GA-P03-10.yaml
+  - catalog/guide-audit/GA-P02-06.yaml

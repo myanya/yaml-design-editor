@@ -5,8 +5,8 @@ order: 1
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 148末端仕様と画面・入力・ERの対応を管理。別紙1の130条件・57業務行・55説明、別紙2の3ページ・41監査項目を初回照合した。図の33項目は対応、1項目は解釈待ち、3項目は外部業務、4項目は記法。全資料監査と未指定条件・外部基準の採用合意は継続中。
-nextAction: 簡易ガイド・報告書等の残る資料の図注・例外を照合する。DEC-27/28/30の未指定条件は担当と確認し、仕様へ推定で補わない。
+summary: 154末端仕様と画面・入力・ERの対応を管理。別紙1の130条件・57業務行・55説明、別紙2の41項目に加え、別紙5の4ページ・43項目を初回照合した。簡易ガイドは28項目が対応、3項目が解釈待ち、12項目が例・参考。全資料監査と未指定条件・外部基準の採用合意は継続中。
+nextAction: WP-10-02／WP-20-06で報告書等の残る資料の図注・例外を照合する。DEC-27/28/30/32の未指定条件は担当と確認し、仕様へ推定で補わない。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -19,6 +19,8 @@ evidence:
 - assurance/decisions/DEC-26.yaml
 - assurance/decisions/DEC-29.yaml
 - output/flow-audit.md
+- assurance/decisions/DEC-31.yaml
+- output/guide-audit.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

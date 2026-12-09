@@ -1,0 +1,19 @@
+id: GA-P02-06
+title: 利用不能時は通常の搬送調整へ切替
+pdfPage: 2
+order: 6
+audience: rescue
+face: back
+source: FR-GUIDE-P02-06
+location: 右下・困ったときは、第1項
+kind: caution
+excerpt: システムにアクセスできない、端末が故障した等により、本システムを用いた搬送調整を実施できない現場では、通常の方法に切り替えて搬送調整を行ってください
+disposition: unclear
+specifications:
+- SPEC-R155
+decisions:
+- DEC-32
+interpretation: 切替要求は採用する。通常の方法の具体手順、担当、記録、復旧後の照合はこの資料から決まらないため、合意前に代行処理や自動再送を作らない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

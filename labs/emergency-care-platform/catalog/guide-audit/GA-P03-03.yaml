@@ -1,0 +1,17 @@
+id: GA-P03-03
+title: 端末のアプリ切替とコピーの案内
+pdfPage: 3
+order: 3
+audience: medical
+face: front
+source: FR-GUIDE-P03-03
+location: 左側・手順1-4〜1-5の端末操作
+kind: device-example
+excerpt: 6桁のコードを確認する（タップでコピー可）／ホームボタンを素早く2回押下し開いていた救急PF（Safari）の画面に切り替える
+disposition: context
+specifications: []
+decisions: []
+interpretation: 掲載端末での操作案内。すべての対象端末にホームボタンや同じ切替方法があると仮定しない。認証の成功とは別に利用端末ごとの手順を確認する。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

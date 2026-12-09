@@ -2,8 +2,9 @@ id: FR-SRC-07-02
 title: SRC-07 PDF 2ページ
 source: SRC-07
 pdfPage: 2
-printedPage: 未確認（PDFページで特定）
+printedPage: 救急隊向け ウラ
 location: SRC-07 PDF 2ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: DEC-31で全4ページの指示・注記・画面/端末例・実証の補足を43項目へ整理。対応先と判断待ちを記録した。
+notes: 初回照合の完了は実装・実運用の充足ではない。既存の項目・画面契約を参照し、例示の値や選択肢を網羅的な制約として追加しない。共通の表題・役割・表裏・著作権表示はページの文脈として保持する。

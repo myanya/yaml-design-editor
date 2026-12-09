@@ -1,0 +1,11 @@
+id: AS-R152
+title: 救急隊による登録後の患者入力内容の修正禁止
+specification: SPEC-R152
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-01
+rationale: 既存の患者登録操作に更新操作がないだけでは、フォームや直接編集の禁止を充足しない。認可は未接続。

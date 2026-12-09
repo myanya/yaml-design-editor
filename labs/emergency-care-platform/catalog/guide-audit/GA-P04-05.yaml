@@ -1,0 +1,18 @@
+id: GA-P04-05
+title: 自主回答は架電先選定の情報
+pdfPage: 4
+order: 5
+audience: medical
+face: back
+source: FR-GUIDE-P04-05
+location: 右下・受入可と受入不可の注記
+kind: instruction
+excerpt: 医療機関側から自主的に受入可否を救急隊へ伝達し、救急隊が架電先を選定する情報として活用されます
+disposition: mapped
+specifications:
+- SPEC-R154
+decisions: []
+interpretation: 救急隊ガイドの参考利用と対応づける。医療機関の回答だけで搬送先が確定するとは扱わない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

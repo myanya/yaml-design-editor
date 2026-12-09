@@ -1,0 +1,17 @@
+id: GA-P01-05
+title: 写真をあらかじめ撮影する推奨
+pdfPage: 1
+order: 5
+audience: rescue
+face: front
+source: FR-GUIDE-P01-05
+location: 手順2・下部の注意枠後半
+kind: recommendation
+excerpt: 予め撮影した写真をまとめてアップロードすることを推奨します
+disposition: context
+specifications: []
+decisions: []
+interpretation: 時間内の入力に関する推奨。あらかじめ撮影する方法だけを必須とし、その場で撮影する既存の要求を禁止しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

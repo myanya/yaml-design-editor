@@ -1,0 +1,19 @@
+id: GA-P02-01
+title: 電話で患者を照合し搬送先を確定
+pdfPage: 2
+order: 1
+audience: rescue
+face: back
+source: FR-GUIDE-P02-01
+location: 手順5・説明、会話図、電話必須の注記
+kind: instruction
+excerpt: 医療機関に架電し、患者の搬送先を確定／患者搬送先の「確定」には、救急隊と医療機関で必ず”電話”してください
+disposition: mapped
+specifications:
+- SPEC-R07
+- SPEC-R150
+decisions: []
+interpretation: 可否回答と電話での合意・患者同定を分ける。会話の患者番号は例であり、新しい固定番号や無条件の確定規則にしない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

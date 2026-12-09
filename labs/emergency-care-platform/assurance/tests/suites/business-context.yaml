@@ -517,7 +517,7 @@ steps:
     - current
     - raw
     operator: text-contains
-    expected: 期限がリセットされると仮定して充足にしない
+    expected: 期限を勝手にリセットして充足にしない
   restore: &id002
   - catalog/business-contexts/BC-P01-R01.yaml
   - catalog/business-contexts/BC-P01-R02.yaml
@@ -764,3 +764,4 @@ steps:
     expected:
     - REVIEW-149
     - BC-P02-R11
+    - GA-P01-04

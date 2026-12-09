@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-13
+title: 登録SMSの年代表示は画面例
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順4・SMS画面例
+disposition: reference
+review: reviewed
+excerpt: 患者情報の登録が完了しました。／年齢：50代
+reason: 画面例は年代を示すが、別紙1の2025-02-16の変更を持つSPEC-R18/R142を年代へ戻さない。例中の値・日時・通知文を最新仕様の定数にしない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

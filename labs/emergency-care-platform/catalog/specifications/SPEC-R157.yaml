@@ -1,0 +1,11 @@
+id: SPEC-R157
+title: 取得困難な任意の患者情報を未入力で登録
+kind: function
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-GUIDE-P01-14
+statement: 患者情報のうち氏名等の取得が困難な任意項目は未入力で登録できる。必須と定めた項目まで一律に省略可能としない。
+acceptance: 取得困難とした氏名等の任意項目を省略して確認・登録へ進めることを確認する。入力済みの値は保持し、SMS番号等の必須項目を欠いたケースは別に拒否を確認する。省略可能な範囲は項目の原資料・契約と突き合わせる。
+notes: 既存モデルは一部任意項目を省略できるが、専用画面で省略可能な範囲と必須条件の違いを確認する計画は未実施。SPEC-R33の入力値保持と別の評価単位。DEC-31で追加。

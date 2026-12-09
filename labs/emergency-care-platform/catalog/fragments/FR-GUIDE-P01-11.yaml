@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-11
+title: 登録前は前へ戻って訂正
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順3・確認画面例の案内と前へボタン
+disposition: adopt
+review: reviewed
+excerpt: 誤りがある場合、ページ下部の「前へ」ボタンより内容を修正してください。
+reason: 登録前の確認画面で戻る操作であり、登録後の修正禁止と矛盾しない。画像の期限延長は意味しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

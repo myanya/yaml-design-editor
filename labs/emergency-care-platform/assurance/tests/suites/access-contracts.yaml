@@ -26,6 +26,8 @@ steps:
     - FA-P01-11
     - FA-P02-04
     - FA-P03-04
+    - GA-P03-01
+    - GA-P03-02
 - id: CHECK-AU-002
   title: 状態別の入口とホームを既存の代替一覧へ対応づける
   source: assurance/tests/suites/access-contracts.yaml
@@ -49,6 +51,7 @@ steps:
     - FA-P01-11
     - FA-P02-04
     - FA-P03-04
+    - GA-P03-01
 - id: CHECK-AU-003
   title: 再設定メールと新パスワードに架空の実行操作を割り当てない
   source: assurance/tests/suites/access-contracts.yaml

@@ -1,0 +1,17 @@
+id: GA-P03-10
+title: 認証画面とアプリアイコンの例
+pdfPage: 3
+order: 10
+audience: medical
+face: front
+source: FR-GUIDE-P03-10
+location: 左側・ログインとAuthenticatorと検証の画面例
+kind: screen-example
+excerpt: Salesforce Authenticator／IDを検証
+disposition: context
+specifications: []
+decisions: []
+interpretation: 提供製品と画面・アプリの例。図中の資格情報やコードを実行データ・証跡の秘密値へ転記せず、模擬ユーザー台帳を実認証と扱わない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

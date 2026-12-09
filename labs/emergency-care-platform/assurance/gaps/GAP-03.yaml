@@ -66,6 +66,8 @@ specifications:
 - SPEC-R144
 - SPEC-R148
 - SPEC-R149
+- SPEC-R156
+- SPEC-R157
 causes:
 - not-started
 handling: alternative-model
@@ -83,5 +85,6 @@ basis:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-23.yaml
 - assurance/decisions/DEC-26.yaml
-confirmation: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。
+- assurance/decisions/DEC-31.yaml
+confirmation: 原画面の各項目・選択肢・表示条件・文言・端末での手順を対応表と画面操作の証跡で確認する。 REVIEW-156で簡易ガイドから追加した条件を確認する。 REVIEW-157で取得困難な任意項目の省略と必須条件を区別して確認する。
 nextAction: 未実施確認計画を基に画面版・端末・役割・表示・復帰条件を確認する。追加したQR起動と期限後の再起動を含め、DEC-27/28の未指定条件を確認する。

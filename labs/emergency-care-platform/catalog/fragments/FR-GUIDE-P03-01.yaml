@@ -1,0 +1,11 @@
+id: FR-GUIDE-P03-01
+title: ユーザー名とパスワードからログイン
+source: SRC-07
+pdfPage: 3
+printedPage: 医療機関向け オモテ
+location: 左側・手順1と1-1〜1-2
+disposition: adopt
+review: reviewed
+excerpt: ユーザー名・パスワードを入力して「ログイン」を押下し
+reason: 医療機関の認証入口と認証完了後の遷移へ対応する。救急隊のログイン不要入口と混同しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

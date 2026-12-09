@@ -1,0 +1,18 @@
+id: GA-P03-06
+title: 患者を探すときのページ更新
+pdfPage: 3
+order: 6
+audience: medical
+face: front
+source: FR-GUIDE-P03-06
+location: 右上の更新案内と下部の脚注※1
+kind: instruction
+excerpt: ページの更新をお試しください／URL欄の↻を押下するか、スマートフォン同様に下方向へのスワイプ
+disposition: mapped
+specifications:
+- SPEC-R156
+decisions: []
+interpretation: 利用者による手動更新を定期自動リロードと分ける。実端末ごとの方法を確認し、更新で保有権限や期限が変わるとはみなさない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

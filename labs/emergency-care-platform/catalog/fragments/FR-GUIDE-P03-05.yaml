@@ -1,0 +1,11 @@
+id: FR-GUIDE-P03-05
+title: 患者番号の末尾で検索
+source: SRC-07
+pdfPage: 3
+printedPage: 医療機関向け オモテ
+location: 右上・患者がすぐに見つからないときの注記
+disposition: adopt
+review: reviewed
+excerpt: 患者番号の末尾の数字で検索するか
+reason: 末尾数字検索へ対応する。最小桁数や別紙1の「患者番号等」の他の検索項目までは決まらず、DEC-27を解決済みにしない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

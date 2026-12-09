@@ -1,0 +1,15 @@
+id: guide-audit-dashboard
+name: 簡易ガイドの取り込み点検
+kind: dashboard
+default: false
+description: 全4ページの43監査項目を指示・例・残る判断に分ける。取り込み対応と実装・実運用の判定は別であり、実通話や端末操作の実績ではない。
+sections:
+- id: pending
+  label: 再起動・利用不能時の判断待ち
+  view: guide-audit-pending
+- id: all
+  label: 操作指示・注意・画面例の照合
+  view: guide-audits
+- id: specs
+  label: 対応仕様の受入条件と実装・運用の判定
+  view: guide-audit-specifications

@@ -5,7 +5,7 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 148仕様の判定と39実行、245操作・閲覧対応、163差異対応を管理。別紙2から追加した2仕様は未充足1・保留1の未実行。既存146判定を維持し、全76確認計画は未実施。図の取り込み対応と実装・実運用の判定を別々に表示する。
+summary: 154仕様の判定と39実行、245操作・閲覧対応、169差異対応を管理。簡易ガイドから追加した6仕様は未充足5・保留1で未実行。既存148判定を維持し、全82確認計画は未実施。資料の取り込み対応と実装・実運用の判定を別々に表示する。
 nextAction: 条件の取り込み監査に合わせ評価を更新し、未実施の確認計画と判断待ちを実行済みへ混ぜず運用する。
 evidence:
 - assurance/decisions/DEC-20.yaml
@@ -15,6 +15,8 @@ evidence:
 - output/function-coverage.md
 - assurance/decisions/DEC-23.yaml
 - assurance/decisions/DEC-26.yaml
+- assurance/decisions/DEC-31.yaml
+- output/guide-audit.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

@@ -1,4 +1,5 @@
 suites:
+- assurance/tests/suites/guide-audit.yaml
 - assurance/tests/suites/flow-audit.yaml
 - assurance/tests/suites/business-context.yaml
 - assurance/tests/suites/function-coverage.yaml

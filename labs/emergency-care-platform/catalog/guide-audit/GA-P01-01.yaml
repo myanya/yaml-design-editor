@@ -1,0 +1,19 @@
+id: GA-P01-01
+title: 救急車のQRからフォームを起動
+pdfPage: 1
+order: 1
+audience: rescue
+face: front
+source: FR-GUIDE-P01-01
+location: 手順1・QRからカメラへの矢印
+kind: instruction
+excerpt: 救急車のQRコードをカメラで読み取る
+disposition: mapped
+specifications:
+- SPEC-R148
+- SPEC-R137
+decisions: []
+interpretation: QRの読取・フォーム起動と車両への配布は別の仕様へ対応する。模擬QR台帳の登録だけを読取実績としない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

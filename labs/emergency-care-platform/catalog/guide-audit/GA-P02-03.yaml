@@ -1,0 +1,18 @@
+id: GA-P02-03
+title: 全患者への自主回答を前提にしない
+pdfPage: 2
+order: 3
+audience: rescue
+face: back
+source: FR-GUIDE-P02-03
+location: 下部・SMSの説明内の注記
+kind: caution
+excerpt: 全ての患者情報に、医療機関が受入可否を回答するわけではありません
+disposition: mapped
+specifications:
+- SPEC-R08
+decisions: []
+interpretation: 自主回答なしでも電話合意後に確定できる既存の仕様へ対応する。未回答を受入不可や必須回答漏れとみなさない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

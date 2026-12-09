@@ -192,6 +192,8 @@ steps:
     - FA-P02-09
     - FA-P03-03
     - FA-P03-06
+    - GA-P02-01
+    - GA-P04-02
 - id: CHECK-T-007
   title: 実験用追加を原仕様の実装と区別する
   source: assurance/tests/suites/traceability.yaml

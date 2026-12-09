@@ -10,7 +10,7 @@ model:
 - coordinating-cases
 - accepted-cases
 evidence:
-- RUN-YAML-20
+- RUN-YAML-21
 gaps:
 - GAP-09
 - GAP-03

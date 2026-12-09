@@ -7,6 +7,6 @@ executed: true
 model:
 - change-response
 evidence:
-- RUN-YAML-20
+- RUN-YAML-21
 gaps: []
-rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。 RUN-YAML-20で操作と要求仕様の対応・入力規則を含む全YAML検証を再実行した。
+rationale: 代表シナリオの実行で受入条件を確認した。基準版はDEC-01の提案に対する暫定判定。 RUN-YAML-21で操作と要求仕様の対応・入力規則を含む全YAML検証を再実行した。

@@ -1,0 +1,11 @@
+id: AS-R155
+title: 利用不能時に通常の方法へ切り替えて搬送調整
+specification: SPEC-R155
+baseline: DEC-01
+result: withheld
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-25
+rationale: 切替の要求は明記されるが通常の方法の詳細は資料から決まらない。実搬送や本番障害での試験は行わない。

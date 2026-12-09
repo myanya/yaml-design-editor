@@ -20,9 +20,11 @@ kind: phase
 parent: WP-G1
 order: 10
 breakdown: provisional
-summary: 87ページと55機能行を台帳化。細目・図注・採用基準のレビューが残る。 別紙2の3ページを41項目で初回照合し、電話照合・実搬送への引き継ぎの2仕様とDEC-30を追加した。
-nextAction: 簡易ガイド・報告書等の残る資料の図注・例外を照合する。DEC-27/28/30の未指定条件は担当と確認し、仕様へ推定で補わない。
+summary: 87ページと55機能行を台帳化。別紙2の41項目に続き、簡易ガイド4ページを43項目で初回照合し、追加6仕様とDEC-31/32へ接続した。報告書の細目・図注・採用基準のレビューは継続中。
+nextAction: WP-10-02／WP-20-06で報告書等の残る資料の図注・例外を照合する。DEC-27/28/30/32の未指定条件は担当と確認し、仕様へ推定で補わない。
 evidence:
 - assurance/decisions/DEC-29.yaml
 - output/flow-audit.md
+- assurance/decisions/DEC-31.yaml
+- output/guide-audit.md
 references: []

@@ -1,0 +1,18 @@
+id: GA-P04-07
+title: 読込中に遷移しない場合の更新
+pdfPage: 4
+order: 7
+audience: medical
+face: back
+source: FR-GUIDE-P04-07
+location: 困ったときは・第1項後半
+kind: instruction
+excerpt: 画面が読込中で遷移しない等の場合には、ページの更新をお試しください
+disposition: mapped
+specifications:
+- SPEC-R156
+decisions: []
+interpretation: 手動更新の利用場面を追加する。二重登録の有無等の細則は合意して確認し、無条件の操作再送とは解釈しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

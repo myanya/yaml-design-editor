@@ -1,0 +1,18 @@
+id: GA-P04-06
+title: ホームへ戻る等の画面案内に従う
+pdfPage: 4
+order: 6
+audience: medical
+face: back
+source: FR-GUIDE-P04-06
+location: 困ったときは・第1項前半
+kind: instruction
+excerpt: 「医療機関向けサイトのホームに戻る」等の案内が表示された際には、画面の案内に沿った操作をお願いします
+disposition: mapped
+specifications:
+- SPEC-R87
+decisions: []
+interpretation: 既存の復帰案内・未実施計画REVIEW-87へ対応する。表示メッセージの確認を実際の利用不能時の業務切替と混同しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

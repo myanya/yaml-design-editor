@@ -1,0 +1,11 @@
+id: SPEC-R153
+title: 登録後の訂正内容を医療機関へ電話で伝達
+kind: business
+baselineClass: current
+maturity: reviewable
+evaluationUnit: true
+sources:
+- FR-GUIDE-P01-08
+statement: 登録後に訂正が必要となった場合、救急隊は医療機関へ電話で訂正内容を伝える。システム上の登録内容の変更と電話での伝達を区別する。
+acceptance: 架空患者の登録後に訂正が必要な内容を用意し、救急隊役が医療機関役へ訂正内容を伝える模擬通話を行う。共通番号の照合はSPEC-R150と合わせて確認する。登録原本を勝手に変更せず、何を伝達・確認したかを実施記録に残す。
+notes: 電話での訂正伝達は未実施。受領後の記録方法・確認者は訓練前に決め、ガイドにない記録機能を実装済みとしない。 照合範囲はDEC-31。

@@ -1,0 +1,19 @@
+id: GA-P03-07
+title: 電話の患者番号から詳細を開く
+pdfPage: 3
+order: 7
+audience: medical
+face: front
+source: FR-GUIDE-P03-07
+location: 左下・青字の患者番号への注記
+kind: instruction
+excerpt: 救急隊との電話にて「患者番号」が伝えられ、青字の患者番号から開く患者情報の詳細画面を確認しながら搬送調整を行います
+disposition: mapped
+specifications:
+- SPEC-R150
+- SPEC-R116
+decisions: []
+interpretation: 番号照合と一覧から同じ患者の詳細への遷移へ対応する。リンクの青色だけを識別条件にしない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

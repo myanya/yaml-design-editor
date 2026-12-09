@@ -1,0 +1,51 @@
+id: guide-audits
+name: 簡易ガイドの指示・注記・例示
+description: 全4ページの43監査項目を指示・例・残る判断に分ける。取り込み対応と実装・実運用の判定は別であり、実通話や端末操作の実績ではない。
+rows:
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+columns:
+- label: PDFページ
+  path: pdfPage
+  schemaId: guide-audit
+- label: ページ内の監査番号
+  path: order
+  schemaId: guide-audit
+- label: 対象役割
+  path: audience
+  schemaId: guide-audit
+- label: 表裏
+  path: face
+  schemaId: guide-audit
+- label: ガイドの出典
+  path: source
+  schemaId: guide-audit
+- label: ガイド内の位置
+  path: location
+  schemaId: guide-audit
+- label: 対象の種類
+  path: kind
+  schemaId: guide-audit
+- label: 原文・画面内の抜粋
+  path: excerpt
+  schemaId: guide-audit
+- label: 取り込みの処置
+  path: disposition
+  schemaId: guide-audit
+- label: 対応する末端仕様
+  path: specifications
+  schemaId: guide-audit
+- label: 残る判断
+  path: decisions
+  schemaId: guide-audit
+- label: 指示・例の解釈と対応理由
+  path: interpretation
+  schemaId: guide-audit
+- label: 担当
+  path: owner
+  schemaId: guide-audit
+- label: 次の確認
+  path: nextAction
+  schemaId: guide-audit

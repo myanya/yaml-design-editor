@@ -28,6 +28,7 @@ specifications:
 - SPEC-R136
 - SPEC-R144
 - SPEC-R146
+- SPEC-R152
 causes:
 - external-platform
 handling: alternative-model
@@ -42,5 +43,6 @@ basis:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
 - assurance/decisions/DEC-23.yaml
-confirmation: 医療機関/管理者の二要素認証と役割別の許可・拒否を、UI・API・画像の直接参照を含めて検証する。管理者の例外閲覧は承認と監査を確認する。 REVIEW-21/128/134で認証の両要素、入口の状態、ログアウトと直接参照の認可を区別して確認する。
+- assurance/decisions/DEC-31.yaml
+confirmation: 医療機関/管理者の二要素認証と役割別の許可・拒否を、UI・API・画像の直接参照を含めて検証する。管理者の例外閲覧は承認と監査を確認する。 REVIEW-21/128/134で認証の両要素、入口の状態、ログアウトと直接参照の認可を区別して確認する。 REVIEW-152で簡易ガイドから追加した条件を確認する。
 nextAction: 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。

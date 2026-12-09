@@ -170,3 +170,23 @@ sections:
       path: interpretation
     - label: 判断待ち
       path: decisions
+- label: 対応する簡易ガイドの指示・注記
+  backlinks:
+    relation: guide-audit-specification
+    schemaIds:
+    - guide-audit
+    columns:
+    - label: ガイドの出典
+      path: source
+    - label: 対象役割
+      path: audience
+    - label: 表裏
+      path: face
+    - label: 位置
+      path: location
+    - label: 処置
+      path: disposition
+    - label: 対応理由
+      path: interpretation
+    - label: 判断待ち
+      path: decisions

@@ -7,10 +7,12 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 3ページを41監査項目へ分け、処理・状態・分岐・通知・注記を受入条件へ対応した。電話照合と実搬送への引き継ぎを2仕様へ追加し、実搬送との接点1項目を解釈待ちに残した。
-nextAction: WP-10-02／WP-20-06で簡易ガイド・報告書等の残る資料を照合する。DEC-30の確認順と連絡手順は業務運用担当と合意する。
+nextAction: WP-10-02／WP-20-06で報告書等の残る資料の図注・例外を照合する。DEC-27/28/30/32の未指定条件は担当と確認し、仕様へ推定で補わない。
 evidence:
 - assurance/decisions/DEC-29.yaml
 - output/flow-audit.md
+- assurance/decisions/DEC-31.yaml
+- output/guide-audit.md
 references:
 - DEC-30
 dependsOn: []

@@ -1,0 +1,18 @@
+id: GA-P02-04
+title: 可否回答は架電先選定の参考
+pdfPage: 2
+order: 4
+audience: rescue
+face: back
+source: FR-GUIDE-P02-04
+location: 下部・受入可と受入不可の説明
+kind: instruction
+excerpt: 救急隊が架電先を選ぶ際の参考情報にしてください／受入可：積極的に架電する／受入不可：架電の優先度を下げる
+disposition: mapped
+specifications:
+- SPEC-R154
+decisions: []
+interpretation: 人による架電先の検討として追加する。受入可を搬送確定に、受入不可を架電禁止に、画面例を自動順位付けアルゴリズムに読み替えない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

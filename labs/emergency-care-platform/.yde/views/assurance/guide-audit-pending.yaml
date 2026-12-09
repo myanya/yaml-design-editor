@@ -1,0 +1,84 @@
+id: guide-audit-pending
+name: 簡易ガイドの判断待ち
+description: 全4ページの43監査項目を指示・例・残る判断に分ける。取り込み対応と実装・実運用の判定は別であり、実通話や端末操作の実績ではない。
+rows:
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  - edge:
+      via: decisions
+  - node:
+      entity: decision
+      bind: d
+  where:
+  - of: x
+    path: disposition
+    equals: unclear
+  rowKey: x
+columns:
+- label: PDFページ
+  path: pdfPage
+  schemaId: guide-audit
+  of: x
+- label: ページ内の監査番号
+  path: order
+  schemaId: guide-audit
+  of: x
+- label: 対象役割
+  path: audience
+  schemaId: guide-audit
+  of: x
+- label: 表裏
+  path: face
+  schemaId: guide-audit
+  of: x
+- label: ガイドの出典
+  path: source
+  schemaId: guide-audit
+  of: x
+- label: ガイド内の位置
+  path: location
+  schemaId: guide-audit
+  of: x
+- label: 対象の種類
+  path: kind
+  schemaId: guide-audit
+  of: x
+- label: 原文・画面内の抜粋
+  path: excerpt
+  schemaId: guide-audit
+  of: x
+- label: 取り込みの処置
+  path: disposition
+  schemaId: guide-audit
+  of: x
+- label: 対応する末端仕様
+  path: specifications
+  schemaId: guide-audit
+  of: x
+- label: 残る判断
+  path: decisions
+  schemaId: guide-audit
+  of: x
+- label: 指示・例の解釈と対応理由
+  path: interpretation
+  schemaId: guide-audit
+  of: x
+- label: 担当
+  path: owner
+  schemaId: guide-audit
+  of: x
+- label: 次の確認
+  path: nextAction
+  schemaId: guide-audit
+  of: x
+- label: 判断ID
+  of: d
+  path: id
+- label: 判断する内容
+  of: d
+  path: question
+- label: 判断の担当
+  of: d
+  path: owner

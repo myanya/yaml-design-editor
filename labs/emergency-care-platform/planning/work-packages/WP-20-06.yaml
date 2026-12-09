@@ -6,8 +6,8 @@ order: 2006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: 別紙1の130条件・55説明と別紙2の3ページを初回照合した。図の41項目を処置し、電話照合・実搬送への引き継ぎを2仕様へ追加した。検索・再起動・実搬送との接点の未指定条件と、残る資料の監査は継続中。
-nextAction: 簡易ガイド・報告書等の残る資料の図注・例外を照合する。DEC-27/28/30の未指定条件は担当と確認し、仕様へ推定で補わない。
+summary: 別紙1の130条件・55説明、別紙2の41項目、別紙5の43項目を初回照合した。簡易ガイドから追加6仕様を分解し、画面例・機種例・推奨・実証時情報を仕様と分けた。検索・再起動・実搬送・利用不能時の未指定条件と、残る資料の監査は継続中。
+nextAction: WP-10-02／WP-20-06で報告書等の残る資料の図注・例外を照合する。DEC-27/28/30/32の未指定条件は担当と確認し、仕様へ推定で補わない。
 evidence:
 - assurance/decisions/DEC-22.yaml
 - output/function-coverage.md
@@ -17,6 +17,8 @@ evidence:
 - assurance/decisions/DEC-26.yaml
 - assurance/decisions/DEC-29.yaml
 - output/flow-audit.md
+- assurance/decisions/DEC-31.yaml
+- output/guide-audit.md
 references:
 - DEC-27
 - DEC-28

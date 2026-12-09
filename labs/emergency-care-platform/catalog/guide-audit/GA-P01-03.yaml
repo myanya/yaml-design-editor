@@ -1,0 +1,20 @@
+id: GA-P01-03
+title: 手入力の代わりに画像を登録
+pdfPage: 1
+order: 3
+audience: rescue
+face: front
+source: FR-GUIDE-P01-03
+location: 手順2・右下の注記
+kind: instruction
+excerpt: 手入力ではなく、バイタルサイン等の画像登録も可能です
+disposition: mapped
+specifications:
+- SPEC-R93
+- SPEC-R94
+- SPEC-R96
+decisions: []
+interpretation: バイタルサイン等を画像として登録する選択肢へ対応する。画像から値を自動抽出する要求や、バイタル入力方式の切替とは区別する。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

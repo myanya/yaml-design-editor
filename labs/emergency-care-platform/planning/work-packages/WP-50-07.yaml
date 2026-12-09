@@ -6,7 +6,7 @@ order: 5007
 breakdown: defined
 status: done
 owner: Codex
-summary: 26操作・13閲覧と要求の245組、24差異と要求の163組を追跡。17画面契約・ER図の8単位/28項目/6関係・76確認計画・別紙2の41監査項目を要求や出典から辿れる。取り込み対応と未実行・判定保留を分けている。
+summary: 26操作・13閲覧と要求の245組、25差異と要求の169組を追跡。17画面契約・ER図8単位/28項目/6関係・82確認計画・別紙2の41項目・別紙5の43項目を要求や出典から辿れる。取り込み対応と未実行・判定保留を分けている。
 nextAction: モデル・要求・原資料の対応を追加/変更するたびに台帳と検証を更新する。
 evidence:
 - assurance/capabilities/CAP-A01.yaml
@@ -17,6 +17,8 @@ evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
 - output/er-mapping.md
+- assurance/decisions/DEC-31.yaml
+- output/guide-audit.md
 references:
 - GAP-03
 - GAP-08

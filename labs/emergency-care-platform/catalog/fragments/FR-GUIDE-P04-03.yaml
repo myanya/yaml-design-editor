@@ -1,0 +1,11 @@
+id: FR-GUIDE-P04-03
+title: 登録した画像を詳細で表示
+source: SRC-07
+pdfPage: 4
+printedPage: 医療機関向け ウラ
+location: 左下・画像欄への注記
+disposition: adopt
+review: reviewed
+excerpt: 登録されたバイタルサインやお薬手帳等の画像が表示されます
+reason: 登録画像の表示とサムネイルの仕様へ対応する。画像の内容を臨床判断や文字認識へ自動変換する要求ではない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

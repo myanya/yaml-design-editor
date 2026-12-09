@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-06
+title: 入力内容を確認して登録
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順3・説明と確認画面の登録ボタン
+disposition: adopt
+review: reviewed
+excerpt: 入力した患者情報を確認して登録する
+reason: 確認内容の表示と登録成功後の遷移へ対応する。確認画面のサンプル値を初期値としてモデルへ投入しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

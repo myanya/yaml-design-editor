@@ -1,0 +1,11 @@
+id: FR-GUIDE-P04-02
+title: 電話で搬送が確定した後に受入確定を登録
+source: SRC-07
+pdfPage: 4
+printedPage: 医療機関向け ウラ
+location: 手順3・上部と右下の受入確定の注記
+disposition: adopt
+review: reviewed
+excerpt: 救急隊との電話で自院への搬送が確定した際は「受入確定」を登録する
+reason: 電話合意後の確定操作へ対応する。受入可の回答と確定を同一にしない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

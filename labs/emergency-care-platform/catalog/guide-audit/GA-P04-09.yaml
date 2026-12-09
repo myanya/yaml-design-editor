@@ -1,0 +1,17 @@
+id: GA-P04-09
+title: 実証参加消防局・消防本部と参加範囲
+pdfPage: 4
+order: 9
+audience: medical
+face: back
+source: FR-GUIDE-P04-09
+location: 右上・補足情報の表と※
+kind: study-context
+excerpt: 実証参加消防局・消防本部（順不同）／各消防局・消防本部管轄エリア内の全救急隊が本実証に参加します
+disposition: context
+specifications: []
+decisions: []
+interpretation: 2組織と当時の実証参加範囲を示す。現在の参加者・認可対象・実行モデルの固定マスタへ自動転記しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

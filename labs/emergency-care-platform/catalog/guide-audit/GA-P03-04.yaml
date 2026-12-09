@@ -1,0 +1,21 @@
+id: GA-P03-04
+title: 調整中患者の一覧と表示項目
+pdfPage: 3
+order: 4
+audience: medical
+face: front
+source: FR-GUIDE-P03-04
+location: 右側・手順2の見出しと説明
+kind: instruction
+excerpt: 搬送先を調整中の患者情報（登録日時・性別・年代・主訴等）を一覧上で確認する
+disposition: mapped
+specifications:
+- SPEC-R109
+- SPEC-R110
+- SPEC-R18
+decisions:
+- DEC-08
+interpretation: 対象条件と一覧項目を対応づける。年代の表記は原文として保持し、別紙1の変更後の年齢算出と区別する。旧表示へ戻したり年齢計算の未指定条件を推測したりしない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

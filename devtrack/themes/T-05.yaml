@@ -28,6 +28,8 @@ body: |
   | UX-401 | イベント別の本文項目と業務日時を同一視 | 出典付きのイベント契約・状態変更前の値・未指定条件を保持 |
   | UX-402 | 対象者の〇を閲覧権限と見なし、IDなし業務を落とす | 列記号・役割の用途・業務行の位置・未照合を保持 |
   | UX-403 | 同じ行の参照を複製して別列の未対応を隠す | 列別の出典・対応理由・部分対応・判断待ちを保持 |
+  | UX-404 | 原IDだけで図の再出現を統合し、局所終了を全体終端にする | 位置別出現・線の解釈・実業務の境界を保持 |
+  | UX-405 | 画面や機種の例を仕様へ昇格し、部分確定で判断全体を閉じる | 指示と参考の種類・未指定部分・版の優先関係を保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -572,3 +574,37 @@ body: |
   完了条件: 出現のIDと原業務IDを分け、位置・抜粋・解釈・処置・末端仕様・判断を通常のYAMLへ出力できる。局所分岐と業務全体の状態、システム外の実作業を区別し、未指定の接点には担当と次の確認を残す。SDKなしでもYDEの検証・一覧・Markdown生成を使える。
 
   現物: [局所的な終了](../labs/emergency-care-platform/catalog/flow-audit/FA-P02-07.yaml)、[実業務との接点](../labs/emergency-care-platform/catalog/flow-audit/FA-P03-10.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-29.yaml)、[運用の判断待ち](../labs/emergency-care-platform/assurance/decisions/DEC-30.yaml)。
+
+  #### 21. ガイドの指示と例・部分確定した判断を分ける（UX-405）
+
+  別紙5には6桁認証の指示と、ホームボタンのダブルタップという端末例が同居する。SMS例の「年齢：50代」は後日変更された年齢仕様を戻す根拠ではない。推奨・過去の参加施設・問い合わせ先・画面の臨床値も、そのままモデル定数へ変換したくない。
+
+  ```python
+  # 提案API。SDKは意味を決定せず、レビューで指定した区分を保持する。
+  device = GuideItem(source=appendix5, page=3, audience="medical", face="front",
+      location="Authenticator切替の端末操作例", kind="device-example")
+  device.context(reason="機種の例。6桁認証の指示とは分け、全端末へ強制しない")
+  restart_decision.confirm(phrase="一から入力し直す", source=restart_instruction.ref())
+  restart_decision.keep_pending(
+      subject="古い画像・時刻とQR初期値の扱い", owner="業務設計担当",
+      next_action="再入力の範囲と再操作の順を確認")
+  ```
+
+  出力例（他の必須項目は省略）:
+
+  ```yaml
+  id: GA-P03-03
+  pdfPage: 3
+  audience: medical
+  face: front
+  kind: device-example
+  disposition: context
+  specifications: []
+  interpretation: 端末の操作例であり、ホームボタンを全端末へ強制しない。
+  ```
+
+  診断したい例: device-exampleをmappedへ変更する、SMSの「50代」から変更後のSPEC-R18を世代表示に戻す、画面の選択肢を全列挙や臨床上の許容値と断定する、登録後訂正の電話を画面更新として代替する、「一から入力」の確認だけでDEC-28全体を決定済みにする。出典照合・区分整合は機械検査し、意味・優先関係・運用手順はレビューで決める。
+
+  完了条件: ページ・表裏・対象者・種類・原文と解釈を通常のYAMLに保持し、参考例が仕様やモデル定数へ混入する変更を検出する。未指定部分を担当・次の確認へ接続し、既存の保留や未実行を自動解除しない。SDKを外してもYDEの検証・ビュー・一覧生成が使える。
+
+  現物: [端末の例](../labs/emergency-care-platform/catalog/guide-audit/GA-P03-03.yaml)、[SMSの画面例](../labs/emergency-care-platform/catalog/guide-audit/GA-P01-13.yaml)、[再起動の判断](../labs/emergency-care-platform/assurance/decisions/DEC-28.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-31.yaml)。

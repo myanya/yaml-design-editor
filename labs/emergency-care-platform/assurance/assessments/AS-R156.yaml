@@ -1,0 +1,11 @@
+id: AS-R156
+title: 患者検索時・読込停滞時の手動ページ更新
+specification: SPEC-R156
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: YDEの一覧再解決は、実ブラウザ・実端末の更新操作や通信復帰の実績ではない。

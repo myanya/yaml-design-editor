@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-07
+title: 救急隊の登録後の患者情報修正を禁止
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順3・下部の注意枠前半
+disposition: adopt
+review: reviewed
+excerpt: 登録後の修正は不可能であるため
+reason: 救急隊の登録後の変更禁止を追加する。医療機関による入力変更禁止とは対象役割を分け、登録前の戻る操作を禁止しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

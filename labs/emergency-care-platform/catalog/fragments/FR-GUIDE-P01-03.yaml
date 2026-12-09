@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-03
+title: 手入力の代わりに画像を登録
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順2・右下の注記
+disposition: adopt
+review: reviewed
+excerpt: 手入力ではなく、バイタルサイン等の画像登録も可能です
+reason: バイタルサイン等を画像として登録する選択肢へ対応する。画像から値を自動抽出する要求や、バイタル入力方式の切替とは区別する。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

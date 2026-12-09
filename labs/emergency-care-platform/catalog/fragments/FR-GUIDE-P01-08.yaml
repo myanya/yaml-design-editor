@@ -1,0 +1,11 @@
+id: FR-GUIDE-P01-08
+title: 登録後の訂正内容は電話で伝達
+source: SRC-07
+pdfPage: 1
+printedPage: 救急隊向け オモテ
+location: 手順3・下部の注意枠後半
+disposition: adopt
+review: reviewed
+excerpt: 医療機関に電話で修正内容をご連絡ください
+reason: 訂正内容の伝達を人の業務として追加する。通知レコードの作成や電話済みの申告を、実際の訂正伝達とみなさない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

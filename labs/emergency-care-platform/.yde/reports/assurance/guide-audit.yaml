@@ -1,0 +1,90 @@
+id: guide-audit-report
+name: 別紙5の指示・注記・画面例の照合
+build:
+  rows:
+    $each:
+      $view: guide-audits
+    $build:
+      pdfPage:
+        $copy: values.PDFページ
+      location:
+        $copy: values.ガイド内の位置
+      excerpt:
+        $copy: values.原文・画面内の抜粋
+      interpretation:
+        $copy: values.指示・例の解釈と対応理由
+      owner:
+        $copy: values.担当
+      nextAction:
+        $copy: values.次の確認
+      source:
+        $copy: values.ガイドの出典
+      id:
+        $copy: id
+      title:
+        $copy: title
+      specifications:
+        $each: values.対応する末端仕様
+        $build:
+          id:
+            $copy: .
+      decisions:
+        $each: values.残る判断
+        $build:
+          id:
+            $copy: .
+      kind:
+        $map:
+          $copy: values.対象の種類
+        $using:
+          instruction: 操作・業務の指示
+          caution: 注意事項
+          device-example: 端末操作の例
+          screen-example: 画面の例
+          study-context: 実証の補足
+          recommendation: 推奨
+      disposition:
+        $map:
+          $copy: values.取り込みの処置
+        $using:
+          mapped: 受入条件へ対応（充足とは別）
+          unclear: 一部対応・判断待ち
+          context: 例・推奨・実証の文脈
+      audience:
+        $map:
+          $copy: values.対象役割
+        $using:
+          rescue: 救急隊
+          medical: 医療機関
+      face:
+        $map:
+          $copy: values.表裏
+        $using:
+          front: オモテ
+          back: ウラ
+  matches:
+    $each:
+      $view: guide-audit-specifications
+    $build:
+      context:
+        $copy: values.ガイドの監査項目
+      spec:
+        $copy: values.仕様
+      acceptance:
+        $copy: values.受入条件
+      assessment:
+        $copy: values.評価
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+          out-of-scope: 対象外
+      executed:
+        $copy: values.実行済み
+template: guide-audit.md
+output: output/guide-audit.md

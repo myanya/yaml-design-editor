@@ -1,0 +1,18 @@
+id: GA-P04-03
+title: 登録した画像を詳細で表示
+pdfPage: 4
+order: 3
+audience: medical
+face: back
+source: FR-GUIDE-P04-03
+location: 左下・画像欄への注記
+kind: instruction
+excerpt: 登録されたバイタルサインやお薬手帳等の画像が表示されます
+disposition: mapped
+specifications:
+- SPEC-R107
+decisions: []
+interpretation: 登録画像の表示とサムネイルの仕様へ対応する。画像の内容を臨床判断や文字認識へ自動変換する要求ではない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

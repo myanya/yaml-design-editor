@@ -1,0 +1,18 @@
+id: GA-P01-13
+title: 登録SMSの年代表示は画面例
+pdfPage: 1
+order: 13
+audience: rescue
+face: front
+source: FR-GUIDE-P01-13
+location: 手順4・SMS画面例
+kind: screen-example
+excerpt: 患者情報の登録が完了しました。／年齢：50代
+disposition: context
+specifications: []
+decisions:
+- DEC-23
+interpretation: 画面例は年代を示すが、別紙1の2025-02-16の変更を持つSPEC-R18/R142を年代へ戻さない。例中の値・日時・通知文を最新仕様の定数にしない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

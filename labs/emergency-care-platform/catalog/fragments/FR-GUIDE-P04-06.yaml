@@ -1,0 +1,11 @@
+id: FR-GUIDE-P04-06
+title: ホームへ戻る等の画面案内に従う
+source: SRC-07
+pdfPage: 4
+printedPage: 医療機関向け ウラ
+location: 困ったときは・第1項前半
+disposition: adopt
+review: reviewed
+excerpt: 「医療機関向けサイトのホームに戻る」等の案内が表示された際には、画面の案内に沿った操作をお願いします
+reason: 既存の復帰案内・未実施計画REVIEW-87へ対応する。表示メッセージの確認を実際の利用不能時の業務切替と混同しない。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

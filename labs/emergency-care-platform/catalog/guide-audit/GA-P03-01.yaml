@@ -1,0 +1,19 @@
+id: GA-P03-01
+title: ユーザー名とパスワードからログイン
+pdfPage: 3
+order: 1
+audience: medical
+face: front
+source: FR-GUIDE-P03-01
+location: 左側・手順1と1-1〜1-2
+kind: instruction
+excerpt: ユーザー名・パスワードを入力して「ログイン」を押下し
+disposition: mapped
+specifications:
+- SPEC-R21
+- SPEC-R128
+decisions: []
+interpretation: 医療機関の認証入口と認証完了後の遷移へ対応する。救急隊のログイン不要入口と混同しない。
+owner: Codex（資料照合）。依頼者・救急隊/医療機関の運用担当（運用と端末条件の判断）。
+nextAction: 判断記録の確認事項を合意し、未実施計画で確認する。例・推奨・実証の文脈は適用範囲を保ち、実装済みに数えない。
+review: DEC-31

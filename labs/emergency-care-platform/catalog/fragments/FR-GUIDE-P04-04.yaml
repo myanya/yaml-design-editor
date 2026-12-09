@@ -1,0 +1,11 @@
+id: FR-GUIDE-P04-04
+title: 確定後の閲覧先と氏名・生年月日
+source: SRC-07
+pdfPage: 4
+printedPage: 医療機関向け ウラ
+location: 右下・受入確定の注記の※
+disposition: adopt
+review: reviewed
+excerpt: 受入確定した患者情報は、受入確定した医療機関のみが参照可能となり、患者の氏名・生年月日が表示されます
+reason: 確定先の閲覧と追加項目へ対応する。YDEビューの射影と全参照経路での認可の実現は別。
+notes: DEC-31で画像と本文を照合。抜粋は折返し・空白を整え、／で複数箇所を区切る。画面例から操作・値の全条件を推定しない。

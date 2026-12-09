@@ -1,0 +1,322 @@
+id: guide-audit
+name: 別紙5の指示・注意・例示の照合
+kind: document
+match: catalog/guide-audit/*.yaml
+filePattern: catalog/guide-audit/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: guide-audit
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    required: true
+    pattern: GA-P0[1-4]-[0-9]{2}
+  - key: title
+    label: 名称
+    type: line
+    required: true
+    role: title
+  - key: pdfPage
+    label: PDFページ
+    type: int
+    required: true
+  - key: order
+    label: ページ内の監査番号
+    type: int
+    required: true
+  - key: audience
+    label: 対象役割
+    type: enum
+    required: true
+    values:
+    - value: rescue
+      label: 救急隊
+    - value: medical
+      label: 医療機関
+  - key: face
+    label: 表裏
+    type: enum
+    required: true
+    values:
+    - value: front
+      label: オモテ
+    - value: back
+      label: ウラ
+  - key: source
+    label: ガイドの出典
+    type: ref
+    required: true
+    idPatterns:
+    - FR-GUIDE-*
+  - key: location
+    label: ガイド内の位置
+    type: text
+    required: true
+  - key: kind
+    label: 対象の種類
+    type: enum
+    required: true
+    values:
+    - value: instruction
+      label: 操作・業務の指示
+    - value: caution
+      label: 注意事項
+    - value: device-example
+      label: 端末操作の例
+    - value: screen-example
+      label: 画面の例
+    - value: study-context
+      label: 実証の補足
+    - value: recommendation
+      label: 推奨
+  - key: excerpt
+    label: 原文・画面内の抜粋
+    type: text
+    required: true
+  - key: disposition
+    label: 取り込みの処置
+    type: enum
+    required: true
+    values:
+    - value: mapped
+      label: 受入条件へ対応（充足とは別）
+    - value: unclear
+      label: 一部対応・判断待ち
+    - value: context
+      label: 例・推奨・実証の文脈
+  - key: specifications
+    label: 対応する末端仕様
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: guide-audit-specification
+  - key: decisions
+    label: 残る判断
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - DEC-*
+  - key: interpretation
+    label: 指示・例の解釈と対応理由
+    type: text
+    required: true
+  - key: owner
+    label: 担当
+    type: line
+    required: true
+  - key: nextAction
+    label: 次の確認
+    type: text
+    required: true
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-*
+constraints:
+- id: guide-audit-mapped-leaf
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: mapped
+  - of: x
+    path: specifications
+    empty: true
+  expect: absent
+  level: error
+  message: 対応済みのガイドの項目には末端仕様を指定してください。
+- id: guide-audit-no-specs-context
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: context
+  - of: x
+    path: specifications
+    empty: false
+  expect: absent
+  level: error
+  message: 例・推奨・実証の文脈の項目を仕様対応済みとして扱わないでください。
+- id: guide-audit-unclear-decision
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: unclear
+  - of: x
+    path: decisions
+    empty: true
+  expect: absent
+  level: error
+  message: 解釈待ちには判断記録を指定してください。
+- id: guide-audit-example-context
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: kind
+    oneOf:
+    - device-example
+    - screen-example
+    - study-context
+    - recommendation
+  check:
+  - eq:
+    - of: x
+      path: disposition
+    - context
+  level: error
+  message: 画面・端末の例、推奨、実証の補足を仕様対応済みとして扱わないでください。
+- id: guide-audit-leaf-only
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  - edge:
+      relation: guide-audit-specification
+  - node:
+      entity: specification
+      bind: s
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+  level: error
+  message: ガイドの対応先は評価単位の末端仕様にしてください。
+- id: guide-audit-source-position
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  - edge:
+      via: source
+  - node:
+      entity: source-fragment
+      bind: s
+  check:
+  - eq:
+    - of: x
+      path: pdfPage
+    - of: s
+      path: pdfPage
+  - eq:
+    - of: x
+      path: location
+    - of: s
+      path: location
+  - eq:
+    - of: x
+      path: excerpt
+    - of: s
+      path: excerpt
+  - eq:
+    - of: s
+      path: source
+    - SRC-07
+  level: error
+  message: ガイドのページ・位置・抜粋・資料を出典と一致させてください。
+- id: guide-audit-page-context-1
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: pdfPage
+    equals: 1
+  check:
+  - eq:
+    - of: x
+      path: audience
+    - rescue
+  - eq:
+    - of: x
+      path: face
+    - front
+  level: error
+  message: ガイドのページと対象役割・表裏を一致させてください。
+- id: guide-audit-page-context-2
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: pdfPage
+    equals: 2
+  check:
+  - eq:
+    - of: x
+      path: audience
+    - rescue
+  - eq:
+    - of: x
+      path: face
+    - back
+  level: error
+  message: ガイドのページと対象役割・表裏を一致させてください。
+- id: guide-audit-page-context-3
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: pdfPage
+    equals: 3
+  check:
+  - eq:
+    - of: x
+      path: audience
+    - medical
+  - eq:
+    - of: x
+      path: face
+    - front
+  level: error
+  message: ガイドのページと対象役割・表裏を一致させてください。
+- id: guide-audit-page-context-4
+  match:
+  - node:
+      entity: guide-audit
+      bind: x
+  where:
+  - of: x
+    path: pdfPage
+    equals: 4
+  check:
+  - eq:
+    - of: x
+      path: audience
+    - medical
+  - eq:
+    - of: x
+      path: face
+    - back
+  level: error
+  message: ガイドのページと対象役割・表裏を一致させてください。

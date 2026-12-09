@@ -1,0 +1,11 @@
+id: AS-R157
+title: 取得困難な任意の患者情報を未入力で登録
+specification: SPEC-R157
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-03
+rationale: 既存モデルは一部任意項目を省略できるが、専用画面で省略可能な範囲と必須条件の違いを確認する計画は未実施。SPEC-R33の入力値保持と別の評価単位。DEC-31で追加。
