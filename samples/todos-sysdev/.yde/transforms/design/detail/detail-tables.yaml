@@ -2,6 +2,7 @@ id: detail-tables
 name: 詳細設計項目一覧（テーブル）
 description: >-
   変換定義は 1 本で、個別のオーバーライド（design/detail/inputs/decisions.yaml のうち、対象がテーブル TBL-・カラム COL-・索引 IDX-・外部キー FK-・型対応表の行 SQL- のもの）と、索引の追加（同じファイルの indexes）・型対応表（design/detail/inputs/policies.yaml の sqlTypes）をレコードへ直接適用して確定する（オーバーライド前のファイルは作らない。ADR-0042）。
+  個別のオーバーライドを適用したレコード（テーブル・カラム・索引・外部キー・型対応表の行）には、根拠（origins。適用したオーバーライドの ID・置き換えた値・理由。入力に書いた順）を書く。適用が無いレコードには、キーを書かない（テーブル設計書のビューの列「オーバーライド」が、ここを読む）。
   基本設計のレコード（エンティティ・項目・論理型）から、テーブル・カラム・索引・外部キーの設計項目を 1 本の一覧にする。持つのは、詳細設計にだけ出てくるもの （テーブル名・カラム名・主キーの順と名前・型対応への参照・親のキーと並び順・索引・外部キー）と、次の段（行モデルのプログラム設計）が要るので渡すもの（基底の種類・最大の長さ・初期値）。名称・必須・論理型・選択肢は
   導出元（基本設計項目一覧のエンティティ・項目・論理型）を参照でたどって読む（テーブル設計書のビューと DDL のレポート）。 業務モデルの形からテーブルへのマッピング方法（深さによらない）: エンティティ型 → 主のテーブル（子エンティティは、親の ID
   と、親の中の位置＝配列なら並び順・マップならキー）・ 配列とマップの項目 → 明細テーブル（親のキー＋並び順かキーが主キー。行の中の配列・マップは、さらに下の明細テーブルで、親への外部キーは複合）・ 名前の有無によらない object（エンティティでない）→
@@ -579,6 +580,10 @@ rules:
     build:
       $apply: rebuild
       $with:
+        # 個別のオーバーライドの一覧（入力のファイルに書いた順）。レコードの根拠（origins）に、適用したものを書く
+        decisions:
+          $copy: values.record.decisions
+          $of: ledger
         composed:
           $compose:
             derived:
@@ -777,9 +782,12 @@ rules:
               source:
                 id: foreignKey
       $bind: table
+  # 合成の結果（records）を、テーブルの木（テーブル → カラム・索引・外部キー）と型対応表に組み直す。
+  # 個別のオーバーライドを適用したレコードには、根拠（origins）を追加する（規則 traced。適用が無いレコードには、キーを書かない）
   - id: rebuild
     with:
       - composed
+      - decisions
     build:
       tables:
         $each: records
@@ -790,68 +798,112 @@ rules:
             - path: id
               startsWith: TBL-
           $then:
-            $apply: contract-result
+            $apply: traced
             $with:
-              combined:
-                $compose:
-                  derived:
-                    - id: record
-                      value:
-                        $copy: value
-                      source:
-                        id: contract
-                  additions: []
-                  changes:
-                    - target: record
-                      set:
-                        columns:
-                          $each: records
-                          $of: composed
-                          $build:
-                            $when:
-                              - path: id
-                                startsWith: COL-
-                              - path: value.table
-                                equals:
-                                  $copy: id
-                                  $of: t
-                            $then:
-                              $apply: carried
-                              $with:
-                                column:
-                                  $copy: value
-                                mappings:
-                                  $copy: records
-                                  $of: composed
-                        indexes:
-                          $each: records
-                          $of: composed
-                          $build:
-                            $when:
-                              - path: id
-                                startsWith: IDX-
-                              - path: value.table
-                                equals:
-                                  $copy: id
-                                  $of: t
-                            $then:
-                              $copy: value
-                        foreignKeys:
-                          $each: records
-                          $of: composed
-                          $build:
-                            $when:
-                              - path: id
-                                startsWith: FK-
-                              - path: value.table
-                                equals:
-                                  $copy: id
-                                  $of: t
-                            $then:
-                              $copy: value
-                      priority: individual
-                      source:
-                        id: contract
+              applied:
+                $apply: applied
+                $with:
+                  target:
+                    $copy: id
+                  decisions:
+                    $copy: .
+                    $of: decisions
+              record:
+                $apply: contract-result
+                $with:
+                  combined:
+                    $compose:
+                      derived:
+                        - id: record
+                          value:
+                            $copy: value
+                          source:
+                            id: contract
+                      additions: []
+                      changes:
+                        - target: record
+                          set:
+                            columns:
+                              $each: records
+                              $of: composed
+                              $build:
+                                $when:
+                                  - path: id
+                                    startsWith: COL-
+                                  - path: value.table
+                                    equals:
+                                      $copy: id
+                                      $of: t
+                                $then:
+                                  $apply: traced
+                                  $with:
+                                    applied:
+                                      $apply: applied
+                                      $with:
+                                        target:
+                                          $copy: id
+                                        decisions:
+                                          $copy: .
+                                          $of: decisions
+                                    record:
+                                      $apply: carried
+                                      $with:
+                                        column:
+                                          $copy: value
+                                        mappings:
+                                          $copy: records
+                                          $of: composed
+                            indexes:
+                              $each: records
+                              $of: composed
+                              $build:
+                                $when:
+                                  - path: id
+                                    startsWith: IDX-
+                                  - path: value.table
+                                    equals:
+                                      $copy: id
+                                      $of: t
+                                $then:
+                                  $apply: traced
+                                  $with:
+                                    applied:
+                                      $apply: applied
+                                      $with:
+                                        target:
+                                          $copy: id
+                                        decisions:
+                                          $copy: .
+                                          $of: decisions
+                                    record:
+                                      $copy: value
+                            foreignKeys:
+                              $each: records
+                              $of: composed
+                              $build:
+                                $when:
+                                  - path: id
+                                    startsWith: FK-
+                                  - path: value.table
+                                    equals:
+                                      $copy: id
+                                      $of: t
+                                $then:
+                                  $apply: traced
+                                  $with:
+                                    applied:
+                                      $apply: applied
+                                      $with:
+                                        target:
+                                          $copy: id
+                                        decisions:
+                                          $copy: .
+                                          $of: decisions
+                                    record:
+                                      $copy: value
+                          priority: individual
+                          source:
+                            id: contract
       mappings:
         $each: records
         $of: composed
@@ -860,11 +912,76 @@ rules:
             - path: id
               startsWith: SQL-
           $then:
-            $copy: value
+            $apply: traced
+            $with:
+              applied:
+                $apply: applied
+                $with:
+                  target:
+                    $copy: id
+                  decisions:
+                    $copy: .
+                    $of: decisions
+              record:
+                $copy: value
       decisions:
         $copy: decisions
         $of: composed
       documentId: SYS-physical-final
+  # レコードに適用した個別のオーバーライド（対象が、このレコードの ID のもの）を、根拠の形（基本設計のレコードの origins と同じ。kind は correction）で並べる。
+  # 並びは、入力（design/detail/inputs/decisions.yaml の decisions）に書いた順。対象の無いオーバーライドは、合成（$compose）が止めるので、ここに並ぶものは、すべて適用済み
+  - id: applied
+    with:
+      - target
+      - decisions
+    build:
+      $each: .
+      $of: decisions
+      $flatten: true
+      $build:
+        $when:
+          - path: target
+            equals:
+              $copy: .
+              $of: target
+        $then:
+          - kind: correction
+            source:
+              $copy: id
+            value:
+              $copy: set
+            reason:
+              $copy: reason
+  # レコードの末尾に、根拠（origins）を追加する。適用したオーバーライドが無いレコードは、そのまま返す（キーを書かない。オーバーライドが 0 件なら、生成物は変わらない）
+  - id: traced
+    with:
+      - record
+      - applied
+    when:
+      - of: applied
+        path: '[0]'
+        exists: true
+    build:
+      $entries:
+        $concat:
+          - $eachEntry: .
+            $of: record
+            $flatten: true
+            $build:
+              - key: $key
+                value:
+                  $copy: .
+          - - key: origins
+              value:
+                $copy: .
+                $of: applied
+  - id: traced
+    with:
+      - record
+      - applied
+    build:
+      $copy: .
+      $of: record
   # 次の段（行モデルのプログラム設計）が要る値を、列へ渡す（基底の種類・長さ・初期値）。
   # 次の段は基本設計を読まない。個別のオーバーライドで型対応を替えたあとの列から決めるので、合成のあとに追加する
   - id: carried

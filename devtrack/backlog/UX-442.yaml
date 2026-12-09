@@ -1,0 +1,32 @@
+id: UX-442
+title: todos-sysdev の、テーブル設計書のほかのレビュー用のビュー（処理フロー・Controller・セッション属性・画面・状態の型・テーブルアクセス・例外など）には、行に適用したオーバーライドの ID を出す列が無い
+status: todo
+kind: usability
+origin_on: 2026-12-09
+origin: samples/todos-sysdev の、テーブル設計書のビューの「オーバーライド」の列を戻したとき（UX-430）に、ほかの種類のレコードのビューを調べた
+memo: |-
+  対象: samples/todos-sysdev のレビュー用のビュー（.yde/views/design/basic/review/・detail/review/）のうち、個別のオーバーライドの対象になるレコードを行にするもの。
+  UX-430 で、テーブル設計書のビュー 4 本と型対応表のビューには、列「オーバーライド」を戻した（レコードの根拠 origins を読む）。ほかの種類のレコードには、同じ列が無い。
+  ステップ 6-3 で削除されたのではなく、前から無い（git log -G で、列「オーバーライド」を持ったことがあるビューは、テーブル設計書の 5 本と、削除済みの system-document-summary だけ）。
+  調べた結果:
+  - 行のレコードが根拠（origins）を持ち、ビューに列「根拠」があるもの: 基本設計のエンティティの項目（entity-definition-items）と論理型（basic-types）。オーバーライドの ID は、根拠の要素の source に出る。
+  - 文書の先頭の decisions（target・path・value・by。by がオーバーライドの ID の一覧）に残るだけで、レコードの行からは読めないもの:
+    基本設計の操作・操作の入力（operation-definition・operation-definition-inputs）、画面とその部品（screen-definition・-sections・-buttons）、メッセージ（message-definition）、
+    詳細設計の状態の型・判定（status-definition-types）、テーブルアクセスのグループ・メソッド（access-definition・access-definition-mappers）、処理（process-definition）、例外（error-handling-definition）、
+    画面のクラス（screen-style-definition）、Form（page-definition-forms）、Controller・ハンドラ（handler-definition・handler-definition-handlers）、セッション属性（session-definition）。
+    どのビューにも、オーバーライドの列は無い。
+  - レコードは根拠（origins）を持つが、ビューに列が無いもの: 基本設計のエンティティ（ENT-。entity-definition-summary・entity-definition-list）、エンティティの操作（OPS-。entity-definition-operations）、
+    区分（CLS-。区分を行にするレビュー用のビューは無い）。サンプルの区分の割当 4 件（BDEC-001〜004）は、エンティティのレコードの根拠に在るが、概要のビューには出ない。
+  ビューは、値の一致で別の文書の要素を取得できないので（UX-430 のメモ）、文書の decisions の target から、行のレコードへは結べない。
+  期待する結果: どの種類のレコードのビューでも、その行に適用したオーバーライドの ID が分かる。
+  対応の候補: (a) UX-430 と同じく、それぞれの変換定義が、オーバーライドを適用したレコードに根拠（origins）を書き、ビューに列を追加する
+  （適用が無いレコードにはキーを書かなければ、いまの生成物は変わらない。サンプルの個別のオーバーライドは、基本設計の区分の割当 4 件だけで、これはエンティティのレコードの根拠に、すでに在る。
+  レコードを丸ごとコピーして下流へ渡している定義があると、根拠が下流の生成物へ出る。種類ごとに、作業用コピーで確認する）。
+  根拠を持っているエンティティ・エンティティの操作は、ビューに列を追加するだけで済む。
+  (b) 本体のビューに、値の一致で別の行を取得する列を追加する（UX-430 の候補 (b)）。文書の decisions の形（要素に ID が無い）も、行として読める形にする必要がある。
+  確認の方法: ビューの定義（.yde/views/design/**/review/*.yaml）を、列の見出し「オーバーライド」「根拠」と、backlinks・decisions・origins を読む列で検索した。
+  作業用コピーで、セッション属性へのオーバーライド（対象 SES-token）を書いて生成し、design/detail/final/session.yaml の先頭の decisions に残ること（レコードには残らないこと）を確認した。
+features:
+  - C-21
+related:
+  - UX-430

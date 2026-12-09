@@ -4,7 +4,8 @@ kind: document
 description: >-
   詳細設計の原本のうち、テーブル・カラム・索引・外部キーの設計項目。持つのは、詳細設計にだけ出てくるもの（テーブル名・カラム名・主キーの順と名前・型対応への参照・
   親のキーと並び順・索引・外部キー）と、次の段（行モデルのプログラム設計）が要るので渡すもの（基底の種類・最大の長さ・初期値）。名称・必須・論理型・選択肢は、テーブル設計書のビューが導出元（基本設計項目一覧）を参照でたどって読む。 そのため、ここだけを見ると日本語名・NOT NULL・初期値が空の行がある。全部を重ねた形は、ビュー（ダッシュボード「テーブル設計書」）で見る。
-  業務モデルに詳細設計のルールを適用して作る生成物で、手で直さない。個別に直すときは詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml。対象 TBL-・COL-・IDX-・FK-・SQL-）に、業務モデルから導けない索引は索引の追加（同じファイルの indexes）に書く
+  業務モデルに詳細設計のルールを適用して作る生成物で、手で直さない。個別に直すときは詳細設計の個別のオーバーライド（design/detail/inputs/decisions.yaml。対象 TBL-・COL-・IDX-・FK-・SQL-）に、業務モデルから導けない索引は索引の追加（同じファイルの indexes）に書く。
+  個別のオーバーライドを適用したレコードは、根拠（origins）に、適用したオーバーライドの ID・置き換えた値・理由を持つ（適用が無いレコードには、キーが無い）。テーブル設計書のビューの列「オーバーライド」は、ここを読む
 match: design/detail/final/tables.yaml
 definitions:
   テーブル参照:
@@ -44,6 +45,21 @@ definitions:
         label: 削除させない（RESTRICT）
       - value: no-action
         label: 指定しない（NO ACTION）
+  根拠:
+    type: basic-design-values#根拠
+    description: >-
+      レコードに適用した個別のオーバーライド 1 つ（design/detail/inputs/decisions.yaml の decisions の要素）。基本設計のレコードの根拠（origins）と同じ型で、
+      種類（kind）は correction（個別のオーバーライド）だけ、元の識別子（source）はオーバーライドの ID（DDEC-…）、元の値（value）は置き換えた値（オーバーライドの set）、理由（reason）はオーバーライドの理由。
+      導出元は source、追加した方式の指定は addedBy、追加した索引の理由は reason に、別のキーで持っているので、ここには書かない。
+      元の識別子は、基本設計と同じく文字で持つ（参照にしない。キーの名前が source なので、参照にすると、テーブル設計書のビューと DDL が、導出元を「source の参照」でたどれなくなる）
+    fields:
+      - key: kind
+        type: enum
+        values:
+          - correction
+      - key: source
+        type: string
+        pattern: ^DDEC-\S+$
 root:
   type: object
   fields:
@@ -179,6 +195,12 @@ root:
                   label: 初期値
                   type: any
                   description: 導出元の項目の初期値（あるときだけ。空文字・false・0 も値として持つ）
+                - key: origins
+                  label: 根拠（適用したオーバーライド）
+                  type: array
+                  item:
+                    type: 根拠
+                  description: このレコードに適用した個別のオーバーライド（入力に書いた順）。適用が無いレコードには、キーを書かない
           - key: indexes
             label: 索引
             type: array
@@ -220,6 +242,12 @@ root:
                   description: 張る理由（一意の索引は基本設計の配列・子エンティティの項目・外部キーの索引は外部キー）
                 - key: reason
                   type: text
+                - key: origins
+                  label: 根拠（適用したオーバーライド）
+                  type: array
+                  item:
+                    type: 根拠
+                  description: このレコードに適用した個別のオーバーライド（入力に書いた順）。適用が無いレコードには、キーを書かない
           - key: foreignKeys
             label: 外部キー
             type: array
@@ -258,8 +286,20 @@ root:
                   description: 親エンティティへは cascade（親の行を削除したら一緒に削除する）。参照へは書かない
                 - key: table
                   type: detail-table-list#テーブル参照
+                - key: origins
+                  label: 根拠（適用したオーバーライド）
+                  type: array
+                  item:
+                    type: 根拠
+                  description: このレコードに適用した個別のオーバーライド（入力に書いた順）。適用が無いレコードには、キーを書かない
           - key: originalName
             type: string
+          - key: origins
+            label: 根拠（適用したオーバーライド）
+            type: array
+            item:
+              type: 根拠
+            description: このレコードに適用した個別のオーバーライド（入力に書いた順）。適用が無いレコードには、キーを書かない
     - key: mappings
       label: 型対応
       type: array
@@ -301,5 +341,11 @@ root:
           - key: description
             label: 説明
             type: text
+          - key: origins
+            label: 根拠（適用したオーバーライド）
+            type: array
+            item:
+              type: 根拠
+            description: このレコードに適用した個別のオーバーライド（入力に書いた順）。適用が無いレコードには、キーを書かない
     - key: decisions
       type: any

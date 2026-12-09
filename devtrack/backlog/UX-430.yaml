@@ -1,6 +1,6 @@
 id: UX-430
 title: テーブル設計書のビューで、行（テーブル・カラム・索引・外部キー・SQL の型）に、適用したオーバーライドの ID を出せない（ビューが、値の一致で別の文書の行を取得できない）
-status: todo
+status: resolved
 kind: feature
 origin_on: 2026-12-07
 origin: samples/todos-sysdev の、テーブル設計書のビューの「オーバーライド」の列を、生成物を変えずに戻せるかを調べたとき（ステップ 6-3 で列を削除した）
@@ -24,3 +24,9 @@ features:
   - C-21
 related:
   - UX-428
+  - UX-442
+closed_on: 2026-12-09
+resolutions:
+  - date: 2026-12-09
+    kind: 解決
+    note: "samples/todos-sysdev で、対応の候補 (a) を行った（オーナーの確認 2026-12-08。本体は変えていない）。変換定義 detail-tables が、個別のオーバーライドを適用したレコード（TBL-・COL-・IDX-・FK-・SQL-）に、根拠（origins）を書く。要素は、基本設計のレコードの根拠の correction と同じ形（kind: correction・source＝オーバーライドの ID・value＝set・reason）で、入力に書いた順に並ぶ。適用が無いレコードには、キーを書かない（サンプルは詳細設計のオーバーライドが 0 件なので、design/** と app/ は 1 バイトも変わらない）。スキーマ detail-table-list に、型「根拠」（basic-design-values#根拠 を、kind は correction だけ、source は DDEC- で始まる ID に狭めたもの）と、項目 origins を追加した。ビュー 5 本（table-definition-summary・-columns・-indexes・-foreign-keys・sql-type-map）の最後に、列「オーバーライド」（origins[*].source）を戻した。source は文字で、参照にしていない（キーの名前が source の参照をレコードの中に追加すると、ビューと DDL のレポートの via: source が 1 つに決まらなくなる。確定の後の検証 system-final も、入力のファイルを検証に渡していないので、参照切れで止まる）。確認: 作業用コピーで、テーブル・カラム（2 つ）・索引・外部キー・型対応表の行にオーバーライドを書いて、対象のレコードにだけ根拠が付き、ビューの列に ID が出ること、すべてのレコード（75 件）に値を変えないオーバーライドを書いて、変わる生成物が tables.yaml だけ（design/program/** と app/ は変わらない）であることを、CLI で確認した。TodosSystemDocumentsTest に試験を追加した。generate --check・validate（エラー 0・警告 24）・generate-app.py --check・design-map.py --check と、全モジュールのテストが通った。ほかの種類のレコードのビューに列が無いことは、UX-442 に登録した。候補 (b)（本体のビューに、値の一致で別の行を取得する列を追加する）は、行っていない。"

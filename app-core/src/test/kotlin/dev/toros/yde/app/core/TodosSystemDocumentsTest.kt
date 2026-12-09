@@ -1,5 +1,6 @@
 package dev.toros.yde.app.core
 
+import dev.toros.yde.workspace.FileSystemDocumentStore
 import dev.toros.yde.workspace.Generators
 import dev.toros.yde.workspace.InMemoryDocumentStore
 import dev.toros.yde.workspace.WorkspaceSession
@@ -353,6 +354,73 @@ class TodosSystemDocumentsTest {
             assertTrue(stopped.errors.any { it.startsWith("detail-tables") && "変更対象「$target」が今回の導出・追加にありません" in it && "DDEC-909" in it }, "$target: ${stopped.errors}")
             assertTrue(stopped.transaction.operations.isEmpty(), target)
         }
+    }
+
+    @Test
+    fun `テーブル設計書のレコードは 適用した個別のオーバーライドを根拠に持ち ビューのオーバーライドの列に ID が出る`() {
+        val tablesFile = "design/detail/final/tables.yaml"
+        val dir = Files.createTempDirectory("sysdev-table-origins")
+        try {
+            TodosSysdevFiles.copy(sample, dir)
+            // テーブル・カラム・索引・外部キー・型対応表の行に 1 つずつ。カラムには 2 つ（ID の順と違う順で書く）。セッション属性は、テーブルの種類ではない
+            Files.writeString(dir.resolve(DETAIL_DECISIONS), TodosSysdevFiles.detailDecisions(sample, listOf(
+                "{id: DDEC-901, target: TBL-todo, set: {name: todo_records}, reason: テーブル名}",
+                "{id: DDEC-909, target: COL-todo.title, set: {notNull: true}, reason: 必ず入れる}",
+                "{id: DDEC-902, target: COL-todo.title, set: {name: subject}, reason: カラム名}",
+                "{id: DDEC-903, target: IDX-ix_todo_category, set: {name: ix_todo_group}, reason: 索引名}",
+                "{id: DDEC-904, target: FK-fk_todo_category, set: {onDelete: restrict}, reason: 使われている分類は削除させない}",
+                "{id: DDEC-905, target: SQL-common.文章, set: {sql: VARCHAR(4000)}, reason: 長さを決める}",
+                "{id: DDEC-906, target: SES-token, set: {key: confirmationToken}, reason: セッションのキー}",
+            )))
+            val expected = mapOf(
+                "TBL-todo" to listOf("DDEC-901"), "COL-todo.title" to listOf("DDEC-909", "DDEC-902"), "IDX-ix_todo_category" to listOf("DDEC-903"),
+                "FK-fk_todo_category" to listOf("DDEC-904"), "SQL-common.文章" to listOf("DDEC-905"),
+            )
+            val session = WorkspaceSession(FileSystemDocumentStore(dir))
+            val plan = Generators.plan(session)
+            assertEquals(emptyList(), plan.errors)
+            // レコードの根拠（origins）: 対象のレコードにだけ付く。同じレコードの 2 つは、入力に書いた順。形は、基本設計のレコードの根拠の correction と同じ
+            val tables = raw(plan.outputs.single { it.document.value == tablesFile }.text)
+            fun records(document: Map<*, *>) = rows(document, "tables").flatMap { table ->
+                listOf(table) + rows(table, "columns") + rows(table, "indexes") + rows(table, "foreignKeys") } + rows(document, "mappings")
+            assertEquals(expected, records(tables).filter { it.containsKey("origins") }.associate { it["id"] as String to rows(it, "origins").map { origin -> origin["source"] as String } })
+            val title = records(tables).single { it["id"] == "COL-todo.title" }
+            assertEquals(listOf(
+                mapOf("kind" to "correction", "source" to "DDEC-909", "value" to mapOf("notNull" to true), "reason" to "必ず入れる"),
+                mapOf("kind" to "correction", "source" to "DDEC-902", "value" to mapOf("name" to "subject"), "reason" to "カラム名"),
+            ), title["origins"])
+            assertEquals(listOf<Any?>("subject", true, "origins"), listOf(title["name"], title["notNull"], title.keys.last()), "オーバーライドは適用済みで、根拠はレコードの末尾に付く")
+            // 後ろの生成物（テーブルアクセス・プログラム設計など）へ、根拠は渡らない（テーブルの種類のオーバーライドの ID が出るのは、テーブルのレコードだけ）
+            assertEquals(emptyList(), plan.outputs.filter { output -> output.document.value != tablesFile && expected.values.flatten().any { it in output.text } }.map { it.document.value })
+            assertEquals("validated", raw(plan.outputs.single { it.document.value == "design/detail/composed/review.yaml" }.text)["status"])
+            assertTrue(session.apply(plan.transaction).ok)
+            assertTrue(session.save().ok)
+            assertEquals(emptyList(), TodosSysdevFiles.validationErrors(FileSystemDocumentStore(dir), dir), "根拠を持つレコードは、スキーマ detail-table-list の検証を通る")
+            // テーブル設計書のビュー 4 本と型対応表のビューの、最後の列「オーバーライド」に、その行に適用したオーバーライドの ID が出る
+            val ws = Workspace.open(dir)
+            val views = Views.load(ws.root, ws.schemas)
+            assertEquals(emptyList(), views.errors)
+            val shown = listOf("table-definition-summary", "table-definition-columns", "table-definition-indexes", "table-definition-foreign-keys").associateWith { mapOf("table" to "TBL-todo") } +
+                ("sql-type-map" to emptyMap())
+            val applied = shown.flatMap { (name, params) ->
+                val view = assertNotNull(views.view(name), name)
+                assertEquals("オーバーライド", view.columns.last().label, name)
+                Views.resolve(view, ws.index, ws::treeOf, ws::schemaFor, params).map { row ->
+                    Triple(name, row.id, row.cells.single { it.column.label == "オーバーライド" }.value?.let(YamlIO::toAny).let { ids -> (ids as List<*>).map { it as String } })
+                }
+            }
+            assertEquals(listOf(1, 13, 3, 2, 17), shown.keys.map { name -> applied.count { it.first == name } }, "TODO のテーブル・カラム・索引・外部キーと、型対応表の行")
+            assertEquals(expected.map { (id, ids) -> Triple(when (id.substringBefore('-')) {
+                "TBL" -> "table-definition-summary"; "COL" -> "table-definition-columns"; "IDX" -> "table-definition-indexes"; "FK" -> "table-definition-foreign-keys"; else -> "sql-type-map"
+            }, id, ids) }.toSet(), applied.filter { it.third.isNotEmpty() }.toSet(), "オーバーライドの無い行は、空")
+            // オーバーライドが 0 件なら、根拠のキーは無い（生成物は、サンプルの生成物と同じ）
+            Files.writeString(dir.resolve(DETAIL_DECISIONS), Files.readString(sample.resolve(DETAIL_DECISIONS)))
+            val without = Generators.plan(WorkspaceSession(FileSystemDocumentStore(dir)), setOf("detail-tables"))
+            assertEquals(emptyList(), without.errors)
+            val restored = without.outputs.single { it.document.value == tablesFile }.text
+            assertEquals(Files.readString(sample.resolve(tablesFile)), restored)
+            assertTrue(records(raw(restored)).none { it.containsKey("origins") })
+        } finally { dir.toFile().deleteRecursively() }
     }
 
     @Test
