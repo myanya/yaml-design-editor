@@ -1237,6 +1237,23 @@ ID は 画面遷移 `NAV-`・クラス `CSS-`・テンプレート 1 枚 `PAGE-`
   - 見つけたこと（直していない。devtrack に登録した）: ほかの種類のレコード（基本設計の操作・画面・メッセージ、詳細設計の状態の型・テーブルアクセス・処理フロー・例外・画面のクラス・Form・Controller・セッション属性）のレビュー用のビューには、
     「オーバーライド」の列が無い（6-3 で削除したのではなく、前から無い）。適用したオーバーライドは、文書の `decisions`（`target`・`path`・`value`・`by`）に残るだけで、行からは読めない（UX-442）。
 
+オーナーの確認済み（2026-12-09。UX-440）: 生成物に残った、詳細設計の入力を 2 ファイルにまとめる前の名前を、3 か所とも直す（確定値と `app/` の文字が変わる）。
+
+- 生成物に残っていた、まとめる前の名前を直した（UX-440。2026-12-10。上の 6-6 の項の「そのまま出す」「直していない」は、6-6 の時点の記録である）。
+  - 確定値の `source`: `application-java-types`・`application-theme` が、変換定義に定数で書いていた値（まとめる前の入力の名前）をやめて、入力のファイルの先頭の `inputId` をコピーする形に戻した。
+    `design/detail/final/java-types.yaml`（`APP-java-types`）と `design/detail/final/application-theme.yaml`（`APP-theme`）の `source` は、`INPUT-detail-policies` になる。
+    テーマの `source` は、`design/program/final/application-web.yaml` の `theme.source` と、`app/src/main/resources/web-model.json` まで届く（どちらも、この文字だけが変わる）。
+  - DDL のレポートのテンプレート（`.yde/reports/design/detail/ddl.sql`）の 1 行目のコメントを、いまの名前にした
+    （「詳細設計項目台帳」→「索引の追加」、「補正一覧（詳細設計）」→「個別のオーバーライド（詳細設計）」、「基本設計項目一覧・基本設計項目台帳」→「基本設計項目一覧（エンティティ・型・区分）」）。
+    `design/detail/reports/ddl/schema.sql` と `app/src/main/resources/schema.sql` の 1 行目が変わる（文は変わらない）。
+  - 変換定義 `detail-tables` の、合成の生成元の名前を、いまのセクションの名前にした（`ledger` → `indexes`、`sql-types` → `sqlTypes`）。
+    入力エラーの文面の根拠だけが変わる（例 `…（根拠: index、indexes（design/detail/inputs/decisions.yaml:(root)））`）。生成物には出ない。
+  - 変わった生成物は、上の 6 ファイル（1 行ずつ）と、生成記録 `design/program/reports/application-files.json` の、`app/` の 2 ファイルのハッシュだけである。
+  - 一緒に直したもの: テスト（`TodosSystemDocumentsTest` に、確定値の `source` が入力の `inputId` であること・生成物にまとめる前の名前が残っていないこと・合成の生成元の名前の検査を追加した）、
+    文書（この文書、[移行計画](system-model-plan.md)、`AGENTS.md`）。
+  - 残っているもの（直していない。devtrack に登録した）: 入力のファイル `design/detail/inputs/policies.yaml` の先頭のコメントに、確定値の `source` に「まとめる前の入力の名前が残る」と書いた 1 行がある
+    （人が書く入力のファイルなので、この作業では変えていない。UX-443）。
+
 作り直す 14 本（約 10,000 行）の置き換えとして、新しく書く変換定義は 13 本です（下の「新しく書く変換定義」）。移行が終わると、変換定義は 81 本から 43 本前後になります（いまは 42 本。ステップ 6-4 で、テーマの入力バリデーションをまとめた）。
 
 ### 人の入力（16 種）

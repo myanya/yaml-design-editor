@@ -12,8 +12,8 @@ build:
   id: APP-theme
   theme:
     $copy: values.record.theme.theme
-  # 確定値の source は、2 ファイルにまとめる前の入力の名前のまま（ステップ 6-6。確定値と、それを読むプログラム設計・アプリを変えないため）。
-  # いまの入力は、全体の方針指定（先頭の inputId は INPUT-detail-policies）のセクション theme
-  source: INPUT-application-theme
+  # 確定値の source は、入力のファイルの先頭の inputId のコピー（全体の方針指定 INPUT-detail-policies。画面デザイン台帳は、そのセクション theme）
+  source:
+    $copy: values.record.inputId
   reason:
     $copy: values.record.theme.reason

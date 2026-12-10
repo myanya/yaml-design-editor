@@ -1,0 +1,19 @@
+id: UX-443
+title: todos-sysdev の詳細設計の入力 policies.yaml の先頭のコメントに、確定値の source に「まとめる前の入力の名前が残る」と書いた 1 行が残っている（UX-440 で直したので、事実と違う）
+status: todo
+kind: doc
+origin_on: 2026-12-10
+origin: samples/todos-sysdev の UX-440（生成物に残った、まとめる前の名前を直す）で、古い名前の残りを git grep で確かめたとき
+memo: |-
+  対象: samples/todos-sysdev/design/detail/inputs/policies.yaml の先頭のコメントの最後の行（inputId の直前）。
+  「確定値（APP-java-types・APP-theme）の source には、2 ファイルにまとめる前の入力の名前（INPUT-application-java-types・INPUT-application-theme）が残る（生成物を変えないため）。」
+  UX-440 で、確定値の source を、入力のファイルの先頭の inputId（INPUT-detail-policies）のコピーに戻したので、この説明は事実と違う。
+  人が書く入力のファイルは変えない、という作業の条件があったので、直していない（コメントだけで、値と生成物には関わらない）。
+  期待する結果: コメントが、いまの動き（source には、このファイルの先頭の inputId が入る）を説明している。まとめる前の入力の名前が、入力のファイルに残っていない。
+  対応の候補: その 1 行を「確定値（APP-java-types・APP-theme）の source には、このファイルの先頭の inputId（INPUT-detail-policies）が入る。」に直す（生成物は変わらない）。
+  確認の方法: git grep で、INPUT-application-java-types・INPUT-application-theme を samples/todos-sysdev から探した
+  （残りは、この 1 行と、経緯を書いた記録 docs/file-system-plan.md、古い場所のファイルを止めるテストだけ）。
+features:
+  - C-21
+related:
+  - UX-440

@@ -601,7 +601,7 @@ rules:
                     value:
                       $copy: .
                     source:
-                      id: sql-types
+                      id: sqlTypes
                       document: design/detail/inputs/policies.yaml
             additions:
               $each: values.record.indexes
@@ -612,7 +612,7 @@ rules:
                 value:
                   $copy: .
                 source:
-                  id: ledger
+                  id: indexes
                   document: design/detail/inputs/decisions.yaml
             changes:
               $concat:

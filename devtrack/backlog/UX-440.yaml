@@ -1,6 +1,6 @@
 id: UX-440
 title: todos-sysdev の生成物に、詳細設計の入力を 2 ファイルにまとめる前の名前が残っている（確定値の source の INPUT-application-java-types・INPUT-application-theme、DDL の先頭のコメントの「詳細設計項目台帳・補正一覧」）
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-09
 origin: samples/todos-sysdev のステップ 6-6 で、詳細設計の人が書く入力（7 ファイル）を policies.yaml と decisions.yaml の 2 ファイルにまとめたとき（生成物を 1 バイトも変えない条件で進めたので、直していない）
@@ -25,3 +25,8 @@ memo: |-
   確認の方法: grep で、INPUT-application-java-types・INPUT-application-theme・詳細設計項目台帳 を、samples/todos-sysdev の design/・app/・.yde/ から探した。
 features:
   - C-21
+closed_on: 2026-12-10
+resolutions:
+  - date: 2026-12-10
+    kind: 解決
+    note: "samples/todos-sysdev で、3 か所とも直した（オーナーの確認 2026-12-09）。(1) 確定値の source は、変換定義 application-java-types・application-theme が、定数をやめて、入力のファイルの先頭の inputId をコピーする形に戻した（APP-java-types・APP-theme の source は INPUT-detail-policies）。(2) DDL のレポートのテンプレート（.yde/reports/design/detail/ddl.sql）の 1 行目を、いまの名前（詳細設計項目一覧・索引の追加・型対応表・個別のオーバーライド（詳細設計）と、基本設計項目一覧（エンティティ・型・区分））にした。(3) 変換定義 detail-tables の合成の生成元の名前を、indexes・sqlTypes にした（入力エラーの文面の根拠だけが変わる）。変わった生成物は、design/detail/final/java-types.yaml・application-theme.yaml、design/program/final/application-web.yaml、app/src/main/resources/web-model.json（source の文字）、design/detail/reports/ddl/schema.sql・app/src/main/resources/schema.sql（先頭のコメント）の 6 ファイルを 1 行ずつと、生成記録 design/program/reports/application-files.json の app/ の 2 ファイルのハッシュだけ。入力のファイル policies.yaml の先頭のコメント（確定値の source に、まとめる前の入力の名前が残る、と書いた 1 行）は、人が書く入力なので直していない（UX-443）。TodosSystemDocumentsTest に、確定値の source・生成物にまとめる前の名前が残っていないこと・合成の生成元の名前の検査を追加した。"

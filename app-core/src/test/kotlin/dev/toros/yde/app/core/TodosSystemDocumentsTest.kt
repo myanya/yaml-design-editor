@@ -708,6 +708,27 @@ class TodosSystemDocumentsTest {
             assertEquals(inputId, raw(Files.readString(sample.resolve(file)))["inputId"], file)
             assertEquals(setOf(DocumentId(file)), ws.index.entries.getValue(inputId).map { it.document }.toSet(), "$inputId は、$file の ID")
         }
+        // 確定値の source は、入力のファイルの先頭の inputId のコピー（まとめる前の入力の名前を、生成物に残さない。UX-440）
+        for (file in listOf("design/detail/final/java-types.yaml", "design/detail/final/application-theme.yaml")) {
+            assertEquals("INPUT-detail-policies", raw(Files.readString(sample.resolve(file)))["source"], file)
+        }
+        assertEquals("INPUT-detail-policies", map(raw(Files.readString(sample.resolve("design/program/final/application-web.yaml"))), "theme")["source"])
+        val ddlHeader = Files.readString(sample.resolve("design/detail/reports/ddl/schema.sql")).lineSequence().first()
+        assertTrue("索引の追加・型対応表・個別のオーバーライド（詳細設計）" in ddlHeader, ddlHeader)
+        for (old in listOf("INPUT-application-java-types", "INPUT-application-theme", "詳細設計項目台帳", "補正一覧")) {
+            for (folder in listOf("design/detail/final", "design/detail/reports", "design/program/final")) {
+                Files.walk(sample.resolve(folder)).use { paths ->
+                    paths.filter { Files.isRegularFile(it) }.forEach { assertTrue(old !in Files.readString(it), "$it に、まとめる前の名前 $old が残っている") }
+                }
+            }
+        }
+        // テーブルの合成の生成元の名前は、いまのセクションの名前（入力エラーの文面の根拠に出る）
+        val duplicated = store().also { input ->
+            input.write(DocumentId(DETAIL_DECISIONS), Files.readString(sample.resolve(DETAIL_DECISIONS)).replace("id: IDX-ix_todo_status_due_on", "id: IDX-ix_todo_category"))
+        }
+        errors(duplicated, "detail-tables").let { found ->
+            assertTrue(found.any { "生成対象「IDX-ix_todo_category」が重複しています" in it && "indexes（design/detail/inputs/decisions.yaml:" in it }, found.toString())
+        }
         // セクションの並びは、ファイルに書いた順（まとめる前の 7 ファイルが、セクションになった）
         assertEquals(listOf("inputId", "decisions", "indexes"), raw(Files.readString(sample.resolve(DETAIL_DECISIONS))).keys.toList())
         assertEquals(listOf("inputId", "specifications", "additions", "sqlTypes", "javaTypes", "theme"), raw(Files.readString(sample.resolve(DETAIL_POLICIES))).keys.toList())

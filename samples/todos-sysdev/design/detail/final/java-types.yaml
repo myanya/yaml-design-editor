@@ -33,5 +33,5 @@ mappings:
     name: LocalDate
     qualifiedName: java.time.LocalDate
     literal: date
-source: INPUT-application-java-types
+source: INPUT-detail-policies
 reason: Form とテーブルの行モデルで同じ型対応を使う。省略と false・0 を区別するため参照型を使い、整数は YDE の整数の範囲を保つ Long とする。初期値は DB の DEFAULT として保持し、行モデルの未設定値を置き換えない。

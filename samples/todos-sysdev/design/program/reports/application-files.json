@@ -399,7 +399,7 @@
     },
     {
       "path": "app/src/main/resources/schema.sql",
-      "sha256": "6cc25299b6c7bbf423e009d25a222ff6cbb048782ac62469ee75880f90afc413"
+      "sha256": "bca5c39507aad6e7f15a51aae83c58a88e4c7849668f1cd383aaeab27dcac256"
     },
     {
       "path": "app/src/main/resources/static/css/theme.css",
@@ -543,7 +543,7 @@
     },
     {
       "path": "app/src/main/resources/web-model.json",
-      "sha256": "71239662d5e07fad38aabfadf9932615fbf34e4dabea45535ad3f4084a68d420"
+      "sha256": "90a8b995558ec0bb59a89adb22d9e3fd7c1e0e2b23695dde47ca8b3d40a3b462"
     },
     {
       "path": "app/src/test/java/example/todos/TodoApplicationTest.java",
