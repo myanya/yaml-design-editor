@@ -1,0 +1,21 @@
+id: RA-P09-04
+title: 最小限の入力と項目・画像の例
+pdfPage: 9
+order: 4
+source: FR-REPORT-P09-04
+location: 冒頭・第1/2章 PDF9ページ モデル実証のイメージ 左下のフォーム説明
+part: モデル実証のイメージ 左下のフォーム説明
+kind: context
+excerpt: フォームでは必要最小限の項目を登録／救急隊ID(入力済)／患者分類(数項目)／写真(救急搬送票、傷病部位写真等)
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R19
+- SPEC-R40
+- SPEC-R93
+proposalGroup: []
+decisions: []
+interpretation: 仕様書をもとにした実証のイメージ。入力項目の全列挙・必須性・臨床上の許容値を表さない。個別の入力・画像仕様へ照合するための比較参照にとどめる。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

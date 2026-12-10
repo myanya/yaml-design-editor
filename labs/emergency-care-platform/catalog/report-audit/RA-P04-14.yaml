@@ -1,0 +1,19 @@
+id: RA-P04-14
+title: 先導的な取組から全国展開への構想
+pdfPage: 4
+order: 14
+source: FR-REPORT-P04-14
+location: 冒頭・第1/2章 PDF4ページ 最下段 全国展開に向けて
+part: 最下段 全国展開に向けて
+kind: future
+excerpt: 周辺システムとの連携等についても検討する／一部の自治体・地域から先導的な取組を開始した後、PFの全国展開
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 全国展開と切れ目のない患者受入体制の構想。実施済み地域・時期・規模・契約の約束を補わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

@@ -31,6 +31,7 @@ body: |
   | UX-404 | 原IDだけで図の再出現を統合し、局所終了を全体終端にする | 位置別出現・線の解釈・実業務の境界を保持 |
   | UX-405 | 画面や機種の例を仕様へ昇格し、部分確定で判断全体を閉じる | 指示と参考の種類・未指定部分・版の優先関係を保持 |
   | UX-406 | 現状と将来像の比較参照を採用・評価へ混ぜる | 図の左右・時点・役割と、採用／比較の別関係を保持 |
+  | UX-407 | 期待効果・過去の工程・支援関係を実績や権限へ転用する | 事業情報の用途と時点を保持し、現在の計画・認可・証跡と分離 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -641,3 +642,38 @@ body: |
   完了条件: 左右・表の欄・役割/時点の解釈を保ち、現行対応と比較を別関係で通常YAMLへ出力する。比較から採用・評価・証跡を自動生成しない。採用時には承認された変更を差分として残す。SDKがなくてもYDEの検証・逆引き・レポート生成を使える。
 
   現物: [現状の編集禁止](../labs/emergency-care-platform/catalog/report-audit/RA-P47-01.yaml)、[未採用の修正案](../labs/emergency-care-platform/catalog/report-audit/RA-P47-06.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-33.yaml)。
+
+  #### 23. 事業の目的・実施記録から実績や権限を補わない（UX-407）
+
+  困った入力: 報告書6ページの「時間短縮・費用負担軽減」は期待効果、10ページの「令和7年2月」は過去の実証時期、11ページの「調整支援」は事業の支援関係。同じ資料にある現行動作と一括でモデル化すると、充足判定・現在のWP期限・患者閲覧権限を誤って作ってしまう。図のA/B市・aaa〜hhh病院も実マスタではない。
+
+  提案API（疑似コード）:
+
+  ```python
+  goal = ReportItem(source=report, page=6, kind="objective",
+      excerpt="所要時間の短縮及び伝達情報の質・量の改善を図る")
+  goal.compare_with(image_spec.ref(), reason="期待効果。達成の証拠ではない")
+  project = ReportItem(source=report, page=11, kind="project",
+      excerpt="医師会 医療機関との調整支援")
+  project.keep_context(reason="過去の実施体制。患者閲覧権限の指定ではない")
+  ```
+
+  通常YAMLの出力例（出典・位置・担当等の他の必須項目は省略）:
+
+  ```yaml
+  id: RA-P11-01
+  kind: project
+  disposition: context
+  specifications: []
+  relatedSpecifications: [SPEC-R25]
+  proposalGroup: []
+  interpretation: 実証事業の調整体制。全患者への閲覧権限を与える組織階層ではない。
+  review: DEC-35
+  ```
+
+  診断したい例: objective/projectから現行仕様の対応や実行済み評価を無根拠に作る、報告書の月単位の日程から現在のWPの期限や日単位の完了日を生成する、図の支援矢印から患者情報の共有許可を生成する。目的と実証後の将来案も別区分にする。用途・参照先・出典整合は機械検査できるが、記載の意味と採否は人が確認する。
+
+  完了条件: 出典・時点・用途・比較理由を持つ通常YAMLを出力し、期待効果/事業記録と採用仕様/現在の工程/実行証跡を別々に辿れる。明示した採用判断なしに別用途の成果物へ昇格させず、昇格時は根拠と差分を要求する。SDKなしでもYDEの検証・逆引き・一覧生成を使える。
+
+  現物: [期待効果](../labs/emergency-care-platform/catalog/report-audit/RA-P06-05.yaml)、[過去の日程](../labs/emergency-care-platform/catalog/report-audit/RA-P10-01.yaml)、
+  [支援体制](../labs/emergency-care-platform/catalog/report-audit/RA-P11-01.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-35.yaml)。

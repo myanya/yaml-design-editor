@@ -1,0 +1,11 @@
+id: FR-REPORT-P06-09
+title: 課題と期待効果の凡例・模式例
+source: SRC-01
+pdfPage: 6
+printedPage: '6'
+location: 冒頭・第1/2章 PDF6ページ 凡例／A市・B市・C市とX・Y・Zの図示
+disposition: reference
+review: reviewed
+reason: 灰色の課題と緑の期待効果を区別する。図中の自治体数・病院アイコン数・製品記号を運用定数へしない。
+excerpt: 凡例 課題／期待効果／A市／B市／C市／システム”X”／システム”Y”／システム”Z”
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

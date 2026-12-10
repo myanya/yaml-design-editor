@@ -1,0 +1,19 @@
+id: RA-P04-06
+title: 登録済み患者情報の修正不可
+pdfPage: 4
+order: 6
+source: FR-REPORT-P04-06
+location: 冒頭・第1/2章 PDF4ページ 左 救急隊側の黒注記
+part: 左 救急隊側の黒注記
+kind: current
+excerpt: 登録済患者情報の修正不可
+disposition: mapped
+specifications:
+- SPEC-R152
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 救急隊側の実証時の編集禁止。右の修正機能追加案と区別し、医療機関の受入確定操作まで禁止しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

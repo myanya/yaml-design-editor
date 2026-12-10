@@ -1,0 +1,19 @@
+id: RA-P04-07
+title: 医療機関側の二要素認証
+pdfPage: 4
+order: 7
+source: FR-REPORT-P04-07
+location: 冒頭・第1/2章 PDF4ページ 左 医療機関側の黒注記
+part: 左 医療機関側の黒注記
+kind: current
+excerpt: ID/PW等による二要素認証
+disposition: mapped
+specifications:
+- SPEC-R21
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 医療機関側の現行条件。救急隊のQR入力へのログイン必須化や認証方式の置換は導かない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

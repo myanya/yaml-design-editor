@@ -1,0 +1,18 @@
+id: RA-P08-04
+title: 共通化と独自の取組を活かすコスト削減目標
+pdfPage: 8
+order: 4
+source: FR-REPORT-P08-04
+location: 冒頭・第1/2章 PDF8ページ 中央下 国の効果欄
+part: 中央下 国の効果欄
+kind: objective
+excerpt: システムは共通化しつつ、自治体や医療機関による独自な取組を活かす／トータルコストを低減する
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 共通化の目的。個別システムの廃止や具体的な連携方式・費用削減率は指定されていない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

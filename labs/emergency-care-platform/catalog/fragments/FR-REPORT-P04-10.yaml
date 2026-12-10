@@ -1,0 +1,11 @@
+id: FR-REPORT-P04-10
+title: かかりつけ医への通知とチャット共有の案
+source: SRC-01
+pdfPage: 4
+printedPage: '4'
+location: 冒頭・第1/2章 PDF4ページ 右 図上段
+disposition: future
+review: reviewed
+reason: 通知先拡大とチャット共有の提案。LINE WORKS・Joinの例を製品採用や既存実配信の実績にしない。
+excerpt: かかりつけ医等へ通知し「受入可否」回答の利用促進／チャットアプリで患者情報を共有
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

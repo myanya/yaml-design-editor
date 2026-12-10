@@ -1,0 +1,11 @@
+id: FR-REPORT-P06-01
+title: 電話のみの搬送調整における課題
+source: SRC-01
+pdfPage: 6
+printedPage: '6'
+location: 冒頭・第1/2章 PDF6ページ 左 A市／電話による搬送調整
+disposition: reference
+review: reviewed
+reason: 従来業務の課題を説明する模式図。A市の実データや電話禁止の要件ではない。
+excerpt: 電話のみでは伝達が困難な場合がある／医療機関と1:1の連絡のため、搬送先決定まで照会と説明を繰り返す手間
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

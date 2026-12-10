@@ -1,0 +1,18 @@
+id: RA-P06-09
+title: 課題と期待効果の凡例・模式例
+pdfPage: 6
+order: 9
+source: FR-REPORT-P06-09
+location: 冒頭・第1/2章 PDF6ページ 凡例／A市・B市・C市とX・Y・Zの図示
+part: 凡例／A市・B市・C市とX・Y・Zの図示
+kind: context
+excerpt: 凡例 課題／期待効果／A市／B市／C市／システム”X”／システム”Y”／システム”Z”
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 灰色の課題と緑の期待効果を区別する。図中の自治体数・病院アイコン数・製品記号を運用定数へしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

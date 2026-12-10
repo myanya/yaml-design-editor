@@ -1,0 +1,19 @@
+id: RA-P07-01
+title: 従来の直列・口頭照会と現場滞在時間
+pdfPage: 7
+order: 1
+source: FR-REPORT-P07-01
+location: 冒頭・第1/2章 PDF7ページ 上段のフローと右の説明
+part: 上段のフローと右の説明
+kind: observation
+excerpt: 電話(口頭)による傷病者情報の繰り返し説明／収容不可の場合には、別の医療機関に再度電話し、傷病者情報を説明する／現場滞在時間の延伸
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R150
+proposalGroup: []
+decisions: []
+interpretation: 従来業務の課題。電話照会自体を廃止する意味ではなく、A/B/C病院の順や照会上限を固定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

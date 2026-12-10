@@ -1,0 +1,21 @@
+id: RA-P04-11
+title: 音声入力と登録済み患者情報の修正案
+pdfPage: 4
+order: 11
+source: FR-REPORT-P04-11
+location: 冒頭・第1/2章 PDF4ページ 右 救急隊側の緑注記
+part: 右 救急隊側の緑注記
+kind: future
+excerpt: 音声入力の活用／登録済患者情報の修正機能により最新かつ正確な情報共有
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R152
+- SPEC-R153
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 未採用の改善案。左の編集禁止を撤回したことにせず、AI・音声の自動判定や訂正権限を補わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

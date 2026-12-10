@@ -1,0 +1,18 @@
+id: RA-P11-02
+title: 自治体・消防本部・医療機関の業務分担
+pdfPage: 11
+order: 2
+source: FR-REPORT-P11-02
+location: 冒頭・第1/2章 PDF11ページ 左 モデル地域の中下段
+part: 左 モデル地域の中下段
+kind: project
+excerpt: A市／B市 消防本部との調整支援／A市消防本部／B市消防本部 プラットフォームを使用した救急搬送等の業務実施／医療機関 プラットフォームを使用した搬送患者受入等の業務実施
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 事業での役割分担。出動・受入の実業務とYDE上の操作を区別する。A/B市やaaa〜hhh病院は図の表記であり、新しい運用マスタや権限を自動作成しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

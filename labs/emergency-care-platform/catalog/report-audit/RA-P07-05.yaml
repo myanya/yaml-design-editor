@@ -1,0 +1,18 @@
+id: RA-P07-05
+title: 従来と情報伝送の図の記法
+pdfPage: 7
+order: 5
+source: FR-REPORT-P07-05
+location: 冒頭・第1/2章 PDF7ページ 上段・下段の病院例、×・○、説明語
+part: 上段・下段の病院例、×・○、説明語
+kind: context
+excerpt: アナログ／直列／音声情報のみ／デジタル／並列／視覚的情報／A病院／B病院／C病院
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: ×・○は照会例の説明。患者の追加状態・三病院への固定照会・自動振分け・実画像の取得実績を導かない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

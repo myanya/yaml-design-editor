@@ -1,0 +1,18 @@
+id: RA-P02-01
+title: 目次と章の所在
+pdfPage: 2
+order: 1
+source: FR-REPORT-P02-01
+location: 冒頭・第1/2章 PDF2ページ 目次全体
+part: 目次全体
+kind: context
+excerpt: 1. 全体サマリ P3／2. モデル事業の実施概要 P5／3. モデル事業の実施結果 P12／4. モデル事業の実施結果を踏まえた考察 P43
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 章・節の所在の索引。今回の1〜11ページと既存43〜49ページの照合を区別し、目次を読んだだけで第3章12〜42ページを照合済みにしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

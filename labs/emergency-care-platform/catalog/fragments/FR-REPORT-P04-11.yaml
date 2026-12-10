@@ -1,0 +1,11 @@
+id: FR-REPORT-P04-11
+title: 音声入力と登録済み患者情報の修正案
+source: SRC-01
+pdfPage: 4
+printedPage: '4'
+location: 冒頭・第1/2章 PDF4ページ 右 救急隊側の緑注記
+disposition: future
+review: reviewed
+reason: 未採用の改善案。左の編集禁止を撤回したことにせず、AI・音声の自動判定や訂正権限を補わない。
+excerpt: 音声入力の活用／登録済患者情報の修正機能により最新かつ正確な情報共有
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

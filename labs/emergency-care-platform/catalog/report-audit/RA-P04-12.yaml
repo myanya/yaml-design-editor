@@ -1,0 +1,20 @@
+id: RA-P04-12
+title: 生体認証・公的認証基盤の活用案
+pdfPage: 4
+order: 12
+source: FR-REPORT-P04-12
+location: 冒頭・第1/2章 PDF4ページ 右 医療機関側の緑注記
+part: 右 医療機関側の緑注記
+kind: future
+excerpt: 生体認証・公的認証基盤活用
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 将来案。原資料の医療機関の二要素認証の代替や、適合基準の採用を確定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

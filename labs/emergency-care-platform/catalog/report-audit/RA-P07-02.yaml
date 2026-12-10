@@ -1,0 +1,22 @@
+id: RA-P07-02
+title: 視覚情報を複数機関で同時参照する構想
+pdfPage: 7
+order: 2
+source: FR-REPORT-P07-02
+location: 冒頭・第1/2章 PDF7ページ 下段の緑枠と左の情報共有説明
+part: 下段の緑枠と左の情報共有説明
+kind: objective
+excerpt: 文字及び画像等の視覚的情報を含む傷病者情報の同時参照／複数の医療機関で同時に参照可能
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R14
+- SPEC-R51
+- SPEC-R52
+- SPEC-R107
+proposalGroup: []
+decisions: []
+interpretation: 事業の背景にある共有の構想。実際の表示条件・画像期限・認可・同時アクセス性能は既存仕様と別の確認。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

@@ -1,0 +1,19 @@
+id: RA-P11-01
+title: 都道府県と医師会の調整支援
+pdfPage: 11
+order: 1
+source: FR-REPORT-P11-01
+location: 冒頭・第1/2章 PDF11ページ 左 モデル地域の上段
+part: 左 モデル地域の上段
+kind: project
+excerpt: 都道府県 各関係機関との調整、取りまとめ／医師会 医療機関との調整支援
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R25
+proposalGroup: []
+decisions: []
+interpretation: 実証事業の連携・調整体制。システム管理者や全患者への閲覧権限を与える組織階層ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

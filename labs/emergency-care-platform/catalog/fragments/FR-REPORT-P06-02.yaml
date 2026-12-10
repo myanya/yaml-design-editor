@@ -1,0 +1,11 @@
+id: FR-REPORT-P06-02
+title: 運用コストの課題
+source: SRC-01
+pdfPage: 6
+printedPage: '6'
+location: 冒頭・第1/2章 PDF6ページ 左 B市／システムの運用コスト
+disposition: reference
+review: reviewed
+reason: コストの課題。金額上限・料金・採算評価・YDEによる削減実績は未指定。
+excerpt: 高価なシステムは自治体の継続利用が困難な場合がある
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

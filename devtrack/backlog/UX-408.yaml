@@ -1,0 +1,13 @@
+id: UX-408
+title: Web業務応答の契約テストが並行検証中に1分で時間切れになった
+status: todo
+kind: dev
+origin_on: '2026-12-10'
+origin: 救急医療ラボの報告書照合時の全件テスト（HEAD 2ee11864、ラボ・devtrackの未コミット差分あり）
+body: gradlew :cli:cliDist devtrackDocs test --no-daemon --console=plain --max-workers=1 で、WebBusinessTestの「表と集計と図の実応答が同じ保存版の公開契約に一致する」が1分のUncompletedCoroutinesErrorで失敗した。local-serverは88件中1件失敗。同じクラスの共有入力の検査は59.86秒、失敗した検査は61.093秒だった。Webの実装・テスト・samples/ordersは今回変更していない。ラボのCLIを最大5スイート並行実行していたが、負荷が原因とは未確定。
+memo: |-
+  初回は2026-12-10 23:08頃（日本時間）。testApplicationの中でordersの表・集計・ダッシュボード・チャートを実HTTP応答と共通評価で比較する箇所。
+  ラボの検証終了後、2026-12-11 00:40頃に :local-server:test --tests '*WebBusinessTest*' を単独実行し4件すべて成功。該当テストは49.459秒、共有入力の検査は41.237秒。コード・期待値・時間制限は変更していない。
+  単独では再現しなかったが、負荷が原因とは未確定。時間制限や期待値を緩めず、負荷・コルーチンの終了・処理時間のどれに依存するかを確認する。
+features:
+- LC-28

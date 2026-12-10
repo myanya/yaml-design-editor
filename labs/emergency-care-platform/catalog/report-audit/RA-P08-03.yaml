@@ -1,0 +1,20 @@
+id: RA-P08-03
+title: 医療機関側の画像確認と共通画面の目標
+pdfPage: 8
+order: 3
+source: FR-REPORT-P08-03
+location: 冒頭・第1/2章 PDF8ページ 右 医療機関の効果欄
+part: 右 医療機関の効果欄
+kind: objective
+excerpt: 救急隊がプラットフォームに登録した画像(傷病部位、お薬手帳等)の確認／照会元の救急隊に関わらず、共通のシステム画面にて搬送患者情報を確認
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R14
+- SPEC-R107
+proposalGroup: []
+decisions: []
+interpretation: 画像の例を必須撮影リストへ変えない。共有の目的は実際の公開期限・所属・患者状態の条件を解除しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

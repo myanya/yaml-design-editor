@@ -1,0 +1,18 @@
+id: RA-P10-03
+title: モデル地域の要件整理・打診・調査・選定
+pdfPage: 10
+order: 3
+source: FR-REPORT-P10-03
+location: 冒頭・第1/2章 PDF10ページ 表中段 モデル地域の選定の行と吹出し
+part: 表中段 モデル地域の選定の行と吹出し
+kind: project
+excerpt: モデル地域の要件整理／候補地域の絞込・優先度付け／候補地域への実証参加打診／説明会／調査方法検討／実情調査／実証計画書の作成
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 地域選定と説明会・調査の事業工程。関与の程度を認証権限や現在の契約先として扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

@@ -1,0 +1,64 @@
+id: report-foundation-specifications
+name: 冒頭・第1/2章の現行条件と実装判定
+description: 冒頭・第1/2章1〜11ページの55項目。現行5・将来6・目的12・事業記録15・観察8・参考9。期待効果や過去の事業実施をYDEの充足・実行証跡に数えない。第3章12〜42ページは別途照合する。
+rows:
+  match:
+  - node:
+      entity: report-audit
+      bind: c
+  - edge:
+      relation: report-audit-specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+  where:
+  - of: c
+    path: review
+    equals: DEC-35
+columns:
+- label: 報告書の監査項目
+  of: c
+  path: id
+- label: PDFページ
+  of: c
+  path: pdfPage
+- label: 原文の抜粋
+  of: c
+  path: excerpt
+- label: 処置
+  of: c
+  path: disposition
+- label: 報告書の出典
+  of: c
+  path: source
+- label: 対応理由
+  of: c
+  path: interpretation
+- label: 判断待ち
+  of: c
+  path: decisions
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

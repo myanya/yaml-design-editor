@@ -1,0 +1,19 @@
+id: RA-P04-13
+title: 機能統合・転記・動画共有・既存システム共存の案
+pdfPage: 4
+order: 13
+source: FR-REPORT-P04-13
+location: 冒頭・第1/2章 PDF4ページ 右 図のシステム群と緑の連携矢印
+part: 右 図のシステム群と緑の連携矢印
+kind: future
+excerpt: 既存システムの機能統合／PF情報を電子カルテ等に転記できる仕組等／搬送調整以外の業務効率化／動画共有／導入済システムとも共存
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 周辺システムとの連携、動画等の提案。緑矢印から接続先API・連携許可・データ形式・臨床判断機能を生成しない。消防・民間・病院・自治体の箱と製品例は方式検討の文脈。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

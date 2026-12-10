@@ -1,0 +1,19 @@
+id: RA-P06-01
+title: 電話のみの搬送調整における課題
+pdfPage: 6
+order: 1
+source: FR-REPORT-P06-01
+location: 冒頭・第1/2章 PDF6ページ 左 A市／電話による搬送調整
+part: 左 A市／電話による搬送調整
+kind: observation
+excerpt: 電話のみでは伝達が困難な場合がある／医療機関と1:1の連絡のため、搬送先決定まで照会と説明を繰り返す手間
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R150
+proposalGroup: []
+decisions: []
+interpretation: 従来業務の課題を説明する模式図。A市の実データや電話禁止の要件ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

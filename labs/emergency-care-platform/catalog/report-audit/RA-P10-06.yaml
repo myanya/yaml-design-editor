@@ -1,0 +1,18 @@
+id: RA-P10-06
+title: 比較データの収集・解析と評価
+pdfPage: 10
+order: 6
+source: FR-REPORT-P10-06
+location: 冒頭・第1/2章 PDF10ページ 下段 データ収集・解析、効果評価の行
+part: 下段 データ収集・解析、効果評価の行
+kind: project
+excerpt: 前年同期データの収集／実証データの収集／解析／定量評価・定性評価／モデル実証報告書の作成
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 比較データ・評価の工程。母数・交絡・測定値の妥当性はこの日程表では証明されず、第3章の結果照合に残す。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

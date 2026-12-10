@@ -1,0 +1,24 @@
+id: report-foundation-dashboard
+name: 報告書の目的・実施条件の点検
+kind: dashboard
+default: false
+description: 冒頭・第1/2章1〜11ページの55項目。現行5・将来6・目的12・事業記録15・観察8・参考9。期待効果や過去の事業実施をYDEの充足・実行証跡に数えない。第3章12〜42ページは別途照合する。
+sections:
+- id: current
+  label: 現行5項目と既存7仕様の判定
+  view: report-foundation-specifications
+- id: objective
+  label: 目的・期待効果12項目（達成実績ではない）
+  view: report-foundation-objectives
+- id: project
+  label: 過去の事業記録15項目（現在の工程・権限ではない）
+  view: report-foundation-project
+- id: future
+  label: 採用していない将来案6項目
+  view: report-foundation-future
+- id: context
+  label: 観察8・参考9項目
+  view: report-foundation-context
+- id: all
+  label: 冒頭・第1/2章の全55項目
+  view: report-foundation-audits

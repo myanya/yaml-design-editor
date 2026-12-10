@@ -1,0 +1,11 @@
+id: FR-REPORT-P05-01
+title: モデル事業の概要の章扉
+source: SRC-01
+pdfPage: 5
+printedPage: '5'
+location: 冒頭・第1/2章 PDF5ページ 章扉
+disposition: reference
+review: reviewed
+reason: 目次の「実施概要」と章扉の「概要」の表記を保持する。章名は実装条件ではない。
+excerpt: 2．モデル事業の概要
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

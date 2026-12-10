@@ -1,0 +1,11 @@
+id: FR-REPORT-P10-05
+title: テストと操作訓練・実証業務
+source: SRC-01
+pdfPage: 10
+printedPage: '10'
+location: 冒頭・第1/2章 PDF10ページ 下段 テスト・実証の行と左の吹出し
+disposition: reference
+review: reviewed
+reason: 過去の実施内容。YDEの自動検査を利用者訓練や現地実証へ置き換えない。
+excerpt: テスト項目の作成／テスト実施／トレーニング／実証／実際にプラットフォームを操作してトレーニング、および業務を実施
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

@@ -1,0 +1,22 @@
+id: RA-P06-05
+title: 情報共有による時間と質・量の改善目標
+pdfPage: 6
+order: 5
+source: FR-REPORT-P06-05
+location: 冒頭・第1/2章 PDF6ページ 右 システムによる搬送調整
+part: 右 システムによる搬送調整
+kind: objective
+excerpt: 画像等の傷病者データを地域内の複数医療機関に同時送信／所要時間の短縮及び伝達情報の質・量の改善を図る
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R14
+- SPEC-R20
+- SPEC-R29
+- SPEC-R107
+proposalGroup: []
+decisions: []
+interpretation: 本事業が目指す効果。実証後の追加機能案とは時点が異なる。既存の可視範囲・通知・画像仕様と比較し、効果の達成や実配信を宣言しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

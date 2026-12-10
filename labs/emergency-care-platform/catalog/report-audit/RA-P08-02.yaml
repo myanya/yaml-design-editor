@@ -1,0 +1,20 @@
+id: RA-P08-02
+title: 救急隊側の時間短縮・照会先選定の目標
+pdfPage: 8
+order: 2
+source: FR-REPORT-P08-02
+location: 冒頭・第1/2章 PDF8ページ 左 消防機関の効果欄
+part: 左 消防機関の効果欄
+kind: objective
+excerpt: 架電時間の短縮／受入照会先の素早い選定
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R150
+- SPEC-R154
+proposalGroup: []
+decisions: []
+interpretation: 目的の記載。受入候補の自動順位・医療上の選定・電話不要の確定を導かない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

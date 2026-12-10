@@ -1,0 +1,20 @@
+id: RA-P09-03
+title: QR読取によるプリセット付きフォーム起動
+pdfPage: 9
+order: 3
+source: FR-REPORT-P09-03
+location: 冒頭・第1/2章 PDF9ページ モデル実証のイメージ 左上の起動説明
+part: モデル実証のイメージ 左上の起動説明
+kind: current
+excerpt: QRコードを読み取ると、救急隊情報がプリセットされたWEBフォームが立ち上がる
+disposition: mapped
+specifications:
+- SPEC-R148
+- SPEC-R40
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: QR起動と救急隊のプリセットを既存仕様へ対応する。車両等の細部・ログイン要否は既存の他出典に従い、この概要から追加しない。読取実績や認証の実現を推定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

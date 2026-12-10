@@ -1,0 +1,20 @@
+id: RA-P06-07
+title: 直感的な操作と学習負担軽減の目標
+pdfPage: 6
+order: 7
+source: FR-REPORT-P06-07
+location: 冒頭・第1/2章 PDF6ページ 右 システムの業務利用
+part: 右 システムの業務利用
+kind: objective
+excerpt: 直感的に操作できるシンプルな仕様（画面/機能）で業務負荷・学習コストを軽減する
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R81
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 既存の操作性・訓練仕様との比較先を置く。説明だけで操作性を充足へ変更せず、実利用評価と区別する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

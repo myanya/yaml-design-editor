@@ -1,0 +1,18 @@
+id: RA-P07-03
+title: 時間短縮と伝達情報改善の期待
+pdfPage: 7
+order: 3
+source: FR-REPORT-P07-03
+location: 冒頭・第1/2章 PDF7ページ 下段左 搬送先選定に要する時間の短縮 第1項
+part: 下段左 搬送先選定に要する時間の短縮 第1項
+kind: objective
+excerpt: 搬送先選定に要する時間の短縮や、伝達する情報の質・量ともに改善することが期待される
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 期待効果であって計測済みの値ではない。短縮率・目標値・比較期間・YDEの達成実績を補わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

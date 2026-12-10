@@ -1,0 +1,20 @@
+id: RA-P04-05
+title: 実証時の患者登録・確認・回答・確定の経路
+pdfPage: 4
+order: 5
+source: FR-REPORT-P04-05
+location: 冒頭・第1/2章 PDF4ページ 左 図中央の業務矢印
+part: 左 図中央の業務矢印
+kind: current
+excerpt: 患者情報登録／患者登録通知／患者情報確認／「受入可否」回答／「受入確定」登録
+disposition: mapped
+specifications:
+- SPEC-R04
+- SPEC-R07
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 左の実証時の流れのうち、可否回答と医療機関の受入確定を既存末端仕様へ対応する。図の概要から通知本文・全入力項目・電話条件を新しく推定しない。詳細は既存の各出典で確認する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

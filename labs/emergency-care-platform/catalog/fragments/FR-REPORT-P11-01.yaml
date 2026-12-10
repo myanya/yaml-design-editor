@@ -1,0 +1,11 @@
+id: FR-REPORT-P11-01
+title: 都道府県と医師会の調整支援
+source: SRC-01
+pdfPage: 11
+printedPage: '11'
+location: 冒頭・第1/2章 PDF11ページ 左 モデル地域の上段
+disposition: reference
+review: reviewed
+reason: 実証事業の連携・調整体制。システム管理者や全患者への閲覧権限を与える組織階層ではない。
+excerpt: 都道府県 各関係機関との調整、取りまとめ／医師会 医療機関との調整支援
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

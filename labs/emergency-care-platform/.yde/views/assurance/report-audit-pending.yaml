@@ -15,6 +15,9 @@ rows:
   - of: x
     path: disposition
     equals: unclear
+  - of: x
+    path: review
+    equals: DEC-33
   rowKey: x
 columns:
 - label: PDFページ

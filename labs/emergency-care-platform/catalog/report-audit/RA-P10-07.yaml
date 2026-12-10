@@ -1,0 +1,18 @@
+id: RA-P10-07
+title: モデル地域の関与を表す凡例と協力内容
+pdfPage: 10
+order: 7
+source: FR-REPORT-P10-07
+location: 冒頭・第1/2章 PDF10ページ 右上の凡例／緑の工程と吹出し
+part: 右上の凡例／緑の工程と吹出し
+kind: context
+excerpt: モデル地域の関与が特に発生する業務／実証の効果を評価するために必要なデータ収集、およびアンケート回答へのご協力
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 緑色は事業での関与を表す。実装済み・受入完了・閲覧権限の印ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

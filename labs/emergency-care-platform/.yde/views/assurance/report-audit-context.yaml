@@ -10,6 +10,9 @@ rows:
   - of: x
     path: disposition
     equals: context
+  - of: x
+    path: review
+    equals: DEC-33
 columns:
 - label: PDFページ
   path: pdfPage

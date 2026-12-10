@@ -1,0 +1,19 @@
+id: RA-P10-05
+title: テストと操作訓練・実証業務
+pdfPage: 10
+order: 5
+source: FR-REPORT-P10-05
+location: 冒頭・第1/2章 PDF10ページ 下段 テスト・実証の行と左の吹出し
+part: 下段 テスト・実証の行と左の吹出し
+kind: project
+excerpt: テスト項目の作成／テスト実施／トレーニング／実証／実際にプラットフォームを操作してトレーニング、および業務を実施
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 過去の実施内容。YDEの自動検査を利用者訓練や現地実証へ置き換えない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

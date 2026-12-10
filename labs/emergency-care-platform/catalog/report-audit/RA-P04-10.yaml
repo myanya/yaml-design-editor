@@ -1,0 +1,22 @@
+id: RA-P04-10
+title: かかりつけ医への通知とチャット共有の案
+pdfPage: 4
+order: 10
+source: FR-REPORT-P04-10
+location: 冒頭・第1/2章 PDF4ページ 右 図上段
+part: 右 図上段
+kind: future
+excerpt: かかりつけ医等へ通知し「受入可否」回答の利用促進／チャットアプリで患者情報を共有
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R27
+- SPEC-R29
+- SPEC-R154
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 通知先拡大とチャット共有の提案。LINE WORKS・Joinの例を製品採用や既存実配信の実績にしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

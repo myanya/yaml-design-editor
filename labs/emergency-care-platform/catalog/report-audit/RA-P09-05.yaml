@@ -1,0 +1,19 @@
+id: RA-P09-05
+title: 患者番号を使い情報を見ながら電話で受入調整
+pdfPage: 9
+order: 5
+source: FR-REPORT-P09-05
+location: 冒頭・第1/2章 PDF9ページ モデル実証のイメージ 右の医療機関と会話
+part: モデル実証のイメージ 右の医療機関と会話
+kind: current
+excerpt: 医療機関は救急隊が登録した情報を見ながら受入調整／○番の患者の受入をお願いします／○番の患者 受入可能/受入不可
+disposition: mapped
+specifications:
+- SPEC-R150
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 救急隊と医療機関が患者番号で同じ患者を照合する既存業務へ対応する。会話の可否をシステムの受入確定と同一視しない。「○番」を実在の患者番号として保存しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

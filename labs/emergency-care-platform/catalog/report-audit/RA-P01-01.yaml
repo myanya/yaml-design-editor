@@ -1,0 +1,18 @@
+id: RA-P01-01
+title: 表紙の文書名・作成者・基準日
+pdfPage: 1
+order: 1
+source: FR-REPORT-P01-01
+location: 冒頭・第1/2章 PDF1ページ 表紙
+part: 表紙
+kind: context
+excerpt: 救急医療情報連携プラットフォームモデル事業／モデル実証実施報告書／デロイトトーマツコンサルティング合同会社／2025年3月31日
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 表紙の日付と公開日2025-04-14は別の属性。現在の開発日・完了日へ転用しない。表紙に紙面番号の印字はない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

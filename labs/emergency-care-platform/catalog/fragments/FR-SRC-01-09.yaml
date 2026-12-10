@@ -5,5 +5,5 @@ pdfPage: 9
 printedPage: '9'
 location: SRC-01 PDF 9ページ 事業の概要・背景・目的・計画・体制
 disposition: reference
-review: inventory
-reason: 実証の背景・結果・意見と将来案。現行の必須仕様へ自動昇格させない。細目の読み合わせを継続する。
+review: reviewed
+reason: DEC-35で冒頭・第1/2章1〜11ページを55項目へ分けて画像・本文で初回照合。現行5・将来6・目的12・事業記録15・観察8・参考9。全体の評価や第3章12〜42ページの照合完了ではない。

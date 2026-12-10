@@ -1,0 +1,19 @@
+id: RA-P10-02
+title: システム構築・仕様書案・マニュアル・調整の工程
+pdfPage: 10
+order: 2
+source: FR-REPORT-P10-02
+location: 冒頭・第1/2章 PDF10ページ 表上段 PF作成の行
+part: 表上段 PF作成の行
+kind: project
+excerpt: システムの設計開発・改修／「救急医療情報連携PF」仕様書案の作成／操作マニュアルの作成／仕様書案と操作マニュアルのすり合わせ
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R88
+proposalGroup: []
+decisions: []
+interpretation: 過去の事業工程。棒の端から日付・工数・現在の完了日を補わず、仕様書案を最終仕様と読み替えない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

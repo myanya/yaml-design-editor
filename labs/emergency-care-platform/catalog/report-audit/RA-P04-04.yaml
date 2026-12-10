@@ -1,0 +1,21 @@
+id: RA-P04-04
+title: 照会前回答の困難さと口頭・手書きの共有
+pdfPage: 4
+order: 4
+source: FR-REPORT-P04-04
+location: 冒頭・第1/2章 PDF4ページ 左 図上段の黒注記
+part: 左 図上段の黒注記
+kind: observation
+excerpt: 受入照会前の「受入可否」回答は困難／口頭・手書きメモで患者情報を共有
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R08
+- SPEC-R150
+- SPEC-R154
+proposalGroup: []
+decisions: []
+interpretation: 全医療機関が事前回答を必ず行うという要件を追加しない。電話による調整を残し、記録媒体の実装をこの観察から要求しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

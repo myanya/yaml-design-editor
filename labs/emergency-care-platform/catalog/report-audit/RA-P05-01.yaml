@@ -1,0 +1,18 @@
+id: RA-P05-01
+title: モデル事業の概要の章扉
+pdfPage: 5
+order: 1
+source: FR-REPORT-P05-01
+location: 冒頭・第1/2章 PDF5ページ 章扉
+part: 章扉
+kind: context
+excerpt: 2．モデル事業の概要
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 目次の「実施概要」と章扉の「概要」の表記を保持する。章名は実装条件ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

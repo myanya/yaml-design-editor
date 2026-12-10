@@ -1,0 +1,11 @@
+id: FR-REPORT-P07-02
+title: 視覚情報を複数機関で同時参照する構想
+source: SRC-01
+pdfPage: 7
+printedPage: '7'
+location: 冒頭・第1/2章 PDF7ページ 下段の緑枠と左の情報共有説明
+disposition: reference
+review: reviewed
+reason: 事業の背景にある共有の構想。実際の表示条件・画像期限・認可・同時アクセス性能は既存仕様と別の確認。
+excerpt: 文字及び画像等の視覚的情報を含む傷病者情報の同時参照／複数の医療機関で同時に参照可能
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

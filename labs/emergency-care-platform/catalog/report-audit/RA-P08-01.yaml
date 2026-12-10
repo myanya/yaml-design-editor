@@ -1,0 +1,18 @@
+id: RA-P08-01
+title: 国と自治体の共通システムによる効率化の目的
+pdfPage: 8
+order: 1
+source: FR-REPORT-P08-01
+location: 冒頭・第1/2章 PDF8ページ 冒頭文／緑の帯／中央の役割図
+part: 冒頭文／緑の帯／中央の役割図
+kind: objective
+excerpt: 国がシンプルで安価な共通システムを提供／これまでの独自な取組を活かしつつ、国・自治体が一体となって業務効率化を目指す／プラットフォームを介して患者情報の共有する
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 国による提供と情報共有の目的。国・自治体に患者閲覧権限を付与したり、YDEが国の共通システムであると宣言したりしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

@@ -1,0 +1,18 @@
+id: RA-P09-01
+title: PF作成・地域選定・実証解析の3事業
+pdfPage: 9
+order: 1
+source: FR-REPORT-P09-01
+location: 冒頭・第1/2章 PDF9ページ 上部の3行と冒頭説明
+part: 上部の3行と冒頭説明
+kind: project
+excerpt: １．救急医療情報連携プラットフォームを作成／２．モデル地域を選定／３．モデル地域にて実証・データ収集・解析
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 報告対象の事業の実施内容。今回のYDEプロジェクトの完了WPや、患者業務の状態遷移へ転用しない。定量・定性データの収集解析の詳細は第3章で別照合する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

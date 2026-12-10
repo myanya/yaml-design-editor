@@ -7,6 +7,7 @@ evaluationUnit: true
 sources:
 - FR-F-1-2-6-1
 - FR-F-1-2-7-1
+- FR-REPORT-P04-05
 statement: 医療機関は対象患者に自院の受入可否回答を登録する。
 acceptance: 病院ごとに回答が保持され、同一患者・病院の二重作成は拒否される。
 notes: 代表仕様の評価。親の原機能行に残る他の条件まで充足したとは扱わない。

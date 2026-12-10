@@ -1,0 +1,11 @@
+id: FR-REPORT-P03-01
+title: 全体サマリの章扉
+source: SRC-01
+pdfPage: 3
+printedPage: '3'
+location: 冒頭・第1/2章 PDF3ページ 章扉
+disposition: reference
+review: reviewed
+reason: 章の区切り。個別要件や実装実績は含めない。共通の著作権表示とフッターは文書の文脈として保持する。
+excerpt: 1．全体サマリ
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

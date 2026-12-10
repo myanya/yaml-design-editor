@@ -1,0 +1,19 @@
+id: RA-P04-01
+title: 電話の繰返しと情報共有による時間短縮の目的
+pdfPage: 4
+order: 1
+source: FR-REPORT-P04-01
+location: 冒頭・第1/2章 PDF4ページ 冒頭文／上段表 背景と目的
+part: 冒頭文／上段表 背景と目的
+kind: objective
+excerpt: 搬送先医療機関が決定するまで救急隊が電話と傷病者情報の説明を繰り返す／搬送先選定に要する時間の短縮を目指す
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R150
+proposalGroup: []
+decisions: []
+interpretation: 時間短縮の目的。短縮の数値目標・達成実績・電話廃止・自動搬送先決定を補わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

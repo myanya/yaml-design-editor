@@ -1,0 +1,11 @@
+id: FR-REPORT-P04-06
+title: 登録済み患者情報の修正不可
+source: SRC-01
+pdfPage: 4
+printedPage: '4'
+location: 冒頭・第1/2章 PDF4ページ 左 救急隊側の黒注記
+disposition: adopt
+review: reviewed
+reason: 救急隊側の実証時の編集禁止。右の修正機能追加案と区別し、医療機関の受入確定操作まで禁止しない。
+excerpt: 登録済患者情報の修正不可
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

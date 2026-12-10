@@ -1,0 +1,11 @@
+id: FR-REPORT-P07-05
+title: 従来と情報伝送の図の記法
+source: SRC-01
+pdfPage: 7
+printedPage: '7'
+location: 冒頭・第1/2章 PDF7ページ 上段・下段の病院例、×・○、説明語
+disposition: reference
+review: reviewed
+reason: ×・○は照会例の説明。患者の追加状態・三病院への固定照会・自動振分け・実画像の取得実績を導かない。
+excerpt: アナログ／直列／音声情報のみ／デジタル／並列／視覚的情報／A病院／B病院／C病院
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

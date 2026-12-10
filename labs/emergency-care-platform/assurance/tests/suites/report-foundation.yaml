@@ -1,0 +1,521 @@
+id: TEST-REPORT-FOUNDATION
+title: 報告書の目的・実施条件と現行仕様の区別
+description: 冒頭・第1/2章の55項目、6種類の用途、既存7仕様の判定、逆引きと生成を確認する。期待効果・過去の日程/体制から実績・現行仕様への昇格を拒否する。資料全体の意味的網羅や実運用の受入を証明しない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-RF-001
+  title: 冒頭・第1/2章の台帳・出典・仕様・判断の整合
+  source: assurance/tests/suites/report-foundation.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+- id: CHECK-RF-002
+  title: 55項目を6種類で保持し第4章の項目を混ぜない
+  source: assurance/tests/suites/report-foundation.yaml
+  command: view
+  args:
+  - report-foundation-audits
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P01-01
+    - RA-P02-01
+    - RA-P03-01
+    - RA-P04-01
+    - RA-P04-02
+    - RA-P04-03
+    - RA-P04-04
+    - RA-P04-05
+    - RA-P04-06
+    - RA-P04-07
+    - RA-P04-08
+    - RA-P04-09
+    - RA-P04-10
+    - RA-P04-11
+    - RA-P04-12
+    - RA-P04-13
+    - RA-P04-14
+    - RA-P05-01
+    - RA-P06-01
+    - RA-P06-02
+    - RA-P06-03
+    - RA-P06-04
+    - RA-P06-05
+    - RA-P06-06
+    - RA-P06-07
+    - RA-P06-08
+    - RA-P06-09
+    - RA-P07-01
+    - RA-P07-02
+    - RA-P07-03
+    - RA-P07-04
+    - RA-P07-05
+    - RA-P08-01
+    - RA-P08-02
+    - RA-P08-03
+    - RA-P08-04
+    - RA-P09-01
+    - RA-P09-02
+    - RA-P09-03
+    - RA-P09-04
+    - RA-P09-05
+    - RA-P09-06
+    - RA-P09-07
+    - RA-P10-01
+    - RA-P10-02
+    - RA-P10-03
+    - RA-P10-04
+    - RA-P10-05
+    - RA-P10-06
+    - RA-P10-07
+    - RA-P11-01
+    - RA-P11-02
+    - RA-P11-03
+    - RA-P11-04
+    - RA-P11-05
+  - title: projected/counts
+    path:
+    - projected
+    - counts
+    operator: unordered-equals
+    expected:
+    - value: context
+      count: 9
+    - value: objective
+      count: 12
+    - value: project
+      count: 15
+    - value: observation
+      count: 8
+    - value: current
+      count: 5
+    - value: future
+      count: 6
+  project:
+    counts:
+      $group: current.rows
+      $by:
+        $copy: values.記載の種類
+      $build:
+        value:
+          $copy: key
+        count:
+          $value:
+            count:
+              path: items
+- id: CHECK-RF-003
+  title: 12件の目的・期待効果を実績から区別
+  source: assurance/tests/suites/report-foundation.yaml
+  command: view
+  args:
+  - report-foundation-objectives
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P04-01
+    - RA-P06-05
+    - RA-P06-06
+    - RA-P06-07
+    - RA-P06-08
+    - RA-P07-02
+    - RA-P07-03
+    - RA-P07-04
+    - RA-P08-01
+    - RA-P08-02
+    - RA-P08-03
+    - RA-P08-04
+- id: CHECK-RF-004
+  title: 15件の過去の日程・体制を現在の計画・認可から区別
+  source: assurance/tests/suites/report-foundation.yaml
+  command: view
+  args:
+  - report-foundation-project
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P04-02
+    - RA-P09-01
+    - RA-P09-02
+    - RA-P09-07
+    - RA-P10-01
+    - RA-P10-02
+    - RA-P10-03
+    - RA-P10-04
+    - RA-P10-05
+    - RA-P10-06
+    - RA-P11-01
+    - RA-P11-02
+    - RA-P11-03
+    - RA-P11-04
+    - RA-P11-05
+- id: CHECK-RF-005
+  title: 現行5項目は既存7仕様へ結び判定と実行状態を維持
+  source: assurance/tests/suites/report-foundation.yaml
+  command: view
+  args:
+  - report-foundation-specifications
+  checks:
+  - title: projected/pairs
+    path:
+    - projected
+    - pairs
+    operator: unordered-equals
+    expected:
+    - audit: RA-P04-05
+      spec: SPEC-R04
+      result: fulfilled
+      executed: true
+    - audit: RA-P04-05
+      spec: SPEC-R07
+      result: partial
+      executed: true
+    - audit: RA-P04-06
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - audit: RA-P04-07
+      spec: SPEC-R21
+      result: unfulfilled
+      executed: false
+    - audit: RA-P09-03
+      spec: SPEC-R148
+      result: unfulfilled
+      executed: false
+    - audit: RA-P09-03
+      spec: SPEC-R40
+      result: partial
+      executed: true
+    - audit: RA-P09-05
+      spec: SPEC-R150
+      result: unfulfilled
+      executed: false
+  project:
+    pairs:
+      $each: current.rows
+      $build:
+        audit:
+          $copy: values.報告書の監査項目
+        spec:
+          $copy: values.仕様
+        result:
+          $copy: values.判定
+        executed:
+          $copy: values.実行済み
+- id: CHECK-RF-006
+  title: サマリ右側の6将来案を現行条件・事業目的と分離
+  source: assurance/tests/suites/report-foundation.yaml
+  command: view
+  args:
+  - report-foundation-future
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P04-09
+    - RA-P04-10
+    - RA-P04-11
+    - RA-P04-12
+    - RA-P04-13
+    - RA-P04-14
+- id: CHECK-RF-007
+  title: ダッシュボードの6区画が定義を解決する
+  source: assurance/tests/suites/report-foundation.yaml
+  command: view
+  args:
+  - report-foundation-dashboard
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  - title: projected/views
+    path:
+    - projected
+    - views
+    operator: unordered-equals
+    expected:
+    - report-foundation-specifications
+    - report-foundation-objectives
+    - report-foundation-project
+    - report-foundation-future
+    - report-foundation-context
+    - report-foundation-audits
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-RF-008
+  title: 救急隊プリセットから現行条件と入力例の比較を別々に逆引き
+  source: assurance/tests/suites/report-foundation.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R40
+  checks:
+  - title: projected/sections
+    path:
+    - projected
+    - sections
+    operator: unordered-equals
+    expected:
+    - section: 対応する報告書の現行条件
+      refs:
+      - RA-P09-03
+    - section: 報告書の比較・将来案（採用ではない）
+      refs:
+      - RA-P09-04
+  project:
+    sections:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: label
+          oneOf:
+          - 対応する報告書の現行条件
+          - 報告書の比較・将来案（採用ではない）
+        $then:
+          section:
+            $copy: label
+          refs:
+            $each: rows
+            $flatten: true
+            $build:
+              $each: backlinks
+              $build:
+                $copy: id
+- id: CHECK-RF-009
+  title: 照合一覧をYAMLから生成し未解決と古い出力を検出
+  source: assurance/tests/suites/report-foundation.yaml
+  command: report
+  args:
+  - report-foundation-report
+  - --out
+  - output/report-foundation.md
+  checks:
+  - title: current/raw/missing
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  sameFiles:
+  - output/report-foundation.md
+- id: CHECK-RF-010
+  title: 時間短縮の期待効果を現行対応へ変える誤りを拒否
+  source: assurance/tests/suites/report-foundation.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 目的・期待効果を現行仕様
+  restore:
+  - catalog/report-audit/RA-P06-05.yaml
+  - catalog/report-audit/RA-P11-01.yaml
+  - catalog/report-audit/RA-P10-01.yaml
+  prepare:
+  - file: catalog/report-audit/RA-P06-05.yaml
+    ops:
+    - op: set
+      path: disposition
+      value: mapped
+- id: CHECK-RF-011
+  title: 支援体制を患者閲覧制約の実装対応へ結ぶ誤りを拒否
+  source: assurance/tests/suites/report-foundation.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未採用の提案・観察・参考
+  restore:
+  - catalog/report-audit/RA-P06-05.yaml
+  - catalog/report-audit/RA-P11-01.yaml
+  - catalog/report-audit/RA-P10-01.yaml
+  prepare:
+  - file: catalog/report-audit/RA-P11-01.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-R25
+- id: CHECK-RF-012
+  title: 事業開始時の目的を実証後の将来案目録へ混ぜる誤りを拒否
+  source: assurance/tests/suites/report-foundation.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 将来案の目録は改善・将来の提案だけ
+  restore:
+  - catalog/report-audit/RA-P06-05.yaml
+  - catalog/report-audit/RA-P11-01.yaml
+  - catalog/report-audit/RA-P10-01.yaml
+  prepare:
+  - file: catalog/report-audit/RA-P06-05.yaml
+    ops:
+    - op: set
+      path: proposalGroup
+      value:
+      - SPEC-FUTURE-01
+- id: CHECK-RF-013
+  title: 過去の実施時期の抜粋を改変して出典と食い違う誤りを拒否
+  source: assurance/tests/suites/report-foundation.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ページ・位置・抜粋・資料
+  restore:
+  - catalog/report-audit/RA-P06-05.yaml
+  - catalog/report-audit/RA-P11-01.yaml
+  - catalog/report-audit/RA-P10-01.yaml
+  prepare:
+  - file: catalog/report-audit/RA-P10-01.yaml
+    ops:
+    - op: set
+      path: excerpt
+      value: 現在の実装が完了した
+- id: CHECK-RF-014
+  title: 過去の事業記録へ実行済み欄を追加する誤りを拒否
+  source: assurance/tests/suites/report-foundation.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: executed
+  restore:
+  - catalog/report-audit/RA-P06-05.yaml
+  - catalog/report-audit/RA-P11-01.yaml
+  - catalog/report-audit/RA-P10-01.yaml
+  prepare:
+  - file: catalog/report-audit/RA-P10-01.yaml
+    ops:
+    - op: set
+      path: executed
+      value: true
+- id: CHECK-RF-015
+  title: 負例を復元し元の整合を再確認
+  source: assurance/tests/suites/report-foundation.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+  restore:
+  - catalog/report-audit/RA-P06-05.yaml
+  - catalog/report-audit/RA-P11-01.yaml
+  - catalog/report-audit/RA-P10-01.yaml

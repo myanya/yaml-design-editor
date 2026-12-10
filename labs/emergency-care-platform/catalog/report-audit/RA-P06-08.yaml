@@ -1,0 +1,18 @@
+id: RA-P06-08
+title: 共通システムによる業務安定化の目標
+pdfPage: 6
+order: 8
+source: FR-REPORT-P06-08
+location: 冒頭・第1/2章 PDF6ページ 右 システムの共通化／下端文
+part: 右 システムの共通化／下端文
+kind: objective
+excerpt: 共通システムを導入し、現場の業務の安定化を図る／シンプルで安価な共通システムを導入
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 共通化の目的であり、全地域の統一・既存システム廃止や費用・安定稼働の実績を意味しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

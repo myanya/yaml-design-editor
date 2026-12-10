@@ -1,0 +1,18 @@
+id: RA-P06-02
+title: 運用コストの課題
+pdfPage: 6
+order: 2
+source: FR-REPORT-P06-02
+location: 冒頭・第1/2章 PDF6ページ 左 B市／システムの運用コスト
+part: 左 B市／システムの運用コスト
+kind: observation
+excerpt: 高価なシステムは自治体の継続利用が困難な場合がある
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: コストの課題。金額上限・料金・採算評価・YDEによる削減実績は未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

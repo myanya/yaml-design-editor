@@ -6,6 +6,10 @@ rows:
   - node:
       entity: report-audit
       bind: x
+  where:
+  - of: x
+    path: review
+    equals: DEC-33
 columns:
 - label: PDFページ
   path: pdfPage

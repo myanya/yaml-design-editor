@@ -1,5 +1,5 @@
 id: report-audit
-name: 実証報告書の現状・将来案の照合
+name: 実証報告書の現行条件・目的・事業記録・将来案の照合
 kind: document
 match: catalog/report-audit/*.yaml
 filePattern: catalog/report-audit/{id}.yaml
@@ -55,6 +55,10 @@ root:
       label: 実証の観察・考察
     - value: context
       label: 見出し・記法・参考
+    - value: objective
+      label: 事業の目的・期待効果
+    - value: project
+      label: 事業の実施記録
   - key: excerpt
     label: 原文の抜粋
     type: text
@@ -344,3 +348,35 @@ constraints:
     - of: s
       path: source
     - SRC-01
+- id: report-audit-kind-objective
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  level: error
+  message: 目的・期待効果を現行仕様への対応や実現実績へ昇格しないでください。
+  where:
+  - of: x
+    path: kind
+    equals: objective
+  check:
+  - eq:
+    - of: x
+      path: disposition
+    - context
+- id: report-audit-kind-project
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  level: error
+  message: 過去の事業記録を現行仕様への対応や実現実績へ昇格しないでください。
+  where:
+  - of: x
+    path: kind
+    equals: project
+  check:
+  - eq:
+    - of: x
+      path: disposition
+    - context

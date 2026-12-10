@@ -1,0 +1,18 @@
+id: RA-P10-04
+title: 開始判定・実証開始・終了のマイルストン
+pdfPage: 10
+order: 4
+source: FR-REPORT-P10-04
+location: 冒頭・第1/2章 PDF10ページ 表のマイルストン行／緑の実証期間
+part: 表のマイルストン行／緑の実証期間
+kind: project
+excerpt: モデル地域決定／実証開始判定／実証開始／実証終了／実証期間
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 令和6年8月〜令和7年3月の事業時間軸の記録。現在のWP状態や将来の納期ではない。令和7年2月の実証という本文以上の日付精度を推定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

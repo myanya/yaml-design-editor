@@ -1,0 +1,18 @@
+id: RA-P03-01
+title: 全体サマリの章扉
+pdfPage: 3
+order: 1
+source: FR-REPORT-P03-01
+location: 冒頭・第1/2章 PDF3ページ 章扉
+part: 章扉
+kind: context
+excerpt: 1．全体サマリ
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 章の区切り。個別要件や実装実績は含めない。共通の著作権表示とフッターは文書の文脈として保持する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

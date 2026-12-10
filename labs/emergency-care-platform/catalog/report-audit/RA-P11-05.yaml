@@ -1,0 +1,18 @@
+id: RA-P11-05
+title: 実証端末・通信SIMの提供
+pdfPage: 11
+order: 5
+source: FR-REPORT-P11-05
+location: 冒頭・第1/2章 PDF11ページ 右下 主な支援内容 第3項
+part: 右下 主な支援内容 第3項
+kind: project
+excerpt: 実証用電子端末、通信SIMの提供
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 実証に対する物品提供の記録。YDEの提供機能・採用機種・契約回線・本番接続の指定ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

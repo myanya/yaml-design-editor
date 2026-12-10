@@ -1,0 +1,11 @@
+id: FR-REPORT-P11-05
+title: 実証端末・通信SIMの提供
+source: SRC-01
+pdfPage: 11
+printedPage: '11'
+location: 冒頭・第1/2章 PDF11ページ 右下 主な支援内容 第3項
+disposition: reference
+review: reviewed
+reason: 実証に対する物品提供の記録。YDEの提供機能・採用機種・契約回線・本番接続の指定ではない。
+excerpt: 実証用電子端末、通信SIMの提供
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

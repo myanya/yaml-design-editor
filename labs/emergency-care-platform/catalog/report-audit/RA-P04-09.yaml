@@ -1,0 +1,21 @@
+id: RA-P04-09
+title: 業務変更・仕様改善・認証改善の方向
+pdfPage: 4
+order: 9
+source: FR-REPORT-P04-09
+location: 冒頭・第1/2章 PDF4ページ 右 緑枠の業務・システム・ルール等の3項目
+part: 右 緑枠の業務・システム・ルール等の3項目
+kind: future
+excerpt: デジタル活用を前提とした業務への変更／プラットフォーム仕様の改善と関係システム連携による”プラットフォーム化”／個人情報保護と負担軽減を両立可能な認証の導入
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+- SPEC-R81
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 実証後の改善方向。採用・予算・実装方式・現行認証の免除は未合意。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

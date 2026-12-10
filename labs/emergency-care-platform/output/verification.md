@@ -24,6 +24,7 @@
 | TEST-LIST-CONTRACTS 患者一覧・検索・受入可否・現在の対応状況の対応 | 8 | 8手順で逆引き・一覧生成・回答項目の定義参照と矛盾の拒否を検査する。検索・自動リロード・専用画面の実行証跡ではない。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
 | TEST-REPORT-AUDIT 報告書第4章の現状・将来案・観察と再認証条件 | 16 | 59項目の取り込み区分、左右と出典、比較参照と現行対応、未採用案の隔離、未実行の認証条件、逆引きと一覧生成を検査する。意味的網羅・実認証・報告書全体の受入を証明しない。 |
+| TEST-REPORT-FOUNDATION 報告書の目的・実施条件と現行仕様の区別 | 15 | 冒頭・第1/2章の55項目、6種類の用途、既存7仕様の判定、逆引きと生成を確認する。期待効果・過去の日程/体制から実績・現行仕様への昇格を拒否する。資料全体の意味的網羅や実運用の受入を証明しない。 |
 | TEST-SCREEN-CONTRACTS 画面の表示・遷移・データ段階の対応 | 13 | 17画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。 |
 | TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 13 | 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。 |
 | TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
@@ -367,6 +368,21 @@
 | [CHECK-RA-014 未採用の将来目録を一致度へ算入する変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
 | [CHECK-RA-015 監査項目へ実装済みモデルを紛れ込ませる変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 1 | — | — |
 | [CHECK-RA-016 負例を戻して原本と同じ整合状態へ戻す](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RF-001 冒頭・第1/2章の台帳・出典・仕様・判断の整合](../assurance/tests/suites/report-foundation.yaml) | validate | 3 | — | — |
+| [CHECK-RF-002 55項目を6種類で保持し第4章の項目を混ぜない](../assurance/tests/suites/report-foundation.yaml) | view | 2 | — | — |
+| [CHECK-RF-003 12件の目的・期待効果を実績から区別](../assurance/tests/suites/report-foundation.yaml) | view | 1 | — | — |
+| [CHECK-RF-004 15件の過去の日程・体制を現在の計画・認可から区別](../assurance/tests/suites/report-foundation.yaml) | view | 1 | — | — |
+| [CHECK-RF-005 現行5項目は既存7仕様へ結び判定と実行状態を維持](../assurance/tests/suites/report-foundation.yaml) | view | 1 | — | — |
+| [CHECK-RF-006 サマリ右側の6将来案を現行条件・事業目的と分離](../assurance/tests/suites/report-foundation.yaml) | view | 1 | — | — |
+| [CHECK-RF-007 ダッシュボードの6区画が定義を解決する](../assurance/tests/suites/report-foundation.yaml) | view | 2 | — | — |
+| [CHECK-RF-008 救急隊プリセットから現行条件と入力例の比較を別々に逆引き](../assurance/tests/suites/report-foundation.yaml) | view | 1 | — | — |
+| [CHECK-RF-009 照合一覧をYAMLから生成し未解決と古い出力を検出](../assurance/tests/suites/report-foundation.yaml) | report | 1 | — | — |
+| [CHECK-RF-010 時間短縮の期待効果を現行対応へ変える誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
+| [CHECK-RF-011 支援体制を患者閲覧制約の実装対応へ結ぶ誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
+| [CHECK-RF-012 事業開始時の目的を実証後の将来案目録へ混ぜる誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
+| [CHECK-RF-013 過去の実施時期の抜粋を改変して出典と食い違う誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
+| [CHECK-RF-014 過去の事業記録へ実行済み欄を追加する誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
+| [CHECK-RF-015 負例を復元し元の整合を再確認](../assurance/tests/suites/report-foundation.yaml) | validate | 3 | — | — |
 | [CHECK-S-001 業務ダッシュボードにユーザー・QRの保守対象がある](../assurance/tests/suites/support.yaml) | view | 3 | — | — |
 | [CHECK-S-002 所属先の未使用病院を登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
 | [CHECK-S-003 PF-01から医療機関ユーザーを登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |

@@ -1,0 +1,11 @@
+id: FR-REPORT-P09-06
+title: 実証イメージの出所と図示の範囲
+source: SRC-01
+pdfPage: 9
+printedPage: '9'
+location: 冒頭・第1/2章 PDF9ページ 実証イメージ下の出所／WEBフォームと受信サービスの図
+disposition: reference
+review: reviewed
+reason: 図は仕様書を基にした概要。内部URL・API仕様・クラウド製品・原資料の画像を運用データへ推定して補わない。
+excerpt: 出所：救急医療情報連携プラットフォームモデル事業仕様書(厚生労働省)をもとにデロイトが作成／WEBフォーム／傷病者データ受信サービス
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

@@ -1,0 +1,19 @@
+id: RA-P10-01
+title: 実証実施時期と事前訓練
+pdfPage: 10
+order: 1
+source: FR-REPORT-P10-01
+location: 冒頭・第1/2章 PDF10ページ 冒頭文／令和6・7年の時間軸
+part: 冒頭文／令和6・7年の時間軸
+kind: project
+excerpt: モデル地域による実証は令和7年2月に実施／実証前には、実証参加者にシステム操作等を理解いただくためのトレーニングを提供
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 2025年2月の過去の実証と事前訓練の説明。今回の開発・実証の予定や実施済み訓練に流用しない。原資料の和暦を保持し、日単位の開始終了日は推定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

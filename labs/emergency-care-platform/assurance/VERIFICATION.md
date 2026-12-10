@@ -32,6 +32,7 @@
 | [flow-audit.yaml](tests/suites/flow-audit.yaml) | 別紙2の41監査項目、出典位置・分岐・図注の処置、追加2仕様の未実行、逆引き・生成・欠落や推定の拒否を18手順で確認 |
 | [business-context.yaml](tests/suites/business-context.yaml) | 別紙1の57業務行と55説明の対応・判断待ちを23手順で確認 |
 | [report-audit.yaml](tests/suites/report-audit.yaml) | 報告書第4章59項目の現行・将来・観察、比較参照と対応、24時間条件の未実行判定、逆引き・再生成と混同の拒否を扱う16手順 |
+| [report-foundation.yaml](tests/suites/report-foundation.yaml) | 報告書冒頭・第1/2章55項目の用途と既存7仕様の判定、目的・過去の事業記録の分離、逆引き・再生成と誤った昇格の拒否を扱う15手順 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
 `assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全84計画を`verification-catalog`へ生成し、版照合にも含めます。

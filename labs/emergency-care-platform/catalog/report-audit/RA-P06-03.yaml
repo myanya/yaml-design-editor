@@ -1,0 +1,20 @@
+id: RA-P06-03
+title: 導入と習熟の負担
+pdfPage: 6
+order: 3
+source: FR-REPORT-P06-03
+location: 冒頭・第1/2章 PDF6ページ 左 B市／システムの業務利用
+part: 左 B市／システムの業務利用
+kind: observation
+excerpt: 導入・運用の業務負荷が発生する／新しいシステムの習熟に時間がかかる
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R81
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 従来の導入・学習負担の説明。許容時間や研修完了の証拠を補わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

@@ -1,0 +1,18 @@
+id: RA-P06-06
+title: 費用負担軽減と継続利用の目標
+pdfPage: 6
+order: 6
+source: FR-REPORT-P06-06
+location: 冒頭・第1/2章 PDF6ページ 右 システムの運用コスト
+part: 右 システムの運用コスト
+kind: objective
+excerpt: 安価なシステムで費用負担を軽減し、継続利用を促進する
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 定量目標・測定条件を含まない期待効果。費用上限や性能の受入条件へ勝手に置き換えない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。効果測定の根拠は第3章で別途照合し、新たな採用合意・証跡が得られた場合に再評価する。
+review: DEC-35

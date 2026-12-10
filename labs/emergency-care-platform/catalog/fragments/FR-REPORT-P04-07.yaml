@@ -1,0 +1,11 @@
+id: FR-REPORT-P04-07
+title: 医療機関側の二要素認証
+source: SRC-01
+pdfPage: 4
+printedPage: '4'
+location: 冒頭・第1/2章 PDF4ページ 左 医療機関側の黒注記
+disposition: adopt
+review: reviewed
+reason: 医療機関側の現行条件。救急隊のQR入力へのログイン必須化や認証方式の置換は導かない。
+excerpt: ID/PW等による二要素認証
+notes: DEC-35。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。図の例・期待効果・過去の実施記録から実装条件や実行証跡を補わない。

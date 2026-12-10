@@ -18,6 +18,10 @@ rows:
       entity: assessment
       bind: a
   rowKey: s
+  where:
+  - of: c
+    path: review
+    equals: DEC-33
 columns:
 - label: 報告書の監査項目
   of: c
