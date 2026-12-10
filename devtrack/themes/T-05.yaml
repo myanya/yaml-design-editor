@@ -30,6 +30,7 @@ body: |
   | UX-403 | 同じ行の参照を複製して別列の未対応を隠す | 列別の出典・対応理由・部分対応・判断待ちを保持 |
   | UX-404 | 原IDだけで図の再出現を統合し、局所終了を全体終端にする | 位置別出現・線の解釈・実業務の境界を保持 |
   | UX-405 | 画面や機種の例を仕様へ昇格し、部分確定で判断全体を閉じる | 指示と参考の種類・未指定部分・版の優先関係を保持 |
+  | UX-406 | 現状と将来像の比較参照を採用・評価へ混ぜる | 図の左右・時点・役割と、採用／比較の別関係を保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -608,3 +609,35 @@ body: |
   完了条件: ページ・表裏・対象者・種類・原文と解釈を通常のYAMLに保持し、参考例が仕様やモデル定数へ混入する変更を検出する。未指定部分を担当・次の確認へ接続し、既存の保留や未実行を自動解除しない。SDKを外してもYDEの検証・ビュー・一覧生成が使える。
 
   現物: [端末の例](../labs/emergency-care-platform/catalog/guide-audit/GA-P03-03.yaml)、[SMSの画面例](../labs/emergency-care-platform/catalog/guide-audit/GA-P01-13.yaml)、[再起動の判断](../labs/emergency-care-platform/assurance/decisions/DEC-28.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-31.yaml)。
+
+  #### 22. 現状と将来像の比較を採用へ混ぜない（UX-406）
+
+  報告書47ページは左が現状、右が将来像。同じ「登録済患者情報」でも左は救急隊が修正できず、右は修正機能の追加案である。比較のためにSPEC-R152を参照しても、編集禁止を撤回したことにはならない。「ログイン追加」も救急隊側の提案で、医療機関の既存ログインが無いとは読めない。
+
+  ```python
+  # 提案API。位置・種類・採否はレビューで指定する。
+  current = ReportItem(source=report, page=47, side="left", role="rescue",
+      kind="current", excerpt="登録済患者情報の修正ができない")
+  current.map_to(no_edit.ref())
+  proposal = ReportItem(source=report, page=47, side="right", role="rescue",
+      kind="future", excerpt="登録済患者情報の修正機能追加")
+  proposal.compare_with(no_edit.ref(), reason="現状と異なる未採用の改善案")
+  proposal.keep_unadopted(group=future_catalog.ref())
+  ```
+
+  通常のYAML出力例（出典・担当・解釈等の他の必須項目は省略）:
+
+  ```yaml
+  id: RA-P47-06
+  kind: future
+  disposition: future
+  specifications: []
+  relatedSpecifications: [SPEC-R152, SPEC-R153]
+  proposalGroup: [SPEC-FUTURE-01]
+  ```
+
+  診断したい例: 将来案の比較先をspecificationsへ写して現行の適合計算へ含める、右の緑矢印から接続済みAPIを生成する、救急隊のログイン追加から医療機関の認証を削除する、実証参加29隊を仕様書案の想定35隊へ上書きする。位置・参照の用途・基準区分の整合は検査し、意味と採否は人が判断する。
+
+  完了条件: 左右・表の欄・役割/時点の解釈を保ち、現行対応と比較を別関係で通常YAMLへ出力する。比較から採用・評価・証跡を自動生成しない。採用時には承認された変更を差分として残す。SDKがなくてもYDEの検証・逆引き・レポート生成を使える。
+
+  現物: [現状の編集禁止](../labs/emergency-care-platform/catalog/report-audit/RA-P47-01.yaml)、[未採用の修正案](../labs/emergency-care-platform/catalog/report-audit/RA-P47-06.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-33.yaml)。

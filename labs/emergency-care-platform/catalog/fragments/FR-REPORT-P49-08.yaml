@@ -1,0 +1,11 @@
+id: FR-REPORT-P49-08
+title: ローコード採用への注記
+source: SRC-01
+pdfPage: 49
+printedPage: '49'
+location: 第4章 PDF/紙面49ページ Step0 システムの注記
+disposition: reference
+review: reviewed
+reason: 報告書の見解。YDEでの実現性・品質・納期の証明でも、特定ツールの採用要件でもない。
+excerpt: ローコードツール採用で早く高品質に構築可
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

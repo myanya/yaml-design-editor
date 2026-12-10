@@ -1,0 +1,19 @@
+id: RA-P45-01
+title: 全国展開前の実現性とシステム構成の整理
+pdfPage: 45
+order: 1
+source: FR-REPORT-P45-01
+location: 第4章 PDF/紙面45ページ 表 スケジュール行・検討課題
+part: 表 スケジュール行・検討課題
+kind: future
+excerpt: 業務、システム、ルール等観点の課題解消の実現性の確認／マイナ救急、自治体の救急指令システム、広域災害救急医療情報システム(EMIS)
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 利便性・コスト・セキュリティを考慮する将来検討。特定システムへの接続仕様ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

@@ -1,0 +1,11 @@
+id: FR-REPORT-P44-05
+title: 入力支援と他業務への利用
+source: SRC-01
+pdfPage: 44
+printedPage: '44'
+location: 第4章 PDF/紙面44ページ 表 システム行・考えられる対応方針
+disposition: future
+review: reviewed
+reason: 提案された機能と運用確認。AIによる医療判断や自動転記の承認を意味しない。
+excerpt: AIを利用した入力補助機能、医療用語への優先的予測変換機能／各システムのデータをそのまま転記しても問題ないのか等
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

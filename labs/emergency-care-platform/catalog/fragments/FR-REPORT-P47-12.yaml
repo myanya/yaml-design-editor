@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-12
+title: 帰署後業務へのデータ取得
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 帰署後業務
+disposition: future
+review: reviewed
+reason: 連携の目的を保持する。共有項目・同意・保存期間・帳票の確定仕様は未指定。
+excerpt: 帰署後業務(活動報告作成、事後検証票作成)に必要な情報をPFから取得
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

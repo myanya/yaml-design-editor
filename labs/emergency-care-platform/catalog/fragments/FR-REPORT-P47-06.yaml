@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-06
+title: 登録後の患者情報修正
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き2
+disposition: future
+review: reviewed
+reason: 将来の変更案。現行の編集禁止・電話訂正を置き換えず、差異の解消実績にも使わない。
+excerpt: 登録済患者情報の修正機能追加
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

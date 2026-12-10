@@ -40,7 +40,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 利用者の本人性・所属、電話合意の事実、医療機関・管理者のアクセス権を担保する。
 
-対象仕様: [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R65](../catalog/specifications/SPEC-R65.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) [SPEC-R135](../catalog/specifications/SPEC-R135.yaml) [SPEC-R136](../catalog/specifications/SPEC-R136.yaml) [SPEC-R144](../catalog/specifications/SPEC-R144.yaml) [SPEC-R146](../catalog/specifications/SPEC-R146.yaml) [SPEC-R152](../catalog/specifications/SPEC-R152.yaml)
+対象仕様: [SPEC-R07](../catalog/specifications/SPEC-R07.yaml) [SPEC-R11](../catalog/specifications/SPEC-R11.yaml) [SPEC-R14](../catalog/specifications/SPEC-R14.yaml) [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) [SPEC-R42](../catalog/specifications/SPEC-R42.yaml) [SPEC-R43](../catalog/specifications/SPEC-R43.yaml) [SPEC-R44](../catalog/specifications/SPEC-R44.yaml) [SPEC-R45](../catalog/specifications/SPEC-R45.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R49](../catalog/specifications/SPEC-R49.yaml) [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) [SPEC-R65](../catalog/specifications/SPEC-R65.yaml) [SPEC-R128](../catalog/specifications/SPEC-R128.yaml) [SPEC-R134](../catalog/specifications/SPEC-R134.yaml) [SPEC-R135](../catalog/specifications/SPEC-R135.yaml) [SPEC-R136](../catalog/specifications/SPEC-R136.yaml) [SPEC-R144](../catalog/specifications/SPEC-R144.yaml) [SPEC-R146](../catalog/specifications/SPEC-R146.yaml) [SPEC-R152](../catalog/specifications/SPEC-R152.yaml) [SPEC-R159](../catalog/specifications/SPEC-R159.yaml)
 
 分類の根拠: 医療機関IDと電話合意は申告値で、実認証・認可には接続していない。YDE一般の表現不能とは断定しない。
 
@@ -48,9 +48,9 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: confirm-case withdraw-case register-response
 
-残る差異: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。 ログイン状態による入口と共通ログアウトを追加照合したが、二要素認証とセッション失効は未接続。 医療機関が救急隊の入力内容を変更できないことも全編集経路で未確認。 DEC-23でSPEC-R136・SPEC-R144・SPEC-R146へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
+残る差異: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。 ログイン状態による入口と共通ログアウトを追加照合したが、二要素認証とセッション失効は未接続。 医療機関が救急隊の入力内容を変更できないことも全編集経路で未確認。 DEC-23でSPEC-R136・SPEC-R144・SPEC-R146へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。 救急隊側からの受入確定登録の禁止（SPEC-R159）も、役割による認可が未接続。
 
-根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/05-architecture-er.pdf](../sources/originals/05-architecture-er.pdf) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml) [assurance/decisions/DEC-31.yaml](../assurance/decisions/DEC-31.yaml)
+根拠・再現手順: [assurance/tests/suites/business.yaml](../assurance/tests/suites/business.yaml) [sources/originals/05-architecture-er.pdf](../sources/originals/05-architecture-er.pdf) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml) [assurance/decisions/DEC-23.yaml](../assurance/decisions/DEC-23.yaml) [assurance/decisions/DEC-31.yaml](../assurance/decisions/DEC-31.yaml) [assurance/decisions/DEC-33.yaml](../assurance/decisions/DEC-33.yaml)
 
 確認先: 依頼者・後続設計担当
 
@@ -280,7 +280,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 要求: 管理した利用者で医療機関サイトへログインでき、更新・削除を認証基盤へ反映する。
 
-対象仕様: [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) [SPEC-R130](../catalog/specifications/SPEC-R130.yaml)
+対象仕様: [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) [SPEC-R130](../catalog/specifications/SPEC-R130.yaml) [SPEC-R158](../catalog/specifications/SPEC-R158.yaml)
 
 分類の根拠: 台帳の保守・参照整合は検証済みだが認証ユーザーと結び付いていない。
 
@@ -288,15 +288,15 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 実行定義: register-hospital-user update-hospital-user delete-hospital-user
 
-残る差異: 認証ユーザーの発行・失効、パスワード、二要素認証、管理者の認可は未接続。台帳削除を実ユーザーの失効と同一視しない。 再設定メールの受信と変更後パスワードの入力も未実現。 原図の医療機関応対者はユーザー作成のために保持する情報で、YDEの模擬台帳や実認証ユーザーとの同一性は未確定。
+残る差異: 認証ユーザーの発行・失効、パスワード、二要素認証、管理者の認可は未接続。台帳削除を実ユーザーの失効と同一視しない。 再設定メールの受信と変更後パスワードの入力も未実現。 原図の医療機関応対者はユーザー作成のために保持する情報で、YDEの模擬台帳や実認証ユーザーとの同一性は未確定。 無操作24時間後の再ログインと二要素の再検証も未接続（SPEC-R158）。
 
-根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml)
+根拠・再現手順: [assurance/tests/suites/support.yaml](../assurance/tests/suites/support.yaml) [assurance/decisions/DEC-20.yaml](../assurance/decisions/DEC-20.yaml) [assurance/decisions/DEC-21.yaml](../assurance/decisions/DEC-21.yaml) [assurance/decisions/DEC-33.yaml](../assurance/decisions/DEC-33.yaml)
 
 確認先: 後続設計担当
 
 再評価を始める条件: 認証基盤と必要属性・作成失効の連携方式を決めたとき
 
-確認する内容と証跡: 台帳の登録・更新・削除を認証基盤の発行・変更・失効へ対応づけ、失効後のログインと既存セッションの扱いを確認する。
+確認する内容と証跡: 台帳の登録・更新・削除を認証基盤の発行・変更・失効へ対応づけ、失効後のログインと既存セッションの扱いを確認する。 DEC-34で活動判定・判定契機を合意し、24時間境界の再認証を確認する。
 
 次の作業: 認証基盤の発行・同期・失効とパスワード再設定を設計し、メール/URLの期限・再使用・再設定後の遷移/セッションを確認する。
 
@@ -653,6 +653,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R144](../catalog/specifications/SPEC-R144.yaml) | true | 他の医療機関が受入確定した患者情報への不正な遷移等により参照できない場合、エラーメッセージを画面上に表示する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R146](../catalog/specifications/SPEC-R146.yaml) | true | 受入確定を取り下げた患者情報を、すべての医療機関ユーザーに表示する。登録から48時間経過後の非表示要求も保持し、重なった場合の優先関係は判断待ちとする。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R152](../catalog/specifications/SPEC-R152.yaml) | true | 救急隊が登録を完了した患者情報について、登録後の患者入力内容を画面で修正できない。登録前の確認画面からの訂正と区別する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R159](../catalog/specifications/SPEC-R159.yaml) | true | 救急隊側の利用経路では、登録済み患者情報の受入確定を登録できない。医療機関側の受入確定と区別する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | true | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R25](../catalog/specifications/SPEC-R25.yaml) | true | 障害対応等に不可欠な場合を除き、管理者は患者情報を閲覧しない。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R41](../catalog/specifications/SPEC-R41.yaml) | true | 管理者が救急隊通知受信用電話番号を登録する。 | [GAP-01](../assurance/gaps/GAP-01.yaml) | 依頼者・後続設計担当 |
@@ -762,6 +763,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R50](../catalog/specifications/SPEC-R50.yaml) | true | システム管理者が救急隊QRレコードを参照・更新・削除する。 | [GAP-10](../assurance/gaps/GAP-10.yaml) | 後続設計担当 |
 | [SPEC-R129](../catalog/specifications/SPEC-R129.yaml) | true | ログイン画面の「パスワードをお忘れですか？」からパスワードリセット画面を開く。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
 | [SPEC-R130](../catalog/specifications/SPEC-R130.yaml) | true | パスワードを忘れた医療機関ユーザーが自ら変更する手順に、パスワードリセット用メールの受信と変更後パスワードの入力を含める。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
+| [SPEC-R158](../catalog/specifications/SPEC-R158.yaml) | true | 医療機関ユーザーは、ログイン後にPFを操作しないまま24時間以上経過した場合、二要素認証を含めて再度ログインする。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | true | 医療機関向けサイトは知識認証と所有物認証でログインする。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
 | [SPEC-R47](../catalog/specifications/SPEC-R47.yaml) | true | システム管理者が医療機関レコードに紐づけて医療機関ユーザーを登録する。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |
 | [SPEC-R48](../catalog/specifications/SPEC-R48.yaml) | true | システム管理者が医療機関ユーザーを参照・更新・削除する。 | [GAP-11](../assurance/gaps/GAP-11.yaml) | 後続設計担当 |

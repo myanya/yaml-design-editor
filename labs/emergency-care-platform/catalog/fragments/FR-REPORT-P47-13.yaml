@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-13
+title: 消防指令からの情報連携
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・消防指令からの情報連携
+disposition: future
+review: reviewed
+reason: 消防指令→PFの構想。入力項目やAPIは未指定。
+excerpt: 救急隊員への情報共有のため、入電時の内容をPFに連携
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

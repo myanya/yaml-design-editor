@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-09
+title: AI音声入力補助
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き5
+disposition: future
+review: reviewed
+reason: 入力補助の提案。AIによる医療判断・自動確定・採用サービスは未指定。
+excerpt: AI音声入力補助機能追加
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

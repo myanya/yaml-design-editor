@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-05
+title: 救急隊側へのログイン追加
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き1
+disposition: future
+review: reviewed
+reason: 救急隊側の将来図の提案。既存の医療機関ログインが無いと解釈しない。救急隊認証方式も未指定。
+excerpt: PFへのログイン機能追加
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

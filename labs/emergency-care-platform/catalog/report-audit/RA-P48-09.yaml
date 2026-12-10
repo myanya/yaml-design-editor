@@ -1,0 +1,18 @@
+id: RA-P48-09
+title: 認証画面と入力値の例
+pdfPage: 48
+order: 9
+source: FR-REPORT-P48-09
+location: 第4章 PDF/紙面48ページ 左右の端末・ログイン・OTP・カードの模式図
+part: 左右の端末・ログイン・OTP・カードの模式図
+kind: context
+excerpt: パスコード入力／ユーザー名/パスワード入力／ワンタイムパスワード入力／顔認証／指紋認証
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 画面・キー配列・認証値・機器は説明用の例。固定秘密値や全認証方法の列挙、認証の成功記録にしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

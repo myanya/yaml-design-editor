@@ -1,0 +1,11 @@
+id: FR-REPORT-P48-01
+title: 端末のパスコードと自動ロック
+source: SRC-01
+pdfPage: 48
+printedPage: '48'
+location: 第4章 PDF/紙面48ページ 左 端末ロック解除・箇条書き
+disposition: adopt
+review: reviewed
+reason: SPEC-R67の端末制御へ対応する。具体的な待ち時間と再入力猶予は未指定。PFの24時間とは別の時計であり同一値にしない。
+excerpt: パスコード入力が必要／端末を操作しないまま一定期間が経過後、自動的に端末がロック／一定期間は再度パスコードの入力は不要
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

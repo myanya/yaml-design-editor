@@ -1,0 +1,19 @@
+id: RA-P47-16
+title: 救急搬送票作成システムへの連携
+pdfPage: 47
+order: 16
+source: FR-REPORT-P47-16
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・救急搬送票作成システムへの連携
+part: 右 周辺システム連携図・救急搬送票作成システムへの連携
+kind: future
+excerpt: PF登録情報を搬送票作成システムに連携
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: PF→搬送票の構想。帳票仕様を捏造しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

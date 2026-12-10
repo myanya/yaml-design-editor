@@ -1,0 +1,21 @@
+id: RA-P47-05
+title: 救急隊側へのログイン追加
+pdfPage: 47
+order: 5
+source: FR-REPORT-P47-05
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き1
+part: 右 仕様改善の箇条書き1
+kind: future
+excerpt: PFへのログイン機能追加
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+- SPEC-R148
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 救急隊側の将来図の提案。既存の医療機関ログインが無いと解釈しない。救急隊認証方式も未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

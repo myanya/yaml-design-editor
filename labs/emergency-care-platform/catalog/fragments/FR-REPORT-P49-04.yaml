@@ -1,0 +1,11 @@
+id: FR-REPORT-P49-04
+title: 認証・端末改善の段階
+source: SRC-01
+pdfPage: 49
+printedPage: '49'
+location: 第4章 PDF/紙面49ページ スケジュール・ルール等行
+disposition: future
+review: reviewed
+reason: 将来案。現行二要素認証を変更しない。
+excerpt: 生体認証に対応した端末の利用／PFログインへの生体認証の活用／サポートする端末の拡大／さらなる利便性向上の検討
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

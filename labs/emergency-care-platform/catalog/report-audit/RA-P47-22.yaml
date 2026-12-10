@@ -1,0 +1,18 @@
+id: RA-P47-22
+title: 左右の矢印・機器・サービスの記法
+pdfPage: 47
+order: 22
+source: FR-REPORT-P47-22
+location: 第4章 PDF/紙面47ページ 左右の図・番号①②・実線と機器／製品名
+part: 左右の図・番号①②・実線と機器／製品名
+kind: context
+excerpt: 本実証事業の状況／将来的な目指す姿・対応方針／LINE WORKS／Join
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 左右を区別する。右の緑矢印は構想であり現行接続ではない。アイコン・帳票名・製品名を実装済み機能や採用製品へ昇格しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

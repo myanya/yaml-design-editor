@@ -7,6 +7,7 @@ evaluationUnit: true
 parent: SPEC-N03
 sources:
 - FR-NF-67
+- FR-REPORT-P48-01
 statement: 配布する実証用端末にパスコード必須設定と自動スクリーンロック等の離席対策を施す。
 acceptance: 対象端末の設定を確認し、未解除時の操作拒否と離席後の自動ロックを実機で検証する。
 notes: ロック時間などの具体値は未確定。YDEの閲覧専用表示を端末対策とは扱わない。

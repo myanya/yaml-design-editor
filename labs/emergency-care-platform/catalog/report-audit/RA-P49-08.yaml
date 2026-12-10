@@ -1,0 +1,18 @@
+id: RA-P49-08
+title: ローコード採用への注記
+pdfPage: 49
+order: 8
+source: FR-REPORT-P49-08
+location: 第4章 PDF/紙面49ページ Step0 システムの注記
+part: Step0 システムの注記
+kind: context
+excerpt: ローコードツール採用で早く高品質に構築可
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 報告書の見解。YDEでの実現性・品質・納期の証明でも、特定ツールの採用要件でもない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

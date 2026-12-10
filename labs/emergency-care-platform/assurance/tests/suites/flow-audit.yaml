@@ -207,6 +207,7 @@ steps:
     - GA-P01-10
     - GA-P02-01
     - GA-P03-07
+    - RA-P46-01
 - id: CHECK-FA-006
   title: 図の取り込み点検ダッシュボードを解決
   source: assurance/tests/suites/flow-audit.yaml

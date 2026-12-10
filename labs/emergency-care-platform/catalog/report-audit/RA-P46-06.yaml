@@ -1,0 +1,19 @@
+id: RA-P46-06
+title: 軽い処理とシンプルなUI
+pdfPage: 46
+order: 6
+source: FR-REPORT-P46-06
+location: 第4章 PDF/紙面46ページ 右 図中の注記／対応方針②
+part: 右 図中の注記／対応方針②
+kind: future
+excerpt: 通信環境に関わらず使いやすいように重たい処理・機能は極力避ける／直感的に操作可能なシンプルなUI
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 方向性。具体的な通信条件・性能閾値・操作数の受入値はここから導出しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

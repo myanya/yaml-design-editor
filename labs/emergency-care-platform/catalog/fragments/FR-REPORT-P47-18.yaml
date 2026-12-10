@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-18
+title: 電子カルテへの情報連携
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・電子カルテへの情報連携
+disposition: future
+review: reviewed
+reason: PF→電子カルテの構想。採用製品・標準・データ確定方法は未指定。
+excerpt: PF登録情報を電子カルテに連携
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

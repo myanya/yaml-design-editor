@@ -1,0 +1,17 @@
+id: report-relations
+kind: relations
+relations:
+- name: report-audit-specification
+  label: 報告書から現行末端仕様への対応
+  inverseLabel: 報告書での現行条件の照合
+  source:
+  - report-audit
+  target:
+  - specification
+- name: report-audit-comparison
+  label: 報告書と比較する仕様（採用とは別）
+  inverseLabel: 報告書の比較・将来案（採用とは別）
+  source:
+  - report-audit
+  target:
+  - specification

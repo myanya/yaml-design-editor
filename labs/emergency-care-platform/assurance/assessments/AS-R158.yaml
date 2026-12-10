@@ -1,0 +1,11 @@
+id: AS-R158
+title: 24時間無操作後の二要素を含む再ログイン
+specification: SPEC-R158
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-11
+rationale: 無操作24時間の条件は明記されるが認証基盤・セッション制御は未接続。未指定の活動判定と試験契機はDEC-34に残す。構造検査を認証の実績にしない。

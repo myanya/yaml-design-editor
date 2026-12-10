@@ -1,0 +1,20 @@
+id: RA-P48-04
+title: 24時間の無操作後の再ログイン
+pdfPage: 48
+order: 4
+source: FR-REPORT-P48-04
+location: 第4章 PDF/紙面48ページ 左 PFへのログイン・箇条書き2
+part: 左 PFへのログイン・箇条書き2
+kind: current
+excerpt: 一度、ログインした後、プラットフォームを操作しないまま24時間以上が経過すると、再度ログイン(二要素認証を含む)が必要
+disposition: unclear
+specifications:
+- SPEC-R158
+relatedSpecifications: []
+proposalGroup: []
+decisions:
+- DEC-34
+interpretation: 24時間以上・無操作・二要素を含む再認証をSPEC-R158へ分解する。活動とみなす操作、判定時刻・複数タブ等は未指定でDEC-34へ残す。端末ロックや患者公開48時間と混同しない。
+owner: 依頼者・認証設計担当
+nextAction: DEC-34で無操作の定義と判定契機を合意し、試験環境で確認する。
+review: DEC-33

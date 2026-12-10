@@ -1,0 +1,11 @@
+id: FR-REPORT-P48-07
+title: 公的認証基盤との連携と権限管理
+source: SRC-01
+pdfPage: 48
+printedPage: '48'
+location: 第4章 PDF/紙面48ページ 右 PFへのログイン・箇条書き1と図
+disposition: future
+review: reviewed
+reason: 認証方式・利用者管理の検討案。各カードを所有物認証として接続済みとは扱わない。
+excerpt: マイナンバーカードやHPKIカードを利用した認証／各機関の利用者情報・権限管理(特に人事異動時等)にも留意
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

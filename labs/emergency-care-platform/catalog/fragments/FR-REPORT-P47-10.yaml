@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-10
+title: 応需情報の閲覧と集計
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 搬送調整～病院収容の上段
+disposition: future
+review: reviewed
+reason: 応需情報の取得元・集計規則・公開範囲は未指定。既存の搬送調整ダッシュボードをこの提案の実現と扱わない。
+excerpt: PF上での応需情報の閲覧／集計
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

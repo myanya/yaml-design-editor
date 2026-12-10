@@ -16,13 +16,14 @@
 | TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
 | TEST-FLOW-AUDIT 別紙2の処理・分岐・図注と実業務の接点 | 18 | 41監査項目の出典・位置・処置・末端仕様・判断、未実行の追加2仕様、一覧の再生成、対応の欠落・矛盾を検査する。構造検査は意味的網羅・実通話・実搬送を証明しない。 |
 | TEST-FUNCTION-COVERAGE 原機能行の条件照合と処置の整合 | 25 | 55機能行の130条件を、末端仕様対応122・分解照合待ち0・将来案4・背景4として管理する。追加12仕様の判定は未充足11・保留1、すべて未実行。条件の構造・対応の検査は全原文の網羅や実装の充足の証明ではない。 |
-| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画82件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
+| TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画84件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
 | TEST-GUIDE-AUDIT 簡易ガイドの指示・注記・例示と未実施の運用 | 18 | 43項目の出典・役割・表裏・処置・末端仕様と判断、追加6仕様と再起動の既知条件、逆引きと再生成、対応の欠落・矛盾を検査する。実運用や全端末の実績ではない。 |
 | TEST-INPUT-MAPPING 入力項目・画面・ER図・業務モデルの対応 | 12 | 20項目の参照と業務モデルの入れ子の保持先、要求と原画面からの逆引き、YDEの一覧生成、対応の欠落・矛盾を12手順で検査する。原画面・実撮影等の実施証跡ではない。 |
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-LIST-CONTRACTS 患者一覧・検索・受入可否・現在の対応状況の対応 | 8 | 8手順で逆引き・一覧生成・回答項目の定義参照と矛盾の拒否を検査する。検索・自動リロード・専用画面の実行証跡ではない。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
+| TEST-REPORT-AUDIT 報告書第4章の現状・将来案・観察と再認証条件 | 16 | 59項目の取り込み区分、左右と出典、比較参照と現行対応、未採用案の隔離、未実行の認証条件、逆引きと一覧生成を検査する。意味的網羅・実認証・報告書全体の受入を証明しない。 |
 | TEST-SCREEN-CONTRACTS 画面の表示・遷移・データ段階の対応 | 13 | 17画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。 |
 | TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 13 | 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。 |
 | TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
@@ -274,7 +275,7 @@
 | [CHECK-G-003 未分解の親仕様も含めて要求から差異を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-004 対応方針ごとの件数を日本語の見出しで集計](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-005 差異の確認計画をYAMLから生成](../assurance/tests/suites/gap-management.yaml) | report | 1 | — | — |
-| [CHECK-G-006 154評価と既存148判定・39実行を区別する](../assurance/tests/suites/gap-management.yaml) | view | 3 | — | — |
+| [CHECK-G-006 156評価と既存154判定・39実行を区別する](../assurance/tests/suites/gap-management.yaml) | view | 3 | — | — |
 | [CHECK-G-007 残る理由が空の差異を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
 | [CHECK-G-008 未知の理由区分を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 1 | — | — |
 | [CHECK-G-009 根拠が空の制約判定を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
@@ -350,6 +351,22 @@
 | [CHECK-P-024 負例の復元後の検証](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 16 |
 | [CHECK-P-025 検証管理の一覧・状態遷移・負例を解決](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
 | [CHECK-P-026 検証一覧をYAML原本から再生成](../assurance/tests/suites/progress.yaml) | report | 0 | — | — |
+| [CHECK-RA-001 第4章の台帳・仕様・出典・判断の整合](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RA-002 59項目と現行3・詳細判断待ち1・将来37・観察参考18](../assurance/tests/suites/report-audit.yaml) | view | 2 | — | — |
+| [CHECK-RA-003 未採用37案を現行条件と別の一覧へ表示する](../assurance/tests/suites/report-audit.yaml) | view | 2 | — | — |
+| [CHECK-RA-004 24時間再認証の未指定条件はDEC-34で追跡](../assurance/tests/suites/report-audit.yaml) | view | 3 | — | — |
+| [CHECK-RA-005 現行4項目の5仕様だけを実装判定へ接続し全件未実行を維持](../assurance/tests/suites/report-audit.yaml) | view | 1 | — | — |
+| [CHECK-RA-006 ダッシュボードの判断待ち・現行・将来・参考・全件を解決](../assurance/tests/suites/report-audit.yaml) | view | 2 | — | — |
+| [CHECK-RA-007 登録後編集禁止から現行の根拠と未採用の修正案を逆引き](../assurance/tests/suites/report-audit.yaml) | view | 1 | — | — |
+| [CHECK-RA-008 照合一覧をYAMLから再生成し未解決項目と古い出力を検出](../assurance/tests/suites/report-audit.yaml) | report | 1 | — | — |
+| [CHECK-RA-009 将来の修正案を現行対応へ昇格する変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RA-010 比較先を現行仕様の対応欄に混ぜる変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RA-011 現行条件を親仕様だけに対応する誤りを拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RA-012 資料内の左右・位置の取り違えを拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RA-013 詳細判断待ちの判断記録欠落を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RA-014 未採用の将来目録を一致度へ算入する変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RA-015 監査項目へ実装済みモデルを紛れ込ませる変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 1 | — | — |
+| [CHECK-RA-016 負例を戻して原本と同じ整合状態へ戻す](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
 | [CHECK-S-001 業務ダッシュボードにユーザー・QRの保守対象がある](../assurance/tests/suites/support.yaml) | view | 3 | — | — |
 | [CHECK-S-002 所属先の未使用病院を登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
 | [CHECK-S-003 PF-01から医療機関ユーザーを登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
@@ -1174,6 +1191,30 @@
 - 操作・確認手順: 取得困難とした氏名等の任意項目を省略して確認・登録へ進めることを確認する。入力済みの値は保持し、SMS番号等の必須項目を欠いたケースは別に拒否を確認する。省略可能な範囲は項目の原資料・契約と突き合わせる。
 - 期待結果: 患者情報のうち氏名等の取得が困難な任意項目は未入力で登録できる。必須と定めた項目まで一律に省略可能としない。
 - 残す証跡: 資料と対象版、架空の事案番号、役割、実施日時、操作又は伝達内容、観察結果、未確認条件を別の実行記録へ残す。認証の秘密値は保存しない。
+- 限界: 未実施の確認計画。YAML台帳の整合検査や既存モデルの実行を、この確認の実績へ転用しない。
+
+### REVIEW-158 無操作24時間後の再認証の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-158.yaml) / [対象仕様](../catalog/specifications/SPEC-R158.yaml) / [差異と確認先](../assurance/gaps/GAP-11.yaml)
+
+- 確認する人: 依頼者・医療機関の運用担当・認証/セッション設計担当
+- 実施前の合意: 試験用医療機関ユーザーと認証基盤、制御可能な時計・複数タブ/端末。本番アカウント・患者情報は使用しない。
+- 初期条件: DEC-34で有効な操作、判定契機、セッション共有範囲、時計精度と記録方法を合意する。
+- 操作・確認手順: 最後の有効な操作時刻から24時間直前・ちょうど・超過を比較する。24時間以上の無操作後の利用で二要素を含む再ログインが必要であることを確認する。途中の有効操作・閲覧だけ・自動更新の扱いは合意したケースで比較し、端末ロックや患者公開48時間と混同しない。
+- 期待結果: 無操作が24時間以上なら二要素認証を含む再ログインが必要。無操作の定義等の未指定部分を確認なしに試験の期待値へ補わない。
+- 残す証跡: 対象版・架空ユーザーID・最後の有効操作時刻・観測時刻・要求された認証段階・アクセス結果・未確認範囲を記録する。パスワード/OTP/トークンは残さない。
+- 限界: 未実施の確認計画。YAML台帳の整合検査や既存モデルの実行を、この確認の実績へ転用しない。
+
+### REVIEW-159 救急隊による受入確定登録の禁止の確認計画
+
+[確認計画の原本](../assurance/reviews/REVIEW-159.yaml) / [対象仕様](../catalog/specifications/SPEC-R159.yaml) / [差異と確認先](../assurance/gaps/GAP-01.yaml)
+
+- 確認する人: 依頼者・救急隊/医療機関の運用担当・認可設計担当
+- 実施前の合意: 架空事案・救急隊のQR入口・試験用医療機関ユーザーを用いる試験環境。本番への接続はしない。
+- 初期条件: 役割別の入口・操作経路・認証/認可方式・確認記録を合意する。救急隊用ログインは現行の必須条件として追加しない。
+- 操作・確認手順: 救急隊側の提供する操作経路で受入確定を登録できないことと、拒否後の患者状態・搬送先の無変更を確認する。医療機関側では認証・所属・電話合意の条件を満たす確定と比較する。ボタンがないことだけで全経路の認可を証明しない。
+- 期待結果: 救急隊側から確定を登録できず、医療機関側の適正な受入確定を一律に禁止しない。
+- 残す証跡: 対象版・架空事案ID・役割と入口・操作経路・操作結果・前後の状態/搬送先・未確認経路を残す。認証秘密値は残さない。
 - 限界: 未実施の確認計画。YAML台帳の整合検査や既存モデルの実行を、この確認の実績へ転用しない。
 
 ### REVIEW-21 医療機関の二要素認証とガイドの操作の確認計画

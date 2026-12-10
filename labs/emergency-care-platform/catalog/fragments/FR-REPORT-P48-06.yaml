@@ -1,0 +1,11 @@
+id: FR-REPORT-P48-06
+title: 生体認証による端末操作の改善
+source: SRC-01
+pdfPage: 48
+printedPage: '48'
+location: 第4章 PDF/紙面48ページ 右 端末ロック解除・箇条書き／吹き出し
+disposition: future
+review: reviewed
+reason: 将来の検討条件。特定の方法の採用や自動ロックの停止は決めない。
+excerpt: 顔認証等の生体認証／キャップ、マスク、手袋等の着用有無に関わらず利用可能な認証方法選定／端末設定
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

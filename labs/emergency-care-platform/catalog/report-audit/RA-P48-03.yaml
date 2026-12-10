@@ -1,0 +1,19 @@
+id: RA-P48-03
+title: 医療機関のユーザー名・パスワードとOTP
+pdfPage: 48
+order: 3
+source: FR-REPORT-P48-03
+location: 第4章 PDF/紙面48ページ 左 PFへのログイン・箇条書き1と医療機関の図
+part: 左 PFへのログイン・箇条書き1と医療機関の図
+kind: current
+excerpt: ユーザー名/パスワードに加えてワンタイムパスワード(OTP)による二要素認証が必要
+disposition: mapped
+specifications:
+- SPEC-R21
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 既存SPEC-R21へ対応。図中のユーザー名や6桁例は認証情報として保存・利用しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

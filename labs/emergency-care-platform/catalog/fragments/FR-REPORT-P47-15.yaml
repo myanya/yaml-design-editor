@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-15
+title: 活動記録への情報連携
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・活動記録への情報連携
+disposition: future
+review: reviewed
+reason: PF→活動記録の構想。書式や更新方式は未指定。
+excerpt: PF登録情報を活動記録に連携
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

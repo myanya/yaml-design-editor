@@ -1,0 +1,19 @@
+id: RA-P49-01
+title: 全国展開の段階と未確定の日程
+pdfPage: 49
+order: 1
+source: FR-REPORT-P49-01
+location: 第4章 PDF/紙面49ページ 冒頭文／Step0・Step1・Step2の見出し
+part: 冒頭文／Step0・Step1・Step2の見出し
+kind: future
+excerpt: Step0 モデル事業／Step1 先導的事業／Step2 全国展開／全国展開の課題をできるだけ早く特定・解消
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 相対的な段階の構想。具体日付や現在の実施済み段階を推定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

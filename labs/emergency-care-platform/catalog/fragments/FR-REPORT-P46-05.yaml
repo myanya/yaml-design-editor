@@ -1,0 +1,11 @@
+id: FR-REPORT-P46-05
+title: 複数端末・チャット・紙出力での院内共有
+source: SRC-01
+pdfPage: 46
+printedPage: '46'
+location: 第4章 PDF/紙面46ページ 右 図下段の連携矢印と機器例
+disposition: future
+review: reviewed
+reason: 連携先・端末・出力の提案。製品名は図の例であり、購入や接続を決めたものではない。
+excerpt: 複数端末利用(PC含む)、チャットアプリ連携等／PFデータを紙帳票に出力／Join／LINE WORKS
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

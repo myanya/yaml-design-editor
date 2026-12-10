@@ -1,0 +1,19 @@
+id: RA-P47-10
+title: 応需情報の閲覧と集計
+pdfPage: 47
+order: 10
+source: FR-REPORT-P47-10
+location: 第4章 PDF/紙面47ページ 右 搬送調整～病院収容の上段
+part: 右 搬送調整～病院収容の上段
+kind: future
+excerpt: PF上での応需情報の閲覧／集計
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 応需情報の取得元・集計規則・公開範囲は未指定。既存の搬送調整ダッシュボードをこの提案の実現と扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

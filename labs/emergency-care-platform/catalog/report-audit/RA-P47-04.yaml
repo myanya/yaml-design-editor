@@ -1,0 +1,18 @@
+id: RA-P47-04
+title: 搬送調整以外のシステムは未連携
+pdfPage: 47
+order: 4
+source: FR-REPORT-P47-04
+location: 第4章 PDF/紙面47ページ 左 プラットフォームと周辺システムとの連携
+part: 左 プラットフォームと周辺システムとの連携
+kind: observation
+excerpt: 搬送調整以外の業務で使用する各システムとPFは未連携
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 消防指令、マイナ救急、活動記録、救急搬送票、チャット、電子カルテ、プリンタ、活動報告、事後検証票の用途は図の文脈。近くに描かれていても接続済みとしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

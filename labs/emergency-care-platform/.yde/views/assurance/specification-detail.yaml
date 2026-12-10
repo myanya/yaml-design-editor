@@ -190,3 +190,39 @@ sections:
       path: interpretation
     - label: 判断待ち
       path: decisions
+- label: 対応する報告書の現行条件
+  backlinks:
+    relation: report-audit-specification
+    schemaIds:
+    - report-audit
+    columns:
+    - label: 報告書の出典
+      path: source
+    - label: 左右・表の欄
+      path: part
+    - label: 記載の種類
+      path: kind
+    - label: 処置
+      path: disposition
+    - label: 解釈と処置理由
+      path: interpretation
+    - label: 残る判断
+      path: decisions
+- label: 報告書の比較・将来案（採用ではない）
+  backlinks:
+    relation: report-audit-comparison
+    schemaIds:
+    - report-audit
+    columns:
+    - label: 報告書の出典
+      path: source
+    - label: 左右・表の欄
+      path: part
+    - label: 記載の種類
+      path: kind
+    - label: 処置
+      path: disposition
+    - label: 解釈と処置理由
+      path: interpretation
+    - label: 残る判断
+      path: decisions

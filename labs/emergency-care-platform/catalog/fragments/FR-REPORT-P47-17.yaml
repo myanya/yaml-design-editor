@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-17
+title: チャットアプリへの情報連携
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・チャットアプリへの情報連携
+disposition: future
+review: reviewed
+reason: PF→チャットの構想。Join/LINE WORKSは例示で、送信先・認可は未指定。
+excerpt: 医療機関内、または救急隊/医療機関の間の情報共有のため、PF登録情報をチャットアプリに連携
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

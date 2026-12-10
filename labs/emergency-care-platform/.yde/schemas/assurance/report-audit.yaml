@@ -1,0 +1,346 @@
+id: report-audit
+name: 実証報告書の現状・将来案の照合
+kind: document
+match: catalog/report-audit/*.yaml
+filePattern: catalog/report-audit/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: report-audit
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    required: true
+    pattern: RA-P[0-9]{2}-[0-9]{2}
+  - key: title
+    label: 名称
+    type: line
+    required: true
+    role: title
+  - key: pdfPage
+    label: PDFページ
+    type: int
+    required: true
+  - key: order
+    label: ページ内の監査番号
+    type: int
+    required: true
+  - key: source
+    label: 報告書の出典
+    type: ref
+    required: true
+    idPatterns:
+    - FR-REPORT-*
+  - key: location
+    label: 資料内の位置
+    type: line
+    required: true
+  - key: part
+    label: 左右・表の欄・図注
+    type: line
+    required: true
+  - key: kind
+    label: 記載の種類
+    type: enum
+    required: true
+    values:
+    - value: current
+      label: 実証時の動作
+    - value: future
+      label: 改善・将来の提案
+    - value: observation
+      label: 実証の観察・考察
+    - value: context
+      label: 見出し・記法・参考
+  - key: excerpt
+    label: 原文の抜粋
+    type: text
+    required: true
+  - key: disposition
+    label: 取り込みの処置
+    type: enum
+    required: true
+    values:
+    - value: mapped
+      label: 現行仕様へ対応（充足とは別）
+    - value: unclear
+      label: 既知条件へ対応・詳細判断待ち
+    - value: future
+      label: 将来案として保持（未採用）
+    - value: context
+      label: 観察・参考として保持
+  - key: specifications
+    label: 対応する現行の末端仕様
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: report-audit-specification
+  - key: relatedSpecifications
+    label: 比較する仕様（採用・充足の根拠ではない）
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: report-audit-comparison
+  - key: proposalGroup
+    label: 将来案の目録
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-FUTURE-*
+  - key: decisions
+    label: 残る判断
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - DEC-*
+  - key: interpretation
+    label: 解釈と処置理由
+    type: text
+    required: true
+  - key: owner
+    label: 担当
+    type: line
+    required: true
+  - key: nextAction
+    label: 次の確認
+    type: text
+    required: true
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-*
+constraints:
+- id: report-audit-current-kind
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  level: error
+  message: 実証時の動作には対応又は詳細判断待ちを指定してください。
+  where:
+  - of: x
+    path: kind
+    equals: current
+  check:
+  - oneOf:
+    - of: x
+      path: disposition
+    - - mapped
+      - unclear
+- id: report-audit-kind-future
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  level: error
+  message: 将来案・観察・記法を現行仕様への対応に昇格しないでください。
+  where:
+  - of: x
+    path: kind
+    equals: future
+  check:
+  - eq:
+    - of: x
+      path: disposition
+    - future
+- id: report-audit-kind-observation
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  level: error
+  message: 将来案・観察・記法を現行仕様への対応に昇格しないでください。
+  where:
+  - of: x
+    path: kind
+    equals: observation
+  check:
+  - eq:
+    - of: x
+      path: disposition
+    - context
+- id: report-audit-kind-context
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  level: error
+  message: 将来案・観察・記法を現行仕様への対応に昇格しないでください。
+  where:
+  - of: x
+    path: kind
+    equals: context
+  check:
+  - eq:
+    - of: x
+      path: disposition
+    - context
+- id: report-audit-mapped-specs
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  where:
+  - of: x
+    path: kind
+    equals: current
+  - of: x
+    path: specifications
+    empty: true
+  expect: absent
+  level: error
+  message: 実証時の動作には対応する末端仕様が必要です。
+- id: report-audit-no-adopted-future
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  where:
+  - of: x
+    path: kind
+    notEquals: current
+  - of: x
+    path: specifications
+    empty: false
+  expect: absent
+  level: error
+  message: 未採用の提案・観察・参考を現行仕様の対応欄へ入れないでください。比較欄を使います。
+- id: report-audit-pending
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  where:
+  - of: x
+    path: disposition
+    equals: unclear
+  - of: x
+    path: decisions
+    empty: true
+  expect: absent
+  level: error
+  message: 詳細判断待ちには判断記録が必要です。
+- id: report-audit-future-group
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  where:
+  - of: x
+    path: kind
+    equals: future
+  - of: x
+    path: proposalGroup
+    empty: true
+  expect: absent
+  level: error
+  message: 将来案には未採用の目録を指定してください。
+- id: report-audit-only-future-group
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  where:
+  - of: x
+    path: kind
+    notEquals: future
+  - of: x
+    path: proposalGroup
+    empty: false
+  expect: absent
+  level: error
+  message: 将来案の目録は改善・将来の提案だけに指定してください。
+- id: report-audit-leaf
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  - edge:
+      relation: report-audit-specification
+  - node:
+      entity: specification
+      bind: s
+  level: error
+  message: 報告書の対応先は現行の評価単位の末端仕様にしてください。
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+  - oneOf:
+    - of: s
+      path: baselineClass
+    - - current
+      - changed
+- id: report-audit-future-target
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  - edge:
+      via: proposalGroup
+  - node:
+      entity: specification
+      bind: s
+  level: error
+  message: 将来案の目録は将来区分・評価対象外にしてください。
+  check:
+  - eq:
+    - of: s
+      path: baselineClass
+    - future
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - false
+- id: report-audit-source
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  - edge:
+      via: source
+  - node:
+      entity: source-fragment
+      bind: s
+  level: error
+  message: 報告書のページ・位置・抜粋・資料を出典と一致させてください。
+  check:
+  - eq:
+    - of: x
+      path: pdfPage
+    - of: s
+      path: pdfPage
+  - eq:
+    - of: x
+      path: location
+    - of: s
+      path: location
+  - eq:
+    - of: x
+      path: excerpt
+    - of: s
+      path: excerpt
+  - eq:
+    - of: s
+      path: source
+    - SRC-01

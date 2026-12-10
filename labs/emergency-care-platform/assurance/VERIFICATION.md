@@ -18,7 +18,7 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
-| [gap-management.yaml](tests/suites/gap-management.yaml) | 25差異・要求169組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 25差異・要求171組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [external-standards.yaml](tests/suites/external-standards.yaml) | 4基準の確認待ち状態・要求からの逆引き・一覧再生成・採用と対象外の合意条件を検査する13手順 |
 | [input-mapping.yaml](tests/suites/input-mapping.yaml) | 患者入力20項目の構造・参照、業務モデルの入れ子の保持先、原画面と要求からの逆引き、一覧生成、欠落・矛盾の拒否を12手順で確認 |
@@ -31,9 +31,10 @@
 | [guide-audit.yaml](tests/suites/guide-audit.yaml) | 別紙5の43項目・判定と逆引き・生成一覧、出典位置/転記・例の処置・未確定条件の負例を扱う18手順 |
 | [flow-audit.yaml](tests/suites/flow-audit.yaml) | 別紙2の41監査項目、出典位置・分岐・図注の処置、追加2仕様の未実行、逆引き・生成・欠落や推定の拒否を18手順で確認 |
 | [business-context.yaml](tests/suites/business-context.yaml) | 別紙1の57業務行と55説明の対応・判断待ちを23手順で確認 |
+| [report-audit.yaml](tests/suites/report-audit.yaml) | 報告書第4章59項目の現行・将来・観察、比較参照と対応、24時間条件の未実行判定、逆引き・再生成と混同の拒否を扱う16手順 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
-`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全82計画を`verification-catalog`へ生成し、版照合にも含めます。
+`assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全84計画を`verification-catalog`へ生成し、版照合にも含めます。
 
 `assurance/scenarios/`は仕様に結び付いた受入シナリオの概要です。`verification`参照から実行スイートへ辿れます。
 具体的な入力と期待値はスイートの`steps`に置き、旧Pythonの何番目から移したかを`legacy`に残しています。
@@ -85,7 +86,7 @@ CLI呼出し前に前回の出力ファイルを取り除き、出力ファイ�
 ## 変更と実行記録
 
 1. YDEでYAML原本を更新し、ワークスペース検証を行います。
-2. `work-progress`・`verification-catalog`・`operation-traceability`・`gap-response-plan`・`external-baselines`・`patient-input-mapping`・`screen-contracts`・`er-mapping`・`function-coverage`・`business-context-audit`・`flow-audit-report`のレポートを再生成します。生成Markdownは直接編集しません。
+2. `work-progress`・`verification-catalog`・`operation-traceability`・`gap-response-plan`・`external-baselines`・`patient-input-mapping`・`screen-contracts`・`er-mapping`・`function-coverage`・`business-context-audit`・`flow-audit-report`・`guide-audit-report`・`report-audit-report`のレポートを再生成します。生成Markdownは直接編集しません。
 3. [READMEのコマンド](../README.md#受入検証と証跡の更新)で全スイートを実行します。`--suite`を付けた部分実行は全件の証跡として扱いません。
 4. 成功した証跡の版を`--check-evidence`で照合し、別名で保存します。実行記録と適合評価の参照を更新します。
 
@@ -111,7 +112,7 @@ ER図の照合は`assurance/tests/suites/er-mapping.yaml`の19手順で確認し
 
 ER図は[ER対応表](../output/er-mapping.md)で8データ単位・28代表項目・6関係を追跡します。保持先と参照型はYDE生成入力へ照合しました。代表項目の省略を不要の根拠とせず、1:Nの最小件数・削除連鎖は未指定のままです。レコードタイプと別型・保有配列、応対者と模擬ユーザー、内部IDと業務番号、ファイルと参照配列を区別します。WP-20-04の資料照合の完了は、全仕様の充足や専用UIの受入完了を意味しません。
 
-患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は245組、25差異と要求は169組です。
+患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は245組、25差異と要求は171組です。
 外部基準4件の採用判断は全件確認待ちです。元9資料・追加9ファイルを取得記録のSHA-256で照合し、未取得の本文・分冊と全条項の未照合は[基準一覧](../output/external-baselines.md)に保持します。3目標全体の受入は未完了です。
 
 別紙1の本文・備考の初回点検は[条件の取り込み点検](../output/function-coverage.md)、対象者列・画面ID・L3説明・機能IDのない業務行は[業務列の照合](../output/business-context-audit.md)、別紙2の処理・分岐・図注は[業務フローの照合](../output/flow-audit.md)へ生成します。取り込み対応と実装・運用の判定は別です。報告書等の残る監査と未指定条件の判断は[階層進捗](../output/progress.md)で追跡します。

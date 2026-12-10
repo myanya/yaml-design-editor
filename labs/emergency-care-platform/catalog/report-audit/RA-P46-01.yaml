@@ -1,0 +1,20 @@
+id: RA-P46-01
+title: 回答の少なさと電話照会
+pdfPage: 46
+order: 1
+source: FR-REPORT-P46-01
+location: 第4章 PDF/紙面46ページ 左 本実証事業の状況・①／図上段
+part: 左 本実証事業の状況・①／図上段
+kind: observation
+excerpt: 「受入可否」回答は少なく、PFに患者情報登録後に従来通り受入照会を実施／速やかに搬送先選定できた事例あり
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R150
+- SPEC-R154
+proposalGroup: []
+decisions: []
+interpretation: 実証時の観察。回答率や効果の数値はここにない。回答の参考利用と電話調整を維持する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

@@ -2,6 +2,6 @@
 import sys
 from run_checks import ROOT, main
 if __name__ == '__main__':
-    path = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / 'assurance/evidence/yaml-tests-21.json')
+    path = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / 'assurance/evidence/yaml-tests-22.json')
     sys.argv[1:] = ['--check-evidence', path]
     main()

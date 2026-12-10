@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-01
+title: 救急隊が受入確定や登録後修正をできない現状
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 左 搬送調整～病院収容・患者情報登録の注記
+disposition: adopt
+review: reviewed
+reason: 救急隊側の説明として読む。修正不可をSPEC-R152、救急隊から受入確定を登録できないことをSPEC-R159へ対応する。医療機関による受入確定まで存在しないと誤読しない。救急隊用ログインを現行の前提に追加しない。
+excerpt: 登録済患者情報の「受入確定」登録や修正ができない
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

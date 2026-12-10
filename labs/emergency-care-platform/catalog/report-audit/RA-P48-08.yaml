@@ -1,0 +1,20 @@
+id: RA-P48-08
+title: 設置区画の扱いと複数要素認証の検討
+pdfPage: 48
+order: 8
+source: FR-REPORT-P48-08
+location: 第4章 PDF/紙面48ページ 右 PFへのログイン・箇条書き2／下部注記
+part: 右 PFへのログイン・箇条書き2／下部注記
+kind: future
+excerpt: セキュリティが担保された区画(救急車内、救急室等)への端末設置及びPF利用であれば複数要素認証のうちの一要素と見なす等、各ガイドラインの解釈についても検討／上記認証方法の組合せによる複数要素認証の実施を想定
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 資料に記された未採用の検討案。区画を認証要素と認める適合判断や現行の二要素要件の免除に使わない。採用時は外部基準と認証担当の確認が必要。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

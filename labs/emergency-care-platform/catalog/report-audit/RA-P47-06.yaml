@@ -1,0 +1,21 @@
+id: RA-P47-06
+title: 登録後の患者情報修正
+pdfPage: 47
+order: 6
+source: FR-REPORT-P47-06
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き2
+part: 右 仕様改善の箇条書き2
+kind: future
+excerpt: 登録済患者情報の修正機能追加
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R152
+- SPEC-R153
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 将来の変更案。現行の編集禁止・電話訂正を置き換えず、差異の解消実績にも使わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

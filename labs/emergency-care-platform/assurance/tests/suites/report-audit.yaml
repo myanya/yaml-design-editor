@@ -1,0 +1,491 @@
+id: TEST-REPORT-AUDIT
+title: 報告書第4章の現状・将来案・観察と再認証条件
+description: 59項目の取り込み区分、左右と出典、比較参照と現行対応、未採用案の隔離、未実行の認証条件、逆引きと一覧生成を検査する。意味的網羅・実認証・報告書全体の受入を証明しない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-RA-001
+  title: 第4章の台帳・仕様・出典・判断の整合
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks: &id002
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+- id: CHECK-RA-002
+  title: 59項目と現行3・詳細判断待ち1・将来37・観察参考18
+  source: assurance/tests/suites/report-audit.yaml
+  command: view
+  args:
+  - report-audits
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P43-01
+    - RA-P44-01
+    - RA-P44-02
+    - RA-P44-03
+    - RA-P44-04
+    - RA-P44-05
+    - RA-P44-06
+    - RA-P44-07
+    - RA-P44-08
+    - RA-P45-01
+    - RA-P45-02
+    - RA-P45-03
+    - RA-P45-04
+    - RA-P46-01
+    - RA-P46-02
+    - RA-P46-03
+    - RA-P46-04
+    - RA-P46-05
+    - RA-P46-06
+    - RA-P46-07
+    - RA-P47-01
+    - RA-P47-02
+    - RA-P47-03
+    - RA-P47-04
+    - RA-P47-05
+    - RA-P47-06
+    - RA-P47-07
+    - RA-P47-08
+    - RA-P47-09
+    - RA-P47-10
+    - RA-P47-11
+    - RA-P47-12
+    - RA-P47-13
+    - RA-P47-14
+    - RA-P47-15
+    - RA-P47-16
+    - RA-P47-17
+    - RA-P47-18
+    - RA-P47-19
+    - RA-P47-20
+    - RA-P47-21
+    - RA-P47-22
+    - RA-P48-01
+    - RA-P48-02
+    - RA-P48-03
+    - RA-P48-04
+    - RA-P48-05
+    - RA-P48-06
+    - RA-P48-07
+    - RA-P48-08
+    - RA-P48-09
+    - RA-P49-01
+    - RA-P49-02
+    - RA-P49-03
+    - RA-P49-04
+    - RA-P49-05
+    - RA-P49-06
+    - RA-P49-07
+    - RA-P49-08
+  - title: projected/counts
+    path:
+    - projected
+    - counts
+    operator: unordered-equals
+    expected:
+    - value: mapped
+      count: 3
+    - value: unclear
+      count: 1
+    - value: future
+      count: 37
+    - value: context
+      count: 18
+  project:
+    counts:
+      $group: current.rows
+      $by:
+        $copy: values.取り込みの処置
+      $build:
+        value:
+          $copy: key
+        count:
+          $value:
+            count:
+              path: items
+- id: CHECK-RA-003
+  title: 未採用37案を現行条件と別の一覧へ表示する
+  source: assurance/tests/suites/report-audit.yaml
+  command: view
+  args:
+  - report-audit-future
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: count
+    expected: 37
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: RA-P47-06
+- id: CHECK-RA-004
+  title: 24時間再認証の未指定条件はDEC-34で追跡
+  source: assurance/tests/suites/report-audit.yaml
+  command: view
+  args:
+  - report-audit-pending
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P48-04
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: DEC-34
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 認証/セッション設計担当
+- id: CHECK-RA-005
+  title: 現行4項目の5仕様だけを実装判定へ接続し全件未実行を維持
+  source: assurance/tests/suites/report-audit.yaml
+  command: view
+  args:
+  - report-audit-specifications
+  checks:
+  - title: projected/pairs
+    path:
+    - projected
+    - pairs
+    operator: unordered-equals
+    expected:
+    - audit: RA-P47-01
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - audit: RA-P48-01
+      spec: SPEC-R67
+      result: unfulfilled
+      executed: false
+    - audit: RA-P48-03
+      spec: SPEC-R21
+      result: unfulfilled
+      executed: false
+    - audit: RA-P48-04
+      spec: SPEC-R158
+      result: unfulfilled
+      executed: false
+    - audit: RA-P47-01
+      spec: SPEC-R159
+      result: unfulfilled
+      executed: false
+  project:
+    pairs:
+      $each: current.rows
+      $build:
+        audit:
+          $copy: values.報告書の監査項目
+        spec:
+          $copy: values.仕様
+        result:
+          $copy: values.判定
+        executed:
+          $copy: values.実行済み
+- id: CHECK-RA-006
+  title: ダッシュボードの判断待ち・現行・将来・参考・全件を解決
+  source: assurance/tests/suites/report-audit.yaml
+  command: view
+  args:
+  - report-audit-dashboard
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  - title: projected/views
+    path:
+    - projected
+    - views
+    operator: unordered-equals
+    expected:
+    - report-audit-pending
+    - report-audit-specifications
+    - report-audit-future
+    - report-audit-context
+    - report-audits
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-RA-007
+  title: 登録後編集禁止から現行の根拠と未採用の修正案を逆引き
+  source: assurance/tests/suites/report-audit.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R152
+  checks:
+  - title: 現行の対応と比較の逆引きを混在させない
+    path:
+    - projected
+    - sections
+    operator: unordered-equals
+    expected:
+    - section: 対応する報告書の現行条件
+      refs:
+      - RA-P47-01
+    - section: 報告書の比較・将来案（採用ではない）
+      refs:
+      - RA-P44-04
+      - RA-P47-06
+  project:
+    sections:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: label
+          oneOf:
+          - 対応する報告書の現行条件
+          - 報告書の比較・将来案（採用ではない）
+        $then:
+          section:
+            $copy: label
+          refs:
+            $each: rows
+            $flatten: true
+            $build:
+              $each: backlinks
+              $build:
+                $copy: id
+- id: CHECK-RA-008
+  title: 照合一覧をYAMLから再生成し未解決項目と古い出力を検出
+  source: assurance/tests/suites/report-audit.yaml
+  command: report
+  args:
+  - report-audit-report
+  - --out
+  - output/report-audit.md
+  checks:
+  - title: current/raw/missing
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  sameFiles:
+  - output/report-audit.md
+- id: CHECK-RA-009
+  title: 将来の修正案を現行対応へ昇格する変更を拒否
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 将来案・観察・記法
+  restore: &id001
+  - catalog/report-audit/RA-P47-06.yaml
+  - catalog/report-audit/RA-P48-04.yaml
+  - catalog/report-audit/RA-P48-03.yaml
+  - catalog/specifications/SPEC-FUTURE-01.yaml
+  prepare:
+  - file: catalog/report-audit/RA-P47-06.yaml
+    ops:
+    - op: set
+      path: disposition
+      value: mapped
+- id: CHECK-RA-010
+  title: 比較先を現行仕様の対応欄に混ぜる変更を拒否
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未採用の提案・観察・参考
+  restore: *id001
+  prepare:
+  - file: catalog/report-audit/RA-P47-06.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-R152
+- id: CHECK-RA-011
+  title: 現行条件を親仕様だけに対応する誤りを拒否
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 現行の評価単位の末端仕様
+  restore: *id001
+  prepare:
+  - file: catalog/report-audit/RA-P48-03.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-F-1-2-4-1
+- id: CHECK-RA-012
+  title: 資料内の左右・位置の取り違えを拒否
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ページ・位置・抜粋・資料
+  restore: *id001
+  prepare:
+  - file: catalog/report-audit/RA-P48-03.yaml
+    ops:
+    - op: set
+      path: location
+      value: 右の将来像
+- id: CHECK-RA-013
+  title: 詳細判断待ちの判断記録欠落を拒否
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 詳細判断待ちには判断記録
+  restore: *id001
+  prepare:
+  - file: catalog/report-audit/RA-P48-04.yaml
+    ops:
+    - op: set
+      path: decisions
+      value: []
+- id: CHECK-RA-014
+  title: 未採用の将来目録を一致度へ算入する変更を拒否
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 将来案の目録は将来区分・評価対象外
+  restore: *id001
+  prepare:
+  - file: catalog/specifications/SPEC-FUTURE-01.yaml
+    ops:
+    - op: set
+      path: evaluationUnit
+      value: true
+- id: CHECK-RA-015
+  title: 監査項目へ実装済みモデルを紛れ込ませる変更を拒否
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  restore: *id001
+  prepare:
+  - file: catalog/report-audit/RA-P47-06.yaml
+    ops:
+    - op: set
+      path: model
+      value:
+      - confirm-case
+- id: CHECK-RA-016
+  title: 負例を戻して原本と同じ整合状態へ戻す
+  source: assurance/tests/suites/report-audit.yaml
+  command: validate
+  args: []
+  checks: *id002
+  restore: *id001

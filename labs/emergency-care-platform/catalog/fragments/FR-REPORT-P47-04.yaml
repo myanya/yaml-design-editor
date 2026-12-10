@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-04
+title: 搬送調整以外のシステムは未連携
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 左 プラットフォームと周辺システムとの連携
+disposition: reference
+review: reviewed
+reason: 消防指令、マイナ救急、活動記録、救急搬送票、チャット、電子カルテ、プリンタ、活動報告、事後検証票の用途は図の文脈。近くに描かれていても接続済みとしない。
+excerpt: 搬送調整以外の業務で使用する各システムとPFは未連携
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

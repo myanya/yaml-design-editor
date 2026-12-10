@@ -1,0 +1,11 @@
+id: FR-REPORT-P49-03
+title: システム改善とAPIの段階
+source: SRC-01
+pdfPage: 49
+printedPage: '49'
+location: 第4章 PDF/紙面49ページ スケジュール・システム行
+disposition: future
+review: reviewed
+reason: 将来の整備方針。API形式、対象版、統合方式は未指定。
+excerpt: モデル事業PF仕様の改善、実装、運用／連携API整備、周辺システム整理・連携／システムの在り方(EMIS連携等)の検討／連携or統合
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

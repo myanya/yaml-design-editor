@@ -1,0 +1,19 @@
+id: RA-P47-15
+title: 活動記録への情報連携
+pdfPage: 47
+order: 15
+source: FR-REPORT-P47-15
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・活動記録への情報連携
+part: 右 周辺システム連携図・活動記録への情報連携
+kind: future
+excerpt: PF登録情報を活動記録に連携
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: PF→活動記録の構想。書式や更新方式は未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

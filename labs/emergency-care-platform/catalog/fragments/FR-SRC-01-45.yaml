@@ -4,6 +4,6 @@ source: SRC-01
 pdfPage: 45
 printedPage: '45'
 location: SRC-01 PDF 45ページ 考察・将来の対応方針
-disposition: future
-review: inventory
-reason: 実証の背景・結果・意見と将来案。現行の必須仕様へ自動昇格させない。細目の読み合わせを継続する。
+disposition: reference
+review: reviewed
+reason: DEC-33で第4章のこのページを4項目へ分解した。現行の明記・観察・未採用の将来案を各FR-REPORT/RAで区別する。ページ全体を将来案や現行仕様に一括分類しない。

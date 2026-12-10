@@ -1,0 +1,19 @@
+id: RA-P47-03
+title: 手作業の応需情報・引継ぎ・帰署後業務
+pdfPage: 47
+order: 3
+source: FR-REPORT-P47-03
+location: 第4章 PDF/紙面47ページ 左 搬送調整から病院収容後までの業務
+part: 左 搬送調整から病院収容後までの業務
+kind: observation
+excerpt: 応需情報は消防が手入力で作成し提供／搬送票の手渡しと手書きの署名／手書きの活動記録をもとに活動報告書、事後検証票を作成
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R151
+proposalGroup: []
+decisions: []
+interpretation: 実証時の業務文脈。帳票仕様・署名要件・搬送処理を現在のモデルへ推定追加しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

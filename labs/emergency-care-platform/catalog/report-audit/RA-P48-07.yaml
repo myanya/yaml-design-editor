@@ -1,0 +1,20 @@
+id: RA-P48-07
+title: 公的認証基盤との連携と権限管理
+pdfPage: 48
+order: 7
+source: FR-REPORT-P48-07
+location: 第4章 PDF/紙面48ページ 右 PFへのログイン・箇条書き1と図
+part: 右 PFへのログイン・箇条書き1と図
+kind: future
+excerpt: マイナンバーカードやHPKIカードを利用した認証／各機関の利用者情報・権限管理(特に人事異動時等)にも留意
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 認証方式・利用者管理の検討案。各カードを所有物認証として接続済みとは扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

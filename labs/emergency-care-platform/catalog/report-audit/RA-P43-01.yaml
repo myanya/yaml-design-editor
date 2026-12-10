@@ -1,0 +1,18 @@
+id: RA-P43-01
+title: 第4章の扉
+pdfPage: 43
+order: 1
+source: FR-REPORT-P43-01
+location: 第4章 PDF/紙面43ページ 章扉
+part: 章扉
+kind: context
+excerpt: 4．モデル事業の実施結果を踏まえた考察
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 章の範囲を示す索引。本文の仕様や将来案ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

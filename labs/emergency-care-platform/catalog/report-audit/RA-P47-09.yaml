@@ -1,0 +1,19 @@
+id: RA-P47-09
+title: AI音声入力補助
+pdfPage: 47
+order: 9
+source: FR-REPORT-P47-09
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き5
+part: 右 仕様改善の箇条書き5
+kind: future
+excerpt: AI音声入力補助機能追加
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 入力補助の提案。AIによる医療判断・自動確定・採用サービスは未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

@@ -1,0 +1,19 @@
+id: RA-P49-05
+title: モデル事業の参加規模と提供体制
+pdfPage: 49
+order: 5
+source: FR-REPORT-P49-05
+location: 第4章 PDF/紙面49ページ 体制・Step0の利用者／サービス提供者
+part: 体制・Step0の利用者／サービス提供者
+kind: observation
+excerpt: 1都道府県／2自治体／2消防機関（29隊）／8医療機関／厚生労働省（モデル事業の委託事業者）
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-N02
+proposalGroup: []
+decisions: []
+interpretation: 報告された参加規模。仕様書案の35救急隊という想定規模と別の数であり、性能試験の最大値を29に変更しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

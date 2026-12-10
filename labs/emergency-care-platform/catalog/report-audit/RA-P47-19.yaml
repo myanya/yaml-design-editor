@@ -1,0 +1,19 @@
+id: RA-P47-19
+title: プリンタへの帳票出力
+pdfPage: 47
+order: 19
+source: FR-REPORT-P47-19
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・プリンタへの帳票出力
+part: 右 周辺システム連携図・プリンタへの帳票出力
+kind: future
+excerpt: PF登録情報をプリンタに連携し、帳票出力
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: PF→プリンタの構想。帳票項目・保管・廃棄規則は未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

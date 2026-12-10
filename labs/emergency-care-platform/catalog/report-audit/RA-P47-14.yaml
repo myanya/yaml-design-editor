@@ -1,0 +1,19 @@
+id: RA-P47-14
+title: マイナ救急からの情報連携
+pdfPage: 47
+order: 14
+source: FR-REPORT-P47-14
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・マイナ救急からの情報連携
+part: 右 周辺システム連携図・マイナ救急からの情報連携
+kind: future
+excerpt: マイナ救急で取得した情報をPFに連携
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: マイナ救急→PFの構想。本人確認・提供条件・APIは未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

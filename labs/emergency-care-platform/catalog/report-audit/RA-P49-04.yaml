@@ -1,0 +1,21 @@
+id: RA-P49-04
+title: 認証・端末改善の段階
+pdfPage: 49
+order: 4
+source: FR-REPORT-P49-04
+location: 第4章 PDF/紙面49ページ スケジュール・ルール等行
+part: スケジュール・ルール等行
+kind: future
+excerpt: 生体認証に対応した端末の利用／PFログインへの生体認証の活用／サポートする端末の拡大／さらなる利便性向上の検討
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+- SPEC-R67
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 将来案。現行二要素認証を変更しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

@@ -1,0 +1,19 @@
+id: RA-P47-12
+title: 帰署後業務へのデータ取得
+pdfPage: 47
+order: 12
+source: FR-REPORT-P47-12
+location: 第4章 PDF/紙面47ページ 右 帰署後業務
+part: 右 帰署後業務
+kind: future
+excerpt: 帰署後業務(活動報告作成、事後検証票作成)に必要な情報をPFから取得
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 連携の目的を保持する。共有項目・同意・保存期間・帳票の確定仕様は未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

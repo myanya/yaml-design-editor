@@ -28,6 +28,13 @@ steps:
     - FA-P03-04
     - GA-P03-01
     - GA-P03-02
+    - RA-P44-07
+    - RA-P44-08
+    - RA-P47-05
+    - RA-P48-03
+    - RA-P48-07
+    - RA-P48-08
+    - RA-P49-04
 - id: CHECK-AU-002
   title: 状態別の入口とホームを既存の代替一覧へ対応づける
   source: assurance/tests/suites/access-contracts.yaml

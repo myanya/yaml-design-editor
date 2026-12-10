@@ -1,0 +1,19 @@
+id: RA-P47-21
+title: 事後検証票の共有
+pdfPage: 47
+order: 21
+source: FR-REPORT-P47-21
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・事後検証票の共有
+part: 右 周辺システム連携図・事後検証票の共有
+kind: future
+excerpt: PFを介して事後検証票を共有
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: PFを介した共有の構想。一方向の自動転記や編集権限を図から断定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

@@ -1,0 +1,19 @@
+id: RA-P49-07
+title: 将来のサービス提供者の候補
+pdfPage: 49
+order: 7
+source: FR-REPORT-P49-07
+location: 第4章 PDF/紙面49ページ 体制・サービス提供者行 Step1／Step2
+part: 体制・サービス提供者行 Step1／Step2
+kind: future
+excerpt: 利用者が選定したサービス提供者（国の補助金等を活用）／利用者が選定したサービス提供者 または 国が調達したサービス提供者
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 選定主体の候補。今回の調達・契約・費用負担が確定したとは扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

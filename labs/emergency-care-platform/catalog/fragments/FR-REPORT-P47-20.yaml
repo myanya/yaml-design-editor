@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-20
+title: 活動報告作成システムへの連携
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・活動報告作成システムへの連携
+disposition: future
+review: reviewed
+reason: PF→活動報告の構想。提出先・様式・確定手順は未指定。
+excerpt: PF登録情報を活動報告作成システムに連携
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

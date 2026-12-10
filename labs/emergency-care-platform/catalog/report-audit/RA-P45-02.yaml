@@ -1,0 +1,19 @@
+id: RA-P45-02
+title: 先導事業から全国展開への方針
+pdfPage: 45
+order: 2
+source: FR-REPORT-P45-02
+location: 第4章 PDF/紙面45ページ 表 スケジュール行・対応方針／将来像
+part: 表 スケジュール行・対応方針／将来像
+kind: future
+excerpt: 国からの補助も活用しながら事業推進の加速／モデル実証よりも利用者を増やした先導的事業／統合or連携／できるだけ早いプラットフォームの全国展開
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 段階と方向性を記録する。全国展開の期限・予算・採用方式は指定されていない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

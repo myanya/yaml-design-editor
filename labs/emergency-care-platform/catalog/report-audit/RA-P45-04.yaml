@@ -1,0 +1,19 @@
+id: RA-P45-04
+title: 地域からの段階展開と都道府県をまたぐ検証
+pdfPage: 45
+order: 4
+source: FR-REPORT-P45-04
+location: 第4章 PDF/紙面45ページ 表 体制行・対応方針／将来像
+part: 表 体制行・対応方針／将来像
+kind: future
+excerpt: 事業実施体制や合計形成プロセスを明確にした事業／複数都道府県をまたぐ／地域に関わらず切れ目のない患者受入体制
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 原表の「合計形成」の表記を保持し、文脈は合意形成と解釈する。具体的な地域・担当・開始日は未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

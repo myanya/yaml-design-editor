@@ -1,0 +1,21 @@
+id: RA-P44-03
+title: 通知先の重点化と院内情報共有
+pdfPage: 44
+order: 3
+source: FR-REPORT-P44-03
+location: 第4章 PDF/紙面44ページ 表 業務行・考えられる対応方針／将来的な目指す姿
+part: 表 業務行・考えられる対応方針／将来的な目指す姿
+kind: future
+excerpt: 特に受入確度の高い病院(かかりつけ医、出動場所からの距離、輪番担当病院等)に対して、新規患者登録時に通知する／PFの患者情報を紙出力、またはPF上にて応需情報等を確認可能なダッシュボード
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R27
+- SPEC-R154
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 候補と将来像。受入確度の算出式や医療圏通知の置換、応需一覧の現行実装を意味しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

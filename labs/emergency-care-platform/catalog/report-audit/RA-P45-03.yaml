@@ -1,0 +1,19 @@
+id: RA-P45-03
+title: 地域での合意と非参加医療機関への搬送
+pdfPage: 45
+order: 3
+source: FR-REPORT-P45-03
+location: 第4章 PDF/紙面45ページ 表 体制行・検討課題
+part: 表 体制行・検討課題
+kind: observation
+excerpt: 全国一斉の運用開始は混乱が生じる／多くのステークホルダの合意形成／実証参加していない医療機関への搬送も発生
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R151
+proposalGroup: []
+decisions: []
+interpretation: 報告された状況と懸念。実搬送先の決定や参加外へのデータ開示を自動化しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

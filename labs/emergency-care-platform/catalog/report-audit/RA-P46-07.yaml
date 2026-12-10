@@ -1,0 +1,18 @@
+id: RA-P46-07
+title: 現状と将来の記法
+pdfPage: 46
+order: 7
+source: FR-REPORT-P46-07
+location: 第4章 PDF/紙面46ページ 左右の図の番号①②・回答なし／○×・架電／登録の矢印
+part: 左右の図の番号①②・回答なし／○×・架電／登録の矢印
+kind: context
+excerpt: 本実証事業の状況／将来的な目指す姿・対応方針／(回答なし)／○(受入可能)／×(受入不可)
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 番号は説明の対応であり業務IDではない。図の病院数を施設数の制約にしない。左右を同じ現行フローに合成しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

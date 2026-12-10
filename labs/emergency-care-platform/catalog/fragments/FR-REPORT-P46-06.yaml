@@ -1,0 +1,11 @@
+id: FR-REPORT-P46-06
+title: 軽い処理とシンプルなUI
+source: SRC-01
+pdfPage: 46
+printedPage: '46'
+location: 第4章 PDF/紙面46ページ 右 図中の注記／対応方針②
+disposition: future
+review: reviewed
+reason: 方向性。具体的な通信条件・性能閾値・操作数の受入値はここから導出しない。
+excerpt: 通信環境に関わらず使いやすいように重たい処理・機能は極力避ける／直感的に操作可能なシンプルなUI
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

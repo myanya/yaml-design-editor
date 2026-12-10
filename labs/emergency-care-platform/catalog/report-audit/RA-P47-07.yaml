@@ -1,0 +1,19 @@
+id: RA-P47-07
+title: 受入判断に必要な入力項目の追加案
+pdfPage: 47
+order: 7
+source: FR-REPORT-P47-07
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き3
+part: 右 仕様改善の箇条書き3
+kind: future
+excerpt: 受入判断に必要な項目追加(重症度、かかりつけ医、酸素投与前後SpO2、個人情報等)
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 候補項目を保存する。必須、選択肢、医学的閾値、個人情報の開示範囲は決めない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

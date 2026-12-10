@@ -1,0 +1,19 @@
+id: RA-P49-02
+title: 業務改善の段階
+pdfPage: 49
+order: 2
+source: FR-REPORT-P49-02
+location: 第4章 PDF/紙面49ページ スケジュール・業務行
+part: スケジュール・業務行
+kind: future
+excerpt: 応需状況を拠り所とした搬送調整／紙等のメモに頼らない院内での情報共有／応需状況一覧の範囲を拡大／先導的事業の仕組みに極力集約
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 段階ごとの将来像。応需状況を使う自動割当規則は書かれていない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

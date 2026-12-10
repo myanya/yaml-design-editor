@@ -1,0 +1,18 @@
+id: RA-P48-05
+title: 連続照会時の認証負担
+pdfPage: 48
+order: 5
+source: FR-REPORT-P48-05
+location: 第4章 PDF/紙面48ページ 左 上下の考察文／冒頭要約
+part: 左 上下の考察文／冒頭要約
+kind: observation
+excerpt: 特に受入照会が連続する際は医療機関側にとっての負担感が大きく／受入照会時間を短縮できない一因
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 報告書の考察。今回の実測や認証解除の許可として扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

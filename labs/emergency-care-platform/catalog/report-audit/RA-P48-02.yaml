@@ -1,0 +1,19 @@
+id: RA-P48-02
+title: 実証中の端末設定変更
+pdfPage: 48
+order: 2
+source: FR-REPORT-P48-02
+location: 第4章 PDF/紙面48ページ 左 端末ロック解除・吹き出し
+part: 左 端末ロック解除・吹き出し
+kind: observation
+excerpt: 実証期間中に現場からのフィードバックを受けて、極力端末ロック解除(パスコード入力)が求められないように端末の設定を変更
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R67
+proposalGroup: []
+decisions: []
+interpretation: 変更の実績は報告されているが値・手順・無効化の有無は不明。自動ロック廃止を現行条件にしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

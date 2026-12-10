@@ -1,0 +1,11 @@
+id: FR-REPORT-P46-07
+title: 現状と将来の記法
+source: SRC-01
+pdfPage: 46
+printedPage: '46'
+location: 第4章 PDF/紙面46ページ 左右の図の番号①②・回答なし／○×・架電／登録の矢印
+disposition: reference
+review: reviewed
+reason: 番号は説明の対応であり業務IDではない。図の病院数を施設数の制約にしない。左右を同じ現行フローに合成しない。
+excerpt: 本実証事業の状況／将来的な目指す姿・対応方針／(回答なし)／○(受入可能)／×(受入不可)
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

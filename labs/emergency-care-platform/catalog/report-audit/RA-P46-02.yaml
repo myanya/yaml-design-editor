@@ -1,0 +1,18 @@
+id: RA-P46-02
+title: 院内共有と受入準備の手書きメモ
+pdfPage: 46
+order: 2
+source: FR-REPORT-P46-02
+location: 第4章 PDF/紙面46ページ 左 本実証事業の状況・②／図下段
+part: 左 本実証事業の状況・②／図下段
+kind: observation
+excerpt: 口頭伝達、または手書きメモ／医師による受入判断／医師・看護師による受入準備(電子カルテ作成等)／事務スタッフによる応需情報等集計
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 実証時の人の業務。これらの役割や作業を現在のYDEが実行しているとは扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

@@ -1,0 +1,19 @@
+id: RA-P44-06
+title: 全搬送事案と連携の中心としての将来像
+pdfPage: 44
+order: 6
+source: FR-REPORT-P44-06
+location: 第4章 PDF/紙面44ページ 表 システム行・将来的な目指す姿
+part: 表 システム行・将来的な目指す姿
+kind: future
+excerpt: 全ての救急搬送事案(重症患者の搬送、開業医等への搬送を含む全ての二次・三次救急搬送、各消防の管轄域外への搬送事案等を含む)／PFが中心(ハブ)となって各システムと連携
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 目指す対象範囲。現在の試作に全搬送・全域での運用実績があるとは扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

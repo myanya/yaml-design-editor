@@ -3,7 +3,7 @@ title: 本人確認とアクセス制御
 kind: security
 impact: 利用者の本人性・所属、電話合意の事実、医療機関・管理者のアクセス権を担保する。
 alternative: 医療機関ID・電話合意の申告とビューの絞り込みで業務上の分岐を確認する。
-remaining: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。 ログイン状態による入口と共通ログアウトを追加照合したが、二要素認証とセッション失効は未接続。 医療機関が救急隊の入力内容を変更できないことも全編集経路で未確認。 DEC-23でSPEC-R136・SPEC-R144・SPEC-R146へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。
+remaining: ファイル・CLI・任意の病院IDを使う経路は制限しない。認証・認可・通話の実在を担保できない。 ログイン状態による入口と共通ログアウトを追加照合したが、二要素認証とセッション失効は未接続。 医療機関が救急隊の入力内容を変更できないことも全編集経路で未確認。 DEC-23でSPEC-R136・SPEC-R144・SPEC-R146へ接続した。対応づけは専用画面・通知本文・外部接続・紙運用の充足や実行済みを意味しない。 救急隊側からの受入確定登録の禁止（SPEC-R159）も、役割による認可が未接続。
 owner: 依頼者・後続設計担当
 revisit: 生成アプリの認証・認可方式と電話確認の運用を決定するとき
 specifications:
@@ -29,6 +29,7 @@ specifications:
 - SPEC-R144
 - SPEC-R146
 - SPEC-R152
+- SPEC-R159
 causes:
 - external-platform
 handling: alternative-model
@@ -44,5 +45,6 @@ basis:
 - assurance/decisions/DEC-21.yaml
 - assurance/decisions/DEC-23.yaml
 - assurance/decisions/DEC-31.yaml
+- assurance/decisions/DEC-33.yaml
 confirmation: 医療機関/管理者の二要素認証と役割別の許可・拒否を、UI・API・画像の直接参照を含めて検証する。管理者の例外閲覧は承認と監査を確認する。 REVIEW-21/128/134で認証の両要素、入口の状態、ログアウトと直接参照の認可を区別して確認する。 REVIEW-152で簡易ガイドから追加した条件を確認する。
 nextAction: 役割・経路・データごとの権限表と、例外閲覧の承認者を決める。

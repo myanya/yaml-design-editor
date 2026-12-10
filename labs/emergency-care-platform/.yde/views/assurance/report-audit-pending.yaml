@@ -1,0 +1,88 @@
+id: report-audit-pending
+name: 報告書の詳細判断待ち
+description: 第4章43〜49ページの59監査項目。現行条件3・詳細判断待ち1・将来案37・観察/参考18。資料の取り込みと実装・実運用の判定を分ける。報告書全49ページの照合完了ではない。
+rows:
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  - edge:
+      via: decisions
+  - node:
+      entity: decision
+      bind: d
+  where:
+  - of: x
+    path: disposition
+    equals: unclear
+  rowKey: x
+columns:
+- label: PDFページ
+  path: pdfPage
+  schemaId: report-audit
+  of: x
+- label: ページ内の監査番号
+  path: order
+  schemaId: report-audit
+  of: x
+- label: 報告書の出典
+  path: source
+  schemaId: report-audit
+  of: x
+- label: 資料内の位置
+  path: location
+  schemaId: report-audit
+  of: x
+- label: 左右・表の欄・図注
+  path: part
+  schemaId: report-audit
+  of: x
+- label: 記載の種類
+  path: kind
+  schemaId: report-audit
+  of: x
+- label: 原文の抜粋
+  path: excerpt
+  schemaId: report-audit
+  of: x
+- label: 取り込みの処置
+  path: disposition
+  schemaId: report-audit
+  of: x
+- label: 対応する現行の末端仕様
+  path: specifications
+  schemaId: report-audit
+  of: x
+- label: 比較する仕様（採用・充足の根拠ではない）
+  path: relatedSpecifications
+  schemaId: report-audit
+  of: x
+- label: 将来案の目録
+  path: proposalGroup
+  schemaId: report-audit
+  of: x
+- label: 残る判断
+  path: decisions
+  schemaId: report-audit
+  of: x
+- label: 解釈と処置理由
+  path: interpretation
+  schemaId: report-audit
+  of: x
+- label: 担当
+  path: owner
+  schemaId: report-audit
+  of: x
+- label: 次の確認
+  path: nextAction
+  schemaId: report-audit
+  of: x
+- label: 判断ID
+  of: d
+  path: id
+- label: 判断する内容
+  of: d
+  path: question
+- label: 判断の担当
+  of: d
+  path: owner

@@ -1,0 +1,11 @@
+id: FR-REPORT-P46-04
+title: 受入確度に応じた通知先の選択
+source: SRC-01
+pdfPage: 46
+printedPage: '46'
+location: 第4章 PDF/紙面46ページ 右 将来的な目指す姿・対応方針①／緑の通知矢印
+disposition: future
+review: reviewed
+reason: 現行の医療圏別通知との相違を残す。優先度の算出や自動選定は未採用。
+excerpt: 受入確度の高い医療機関に対してのみ「PFへの新規患者登録」を通知／「受入可能」と回答した病院に受入照会
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

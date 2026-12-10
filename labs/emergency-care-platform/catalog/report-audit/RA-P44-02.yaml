@@ -1,0 +1,19 @@
+id: RA-P44-02
+title: 回答と院内メモに関する課題
+pdfPage: 44
+order: 2
+source: FR-REPORT-P44-02
+location: 第4章 PDF/紙面44ページ 表 業務行・検討課題
+part: 表 業務行・検討課題
+kind: observation
+excerpt: 継続的なPFへの新規登録患者の監視やPF情報のみでの受入可否の判断は難しい／手書きメモが必要
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R154
+proposalGroup: []
+decisions: []
+interpretation: 実証時の課題を保持する。全患者への回答義務や、電話照会を廃止する条件にはしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

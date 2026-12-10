@@ -1,6 +1,6 @@
 id: TEST-GAPS
 title: 差異の理由・代替・再評価計画
-description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画82件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
+description: 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画84件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-G-001
@@ -412,6 +412,10 @@ steps:
       spec: SPEC-R156
     - gap: GAP-03
       spec: SPEC-R157
+    - gap: GAP-11
+      spec: SPEC-R158
+    - gap: GAP-01
+      spec: SPEC-R159
   project:
     pairs:
       $each: current.rows
@@ -461,19 +465,19 @@ steps:
   sameFiles:
   - output/gap-response-plan.md
 - id: CHECK-G-006
-  title: 154評価と既存148判定・39実行を区別する
+  title: 156評価と既存154判定・39実行を区別する
   source: assurance/tests/suites/gap-management.yaml
   command: view
   args:
   - conformance
   checks:
-  - title: 全154評価
+  - title: 全156評価
     path:
     - current
     - ids
     operator: count
-    expected: 154
-  - title: 既存の未実行と追加6件を維持
+    expected: 156
+  - title: 追加2件も未実行として保持
     path:
     - projected
     - unexecuted
@@ -594,6 +598,8 @@ steps:
     - AS-R155
     - AS-R156
     - AS-R157
+    - AS-R158
+    - AS-R159
   - title: 既存148判定を維持し追加6件は未充足5・保留1
     path:
     - projected
@@ -907,6 +913,10 @@ steps:
     - id: AS-R156
       result: unfulfilled
     - id: AS-R157
+      result: unfulfilled
+    - id: AS-R158
+      result: unfulfilled
+    - id: AS-R159
       result: unfulfilled
   project:
     unexecuted:
@@ -1256,6 +1266,8 @@ steps:
     - REVIEW-155
     - REVIEW-156
     - REVIEW-157
+    - REVIEW-158
+    - REVIEW-159
 - id: CHECK-G-018
   title: 仕様から人による確認計画を逆引き
   source: assurance/tests/suites/gap-management.yaml

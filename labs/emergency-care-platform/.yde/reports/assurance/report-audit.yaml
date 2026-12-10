@@ -1,0 +1,91 @@
+id: report-audit-report
+name: 報告書第4章の現状・将来案の照合
+build:
+  rows:
+    $each:
+      $view: report-audits
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      pdfPage:
+        $copy: values.PDFページ
+      order:
+        $copy: values.ページ内の監査番号
+      source:
+        $copy: values.報告書の出典
+      location:
+        $copy: values.資料内の位置
+      part:
+        $copy: values.左右・表の欄・図注
+      kind:
+        $map:
+          $copy: values.記載の種類
+        $using:
+          current: 実証時の動作
+          future: 改善・将来の提案
+          observation: 実証の観察・考察
+          context: 見出し・記法・参考
+      excerpt:
+        $copy: values.原文の抜粋
+      disposition:
+        $map:
+          $copy: values.取り込みの処置
+        $using:
+          mapped: 現行仕様へ対応（充足とは別）
+          unclear: 既知条件へ対応・詳細判断待ち
+          future: 将来案として保持（未採用）
+          context: 観察・参考として保持
+      specifications:
+        $each: values.対応する現行の末端仕様
+        $build:
+          id:
+            $copy: .
+      relatedSpecifications:
+        $each: values.比較する仕様（採用・充足の根拠ではない）
+        $build:
+          id:
+            $copy: .
+      proposalGroup:
+        $each: values.将来案の目録
+        $build:
+          id:
+            $copy: .
+      decisions:
+        $each: values.残る判断
+        $build:
+          id:
+            $copy: .
+      interpretation:
+        $copy: values.解釈と処置理由
+      owner:
+        $copy: values.担当
+      nextAction:
+        $copy: values.次の確認
+  matches:
+    $each:
+      $view: report-audit-specifications
+    $build:
+      context:
+        $copy: values.報告書の監査項目
+      spec:
+        $copy: values.仕様
+      acceptance:
+        $copy: values.受入条件
+      assessment:
+        $copy: values.評価
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+          out-of-scope: 対象外
+      executed:
+        $copy: values.実行済み
+template: report-audit.md
+output: output/report-audit.md

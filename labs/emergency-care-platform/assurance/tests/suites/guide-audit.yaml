@@ -237,6 +237,7 @@ steps:
     expected:
     - REVIEW-153
     - GA-P01-08
+    - RA-P47-06
 - id: CHECK-GA-006
   title: 簡易ガイドの取り込み点検ダッシュボードを解決
   source: assurance/tests/suites/guide-audit.yaml

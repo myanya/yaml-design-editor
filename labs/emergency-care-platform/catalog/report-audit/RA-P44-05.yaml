@@ -1,0 +1,19 @@
+id: RA-P44-05
+title: 入力支援と他業務への利用
+pdfPage: 44
+order: 5
+source: FR-REPORT-P44-05
+location: 第4章 PDF/紙面44ページ 表 システム行・考えられる対応方針
+part: 表 システム行・考えられる対応方針
+kind: future
+excerpt: AIを利用した入力補助機能、医療用語への優先的予測変換機能／各システムのデータをそのまま転記しても問題ないのか等
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 提案された機能と運用確認。AIによる医療判断や自動転記の承認を意味しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

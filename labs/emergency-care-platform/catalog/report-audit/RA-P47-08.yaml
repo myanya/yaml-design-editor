@@ -1,0 +1,19 @@
+id: RA-P47-08
+title: 重症時の簡易入力画面
+pdfPage: 47
+order: 8
+source: FR-REPORT-P47-08
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き4／緊急・通常の画面例
+part: 右 仕様改善の箇条書き4／緊急・通常の画面例
+kind: future
+excerpt: 重症患者搬送事案用の簡易登録画面追加
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 将来の画面案。緊急/通常の選択を現行入力値やトリアージの判断規則にしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

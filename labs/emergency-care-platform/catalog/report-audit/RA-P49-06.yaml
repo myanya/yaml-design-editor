@@ -1,0 +1,19 @@
+id: RA-P49-06
+title: 都道府県をまたぐ先導事業と全国の利用者
+pdfPage: 49
+order: 6
+source: FR-REPORT-P49-06
+location: 第4章 PDF/紙面49ページ 体制・利用者行 Step1／Step2
+part: 体制・利用者行 Step1／Step2
+kind: future
+excerpt: 複数都道府県／都道府県またぎの搬送調整／全都道府県／先導的事業の参加者が知見の共有等により展開をサポート
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 全国への対象拡大構想。現在のモデルの運用範囲・参照権限にしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

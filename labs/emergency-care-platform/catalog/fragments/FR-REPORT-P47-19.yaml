@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-19
+title: プリンタへの帳票出力
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・プリンタへの帳票出力
+disposition: future
+review: reviewed
+reason: PF→プリンタの構想。帳票項目・保管・廃棄規則は未指定。
+excerpt: PF登録情報をプリンタに連携し、帳票出力
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

@@ -1,0 +1,20 @@
+id: RA-P44-07
+title: 認証作業の負荷
+pdfPage: 44
+order: 7
+source: FR-REPORT-P44-07
+location: 第4章 PDF/紙面44ページ 表 ルール等行・検討課題
+part: 表 ルール等行・検討課題
+kind: observation
+excerpt: パスコードによる端末ロック解除やPFへの二要素認証によるログインが必須／ログイン作業にかかる負荷低減が必要
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+- SPEC-R67
+proposalGroup: []
+decisions: []
+interpretation: 現状認証の詳細は48ページで照合する。ここは負荷の考察として保持する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

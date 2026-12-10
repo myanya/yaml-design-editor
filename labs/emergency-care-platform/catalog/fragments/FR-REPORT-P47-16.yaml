@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-16
+title: 救急搬送票作成システムへの連携
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・救急搬送票作成システムへの連携
+disposition: future
+review: reviewed
+reason: PF→搬送票の構想。帳票仕様を捏造しない。
+excerpt: PF登録情報を搬送票作成システムに連携
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

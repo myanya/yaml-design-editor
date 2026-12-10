@@ -1,0 +1,60 @@
+id: report-audit-specifications
+name: 報告書の現行条件と実装判定
+description: 第4章43〜49ページの59監査項目。現行条件3・詳細判断待ち1・将来案37・観察/参考18。資料の取り込みと実装・実運用の判定を分ける。報告書全49ページの照合完了ではない。
+rows:
+  match:
+  - node:
+      entity: report-audit
+      bind: c
+  - edge:
+      relation: report-audit-specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+columns:
+- label: 報告書の監査項目
+  of: c
+  path: id
+- label: PDFページ
+  of: c
+  path: pdfPage
+- label: 原文の抜粋
+  of: c
+  path: excerpt
+- label: 処置
+  of: c
+  path: disposition
+- label: 報告書の出典
+  of: c
+  path: source
+- label: 対応理由
+  of: c
+  path: interpretation
+- label: 判断待ち
+  of: c
+  path: decisions
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

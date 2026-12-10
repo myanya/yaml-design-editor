@@ -1,0 +1,11 @@
+id: AS-R159
+title: 救急隊による受入確定登録の禁止
+specification: SPEC-R159
+baseline: DEC-01
+result: unfulfilled
+executed: false
+model: []
+evidence: []
+gaps:
+- GAP-01
+rationale: 試作に救急隊・医療機関の本人性・役割による認可を接続していない。医療機関IDを操作パラメータへ指定することは認可ではない。台帳の検証を役割制限の確認実績へ転用しない。

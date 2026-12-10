@@ -1,0 +1,21 @@
+id: report-audit-dashboard
+name: 報告書の現状・将来案の点検
+kind: dashboard
+default: false
+description: 第4章43〜49ページの59監査項目。現行条件3・詳細判断待ち1・将来案37・観察/参考18。資料の取り込みと実装・実運用の判定を分ける。報告書全49ページの照合完了ではない。
+sections:
+- id: pending
+  label: 無操作後の再認証の判断待ち
+  view: report-audit-pending
+- id: current
+  label: 現行条件の対応と未実行の判定
+  view: report-audit-specifications
+- id: future
+  label: 採用していない改善案
+  view: report-audit-future
+- id: context
+  label: 実証の観察・参考
+  view: report-audit-context
+- id: all
+  label: 第4章の照合一覧
+  view: report-audits

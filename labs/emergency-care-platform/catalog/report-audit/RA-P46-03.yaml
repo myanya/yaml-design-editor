@@ -1,0 +1,18 @@
+id: RA-P46-03
+title: 通信と習熟度による負担
+pdfPage: 46
+order: 3
+source: FR-REPORT-P46-03
+location: 第4章 PDF/紙面46ページ 左 図中の注記
+part: 左 図中の注記
+kind: observation
+excerpt: 通信環境によっては、画面遷移が遅く使いづらい／特に夜間当直の時間帯等、利用者によってPF操作の習熟度に差がある
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 課題を記録し、固定の応答秒数や利用者教育の達成値を補わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。新たな根拠・採用合意が得られた場合に再評価する。
+review: DEC-33

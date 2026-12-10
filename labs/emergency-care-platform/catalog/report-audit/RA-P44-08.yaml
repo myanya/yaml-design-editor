@@ -1,0 +1,21 @@
+id: RA-P44-08
+title: 生体認証の検討と法規制遵守の将来像
+pdfPage: 44
+order: 8
+source: FR-REPORT-P44-08
+location: 第4章 PDF/紙面44ページ 表 ルール等行・考えられる対応方針／将来的な目指す姿
+part: 表 ルール等行・考えられる対応方針／将来的な目指す姿
+kind: future
+excerpt: 生体認証等の比較的効率的な端末ロック解除、ログイン方法を検討する／法規制等遵守と業務効率化の両立
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R21
+- SPEC-R67
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 認証変更の検討案であり、二要素認証の撤廃や法令適合の決定ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

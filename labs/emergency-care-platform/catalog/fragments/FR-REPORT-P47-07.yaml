@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-07
+title: 受入判断に必要な入力項目の追加案
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 仕様改善の箇条書き3
+disposition: future
+review: reviewed
+reason: 候補項目を保存する。必須、選択肢、医学的閾値、個人情報の開示範囲は決めない。
+excerpt: 受入判断に必要な項目追加(重症度、かかりつけ医、酸素投与前後SpO2、個人情報等)
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

@@ -1,0 +1,20 @@
+id: RA-P44-04
+title: 仕様改善・外部連携・継続コスト
+pdfPage: 44
+order: 4
+source: FR-REPORT-P44-04
+location: 第4章 PDF/紙面44ページ 表 システム行・観点／検討課題
+part: 表 システム行・観点／検討課題
+kind: future
+excerpt: 重症患者の搬送事案でのPF利用、個人情報を含む受入判断に必要な項目追加、登録済患者情報の修正機能、応需情報一覧の掲載／外部連携。また既存システムとの使い分け／コスト負担の検討
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R152
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 検討対象。現行の登録後変更禁止を上書きせず、情報項目やコスト額も新たに確定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

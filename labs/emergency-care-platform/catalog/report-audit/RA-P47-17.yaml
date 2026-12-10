@@ -1,0 +1,19 @@
+id: RA-P47-17
+title: チャットアプリへの情報連携
+pdfPage: 47
+order: 17
+source: FR-REPORT-P47-17
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・チャットアプリへの情報連携
+part: 右 周辺システム連携図・チャットアプリへの情報連携
+kind: future
+excerpt: 医療機関内、または救急隊/医療機関の間の情報共有のため、PF登録情報をチャットアプリに連携
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: PF→チャットの構想。Join/LINE WORKSは例示で、送信先・認可は未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

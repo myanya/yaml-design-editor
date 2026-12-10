@@ -1,0 +1,19 @@
+id: RA-P49-03
+title: システム改善とAPIの段階
+pdfPage: 49
+order: 3
+source: FR-REPORT-P49-03
+location: 第4章 PDF/紙面49ページ スケジュール・システム行
+part: スケジュール・システム行
+kind: future
+excerpt: モデル事業PF仕様の改善、実装、運用／連携API整備、周辺システム整理・連携／システムの在り方(EMIS連携等)の検討／連携or統合
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 将来の整備方針。API形式、対象版、統合方式は未指定。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

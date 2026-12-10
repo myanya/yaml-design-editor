@@ -1,0 +1,20 @@
+id: RA-P47-11
+title: 患者引継ぎ時の電子署名
+pdfPage: 47
+order: 11
+source: FR-REPORT-P47-11
+location: 第4章 PDF/紙面47ページ 右 患者引継・サイン
+part: 右 患者引継・サイン
+kind: future
+excerpt: 患者引継時の署名を電子化し、PF上で完結
+disposition: future
+specifications: []
+relatedSpecifications:
+- SPEC-R151
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 署名手段・本人確認・保存・効力の設計は未定。現在の状態変更を電子署名に読み替えない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33

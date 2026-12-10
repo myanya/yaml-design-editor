@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-11
+title: 患者引継ぎ時の電子署名
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 患者引継・サイン
+disposition: future
+review: reviewed
+reason: 署名手段・本人確認・保存・効力の設計は未定。現在の状態変更を電子署名に読み替えない。
+excerpt: 患者引継時の署名を電子化し、PF上で完結
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

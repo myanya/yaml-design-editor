@@ -1,0 +1,11 @@
+id: FR-REPORT-P47-21
+title: 事後検証票の共有
+source: SRC-01
+pdfPage: 47
+printedPage: '47'
+location: 第4章 PDF/紙面47ページ 右 周辺システム連携図・事後検証票の共有
+disposition: future
+review: reviewed
+reason: PFを介した共有の構想。一方向の自動転記や編集権限を図から断定しない。
+excerpt: PFを介して事後検証票を共有
+notes: DEC-33。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。周辺文脈は監査項目と原PDFで確認する。

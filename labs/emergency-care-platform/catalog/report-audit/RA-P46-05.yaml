@@ -1,0 +1,19 @@
+id: RA-P46-05
+title: 複数端末・チャット・紙出力での院内共有
+pdfPage: 46
+order: 5
+source: FR-REPORT-P46-05
+location: 第4章 PDF/紙面46ページ 右 図下段の連携矢印と機器例
+part: 右 図下段の連携矢印と機器例
+kind: future
+excerpt: 複数端末利用(PC含む)、チャットアプリ連携等／PFデータを紙帳票に出力／Join／LINE WORKS
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 連携先・端末・出力の提案。製品名は図の例であり、購入や接続を決めたものではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 採用する場合は対象者・適用範囲・受入条件を別途合意し、現行仕様からの変更を記録する。
+review: DEC-33
