@@ -1,6 +1,8 @@
 id: messages-input
 name: 基本設計の生成入力（メッセージ）
-description: メッセージ定義のレコード（MSG-）を、1 ファイルまとめて読む。エラーと通知のメッセージは key で取得し、バリデーションメッセージは operation・input・check で取得する
+description: >-
+  メッセージ定義のレコード（MSG-）を、1 ファイルまとめて読む。詳細設計のメッセージ（変換定義 detail-messages）が、ここから 1 件ずつ、詳細設計のレコード（DMSG-）にする。
+  プログラム設計とアプリのレポートは、ここを読まない（詳細設計のメッセージを読むビュー detail-messages-input・detail-model-messages を読む。ステップ 6-5）
 rows:
   idPattern: SYS-basic-messages
   schemaIds:

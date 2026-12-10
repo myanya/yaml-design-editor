@@ -12,10 +12,11 @@
 | `controllers/` の入口と遷移 | 5 つの Controller、HTTP メソッド・URL・ハンドラ |
 | 一覧と詳細の読出し、`application-access.yaml` | 読出し Service、型付き Mapper 呼出し、物理列と表示項目の対応 |
 | `application-web-forms.yaml`・`application-web-bindings.yaml` | 入力保持、確認用メソッドと更新用メソッドの呼出し |
-| `session.yaml`・基本設計のメッセージ | 二重確定防止、完了の通知、業務エラー・404・500 の表示 |
+| `session.yaml`・`messages.yaml`（詳細設計のメッセージ） | 二重確定防止、完了の通知、業務エラー・404・500 の表示 |
 | デザイン台帳と `application-theme.yaml` | 業務画面とデザイン確認画面で共通に使う配色・文字・余白 |
 
-基本設計のメッセージ以外は `design/detail/final/` を起点とする。
+どれも `design/detail/final/` を起点とする（メッセージのキーとテキストも、詳細設計のメッセージ `design/detail/final/messages.yaml` から読む。基本設計のメッセージは読まない。ステップ 6-5）。
+処理フロー・Controller・一覧画面のレコードは、メッセージを基本設計の ID（`MSG-…`）で参照しているので、詳細設計のメッセージの導出元（`source`）で照合して、キーを取得する。
 これらを `application-web.yaml` にまとめ、画面と入口の対応、未対応のコンポーネント、読出しと列の対応を検査して保存する。
 レポートはこの保存値を使う。オーバーライドの適用や業務モデルの型解決を Web アプリの中で行わない。
 

@@ -1,0 +1,49 @@
+id: detail-messages
+name: 詳細設計項目一覧（メッセージ）
+description: >-
+  具体システムモデルの「メッセージ」（メッセージ設計）を、ID 付きレコードで作る（ADR-0042）。基本設計のメッセージ（MSG-）1 件を、
+  詳細設計のメッセージ 1 件（DMSG-）にし、導出元（source）を ID で参照する。レコードは、アプリが使う形を持つ:
+  画面に出すエラーと通知は、メッセージのリソースのキー（key）と文面（text）、入力バリデーションのメッセージは、文面と、
+  取得するのに使う操作（operation）・入力（input）・検査の種類（check）。プレースホルダの意味（holes）も、ここへ渡す。
+  プログラム設計（Service・Form・Controller と画面）とアプリのレポートは、基本設計のメッセージを読まず、このレコードだけを読む
+  （詳細設計のほかのレコードが持つ MSG-… の参照は、source で照合して解決する）。
+  入力は、基本設計のメッセージのレコードだけで、業務モデル・中間ファイルは読まない。
+  文面を変えるのは、基本設計の個別のオーバーライド（design/basic/inputs/decisions.yaml。対象 MSG-…、set の text）。詳細設計のオーバーライドは、受け付けない
+scope: design
+dependsOn:
+  - basic-messages
+  - detail-document-input-gate
+output: design/detail/final/messages.yaml
+input:
+  $view: messages-input
+  $one: true
+build:
+  documentId: SYS-detail-messages
+  holes:
+    $copy: values.record.holes
+  messages:
+    $each: values.record.messages
+    $build:
+      # ID は、導出元の ID の接頭辞を、詳細設計の接頭辞に替えたもの（MSG-<名前> → DMSG-<名前>）
+      id:
+        $format: DMSG-{name}
+        $with:
+          name:
+            $value:
+              extract:
+                - path: id
+                - ^MSG-(.*)$
+      source:
+        $copy: id
+      key:
+        $copy: key
+      kind:
+        $copy: kind
+      text:
+        $copy: text
+      operation:
+        $copy: operation
+      input:
+        $copy: input
+      check:
+        $copy: check

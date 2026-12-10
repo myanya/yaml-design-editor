@@ -89,12 +89,13 @@ class TodosServiceFoundationTest {
         val files = if (generator == "application-runtime-model") {
             listOf("design/detail/final/status/todo-lifecycle.yaml", "design/detail/final/error-handling.yaml")
         } else {
-            // 処理フローは、Mapper のメソッド・メッセージ・状態の定数を ID で参照するので、参照先のレコードも入力にする
+            // 処理フローは、Mapper のメソッド・メッセージ・状態の定数を ID で参照するので、参照先のレコードも入力にする。
+            // メッセージは、基本設計のメッセージではなく、詳細設計のメッセージ（導出元で照合する）だけを入力にする
             listOf("processes", "table-access", "status").flatMap { directory ->
                 Files.list(sample.resolve("design/detail/final/$directory")).use { paths ->
                     paths.map { "design/detail/final/$directory/${it.fileName}" }.toList()
                 }
-            } + "design/program/final/application-access.yaml" + "design/basic/final/messages.yaml"
+            } + "design/program/final/application-access.yaml" + "design/detail/final/messages.yaml"
         }
         files.forEach { put(input, it, raw(input.read(DocumentId(it))!!.text)) }
         val definition = TodosSysdevFiles.definition(sample, "transforms", generator)

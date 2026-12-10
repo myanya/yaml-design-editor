@@ -98,8 +98,18 @@
 - `design/basic/final/errors.yaml`（エラー定義）と `messages.yaml`（メッセージ定義）は、ID 付きレコードのリストです。変換定義は `basic-errors`・`basic-messages` の各 1 本で、入力は基本設計のレコード（操作・制約・一覧の検索条件・エンティティ・画面）だけです（業務モデルは読まない）。
   - エラーケース `ERR-<操作>.<名前>` は、エラー種別 `ERK-`・操作 `ACT-`・原因（`ENT-`・`FLD-`・`TRN-`・`PRE-`・`RUL-`・`SCR-`）・メッセージ `MSG-` を ID で参照します。入力値が原因の制約違反は、その入力パラメータ `PRM-` も参照します。
   - メッセージ `MSG-<キー>` は、テキストの生成元を `source` で参照します。バリデーションメッセージ（`MSG-input.<操作>.<入力>.<チェック>`）は、キーを持たず、操作・入力パラメータ・チェックの種類で持ちます。メッセージキー（`validation.NotNull.addCategoryForm.name` のように Form クラス名と Bean Validation のコードを含む）は、Form のプログラム設計（`application-web-forms` の `validationMessages`）が組み立てます。
-  - アプリに埋め込むメッセージカタログ（`web-model.json` の `messages`）は、Web のプログラム設計（`application-web`）がキーとテキストだけを出力します。
+  - アプリに埋め込むメッセージカタログ（`web-model.json` の `messages`）は、Web のプログラム設計（`application-web`）がキーとテキストだけを出力します（詳細設計のメッセージから読みます。下の項）。
   - 基本設計のレコードへのオーバーライド（個別のオーバーライド）は `design/basic/inputs/decisions.yaml` の 1 ファイルに「対象の ID と `set`」で書きます（ID は `BDEC-`）。メッセージ（`MSG-`）で置き換えられるのはテキスト（`text`）です。操作・画面・エンティティへのオーバーライドも、同じ一覧に書きます（ステップ 6-2 で、ここへまとめました）。
+- `design/detail/final/messages.yaml`（詳細設計のメッセージ。メッセージ設計）は、基本設計のメッセージ（`MSG-`）1 件を 1 レコード（`DMSG-<MSG- の後ろ>`）にした一覧です（ステップ 6-5。変換定義 `detail-messages`、スキーマ `detail-message-list`）。
+  導出元（`source`）を ID で参照し、プログラム設計が使う項目（エラーと通知は `key`・`kind`・`text`、入力バリデーションのメッセージは `kind`・`text`・`operation`・`input`・`check`）と、プレースホルダの意味（`holes`）を、基本設計と同じ値で持ちます。中間ファイルではなく、詳細設計の成果物です。
+  - **プログラム設計（変換定義・規則ライブラリ・生成入力のビュー・アプリのレポート）は、基本設計のメッセージを読みません。** 読むのは、詳細設計のメッセージを読むビュー（`.yde/views/design/program/input/` の `detail-messages-input`＝1 ファイルまとめて、`detail-model-messages`＝1 件ずつ）だけです。
+    メッセージを読む定義は、`dependsOn` に `detail-messages` を書きます（`basic-messages` を書きません）。基本設計のビュー `messages-input`・`basic-model-messages` を、プログラム設計から読む形に戻しません（`TodosSystemDocumentsTest` が検査します）。
+  - 詳細設計のほかのレコード（処理フロー・Controller・一覧画面のテンプレート）は、メッセージを基本設計の ID（`MSG-…`）で参照したままです（付け替えていません）。プログラム設計は、その参照を、詳細設計のメッセージの導出元で照合して解決します
+    （`detail-model-messages` の行を `values.record.source` で選ぶ。規則ライブラリ `process-records` の `process-message-key`・`process-message-text`、Web の `controller-message-key`）。`MSG-…` の ID の文字からキーを作る書き方（接頭辞を除く）に戻しません。
+  - テキストを変えるのは、基本設計の個別のオーバーライド（対象 `MSG-…`、`set` の `text`）です。詳細設計の個別のオーバーライドは、`DMSG-` を対象にできません（入力のスキーマ `detail-decisions` の対象の形に無い）。詳細設計でキーやテキストを変える仕組みを追加するときは、
+    対象の形・`set` のキー・`detail-messages` の適用（`$compose`）と、対応の検査（下）を一緒に直します。
+  - 基本設計のメッセージと 1 対 1 で、キー・種類・テキスト・操作・入力・検査の種類が同じことは、設計の対応の検査（スキーマ `design-coverage` の条件 `message-has-detail-message`・`detail-message-follows-message`。`./yde validate`）が検査します。
+    基本設計のメッセージの項目を増やして、プログラム設計が使うときは、`detail-messages`・スキーマ `detail-message-list`・この条件に、同じ項目を追加します（詳細設計のメッセージに無い項目は、プログラム設計へ届きません）。
 - `design/detail/final/status/<状態の流れ>.yaml`（状態の型）は、詳細設計で最初に ID 付きレコードにした確定項目です。基本設計の「状態と遷移」の項目だけを読み（変換定義 `detail-status` の 1 本。導出と確定に分けない）、型 `ENM-`・定数 `ENC-`・判定 `ENG-` に ID を振り、各要素が作る元（`LCY-`・`STA-`・`STG-`・`TRN-`）を `source` で参照します。同じファイルの中の定数は ID で参照し、参照元（`application-runtime-model`・`detail-processes`）が定数の名前に解きます。
 - `design/detail/final/table-access/<エンティティ>.yaml`（テーブルアクセス）も ID 付きレコードです。変換定義は `detail-table-access` の 1 本で、基本設計のレコード（エンティティ・操作・データ制約・一覧の検索条件・画面）と、同じ詳細設計のテーブルの項目だけを読みます（業務モデルは読まない）。エンティティ型ごとのグループ `ACC-`（Mapper 1 つ）とメソッド `MTH-` に ID を振り、メソッドは作る元（`sources`。`ACT-`・`QRY-`・`SCR-`・`ENT-`）を参照し、テーブルとカラムは ID（`TBL-`・`COL-`）で参照します（名前をコピーしない）。前提・データ制約・同じ条件のメソッドも ID（`PRE-`・`RUL-`・`MTH-`）です。Mapper のプログラム設計（`application-access`）は、入口の規則（`access-document`）で ID から名前を取得して読みます。
   - プログラム設計の Mapper の ID が `MAP-` なので、詳細設計の側は `ACC-` にしています（同じ ID は使えない）。
@@ -117,7 +127,7 @@
   - オーバーライドは `decisions.yaml` に書きます（対象 `PRC-`。`serviceClass`・`serviceMethod`）。
   - 処理フローを入力にする変換定義（`application-service-inputs`・`application-service-bindings`・`application-service-programs`・`application-process-gate`）は、入力アダプタ（`process-document` 以下のルール）で、ID から名前・テキスト・定数名を解決してから読みます。
     入力アダプタは、規則ライブラリ `process-records`（`.yde/transforms/design/program/lib-process-records.yaml`。`kind: library`。取り込むのがプログラム設計の変換定義だけなので、ステップ 6-4 で、プログラム設計の置き場所へ移しました）に 1 つだけあり、4 本は `uses: [process-records]` で取り込みます（YDE 本体の機能。[生成のマニュアル](../../docs/manual/generate.md)「規則ライブラリ（規則を定義の間で共有する）」）。
-    直すときは、ライブラリの 1 か所を直します。アダプタが読むビュー（`basic-model-messages`・`detail-model-methods`・`detail-model-status-constants`）を作る定義は、取り込む 4 本の `dependsOn` に書きます。
+    直すときは、ライブラリの 1 か所を直します。アダプタが読むビュー（`detail-model-messages`・`detail-model-methods`・`detail-model-status-constants`）を作る定義（`detail-messages` など）は、取り込む 4 本の `dependsOn` に書きます。
     取り込んだ規則と同じ ID の規則を、4 本の `rules` に書くとエラーになります。ほかのグループの重複した規則（画面コンポーネント 3 本・Web のプログラム設計など）は、まだ定義ごとにあります。
 - `design/detail/final/error-handling.yaml`（エラーハンドリング）も ID 付きレコードです。変換定義は `detail-error-handling` の 1 本で、入力は処理フローのレコード（`PRC-`）と、基本設計の画面のレコードだけです。例外 `EXC-<種類>` に ID を振り、共通の例外ハンドラと、操作ごとに投げる例外（`operations`）は、例外と処理を ID で参照します。操作ごとの例外は、処理フローのステップから決めます（読むステップがあれば対象なし、チェックのステップがあれば業務エラー）。オーバーライドは `decisions.yaml`（対象 `EXC-`。`class`）。エラー設計書は、ビュー `error-handling-definition`・`error-handling-definition-operations` です。
 - `design/detail/final/screen-designs/{lists,details,operations}/<画面>.yaml`（画面コンポーネントと入力）も ID 付きレコードです。変換定義は `detail-pages-lists`・`detail-pages-details`・`detail-pages-operations` の 3 本で、入力は基本設計のレコードと、同じ詳細設計のレコード（テーブルアクセス・処理フロー・Java の型対応の確定値）だけです。

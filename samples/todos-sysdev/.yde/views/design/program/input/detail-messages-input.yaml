@@ -1,0 +1,14 @@
+id: detail-messages-input
+name: 詳細設計の生成入力（メッセージ）
+description: >-
+  詳細設計のメッセージのレコード（DMSG-）を、1 ファイルまとめて読む。Web のプログラム設計が、画面に出すエラーと通知のキーとテキストを、
+  Form のプログラム設計が、入力バリデーションのメッセージ（操作・入力・検査の種類とテキスト）を取得するのに使う。
+  プログラム設計は、基本設計のメッセージ（design/basic/final/messages.yaml）を読まず、ここを読む（ステップ 6-5）
+rows:
+  idPattern: SYS-detail-messages
+  schemaIds:
+    - detail-message-list
+columns:
+  - label: record
+    path: .
+    schemaId: detail-message-list

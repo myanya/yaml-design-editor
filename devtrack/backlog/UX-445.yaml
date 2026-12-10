@@ -1,0 +1,19 @@
+id: UX-445
+title: todos-sysdev で、操作の名称をオーバーライドしても、状態エラーのメッセージのテキスト（「…なので、「操作の名称」はできません」）は、業務モデルの名称のままになる（完了通知のテキストには届く）
+status: todo
+kind: spec
+origin_on: 2026-12-10
+origin: samples/todos-sysdev のステップ 6-5 で、メッセージのテキストに関わる入力の変更が、詳細設計のメッセージと app/ まで届くことを、作業用コピーで確認したとき
+memo: |-
+  対象: samples/todos-sysdev の基本設計の操作（basic-operations）とメッセージ（basic-messages）。ステップ 6-5 より前から同じで、6-5 では変えていない。
+  再現: 基本設計の個別のオーバーライド（design/basic/inputs/decisions.yaml）に、{id: BDEC-911, target: ACT-cancel-todo, set: {label: TODOを取りやめる}, reason: 検証} を書いて、generate --apply。
+  結果: 完了通知 MSG-cancel-todo.done のテキストは「「TODOを取りやめる」が済みました（{id}）」になる。
+  状態エラー MSG-cancel-todo.state のテキストは「「{id}」は「{state}」なので、「TODOを中止する」はできません（できるのは「未完了」のとき）」のままである。
+  原因: 状態エラーのテキストは、操作のレコードの refusal（業務モデルの Lifecycle の文を、basic-operations が lifecycle.refusal からコピーしたもの）で、操作の名称のオーバーライドを適用した後に組み立て直していない。
+  期待する結果: 操作の名称を変えたら、その操作の名称を含むメッセージが、同じ名称になる。または、状態エラーのテキストは業務モデルの文のままにするルールを、文書に書く（変えるなら、メッセージ MSG-…state のテキストをオーバーライドする）。
+  対応の候補: (a) 状態エラーのテキストを、確定した操作の名称から組み立てる（業務モデルの文の、操作の名称の部分を置き換える。業務モデルの側の文の形に依存する）。
+  (b) いまの動きをルールとして、生成の契約（docs/entity-generation-contract.md）に書く。
+  確認の方法: 作業用コピーで、上のオーバーライドを書いて生成し、design/basic/final/operations/cancel-todo.yaml の label と refusal、design/basic/final/messages.yaml の 2 件を見た。
+  ステップ 6-5 の前のコミット（c88d5c7）の定義でも、同じ入力で生成して、同じ結果になることを確かめた（design/ の木は、6-5 で追加した design/detail/final/messages.yaml を除いて一致）。
+features:
+  - C-21

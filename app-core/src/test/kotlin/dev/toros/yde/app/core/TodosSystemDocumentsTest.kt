@@ -953,4 +953,233 @@ class TodosSystemDocumentsTest {
         assertEquals(listOf("CTL-category-only", "SCR-category-only", "list", "CategoryOnlyController"), listOf(controller["id"], controller["source"], controller["kind"], controller["class"]))
         assertEquals(listOf(listOf("HDL-category-only.show", "SCR-category-only", "PAGE-category-only")), rows(controller, "handlers").map { listOf(it["id"], it["screen"], it["page"]) })
     }
+
+    private val basicMessages = "design/basic/final/messages.yaml"
+    private val detailMessages = "design/detail/final/messages.yaml"
+
+    /** 定義の文面が読むビュー（`$view: 名前`）の ID。 */
+    private fun viewsReadBy(text: String) = Regex("\\\$view:\\s*([\\w-]+)").findAll(text).map { it.groupValues[1] }.toSet()
+
+    /** 置き場所（.yde/ の下のフォルダ）にある定義のファイル。 */
+    private fun definitionFiles(folder: String) = Files.walk(sample.resolve(".yde/$folder")).use { paths ->
+        paths.filter { Files.isRegularFile(it) && it.toString().endsWith(".yaml") }.toList().sorted()
+    }
+
+    @Test
+    fun `詳細設計のメッセージは 基本設計のメッセージと 1 対 1 で プログラム設計とアプリのレポートは 基本設計のメッセージに依存しない`() {
+        // 詳細設計のメッセージ（DMSG-）は、基本設計のメッセージ（MSG-）1 件を 1 件にする。順は同じで、導出元を ID で参照し、プログラム設計が使う項目を、同じ値で持つ
+        val basic = raw(Files.readString(sample.resolve(basicMessages)))
+        val detail = raw(Files.readString(sample.resolve(detailMessages)))
+        assertEquals("detail-message-list", Workspace.open(sample).schemaFor(DocumentId(detailMessages))?.id)
+        assertEquals(listOf("documentId", "holes", "messages"), detail.keys.toList())
+        assertEquals(basic["holes"], detail["holes"], "プレースホルダの意味も、詳細設計のメッセージへ渡す")
+        val sources = rows(basic, "messages")
+        val records = rows(detail, "messages")
+        assertEquals(114, sources.size)
+        assertEquals(sources.map { it["id"] }, records.map { it["source"] }, "件数と順が同じで、導出元は基本設計のメッセージの ID")
+        assertEquals(sources.map { "D" + it["id"] }, records.map { it["id"] }, "ID は、導出元の ID の接頭辞を DMSG- に替えたもの")
+        for ((source, record) in sources.zip(records)) {
+            assertEquals(listOf("key", "kind", "text", "operation", "input", "check").map { source[it] }, listOf("key", "kind", "text", "operation", "input", "check").map { record[it] }, record["id"].toString())
+            assertEquals(setOf("id", "source") + source.keys.filter { it != "source" }.map { it.toString() }, record.keys.map { it.toString() }.toSet(), "基本設計のメッセージのテキストの生成元は、持たない: ${record["id"]}")
+        }
+        assertEquals(58, records.count { "check" in it.keys }, "入力バリデーションのメッセージ")
+        assertEquals(mapOf("id" to "DMSG-complete-todo.state", "source" to "MSG-complete-todo.state", "key" to "complete-todo.state", "kind" to "状態エラー",
+            "text" to "「{id}」は「{state}」なので、「TODOを完了する」はできません（できるのは「対応中」のとき）"), records.single { it["source"] == "MSG-complete-todo.state" })
+        assertEquals(mapOf("id" to "DMSG-input.add-category.name.required", "source" to "MSG-input.add-category.name.required", "kind" to "入力エラー", "text" to "カテゴリ名を入力してください",
+            "operation" to "ACT-add-category", "input" to "PRM-add-category.name", "check" to "required"), records.single { it["source"] == "MSG-input.add-category.name.required" })
+        // メッセージ設計のビュー（詳細設計のレビュー用）は、1 件を 1 行で、同じ順に出す
+        val ws = Workspace.open(sample)
+        val design = Views.resolve(assertNotNull(Views.load(ws.root, ws.schemas).view("message-design")), ws.index, ws::treeOf, ws::schemaFor, emptyMap())
+        assertEquals(records.map { it["id"] }, design.map { it.id })
+
+        // プログラム設計の変換定義と規則ライブラリは、基本設計の変換定義に依存せず、基本設計のレコードを選ぶビューを読まない。
+        // メッセージを読む定義は、詳細設計のメッセージ（detail-messages）に依存する
+        val schemaPlaces = definitionFiles("schemas").associate { raw(Files.readString(it)).let { schema -> schema["id"] to schema["match"]?.toString() } }
+        val views = definitionFiles("views").associate { raw(Files.readString(it)).let { view -> view["id"].toString() to view } }
+        fun basicViews(text: String) = viewsReadBy(text).filter { id ->
+            val selected = (views.getValue(id)["rows"] as? Map<*, *>)?.get("schemaIds") as? List<*> ?: emptyList<Any?>()
+            id in setOf("messages-input", "basic-model-messages") || selected.any { schemaPlaces[it]?.startsWith("design/basic/") == true }
+        }
+        val programs = definitionFiles("transforms/design/program")
+        assertEquals(15, programs.size)
+        val definitions = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(sample))).first.associateBy { it.id }
+        val readers = mutableSetOf<String>()
+        for (file in programs) {
+            val text = Files.readString(file)
+            val definition = raw(text)
+            assertEquals(emptyList(), basicViews(text), "$file が、基本設計のレコードを選ぶビューを読んでいる")
+            if (definition["kind"] == "library") continue
+            val dependsOn = definitions.getValue(definition["id"].toString()).dependsOn
+            assertEquals(emptyList(), dependsOn.filter { it.startsWith("basic-") }, "${definition["id"]} が、基本設計の変換定義に依存している")
+            val uses = (definition["uses"] as? List<*>).orEmpty()
+            if ("process-records" in uses || viewsReadBy(text).any { it in setOf("detail-messages-input", "detail-model-messages") }) {
+                readers += definition["id"].toString()
+                assertTrue("detail-messages" in dependsOn, "${definition["id"]} は、詳細設計のメッセージを作る定義に依存する: $dependsOn")
+            }
+        }
+        assertEquals(setOf("application-service-inputs", "application-service-bindings", "application-service-programs", "application-process-gate",
+            "application-web-forms", "application-web-bindings", "application-web"), readers, "詳細設計のメッセージを読むプログラム設計の定義")
+        assertEquals(setOf("basic-messages", "detail-document-input-gate"), definitions.getValue("detail-messages").dependsOn.toSet(), "詳細設計のメッセージの入力は、基本設計のメッセージだけ")
+        // 系譜（generate --lineage）でもチェックする。プログラム設計の定義と、詳細設計のメッセージの定義は、スコープが design で、業務モデルを model から読めない。
+        // 詳細設計のメッセージの定義が、基本設計のメッセージのレコードから読む項目は、レコードに持たせる項目と同じ（導出元にする id と、プレースホルダの意味・キー・種類・テキスト・操作・入力・検査の種類）
+        val lineage = Generators.lineage(WorkspaceSession(FileSystemDocumentStore(sample))).associateBy { it["id"] }
+        for (file in programs) {
+            val definition = raw(Files.readString(file))
+            if (definition["kind"] != "library") assertEquals("design", lineage.getValue(definition["id"])["scope"], "${definition["id"]} のスコープ")
+        }
+        assertEquals("design", lineage.getValue("detail-messages")["scope"])
+        assertEquals(listOf("values.record.holes", "values.record.messages") + listOf("id", "key", "kind", "text", "operation", "input", "check").map { "values.record.messages[*].$it" },
+            lineage.getValue("detail-messages")["reads"])
+        assertEquals(setOf("application-service-inputs", "application-service-bindings", "application-service-programs", "application-process-gate"),
+            lineage.values.filter { "process-records" in (it["uses"] as? List<*>).orEmpty() }.map { it["id"] }.toSet(), "規則ライブラリ process-records を取り込む定義")
+        // アプリのレポートも、基本設計のレコードを選ぶビューを読まない（入力バリデーションのメッセージは、Form のプログラム設計から読む）
+        for (file in definitionFiles("reports/application")) assertEquals(emptyList(), basicViews(Files.readString(file)), "$file が、基本設計のレコードを選ぶビューを読んでいる")
+        assertEquals(setOf("application-configuration-input", "application-validation-messages-input"),
+            viewsReadBy(Files.readString(sample.resolve(".yde/reports/application/app-validation-messages.yaml"))))
+        // 基本設計のメッセージを読むビューを読むのは、詳細設計の定義だけ（メッセージ設計と、一覧画面のテンプレート）
+        val basicReaders = definitionFiles("transforms").filter { file -> viewsReadBy(Files.readString(file)).any { it in setOf("messages-input", "basic-model-messages") } }
+            .map { it.fileName.toString() }.toSet()
+        assertEquals(setOf("detail-messages.yaml", "detail-pages-lists.yaml"), basicReaders)
+    }
+
+    @Test
+    fun `メッセージのテキストに関わる入力の変更は 詳細設計のメッセージと プログラム設計を通って アプリのメッセージのリソースまで届く`() {
+        // 基本設計の個別のオーバーライド: メッセージのテキスト（業務エラー・入力バリデーション・0 件・二重送信）、操作の名称（完了通知のテキストに入る）、入力の上限（文字数のメッセージに入る）。
+        // 状態エラーのテキストは、業務モデルの Lifecycle の文のコピーなので、操作の名称のオーバーライドは入らない（ステップ 6-5 より前から同じ。UX-445）
+        val input = store()
+        input.write(DocumentId(TodosSysdevFiles.DECISIONS), TodosSysdevFiles.decisions(sample, listOf(
+            "{id: BDEC-901, target: MSG-complete-todo.no-open-task, set: {text: 未完了の作業があります（確認用）。}, reason: 検証}",
+            "{id: BDEC-902, target: MSG-input.add-category.name.required, set: {text: カテゴリ名は必須です（確認用）}, reason: 検証}",
+            "{id: BDEC-903, target: MSG-list.empty.todo, set: {text: TODO はありません（確認用）}, reason: 検証}",
+            "{id: BDEC-904, target: MSG-error.token, set: {text: やり直してください（確認用）}, reason: 検証}",
+            "{id: BDEC-911, target: ACT-cancel-todo, set: {label: TODOを取りやめる}, reason: 検証}",
+            "{id: BDEC-913, target: PRM-complete-todo.result, set: {maxLength: 123}, reason: 検証}",
+        )))
+        val plan = Generators.plan(WorkspaceSession(input))
+        assertEquals(emptyList(), plan.errors)
+        fun doc(path: String) = raw(plan.outputs.single { it.document.value == path }.text)
+        // 詳細設計のメッセージ: 導出元のテキストが、そのまま届く（ID・キー・導出元は変わらない）
+        val records = rows(doc(detailMessages), "messages").associateBy { it["source"] }
+        assertEquals(listOf("DMSG-complete-todo.no-open-task", "complete-todo.no-open-task", "未完了の作業があります（確認用）。"),
+            records.getValue("MSG-complete-todo.no-open-task").let { listOf(it["id"], it["key"], it["text"]) })
+        assertEquals("カテゴリ名は必須です（確認用）", records.getValue("MSG-input.add-category.name.required")["text"])
+        assertEquals("TODO はありません（確認用）", records.getValue("MSG-list.empty.todo")["text"])
+        assertEquals("やり直してください（確認用）", records.getValue("MSG-error.token")["text"])
+        assertEquals("「TODOを取りやめる」が済みました（{id}）", records.getValue("MSG-cancel-todo.done")["text"], "操作の名称は、完了通知のテキストに入る")
+        val refusal = "「{id}」は「{state}」なので、「TODOを中止する」はできません（できるのは「未完了」のとき）"
+        assertEquals(refusal, records.getValue("MSG-cancel-todo.state")["text"], "状態エラーのテキストは、業務モデルの Lifecycle の文のまま（UX-445）")
+        assertTrue("123" in records.getValue("MSG-input.complete-todo.result.length")["text"].toString())
+        assertEquals(rows(doc(basicMessages), "messages").map { it["text"] }, rows(doc(detailMessages), "messages").map { it["text"] }, "テキストは、基本設計のメッセージと同じ")
+        // プログラム設計: Web のメッセージカタログ（キーとテキスト）、Form の入力バリデーションのメッセージ、Service のステップ（業務エラーのテキスト）
+        val web = doc("design/program/final/application-web.yaml")
+        val catalogue = rows(map(web, "messages"), "messages").associate { it["key"] to it["text"] }
+        assertEquals(listOf("未完了の作業があります（確認用）。", "TODO はありません（確認用）", "やり直してください（確認用）"),
+            listOf("complete-todo.no-open-task", "list.empty.todo", "error.token").map { catalogue[it] })
+        assertTrue("TODOを取りやめる" in catalogue["cancel-todo.done"].toString())
+        assertEquals(refusal, catalogue["cancel-todo.state"])
+        assertEquals(56, catalogue.size, "キーを持つメッセージだけが、カタログに出る")
+        val validation = rows(doc("design/program/final/application-web-forms.yaml"), "validationMessages").associate { it["key"] to it["text"] }
+        assertEquals("カテゴリ名は必須です（確認用）", validation["validation.NotNull.addCategoryForm.name"])
+        assertTrue("123" in validation["validation.Size.completeTodoForm.result"].toString())
+        // 処理フロー・Controller・一覧画面のレコードが持つ MSG-… の参照は、ID の文字からではなく、詳細設計のメッセージの導出元で照合して、キーにする。
+        // 詳細設計のメッセージのキーだけを変えた入力（依存する生成を省いた試験用の定義。確定値は、生成物の印の無い入力にする）で、変えたキーが、プログラム設計に出る
+        val saved = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }.associate {
+            val path = sample.relativize(it).toString().replace('\\', '/')
+            path to Files.readString(it).let { text -> if ("/final/" in path) YamlIO.dumpPlain(YamlIO.fromAny(raw(text))) else text }
+        }
+        val renamed = saved.getValue(detailMessages).replace("key: check.closed-has-no-open-task\n", "key: renamed.check\n").replace("key: list.empty.todo\n", "key: renamed.empty\n")
+        assertTrue("key: renamed.check\n" in renamed && "key: renamed.empty\n" in renamed && "source: MSG-check.closed-has-no-open-task\n" in renamed)
+        for ((generator, expected) in listOf(
+            "application-service-programs" to listOf("value: renamed.check"),
+            "application-web" to listOf("- renamed.check", "key: renamed.check", "empty: renamed.empty", "key: renamed.empty"),
+        )) {
+            val probe = InMemoryDocumentStore(saved + (detailMessages to renamed))
+            val definition = raw(saved.getValue(TodosSysdevFiles.definition(sample, "transforms", generator))).toMutableMap()
+            definition["id"] = "detail-messages-probe"
+            definition["dependsOn"] = emptyList<String>()
+            definition["output"] = "probe/detail-messages.yaml"
+            probe.write(DocumentId(".yde/transforms/design/program/detail-messages-probe.yaml"), YamlIO.dumpPlain(YamlIO.fromAny(definition)))
+            val probed = Generators.plan(WorkspaceSession(probe), setOf("detail-messages-probe"))
+            assertEquals(emptyList(), probed.errors, generator)
+            val text = probed.outputs.single().text
+            assertEquals(emptyList(), expected.filter { it !in text }, "$generator に、詳細設計のメッセージのキーが出る")
+            assertTrue("check.closed-has-no-open-task" !in text && "list.empty.todo" !in text, "$generator に、MSG-… の ID の文字から作ったキーが残っていない")
+        }
+        // アプリのメッセージのリソース: 生成した確定値を書いたコピーで、レポートを作る（web-model.json の messages と、入力バリデーションのメッセージの Java ソース）
+        val copy = Files.createTempDirectory("sysdev-detail-messages")
+        try {
+            TodosSysdevFiles.copy(sample, copy)
+            plan.outputs.forEach { output -> copy.resolve(output.document.value).also { Files.createDirectories(it.parent) }.let { Files.writeString(it, output.text) } }
+            val workspace = Workspace.open(copy)
+            val reports = Reports.load(copy)
+            val loaded = Views.load(copy, workspace.schemas)
+            assertEquals(emptyList(), reports.errors)
+            fun rendered(id: String) = Reports.run(reports.reports.single { it.def.id == id }, emptyMap(), loaded, workspace.index, workspace::treeOf, workspace::schemaFor)
+                .also { assertEquals(emptyList(), it.missing, id) }.text
+            val model = rendered("app-web-model")
+            for (text in listOf("未完了の作業があります（確認用）。", "TODO はありません（確認用）", "やり直してください（確認用）", "TODOを取りやめる")) assertTrue(text in model, "web-model.json に届く: $text")
+            assertTrue("未完了の作業があります。" !in model || "未完了の作業があります（確認用）。" in model)
+            val messages = rendered("app-validation-messages")
+            assertTrue("messages.put(\"validation.NotNull.addCategoryForm.name\", \"カテゴリ名は必須です（確認用）\");" in messages, messages.lines().filter { "addCategoryForm" in it }.toString())
+            assertTrue(messages.lines().any { "validation.Size.completeTodoForm.result" in it && "123" in it })
+        } finally { copy.toFile().deleteRecursively() }
+    }
+
+    @Test
+    fun `基本設計と詳細設計のメッセージの食い違いは 検証が止め 詳細設計のメッセージへのオーバーライドは受け付けない`() {
+        fun errors(input: InMemoryDocumentStore) = TodosSysdevFiles.validationErrors(input, sample).filter { it.startsWith(basicMessages) || it.startsWith(detailMessages) }
+        fun changed(file: String, change: (String) -> String) = store().also { input -> input.write(DocumentId(file), change(input.read(DocumentId(file))!!.text)) }
+        assertEquals(emptyList(), errors(store()), "サンプルは、1 対 1 で、内容が同じ")
+        val missing = "を導出元にする詳細設計のメッセージ（design/detail/final/messages.yaml の DMSG-）が、ちょうど 1 つではありません（generate で作り直します）"
+        val differs = "が、導出元の基本設計のメッセージと食い違っています（generate で作り直します。テキストを変えるのは、基本設計の個別のオーバーライド）"
+        val record = """
+            |  - id: DMSG-suspend-todo.state
+            |    source: MSG-suspend-todo.state
+            |    key: suspend-todo.state
+            |    kind: 状態エラー
+            |    text: 「{id}」は「{state}」なので、「TODOを中断する」はできません（できるのは「対応中」のとき）
+            |""".trimMargin()
+        // 詳細設計のメッセージが足りない（基本設計のメッセージに、詳細設計のメッセージが無い）
+        errors(changed(detailMessages) { text -> text.replace(record, "").also { assertTrue(it != text) } }).let { found ->
+            assertEquals(listOf("$basicMessages:messages[1]: メッセージ「MSG-suspend-todo.state」$missing"), found.map { it.substringBefore(" — ") })
+        }
+        // 詳細設計のメッセージが余っている（導出元が無い）・重なっている（同じ導出元が 2 件）
+        errors(changed(detailMessages) { it + "  - {id: DMSG-extra, source: MSG-nothing, key: extra, kind: 完了通知, text: 余り}\n" }).let { found ->
+            assertEquals(listOf("$detailMessages:messages[114].source: 参照「MSG-nothing」（messages[114].source）を解決できません"), found)
+        }
+        errors(changed(detailMessages) { it + record.replace("DMSG-suspend-todo.state", "DMSG-suspend-todo.copy") }).let { found ->
+            assertEquals(listOf("$basicMessages:messages[1]: メッセージ「MSG-suspend-todo.state」$missing"), found.map { it.substringBefore(" — ") })
+        }
+        // 詳細設計のメッセージだけが古い（基本設計のメッセージのテキスト・キーが変わったのに、詳細設計を作り直していない）
+        errors(changed(basicMessages) { text -> text.replace("できません（できるのは「対応中」のとき）\n    source: TRN-todo-lifecycle.suspend-todo", "できません。\n    source: TRN-todo-lifecycle.suspend-todo").also { assertTrue(it != text) } }).let { found ->
+            assertEquals(listOf("$detailMessages:messages[1]: 詳細設計のメッセージ「DMSG-suspend-todo.state」$differs"), found.map { it.substringBefore(" — ") })
+        }
+        errors(changed(detailMessages) { text -> text.replace("    key: suspend-todo.state\n", "    key: suspend-todo.status\n").also { assertTrue(it != text) } }).let { found ->
+            assertEquals(listOf("$detailMessages:messages[1]: 詳細設計のメッセージ「DMSG-suspend-todo.state」$differs"), found.map { it.substringBefore(" — ") })
+        }
+        // レコードの形: キーも検査の種類も無いレコード・知らないキー・ID の形は、スキーマが止める
+        errors(changed(detailMessages) { text -> text.replace("    key: suspend-todo.state\n", "").also { assertTrue(it != text) } }).let { found ->
+            assertTrue(found.any { "メッセージ DMSG-suspend-todo.state に、キー（key）も、検査の種類（check）もありません" in it }, found.toString())
+        }
+        errors(changed(detailMessages) { text -> text.replace("    key: suspend-todo.state\n", "    key: suspend-todo.state\n    label: 中断\n") }).let { found ->
+            assertTrue(found.any { it.startsWith("$detailMessages:messages[1].label: スキーマに定義されていない項目です: label") }, found.toString())
+        }
+        errors(changed(detailMessages) { text -> text.replace("  - id: DMSG-suspend-todo.state\n", "  - id: MSGX-suspend-todo.state\n") }).let { found ->
+            assertTrue(found.any { it.startsWith("$detailMessages:messages[1].id:") && "^DMSG-" in it }, found.toString())
+        }
+        // 詳細設計だけが古いとき、生成は、詳細設計のメッセージを作り直す（最新ではない）。作り直した内容は、サンプルと同じ
+        val stale = changed(detailMessages) { it.replace("できません（できるのは「対応中」のとき）", "できません") }
+        Generators.plan(WorkspaceSession(stale)).let { plan ->
+            assertEquals(emptyList(), plan.errors)
+            assertEquals(listOf(detailMessages), plan.updated.map { it.value })
+            assertEquals(Files.readString(sample.resolve(detailMessages)), plan.outputs.single { it.document.value == detailMessages }.text)
+        }
+        // 詳細設計のメッセージ（DMSG-）は、個別のオーバーライドの対象にできない（テキストを変えるのは、基本設計の個別のオーバーライド）。入力バリデーションが止める
+        val overridden = store().also { it.write(DocumentId(DETAIL_DECISIONS), TodosSysdevFiles.detailDecisions(sample, listOf("{id: DDEC-901, target: DMSG-error.token, set: {text: 変える}, reason: 検証}"))) }
+        for (target in listOf(null, "detail-messages", "application-web")) {
+            val plan = Generators.plan(WorkspaceSession(overridden), setOfNotNull(target))
+            assertTrue(plan.errors.first().startsWith("detail-document-input-gate.input: \$validate: 検査に失敗しました") && "現在値: DMSG-error.token" in plan.errors.first(), plan.errors.toString())
+            assertTrue(plan.transaction.operations.isEmpty())
+        }
+    }
 }

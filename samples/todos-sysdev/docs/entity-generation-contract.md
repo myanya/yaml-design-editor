@@ -82,7 +82,7 @@
 | 操作の入力 `PRM-` | `label`・`description`・`required`・`default`・`minLength`・`maxLength`・`min`・`max`・`pattern`・`format`・`multiline`・`values`（選択肢を絞る）・`initial`（はじめの値） | `basic-operations` |
 | 画面 `SCR-`（入力画面 `SCR-操作.input`・確認画面 `SCR-操作.confirm` を含む） | `label`・`description`・`url`・`request`・`executeRequest`・`backRequest`（画面の種類ごとに、置き換えられる値が決まる） | `basic-screens` |
 | 絞り込み `FLT-`・セクションと表 `SEC-`・ボタン `BTN-` | `label` | `basic-screens` |
-| メッセージ `MSG-` | `text` | `basic-messages` |
+| メッセージ `MSG-` | `text` | `basic-messages`（変えたテキストは、詳細設計のメッセージ `detail-messages` のレコード `DMSG-` を通って、プログラム設計と `app/` へ届く） |
 
 対象にできるのは、この表の種類だけである。型 `TYP-` と書込 `CRUD-` は、原因を示して止める（下の表）。ほかの接頭辞（知らない接頭辞、前提 `PRE-`・効果 `EFF-` など）は、対象の形の検査で止まる。
 どの種類の対象も、どれかの定義が必ず読む。存在しない ID を対象にしたオーバーライドは、その種類のレコードを作る定義（上の表の「適用する定義」）の `$compose` が、対象の無い変更として止める

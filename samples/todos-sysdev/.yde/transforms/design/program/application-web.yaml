@@ -10,7 +10,7 @@ dependsOn:
   - application-web-bindings
   - application-access
   - application-data-model
-  - basic-messages
+  - detail-messages
   - application-theme
   - detail-session
 output: design/program/final/application-web.yaml
@@ -263,13 +263,14 @@ rules:
                       extract:
                         - path: values.record.id
                         - ^PAGE-(.*)$
-      # 画面に出すエラーと通知のメッセージ。実行時に取得するのはキーとテキストだけなので、その 2 つだけを渡す
+      # 画面に出すエラーと通知のメッセージ。詳細設計のメッセージのレコード（DMSG-）から読む（基本設計のメッセージは読まない）。
+      # 実行時に取得するのはキーとテキストだけなので、その 2 つだけを渡す
       # （バリデーションメッセージは、Form のプログラム設計がキーを組み立てる）
       messages:
         $apply: message-catalogue
         $with:
           row:
-            $view: messages-input
+            $view: detail-messages-input
             $one: true
       theme:
         $apply: record
@@ -523,10 +524,28 @@ rules:
         $then:
           $each: refusals
           $build:
-            $value:
-              extract:
-                - path: .
-                - ^MSG-(.*)$
+            $apply: controller-message-key
+            $with:
+              ref:
+                $copy: .
+  # 業務エラーのメッセージ（MSG-…の参照）のキーを、詳細設計のメッセージ（DMSG-）から、導出元（source）で照合して取得する（ID の文字からキーを作らない）
+  - id: controller-message-key
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-messages
+          $build:
+            $when:
+              - path: values.record.source
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.key
   # セッションの利用（puts・reads・removes の SES- を、セッション属性のキーにする）
   - id: controller-session
     build:
@@ -832,7 +851,7 @@ rules:
           $with:
             ref:
               $copy: .
-  # 操作（ACT-）・エンティティ（ENT-）・画面（SCR-）・メッセージ（MSG-）→ ID の接頭辞を除いた名前
+  # メッセージ（MSG-…の参照）→ メッセージのキー。詳細設計のメッセージ（DMSG-）から、導出元（source）で照合して取得する（ID の文字からキーを作らない）
   - id: page-record-entry
     when:
       - path: $key
@@ -844,7 +863,27 @@ rules:
           - from
           - empty
       - path: .
-        matches: ^(ACT|ENT|SCR|MSG)-.*$
+        matches: ^MSG-.*$
+    build:
+      - key: $key
+        value:
+          $apply: controller-message-key
+          $with:
+            ref:
+              $copy: .
+  # 操作（ACT-）・エンティティ（ENT-）・画面（SCR-）→ ID の接頭辞を除いた名前
+  - id: page-record-entry
+    when:
+      - path: $key
+        oneOf:
+          - operation
+          - entity
+          - of
+          - to
+          - from
+          - empty
+      - path: .
+        matches: ^(ACT|ENT|SCR)-.*$
     build:
       - key: $key
         value:

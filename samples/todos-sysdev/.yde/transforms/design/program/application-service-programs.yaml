@@ -5,6 +5,7 @@ dependsOn:
   - application-service-bindings
   - application-runtime-model
   - application-configuration
+  - detail-messages
 uses:
   - process-records
 output: design/program/final/application-service-programs.yaml

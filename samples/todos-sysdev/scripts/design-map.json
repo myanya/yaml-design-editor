@@ -397,6 +397,19 @@
       ]
     },
     {
+      "id": "dmsg",
+      "name": "メッセージ設計",
+      "column": "detail",
+      "lane": "msg",
+      "transforms": [
+        "detail-messages"
+      ],
+      "ids": [
+        "DMSG-*",
+        "SYS-detail-messages"
+      ]
+    },
+    {
       "id": "dmodel",
       "name": "行モデル",
       "column": "prog",
@@ -1034,6 +1047,38 @@
         ],
         "reads": [
           "d-eh"
+        ]
+      },
+      {
+        "id": "d-msg",
+        "layer": "detail",
+        "row": 10,
+        "col": 2,
+        "kind": "main",
+        "shape": "items",
+        "label": [
+          "メッセージ",
+          "（ID 付きレコード）"
+        ],
+        "members": [
+          "t:detail-messages"
+        ],
+        "note": "基本設計のメッセージのレコード（MSG-）だけを読んで作ります。メッセージ 1 件を 1 レコード（DMSG-）にし、導出元を ID で参照して、メッセージのリソースのキーとテキスト（入力バリデーションのメッセージは、操作・入力・検査の種類とテキスト）を持ちます。プログラム設計は、基本設計のメッセージを読まず、このレコードだけを読みます（ステップ 6-5）。テキストを変えるのは、基本設計の個別のオーバーライドで、詳細設計のオーバーライドは受け付けません。基本設計のメッセージと 1 対 1 で、内容が同じことは、設計の対応の検査が見ます。"
+      },
+      {
+        "id": "d-msg-view",
+        "layer": "detail",
+        "row": 10,
+        "col": 3,
+        "kind": "view",
+        "label": [
+          "メッセージ設計"
+        ],
+        "views": [
+          "detail/review/message-design*.yaml"
+        ],
+        "reads": [
+          "d-msg"
         ]
       },
       {
@@ -2063,6 +2108,25 @@
         "note": "2026-11-28 に ID 付きレコードにしました。例外（EXC-）に ID を振り、操作ごとに投げる例外は、処理フローのレコード（読むステップ・チェックのステップがあるか）から決めます。エラーとメッセージは、処理フローを通して参照します。"
       },
       {
+        "id": "c-msg",
+        "layer": "c",
+        "kind": "model",
+        "row": 2,
+        "col": 2,
+        "label": [
+          "メッセージ"
+        ],
+        "status": "same",
+        "current": [
+          "t:detail-messages"
+        ],
+        "from": [
+          "a-msg"
+        ],
+        "unit": "1 ファイル",
+        "note": "2026-12-10 に追加しました（オーナーの承認 2026-12-09。ステップ 6-5）。基本設計のメッセージ（MSG-）1 件を 1 レコード（DMSG-）にし、導出元を ID で参照して、メッセージのリソースのキーとテキスト（入力バリデーションのメッセージは、操作・入力・検査の種類）を持ちます。プログラム設計は、基本設計のメッセージを読まず、これだけを読みます。中間ファイルではなく、詳細設計の成果物（メッセージ設計）です。"
+      },
+      {
         "id": "c-chk",
         "layer": "c",
         "kind": "aux",
@@ -2193,6 +2257,20 @@
         ]
       },
       {
+        "id": "cv-msg",
+        "layer": "c",
+        "kind": "view",
+        "row": 8,
+        "col": 5,
+        "label": [
+          "メッセージ設計"
+        ],
+        "status": "same",
+        "reads": [
+          "c-msg"
+        ]
+      },
+      {
         "id": "p-policy",
         "layer": "p",
         "kind": "input",
@@ -2280,7 +2358,8 @@
           "t:application-service-programs"
         ],
         "from": [
-          "c-svc"
+          "c-svc",
+          "c-msg"
         ],
         "refs": [
           "p-map",
@@ -2301,7 +2380,8 @@
           "t:application-web-forms"
         ],
         "from": [
-          "c-pg"
+          "c-pg",
+          "c-msg"
         ]
       },
       {
@@ -2321,7 +2401,8 @@
         "from": [
           "c-hdl",
           "c-pg",
-          "c-ses"
+          "c-ses",
+          "c-msg"
         ],
         "refs": [
           "p-svc",
@@ -2434,7 +2515,7 @@
           "p-frm",
           "p-plan"
         ],
-        "note": "CSS は、画面のクラスの対応表（詳細設計）から直接出します。入力エラーのメッセージは、画面コンポーネントと入力（詳細設計）を通ります。"
+        "note": "CSS は、画面のクラスの対応表（詳細設計）から直接出します。入力エラーのメッセージは、メッセージ（詳細設計）から、Form のプログラム設計を通ります。"
       },
       {
         "id": "s-build",
@@ -2463,10 +2544,11 @@
   "notes": [
     "処理フローは、同じ詳細設計のテーブルアクセスと状態の型のレコードを ID で参照します（呼ぶ Mapper のメソッド・状態の定数）。名前はコピーしません。名前のマッピングテーブル（URL・Mapper・Service・セッション）は、参照元が無くなったので削除しました（ステップ 4-4）。",
     "操作と画面（ID 付きレコード）は、詳細設計の変換定義が直接読みます。レコードが ID で参照している先（エンティティ・項目・状態と遷移・データ制約）は、参照元の変換定義の中のルールで解決します。中間ファイル（参照解決済みの操作・参照解決済みの画面）は、参照元が無くなったので削除しました（ステップ 4-4）。",
-    "エラーとメッセージ（ID 付きレコード）は、基本設計のレコード（操作・データ制約・一覧の検索条件・エンティティ・画面）だけを読みます。業務エラーは出すメッセージを ID で参照し、メッセージはテキストの生成元を参照します。バリデーションメッセージのキーは、Form のプログラム設計が組み立てます。"
+    "エラーとメッセージ（ID 付きレコード）は、基本設計のレコード（操作・データ制約・一覧の検索条件・エンティティ・画面）だけを読みます。業務エラーは出すメッセージを ID で参照し、メッセージはテキストの生成元を参照します。バリデーションメッセージのキーは、Form のプログラム設計が組み立てます。",
+    "メッセージ設計（詳細設計のメッセージ。DMSG-）は、基本設計のメッセージ（MSG-）1 件を 1 レコードにし、導出元を ID で参照して、メッセージのリソースのキーとテキスト（入力バリデーションのメッセージは、操作・入力・検査の種類）を持ちます。プログラム設計（Service・Form・Controller と画面）は、基本設計のメッセージを読まず、ここだけを読みます（ステップ 6-5）。詳細設計のほかのレコード（処理フロー・Controller・画面）が持つ MSG-… の参照は、プログラム設計が、メッセージ設計の導出元で照合して解決します。"
   ],
   "footnotes": [
-    "ソースコードはこの図に入れていません（プログラム設計からレポートで作ります。例外は DDL がテーブル設計書を、CSS が画面のクラスの対応表を、入力エラーのメッセージがメッセージ定義書を直接読む 3 か所です）。"
+    "ソースコードはこの図に入れていません（プログラム設計からレポートで作ります。例外は DDL がテーブル設計書を、CSS が画面のクラスの対応表を直接読む 2 か所です。入力エラーのメッセージは、メッセージ設計から Form のプログラム設計を通ります）。"
   ],
   "plan": {
     "comment": "移行の進み具合（5 枚目）。目標の箱（targets）・箱の間の線（edges。作る元 from・同じ段を参照する ref・ビューが読む view）・無くすもの（removals）・タスク（tasks）を人が書く。済んだかどうかは、tasks の done を、いまの変換定義・ファイル・読む線から計算する",
@@ -2842,6 +2924,14 @@
         "count": 1
       },
       {
+        "id": "dmsg",
+        "layer": "detail",
+        "lane": "biz",
+        "label": "メッセージ",
+        "files": "messages.yaml",
+        "count": 1
+      },
+      {
         "id": "sty",
         "layer": "detail",
         "lane": "screen",
@@ -2926,6 +3016,14 @@
         "layer": "detail",
         "lane": "view",
         "label": "エラー設計書",
+        "files": "",
+        "count": 1
+      },
+      {
+        "id": "w-msg",
+        "layer": "detail",
+        "lane": "view",
+        "label": "メッセージ設計",
         "files": "",
         "count": 1
       },
@@ -4555,7 +4653,7 @@
         "action": "変える",
         "step": 6,
         "aspect": "source",
-        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ステップ 6-5 で、規則ライブラリ process-records の規則が読むビューを、basic-model-messages から、詳細設計のメッセージ（DMSG-）を導出元で照合する detail-model-messages に変えた）",
         "done": {
           "notReads": [
             "application-service-inputs",
@@ -4571,7 +4669,7 @@
         "action": "変える",
         "step": 6,
         "aspect": "source",
-        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ステップ 6-5 で、規則ライブラリ process-records の規則が読むビューを、basic-model-messages から、詳細設計のメッセージ（DMSG-）を導出元で照合する detail-model-messages に変えた）",
         "done": {
           "notReads": [
             "application-service-bindings",
@@ -4587,7 +4685,7 @@
         "action": "変える",
         "step": 6,
         "aspect": "source",
-        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ステップ 6-5 で、規則ライブラリ process-records の規則が読むビューを、basic-model-messages から、詳細設計のメッセージ（DMSG-）を導出元で照合する detail-model-messages に変えた）",
         "done": {
           "notReads": [
             "application-service-programs",
@@ -4603,7 +4701,7 @@
         "action": "変える",
         "step": 6,
         "aspect": "source",
-        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。規則ライブラリ process-records の規則が、ビュー basic-model-messages を読んでいる。ステップ 6-5。未着手）",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ステップ 6-5 で、規則ライブラリ process-records の規則が読むビューを、basic-model-messages から、詳細設計のメッセージ（DMSG-）を導出元で照合する detail-model-messages に変えた）",
         "done": {
           "notReads": [
             "application-process-gate",
@@ -4619,7 +4717,7 @@
         "action": "変える",
         "step": 6,
         "aspect": "source",
-        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ビュー messages-input を読んでいる。ステップ 6-5。未着手）",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ステップ 6-5 で、読むビューを、messages-input から、詳細設計のメッセージ（design/detail/final/messages.yaml）を読む detail-messages-input に変えた）",
         "done": {
           "notReads": [
             "application-web-forms",
@@ -4635,7 +4733,7 @@
         "action": "変える",
         "step": 6,
         "aspect": "source",
-        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ビュー messages-input を読んでいる。ステップ 6-5。未着手）",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージ design/basic/final/messages.yaml を直接読まない。ステップ 6-5 で、読むビューを、messages-input から、詳細設計のメッセージ（design/detail/final/messages.yaml）を読む detail-messages-input に変えた）",
         "done": {
           "notReads": [
             "application-web",
@@ -4643,6 +4741,77 @@
               "t:basic-messages"
             ]
           ]
+        }
+      },
+      {
+        "target": "dmsg",
+        "subject": "design/detail/final/messages.yaml",
+        "action": "追加する",
+        "step": 6,
+        "aspect": "shape",
+        "why": "詳細設計のメッセージ（メッセージ設計）を、ID 付きレコード（DMSG-）で持つ。基本設計のメッセージ（MSG-）を導出元にして、メッセージのリソースのキーとテキスト（入力バリデーションのメッセージは、操作・入力・検査の種類）を持つ（ステップ 6-5。オーナーの承認 2026-12-09）",
+        "done": {
+          "exists": "design/detail/final/messages.yaml"
+        }
+      },
+      {
+        "target": "dmsg",
+        "subject": "detail-messages",
+        "action": "追加する",
+        "step": 6,
+        "aspect": "making",
+        "why": "変換定義 1 本で、基本設計のメッセージのレコードから直接作る（オーバーライド前のファイルは作らない）",
+        "done": {
+          "exists": ".yde/transforms/design/detail/detail-messages.yaml"
+        }
+      },
+      {
+        "target": "w-msg",
+        "subject": "メッセージ設計のビュー",
+        "action": "追加する",
+        "step": 6,
+        "aspect": "view",
+        "why": "詳細設計のメッセージのレコードを読むビュー",
+        "done": {
+          "exists": ".yde/views/design/detail/review/message-design*.yaml"
+        }
+      },
+      {
+        "target": "web",
+        "subject": "application-web-bindings",
+        "action": "変える",
+        "step": 6,
+        "aspect": "source",
+        "why": "詳細設計のレコードだけを読む（基本設計のメッセージを直接読まない。業務エラーのメッセージのキーは、MSG-… の ID の文字から作らず、詳細設計のメッセージを導出元で照合して取得する。ステップ 6-5）",
+        "done": {
+          "notReads": [
+            "application-web-bindings",
+            [
+              "t:basic-messages"
+            ]
+          ]
+        }
+      },
+      {
+        "target": "psv",
+        "subject": ".yde/views/design/program/input/detail-model-messages.yaml",
+        "action": "追加する",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計だけが読む生成入力のビューは、プログラム設計の置き場所に置く（詳細設計のメッセージを 1 件ずつ読むビュー。ステップ 6-5）",
+        "done": {
+          "exists": ".yde/views/design/program/input/detail-model-messages.yaml"
+        }
+      },
+      {
+        "target": "web",
+        "subject": ".yde/views/design/program/input/detail-messages-input.yaml",
+        "action": "追加する",
+        "step": 6,
+        "aspect": "place",
+        "why": "プログラム設計だけが読む生成入力のビューは、プログラム設計の置き場所に置く（詳細設計のメッセージを 1 ファイルまとめて読むビュー。ステップ 6-5）",
+        "done": {
+          "exists": ".yde/views/design/program/input/detail-messages-input.yaml"
         }
       },
       {
@@ -4724,7 +4893,7 @@
       }
     ],
     "goals": {
-      "transforms": 42
+      "transforms": 43
     },
     "baseline": {
       "comment": "計画を立てた時点（2026-11-27）の数と、変換定義の名前（無くす対象の書き間違いを見つけるため）",
@@ -5344,6 +5513,31 @@
       [
         "ses",
         "w-ses",
+        "view"
+      ],
+      [
+        "msg",
+        "dmsg",
+        "from"
+      ],
+      [
+        "dmsg",
+        "psv",
+        "from"
+      ],
+      [
+        "dmsg",
+        "frm",
+        "from"
+      ],
+      [
+        "dmsg",
+        "web",
+        "from"
+      ],
+      [
+        "dmsg",
+        "w-msg",
         "view"
       ]
     ]

@@ -4,7 +4,7 @@ scope: design
 dependsOn:
   - application-service-inputs
   - application-access
-  - basic-messages
+  - detail-messages
 uses:
   - process-records
 output: design/program/final/application-service-bindings.yaml

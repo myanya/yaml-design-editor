@@ -4,7 +4,7 @@ scope: design
 dependsOn:
   - detail-pages-operations
   - application-form-gate
-  - basic-messages
+  - detail-messages
 output: design/program/final/application-web-forms.yaml
 input:
   $validate:
@@ -42,7 +42,7 @@ input:
                       $apply: record
                       $with:
                         row:
-                          $view: messages-input
+                          $view: detail-messages-input
                           $one: true
         # 入力バリデーションのメッセージ（キーとテキスト）。キーは、Form の名前・項目の名前・検査の実装の名前から、ここで組み立てる
         validationMessages:
@@ -55,7 +55,7 @@ input:
                   $apply: record
                   $with:
                     row:
-                      $view: messages-input
+                      $view: detail-messages-input
                       $one: true
 build:
   $apply: first
@@ -115,7 +115,7 @@ rules:
             $then:
               $copy: values.record.class
   # ---- 入力アダプタ ここまで ----
-  # 基本設計のメッセージの項目（入力バリデーション。どの操作のどの入力の、どの検査か）を、Form の項目ごとのキーとテキストに組む。
+  # 詳細設計のメッセージのレコード（入力バリデーション。どの操作のどの入力の、どの検査か）を、Form の項目ごとのキーとテキストに組む（基本設計のメッセージは読まない）。
   # Form の名前は、画面コンポーネントと入力のレコードの Form（FRM-操作）のクラス名、項目の名前は入力のキー、検査の名前は Bean Validation の誤りのコード
   - id: validation-catalogue
     with:

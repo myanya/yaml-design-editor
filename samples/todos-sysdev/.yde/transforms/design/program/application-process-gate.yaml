@@ -4,7 +4,7 @@ scope: design
 dependsOn:
   - detail-processes
   - application-access
-  - basic-messages
+  - detail-messages
 uses:
   - process-records
 output: design/program/composed/process-contract.yaml

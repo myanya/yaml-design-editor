@@ -5,7 +5,9 @@ description: >-
   業務モデルの定義（定義の索引の操作・エンティティ型・Lifecycle）が、どれも設計書に降りていることを確認する。 操作は基本設計の「操作」の項目・処理設計書・エラー定義書・Controller のハンドラ・Mapper
   のメソッドへ、エンティティ型はエンティティ定義書・ テーブル設計書・テーブルアクセス設計書へ降りる。ダッシュボードは画面遷移定義書・一覧画面の画面定義書・Controller へ降り、
   操作はダッシュボードからたどれれば画面定義書（入力画面と確認画面）へ降りる（たどれない操作は、業務モデルのダッシュボードの不足）。
-  業務モデルをコピーし直したのに作り直していない・生成の定義が要素を落とした、のどちらも指摘になる（指摘は業務モデルの定義の場所に出る）
+  業務モデルをコピーし直したのに作り直していない・生成の定義が要素を落とした、のどちらも指摘になる（指摘は業務モデルの定義の場所に出る）。
+  基本設計のメッセージ（MSG-）は、詳細設計のメッセージ（DMSG-）へ 1 対 1 で降り、キー・種類・テキストなどが同じである（プログラム設計は、詳細設計のメッセージだけを読むので、
+  詳細設計のメッセージだけが古いまま・欠けている・余っている、を止める。指摘は、基本設計か詳細設計のメッセージの場所に出る）
 constraints:
   - id: action-has-spec
     description: どの操作にも、基本設計の「操作」の項目がある
@@ -452,3 +454,47 @@ constraints:
           - 1
     level: warning
     message: 操作「{id}」はダッシュボードからたどれず、画面がありません（業務モデルのダッシュボードに、操作のボタンか、対象エンティティの型の一覧を追加します）
+  - id: message-has-detail-message
+    description: 基本設計のどのメッセージにも、詳細設計のメッセージ（DMSG-。導出元 source で参照する）が、ちょうど 1 つある
+    match:
+      - node:
+          id: MSG-*
+          bind: m
+    check:
+      - eq:
+          - count:
+              all:
+                from: m
+                match:
+                  - node:
+                      bind: m
+                  - edge:
+                      via: source
+                      dir: in
+                  - node:
+                      id: DMSG-*
+                      bind: design
+                of: design
+          - 1
+    level: error
+    message: メッセージ「{id}」を導出元にする詳細設計のメッセージ（design/detail/final/messages.yaml の DMSG-）が、ちょうど 1 つではありません（generate で作り直します）
+  - id: detail-message-follows-message
+    description: 詳細設計のメッセージのキー・種類・テキスト・操作・入力・検査の種類は、導出元の基本設計のメッセージと同じ（詳細設計では変えない）
+    match:
+      - node:
+          id: DMSG-*
+          bind: d
+      - edge:
+          via: source
+      - node:
+          id: MSG-*
+          bind: m
+    check:
+      - eq: [{ of: d, path: key }, { of: m, path: key }]
+      - eq: [{ of: d, path: kind }, { of: m, path: kind }]
+      - eq: [{ of: d, path: text }, { of: m, path: text }]
+      - eq: [{ of: d, path: operation }, { of: m, path: operation }]
+      - eq: [{ of: d, path: input }, { of: m, path: input }]
+      - eq: [{ of: d, path: check }, { of: m, path: check }]
+    level: error
+    message: 詳細設計のメッセージ「{id}」が、導出元の基本設計のメッセージと食い違っています（generate で作り直します。テキストを変えるのは、基本設計の個別のオーバーライド）

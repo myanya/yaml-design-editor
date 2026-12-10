@@ -1,0 +1,700 @@
+# 生成物（detail-messages）: 手で直さず、業務モデルか生成の定義（design/detail/detail-messages.yaml）を直して作り直します（CLI generate）。
+documentId: SYS-detail-messages
+holes:
+  - name: id
+    means: 対象エンティティの ID（作る操作は作った要素の ID。データ制約は、制約の起点の要素の ID）
+  - name: state
+    means: 対象エンティティの今の状態の名前
+  - name: left
+    means: データ制約の check の左の値（画面の表示の形）
+  - name: right
+    means: データ制約の check の右の値（画面の表示の形）
+  - name: 'no'
+    means: 受付番号（ログと突き合わせる）
+messages:
+  - id: DMSG-start-todo.state
+    source: MSG-start-todo.state
+    key: start-todo.state
+    kind: 状態エラー
+    text: 「{id}」は「{state}」なので、「TODOに着手する」はできません（できるのは「未着手」のとき）
+  - id: DMSG-suspend-todo.state
+    source: MSG-suspend-todo.state
+    key: suspend-todo.state
+    kind: 状態エラー
+    text: 「{id}」は「{state}」なので、「TODOを中断する」はできません（できるのは「対応中」のとき）
+  - id: DMSG-resume-todo.state
+    source: MSG-resume-todo.state
+    key: resume-todo.state
+    kind: 状態エラー
+    text: 「{id}」は「{state}」なので、「TODOを再開する」はできません（できるのは「中断」のとき）
+  - id: DMSG-complete-todo.state
+    source: MSG-complete-todo.state
+    key: complete-todo.state
+    kind: 状態エラー
+    text: 「{id}」は「{state}」なので、「TODOを完了する」はできません（できるのは「対応中」のとき）
+  - id: DMSG-cancel-todo.state
+    source: MSG-cancel-todo.state
+    key: cancel-todo.state
+    kind: 状態エラー
+    text: 「{id}」は「{state}」なので、「TODOを中止する」はできません（できるのは「未完了」のとき）
+  - id: DMSG-add-todo-comment.version-unchanged
+    source: MSG-add-todo-comment.version-unchanged
+    key: add-todo-comment.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-edit-todo-comment.version-unchanged
+    source: MSG-edit-todo-comment.version-unchanged
+    key: edit-todo-comment.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-delete-todo-comment.version-unchanged
+    source: MSG-delete-todo-comment.version-unchanged
+    key: delete-todo-comment.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-add-todo-task.active
+    source: MSG-add-todo-task.active
+    key: add-todo-task.active
+    kind: 事前条件エラー
+    text: '{id} は完了か中止をしているので、作業項目を足せません'
+  - id: DMSG-add-todo-task.version-unchanged
+    source: MSG-add-todo-task.version-unchanged
+    key: add-todo-task.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-delete-todo-task.active
+    source: MSG-delete-todo-task.active
+    key: delete-todo-task.active
+    kind: 事前条件エラー
+    text: '{id} は完了か中止をしているので、作業項目を消せません'
+  - id: DMSG-delete-todo-task.version-unchanged
+    source: MSG-delete-todo-task.version-unchanged
+    key: delete-todo-task.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-edit-todo.version-unchanged
+    source: MSG-edit-todo.version-unchanged
+    key: edit-todo.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-start-todo.version-unchanged
+    source: MSG-start-todo.version-unchanged
+    key: start-todo.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-suspend-todo.version-unchanged
+    source: MSG-suspend-todo.version-unchanged
+    key: suspend-todo.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-resume-todo.version-unchanged
+    source: MSG-resume-todo.version-unchanged
+    key: resume-todo.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-complete-todo.no-open-task
+    source: MSG-complete-todo.no-open-task
+    key: complete-todo.no-open-task
+    kind: 事前条件エラー
+    text: '{id} には済んでいない作業項目があります（済にしてから完了します）'
+  - id: DMSG-complete-todo.version-unchanged
+    source: MSG-complete-todo.version-unchanged
+    key: complete-todo.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-cancel-todo.version-unchanged
+    source: MSG-cancel-todo.version-unchanged
+    key: cancel-todo.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-todo-task.finish.version-unchanged
+    source: MSG-todo-task.finish.version-unchanged
+    key: todo-task.finish.version-unchanged
+    kind: 事前条件エラー
+    text: '{id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します）'
+  - id: DMSG-check.due-not-before-created
+    source: MSG-check.due-not-before-created
+    key: check.due-not-before-created
+    kind: 制約違反
+    text: TODO「{id}」の期限（{left}）が、作成日（{right}）より前です
+  - id: DMSG-check.updated-not-before-created
+    source: MSG-check.updated-not-before-created
+    key: check.updated-not-before-created
+    kind: 制約違反
+    text: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
+  - id: DMSG-check.completed-not-before-created
+    source: MSG-check.completed-not-before-created
+    key: check.completed-not-before-created
+    kind: 制約違反
+    text: TODO「{id}」の完了日（{left}）が、作成日（{right}）より前です
+  - id: DMSG-check.closed-has-completed-on
+    source: MSG-check.closed-has-completed-on
+    key: check.closed-has-completed-on
+    kind: 制約違反
+    text: 完了した TODO「{id}」に完了日がありません
+  - id: DMSG-check.closed-has-result
+    source: MSG-check.closed-has-result
+    key: check.closed-has-result
+    kind: 制約違反
+    text: 完了した TODO「{id}」に結果がありません
+  - id: DMSG-check.unfinished-has-no-completed-on
+    source: MSG-check.unfinished-has-no-completed-on
+    key: check.unfinished-has-no-completed-on
+    kind: 制約違反
+    text: 完了していない TODO「{id}」に完了日が残っています
+  - id: DMSG-check.resume-not-before-suspend
+    source: MSG-check.resume-not-before-suspend
+    key: check.resume-not-before-suspend
+    kind: 制約違反
+    text: 再開予定日（{left}）は、中断した日（{right}）より前にできません
+  - id: DMSG-check.follows-not-self
+    source: MSG-check.follows-not-self
+    key: check.follows-not-self
+    kind: 制約違反
+    text: TODO「{id}」の元のTODOに、自分自身は選べません
+  - id: DMSG-check.closed-has-no-open-task
+    source: MSG-check.closed-has-no-open-task
+    key: check.closed-has-no-open-task
+    kind: 制約違反
+    text: 完了したTODO「{id}」に、済んでいない作業項目があります
+  - id: DMSG-check.follow-up-of.acyclic
+    source: MSG-check.follow-up-of.acyclic
+    key: check.follow-up-of.acyclic
+    kind: 制約違反
+    text: 「元のTODO」をたどると、自分（{id}）に戻ります（循環はできません）
+  - id: DMSG-add-category.done
+    source: MSG-add-category.done
+    key: add-category.done
+    kind: 完了通知
+    text: カテゴリを追加しました（{id}）
+  - id: DMSG-register-todo.done
+    source: MSG-register-todo.done
+    key: register-todo.done
+    kind: 完了通知
+    text: TODOを登録しました（{id}）
+  - id: DMSG-add-todo-comment.done
+    source: MSG-add-todo-comment.done
+    key: add-todo-comment.done
+    kind: 完了通知
+    text: TODOにコメントを追加しました（{id}）
+  - id: DMSG-edit-todo-comment.done
+    source: MSG-edit-todo-comment.done
+    key: edit-todo-comment.done
+    kind: 完了通知
+    text: コメントを編集しました（{id}）
+  - id: DMSG-delete-todo-comment.done
+    source: MSG-delete-todo-comment.done
+    key: delete-todo-comment.done
+    kind: 完了通知
+    text: コメントを削除しました（{id}）
+  - id: DMSG-add-todo-task.done
+    source: MSG-add-todo-task.done
+    key: add-todo-task.done
+    kind: 完了通知
+    text: 作業項目を追加しました（{id}）
+  - id: DMSG-delete-todo-task.done
+    source: MSG-delete-todo-task.done
+    key: delete-todo-task.done
+    kind: 完了通知
+    text: 作業項目を削除しました（{id}）
+  - id: DMSG-edit-todo.done
+    source: MSG-edit-todo.done
+    key: edit-todo.done
+    kind: 完了通知
+    text: TODOを編集しました（{id}）
+  - id: DMSG-start-todo.done
+    source: MSG-start-todo.done
+    key: start-todo.done
+    kind: 完了通知
+    text: TODOに着手しました（{id}）
+  - id: DMSG-suspend-todo.done
+    source: MSG-suspend-todo.done
+    key: suspend-todo.done
+    kind: 完了通知
+    text: TODOを中断しました（{id}）
+  - id: DMSG-resume-todo.done
+    source: MSG-resume-todo.done
+    key: resume-todo.done
+    kind: 完了通知
+    text: TODOを再開しました（{id}）
+  - id: DMSG-complete-todo.done
+    source: MSG-complete-todo.done
+    key: complete-todo.done
+    kind: 完了通知
+    text: TODOを完了しました（{id}）
+  - id: DMSG-cancel-todo.done
+    source: MSG-cancel-todo.done
+    key: cancel-todo.done
+    kind: 完了通知
+    text: TODOを中止しました（{id}）
+  - id: DMSG-add-tag.done
+    source: MSG-add-tag.done
+    key: add-tag.done
+    kind: 完了通知
+    text: タグを追加しました（{id}）
+  - id: DMSG-todo-task.finish.done
+    source: MSG-todo-task.finish.done
+    key: todo-task.finish.done
+    kind: 完了通知
+    text: 作業項目を済にしました（{id}）
+  - id: DMSG-list.empty.todo
+    source: MSG-list.empty.todo
+    key: list.empty.todo
+    kind: 検索結果 0 件
+    text: 該当するTODOはありません
+  - id: DMSG-list.empty.category
+    source: MSG-list.empty.category
+    key: list.empty.category
+    kind: 検索結果 0 件
+    text: 該当するカテゴリはありません
+  - id: DMSG-list.empty.tag
+    source: MSG-list.empty.tag
+    key: list.empty.tag
+    kind: 検索結果 0 件
+    text: 該当するタグはありません
+  - id: DMSG-error.notFound.todo
+    source: MSG-error.notFound.todo
+    key: error.notFound.todo
+    kind: 対象なし
+    text: TODO「{id}」は見つかりません
+  - id: DMSG-error.notFound.category
+    source: MSG-error.notFound.category
+    key: error.notFound.category
+    kind: 対象なし
+    text: カテゴリ「{id}」は見つかりません
+  - id: DMSG-error.notFound.tag
+    source: MSG-error.notFound.tag
+    key: error.notFound.tag
+    kind: 対象なし
+    text: タグ「{id}」は見つかりません
+  - id: DMSG-error.notFound.todo-task
+    source: MSG-error.notFound.todo-task
+    key: error.notFound.todo-task
+    kind: 対象なし
+    text: 作業項目「{id}」は見つかりません
+  - id: DMSG-error.notFound.todo.comments
+    source: MSG-error.notFound.todo.comments
+    key: error.notFound.todo.comments
+    kind: 対象なし
+    text: TODO「{id}」のコメント一覧に、指定した行はありません
+  - id: DMSG-error.notFound.todo.tasks
+    source: MSG-error.notFound.todo.tasks
+    key: error.notFound.todo.tasks
+    kind: 対象なし
+    text: TODO「{id}」の作業項目に、指定した行はありません
+  - id: DMSG-error.token
+    source: MSG-error.token
+    key: error.token
+    kind: 二重送信・タイムアウト
+    text: この操作は確定済みか、時間が経って無効になりました。もう一度やり直してください
+  - id: DMSG-error.unexpected
+    source: MSG-error.unexpected
+    key: error.unexpected
+    kind: 想定外エラー
+    text: 処理できませんでした。時間をおいてやり直してください（受付番号 {no}）
+  - id: DMSG-input.add-category.name.required
+    source: MSG-input.add-category.name.required
+    kind: 入力エラー
+    text: カテゴリ名を入力してください
+    operation: ACT-add-category
+    input: PRM-add-category.name
+    check: required
+  - id: DMSG-input.add-category.name.length
+    source: MSG-input.add-category.name.length
+    kind: 入力エラー
+    text: カテゴリ名は100文字以内で入力してください
+    operation: ACT-add-category
+    input: PRM-add-category.name
+    check: length
+  - id: DMSG-input.add-category.name.pattern
+    source: MSG-input.add-category.name.pattern
+    kind: 入力エラー
+    text: カテゴリ名の書き方が正しくありません
+    operation: ACT-add-category
+    input: PRM-add-category.name
+    check: pattern
+  - id: DMSG-input.register-todo.title.required
+    source: MSG-input.register-todo.title.required
+    kind: 入力エラー
+    text: タイトルを入力してください
+    operation: ACT-register-todo
+    input: PRM-register-todo.title
+    check: required
+  - id: DMSG-input.register-todo.title.length
+    source: MSG-input.register-todo.title.length
+    kind: 入力エラー
+    text: タイトルは100文字以内で入力してください
+    operation: ACT-register-todo
+    input: PRM-register-todo.title
+    check: length
+  - id: DMSG-input.register-todo.title.pattern
+    source: MSG-input.register-todo.title.pattern
+    kind: 入力エラー
+    text: タイトルの書き方が正しくありません
+    operation: ACT-register-todo
+    input: PRM-register-todo.title
+    check: pattern
+  - id: DMSG-input.register-todo.summary.required
+    source: MSG-input.register-todo.summary.required
+    kind: 入力エラー
+    text: 概要を入力してください
+    operation: ACT-register-todo
+    input: PRM-register-todo.summary
+    check: required
+  - id: DMSG-input.register-todo.summary.length
+    source: MSG-input.register-todo.summary.length
+    kind: 入力エラー
+    text: 概要は100文字以内で入力してください
+    operation: ACT-register-todo
+    input: PRM-register-todo.summary
+    check: length
+  - id: DMSG-input.register-todo.summary.pattern
+    source: MSG-input.register-todo.summary.pattern
+    kind: 入力エラー
+    text: 概要の書き方が正しくありません
+    operation: ACT-register-todo
+    input: PRM-register-todo.summary
+    check: pattern
+  - id: DMSG-input.register-todo.tags.unique
+    source: MSG-input.register-todo.tags.unique
+    kind: 入力エラー
+    text: タグに同じものを 2 回選べません
+    operation: ACT-register-todo
+    input: PRM-register-todo.tags
+    check: unique
+  - id: DMSG-input.register-todo.due.date
+    source: MSG-input.register-todo.due.date
+    kind: 入力エラー
+    text: 期限は年月日で入力してください
+    operation: ACT-register-todo
+    input: PRM-register-todo.due
+    check: date
+  - id: DMSG-input.add-todo-comment.date.required
+    source: MSG-input.add-todo-comment.date.required
+    kind: 入力エラー
+    text: 記録日を入力してください
+    operation: ACT-add-todo-comment
+    input: PRM-add-todo-comment.date
+    check: required
+  - id: DMSG-input.add-todo-comment.date.date
+    source: MSG-input.add-todo-comment.date.date
+    kind: 入力エラー
+    text: 記録日は年月日で入力してください
+    operation: ACT-add-todo-comment
+    input: PRM-add-todo-comment.date
+    check: date
+  - id: DMSG-input.add-todo-comment.body.required
+    source: MSG-input.add-todo-comment.body.required
+    kind: 入力エラー
+    text: コメント本文を入力してください
+    operation: ACT-add-todo-comment
+    input: PRM-add-todo-comment.body
+    check: required
+  - id: DMSG-input.add-todo-comment.body.length
+    source: MSG-input.add-todo-comment.body.length
+    kind: 入力エラー
+    text: コメント本文は1文字以上で入力してください
+    operation: ACT-add-todo-comment
+    input: PRM-add-todo-comment.body
+    check: length
+  - id: DMSG-input.add-todo-comment.version.required
+    source: MSG-input.add-todo-comment.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-add-todo-comment
+    input: PRM-add-todo-comment.version
+    check: required
+  - id: DMSG-input.edit-todo-comment.row.required
+    source: MSG-input.edit-todo-comment.row.required
+    kind: 入力エラー
+    text: コメントの番号を入力してください
+    operation: ACT-edit-todo-comment
+    input: PRM-edit-todo-comment.row
+    check: required
+  - id: DMSG-input.edit-todo-comment.date.date
+    source: MSG-input.edit-todo-comment.date.date
+    kind: 入力エラー
+    text: 記録日は年月日で入力してください
+    operation: ACT-edit-todo-comment
+    input: PRM-edit-todo-comment.date
+    check: date
+  - id: DMSG-input.edit-todo-comment.body.length
+    source: MSG-input.edit-todo-comment.body.length
+    kind: 入力エラー
+    text: コメント本文は1文字以上で入力してください
+    operation: ACT-edit-todo-comment
+    input: PRM-edit-todo-comment.body
+    check: length
+  - id: DMSG-input.edit-todo-comment.version.required
+    source: MSG-input.edit-todo-comment.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-edit-todo-comment
+    input: PRM-edit-todo-comment.version
+    check: required
+  - id: DMSG-input.delete-todo-comment.row.required
+    source: MSG-input.delete-todo-comment.row.required
+    kind: 入力エラー
+    text: コメントの番号を入力してください
+    operation: ACT-delete-todo-comment
+    input: PRM-delete-todo-comment.row
+    check: required
+  - id: DMSG-input.delete-todo-comment.version.required
+    source: MSG-input.delete-todo-comment.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-delete-todo-comment
+    input: PRM-delete-todo-comment.version
+    check: required
+  - id: DMSG-input.add-todo-task.title.required
+    source: MSG-input.add-todo-task.title.required
+    kind: 入力エラー
+    text: 作業を入力してください
+    operation: ACT-add-todo-task
+    input: PRM-add-todo-task.title
+    check: required
+  - id: DMSG-input.add-todo-task.title.length
+    source: MSG-input.add-todo-task.title.length
+    kind: 入力エラー
+    text: 作業は100文字以内で入力してください
+    operation: ACT-add-todo-task
+    input: PRM-add-todo-task.title
+    check: length
+  - id: DMSG-input.add-todo-task.title.pattern
+    source: MSG-input.add-todo-task.title.pattern
+    kind: 入力エラー
+    text: 作業の書き方が正しくありません
+    operation: ACT-add-todo-task
+    input: PRM-add-todo-task.title
+    check: pattern
+  - id: DMSG-input.add-todo-task.version.required
+    source: MSG-input.add-todo-task.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-add-todo-task
+    input: PRM-add-todo-task.version
+    check: required
+  - id: DMSG-input.delete-todo-task.row.required
+    source: MSG-input.delete-todo-task.row.required
+    kind: 入力エラー
+    text: 作業項目の番号を入力してください
+    operation: ACT-delete-todo-task
+    input: PRM-delete-todo-task.row
+    check: required
+  - id: DMSG-input.delete-todo-task.version.required
+    source: MSG-input.delete-todo-task.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-delete-todo-task
+    input: PRM-delete-todo-task.version
+    check: required
+  - id: DMSG-input.edit-todo.title.length
+    source: MSG-input.edit-todo.title.length
+    kind: 入力エラー
+    text: タイトルは100文字以内で入力してください
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.title
+    check: length
+  - id: DMSG-input.edit-todo.title.pattern
+    source: MSG-input.edit-todo.title.pattern
+    kind: 入力エラー
+    text: タイトルの書き方が正しくありません
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.title
+    check: pattern
+  - id: DMSG-input.edit-todo.summary.length
+    source: MSG-input.edit-todo.summary.length
+    kind: 入力エラー
+    text: 概要は100文字以内で入力してください
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.summary
+    check: length
+  - id: DMSG-input.edit-todo.summary.pattern
+    source: MSG-input.edit-todo.summary.pattern
+    kind: 入力エラー
+    text: 概要の書き方が正しくありません
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.summary
+    check: pattern
+  - id: DMSG-input.edit-todo.tags.unique
+    source: MSG-input.edit-todo.tags.unique
+    kind: 入力エラー
+    text: タグに同じものを 2 回選べません
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.tags
+    check: unique
+  - id: DMSG-input.edit-todo.created_on.date
+    source: MSG-input.edit-todo.created_on.date
+    kind: 入力エラー
+    text: 作成日は年月日で入力してください
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.created_on
+    check: date
+  - id: DMSG-input.edit-todo.due_on.date
+    source: MSG-input.edit-todo.due_on.date
+    kind: 入力エラー
+    text: 期限は年月日で入力してください
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.due_on
+    check: date
+  - id: DMSG-input.edit-todo.version.required
+    source: MSG-input.edit-todo.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-edit-todo
+    input: PRM-edit-todo.version
+    check: required
+  - id: DMSG-input.start-todo.version.required
+    source: MSG-input.start-todo.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-start-todo
+    input: PRM-start-todo.version
+    check: required
+  - id: DMSG-input.suspend-todo.date.required
+    source: MSG-input.suspend-todo.date.required
+    kind: 入力エラー
+    text: 中断日を入力してください
+    operation: ACT-suspend-todo
+    input: PRM-suspend-todo.date
+    check: required
+  - id: DMSG-input.suspend-todo.date.date
+    source: MSG-input.suspend-todo.date.date
+    kind: 入力エラー
+    text: 中断日は年月日で入力してください
+    operation: ACT-suspend-todo
+    input: PRM-suspend-todo.date
+    check: date
+  - id: DMSG-input.suspend-todo.reason.required
+    source: MSG-input.suspend-todo.reason.required
+    kind: 入力エラー
+    text: 中断理由を入力してください
+    operation: ACT-suspend-todo
+    input: PRM-suspend-todo.reason
+    check: required
+  - id: DMSG-input.suspend-todo.reason.length
+    source: MSG-input.suspend-todo.reason.length
+    kind: 入力エラー
+    text: 中断理由は1文字以上で入力してください
+    operation: ACT-suspend-todo
+    input: PRM-suspend-todo.reason
+    check: length
+  - id: DMSG-input.suspend-todo.resume_on.date
+    source: MSG-input.suspend-todo.resume_on.date
+    kind: 入力エラー
+    text: 再開予定日は年月日で入力してください
+    operation: ACT-suspend-todo
+    input: PRM-suspend-todo.resume_on
+    check: date
+  - id: DMSG-input.suspend-todo.version.required
+    source: MSG-input.suspend-todo.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-suspend-todo
+    input: PRM-suspend-todo.version
+    check: required
+  - id: DMSG-input.resume-todo.date.required
+    source: MSG-input.resume-todo.date.required
+    kind: 入力エラー
+    text: 再開日を入力してください
+    operation: ACT-resume-todo
+    input: PRM-resume-todo.date
+    check: required
+  - id: DMSG-input.resume-todo.date.date
+    source: MSG-input.resume-todo.date.date
+    kind: 入力エラー
+    text: 再開日は年月日で入力してください
+    operation: ACT-resume-todo
+    input: PRM-resume-todo.date
+    check: date
+  - id: DMSG-input.resume-todo.version.required
+    source: MSG-input.resume-todo.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-resume-todo
+    input: PRM-resume-todo.version
+    check: required
+  - id: DMSG-input.complete-todo.date.required
+    source: MSG-input.complete-todo.date.required
+    kind: 入力エラー
+    text: 完了日を入力してください
+    operation: ACT-complete-todo
+    input: PRM-complete-todo.date
+    check: required
+  - id: DMSG-input.complete-todo.date.date
+    source: MSG-input.complete-todo.date.date
+    kind: 入力エラー
+    text: 完了日は年月日で入力してください
+    operation: ACT-complete-todo
+    input: PRM-complete-todo.date
+    check: date
+  - id: DMSG-input.complete-todo.result.required
+    source: MSG-input.complete-todo.result.required
+    kind: 入力エラー
+    text: 完了結果を入力してください
+    operation: ACT-complete-todo
+    input: PRM-complete-todo.result
+    check: required
+  - id: DMSG-input.complete-todo.result.length
+    source: MSG-input.complete-todo.result.length
+    kind: 入力エラー
+    text: 完了結果は1文字以上で入力してください
+    operation: ACT-complete-todo
+    input: PRM-complete-todo.result
+    check: length
+  - id: DMSG-input.complete-todo.version.required
+    source: MSG-input.complete-todo.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-complete-todo
+    input: PRM-complete-todo.version
+    check: required
+  - id: DMSG-input.cancel-todo.reason.required
+    source: MSG-input.cancel-todo.reason.required
+    kind: 入力エラー
+    text: 中止理由を入力してください
+    operation: ACT-cancel-todo
+    input: PRM-cancel-todo.reason
+    check: required
+  - id: DMSG-input.cancel-todo.reason.length
+    source: MSG-input.cancel-todo.reason.length
+    kind: 入力エラー
+    text: 中止理由は1文字以上で入力してください
+    operation: ACT-cancel-todo
+    input: PRM-cancel-todo.reason
+    check: length
+  - id: DMSG-input.cancel-todo.version.required
+    source: MSG-input.cancel-todo.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-cancel-todo
+    input: PRM-cancel-todo.version
+    check: required
+  - id: DMSG-input.add-tag.name.required
+    source: MSG-input.add-tag.name.required
+    kind: 入力エラー
+    text: タグ名を入力してください
+    operation: ACT-add-tag
+    input: PRM-add-tag.name
+    check: required
+  - id: DMSG-input.add-tag.name.length
+    source: MSG-input.add-tag.name.length
+    kind: 入力エラー
+    text: タグ名は100文字以内で入力してください
+    operation: ACT-add-tag
+    input: PRM-add-tag.name
+    check: length
+  - id: DMSG-input.add-tag.name.pattern
+    source: MSG-input.add-tag.name.pattern
+    kind: 入力エラー
+    text: タグ名の書き方が正しくありません
+    operation: ACT-add-tag
+    input: PRM-add-tag.name
+    check: pattern
+  - id: DMSG-input.todo-task.finish.version.required
+    source: MSG-input.todo-task.finish.version.required
+    kind: 入力エラー
+    text: 版を受け取れませんでした。画面を開き直してから、もう一度操作してください
+    operation: ACT-todo-task.finish
+    input: PRM-todo-task.finish.version
+    check: required

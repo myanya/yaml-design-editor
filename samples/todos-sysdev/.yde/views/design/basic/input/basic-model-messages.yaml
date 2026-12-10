@@ -1,6 +1,8 @@
 id: basic-model-messages
 name: 基本設計の生成入力（メッセージ 1 件）
-description: メッセージ定義のレコード（MSG-）を 1 件ずつ読む。メッセージを ID で参照している側が、キーとテキストを解決するのに使う
+description: >-
+  メッセージ定義のレコード（MSG-）を 1 件ずつ読む。詳細設計の一覧画面のテンプレート（変換定義 detail-pages-lists）が、0 件のときのメッセージがメッセージ定義に在るかをチェックするのに使う。
+  プログラム設計は、ここを読まない（MSG-… の参照のキーとテキストは、詳細設計のメッセージを読むビュー detail-model-messages で解決する。ステップ 6-5）
 rows: { idPattern: "MSG-*", schemaIds: [basic-message-list] }
 columns:
   - { label: record, path: . }

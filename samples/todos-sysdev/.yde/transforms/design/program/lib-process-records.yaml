@@ -3,7 +3,9 @@ id: process-records
 name: 処理フローのレコードを読む入力アダプタ
 description: >-
   処理フローのレコード（PRC-・STP-）を、Service のプログラム設計の変換定義が読む形にする規則。ID で参照している先（Mapper のメソッド・メッセージ・状態の定数）を解決する。
-  取り込む定義は、ビュー basic-model-messages・detail-model-methods・detail-model-status-constants を作る定義を dependsOn に書く。
+  メッセージは、詳細設計のメッセージのレコード（DMSG-）から取得する。処理フローのレコードは、メッセージを基本設計の ID（MSG-…）で参照しているので、
+  詳細設計のメッセージの導出元（source）で照合する（基本設計のメッセージは読まない。ステップ 6-5）。
+  取り込む定義は、ビュー detail-model-messages・detail-model-methods・detail-model-status-constants を作る定義（detail-messages・detail-table-access・detail-status）を dependsOn に書く。
 rules:
   # 入口は process-document。前提: いまの場所は、処理フローのレコード（ビュー detail-model-processes の行の values.record）。
   # $of: model は読まない。参照先はビューの行から ID で取得する（$view ＋ $where ＋ $one）。ほかの規則は process-document から呼ばれる
@@ -202,6 +204,7 @@ rules:
       - key: $key
         value:
           $copy: .
+  # メッセージ（MSG-…の参照）のキーとテキストは、詳細設計のメッセージ（DMSG-）を、導出元（source）で照合して取得する
   - id: process-message-key
     with:
       - ref
@@ -209,9 +212,9 @@ rules:
       $apply: process-pick-key
       $with:
         row:
-          $view: basic-model-messages
+          $view: detail-model-messages
           $where:
-            - path: id
+            - path: values.record.source
               equals:
                 $copy: .
                 $of: ref
@@ -229,9 +232,9 @@ rules:
       $apply: process-pick-text
       $with:
         row:
-          $view: basic-model-messages
+          $view: detail-model-messages
           $where:
-            - path: id
+            - path: values.record.source
               equals:
                 $copy: .
                 $of: ref

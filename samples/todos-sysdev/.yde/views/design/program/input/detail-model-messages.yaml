@@ -1,0 +1,9 @@
+id: detail-model-messages
+name: 詳細設計の生成入力（メッセージ 1 件）
+description: >-
+  詳細設計のメッセージのレコード（DMSG-）を 1 件ずつ読む。詳細設計のほかのレコード（処理フロー・Controller・画面）は、メッセージを基本設計の ID（MSG-…）で参照しているので、
+  プログラム設計は、レコードの導出元（values.record.source）で照合して、キーとテキストを解決する（基本設計のメッセージは読まない。ステップ 6-5）
+rows: { idPattern: "DMSG-*", schemaIds: [detail-message-list] }
+order: { schemaId: detail-message-list }
+columns:
+  - { label: record, path: . }

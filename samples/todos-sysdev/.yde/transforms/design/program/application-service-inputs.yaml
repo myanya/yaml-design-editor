@@ -4,7 +4,7 @@ scope: design
 dependsOn:
   - detail-processes
   - application-java-types
-  - basic-messages
+  - detail-messages
 uses:
   - process-records
 output: design/program/final/application-service-inputs.yaml

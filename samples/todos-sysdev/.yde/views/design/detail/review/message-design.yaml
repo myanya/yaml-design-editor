@@ -1,0 +1,27 @@
+id: message-design
+name: メッセージ設計
+description: >-
+  詳細設計のメッセージのレコード（メッセージ 1 件を 1 行）を一覧する。メッセージ設計にあたるビュー。エラーと通知は、メッセージのリソースのキーとテキストを持ち、
+  入力バリデーションのメッセージは、キーの代わりに、操作・入力パラメータ・チェックの種類を持つ。導出元は、基本設計のメッセージ（メッセージ定義書の行）
+rows: { idPattern: "DMSG-*", schemaIds: [detail-message-list] }
+order:
+  schemaId: detail-message-list
+columns:
+  - label: 種類
+    path: kind
+  - label: キー
+    path: key
+  - label: テキスト
+    path: text
+  - label: 導出元（基本設計のメッセージ）
+    path: source
+  - label: テキストの生成元
+    value: { via: source, path: source }
+  - label: 操作（入力バリデーション）
+    value: { via: operation, path: label }
+  - label: 入力パラメータ（入力バリデーション）
+    value: { via: input, path: label }
+  - label: チェック（入力バリデーション）
+    path: check
+  - label: 設計項目ID
+    path: id

@@ -5,6 +5,7 @@ dependsOn:
   - application-web-forms
   - application-service-programs
   - detail-controllers
+  - detail-messages
 output: design/program/final/application-web-bindings.yaml
 input:
   forms:
@@ -131,10 +132,28 @@ rules:
         $then:
           $each: refusals
           $build:
-            $value:
-              extract:
-                - path: .
-                - ^MSG-(.*)$
+            $apply: controller-message-key
+            $with:
+              ref:
+                $copy: .
+  # 業務エラーのメッセージ（MSG-…の参照）のキーを、詳細設計のメッセージ（DMSG-）から、導出元（source）で照合して取得する（ID の文字からキーを作らない）
+  - id: controller-message-key
+    with:
+      - ref
+    build:
+      $apply: controller-first
+      $with:
+        matches:
+          $each:
+            $view: detail-model-messages
+          $build:
+            $when:
+              - path: values.record.source
+                equals:
+                  $copy: .
+                  $of: ref
+            $then:
+              $copy: values.record.key
   # セッションの利用（puts・reads・removes の SES- を、セッション属性のキーにする）
   - id: controller-session
     build:
