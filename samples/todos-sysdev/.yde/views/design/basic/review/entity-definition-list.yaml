@@ -1,13 +1,28 @@
 # エンティティの一覧。ID を押すと、そのエンティティの個票（entity-definition-sheet）が開く
 id: entity-definition-list
 name: "表: エンティティ"
-description: 確定項目一覧のエンティティを並べる。ID から個票へ進む
+description: >-
+  確定項目一覧のエンティティを並べる。ID から個票へ進む。
+  エンティティを受け取ると、そのエンティティの 1 行だけにする（エンティティ定義書の概要）
+params: [entity]
 rows:
-  idPattern: "ENT-*"
-  schemaIds: [basic-entity-list]
+  match:
+    - node: { id: "ENT-*", schema: basic-entity-list, bind: e }
+  where:
+    - { of: e, path: id, equals: $entity }
 order: { path: seq }
 columns:
   - { label: 名称, path: label }
+  # ドメイン: このエンティティを entities に挙げるドメインのレコード（基本設計の domains.yaml）
+  - label: ドメイン
+    value:
+      all:
+        of: d
+        path: label
+        match:
+          - node: { id: "ENT-*" }
+          - edge: { via: entities, dir: in }
+          - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
   - label: 区分
     schemaId: basic-entity-list
     value: { via: entityClass, path: label }

@@ -131,26 +131,28 @@ class TodosEntityFoundationTest {
             assertEquals(emptyList(), occurrence.path)
             val sections = Views.resolveDocument(sheet, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = occurrence.path)
             assertEquals(
-                listOf("概要", "項目", "ネストした項目（配列の要素の項目）", "アクションと、書く項目", "項目 × アクション", "子要素 × アクション（C＝追加する・U＝更新する・D＝削除する）", "子要素: {label}", "子要素: {label}",
+                listOf("概要", "ID の採番", "項目", "項目 × アクション（C＝追加する・U＝更新する・D＝削除する）", "子要素 × アクション（C＝追加する・U＝更新する・D＝削除する）", "子要素: {label}", "子要素: {label}",
                     "確認用: 概要", "確認用: 項目（根拠つき）", "確認用: アクション（書く項目の ID）"),
                 sections.map { it.section.label },
             )
             sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }
             // 表はどれも、このエンティティの id を受け取る値にして解く
-            (sections.subList(1, 6) + sections.subList(8, 11)).forEach { assertEquals(mapOf<String, Any?>("entity" to id), it.gridParams, it.section.label) }
+            (listOf(sections[0]) + sections.subList(2, 5) + sections.subList(7, 10)).forEach { assertEquals(mapOf<String, Any?>("entity" to id), it.gridParams, it.section.label) }
+            // 概要は、エンティティ定義一覧と同じ表の、このエンティティの 1 行。ID の採番は、フォームの区画
+            assertEquals(listOf(id), assertNotNull(sections[0].gridRows).map { it.id })
+            assertEquals(null, sections[1].gridRows)
             val items = list(entity, "items")
-            assertEquals(items.map { it["id"] }, assertNotNull(sections[1].gridRows).map { it.id }, "項目は確定項目の順")
-            assertEquals(list(entity, "operations").map { it["id"] }, assertNotNull(sections[3].gridRows).map { it.id })
-            assertEquals(items.map { it["id"] }, assertNotNull(sections[4].gridRows).map { it.id })
-            assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, assertNotNull(sections[5].gridRows).map { it.id }, "子要素は配列の項目")
+            assertEquals(items.map { it["id"] }, assertNotNull(sections[2].gridRows).map { it.id }, "項目は確定項目の順")
+            assertEquals(items.map { it["id"] }, assertNotNull(sections[3].gridRows).map { it.id })
+            assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, assertNotNull(sections[4].gridRows).map { it.id }, "子要素は配列の項目")
             // 確認用の表も、このエンティティの分（概要は 1 行、根拠つきの項目と書く項目の ID は、確定項目の項目と操作）
-            assertEquals(listOf(id), assertNotNull(sections[8].gridRows).map { it.id })
-            assertEquals(items.map { it["id"] }, assertNotNull(sections[9].gridRows).map { it.id })
-            assertEquals(list(entity, "operations").map { it["id"] }, assertNotNull(sections[10].gridRows).map { it.id })
+            assertEquals(listOf(id), assertNotNull(sections[7].gridRows).map { it.id })
+            assertEquals(items.map { it["id"] }, assertNotNull(sections[8].gridRows).map { it.id })
+            assertEquals(list(entity, "operations").map { it["id"] }, assertNotNull(sections[9].gridRows).map { it.id })
             // 子要素ごとのグループ: 配列の中に項目を持つ子要素と、子がエンティティの子要素に分かれ、その子要素を根にして表を解く
             val inline = items.filter { (it["item"] as? Map<*, *>)?.get("fields") != null }
             val nested = items.filter { (it["item"] as? Map<*, *>)?.get("entity") != null }
-            val inlineGroups = assertNotNull(sections[6].groups)
+            val inlineGroups = assertNotNull(sections[5].groups)
             assertEquals(inline.map { it["id"] }, inlineGroups.map { it.id })
             assertEquals(inline.map { "子要素: ${it["label"]}" }, inlineGroups.map { it.label })
             inlineGroups.forEach { g ->
@@ -158,7 +160,7 @@ class TodosEntityFoundationTest {
                 val fields = list(inline.single { it["id"] == g.id }["item"] as Map<*, *>, "fields").map { it["id"] }
                 g.sections.forEach { assertEquals(fields, assertNotNull(it.gridRows).map { r -> r.id }, "${g.id} ${it.section.label}") }
             }
-            val nestedGroups = assertNotNull(sections[7].groups)
+            val nestedGroups = assertNotNull(sections[6].groups)
             assertEquals(nested.map { it["id"] }, nestedGroups.map { it.id })
             nestedGroups.forEach { g ->
                 val child = (nested.single { it["id"] == g.id }["item"] as Map<*, *>)["entity"]
@@ -170,20 +172,27 @@ class TodosEntityFoundationTest {
         // TODO の個票には、コメント一覧・状態の履歴（配列の中の項目）と、作業項目（子のエンティティ）のグループが出る
         val todoSheet = assertNotNull(catalog.elementViewFor("ENT-todo", ws.index.occurrences("ENT-todo")))
         val todoSections = Views.resolveDocument(todoSheet.first, todoSheet.second.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = todoSheet.second.path)
-        assertEquals(listOf("子要素: コメント一覧", "子要素: 状態の履歴"), todoSections[6].groups?.map { it.label })
-        assertEquals(listOf("子要素: 作業項目"), todoSections[7].groups?.map { it.label })
-        // レビュー用の表は、値を読みやすい言葉に直すだけ（型は名前・必須は ●・書く項目は名称）
-        val title = rows(ws, "entity-definition-review-items", "ENT-todo").single { it.id == "FLD-todo.title" }
-        assertEquals("一行の文", value(title, "型"))
-        assertEquals("●", value(title, "必須"))
-        assertEquals("100 文字まで", value(title, "文字数"))
-        val tags = rows(ws, "entity-definition-review-items", "ENT-todo").single { it.id == "FLD-todo.tags" }
-        assertEquals("タグ参照 の並び", value(tags, "型"))
-        assertEquals(listOf("タグ"), value(tags, "参照先"))
-        val comment = rows(ws, "entity-definition-review-operations", "ENT-todo").single { it.id == "OPS-todo.add-todo-comment" }
-        assertEquals("更新", value(comment, "作成・更新"))
-        assertEquals(setOf("コメント一覧", "更新日"), (value(comment, "書く項目") as List<*>).toSet())
-        assertEquals(listOf("コメント一覧", "コメント一覧"), rows(ws, "entity-definition-review-nested", "ENT-todo").take(2).map { value(it, "親の項目") })
+        assertEquals(listOf("子要素: コメント一覧", "子要素: 状態の履歴"), todoSections[5].groups?.map { it.label })
+        assertEquals(listOf("子要素: 作業項目"), todoSections[6].groups?.map { it.label })
+        // 概要の表: ドメインは、エンティティを entities に挙げるドメインのレコードの名称
+        assertEquals(listOf("TODO"), value(rows(ws, "entity-definition-list", "ENT-todo").single(), "ドメイン"))
+        assertEquals(TodosSysdevFiles.entities(root).map { it["id"] }, rows(ws, "entity-definition-list").map { it.id }, "受け取らなければ全件（エンティティ定義一覧）")
+        // レビュー用の表は 8 列で、値を読みやすい言葉に直すだけ（型は名前・必須は ●・値の範囲は参照先・文字数・選択肢のどれか）
+        val review = rows(ws, "entity-definition-review-items", "ENT-todo")
+        assertEquals(listOf("項番", "名称", "項目", "型", "必須", "値の範囲", "初期値", "説明"), review.first().cells.map { it.column.label })
+        fun reviewed(field: String) = review.single { it.id == "FLD-todo.$field" }
+        assertEquals("一行の文", value(reviewed("title"), "型"))
+        assertEquals("●", value(reviewed("title"), "必須"))
+        assertEquals("100 文字まで", value(reviewed("title"), "値の範囲"))
+        assertEquals("タグ参照 の並び", value(reviewed("tags"), "型"))
+        assertEquals(listOf("→ タグ"), value(reviewed("tags"), "値の範囲"))
+        assertEquals(listOf("→ カテゴリ"), value(reviewed("category"), "値の範囲"))
+        assertEquals(5, (value(reviewed("status"), "値の範囲") as List<*>).size, "選択肢")
+        assertEquals("OPEN", value(reviewed("status"), "初期値"))
+        assertEquals("自動: 作成した日", value(reviewed("created_on"), "初期値"))
+        assertEquals("自動: 更新した日", value(reviewed("updated_on"), "初期値"))
+        // 子要素の項目の表も、同じ 8 列
+        assertEquals(review.first().cells.map { it.column.label }, rows(ws, "entity-definition-child-items").first().cells.map { it.column.label })
         // 文書ビューとしては、エンティティのファイルに当たらない（編集画面のビューのタブには出ない。個票は、要素（ENT-）から開く）
         assertEquals(null, catalog.docViewFor(TodosSysdevFiles.entityFile("todo"), "basic-entity-list")?.takeIf { it.id == "entity-definition-sheet" })
     }
@@ -298,9 +307,7 @@ class TodosEntityFoundationTest {
         for (view in listOf("entity-definition-items", "entity-definition-review-items", "entity-definition-crud")) {
             assertEquals(items.map { it["id"] }, rows(ws, view).map { it.id }, view)
         }
-        for (view in listOf("entity-definition-operations", "entity-definition-review-operations")) {
-            assertEquals(operations.map { it["id"] }, rows(ws, view).map { it.id }, view)
-        }
+        assertEquals(operations.map { it["id"] }, rows(ws, "entity-definition-operations").map { it.id })
         assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, rows(ws, "entity-definition-children").map { it.id })
         // 操作の列（columns の each.rows の order）も同じ順
         val labels = operations.map { it["label"] }
@@ -336,7 +343,7 @@ class TodosEntityFoundationTest {
             list(entity, "items").flatMap { item -> ((item["item"] as? Map<*, *>)?.get("fields") as? List<*>).orEmpty().map { (it as Map<*, *>)["id"] } }
         }
         assertTrue(nested.isNotEmpty())
-        for (view in listOf("entity-definition-review-nested", "entity-definition-child-items", "entity-definition-child-crud")) {
+        for (view in listOf("entity-definition-child-items", "entity-definition-child-crud")) {
             assertEquals(nested, rows(ws, view).map { it.id }, view)
         }
     }

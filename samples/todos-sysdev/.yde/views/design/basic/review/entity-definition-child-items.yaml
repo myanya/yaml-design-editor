@@ -1,7 +1,7 @@
 # レビュー用: 子要素（配列の項目）1 つの、要素の中の項目
 id: entity-definition-child-items
 name: "表: 子要素 1 つの項目"
-description: 配列の項目 1 つについて、要素の中の項目を表示する。値は確定項目のままで、ビューでは再計算しない
+description: 配列の項目 1 つについて、要素の中の項目を、エンティティ定義書の項目の表と同じ 8 列で表示する。値は確定項目のままで、ビューでは再計算しない
 params: [field]
 # 行: 親の項目（束縛 p）の中の項目。並びのソートキーにエンティティ（束縛 e）を書くために、エンティティから照合する
 # （親の項目は、ほかの項目の中にあることもあるので、エンティティから親の項目までの線は repeat: true）
@@ -21,27 +21,30 @@ order:
   - { schemaId: basic-entity-list }
 columns:
   - { label: 項番, path: seq }
-  - { label: 項目, path: key }
   - { label: 名称, path: label }
+  - { label: 項目, path: key }
   - label: 型
     schemaId: basic-entity-list
     value:
       first:
         - extract: [ { via: type, path: name }, "([^#]+)$" ]
         - { path: base }
-  - { label: 基底, path: base, schemaId: basic-entity-list }
   - label: 必須
     value: { map: { path: required }, using: { "true": "●", "false": "" } }
-  - label: 形式
+  # 値の範囲: 参照先・文字数・選択肢のうち、その項目にあるもの（型によってどれか 1 つ）
+  - label: 値の範囲
     schemaId: basic-entity-list
     value:
       first:
-        - { map: { path: multiline }, using: { "true": 複数行 } }
-        - "表示 {format}"
+        - { each: { path: reference.entities }, value: "→ {label}" }
+        - { each: { path: item.reference.entities }, value: "→ {label}" }
         - "{maxLength} 文字まで"
-  - label: 選択肢
-    schemaId: basic-entity-list
-    value: { path: "values[*].label" }
-  - label: 自動で入る値
-    value: { map: { path: auto }, using: { created: 作成した日, updated: 更新した日 } }
+        - { each: { path: values }, value: { path: label } }
+  # 初期値: 書いた初期値。無ければ、保存時に自動で入る値（作成した日・更新した日）
+  - label: 初期値
+    value:
+      first:
+        - { path: default }
+        - format: "自動: {a}"
+          with: { a: { map: { path: auto }, using: { created: 作成した日, updated: 更新した日 } } }
   - { label: 説明, path: description }

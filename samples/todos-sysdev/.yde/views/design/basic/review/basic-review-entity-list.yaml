@@ -3,9 +3,7 @@ id: basic-review-entity-list
 name: 【基本設計】エンティティ定義一覧
 kind: dashboard
 description: >-
-  確定項目一覧のエンティティ・項目・アクションを全件で並べる。項目とアクションには、どのエンティティの行かを読む「エンティティ」の列がある。
-  エンティティ一覧の ID から、1 エンティティを 1 枚で読むエンティティ定義書（entity-definition-sheet）へ進む
+  確定項目一覧のエンティティを全件で並べる（名称・ドメイン・区分・親エンティティ・項目の数・アクションの数・説明）。
+  項目とアクションは、エンティティ一覧の ID から開くエンティティ定義書（entity-definition-sheet）で読む
 sections:
   - { id: entities, label: エンティティ一覧, view: entity-definition-list }
-  - { id: items, label: 項目一覧, view: entity-definition-review-items }
-  - { id: operations, label: アクション一覧（アクションと書く項目）, view: entity-definition-review-operations }

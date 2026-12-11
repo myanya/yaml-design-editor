@@ -1,4 +1,4 @@
-# レビュー用: 中身を読むための列だけ。経路・属性の状態・根拠・導出元は entity-definition-items（確認用）にある
+# レビュー用: 中身を読むための 8 列だけ。基底・形式・経路・属性の状態・根拠・導出元は entity-definition-items（確認用）にある
 id: entity-definition-review-items
 name: "表: 項目"
 description: 確定項目一覧を、人が中身を読むための列だけにして表示する。値は確定項目のままで、ビューでは再計算しない
@@ -16,11 +16,9 @@ order:
   - { of: e, path: seq }
   - { schemaId: basic-entity-list }
 columns:
-  # エンティティ: エンティティで絞らない一覧（ダッシュボード「【基本設計】エンティティ定義一覧」）で、どのエンティティの行かを読む
-  - { label: エンティティ, of: e, path: label }
   - { label: 項番, path: seq }
-  - { label: 項目, path: key }
   - { label: 名称, path: label }
+  - { label: 項目, path: key }
   # 型: 並びは「要素の型 の並び」。型の名前は「common#一行の文」の # の後ろ
   - label: 型
     schemaId: basic-entity-list
@@ -32,33 +30,22 @@ columns:
           with: { t: { via: item.entity, path: label } }
         - extract: [ { via: type, path: name }, "([^#]+)$" ]
         - { path: base }
-  - { label: 基底, path: base, schemaId: basic-entity-list }
   - label: 必須
     value: { map: { path: required }, using: { "true": "●", "false": "" } }
-  - label: 文字数
-    schemaId: basic-entity-list
-    value: "{maxLength} 文字まで"
-  - label: 形式
+  # 値の範囲: 参照先・文字数・選択肢のうち、その項目にあるもの（型によってどれか 1 つ）
+  - label: 値の範囲
     schemaId: basic-entity-list
     value:
       first:
-        - { map: { path: multiline }, using: { "true": 複数行 } }
-        - "表示 {format}"
-        - { map: { path: unique }, using: { "true": 重複なし } }
-        - { map: { path: pattern }, using: { "^[^\\r\\n]*$": 1 行 } }
-        - "形 {pattern}"
-  - label: 選択肢
-    schemaId: basic-entity-list
-    value: { path: "values[*].label" }
-  - label: 参照先
-    schemaId: basic-entity-list
-    value:
-      first:
-        - { each: { path: reference.entities }, value: { path: label } }
-        - { each: { path: item.reference.entities }, value: { path: label } }
-  # 並びの初期値（空の並び）は「—」。path の列だと「（配列 0 件）」と出るので、値の式で読む
+        - { each: { path: reference.entities }, value: "→ {label}" }
+        - { each: { path: item.reference.entities }, value: "→ {label}" }
+        - "{maxLength} 文字まで"
+        - { each: { path: values }, value: { path: label } }
+  # 初期値: 書いた初期値。無ければ、保存時に自動で入る値（作成した日・更新した日）
   - label: 初期値
-    value: { path: default }
-  - label: 自動で入る値
-    value: { map: { path: auto }, using: { created: 作成した日, updated: 更新した日 } }
+    value:
+      first:
+        - { path: default }
+        - format: "自動: {a}"
+          with: { a: { map: { path: auto }, using: { created: 作成した日, updated: 更新した日 } } }
   - { label: 説明, path: description }
