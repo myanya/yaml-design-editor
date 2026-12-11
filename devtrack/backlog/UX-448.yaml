@@ -1,0 +1,15 @@
+id: UX-448
+title: レポートの $view でビューの受け取る値（params）を渡せず、受け取る値で絞るビューを、レポートがドメインなどごとに読めない
+status: todo
+kind: feature
+origin_on: 2026-12-11
+origin: samples/todos-sysdev のドメイン定義書を、レポートでマークダウンにしたとき
+memo: |-
+  対象: semantic-core の Template.ViewRows（{$view, $where, $one}）と、app-core の Reports.run（Views.resolve にビューの受け取る値を渡さない）。
+  再現: ドメイン定義書の部品のビュー（domain-definition-entities など。params: [domain]、where の of: d, path: id, equals: $domain）を、レポートで $view に書く。
+  結果: 受け取る値が空なので「絞らない」になり、全ドメインの行が返る。行にはドメインの列が無いので、$where で 1 つのドメインの行に絞れない。
+  いまの回避: レポート basic-domain-sheet-md（samples/todos-sysdev/.yde/reports/design/basic/）が、ドメインのレコードの入るエンティティと、生成入力のビュー（basic-model-*）の参照から、部品のビューの照合と同じ条件で行の ID を選んでいる。
+  部品のビューの照合を変えると、レポートの選び方も直す必要がある（TodosSystemDocumentsTest が、ドメインを 2 つに分けたコピーで、表の行が文書ビューと同じかを確かめている）。
+  期待する結果: $view にビューの受け取る値を渡す書き方（例 $params: {domain: $domain}）があり、文書ビューの grid の params と同じ行をレポートで読める。足すときはオーナーに確認する（評価器を足す変更）。
+features:
+  - X-15

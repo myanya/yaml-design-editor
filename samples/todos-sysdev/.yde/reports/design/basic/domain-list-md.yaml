@@ -1,0 +1,31 @@
+id: basic-domain-list-md
+name: ドメイン定義一覧（マークダウン）
+description: >-
+  ダッシュボード「【基本設計】ドメイン定義一覧」（basic-review-domain-list）の表を、マークダウンにする。
+  表の値は、ダッシュボードと同じ部品のビュー（domain-definition-domains）の行を読み、ID から各ドメインのドメイン定義書（レポート basic-domain-sheet-md の出力）へリンクする。
+  作り直しは scripts/design-docs.py
+build:
+  domains:
+    $apply: section
+    $with:
+      rows:
+        $each: { $view: domain-definition-domains }
+        $build:
+          id: { $copy: id }
+          # ドメイン定義書のファイル名（DOM- の後ろ。basic-domain-sheet-md の output と同じ）
+          name: { $value: { extract: [{ path: id }, "^DOM-(.+)$"] } }
+          label: { $first: [{ $copy: values.名称 }, ""] }
+          description: { $first: [{ $copy: values.説明 }, ""] }
+          entityCount: { $first: [{ $copy: values.エンティティの数 }, ""] }
+          operationCount: { $first: [{ $copy: values.操作の数 }, ""] }
+rules:
+  # 区画: 行があれば rows、0 行なら none（ひな形で「なし」と書く。ひな形に else は無い）
+  - id: section
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build: { rows: { $copy: ., $of: rows } }
+  - id: section
+    with: [rows]
+    build: { none: true }
+template: domain-list.md
+output: docs/design/basic/domains.md

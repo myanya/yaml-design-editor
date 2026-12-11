@@ -217,6 +217,84 @@ class TodosSystemDocumentsTest {
             (domains["domains"] as List<*>).associate { d -> (d as Map<*, *>)["id"] to d["entities"] })
     }
 
+    /**
+     * ドメイン定義一覧・ドメイン定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューの行から作る。
+     * レポートの $view はビューの params を渡せないので、ドメインの行の選び方はレポートの中にある。ドメインを 2 つに分けても、各表の行が文書ビューの表の行と同じことを見る。
+     */
+    @Test
+    fun `ドメインの定義書のマークダウンは 文書ビューと同じ行で ドメインごとに 1 ファイル作る`() {
+        /** マークダウンの区画（## 見出し）ごとの、表の行の先頭の列（ID。リンクなら文字だけ）。「なし」は 0 行 */
+        fun tableIds(text: String): Map<String, List<String>> {
+            val out = LinkedHashMap<String, MutableList<String>>()
+            var heading: String? = null
+            for (line in text.lines()) {
+                when {
+                    line.startsWith("## ") -> heading = line.removePrefix("## ").also { out[it] = mutableListOf() }
+                    heading != null && line.startsWith("| ") && !line.startsWith("| ID |") && !line.startsWith("| 項目 |") ->
+                        out.getValue(heading) += line.split(" | ").first().removePrefix("| ").replace(Regex("""^\[(.+)]\(.+\)$"""), "$1")
+                }
+            }
+            return out
+        }
+        fun outputs(root: Path): Map<String, String> {
+            val ws = Workspace.open(root)
+            val loaded = Reports.load(root)
+            assertEquals(emptyList(), loaded.errors)
+            val catalog = Views.load(root, ws.schemas)
+            fun run(id: String, params: Map<String, Any?> = emptyMap()) =
+                Reports.run(assertNotNull(loaded.report(id)), params, catalog, ws.index, ws::treeOf, ws::schemaFor).also { assertEquals(emptyList(), it.missing, id) }
+            // 作るファイルの一覧は、計画のレポートがドメインのレコードから決める（report --batch の形）
+            val plan = (YamlIO.toAny(YamlIO.parseFirst(run("design-docs-outputs").text)!!) as Map<*, *>)["outputs"] as List<*>
+            return plan.associate { entry ->
+                val request = entry as Map<*, *>
+                val result = run(request["report"].toString(), (request["params"] as Map<*, *>?).orEmpty().mapKeys { it.key.toString() })
+                assertNotNull(result.outputRel) to result.text
+            }
+        }
+        // 文書ビューの表（区画の名前 → 行の ID）
+        fun sheet(root: Path, id: String): Map<String, List<String>> {
+            val ws = Workspace.open(root)
+            val views = Views.load(root, ws.schemas)
+            val (view, occurrence) = assertNotNull(views.elementViewFor(id, ws.index.occurrences(id)), id)
+            assertEquals("basic-review-domain-sheet", view.id)
+            return Views.resolveDocument(view, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = views, at = occurrence.path)
+                .filter { it.gridRows != null }.associate { it.section.label.orEmpty() to assertNotNull(it.gridRows).map { r -> r.id } }
+        }
+
+        // サンプル: 一覧とドメイン定義書（DOM-todo）の 2 ファイルで、Git に入れたものが最新
+        val current = outputs(sample)
+        assertEquals(listOf("docs/design/basic/domains.md", "docs/design/basic/domains/todo.md"), current.keys.toList())
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        val todo = tableIds(current.getValue("docs/design/basic/domains/todo.md"))
+        assertEquals(sheet(sample, "DOM-todo"), todo - "概要")
+        assertTrue("## 関連（ほかのドメインから指される参照）\n\nなし\n" in current.getValue("docs/design/basic/domains/todo.md"), "行が 0 の表は「なし」")
+        assertEquals(mapOf("ドメイン一覧" to listOf("DOM-todo")), tableIds(current.getValue("docs/design/basic/domains.md")))
+        assertTrue("| [DOM-todo](domains/todo.md) | TODO |" in current.getValue("docs/design/basic/domains.md"), "一覧の ID からドメイン定義書へリンクする")
+
+        // ドメインを 2 つに分けた作業用コピー: ファイルはドメインごとにでき、どの表も、そのドメインの文書ビューの表と同じ行
+        val copy = Files.createTempDirectory("sysdev-domain-docs")
+        try {
+            TodosSysdevFiles.copy(sample, copy)
+            val policies = copy.resolve(TodosSysdevFiles.POLICIES)
+            val master = "  - id: DOM-master\n    label: 分類\n    description: TODO を分ける区分 | 目印\n    entities: [ENT-category, ENT-tag]\nadditions:\n"
+            Files.writeString(policies, Files.readString(policies).replace("      - ENT-category\n      - ENT-tag\n", "").replace("additions:\n", master))
+            val plan = Generators.plan(WorkspaceSession(FileSystemDocumentStore(copy)), setOf("basic-domains"))
+            assertEquals(emptyList(), plan.errors)
+            plan.outputs.forEach { Files.writeString(copy.resolve(it.document.value), it.text) }
+            val split = outputs(copy)
+            assertEquals(setOf("docs/design/basic/domains.md", "docs/design/basic/domains/todo.md", "docs/design/basic/domains/master.md"), split.keys)
+            for ((id, path) in listOf("DOM-todo" to "docs/design/basic/domains/todo.md", "DOM-master" to "docs/design/basic/domains/master.md")) {
+                assertEquals(sheet(copy, id), tableIds(split.getValue(path)) - "概要", id)
+            }
+            val masterSheet = tableIds(split.getValue("docs/design/basic/domains/master.md"))
+            assertEquals(listOf("FLD-todo.category", "FLD-todo.tags"), masterSheet["関連（ほかのドメインから指される参照）"], "ドメインをまたぐ関連は、指される側の定義書にも出る")
+            assertEquals(listOf("ACT-add-category", "ACT-add-tag"), masterSheet["操作"], "操作は、対象のエンティティのドメインに入る")
+            assertTrue("| 説明 | TODO を分ける区分 \\| 目印 |" in split.getValue("docs/design/basic/domains/master.md"), "表のセルの縦棒は逃がす")
+        } finally {
+            copy.toFile().deleteRecursively()
+        }
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

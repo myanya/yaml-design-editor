@@ -1,0 +1,12 @@
+id: design-docs-outputs
+name: 設計書のマークダウンの出力単位を実行スクリプトへ渡す
+description: >-
+  レビューが済んだ定義書を docs/design/ の下にマークダウンで作るときの、出力単位の一覧（report --batch の形の JSON）。
+  scripts/design-docs.py が読み、一時領域で report --batch を実行する。定義書のファイルは、レコードごとに 1 つ（いまはドメインだけ。ドメインのレコードから決める）。
+  出力先は各レポートの output（ドメイン定義書は docs/design/basic/domains/<DOM- の後ろ>.md）。
+  ID は設計項目 ID の形（DOM-\S+）で、JSON の文字の中に逃がす文字を持たない前提
+build:
+  domains:
+    $each: { $view: domain-definition-domains }
+    $build: { id: { $copy: id } }
+template: design-docs-outputs.json

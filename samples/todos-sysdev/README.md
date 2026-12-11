@@ -70,6 +70,7 @@
 | `design/basic/composed/`・`design/detail/composed/` | 検証結果（確定項目としては使わない）。名前は、段ごとに同じ（ステップ 6-4）。`input-check.yaml` は、入力バリデーションの結果（基本設計は `basic-document-input-gate`、詳細設計は `detail-document-input-gate`。テーマと画面のクラスの追加も、ここで検証する）。`review.yaml` は、段の全体の検査の結果（基本設計は、型・区分・エンティティの確定値の検証 `basic-final`。詳細設計は、テーブルの確定値の検証 `system-final`）。導出記録（`derived/`）と合成途中の候補は、無くなりました |
 | `design/detail/reports/ddl/` | 確定したテーブル設計から出力する DDL |
 | `.yde/reports/design/` と `design/detail/reports/ddl/` | DDL のレポート（テーブル設計書のビューからひな形で作る）と、作った DDL `schema.sql`（派生物） |
+| `.yde/reports/design/basic/`・`.yde/reports/design/design-docs-outputs.yaml` と `docs/design/` | レビューが済んだ定義書をマークダウンにするレポート（定義書のビューと同じ部品のビューの行からひな形で作る）と、その出力単位の計画。作ったマークダウン（派生物。いまはドメイン定義一覧とドメイン定義書）。下の「定義書のマークダウン」 |
 | `design/program/` | プログラム設計（詳細設計から置き場所を分けた。ステップ 6-1）。`inputs/settings.yaml` は、業務モデルから導けないアプリ方式の設定（人が書く）。`final/` は、検査後の確定値 `application.yaml` と、行モデル・Mapper・状態型と例外・Service・Form・Controller と画面・出力計画の確定項目（`application-*.yaml`）。`composed/` は、入力と受け渡しの検査の結果。`reports/application-files.json` は、アプリの生成記録。Java の型対応（`java-types.yaml`）とテーマ（`application-theme.yaml`）は、詳細設計の全体の方針指定なので、`design/detail/` に残る |
 | `.yde/reports/application/` | 確定設定からアプリを作る文字のひな形 |
 | `assets/gradle-wrapper/`・`scripts/` | 固定版の Wrapper 資源と、YDE の出力を計画して適用する手順 |
@@ -258,7 +259,7 @@
    - `design/detail/final/screen-designs/operations/edit-todo-comment.yaml` と `design/detail/final/screen-designs/details/todo.yaml`: コメント一覧の行のボタン（`row: {param: row, item: seq}`）と、番号を hidden で引き継ぐ入力画面・「対象の行」を表示する確認画面。
    - `design/detail/final/table-access/todo.yaml` の `selectTodoDashboardOverdue`: 期限超過のセクションの条件（status が OPEN か IN_PROGRESS・期限がある・期限が基準日より前）。
    - YDE で `design/basic/final/screens/complete-todo.yaml` のビュータブ「画面の設計書（基本から詳細まで）」で、画面の項目（画面定義書にあたる内容）と画面設計書が 1 つの画面に並ぶこと。ダッシュボード「【基本設計】画面定義一覧」で画面の項目を一覧でき、画面の ID を押すと「【基本設計】画面定義書」が開きます（入力画面・確認画面の ID からも開きます）。
-8. YDE でダッシュボード「【基本設計】ドメイン定義一覧」を開き、TODO ドメインの ID を押します。「【基本設計】ドメイン定義書」に、エンティティ・関連（参照）・状態の流れ・操作・データ制約が、ドメインに入るエンティティからたどって 1 枚に並びます（定義書のファイルは生成しません）。
+8. YDE でダッシュボード「【基本設計】ドメイン定義一覧」を開き、TODO ドメインの ID を押します。「【基本設計】ドメイン定義書」に、エンティティ・関連（参照）・状態の流れ・操作・データ制約が、ドメインに入るエンティティからたどって 1 枚に並びます。同じ内容のマークダウンが [docs/design/basic/domains.md](docs/design/basic/domains.md) と `docs/design/basic/domains/<名前>.md` にあります（下の「定義書のマークダウン」）。
 9. エラーとメッセージ系の生成物を読みます。
    - `design/basic/final/errors.yaml`（ダッシュボード「【基本設計】エラー定義一覧」）: エラー種別（発生タイミングと表示場所）と、操作ごとのエラーケース（対象なし・状態エラー・事前条件エラー・制約違反・二重送信）。エラーケースは、エラー種別・操作・原因・メッセージを ID で参照します。チェックの実装方式（アプリ側の判定か SQL か）は、処理設計書が持ちます。
    - `design/detail/final/processes/complete-todo.yaml`（ビュー「処理設計書（処理）」「処理設計書（ステップ）」）: 確認時に呼ぶ `checkCompleteTodo` と、制約のチェックのステップ（書く前にアプリ側で判定・書いた後に件数で判定）。ステップは、呼ぶ Mapper のメソッド（`MTH-`）・事前条件（`PRE-`）・制約（`RUL-`）・メッセージ（`MSG-`）を ID で参照します。
@@ -274,6 +275,27 @@
     DDL は `./gradlew runCli -q --args="report samples/todos-sysdev ddl --print"` で見られます。
     作業用コピーの `design/detail/inputs/decisions.yaml` にオーバーライド（例 `{id: DDEC-101, target: COL-todo.title, set: {name: subject}, reason: カラム名を既存のデータベースに合わせる}`）を加え、`generate <コピー> --apply` で再生成すると、カラム一覧と DDL のカラム名が `subject` になります（カラムの ID `COL-todo.title` は変わりません）。カラム一覧のその行の列「オーバーライド」に、`DDEC-101` が出ます（ほかの行は空です）。置き換えられない属性（例 `set: {maxLength: 5}`）と、古い ID（`DCOR-001`）は、入力バリデーションで生成が止まります。
     型対応表（論理型 → SQL）で `SQL-boolean` の出力方法が `boolean` であることを見ます。テーブルを todo_task にし、done の初期値が false・設定あり、DDL が `BOOLEAN DEFAULT FALSE` になっていることを確認します。todo の status は文字列として `DEFAULT 'OPEN'`、初期値の無いカラムは「設定なし」です。
+
+## 定義書のマークダウン
+
+オーナーのレビューが済んだ定義書は、YDE のビューとして見るほかに、`docs/design/` の下にマークダウンでも作ります（生成物で、Git に入れています）。いまはドメインの 2 つです。ほかの定義書も、レビューが済んだものから同じ形で追加します。
+
+| ファイル | 中身 | レポート |
+|---|---|---|
+| [docs/design/basic/domains.md](docs/design/basic/domains.md) | ドメイン定義一覧（ダッシュボード「【基本設計】ドメイン定義一覧」の表。ID から各ドメインの定義書へリンク） | `basic-domain-list-md` |
+| `docs/design/basic/domains/<名前>.md`（例 [todo.md](docs/design/basic/domains/todo.md)） | ドメイン定義書（文書ビュー「【基本設計】ドメイン定義書」と同じ区画と列。行が 0 の表は「なし」）。`<名前>` は `DOM-` の後ろ | `basic-domain-sheet-md`（受け取る値 `domain`） |
+
+```bash
+python3 samples/todos-sysdev/scripts/design-docs.py            # 作成・更新・削除の予定を表示する（書かない）
+python3 samples/todos-sysdev/scripts/design-docs.py --apply    # 作り直す
+python3 samples/todos-sysdev/scripts/design-docs.py --check    # 最新かを確認する（違えば終了コード 1）
+```
+
+- 表の値は、レポート（`.yde/reports/design/basic/`）が、ダッシュボードと文書ビューと同じ部品のビュー（`domain-definition-*`）の行から、変換の `build` とひな形だけで作ります。表のセルの縦棒と改行は、ひな形の `{パス:cell}` が逃がします。
+- 作るファイルの一覧は、計画のレポート `design-docs-outputs` が、ドメインのレコードから決めます（ドメイン 1 件に 1 ファイル。ドメインが増えても、レポートの定義は直しません）。スクリプトは、設計を一時領域へコピーして `report --batch` を実行し、`docs/design/` と比べて差し替えます（アプリの生成 `generate-app.py` と同じ流れ）。
+- `docs/design/` の下は、すべて生成物として扱います（計画に無いファイルは削除の予定になります）。手で書く文書は、ここに置きません。
+- レポートの `$view` は、ビューの受け取る値（`domain`）を渡せません。部品のビューは全ドメインの行を返すので、ドメインごとの行は、ドメインのレコードの入るエンティティと、生成入力のビュー（`basic-model-*`）の参照から、部品のビューの照合と同じ条件で選びます。部品のビューの照合を変えたときは、`basic-domain-sheet-md` の選び方も合わせます（UX-448。`TodosSystemDocumentsTest` が、ドメインを 2 つに分けた作業用コピーでも、どの表の行も文書ビューと同じことを確かめます）。
+- 設計を変更したときは、`generate samples/todos-sysdev --apply` で確定項目を更新してから実行します。GitHub Actions の `todos-application`（ジョブ `design-maps`）が、push ごとに `--check` で最新かを確認します。Windows では `py -3 samples/todos-sysdev/scripts/design-docs.py` です。
 
 ## 設計書の依存マップ
 

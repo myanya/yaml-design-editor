@@ -54,6 +54,7 @@ jobs:
   # - 設計書の依存関係のページ（samples/todos-sysdev/docs/ の HTML）が、いまの変換定義から作り直したものと同じか
   # - PowerShell の無い環境用の再生成スクリプト（generate-app.py）でも、app/ と生成記録に差分が出ないか
   #   （Windows のジョブの generate-app.ps1 -Check と同じ結果になることを、push ごとに確かめる）
+  # - レビューが済んだ定義書のマークダウン（samples/todos-sysdev/docs/design/）が、いまの設計のレコードから作り直したものと同じか
   design-maps:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -70,3 +71,5 @@ jobs:
         run: python3 samples/todos-sysdev/scripts/design-map.py --check
       - name: generate-app.py でもアプリの生成物に差分が無いことを確かめる
         run: python3 samples/todos-sysdev/scripts/generate-app.py --check
+      - name: 定義書のマークダウンが最新かを確かめる
+        run: python3 samples/todos-sysdev/scripts/design-docs.py --check

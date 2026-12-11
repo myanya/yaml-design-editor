@@ -1,0 +1,14 @@
+id: UX-449
+title: レポートのひな形で、繰り返しの要素に無い穴が、外側の同じ名前の値で黙って埋まる（表の行の空欄に、根の説明が出る）
+status: todo
+kind: usability
+origin_on: 2026-12-11
+origin: samples/todos-sysdev のドメイン定義書を、レポートでマークダウンにしたとき
+memo: |-
+  対象: semantic-core の TextTemplate（穴は「いま見ている要素 → その外側 → 根」の順に探す。manual/reports.md「ひな形の書き方」）。
+  再現: build の根に description（ドメインの説明）を置き、{#each operations} の中で {description:cell} と書く。説明の無い操作（ACT-todo-task.finish）の行がある。
+  結果: その行の説明のセルに、根のドメインの説明が出る。埋まらない穴にもならないので、CLI と画面の「埋まらなかった穴」にも出ない。
+  いまの回避: レポートの build で、行の値を必ず置く（$first で空文字を後ろに並べる）か、根の名前を行と重ならない名前（domain.description など）にする。
+  期待する結果: 表の行のように、要素に無いことを空欄で出したい場面で、外側の値に落ちない書き方がある（例 要素だけを探す穴の書き方）か、外側から埋めた穴を知らせる。
+features:
+  - X-15

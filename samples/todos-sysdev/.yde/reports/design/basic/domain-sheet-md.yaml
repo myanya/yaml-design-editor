@@ -1,0 +1,144 @@
+id: basic-domain-sheet-md
+name: ドメイン定義書（マークダウン）
+description: >-
+  文書ビュー「【基本設計】ドメイン定義書」（basic-review-domain-sheet）と同じ区画・列を、ドメイン 1 つにつき 1 ファイルのマークダウンにする。
+  表の値は、文書ビューと同じ部品のビュー（domain-definition-*）の行を読む。
+  レポートの $view はビューの params（domain）を渡せないので、部品のビューは全ドメインの行を返す。どの行がこのドメインのものかは、
+  ドメインのレコードの入るエンティティ（ID）と、生成入力のビュー（basic-model-*）のレコードの参照（owner・entity・reference.entities）で、
+  部品のビューの照合と同じ条件で決める（行の値は、部品のビューの行のまま。UX-448）。
+  作り直しは scripts/design-docs.py（ドメインの一覧は、計画のレポート design-docs-outputs がドメインのレコードから決める）
+params: [domain]
+build:
+  $let:
+    # ドメインのレコード（入るエンティティの ID）と、一覧の行（名称・説明）
+    record: { $view: system-domains-input, $where: [{ path: id, equals: $domain }], $one: true }
+    summary: { $view: domain-definition-domains, $where: [{ path: id, equals: $domain }], $one: true }
+    entityIds: { $copy: values.record.entities, $of: record }
+    # 関連: ドメインのエンティティが持つ項目（domain-definition-relations の ENT e ← owner ← FLD f）
+    ownFields:
+      $each: { $view: basic-model-fields, $where: [{ path: values.record.owner, oneOf: { $copy: ., $of: entityIds } }] }
+      $build: { $copy: id }
+    # ほかのドメインから指される関連: このドメインのエンティティを参照し、持つ側がこのドメインに入らない項目
+    # （domain-definition-incoming-relations の ENT e ← entities ← FLD f → owner → ENT o、o のドメインは e のドメインと違う）
+    incomingFields:
+      $each:
+        $view: basic-model-fields
+        $where:
+          - or:
+              - { path: values.record.reference.entities, includesAny: { $copy: ., $of: entityIds } }
+              - { path: values.record.item.reference.entities, includesAny: { $copy: ., $of: entityIds } }
+          - not: { path: values.record.owner, oneOf: { $copy: ., $of: entityIds } }
+      $build: { $copy: id }
+    # 状態の流れ: ドメインのエンティティの Lifecycle の、はじまり（entries）と遷移（transitions）
+    # （domain-definition-transitions の ENT e ← entity ← LCY l ⊃ TRN t）
+    transitionIds:
+      $each: { $view: basic-model-states, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
+      $flatten: true
+      $build:
+        $concat:
+          - { $each: values.record.entries, $build: { $copy: id } }
+          - { $each: values.record.transitions, $build: { $copy: id } }
+    # 操作とデータ制約: 対象のエンティティがドメインに入るもの（ENT e ← entity ← ACT a・RUL r）
+    operationIds:
+      $each: { $view: basic-model-operations, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
+      $build: { $copy: id }
+    ruleIds:
+      $each: { $view: basic-model-rules, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
+      $build: { $copy: id }
+  $build:
+    domain:
+      id: { $copy: id, $of: summary }
+      name: { $value: { extract: [{ of: summary, path: id }, "^DOM-(.+)$"] } }
+      label: { $first: [{ $copy: values.名称, $of: summary }, ""] }
+      description: { $first: [{ $copy: values.説明, $of: summary }, ""] }
+    entities:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: domain-definition-entities, $where: [{ path: id, oneOf: { $copy: ., $of: entityIds } }] }
+          $build:
+            id: { $copy: id }
+            label: { $first: [{ $copy: values.名称 }, ""] }
+            entityClass: { $first: [{ $copy: values.区分 }, ""] }
+            parent: { $first: [{ $copy: values.親エンティティ }, ""] }
+            description: { $first: [{ $copy: values.説明 }, ""] }
+    relations:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: domain-definition-relations, $where: [{ path: id, oneOf: { $copy: ., $of: ownFields } }] }
+          $build:
+            id: { $copy: id }
+            owner: { $first: [{ $copy: values.持つ側 }, ""] }
+            field: { $first: [{ $copy: values.項目 }, ""] }
+            targets: { $apply: texts, $with: { value: { $copy: values.参照先 } } }
+            count: { $first: [{ $copy: values.いくつ }, ""] }
+            targetDomains: { $apply: texts, $with: { value: { $copy: values.参照先のドメイン } } }
+    incoming:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: domain-definition-incoming-relations, $where: [{ path: id, oneOf: { $copy: ., $of: incomingFields } }] }
+          $build:
+            id: { $copy: id }
+            ownerDomain: { $first: [{ $copy: values.持つ側のドメイン }, ""] }
+            owner: { $first: [{ $copy: values.持つ側 }, ""] }
+            field: { $first: [{ $copy: values.項目 }, ""] }
+            target: { $first: [{ $copy: values.参照先 }, ""] }
+            count: { $first: [{ $copy: values.いくつ }, ""] }
+    transitions:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: domain-definition-transitions, $where: [{ path: id, oneOf: { $copy: ., $of: transitionIds } }] }
+          $build:
+            id: { $copy: id }
+            entity: { $first: [{ $copy: values.エンティティ }, ""] }
+            operation: { $first: [{ $copy: values.操作 }, ""] }
+            from: { $apply: texts, $with: { value: { $copy: values.できる状態 } } }
+            to: { $first: [{ $copy: values.移り先の状態 }, ""] }
+    operations:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: domain-definition-operations, $where: [{ path: id, oneOf: { $copy: ., $of: operationIds } }] }
+          $build:
+            id: { $copy: id }
+            label: { $first: [{ $copy: values.名称 }, ""] }
+            entity: { $first: [{ $copy: values.エンティティ }, ""] }
+            to: { $first: [{ $copy: values.移り先の状態 }, ""] }
+            description: { $first: [{ $copy: values.説明 }, ""] }
+    rules:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: domain-definition-rules, $where: [{ path: id, oneOf: { $copy: ., $of: ruleIds } }] }
+          $build:
+            id: { $copy: id }
+            label: { $first: [{ $copy: values.名称 }, ""] }
+            entity: { $first: [{ $copy: values.エンティティ }, ""] }
+            level: { $first: [{ $copy: values.厳しさ }, ""] }
+            message: { $first: [{ $copy: values.違反したときの文 }, ""] }
+rules:
+  # 区画: 行があれば rows、0 行なら none（ひな形で「なし」と書く。ひな形に else は無い）
+  - id: section
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build: { rows: { $copy: ., $of: rows } }
+  - id: section
+    with: [rows]
+    build: { none: true }
+  # 値の式の列（each・all・first）は、値の並び。並びの要素を { v } にして、ひな形で「, 」でつなぐ（画面の表の見せ方と同じ）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: domain-sheet.md
+output: docs/design/basic/domains/{domain.name}.md

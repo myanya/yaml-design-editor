@@ -1,0 +1,4 @@
+{{"outputs":[
+  {{"report":"basic-domain-list-md"}}{#if domains},{/if}
+{#each domains}  {{"report":"basic-domain-sheet-md","params":{{"domain":"{id}"}}}}{#if more},{/if}
+{/each}]}}
