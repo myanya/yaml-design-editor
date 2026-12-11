@@ -1,6 +1,6 @@
 id: operation-definition
-name: "表: 操作"
-description: 基本設計の「操作」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。対象・対象エンティティ・遷移は、同じ段の項目への参照。操作を受け取ると、その操作の 1 行だけにする
+name: "表: アクション"
+description: 基本設計の「アクション」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。対象・対象エンティティ・遷移は、同じ段の項目への参照。アクションを受け取ると、そのアクションの 1 行だけにする
 params: [operation]
 rows:
   match:
@@ -9,7 +9,7 @@ rows:
     - { of: a, path: id, equals: $operation }
 order: { path: seq }
 columns:
-  - label: 操作
+  - label: アクション
     path: source
   - label: 名称
     path: label
@@ -22,7 +22,7 @@ columns:
   - label: 作る要素
     value:
       path: creates[*]
-  - label: はじまり
+  - label: 初期状態
     path: entry
   - label: 遷移
     path: transition

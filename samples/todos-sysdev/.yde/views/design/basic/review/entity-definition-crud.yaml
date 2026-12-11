@@ -1,5 +1,5 @@
 id: entity-definition-crud
-name: "表: 項目 × 操作"
+name: "表: 項目 × アクション"
 description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
 params: [entity]
 rows:

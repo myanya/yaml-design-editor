@@ -147,13 +147,13 @@ class TodosSystemDocumentsTest {
             sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }
             return sections.filter { it.gridRows != null }.associate { it.section.label.orEmpty() to assertNotNull(it.gridRows).map { r -> r.id } }
         }
-        // ドメイン定義書: ドメインに入るエンティティから、関連・状態の流れ・操作・データ制約をたどる
+        // ドメイン定義書: ドメインに入るエンティティから、関連・状態遷移・アクション・データ制約をたどる
         val domain = sheet("DOM-todo")
-        assertEquals(listOf("ENT-category", "ENT-tag", "ENT-todo", "ENT-todo-task"), domain["エンティティ（親エンティティは保有の関係）"])
-        assertEquals(listOf("FLD-todo.category", "FLD-todo.tags", "FLD-todo.follows"), domain["関連（このドメインのエンティティが持つ参照）"])
-        assertEquals(emptyList(), domain["関連（ほかのドメインから指される参照）"])
-        assertEquals(6, domain.getValue("状態の流れ（はじまりと遷移）").size)
-        assertEquals(15, domain.getValue("操作").size)
+        assertEquals(listOf("ENT-category", "ENT-tag", "ENT-todo", "ENT-todo-task"), domain["エンティティ"])
+        assertEquals(listOf("FLD-todo.category", "FLD-todo.tags", "FLD-todo.follows"), domain["関連（このドメインからの参照）"])
+        assertEquals(emptyList(), domain["関連（ほかのドメインからの参照）"])
+        assertEquals(6, domain.getValue("状態遷移").size)
+        assertEquals(15, domain.getValue("アクション").size)
         assertEquals(16, domain.getValue("データ制約").size)
         // アクション定義書: 概要はその操作の 1 行、入力・効果・エラーケースはその操作の分
         val action = sheet("ACT-complete-todo")
@@ -267,7 +267,7 @@ class TodosSystemDocumentsTest {
         current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
         val todo = tableIds(current.getValue("docs/design/basic/domains/todo.md"))
         assertEquals(sheet(sample, "DOM-todo"), todo - "概要")
-        assertTrue("## 関連（ほかのドメインから指される参照）\n\nなし\n" in current.getValue("docs/design/basic/domains/todo.md"), "行が 0 の表は「なし」")
+        assertTrue("## 関連（ほかのドメインからの参照）\n\nなし\n" in current.getValue("docs/design/basic/domains/todo.md"), "行が 0 の表は「なし」")
         assertEquals(mapOf("ドメイン一覧" to listOf("DOM-todo")), tableIds(current.getValue("docs/design/basic/domains.md")))
         assertTrue("| [DOM-todo](domains/todo.md) | TODO |" in current.getValue("docs/design/basic/domains.md"), "一覧の ID からドメイン定義書へリンクする")
 
@@ -287,8 +287,8 @@ class TodosSystemDocumentsTest {
                 assertEquals(sheet(copy, id), tableIds(split.getValue(path)) - "概要", id)
             }
             val masterSheet = tableIds(split.getValue("docs/design/basic/domains/master.md"))
-            assertEquals(listOf("FLD-todo.category", "FLD-todo.tags"), masterSheet["関連（ほかのドメインから指される参照）"], "ドメインをまたぐ関連は、指される側の定義書にも出る")
-            assertEquals(listOf("ACT-add-category", "ACT-add-tag"), masterSheet["操作"], "操作は、対象のエンティティのドメインに入る")
+            assertEquals(listOf("FLD-todo.category", "FLD-todo.tags"), masterSheet["関連（ほかのドメインからの参照）"], "ドメインをまたぐ関連は、指される側の定義書にも出る")
+            assertEquals(listOf("ACT-add-category", "ACT-add-tag"), masterSheet["アクション"], "アクションは、対象のエンティティのドメインに入る")
             assertTrue("| 説明 | TODO を分ける区分 \\| 目印 |" in split.getValue("docs/design/basic/domains/master.md"), "表のセルの縦棒は逃がす")
         } finally {
             copy.toFile().deleteRecursively()

@@ -1,8 +1,8 @@
-# ドメイン定義書の部品: 状態の流れ（はじまりと遷移）を、名称で読む少ない列で並べる（ID で並べる列は state-definition-transitions）
+# ドメイン定義書の部品: 状態遷移を、名称で読む少ない列で並べる（ID で並べる列は state-definition-transitions）
 id: domain-definition-transitions
-name: "表: ドメインの状態の流れ"
+name: "表: ドメインの状態遷移"
 description: >-
-  基本設計の「状態と遷移」の、要素を作る操作（できる状態が空）と状態を移す操作を、エンティティ・操作・できる状態・移り先の状態の名称で並べる。
+  基本設計の「状態と遷移」の、要素を作るアクション（遷移元状態が空）と状態を移すアクションを、エンティティ・アクション・遷移元状態・遷移先状態の名称で並べる。
   ドメインを受け取ると、そのドメインのエンティティの遷移だけにする
 params: [domain]
 rows:
@@ -22,9 +22,9 @@ columns:
   - label: エンティティ
     of: e
     path: label
-  - label: 操作
+  - label: アクション
     value: { via: operation, path: label }
-  - label: できる状態
+  - label: 遷移元状態
     value: { each: { path: from }, value: { path: label } }
-  - label: 移り先の状態
+  - label: 遷移先状態
     value: { via: to, path: label }

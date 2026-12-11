@@ -17,7 +17,7 @@ build:
           label: { $first: [{ $copy: values.名称 }, ""] }
           description: { $first: [{ $copy: values.説明 }, ""] }
           entityCount: { $first: [{ $copy: values.エンティティの数 }, ""] }
-          operationCount: { $first: [{ $copy: values.操作の数 }, ""] }
+          operationCount: { $first: [{ $copy: values.アクションの数 }, ""] }
 rules:
   # 区画: 行があれば rows、0 行なら none（ひな形で「なし」と書く。ひな形に else は無い）
   - id: section

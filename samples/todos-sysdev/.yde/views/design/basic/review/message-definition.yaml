@@ -1,6 +1,6 @@
 id: message-definition
 name: "表: メッセージ"
-description: 基本設計のメッセージ定義のレコード（メッセージ 1 件を 1 行）を一覧する。ダッシュボード「【基本設計】メッセージ定義一覧」が並べる表。バリデーションメッセージは、キーの代わりに、操作・入力パラメータ・チェックの種類を持つ
+description: 基本設計のメッセージ定義のレコード（メッセージ 1 件を 1 行）を一覧する。ダッシュボード「【基本設計】メッセージ定義一覧」が並べる表。バリデーションメッセージは、キーの代わりに、アクション・入力パラメータ・チェックの種類を持つ
 rows: { idPattern: "MSG-*", schemaIds: [basic-message-list] }
 columns:
   - label: 種類
@@ -11,7 +11,7 @@ columns:
     path: text
   - label: テキストの生成元
     path: source
-  - label: 操作（入力バリデーション）
+  - label: アクション（入力バリデーション）
     value: { via: operation, path: label }
   - label: 入力パラメータ（入力バリデーション）
     value: { via: input, path: label }

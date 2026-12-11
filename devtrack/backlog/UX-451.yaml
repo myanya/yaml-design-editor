@@ -1,0 +1,13 @@
+id: UX-451
+title: GitHub Actions の test ジョブが 30 分の制限時間に近く、超えると取り消される（b1c8134 で取り消し）
+status: todo
+kind: dev
+origin_on: 2026-12-11
+origin: samples/todos-sysdev のドメイン定義書のマークダウンを追加したコミット（b1c8134）の CI を確かめたとき
+memo: |-
+  対象: .github/workflows/test.yml（timeout-minutes: 30）と、全モジュールの単体テストの所要時間。
+  事実: 「単体テスト（全モジュール）」の手順が 30 分を超えて取り消された（テストの失敗ではない）。同じブランチの直前の実行は 18〜30 分（574b431 は 29 分 48 秒、52d2973 は 23 分 27 秒）で、もともと制限時間に近い。
+  b1c8134 では TodosSystemDocumentsTest に、report --batch を 2 回（サンプルと、ドメインを 2 つに分けたコピー）実行する試験が増えた。
+  案: 制限時間を延ばす（例 45 分）か、時間のかかる結合検査（app-core の sampleTest など）を別ジョブに分けて並べて回す。どちらも CI の挙動の変更なので、オーナーが決める。
+features:
+  - C-21

@@ -18,7 +18,7 @@ build:
     ownFields:
       $each: { $view: basic-model-fields, $where: [{ path: values.record.owner, oneOf: { $copy: ., $of: entityIds } }] }
       $build: { $copy: id }
-    # ほかのドメインから指される関連: このドメインのエンティティを参照し、持つ側がこのドメインに入らない項目
+    # ほかのドメインから指される関連: このドメインのエンティティを参照し、参照元エンティティがこのドメインに入らない項目
     # （domain-definition-incoming-relations の ENT e ← entities ← FLD f → owner → ENT o、o のドメインは e のドメインと違う）
     incomingFields:
       $each:
@@ -29,7 +29,7 @@ build:
               - { path: values.record.item.reference.entities, includesAny: { $copy: ., $of: entityIds } }
           - not: { path: values.record.owner, oneOf: { $copy: ., $of: entityIds } }
       $build: { $copy: id }
-    # 状態の流れ: ドメインのエンティティの Lifecycle の、はじまり（entries）と遷移（transitions）
+    # ライフサイクル: ドメインのエンティティの Lifecycle の、初期状態（entries）と遷移（transitions）
     # （domain-definition-transitions の ENT e ← entity ← LCY l ⊃ TRN t）
     transitionIds:
       $each: { $view: basic-model-states, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
@@ -38,7 +38,7 @@ build:
         $concat:
           - { $each: values.record.entries, $build: { $copy: id } }
           - { $each: values.record.transitions, $build: { $copy: id } }
-    # 操作とデータ制約: 対象のエンティティがドメインに入るもの（ENT e ← entity ← ACT a・RUL r）
+    # アクションとデータ制約: 対象のエンティティがドメインに入るもの（ENT e ← entity ← ACT a・RUL r）
     operationIds:
       $each: { $view: basic-model-operations, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
       $build: { $copy: id }
@@ -69,11 +69,11 @@ build:
           $each: { $view: domain-definition-relations, $where: [{ path: id, oneOf: { $copy: ., $of: ownFields } }] }
           $build:
             id: { $copy: id }
-            owner: { $first: [{ $copy: values.持つ側 }, ""] }
-            field: { $first: [{ $copy: values.項目 }, ""] }
-            targets: { $apply: texts, $with: { value: { $copy: values.参照先 } } }
-            count: { $first: [{ $copy: values.いくつ }, ""] }
-            targetDomains: { $apply: texts, $with: { value: { $copy: values.参照先のドメイン } } }
+            owner: { $first: [{ $copy: values.参照元エンティティ }, ""] }
+            field: { $first: [{ $copy: values.参照項目 }, ""] }
+            targets: { $apply: texts, $with: { value: { $copy: values.参照先エンティティ } } }
+            count: { $first: [{ $copy: values.多重度 }, ""] }
+            targetDomains: { $apply: texts, $with: { value: { $copy: values.参照先ドメイン } } }
     incoming:
       $apply: section
       $with:
@@ -81,11 +81,11 @@ build:
           $each: { $view: domain-definition-incoming-relations, $where: [{ path: id, oneOf: { $copy: ., $of: incomingFields } }] }
           $build:
             id: { $copy: id }
-            ownerDomain: { $first: [{ $copy: values.持つ側のドメイン }, ""] }
-            owner: { $first: [{ $copy: values.持つ側 }, ""] }
-            field: { $first: [{ $copy: values.項目 }, ""] }
-            target: { $first: [{ $copy: values.参照先 }, ""] }
-            count: { $first: [{ $copy: values.いくつ }, ""] }
+            ownerDomain: { $first: [{ $copy: values.参照元ドメイン }, ""] }
+            owner: { $first: [{ $copy: values.参照元エンティティ }, ""] }
+            field: { $first: [{ $copy: values.参照項目 }, ""] }
+            target: { $first: [{ $copy: values.参照先エンティティ }, ""] }
+            count: { $first: [{ $copy: values.多重度 }, ""] }
     transitions:
       $apply: section
       $with:
@@ -94,9 +94,9 @@ build:
           $build:
             id: { $copy: id }
             entity: { $first: [{ $copy: values.エンティティ }, ""] }
-            operation: { $first: [{ $copy: values.操作 }, ""] }
-            from: { $apply: texts, $with: { value: { $copy: values.できる状態 } } }
-            to: { $first: [{ $copy: values.移り先の状態 }, ""] }
+            operation: { $first: [{ $copy: values.アクション }, ""] }
+            from: { $apply: texts, $with: { value: { $copy: values.遷移元状態 } } }
+            to: { $first: [{ $copy: values.遷移先状態 }, ""] }
     operations:
       $apply: section
       $with:
@@ -106,7 +106,7 @@ build:
             id: { $copy: id }
             label: { $first: [{ $copy: values.名称 }, ""] }
             entity: { $first: [{ $copy: values.エンティティ }, ""] }
-            to: { $first: [{ $copy: values.移り先の状態 }, ""] }
+            to: { $first: [{ $copy: values.遷移先状態 }, ""] }
             description: { $first: [{ $copy: values.説明 }, ""] }
     rules:
       $apply: section
@@ -117,8 +117,8 @@ build:
             id: { $copy: id }
             label: { $first: [{ $copy: values.名称 }, ""] }
             entity: { $first: [{ $copy: values.エンティティ }, ""] }
-            level: { $first: [{ $copy: values.厳しさ }, ""] }
-            message: { $first: [{ $copy: values.違反したときの文 }, ""] }
+            level: { $first: [{ $copy: values.重大度 }, ""] }
+            message: { $first: [{ $copy: values.エラーメッセージ }, ""] }
 rules:
   # 区画: 行があれば rows、0 行なら none（ひな形で「なし」と書く。ひな形に else は無い）
   - id: section

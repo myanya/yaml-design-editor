@@ -3,7 +3,7 @@
 id: domain-definition-incoming-relations
 name: "表: ほかのドメインから指される関連"
 description: >-
-  ドメインをまたぐ関連のうち、ほかのドメインのエンティティの項目が、このドメインのエンティティを参照するものを並べる（持つ側のドメインの名称つき）。
+  ドメインをまたぐ関連のうち、ほかのドメインのエンティティの項目が、このドメインのエンティティを参照するものを並べる（参照元ドメインの名称つき）。
   ドメインを受け取ると、そのドメインのエンティティを指す関連だけにする（受け取らなければ、ドメインをまたぐ関連の全件）
 params: [domain]
 rows:
@@ -23,18 +23,18 @@ rows:
     - { of: d, path: id, equals: $domain }
 order: { schemaId: basic-entity-list }
 columns:
-  - label: 持つ側のドメイン
+  - label: 参照元ドメイン
     of: d1
     path: label
-  - label: 持つ側
+  - label: 参照元エンティティ
     of: o
     path: label
-  - label: 項目
+  - label: 参照項目
     path: label
-  - label: 参照先
+  - label: 参照先エンティティ
     of: e
     path: label
-  - label: いくつ
+  - label: 多重度
     value:
       map: { path: base }
-      using: { ref: 1 つまで, array: いくつでも }
+      using: { ref: 0..1, array: 0..* }

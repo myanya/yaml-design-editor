@@ -1,16 +1,16 @@
-# ドメイン定義一覧の部品: ドメインを、名称・説明と、入るエンティティ・操作の数で並べる（ID を押すと、ドメイン定義書 basic-review-domain-sheet が開く）
+# ドメイン定義一覧の部品: ドメインを、名称・説明と、入るエンティティ・アクションの数で並べる（ID を押すと、ドメイン定義書 basic-review-domain-sheet が開く）
 id: domain-definition-domains
 name: "表: ドメイン"
 description: >-
-  基本設計の「ドメイン」を、名称・説明・エンティティの数・操作の数で並べる。
-  操作の数は、ドメインに入るエンティティを対象にする操作（操作は、対象のエンティティのドメインに入る）
+  基本設計の「ドメイン」を、名称・説明・エンティティの数・アクションの数で並べる。
+  アクションの数は、ドメインに入るエンティティを対象にするアクション（アクションは、対象のエンティティのドメインに入る）
 rows: { idPattern: "DOM-*", schemaIds: [basic-domain-list] }
 columns:
   - { label: 名称, path: label }
   - { label: 説明, path: description }
   - label: エンティティの数
     value: { count: { path: "entities[*]" } }
-  - label: 操作の数
+  - label: アクションの数
     value:
       count:
         all:

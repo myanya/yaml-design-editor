@@ -2,7 +2,7 @@
 id: domain-definition-rules
 name: "表: ドメインのデータ制約"
 description: >-
-  基本設計の「データ制約」を、名称・エンティティ・厳しさ・違反したときの文で並べる。
+  基本設計の「データ制約」を、名称・エンティティ・重大度・エラーメッセージで並べる。
   ドメインを受け取ると、そのドメインのエンティティのデータ制約だけにする
 params: [domain]
 rows:
@@ -21,6 +21,6 @@ columns:
   - label: エンティティ
     of: e
     path: label
-  - label: 厳しさ
+  - label: 重大度
     value: { map: { path: level }, using: { error: エラー, warning: 警告 } }
-  - { label: 違反したときの文, path: message }
+  - { label: エラーメッセージ, path: message }

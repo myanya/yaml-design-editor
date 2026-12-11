@@ -10,12 +10,12 @@ columns:
     path: label
   - label: 制約の形
     path: form
-  - label: 厳しさ
+  - label: 重大度
     path: level
   - label: エンティティ
     path: entity
   - label: 読む項目の場所
     value:
       path: reads[*]
-  - label: 違反したときの文
+  - label: エラーメッセージ
     path: message

@@ -9,7 +9,7 @@ rows:
   rowKey: s
 order: { schemaId: basic-state-list }
 columns:
-  - label: 状態の流れ
+  - label: ライフサイクル
     of: l
     path: source
   - label: 状態

@@ -4,7 +4,7 @@
 ## ドメイン一覧
 
 {#if domains.rows}
-| ID | 名称 | 説明 | エンティティの数 | 操作の数 |
+| ID | 名称 | 説明 | エンティティの数 | アクションの数 |
 |---|---|---|---|---|
 {#each domains.rows}
 | [{id}](domains/{name}.md) | {label:cell} | {description:cell} | {entityCount:cell} | {operationCount:cell} |

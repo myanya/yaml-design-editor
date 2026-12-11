@@ -131,8 +131,8 @@ class TodosEntityFoundationTest {
             assertEquals(emptyList(), occurrence.path)
             val sections = Views.resolveDocument(sheet, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = occurrence.path)
             assertEquals(
-                listOf("概要", "項目", "ネストした項目（配列の要素の項目）", "操作と、書く項目", "項目 × 操作", "子要素 × 操作（C＝追加する・U＝変える・D＝削除する）", "子要素: {label}", "子要素: {label}",
-                    "確認用: 概要", "確認用: 項目（根拠つき）", "確認用: 操作（書く項目の ID）"),
+                listOf("概要", "項目", "ネストした項目（配列の要素の項目）", "アクションと、書く項目", "項目 × アクション", "子要素 × アクション（C＝追加する・U＝更新する・D＝削除する）", "子要素: {label}", "子要素: {label}",
+                    "確認用: 概要", "確認用: 項目（根拠つき）", "確認用: アクション（書く項目の ID）"),
                 sections.map { it.section.label },
             )
             sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }

@@ -2,8 +2,8 @@ id: basic-review-error-list
 name: 【基本設計】エラー定義一覧
 kind: dashboard
 description: >-
-  基本設計のエラーケース（操作がエラーになるケース 1 件を 1 行）と、エラー種別（発生タイミングと表示場所）を全件で並べる。
-  1 つの操作のエラーケースは、アクション定義書で読む
+  基本設計のエラーケース（アクションがエラーになるケース 1 件を 1 行）と、エラー種別（発生タイミングと表示場所）を全件で並べる。
+  1 つのアクションのエラーケースは、アクション定義書で読む
 sections:
   - { id: errors, label: エラーケース, view: error-definition }
   - { id: kinds, label: エラー種別, view: error-definition-kinds }

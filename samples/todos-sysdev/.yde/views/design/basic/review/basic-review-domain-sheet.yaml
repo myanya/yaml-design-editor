@@ -6,21 +6,21 @@ kind: document
 idPattern: "DOM-*"
 schemaId: basic-domain-list
 description: >-
-  ドメイン 1 つについて、業務の言葉で、何があり（エンティティ）、どうつながり（関連と、親エンティティ＝保有）、どう変わり（状態の流れ）、何ができ（操作）、何を守るか（データ制約）を 1 枚で読む。
-  ファイルは持たず、基本設計のレコード（ドメイン・エンティティ・状態と遷移・操作・データ制約）を読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）。
-  操作・状態の流れ・データ制約は、ドメインに入るエンティティからたどる
+  ドメイン 1 つについて、業務の言葉で、何があり（エンティティ）、どうつながり（関連と、親エンティティ＝保有）、どう変わり（ライフサイクル）、何ができ（アクション）、何を守るか（データ制約）を 1 枚で読む。
+  ファイルは持たず、基本設計のレコード（ドメイン・エンティティ・状態と遷移・アクション・データ制約）を読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）。
+  アクション・ライフサイクル・データ制約は、ドメインに入るエンティティからたどる
 sections:
   - label: 概要
     fields: { include: [label, description] }
-  - label: エンティティ（親エンティティは保有の関係）
+  - label: エンティティ
     grid: { view: domain-definition-entities, params: { domain: { path: id } } }
-  - label: 関連（このドメインのエンティティが持つ参照）
+  - label: 関連（このドメインからの参照）
     grid: { view: domain-definition-relations, params: { domain: { path: id } } }
-  - label: 関連（ほかのドメインから指される参照）
+  - label: 関連（ほかのドメインからの参照）
     grid: { view: domain-definition-incoming-relations, params: { domain: { path: id } } }
-  - label: 状態の流れ（はじまりと遷移）
+  - label: 状態遷移
     grid: { view: domain-definition-transitions, params: { domain: { path: id } } }
-  - label: 操作
+  - label: アクション
     grid: { view: domain-definition-operations, params: { domain: { path: id } } }
   - label: データ制約
     grid: { view: domain-definition-rules, params: { domain: { path: id } } }

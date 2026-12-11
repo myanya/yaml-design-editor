@@ -23,7 +23,7 @@ columns:
             - edge: { contains: true }
             - node: { id: "FLD-*", bind: f }
           of: f
-  - label: 操作の数
+  - label: アクションの数
     value:
       count:
         all:

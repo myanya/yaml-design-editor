@@ -26,22 +26,22 @@ rows:
     - { of: d, path: id, equals: $domain }
 order: { schemaId: basic-entity-list }
 columns:
-  - label: 持つ側
+  - label: 参照元エンティティ
     of: e
     path: label
-  - label: 項目
+  - label: 参照項目
     path: label
-  - label: 参照先
+  - label: 参照先エンティティ
     value:
       first:
         - { each: { path: reference.entities }, value: { path: label } }
         - { each: { path: item.reference.entities }, value: { path: label } }
-  - label: いくつ
+  - label: 多重度
     value:
       map: { path: base }
-      using: { ref: 1 つまで, array: いくつでも }
+      using: { ref: 0..1, array: 0..* }
   # 参照先のエンティティ（1 件の参照と、参照の並び）が入るドメイン
-  - label: 参照先のドメイン
+  - label: 参照先ドメイン
     value:
       all:
         of: t

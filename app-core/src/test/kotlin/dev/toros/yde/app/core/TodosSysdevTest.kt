@@ -276,12 +276,12 @@ class TodosSysdevTest {
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) = row.cells.single { it.column.label == label }.value?.let(dev.toros.yde.yaml.YamlIO::toAny)
         // 一覧のドメインの表: エンティティの数と、そのエンティティを対象にする操作の数
         val listed = shown("domain-definition-domains").single()
-        assertEquals(listOf("TODO", "4", "15"), listOf(cell(listed, "名称"), cell(listed, "エンティティの数"), cell(listed, "操作の数")).map { it?.toString() })
+        assertEquals(listOf("TODO", "4", "15"), listOf(cell(listed, "名称"), cell(listed, "エンティティの数"), cell(listed, "アクションの数")).map { it?.toString() })
         // 関連（参照）は、エンティティの項目のうち、ほかのエンティティを参照する項目から読む。参照先のエンティティが入るドメインの名称も出す
         val relations = shown("domain-definition-relations")
-        assertEquals(listOf(listOf("カテゴリ") to "1 つまで", listOf("タグ") to "いくつでも", listOf("TODO") to "1 つまで"), relations.map { cell(it, "参照先") to cell(it, "いくつ") })
-        assertEquals(listOf<Any?>("TODO"), relations.map { cell(it, "持つ側") }.distinct())
-        assertEquals(listOf<Any?>(listOf("TODO")), relations.map { cell(it, "参照先のドメイン") }.distinct())
+        assertEquals(listOf(listOf("カテゴリ") to "0..1", listOf("タグ") to "0..*", listOf("TODO") to "0..1"), relations.map { cell(it, "参照先エンティティ") to cell(it, "多重度") })
+        assertEquals(listOf<Any?>("TODO"), relations.map { cell(it, "参照元エンティティ") }.distinct())
+        assertEquals(listOf<Any?>(listOf("TODO")), relations.map { cell(it, "参照先ドメイン") }.distinct())
         // ドメインが 1 つなので、ほかのドメインから指される関連は無い
         assertEquals(emptyList(), shown("domain-definition-incoming-relations"))
         // 保有（作業項目は TODO の中にだけある）は、エンティティの表の親エンティティで読む

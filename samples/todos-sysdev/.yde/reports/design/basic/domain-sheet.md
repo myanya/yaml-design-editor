@@ -10,7 +10,7 @@
 | 名称 | {domain.label:cell} |
 | 説明 | {domain.description:cell} |
 
-## エンティティ（親エンティティは保有の関係）
+## エンティティ
 
 {#if entities.rows}
 | ID | 名称 | 区分 | 親エンティティ | 説明 |
@@ -23,10 +23,10 @@
 なし
 {/if}
 
-## 関連（このドメインのエンティティが持つ参照）
+## 関連（このドメインからの参照）
 
 {#if relations.rows}
-| ID | 持つ側 | 項目 | 参照先 | いくつ | 参照先のドメイン |
+| ID | 参照元エンティティ | 参照項目 | 参照先エンティティ | 多重度 | 参照先ドメイン |
 |---|---|---|---|---|---|
 {#each relations.rows}
 | {id} | {owner:cell} | {field:cell} | {#each targets}{v:cell}{#if more}, {/if}{/each} | {count:cell} | {#each targetDomains}{v:cell}{#if more}, {/if}{/each} |
@@ -36,10 +36,10 @@
 なし
 {/if}
 
-## 関連（ほかのドメインから指される参照）
+## 関連（ほかのドメインからの参照）
 
 {#if incoming.rows}
-| ID | 持つ側のドメイン | 持つ側 | 項目 | 参照先 | いくつ |
+| ID | 参照元ドメイン | 参照元エンティティ | 参照項目 | 参照先エンティティ | 多重度 |
 |---|---|---|---|---|---|
 {#each incoming.rows}
 | {id} | {ownerDomain:cell} | {owner:cell} | {field:cell} | {target:cell} | {count:cell} |
@@ -49,10 +49,10 @@
 なし
 {/if}
 
-## 状態の流れ（はじまりと遷移）
+## 状態遷移
 
 {#if transitions.rows}
-| ID | エンティティ | 操作 | できる状態 | 移り先の状態 |
+| ID | エンティティ | アクション | 遷移元状態 | 遷移先状態 |
 |---|---|---|---|---|
 {#each transitions.rows}
 | {id} | {entity:cell} | {operation:cell} | {#each from}{v:cell}{#if more}, {/if}{/each} | {to:cell} |
@@ -62,10 +62,10 @@
 なし
 {/if}
 
-## 操作
+## アクション
 
 {#if operations.rows}
-| ID | 名称 | エンティティ | 移り先の状態 | 説明 |
+| ID | 名称 | エンティティ | 遷移先状態 | 説明 |
 |---|---|---|---|---|
 {#each operations.rows}
 | {id} | {label:cell} | {entity:cell} | {to:cell} | {description:cell} |
@@ -78,7 +78,7 @@
 ## データ制約
 
 {#if rules.rows}
-| ID | 名称 | エンティティ | 厳しさ | 違反したときの文 |
+| ID | 名称 | エンティティ | 重大度 | エラーメッセージ |
 |---|---|---|---|---|
 {#each rules.rows}
 | {id} | {label:cell} | {entity:cell} | {level:cell} | {message:cell} |
