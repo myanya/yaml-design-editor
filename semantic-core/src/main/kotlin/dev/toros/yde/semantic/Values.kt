@@ -598,11 +598,18 @@ object SemanticValues {
             return arraySide(out, bind = input.bind, id = input.id)
         }
 
-        /** 配列の要素の場所にちょうど書かれた参照（holder が書いたもの）の参照先。参照でなければ null。 */
+        /**
+         * 配列の要素の場所にちょうど書かれた参照の参照先。参照でなければ null。
+         * 書いたのは holder（配列を持ついまの要素・読んだ束縛）か、via で辿った先の要素（holder が無いか、holder が書いた参照でないとき。
+         * 例: アクションから遷移を辿った `{via: transition, path: from}` の遷移元状態）。
+         */
         private fun referenceAt(holder: SemanticQueryNodeRef?, el: SemanticValueInput): SemanticQueryNodeRef? {
             val graph = env.graph ?: return null
-            if (holder == null || el.document == null || el.path == null) return null
-            val r = graph.ownRefs(holder.id).firstOrNull { it.document == el.document && it.path == el.path && it.targetId == el.value } ?: return null
+            if (el.document == null || el.path == null) return null
+            fun at(r: ScannedRef) = r.document == el.document && r.path == el.path && r.targetId == el.value
+            val r = holder?.let { h -> graph.ownRefs(h.id).firstOrNull(::at) }
+                ?: graph.refsAt(el.document, el.path).firstOrNull(::at)
+                ?: return null
             val node = graph.entities[r.targetId] ?: return null
             val anchor = node.defining ?: node.occurrences.firstOrNull() ?: return null
             return SemanticQueryNodeRef(QueryNodeKind.ENTITY, r.targetId, node.title, node.entityType, anchor.document, anchor.path)

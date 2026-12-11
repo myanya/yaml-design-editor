@@ -58,6 +58,7 @@ class SemanticViaTest {
                   - { key: name, type: string }
                   - { key: maxLength, type: int }
                   - { key: group, type: ref }
+                  - { key: seeAlso, type: array, item: { type: ref } }
         """,
     )
     private val ddl = schema(
@@ -99,7 +100,7 @@ class SemanticViaTest {
         "attrs.yaml" to YamlIO.parse(
             "attrs:\n  - { id: FLD-TITLE, vtype: VT-TITLE, tags: [VT-TITLE, VT-NOTE], marks: [VT-NOTE, GRP-TEXT], links: [{ to: GRP-TEXT, note: a }, { to: VT-NOTE, note: b }] }\n  - { id: FLD-FREE }\n  - { id: FLD-NOTE, vtype: VT-NOTE }",
         ),
-        "types.yaml" to YamlIO.parse("types:\n  - { id: VT-TITLE, name: タイトル, maxLength: 100, group: GRP-TEXT }\n  - { id: VT-NOTE, name: メモ }"),
+        "types.yaml" to YamlIO.parse("types:\n  - { id: VT-TITLE, name: タイトル, maxLength: 100, group: GRP-TEXT, seeAlso: [VT-NOTE, GRP-TEXT] }\n  - { id: VT-NOTE, name: メモ }"),
         "ddl-mapping.yaml" to YamlIO.parse("mappings:\n  - { id: VT-TITLE, to: \"varchar({maxLength})\" }"),
         "groups.yaml" to YamlIO.parse("groups:\n  - { id: GRP-TEXT, label: 文字 }"),
     )
@@ -329,6 +330,11 @@ class SemanticViaTest {
         assertEquals(listOf("メモ", "文字"), texts(mapOf("each" to mapOf("path" to "marks"), "value" to nameOrLabel)))
         assertEquals(listOf("文字", "メモ"), texts(mapOf("each" to mapOf("path" to "links"), "value" to mapOf("via" to "to", "path" to "label").let { mapOf("first" to listOf(it, mapOf("via" to "to", "path" to "name"))) })))
         assertEquals(listOf("a", "b"), texts(mapOf("each" to mapOf("path" to "links"), "value" to mapOf("path" to "note"))), "行の値は行の場所から読む")
+        // via で辿った先の要素が書いた参照の並び（値型の seeAlso）も、並びの順に参照先を辿る（参照を書いたのは、いまの要素ではない）
+        assertEquals(
+            listOf("メモ", "文字"),
+            texts(mapOf("each" to mapOf("via" to "vtype", "in" to mapOf("schemaId" to "vt"), "path" to "seeAlso"), "value" to nameOrLabel)),
+        )
     }
 
     @Test

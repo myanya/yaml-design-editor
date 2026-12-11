@@ -101,6 +101,11 @@ class SemanticEntityGraph private constructor(
      */
     fun ownRefs(id: String): List<ScannedRef> = outgoingRefs(id).filter { sourceByRef[it]?.id == id }
 
+    /** その場所にちょうど書かれた参照（どの要素が書いたかによらない。無ければ空）。 */
+    fun refsAt(document: DocumentId, path: YPath): List<ScannedRef> = refsByPlace[document to path].orEmpty()
+
+    private val refsByPlace: Map<Pair<DocumentId, YPath>, List<ScannedRef>> by lazy { sourceByRef.keys.groupBy { it.document to it.path } }
+
     /** 入れ子の線（contains）: この要素の直下に入れ子になった、ID を持つ要素（ID 昇順）。 */
     fun childIds(id: String): List<String> = childrenById[id].orEmpty()
 
