@@ -29,7 +29,7 @@
 
 | ID | 項番 | 項目 | 名称 | カテゴリを追加する |
 |---|---|---|---|---|
-| FLD-category.id | 01 | id | ID |  |
+| FLD-category.id | 01 | id | ID | C |
 | FLD-category.name | 02 | name | カテゴリ名 | C |
 
 ## 子要素 × アクション（C＝追加する・U＝更新する・D＝削除する）

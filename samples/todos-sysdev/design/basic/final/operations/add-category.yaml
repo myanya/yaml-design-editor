@@ -46,3 +46,4 @@ effects:
 checks: []
 writes:
   - CRUD-category.add-category.name
+  - CRUD-category.add-category.id

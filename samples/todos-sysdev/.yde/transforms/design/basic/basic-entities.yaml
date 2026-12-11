@@ -1840,6 +1840,64 @@ rules:
                                 $copy: id
                                 $of: ent
                           $then: true
+                  # 採番する項目（numbering.path。文書を作るときの採番か、エンティティの一覧の追加の決まり methods.insert の id）も、作成・追加で書く項目。
+                  # 書く値（written）には業務モデルに書いた値しか無いので、ID を値に書かない追加（タグを追加する など）でも C になるよう、ここで足す
+                  # （値にも書いた ID は、項目ごとにまとめる所で 1 つになる）。文書を作るとき:
+                  - $when:
+                      - path: op
+                        equals: create
+                      - path: numbering.path
+                        exists: true
+                      - path: entity
+                        equals:
+                          $copy: id
+                          $of: ent
+                    $then:
+                      - item:
+                          $copy: numbering.path
+                        marks: []
+                        action:
+                          $copy: id
+                          $of: a
+                        label:
+                          $copy: label
+                          $of: a
+                        creates:
+                          $when:
+                            - of: a
+                              path: creates
+                              includes:
+                                $copy: id
+                                $of: ent
+                          $then: true
+                  # エンティティの一覧へ追加するとき（外側のエンティティの配列へ足す作業項目は、外側から見ると子要素の C で、ここでは足さない）:
+                  - $when:
+                      - path: op
+                        equals: insert
+                      - path: numbering.path
+                        exists: true
+                      - path: field.item.entity
+                        equals:
+                          $copy: id
+                          $of: ent
+                    $then:
+                      - item:
+                          $copy: numbering.path
+                        marks: []
+                        action:
+                          $copy: id
+                          $of: a
+                        label:
+                          $copy: label
+                          $of: a
+                        creates:
+                          $when:
+                            - of: a
+                              path: creates
+                              includes:
+                                $copy: id
+                                $of: ent
+                          $then: true
           $by:
             $copy: action
           $bind: op

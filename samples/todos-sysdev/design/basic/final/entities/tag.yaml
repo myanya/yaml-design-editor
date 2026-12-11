@@ -155,6 +155,14 @@ operations:
         origins:
           - kind: derived
             source: OPS-tag.add-tag
+      - id: CRUD-tag.add-tag.id
+        entity: ENT-tag
+        operation: OPS-tag.add-tag
+        item: FLD-tag.id
+        crud: C
+        origins:
+          - kind: derived
+            source: OPS-tag.add-tag
     origins:
       - kind: derived
         source: add-tag

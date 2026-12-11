@@ -324,7 +324,13 @@ class TodosSysdevTest {
             listOf("FLD-todo.tasks" to "U", "FLD-todo.updated_on" to "U"), list(finish, "writes").map { it["item"] to it["crud"] },
             "作業項目を済にすると、TODO から見て作業項目（子要素）と個票の更新日が変わる",
         )
-        // 段: ルールが無くても段の項は作れ、頭に適用した段の一覧が付く
+        // 採番する ID は、業務モデルの追加の値に書いていなくても（タグを追加する は名前だけを渡す）、追加で書く項目（C）
+        val addTag = list(entities.single { it["id"] == "ENT-tag" }, "operations").single { it["action"] == "add-tag" }
+        assertEquals(
+            listOf("FLD-tag.id" to "C", "FLD-tag.name" to "C"), list(addTag, "writes").map { it["item"].toString() to it["crud"] }.sortedBy { it.first },
+            "タグを追加すると、自動で採番する ID も書く",
+        )
+        // 段:ルールが無くても段の項は作れ、頭に適用した段の一覧が付く
         val session = WorkspaceSession(FileSystemDocumentStore(root))
         val detail = dev.toros.yde.workspace.Stages.term(session, dev.toros.yde.workspace.BusinessModel.of(session, "business"), "detail")
         assertEquals(emptyList(), detail.errors)

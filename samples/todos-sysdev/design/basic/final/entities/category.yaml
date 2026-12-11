@@ -155,6 +155,14 @@ operations:
         origins:
           - kind: derived
             source: OPS-category.add-category
+      - id: CRUD-category.add-category.id
+        entity: ENT-category
+        operation: OPS-category.add-category
+        item: FLD-category.id
+        crud: C
+        origins:
+          - kind: derived
+            source: OPS-category.add-category
     origins:
       - kind: derived
         source: add-category

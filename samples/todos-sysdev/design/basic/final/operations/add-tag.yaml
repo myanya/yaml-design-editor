@@ -46,3 +46,4 @@ effects:
 checks: []
 writes:
   - CRUD-tag.add-tag.name
+  - CRUD-tag.add-tag.id

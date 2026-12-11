@@ -286,9 +286,9 @@ class TodosEntityFoundationTest {
             }
             assertEquals(listOf("項番", "項目", "名称") + list(entity, "operations").map { it["label"] }, crud.first().cells.map { it.column.label })
         }
-        // C/U の書込は 56 個（子のエンティティの中への作用＝作業項目を済にする → TODO の作業項目を U、を含む。
-        // コメントの編集と削除は、TODO のコメント一覧と更新日を書く）
-        assertEquals(58, writes)
+        // C/U の書込は 60 個（子のエンティティの中への作用＝作業項目を済にする → TODO の作業項目を U、を含む。
+        // コメントの編集と削除は、TODO のコメント一覧と更新日を書く。タグ・カテゴリを追加すると、値に書かない採番の ID も C）
+        assertEquals(60, writes)
         val todo = rows(ws, "entity-definition-items", "ENT-todo")
         assertEquals(listOf("ENT-tag"), value(todo.single { it.id == "FLD-todo.tags" }, "要素の参照先"))
         assertEquals("ENT-todo-task", value(todo.single { it.id == "FLD-todo.tasks" }, "要素のエンティティ"))
