@@ -1,0 +1,20 @@
+id: RA-P14-09
+title: 患者の詳細を一画面に集約する
+pdfPage: 14
+order: 9
+source: FR-REPORT-P14-09
+location: 第3章 PDF14ページ 右下の吹き出し 前半
+part: 右下の吹き出し 前半
+kind: current
+excerpt: 詳細情報が一画面に集約され
+disposition: mapped
+specifications:
+- SPEC-R104
+- SPEC-R105
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 詳細表示の既存仕様への補足根拠。調整中・自院確定後の氏名等の公開条件は既存仕様を維持する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

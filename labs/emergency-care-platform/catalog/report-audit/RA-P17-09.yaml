@@ -1,0 +1,19 @@
+id: RA-P17-09
+title: 訪問での操作支援と習熟確認
+pdfPage: 17
+order: 9
+source: FR-REPORT-P17-09
+location: 第3章 PDF17ページ 右の吹き出し
+part: 右の吹き出し
+kind: project
+excerpt: トレーニング期間の開始及び終了時期を目途に現地訪問し、PF操作等のサポートや習熟度の確認も実施
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 過去の支援と確認。今回の利用者の習熟やREVIEW-92の完了を意味しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

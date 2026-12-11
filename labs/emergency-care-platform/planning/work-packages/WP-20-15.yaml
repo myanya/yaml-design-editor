@@ -1,0 +1,23 @@
+id: WP-20-15
+title: 報告書の効果測定と現地意見を照合する
+kind: task
+parent: WP-20
+order: 2015
+breakdown: defined
+status: planned
+owner: Codex
+summary: 報告書PDF23〜30ページの細目照合は未着手。対象ページ・目的・完了条件を具体作業として分離した。
+nextAction: 本文と図表を照合し、原文・処置理由・対応又は比較先・未指定条件をYAMLへ記録する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 評価の観点・調査方法・期間・母数・集計値・現地意見を、要求・観察・提案へ分けて記録する。
+deliverables:
+- PDF23〜30ページの出典・処置一覧
+- 仕様への対応・比較と残る判断
+- YDE生成一覧と検証定義
+acceptance:
+- 測定指標の定義・期間・対象・母数・除外条件と図表注記を保持し、相関や過去実績を現在の達成証拠にしない。
+- 意味が変わる採用は判断記録に残し、未実施の確認計画や現在の判定を自動更新しない。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

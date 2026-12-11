@@ -1,0 +1,23 @@
+id: WP-20-14
+title: 報告書の実証業務と端末条件を照合する
+kind: task
+parent: WP-20
+order: 2014
+breakdown: defined
+status: planned
+owner: Codex
+summary: 報告書PDF20〜22ページの細目照合は未着手。対象ページ・目的・完了条件を具体作業として分離した。
+nextAction: 本文と図表を照合し、原文・処置理由・対応又は比較先・未指定条件をYAMLへ記録する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 実証中の業務手順・期待効果・端末の貸与条件を、現行仕様・参考条件・差異へ区別して結ぶ。
+deliverables:
+- PDF20〜22ページの出典・処置一覧
+- 仕様への対応・比較と残る判断
+- YDE生成一覧と検証定義
+acceptance:
+- 架電・確定・個人情報表示の条件、目的と効果、端末表の実証条件を図注込みで処置している。
+- 意味が変わる採用は判断記録に残し、未実施の確認計画や現在の判定を自動更新しない。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

@@ -1,0 +1,22 @@
+id: RA-P14-05
+title: 画像による説明負担軽減の狙い
+pdfPage: 14
+order: 5
+source: FR-REPORT-P14-05
+location: 第3章 PDF14ページ 左中央の吹き出し
+part: 左中央の吹き出し
+kind: objective
+excerpt: これまでの電話による症状等の説明が、画像による情報共有に代替できる
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R07
+- SPEC-R93
+- SPEC-R107
+- SPEC-R150
+proposalGroup: []
+decisions: []
+interpretation: 症状説明の一部を画像で補う効果の説明。電話での受入照会・合意を廃止する指示ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

@@ -25,6 +25,7 @@
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
 | TEST-REPORT-AUDIT 報告書第4章の現状・将来案・観察と再認証条件 | 16 | 59項目の取り込み区分、左右と出典、比較参照と現行対応、未採用案の隔離、未実行の認証条件、逆引きと一覧生成を検査する。意味的網羅・実認証・報告書全体の受入を証明しない。 |
 | TEST-REPORT-FOUNDATION 報告書の目的・実施条件と現行仕様の区別 | 15 | 冒頭・第1/2章の55項目、6種類の用途、既存7仕様の判定、逆引きと生成を確認する。期待効果・過去の日程/体制から実績・現行仕様への昇格を拒否する。資料全体の意味的網羅や実運用の受入を証明しない。 |
+| TEST-REPORT-PREPARATION 報告書の地域選定・開始準備と現在の仕様判定の区別 | 17 | 12〜19ページの74項目、現行3項目と既存5仕様、候補条件/実績/原記号の保持、未実行の維持、逆引き・7区画・一覧生成と誤った転用の拒否を検査する。実証・訓練の実施や全資料の意味的網羅は証明しない。 |
 | TEST-SCREEN-CONTRACTS 画面の表示・遷移・データ段階の対応 | 13 | 17画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。 |
 | TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 13 | 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。 |
 | TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
@@ -383,6 +384,23 @@
 | [CHECK-RF-013 過去の実施時期の抜粋を改変して出典と食い違う誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
 | [CHECK-RF-014 過去の事業記録へ実行済み欄を追加する誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
 | [CHECK-RF-015 負例を復元し元の整合を再確認](../assurance/tests/suites/report-foundation.yaml) | validate | 3 | — | — |
+| [CHECK-RP-001 台帳・出典・対応・具体作業の整合を確認](../assurance/tests/suites/report-preparation.yaml) | validate | 3 | — | — |
+| [CHECK-RP-002 12〜19ページの全74項目と4種類を保持](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
+| [CHECK-RP-003 設計の目標13項目を達成実績から分ける](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
+| [CHECK-RP-004 地域の条件・参考統計・参加実績23項目を保持](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
+| [CHECK-RP-005 準備工程16項目を現在の実施済みから分ける](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
+| [CHECK-RP-006 過去の開始判定15項目とチェック9行の〇・備考を保持](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
+| [CHECK-RP-007 現行3項目の5対応は既存の部分・未充足を維持](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
+| [CHECK-RP-008 原事業の訓練・開始判定の比較先は未評価・未実行](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
+| [CHECK-RP-009 プリセット仕様から異なる章の現行条件と比較を逆引き](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
+| [CHECK-RP-010 新ダッシュボードの7区画を解決](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
+| [CHECK-RP-011 YAMLから一覧を再生成して保存済み結果と比較](../assurance/tests/suites/report-preparation.yaml) | report | 1 | — | — |
+| [CHECK-RP-012 候補の自治体数を現行仕様への対応へ昇格する誤りを拒否](../assurance/tests/suites/report-preparation.yaml) | validate | 2 | — | — |
+| [CHECK-RP-013 概数・対象範囲を落として出典と食い違う転記を拒否](../assurance/tests/suites/report-preparation.yaml) | validate | 2 | — | — |
+| [CHECK-RP-014 過去の訓練完了を現在の対応へ混ぜる誤りを拒否](../assurance/tests/suites/report-preparation.yaml) | validate | 2 | — | — |
+| [CHECK-RP-015 過去の開始チェックに現在の実行済み欄を追加する誤りを拒否](../assurance/tests/suites/report-preparation.yaml) | validate | 2 | — | — |
+| [CHECK-RP-016 概略画面から評価対象外の親仕様へ対応する誤りを拒否](../assurance/tests/suites/report-preparation.yaml) | validate | 2 | — | — |
+| [CHECK-RP-017 負例を復元し元の整合を確認](../assurance/tests/suites/report-preparation.yaml) | validate | 3 | — | — |
 | [CHECK-S-001 業務ダッシュボードにユーザー・QRの保守対象がある](../assurance/tests/suites/support.yaml) | view | 3 | — | — |
 | [CHECK-S-002 所属先の未使用病院を登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
 | [CHECK-S-003 PF-01から医療機関ユーザーを登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |

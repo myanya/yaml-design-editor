@@ -5,5 +5,5 @@ pdfPage: 15
 printedPage: '15'
 location: SRC-01 PDF 15ページ モデル地域と実施計画
 disposition: reference
-review: inventory
-reason: 実証の背景・結果・意見と将来案。現行の必須仕様へ自動昇格させない。細目の読み合わせを継続する。
+review: reviewed
+reason: DEC-36。章扉、設計思想、画面の工夫例、候補条件と参加実績、準備日程と開始判定を本文・画像で初回照合。細目は同ページのFR-REPORTとRAに記録。原事業の実施済みを現在の判定へ転記しない。

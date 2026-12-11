@@ -1,0 +1,18 @@
+id: RA-P17-03
+title: 決定通知・開始判定・開始のマイルストン
+pdfPage: 17
+order: 3
+source: FR-REPORT-P17-03
+location: 第3章 PDF17ページ マイルストン行
+part: マイルストン行
+kind: project
+excerpt: モデル地域決定通知／実証開始判定／2/3実証開始
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 過去のマイルストン。細かな日付は棒や三角形の位置から推定せず、明記された2/3だけを文字として保持する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

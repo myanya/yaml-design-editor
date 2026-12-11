@@ -1,0 +1,23 @@
+id: WP-20-16
+title: 報告書の代表者・個別アンケートを照合する
+kind: task
+parent: WP-20
+order: 2016
+breakdown: defined
+status: planned
+owner: Codex
+summary: 報告書PDF31〜42ページの細目照合は未着手。対象ページ・目的・完了条件を具体作業として分離した。
+nextAction: 本文と図表を照合し、原文・処置理由・対応又は比較先・未指定条件をYAMLへ記録する。
+evidence: []
+references: []
+dependsOn: []
+startCondition: 親工程の開始条件と先行作業を確認する。
+objective: 対象者・質問・回答区分・件数/割合・複数回答等の条件を保持し、意見の採否と仕様への対応を記録する。
+deliverables:
+- PDF31〜42ページの出典・処置一覧
+- 仕様への対応・比較と残る判断
+- YDE生成一覧と検証定義
+acceptance:
+- 全質問・図表・凡例・注記を処置し、意見・参考値から現行仕様や全体適合を推定しない。
+- 意味が変わる採用は判断記録に残し、未実施の確認計画や現在の判定を自動更新しない。
+notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。

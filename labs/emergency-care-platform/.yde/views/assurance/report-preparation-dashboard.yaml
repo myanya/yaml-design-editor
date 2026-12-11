@@ -1,0 +1,27 @@
+id: report-preparation-dashboard
+name: 報告書の地域選定・開始準備の点検
+kind: dashboard
+default: false
+description: 第3章12〜19ページの74項目。現行3・目的13・事業記録43・参考15。候補条件・参考人口・参加数、過去の開始判定を現在の業務制約・実行済みと分ける。20〜42ページは別WPで照合する。
+sections:
+- id: current
+  label: 現行3項目と既存5仕様の判定
+  view: report-preparation-specifications
+- id: objectives
+  label: 設計の目的・期待効果
+  view: report-preparation-objectives
+- id: regions
+  label: 選定条件・参考統計と参加実績
+  view: report-preparation-regions
+- id: training
+  label: 当時の説明・訓練・準備工程
+  view: report-preparation-training
+- id: readiness
+  label: 当時の開始判定（現在の完了ではない）
+  view: report-preparation-readiness
+- id: comparisons
+  label: 比較先の現在の判定（参照は採用ではない）
+  view: report-preparation-comparisons
+- id: all
+  label: 第3章12〜19ページの全74項目
+  view: report-preparation-audits

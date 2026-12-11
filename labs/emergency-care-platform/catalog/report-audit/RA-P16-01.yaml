@@ -1,0 +1,18 @@
+id: RA-P16-01
+title: 2自治体・2消防機関・8医療機関の実参加
+pdfPage: 16
+order: 1
+source: FR-REPORT-P16-01
+location: 第3章 PDF16ページ 冒頭文
+part: 冒頭文
+kind: project
+excerpt: 静岡県の浜松市、湖西市の2自治体における2消防機関、8医療機関での本実証実施を決定しました。
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 過去の採択・参加実績。15ページの3自治体程度という候補条件とは別で、現在の利用者数・実験マスタ件数へ転写しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

@@ -1,0 +1,19 @@
+id: RA-P16-06
+title: 浜松市側の7医療機関と救急区分
+pdfPage: 16
+order: 6
+source: FR-REPORT-P16-06
+location: 第3章 PDF16ページ 表 医療機関 浜松市列
+part: 表 医療機関 浜松市列
+kind: project
+excerpt: 浜松医科大学医学部附属病院[2次]／浜松赤十字病院[2次]／JA静岡厚生連遠州病院[2次]／浜松医療センター[3次]／浜松労災病院[2次]／聖隷浜松病院[3次]／聖隷三方原病院[3次]／計7医療機関
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R45
+proposalGroup: []
+decisions: []
+interpretation: 資料時点の参加先と救急区分。現在の名称・体制や受入可否を調査済みとはしない。実病院を架空の業務データへ混入させない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

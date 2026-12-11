@@ -215,6 +215,7 @@ steps:
     - FA-P01-05
     - RA-P09-03
     - RA-P09-04
+    - RA-P14-06
 - id: CHECK-FC-007
   title: YAML原本から生成した一覧に未処理と範囲を残す
   source: assurance/tests/suites/function-coverage.yaml

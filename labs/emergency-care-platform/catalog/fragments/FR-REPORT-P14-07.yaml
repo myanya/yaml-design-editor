@@ -1,0 +1,11 @@
+id: FR-REPORT-P14-07
+title: 搬送先調整中の患者の一覧
+source: SRC-01
+pdfPage: 14
+printedPage: '14'
+location: 第3章 PDF14ページ 右上の吹き出し 前半
+disposition: adopt
+review: reviewed
+reason: 調整中を一覧対象にする既存仕様の補足根拠。表示項目の全件・更新周期・全経路の可視範囲まではこの文で確定しない。
+excerpt: 搬送先調整中の患者を一覧で確認でき
+notes: DEC-36。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。地域の選定条件・参考値・参加実績、過去の完了記号と現在の仕様判定を区別する。

@@ -1,0 +1,18 @@
+id: RA-P12-01
+title: 第3章の章扉
+pdfPage: 12
+order: 1
+source: FR-REPORT-P12-01
+location: 第3章 PDF12ページ 章扉
+part: 章扉
+kind: context
+excerpt: 3．モデル事業の実施結果
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 章の境界。実施結果の見出しだけで個々の仕様が充足したとは判断しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

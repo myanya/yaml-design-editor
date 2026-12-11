@@ -5,8 +5,8 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 156仕様の判定と39実行、245操作・閲覧対応、171差異対応を管理。全84確認計画は未実施。報告書の冒頭・第1/2章55項目と第4章59項目を、現行条件・目的・過去の事業記録・未採用の将来案・観察参考に分けて表示する。期待効果・事業実施・比較参照から充足やYDEでの実行を推定しない。
-nextAction: 条件の取り込み監査に合わせ評価を更新し、未実施の確認計画と判断待ちを実行済みへ混ぜず運用する。
+summary: 156仕様の判定と39実行、245操作・閲覧対応、171差異対応を管理。全84確認計画は未実施。報告書1〜11ページ55項目、12〜19ページ74項目、43〜49ページ59項目を、現行条件・目的・過去の事業記録・未採用の将来案・観察参考に分けて表示する。地域の選定条件・参加実績・当時の開始判定を区別し、充足やYDEでの実行を推定しない。
+nextAction: WP-20-14で報告書20〜22ページの実証業務・端末条件、WP-20-15で23〜30ページの効果測定、WP-20-16で31〜42ページのアンケートを照合する。仕様書案の残る章・表・図注、未指定条件と外部基準の採用合意も継続する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -17,6 +17,8 @@ evidence:
 - assurance/decisions/DEC-26.yaml
 - assurance/decisions/DEC-31.yaml
 - output/guide-audit.md
+- assurance/decisions/DEC-36.yaml
+- output/report-preparation.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

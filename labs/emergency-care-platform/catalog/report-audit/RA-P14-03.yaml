@@ -1,0 +1,21 @@
+id: RA-P14-03
+title: スマートフォンとタブレットの画面イメージ
+pdfPage: 14
+order: 3
+source: FR-REPORT-P14-03
+location: 第3章 PDF14ページ 左右の端末表記と3画面
+part: 左右の端末表記と3画面
+kind: context
+excerpt: スマートフォンを利用／タブレットを利用／患者情報登録画面／患者情報一覧画面／患者情報詳細画面
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R78
+- SPEC-R79
+- SPEC-R80
+proposalGroup: []
+decisions: []
+interpretation: 利用イメージ。全対応機種・画面寸法・選択肢の全列挙を示すものではない。画面内の氏名・車両番号・画像を業務データへ複写しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

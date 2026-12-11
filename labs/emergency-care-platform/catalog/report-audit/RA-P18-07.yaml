@@ -1,0 +1,19 @@
+id: RA-P18-07
+title: FAQの公開と実証開始後の更新
+pdfPage: 18
+order: 7
+source: FR-REPORT-P18-07
+location: 第3章 PDF18ページ 表 第6行 概要・実施時期
+part: 表 第6行 概要・実施時期
+kind: project
+excerpt: 頻出の問合せ、全体への周知事項等をFAQに整理して共有／実証開始後も随時更新／1月31日
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R88
+proposalGroup: []
+decisions: []
+interpretation: 当時のFAQの運用記録。現在の問い合わせサービスや更新頻度の保証を実装したとは扱わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

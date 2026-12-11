@@ -1,0 +1,18 @@
+id: RA-P15-12
+title: 静岡医療圏の参考人口と構成市町村
+pdfPage: 15
+order: 12
+source: FR-REPORT-P15-12
+location: 第3章 PDF15ページ 右表 静岡行
+part: 右表 静岡行
+kind: context
+excerpt: 静岡／約70万人／静岡市
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 原資料の参考統計。概数・構成市町村を表記どおり保持し、現在人口・行政区域を検証済みとはしない。実験の医療圏マスタや所属関係へ複写しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

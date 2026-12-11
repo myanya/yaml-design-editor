@@ -1,0 +1,20 @@
+id: RA-P14-06
+title: QR読込で入力をプリセットする
+pdfPage: 14
+order: 6
+source: FR-REPORT-P14-06
+location: 第3章 PDF14ページ 左下の吹き出し
+part: 左下の吹き出し
+kind: current
+excerpt: QRコード読込によるプリセットで入力をさらに削減する
+disposition: mapped
+specifications:
+- SPEC-R148
+- SPEC-R40
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: QRから起動・救急隊値を設定する既存仕様の補足根拠。実際の読取や編集禁止の実現実績とは別。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

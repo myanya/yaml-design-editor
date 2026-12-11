@@ -1,0 +1,21 @@
+id: RA-P17-05
+title: 市・消防機関への端末とQRの準備
+pdfPage: 17
+order: 5
+source: FR-REPORT-P17-05
+location: 第3章 PDF17ページ 浜松市・消防局／湖西市・消防本部の行
+part: 浜松市・消防局／湖西市・消防本部の行
+kind: project
+excerpt: 実証評価用データに関する打合せ／実証用端末/QRコード配送先確認／実証用端末/QRコード受取／キックオフ／実証実施計画説明会／トレーニング
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R49
+- SPEC-R148
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 端末とQRの配布工程。YDEのQR生成・読取の実装済み判定に代用しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

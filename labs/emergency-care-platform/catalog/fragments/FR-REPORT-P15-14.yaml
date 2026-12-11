@@ -1,0 +1,11 @@
+id: FR-REPORT-P15-14
+title: 中東遠医療圏の参考人口と構成市町村
+source: SRC-01
+pdfPage: 15
+printedPage: '15'
+location: 第3章 PDF15ページ 右表 中東遠行
+disposition: reference
+review: reviewed
+reason: 原資料の参考統計。概数・構成市町村を表記どおり保持し、現在人口・行政区域を検証済みとはしない。実験の医療圏マスタや所属関係へ複写しない。
+excerpt: 中東遠／約47万人／磐田市、掛川市、袋井市、御前崎市、菊川市、森町
+notes: DEC-36。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。地域の選定条件・参考値・参加実績、過去の完了記号と現在の仕様判定を区別する。

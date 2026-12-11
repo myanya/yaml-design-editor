@@ -1,0 +1,19 @@
+id: RA-P19-11
+title: 訓練による運用可能の確認
+pdfPage: 19
+order: 11
+source: FR-REPORT-P19-11
+location: 第3章 PDF19ページ チェックリスト 第6行 実証業務/業務手順 内容・完了判定・備考
+part: チェックリスト 第6行 実証業務/業務手順 内容・完了判定・備考
+kind: project
+excerpt: トレーニングにより業務運用可能であることを確認している／完了判定：〇／備考：運用関連の不明点はFAQとして周知
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 原事業の開始時点の判定「〇」を転記。現在の仕様充足・実行記録・未実施の確認計画の完了へ変換しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

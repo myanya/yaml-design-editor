@@ -1,0 +1,18 @@
+id: RA-P15-07
+title: 医療圏地図と番号の対応
+pdfPage: 15
+order: 7
+source: FR-REPORT-P15-07
+location: 第3章 PDF15ページ 左の地図と右表の番号
+part: 左の地図と右表の番号
+kind: context
+excerpt: 静岡県の2次保健医療圏域図／静岡県の2次保健医療圏ごとの人口と構成市町村
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 図中1〜8と表の行の対応。区域境界や太字の行を、現在の参加範囲・配送先・アクセス許可へ転用しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

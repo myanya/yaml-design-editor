@@ -1,0 +1,18 @@
+id: RA-P19-15
+title: 当時の実証開始・終了日時
+pdfPage: 19
+order: 15
+source: FR-REPORT-P19-15
+location: 第3章 PDF19ページ 最下段の開始宣言と注記
+part: 最下段の開始宣言と注記
+kind: project
+excerpt: 2月3日(月)9時00分より実証本番を開始／終了日時は、2月28日(金)23時59分
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 17ページの令和7年の時間軸に属する2025年の実施期間。今回の締切や稼働期限、患者データの保持期間へ転写しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

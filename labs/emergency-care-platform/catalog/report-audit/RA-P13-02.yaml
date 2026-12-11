@@ -1,0 +1,19 @@
+id: RA-P13-02
+title: 緊急時の複雑な操作による支障
+pdfPage: 13
+order: 2
+source: FR-REPORT-P13-02
+location: 第3章 PDF13ページ 背景 上段
+part: 背景 上段
+kind: context
+excerpt: システムの操作が複雑であると業務に支障をきたす恐れがある
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R81
+proposalGroup: []
+decisions: []
+interpretation: 背景の問題認識。禁止する操作数や応答時間の閾値を補わない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

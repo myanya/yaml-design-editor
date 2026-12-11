@@ -1,0 +1,20 @@
+id: RA-P13-04
+title: 最小限の学習コストと必要最低限の機能
+pdfPage: 13
+order: 4
+source: FR-REPORT-P13-04
+location: 第3章 PDF13ページ 設計思想 シンプルな機能・画面 上段
+part: 設計思想 シンプルな機能・画面 上段
+kind: objective
+excerpt: 老若男女の救急隊・医療機関ユーザーが、最小限の学習コストで新たなシステムを使いこなすことができるように、搬送調整に必要最低限の機能を具備したプラットフォームを提供する
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R78
+- SPEC-R81
+proposalGroup: []
+decisions: []
+interpretation: 対象者に関する設計目標。必要最低限の範囲や習熟基準はこの文から確定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

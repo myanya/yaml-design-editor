@@ -1,0 +1,20 @@
+id: RA-P13-01
+title: シンプルさと柔軟性の設計目標
+pdfPage: 13
+order: 1
+source: FR-REPORT-P13-01
+location: 第3章 PDF13ページ 冒頭文
+part: 冒頭文
+kind: objective
+excerpt: 「シンプルな機能・画面」であり「高い拡張性・柔軟性」を有するプラットフォームの提供を目指します。
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R78
+- SPEC-R81
+proposalGroup: []
+decisions: []
+interpretation: 設計の目標。学習コストや拡張性の達成値・測定結果ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

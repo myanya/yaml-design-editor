@@ -1,0 +1,11 @@
+id: FR-REPORT-P15-07
+title: 医療圏地図と番号の対応
+source: SRC-01
+pdfPage: 15
+printedPage: '15'
+location: 第3章 PDF15ページ 左の地図と右表の番号
+disposition: reference
+review: reviewed
+reason: 図中1〜8と表の行の対応。区域境界や太字の行を、現在の参加範囲・配送先・アクセス許可へ転用しない。
+excerpt: 静岡県の2次保健医療圏域図／静岡県の2次保健医療圏ごとの人口と構成市町村
+notes: DEC-36。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。地域の選定条件・参考値・参加実績、過去の完了記号と現在の仕様判定を区別する。

@@ -1,0 +1,19 @@
+id: RA-P14-07
+title: 搬送先調整中の患者の一覧
+pdfPage: 14
+order: 7
+source: FR-REPORT-P14-07
+location: 第3章 PDF14ページ 右上の吹き出し 前半
+part: 右上の吹き出し 前半
+kind: current
+excerpt: 搬送先調整中の患者を一覧で確認でき
+disposition: mapped
+specifications:
+- SPEC-R109
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 調整中を一覧対象にする既存仕様の補足根拠。表示項目の全件・更新周期・全経路の可視範囲まではこの文で確定しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

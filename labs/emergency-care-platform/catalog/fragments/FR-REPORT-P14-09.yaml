@@ -1,0 +1,11 @@
+id: FR-REPORT-P14-09
+title: 患者の詳細を一画面に集約する
+source: SRC-01
+pdfPage: 14
+printedPage: '14'
+location: 第3章 PDF14ページ 右下の吹き出し 前半
+disposition: adopt
+review: reviewed
+reason: 詳細表示の既存仕様への補足根拠。調整中・自院確定後の氏名等の公開条件は既存仕様を維持する。
+excerpt: 詳細情報が一画面に集約され
+notes: DEC-36。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。地域の選定条件・参考値・参加実績、過去の完了記号と現在の仕様判定を区別する。

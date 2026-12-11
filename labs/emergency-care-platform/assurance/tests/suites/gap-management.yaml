@@ -1283,6 +1283,7 @@ steps:
     operator: unordered-equals
     expected:
     - REVIEW-84
+    - RA-P14-01
 - id: CHECK-G-019
   title: 残す証跡が欠落した確認計画を拒否
   source: assurance/tests/suites/gap-management.yaml

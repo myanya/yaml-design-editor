@@ -1,0 +1,63 @@
+id: report-preparation-training
+name: 事前説明・訓練・準備工程16項目
+description: 第3章12〜19ページの74項目。現行3・目的13・事業記録43・参考15。候補条件・参考人口・参加数、過去の開始判定を現在の業務制約・実行済みと分ける。20〜42ページは別WPで照合する。
+rows:
+  match:
+  - node:
+      entity: report-audit
+      bind: x
+  where:
+  - of: x
+    path: review
+    equals: DEC-36
+  - of: x
+    path: pdfPage
+    oneOf:
+    - 17
+    - 18
+columns:
+- label: PDFページ
+  path: pdfPage
+  schemaId: report-audit
+- label: ページ内の監査番号
+  path: order
+  schemaId: report-audit
+- label: 報告書の出典
+  path: source
+  schemaId: report-audit
+- label: 資料内の位置
+  path: location
+  schemaId: report-audit
+- label: 左右・表の欄・図注
+  path: part
+  schemaId: report-audit
+- label: 記載の種類
+  path: kind
+  schemaId: report-audit
+- label: 原文の抜粋
+  path: excerpt
+  schemaId: report-audit
+- label: 取り込みの処置
+  path: disposition
+  schemaId: report-audit
+- label: 対応する現行の末端仕様
+  path: specifications
+  schemaId: report-audit
+- label: 比較する仕様（採用・充足の根拠ではない）
+  path: relatedSpecifications
+  schemaId: report-audit
+- label: 将来案の目録
+  path: proposalGroup
+  schemaId: report-audit
+- label: 残る判断
+  path: decisions
+  schemaId: report-audit
+- label: 解釈と処置理由
+  path: interpretation
+  schemaId: report-audit
+- label: 担当
+  path: owner
+  schemaId: report-audit
+- label: 次の確認
+  path: nextAction
+  schemaId: report-audit

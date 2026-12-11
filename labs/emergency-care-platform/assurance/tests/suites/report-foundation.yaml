@@ -301,6 +301,7 @@ steps:
     - section: 対応する報告書の現行条件
       refs:
       - RA-P09-03
+      - RA-P14-06
     - section: 報告書の比較・将来案（採用ではない）
       refs:
       - RA-P09-04

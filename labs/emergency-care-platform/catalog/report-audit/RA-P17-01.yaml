@@ -1,0 +1,21 @@
+id: RA-P17-01
+title: 実証前の説明・練習環境・現地支援
+pdfPage: 17
+order: 1
+source: FR-REPORT-P17-01
+location: 第3章 PDF17ページ 冒頭文
+part: 冒頭文
+kind: project
+excerpt: 令和7年2月に実証を実施しました。／実証実施計画説明会、本番同様なトレーニング環境(システム)の提供、及び現地訪問によるヒアリング等を実施
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R89
+- SPEC-R90
+- SPEC-R92
+proposalGroup: []
+decisions: []
+interpretation: 過去の準備活動。今回の練習環境・実演・訓練の実施証跡にはしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

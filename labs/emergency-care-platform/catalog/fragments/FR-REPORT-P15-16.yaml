@@ -1,0 +1,11 @@
+id: FR-REPORT-P15-16
+title: 地域資料の脚注と参照版の表記
+source: SRC-01
+pdfPage: 15
+printedPage: '15'
+location: 第3章 PDF15ページ 脚注 *1
+disposition: reference
+review: reviewed
+reason: 参照名と策定年月は原資料表記のまま保持する。外部資料の版・現在の区域や人口はこの照合では検証していない。自動訂正や現在版への置換をしない。
+excerpt: 第8次静岡県保健医療計画(平成30年3月策定)第3章
+notes: DEC-36。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。地域の選定条件・参考値・参加実績、過去の完了記号と現在の仕様判定を区別する。

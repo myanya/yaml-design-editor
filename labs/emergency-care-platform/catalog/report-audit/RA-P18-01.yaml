@@ -1,0 +1,18 @@
+id: RA-P18-01
+title: 1月13日週からの準備とFAQ整理
+pdfPage: 18
+order: 1
+source: FR-REPORT-P18-01
+location: 第3章 PDF18ページ 冒頭文
+part: 冒頭文
+kind: project
+excerpt: 1月13日週より／キックオフ会議／実証用評価用データに関する打合せ／実証実施計画説明会／操作確認、合同トレーニング／FAQに整理し、実証参加者に公開
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 過去の準備活動の要約。日付や実施済みを今回のWPへ引き継がない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

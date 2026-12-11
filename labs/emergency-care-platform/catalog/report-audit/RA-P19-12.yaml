@@ -1,0 +1,18 @@
+id: RA-P19-12
+title: 開発テストと影響課題の終了
+pdfPage: 19
+order: 12
+source: FR-REPORT-P19-12
+location: 第3章 PDF19ページ チェックリスト 第7行 システム/開発 内容・完了判定・備考
+part: チェックリスト 第7行 システム/開発 内容・完了判定・備考
+kind: project
+excerpt: 開発・テスト完了し、実証業務に影響のある課題はクローズされている／完了判定：〇／備考欄は空欄
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 原事業の開始時点の判定「〇」を転記。現在の仕様充足・実行記録・未実施の確認計画の完了へ変換しない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

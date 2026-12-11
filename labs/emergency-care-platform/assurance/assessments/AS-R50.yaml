@@ -9,7 +9,7 @@ model:
 - update-emergency-qr
 - delete-emergency-qr
 evidence:
-- RUN-YAML-23
+- RUN-YAML-24
 gaps:
 - GAP-01
 - GAP-10

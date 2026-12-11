@@ -1,0 +1,21 @@
+id: RA-P13-05
+title: マニュアルなしの直感的操作を目指す
+pdfPage: 13
+order: 5
+source: FR-REPORT-P13-05
+location: 第3章 PDF13ページ 設計思想 シンプルな機能・画面 下段
+part: 設計思想 シンプルな機能・画面 下段
+kind: objective
+excerpt: マニュアル等を参照しなくても直感的に操作が可能な画面を提供する
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R78
+- SPEC-R82
+- SPEC-R88
+proposalGroup: []
+decisions: []
+interpretation: 直感的操作の目標。操作ガイドの提供要求を取り消さず、利用者評価も未実施のまま保持する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

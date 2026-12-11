@@ -1,0 +1,11 @@
+id: FR-REPORT-P15-04
+title: 地域全体で1つ以上の二次医療圏
+source: SRC-01
+pdfPage: 15
+printedPage: '15'
+location: 第3章 PDF15ページ モデル地域の要件 ②
+disposition: reference
+review: reviewed
+reason: 地域選定条件の対象はモデル地域全体。患者が選択する通知先の最低件数へ転用しない。
+excerpt: モデル地域全体として1つ以上の2次医療圏をカバーする
+notes: DEC-36。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。地域の選定条件・参考値・参加実績、過去の完了記号と現在の仕様判定を区別する。

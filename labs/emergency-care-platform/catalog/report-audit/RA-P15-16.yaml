@@ -1,0 +1,18 @@
+id: RA-P15-16
+title: 地域資料の脚注と参照版の表記
+pdfPage: 15
+order: 16
+source: FR-REPORT-P15-16
+location: 第3章 PDF15ページ 脚注 *1
+part: 脚注 *1
+kind: context
+excerpt: 第8次静岡県保健医療計画(平成30年3月策定)第3章
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 参照名と策定年月は原資料表記のまま保持する。外部資料の版・現在の区域や人口はこの照合では検証していない。自動訂正や現在版への置換をしない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

@@ -1,0 +1,11 @@
+id: FR-REPORT-P14-06
+title: QR読込で入力をプリセットする
+source: SRC-01
+pdfPage: 14
+printedPage: '14'
+location: 第3章 PDF14ページ 左下の吹き出し
+disposition: adopt
+review: reviewed
+reason: QRから起動・救急隊値を設定する既存仕様の補足根拠。実際の読取や編集禁止の実現実績とは別。
+excerpt: QRコード読込によるプリセットで入力をさらに削減する
+notes: DEC-36。原文の折返し・空白を整え、離れた抜粋は「／」で区切る。地域の選定条件・参考値・参加実績、過去の完了記号と現在の仕様判定を区別する。

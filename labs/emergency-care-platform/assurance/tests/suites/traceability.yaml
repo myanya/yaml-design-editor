@@ -195,6 +195,9 @@ steps:
     - GA-P02-01
     - GA-P04-02
     - RA-P04-05
+    - RA-P14-05
+    - RA-P18-06
+    - RA-P19-13
 - id: CHECK-T-007
   title: 実験用追加を原仕様の実装と区別する
   source: assurance/tests/suites/traceability.yaml

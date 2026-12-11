@@ -1,0 +1,18 @@
+id: RA-P16-04
+title: 浜松市消防局の実参加25隊
+pdfPage: 16
+order: 4
+source: FR-REPORT-P16-04
+location: 第3章 PDF16ページ 表 消防機関 浜松市列
+part: 表 消防機関 浜松市列
+kind: project
+excerpt: 浜松市消防局(全25隊)
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 実参加数。仕様書案の想定規模、現在の救急隊マスタ数や件数上限とは別に保持する。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36

@@ -1,0 +1,18 @@
+id: RA-P15-01
+title: 都道府県との協議を含む選定過程
+pdfPage: 15
+order: 1
+source: FR-REPORT-P15-01
+location: 第3章 PDF15ページ 冒頭文
+part: 冒頭文
+kind: project
+excerpt: モデル地域の要件に該当する2次医療圏を抽出した後／各都道府県等とも協議し、各地域の現状も踏まえて選定しました。
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 過去の地域選定の経緯。自治体・患者データの利用許諾や現在の選定承認ではない。
+owner: Codex（照合）、依頼者・後続業務設計担当（採否）
+nextAction: 初回照合済み。現在の仕様変更・運用採用・充足の判断には別途合意と証跡を要する。
+review: DEC-36
