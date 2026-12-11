@@ -1,0 +1,18 @@
+# アクション定義書の部品: アクションがチェックするデータ制約
+id: operation-definition-checks
+name: "表: アクションのチェックする制約"
+description: >-
+  基本設計の「アクション」がチェックするデータ制約を、名称とエラーメッセージで並べる。チェックで読む項目と入力は、確定項目の checks にある。
+  アクションを受け取ると、そのアクションの制約だけにする
+params: [operation]
+rows:
+  match:
+    - node: { id: "ACT-*", schema: basic-operation, bind: a }
+    - edge: { via: rule }
+    - node: { id: "RUL-*", bind: r }
+  where:
+    - { of: a, path: id, equals: $operation }
+  rowKey: r
+columns:
+  - { label: 名称, path: label }
+  - { label: エラーメッセージ, path: message }

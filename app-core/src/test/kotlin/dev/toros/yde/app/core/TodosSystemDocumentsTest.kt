@@ -155,12 +155,22 @@ class TodosSystemDocumentsTest {
         assertEquals(6, domain.getValue("状態遷移").size)
         assertEquals(15, domain.getValue("アクション").size)
         assertEquals(16, domain.getValue("データ制約").size)
-        // アクション定義書: 概要はその操作の 1 行、入力・効果・エラーケースはその操作の分
+        // アクション定義書: 概要・状態遷移はその操作の 1 行、入力・前提条件・効果・エラーケースはその操作の分。確認用の表も同じ行
         val action = sheet("ACT-complete-todo")
+        assertEquals(
+            listOf("概要", "状態遷移", "入力", "前提条件", "効果", "チェックする制約", "エラーケース",
+                "確認用: 概要", "確認用: 入力", "確認用: 効果", "確認用: エラーケース"),
+            action.keys.toList(),
+        )
         assertEquals(listOf("ACT-complete-todo"), action["概要"])
+        assertEquals(listOf("ACT-complete-todo"), action["状態遷移"])
         assertTrue(action.getValue("入力").isNotEmpty() && action.getValue("入力").all { it.startsWith("PRM-complete-todo.") })
+        assertEquals(listOf("PRE-complete-todo.no-open-task", "PRE-complete-todo.version-unchanged"), action["前提条件"])
         assertTrue(action.getValue("効果").isNotEmpty() && action.getValue("効果").all { it.startsWith("EFF-complete-todo.") })
+        assertEquals(5, action.getValue("チェックする制約").size)
         assertTrue(action.getValue("エラーケース").isNotEmpty() && action.getValue("エラーケース").all { it.startsWith("ERR-complete-todo.") })
+        listOf("概要", "入力", "効果", "エラーケース").forEach { assertEquals(action[it], action["確認用: $it"], it) }
+        assertEquals(emptyList(), sheet("ACT-add-tag")["状態遷移"], "状態を変えないアクションの状態遷移は空")
         // 画面定義書: 操作の画面は、入力画面・確認画面（子画面）の行と、そこからの遷移も出る。子画面の ID でも開き、その子画面の分だけになる
         val operationScreen = sheet("SCR-complete-todo")
         assertEquals(listOf("SCR-complete-todo", "SCR-complete-todo.confirm", "SCR-complete-todo.input"), operationScreen["概要"])

@@ -1,11 +1,10 @@
-# 一覧: アクション（アクション）の全件。アクション一覧の ID を押すと、そのアクションのアクション定義書（文書ビュー basic-review-action-sheet）が開く
+# 一覧: アクションの全件。アクション一覧の ID を押すと、そのアクションのアクション定義書（文書ビュー basic-review-action-sheet）が開く
 id: basic-review-action-list
 name: 【基本設計】アクション定義一覧
 kind: dashboard
 description: >-
-  基本設計の「アクション」の全件を、アクション・入力・効果の表で並べる。値は確定項目をそのまま読む。
-  アクション一覧の ID から、1 つのアクションを 1 枚で読むアクション定義書（概要・入力・効果・エラーケース）へ進む
+  基本設計の「アクション」の全件を、読むための列（名称・ドメイン・対象エンティティ・遷移元状態・遷移先状態・入力・画面・説明）の表で並べる。
+  値は確定項目をそのまま読む。アクション一覧の ID から、1 つのアクションを 1 枚で読むアクション定義書へ進む。
+  入力・効果の全件の表は、アクション定義書の確認用の章にある
 sections:
-  - { id: operations, label: アクション一覧, view: operation-definition }
-  - { id: inputs, label: 入力, view: operation-definition-inputs }
-  - { id: effects, label: 効果, view: operation-definition-effects }
+  - { id: operations, label: アクション一覧, view: operation-definition-list }

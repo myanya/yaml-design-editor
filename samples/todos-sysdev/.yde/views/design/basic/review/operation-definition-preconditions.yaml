@@ -1,0 +1,21 @@
+# アクション定義書の部品: 前提条件（確定の前に満たしていること）
+id: operation-definition-preconditions
+name: "表: アクションの前提条件"
+description: >-
+  基本設計の「アクション」の前提条件を、名称と満たさないときのメッセージで並べる。条件の中身（照合）は確定項目の rule にある。
+  アクションを受け取ると、そのアクションの前提条件だけにする
+params: [operation]
+rows:
+  match:
+    - node: { id: "ACT-*", bind: a }
+    - edge: { contains: true }
+    - node: { id: "PRE-*", bind: c }
+  where:
+    - { of: a, path: id, equals: $operation }
+  rowKey: c
+order:
+  - { of: a, path: seq }
+  - { schemaId: basic-operation }
+columns:
+  - { label: 名称, path: source }
+  - { label: 満たさないときのメッセージ, path: message }

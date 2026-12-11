@@ -1,0 +1,52 @@
+# アクション定義書の部品: 入力を、人が中身を読むための列だけで並べる（エンティティ定義書の「項目」と同じ形）
+# 基底の種類・表示の形・参照先の ID は operation-definition-inputs（確認用）にある
+id: operation-definition-input-items
+name: "表: アクションの入力（読む列）"
+description: >-
+  基本設計の「アクション」の入力を、名称・入力・型・必須・値の範囲・初期値・説明で並べる。値は確定項目をそのまま読む。
+  アクションを受け取ると、そのアクションの入力だけにする
+params: [operation]
+rows:
+  match:
+    - node: { id: "ACT-*", bind: a }
+    - edge: { contains: true }
+    - node: { id: "PRM-*", bind: p }
+  where:
+    - { of: a, path: id, equals: $operation }
+  rowKey: p
+order:
+  - { of: a, path: seq }
+  - { schemaId: basic-operation }
+columns:
+  - { label: 名称, path: label }
+  - { label: 入力, path: key }
+  # 型: 並びは「要素の型 の並び」。型の名前は「common#一行の文」の # の後ろ。型の名前の無い入力（版など）は組込みの型
+  - label: 型
+    value:
+      first:
+        - format: "{t} の並び"
+          with: { t: { extract: [ { via: item.type, path: name }, "([^#]+)$" ] } }
+        - extract: [ { via: type, path: name }, "([^#]+)$" ]
+        - { path: builtin }
+        - { path: base }
+  - label: 必須
+    value: { map: { path: required }, using: { "true": "●", "false": "" } }
+  # 値の範囲: 参照先・文字数・最小のうち、その入力にあるもの
+  - label: 値の範囲
+    value:
+      first:
+        - { each: { path: reference.entities }, value: "→ {label}" }
+        - { each: { path: item.reference.entities }, value: "→ {label}" }
+        - "{maxLength} 文字まで"
+        - "{min} 以上"
+  # 初期値: 画面を開いたときに入れておく値。今日・対象の項目の今の値（対象＝アクションの対象エンティティ、親＝その親）
+  - label: 初期値
+    value:
+      first:
+        - { path: default }
+        - { map: { extract: [ { path: "initial.$copy" }, "^(today)$" ] }, using: { today: 今日 } }
+        - format: "{o}の {c}"
+          with:
+            o: { map: { path: "initial.$of" }, using: { self: 対象, owner: 親 } }
+            c: { path: "initial.$copy" }
+  - { label: 説明, path: description }

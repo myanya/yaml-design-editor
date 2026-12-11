@@ -348,6 +348,40 @@ class TodosEntityFoundationTest {
         }
     }
 
+    /**
+     * アクション定義一覧・定義書の読む表: 状態は名称で、遷移元状態は業務モデルの順（中止は 3 つ）、登録は「初期状態」。
+     * 入力の型・値の範囲・初期値、効果の書き方・書く値・起こりは、確定項目の値を言葉にする（ID・コードは確認用の表に残す）。
+     */
+    @Test
+    fun `アクションの読む表は 状態遷移と入力と効果を 名称と言葉で出す`() {
+        val ws = Workspace.open(root)
+        val list = rows(ws, "operation-definition-list").associateBy { it.id }
+        assertEquals(listOf("未着手", "対応中", "中断"), value(list.getValue("ACT-cancel-todo"), "遷移元状態"))
+        assertEquals("中止", value(list.getValue("ACT-cancel-todo"), "遷移先状態"))
+        assertEquals("初期状態", value(list.getValue("ACT-register-todo"), "遷移元状態"))
+        assertEquals("未着手", value(list.getValue("ACT-register-todo"), "遷移先状態"))
+        assertEquals(null, value(list.getValue("ACT-add-tag"), "遷移元状態"), "状態を変えないアクション")
+        assertEquals(listOf("TODO"), value(list.getValue("ACT-complete-todo"), "ドメイン"))
+        assertEquals(listOf("完了日", "完了結果", "版"), value(list.getValue("ACT-complete-todo"), "入力"))
+        assertEquals(6, rows(ws, "operation-definition-transition").size, "状態を変えるアクション（登録と 5 つの遷移）だけ")
+
+        val inputs = rows(ws, "operation-definition-input-items").associateBy { it.id }
+        assertEquals(listOf("年月日", "●", "今日"), listOf("型", "必須", "初期値").map { value(inputs.getValue("PRM-complete-todo.date"), it) })
+        assertEquals("対象の version", value(inputs.getValue("PRM-complete-todo.version"), "初期値"))
+        assertEquals("タグ参照 の並び", value(inputs.getValue("PRM-register-todo.tags"), "型"))
+        assertEquals(listOf("→ タグ"), value(inputs.getValue("PRM-register-todo.tags"), "値の範囲"))
+
+        val effects = rows(ws, "operation-definition-effect-items").associateBy { it.id }
+        fun effect(id: String) = listOf("書き方", "書く項目", "書く値", "起こり").map { value(effects.getValue(id), it) }
+        assertEquals(listOf("更新する", "完了日", "入力 date", "アクション"), effect("EFF-complete-todo.01"))
+        assertEquals(listOf("更新する", "ステータス", "CLOSED", "状態遷移"), effect("EFF-complete-todo.03"))
+        assertEquals(listOf("更新する", "版", "1 増やす", "自動"), effect("EFF-complete-todo.version"))
+        assertEquals(listOf("date: 入力 date", "action: complete-todo", "from: 対象の status", "to: CLOSED"), value(effects.getValue("EFF-complete-todo.04"), "書く値"))
+        assertEquals("コメント一覧（「コメントの番号」の行）の date", value(effects.getValue("EFF-edit-todo-comment.01"), "書く項目"))
+        assertEquals(listOf("追加する", "タグ", listOf("name: 入力 name"), "アクション"), effect("EFF-add-tag.01"))
+        assertEquals("id", value(effects.getValue("EFF-add-tag.01"), "採番"), "ID を値に書かない追加も、採番する項目が分かる")
+    }
+
     @Test
     fun `項目固有の制限と共通型を分けて保持し オーバーライドは参照と詳細生成にも届く`() = copy { dir ->
         val common = dir.resolve(".yde/schemas/business/common.yaml")

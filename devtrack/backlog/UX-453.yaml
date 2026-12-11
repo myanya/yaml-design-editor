@@ -1,0 +1,10 @@
+id: UX-453
+title: 値の式の列で first が値を得ても、セルの導出の説明に、手前で試した候補の「埋まらない穴」が並ぶ
+status: todo
+origin_on: 2026-12-11
+kind: usability
+origin: 2026-12-11 samples/todos-sysdev のアクション定義書の改善で、効果の「書く値」の列（first で候補を順に試す）を CLI の view で確かめたとき
+body: 'first の候補の 1 つで値が得られたのに、セルの導出（trace.raw）が「埋まらない穴: {auto}・{value.$copy}・…」になる。画面のセルを押すと「埋まらない穴: … → 値」と出るので、値が得られていないように読める。承認済みのエンティティ定義書の型・値の範囲・初期値の列でも同じ（前からある）。候補の失敗が
+  extract の型の誤りなら、その理由（「extract はスカラーだけを受け取ります」）が出る。値が得られたときは、得た候補の説明だけを出すのがよい。'
+memo: 'VirtualViews の値の式の列のセル（raw = side?.raw ?: result.reason ?: result.missing …）。first の評価（Values.kt）が missing を候補ごとに積み、得た候補の
+  side.raw が無いと missing が説明になる。画面は ViewGridPane の計算値のメニュー。'

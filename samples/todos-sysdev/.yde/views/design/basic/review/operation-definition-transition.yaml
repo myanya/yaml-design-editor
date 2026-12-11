@@ -1,0 +1,29 @@
+# アクション定義書の部品: そのアクションの状態遷移（状態を変えないアクションには行が無い）
+id: operation-definition-transition
+name: "表: アクションの状態遷移"
+description: >-
+  基本設計の「アクション」のうち、ライフサイクルの状態を変えるものの状態遷移を、名称で読む少ない列で並べる。値は確定項目をそのまま読む。
+  アクションを受け取ると、そのアクションの 1 行だけにする
+params: [operation]
+rows:
+  match:
+    - node: { id: "ACT-*", schema: basic-operation, bind: a }
+  where:
+    - { of: a, path: id, equals: $operation }
+    - { of: a, path: lifecycle, exists: true }
+order: { path: seq }
+columns:
+  - { label: ライフサイクル, path: lifecycle }
+  # 遷移元状態は複数のことがある（中止は 未着手・対応中・中断 から）。作ったときに状態が決まるアクション（登録）は「初期状態」
+  - label: 遷移元状態
+    value:
+      first:
+        # entry（初期状態からの遷移。設計項目 TRN-）を持つアクション
+        - { map: { extract: [ { path: entry }, "^(TRN)-" ] }, using: { TRN: 初期状態 } }
+        - { each: { via: transition, path: from }, value: { path: label } }
+  - label: 遷移先状態
+    value:
+      first:
+        - { via: [transition, to], path: label }
+        - { via: [entry, to], path: label }
+  - { label: 遷移できないときのメッセージ, path: refusal }

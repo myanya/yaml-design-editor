@@ -1,0 +1,22 @@
+# アクション定義書の部品: エラーケースを、人が中身を読むための列だけで並べる
+# 原因・入力欄にも表示する入力パラメータ・設計項目 ID は error-definition（確認用）にある
+id: operation-definition-errors
+name: "表: アクションのエラーケース（読む列）"
+description: >-
+  基本設計のエラー定義のうち、アクション 1 つのエラーケースを、種類・発生タイミング・表示場所・メッセージで並べる。
+  種類・メッセージは ID で参照した先のレコードから取得する
+params: [operation]
+rows:
+  match:
+    - node: { id: "ERR-*", schema: basic-error-list, bind: r }
+  where:
+    - { of: r, path: operation, equals: $operation }
+columns:
+  - label: 種類
+    value: { via: kind, path: label }
+  - label: 発生タイミング
+    value: { via: kind, path: when }
+  - label: 表示場所
+    value: { via: kind, path: shownAt }
+  - label: メッセージ
+    value: { via: message, path: text }

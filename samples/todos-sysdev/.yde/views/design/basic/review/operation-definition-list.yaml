@@ -1,0 +1,56 @@
+# アクションの一覧。ID を押すと、そのアクションの個票（basic-review-action-sheet）が開く
+# レビュー用: 中身を読むための列だけ。導出元のキー・種類・作る要素・前提・チェックする制約の ID は operation-definition（確認用）にある
+id: operation-definition-list
+name: "表: アクション一覧"
+description: >-
+  確定項目一覧のアクションを、人が中身を読むための列だけにして並べる。値は確定項目のままで、ビューでは再計算しない。ID から個票へ進む。
+  アクションを受け取ると、そのアクションの 1 行だけにする（アクション定義書の概要）
+params: [operation]
+rows:
+  match:
+    - node: { id: "ACT-*", schema: basic-operation, bind: a }
+  where:
+    - { of: a, path: id, equals: $operation }
+order: { path: seq }
+columns:
+  - { label: 名称, path: label }
+  # ドメイン: 対象エンティティを entities に挙げるドメインのレコード（基本設計の domains.yaml）
+  - label: ドメイン
+    value:
+      all:
+        of: d
+        path: label
+        match:
+          - node: { id: "ACT-*" }
+          - edge: { via: entity }
+          - node: { id: "ENT-*" }
+          - edge: { via: entities, dir: in }
+          - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+  - label: 対象エンティティ
+    value: { via: entity, path: label }
+  # 遷移元状態・遷移先状態: 状態遷移で状態を変えるアクションだけ。作ったときに状態が決まるアクション（登録）の遷移元状態は「初期状態」。
+  # 遷移元状態は複数のことがある（中止は 未着手・対応中・中断 から）
+  - label: 遷移元状態
+    value:
+      first:
+        # entry（初期状態からの遷移。設計項目 TRN-）を持つアクション
+        - { map: { extract: [ { path: entry }, "^(TRN)-" ] }, using: { TRN: 初期状態 } }
+        - { each: { via: transition, path: from }, value: { path: label } }
+  - label: 遷移先状態
+    value:
+      first:
+        - { via: [transition, to], path: label }
+        - { via: [entry, to], path: label }
+  - label: 入力
+    value: { each: { path: inputs }, value: { path: label } }
+  # 画面: このアクションを行う画面（画面のレコードの operation）
+  - label: 画面
+    value:
+      all:
+        of: s
+        path: label
+        match:
+          - node: { id: "ACT-*" }
+          - edge: { via: operation, dir: in }
+          - node: { id: "SCR-*", bind: s }
+  - { label: 説明, path: description }
