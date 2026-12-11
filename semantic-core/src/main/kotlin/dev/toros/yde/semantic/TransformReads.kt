@@ -49,7 +49,9 @@ object TransformReads {
         /** outerHere / outerBinds は、繰り返しの略記（`$each … $apply … $with`）の渡す値を計算する外側の場所。 */
         fun walk(t: Template, here: Here, binds: Map<String, Here>, outerHere: Here = here, outerBinds: Map<String, Here> = binds) {
             when (t) {
-                is Template.Literal, is Template.ViewRows -> Unit
+                is Template.Literal -> Unit
+                // ビューの受け取る値（$params）は、$view を書いた場所で読む（行そのものは派生で、読む場所に数えない）
+                is Template.ViewRows -> t.params.forEach { walk(it.second, here, binds) }
                 is Template.Param -> named(t.name, here, binds)
                 is Template.MapOf -> t.entries.forEach { walk(it.second, here, binds) }
                 is Template.ListOf -> t.items.forEach { walk(it, here, binds) }
@@ -92,6 +94,7 @@ object TransformReads {
                 }
                 is Template.Each -> {
                     if (t.rows != null) {
+                        walk(t.rows, here, binds)
                         walk(t.body, Here(null), binds)
                         return
                     }

@@ -28,7 +28,7 @@ internal fun Template.bindNames(onApply: (String) -> Unit = {}): Set<String> {
             is Template.TrimOf -> walk(t.input, local)
             is Template.CaseOf -> walk(t.input, local)
             is Template.ValueOf -> out += t.expr.binds() - local
-            is Template.ViewRows -> conditions(t.conditions, local)
+            is Template.ViewRows -> { conditions(t.conditions, local); t.params.forEach { walk(it.second, local) } }
             is Template.Each -> { site(t.site, local); t.rows?.let { walk(it, local) }; walk(t.body, local + listOfNotNull(t.bind), local) }
             is Template.Zip -> { t.sites.forEach { site(it.second, local) }; walk(t.body, local, local) }
             // 繰り返しの略記（outer）の渡す値は、繰り返しの外側で計算するので、外側の名前で読む

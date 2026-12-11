@@ -29,6 +29,12 @@ import java.util.Locale
 /** 出力の場所（output）の値が、入力のどの文書のどの場所から来たか（TF-06。document が null＝呼び出し側が文書を告げなかった入力）。 */
 data class TransformOrigin(val output: YPath, val document: DocumentId?, val path: YPath)
 
+/**
+ * ビューの行（`$view`）の供給元: ビュー ID と受け取る値（`$params`。名前 → 文字。null は値が無い＝その値で絞らない）→ 行の配列（無ければ null）。
+ * 供給元は、ビューの params に無い名前を誤りにし、値のある名前だけをビューへ渡す（`VirtualViews.bindParams`）。
+ */
+typealias ViewRowsSource = (view: String, params: Map<String, String?>) -> YNode?
+
 /** 変換の結果: 組み立てた項（何も得られなければ null）と、値の出どころ。 */
 class TransformResult(val term: YNode?, val origins: List<TransformOrigin>, val query: SemanticQueryResult? = null)
 
@@ -72,14 +78,17 @@ enum class ConditionOperands {
  */
 object SemanticTransform {
 
+    /** ビューの行の供給元が無い入口（`$view` は「ビューの行を受け取れません」のエラー）。 */
+    val NO_VIEW_ROWS: ViewRowsSource = { _, _ -> null }
+
     /** 呼び出し側が渡した項1つを変換する（定義に from を書かない変換。例: 構造のスキーマの導出）。 */
     fun run(
         def: TransformDef,
         input: YNode,
         document: DocumentId? = null,
         params: Map<String, Any?> = emptyMap(),
-        /** ビューの行（`$view`。レポート）の供給元: ビュー ID → 行の配列（無ければ null）。 */
-        views: (String) -> YNode? = { null },
+        /** ビューの行（`$view`。レポート）の供給元: ビュー ID と受け取る値 → 行の配列（無ければ null）。 */
+        views: ViewRowsSource = NO_VIEW_ROWS,
         /**
          * 入力が並びの 1 件のとき、その番号（`$index`＝0 始まり・`$position`＝1 始まり）。skill の取り込みが行ごとに渡す。
          * 名前は繰り返しの中と同じ（LOOP_NAMES）で、params には宣言しない。
@@ -103,7 +112,7 @@ object SemanticTransform {
     /** 合成した入力の来歴を保つ入口。図の入力なども同じ Construct と規則を使う。 */
     fun runAt(
         def: TransformDef, input: TemplatePlace, params: Map<String, Any?> = emptyMap(),
-        views: (String) -> YNode? = { null }, loop: Map<String, Any?> = emptyMap(),
+        views: ViewRowsSource = NO_VIEW_ROWS, loop: Map<String, Any?> = emptyMap(),
         /** 名前の付いた場所（定義の places に宣言した名前。`$of: 名前` で読む）。 */
         places: Map<String, TemplatePlace> = emptyMap(),
         schemaModel: ((YNode) -> YNode)? = null,
@@ -130,7 +139,7 @@ object SemanticTransform {
         rel: (DocumentId) -> String = { it.value },
         params: Map<String, Any?> = emptyMap(),
         /** ビューの行（`$view`。レポート）の供給元。loader より前に置き、末尾のラムダが loader のままになるようにする。 */
-        views: (String) -> YNode? = { null },
+        views: ViewRowsSource = NO_VIEW_ROWS,
         loader: (DocumentId) -> YNode?,
     ): TransformResult {
         val spec = def.from ?: error("変換「${def.id}」は、呼び出し側が入力の項を渡す定義です（from がありません）")
@@ -179,7 +188,7 @@ object SemanticTransform {
         params: Map<String, Any?>,
         here: TemplatePlace?,
         bindings: Map<String, (DerivationSelector?) -> TemplatePlace?> = emptyMap(),
-        views: (String) -> YNode? = { null },
+        views: ViewRowsSource = NO_VIEW_ROWS,
     ): TransformResult {
         val run = Run(TransformDef("template", null, params.keys.toList(), null, template, emptyList()), params, bindings, views)
         return TransformResult(run.build(template, here, emptyList(), emptyMap()), run.origins)
@@ -235,7 +244,7 @@ object SemanticTransform {
         val params: Map<String, Any?>,
         val bindings: Map<String, (DerivationSelector?) -> TemplatePlace?>,
         /** ビューの行（`$view`）の供給元（レポート以外は無い）。 */
-        val views: (String) -> YNode? = { null },
+        val views: ViewRowsSource = NO_VIEW_ROWS,
         val schemaModel: ((YNode) -> YNode)? = null,
         val schemaUses: ((YNode) -> YNode)? = null,
         val validate: ((YNode) -> YNode)? = null,
@@ -303,6 +312,25 @@ object SemanticTransform {
 
         /** 繰り返しの略記（`$each … $apply … $with`）で規則へ渡す値（繰り返しの外側で計算したもの）。入れ子で同じ略記に入るときは、戻ったら元の値に戻す。 */
         private val outerPassed = IdentityHashMap<Template.Apply, Map<String, TemplatePlace>>()
+
+        /**
+         * `$view` の `$params`: 書いた場所で組み立て、スカラーの文字にする。「無い」と空の文字は null（渡さない＝その値で絞らない。
+         * 名前は残し、ビューの params に無い名前を供給元が誤りにできるようにする）。配列・マップは定義のエラー。値は出力ではないので来歴は捨てる。
+         */
+        private fun viewParams(t: Template.ViewRows, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): Map<String, String?> {
+            if (t.params.isEmpty()) return emptyMap()
+            val recordedBefore = origins.size
+            val passed = LinkedHashMap<String, String?>()
+            for ((name, child) in t.params) {
+                passed[name] = when (val built = build(child, here, out, loop)) {
+                    null -> null
+                    is YNode.Scalar -> scalarText(built)?.takeIf { it.isNotBlank() }
+                    else -> error("変換「${def.id}」: ビュー「${t.view}」へ渡す値「$name」は、スカラーの値で渡します（配列・マップは渡せません）")
+                }
+            }
+            while (origins.size > recordedBefore) origins.removeAt(origins.size - 1)
+            return passed
+        }
 
         private fun passedValues(with: List<Pair<String, Template>>, here: TemplatePlace?, out: YPath, loop: Map<String, Any?>): Map<String, TemplatePlace> {
             val passed = LinkedHashMap<String, TemplatePlace>()
@@ -377,7 +405,7 @@ object SemanticTransform {
             is Template.ValueOf -> valueOf(t.expr, here, out, loop)
             // ビューの行（レポートの $view）: 呼び出し側が渡した行の配列を、条件で絞って写す（解決した行は派生なので出どころは持たない）
             is Template.ViewRows -> {
-                val rows = views(t.view) ?: error("変換「${def.id}」: ビュー「${t.view}」の行を受け取れません（ビューが無いか、行の供給元が渡されていません）")
+                val rows = views(t.view, viewParams(t, here, out, loop)) ?: error("変換「${def.id}」: ビュー「${t.view}」の行を受け取れません（ビューが無いか、行の供給元が渡されていません）")
                 val items = (rows as? YNode.Seq)?.items.orEmpty().filter { row -> t.conditions.all { holds(it, TemplatePlace(row, null, emptyList()), loop) } }
                 if (t.one) items.firstOrNull()?.let(::copyOf) else YNode.Seq(items.mapTo(mutableListOf()) { copyOf(it) })
             }

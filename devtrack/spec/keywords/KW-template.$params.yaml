@@ -1,0 +1,8 @@
+id: KW-template.$params
+key: "$params"
+context: CTX-template
+order: 39
+status: stable
+forms:
+  - value: "名前 → ひな型 のマップ（$view と一緒に書きます）"
+    meaning: "$view のビューへ渡す受け取る値（ビューの params）です。値は $view を書いた場所で組み立てます（$each の源の $view なら、$each を書いた場所。行の上ではありません）。値はスカラーで、文字にして渡します。値が「無い」か空の文字なら、その値は渡さず、ビューはその値で絞りません（ダッシュボードの入力・文書ビューの grid.params と同じ決まり）。配列・マップはエラーです。ビューの params に無い名前はエラーです（値が無いときも）。"

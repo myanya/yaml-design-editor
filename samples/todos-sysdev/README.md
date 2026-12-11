@@ -294,7 +294,7 @@ python3 samples/todos-sysdev/scripts/design-docs.py --check    # 最新かを確
 - 表の値は、レポート（`.yde/reports/design/basic/`）が、ダッシュボードと文書ビューと同じ部品のビュー（`domain-definition-*`）の行から、変換の `build` とひな形だけで作ります。表のセルの縦棒と改行は、ひな形の `{パス:cell}` が逃がします。
 - 作るファイルの一覧は、計画のレポート `design-docs-outputs` が、ドメインのレコードから決めます（ドメイン 1 件に 1 ファイル。ドメインが増えても、レポートの定義は直しません）。スクリプトは、設計を一時領域へコピーして `report --batch` を実行し、`docs/design/` と比べて差し替えます（アプリの生成 `generate-app.py` と同じ流れ）。
 - `docs/design/` の下は、すべて生成物として扱います（計画に無いファイルは削除の予定になります）。手で書く文書は、ここに置きません。
-- レポートの `$view` は、ビューの受け取る値（`domain`）を渡せません。部品のビューは全ドメインの行を返すので、ドメインごとの行は、ドメインのレコードの入るエンティティと、生成入力のビュー（`basic-model-*`）の参照から、部品のビューの照合と同じ条件で選びます。部品のビューの照合を変えたときは、`basic-domain-sheet-md` の選び方も合わせます（UX-448。`TodosSystemDocumentsTest` が、ドメインを 2 つに分けた作業用コピーでも、どの表の行も文書ビューと同じことを確かめます）。
+- 定義書のレポートは、文書ビューの表（`grid`）と同じく、部品のビューに受け取る値（`domain`）を渡して読みます（`$view` の `$params`）。行の選び方はビューだけにあり、レポートには書きません（`TodosSystemDocumentsTest` が、ドメインを 2 つに分けた作業用コピーでも、どの表の行も文書ビューと同じことを確かめます）。
 - 設計を変更したときは、`generate samples/todos-sysdev --apply` で確定項目を更新してから実行します。GitHub Actions の `todos-application`（ジョブ `design-maps`）が、push ごとに `--check` で最新かを確認します。Windows では `py -3 samples/todos-sysdev/scripts/design-docs.py` です。
 
 ## 設計書の依存マップ

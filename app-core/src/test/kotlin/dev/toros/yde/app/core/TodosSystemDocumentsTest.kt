@@ -219,7 +219,8 @@ class TodosSystemDocumentsTest {
 
     /**
      * ドメイン定義一覧・ドメイン定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューの行から作る。
-     * レポートの $view はビューの params を渡せないので、ドメインの行の選び方はレポートの中にある。ドメインを 2 つに分けても、各表の行が文書ビューの表の行と同じことを見る。
+     * レポートは、文書ビューの grid と同じく、部品のビューに受け取る値 domain を $view の $params で渡す（行の選び方をレポートに書かない。UX-448）。
+     * ドメインを 2 つに分けても、各表の行が、そのドメインの文書ビューの表の行と同じことを見る（受け取る値がドメインごとに渡っていること）。
      */
     @Test
     fun `ドメインの定義書のマークダウンは 文書ビューと同じ行で ドメインごとに 1 ファイル作る`() {
@@ -261,6 +262,13 @@ class TodosSystemDocumentsTest {
                 .filter { it.gridRows != null }.associate { it.section.label.orEmpty() to assertNotNull(it.gridRows).map { r -> r.id } }
         }
 
+        // 定義書のレポートが読むビューは、文書ビューの表と同じ部品のビューと、概要の 1 行の一覧だけ（生成入力のビューから行を選び直さない）
+        val sheetReport = Files.readString(sample.resolve(".yde/reports/design/basic/domain-sheet-md.yaml"))
+        val sheetGrids = Regex("""view: (domain-definition-[\w-]+), params: \{ domain:""")
+            .findAll(Files.readString(sample.resolve(".yde/views/design/basic/review/basic-review-domain-sheet.yaml"))).map { it.groupValues[1] }.toSet()
+        assertEquals(sheetGrids + "domain-definition-domains", viewsReadBy(sheetReport))
+        sheetGrids.forEach { view -> assertTrue("\$view: $view, \$params: { domain: \$domain }" in sheetReport, "$view に受け取る値 domain を渡す") }
+
         // サンプル: 一覧とドメイン定義書（DOM-todo）の 2 ファイルで、Git に入れたものが最新
         val current = outputs(sample)
         assertEquals(listOf("docs/design/basic/domains.md", "docs/design/basic/domains/todo.md"), current.keys.toList())
@@ -271,7 +279,7 @@ class TodosSystemDocumentsTest {
         assertEquals(mapOf("ドメイン一覧" to listOf("DOM-todo")), tableIds(current.getValue("docs/design/basic/domains.md")))
         assertTrue("| [DOM-todo](domains/todo.md) | TODO |" in current.getValue("docs/design/basic/domains.md"), "一覧の ID からドメイン定義書へリンクする")
 
-        // ドメインを 2 つに分けた作業用コピー: ファイルはドメインごとにでき、どの表も、そのドメインの文書ビューの表と同じ行
+        // ドメインを 2 つに分けた作業用コピー: ファイルはドメインごとにでき、どの表も、そのドメインの文書ビューの表と同じ行（受け取る値がドメインごとに渡る）
         val copy = Files.createTempDirectory("sysdev-domain-docs")
         try {
             TodosSysdevFiles.copy(sample, copy)

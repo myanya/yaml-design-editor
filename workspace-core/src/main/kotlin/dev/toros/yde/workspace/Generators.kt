@@ -578,13 +578,15 @@ object Generators {
             fun tree(id: DocumentId): YNode? = (if (id in overlays) overlays[id] else snapshot.documents[id]?.document)?.documents?.firstOrNull()
             fun schema(id: DocumentId) = session.schemas.firstOrNull { it.id == (snapshot.documents[id]?.schemaId
                 ?: overlays[id]?.let { doc -> WorkspaceReader.assignSchemaId(id.value, doc, session.schemas, session.layout) }) }?.tree
-            val viewCache = mutableMapOf<String, YNode>()
-            fun viewRows(id: String): YNode = viewCache.getOrPut(id) {
+            // 同じビューと受け取る値（$params）の行は 1 回だけ解決する（値の無い名前は絞らない）
+            val viewCache = mutableMapOf<Pair<String, Map<String, String?>>, YNode>()
+            fun viewRows(id: String, params: Map<String, String?>): YNode = viewCache.getOrPut(id to params) {
                 require(catalog.errors.isEmpty()) { catalog.errors.joinToString("\n") }
                 val view = requireNotNull(catalog.view(id)) { "ビュー「$id」がありません" }
+                VirtualViews.requireParamNames(view, params.keys)
                 val semantic = derived.semantic
                 ReportRows.node(VirtualViews.resolveDetailed(view, semantic.ids, semantic.refs, semantic.graph,
-                    { it.value }, ::tree, fieldAt = { document, path -> tree(document)?.let { schema(document)?.fieldAt(it, path) } }, schemaFor = ::schema).rows)
+                    { it.value }, ::tree, fieldAt = { document, path -> tree(document)?.let { schema(document)?.fieldAt(it, path) } }, params = params, schemaFor = ::schema).rows)
             }
             val model = if (def.input == null) stagedModel else runCatching {
                 val place = SemanticTransform.TemplatePlace(stagedModel, null, emptyList())

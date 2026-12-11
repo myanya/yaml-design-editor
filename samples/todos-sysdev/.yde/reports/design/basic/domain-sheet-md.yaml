@@ -2,49 +2,13 @@ id: basic-domain-sheet-md
 name: ドメイン定義書（マークダウン）
 description: >-
   文書ビュー「【基本設計】ドメイン定義書」（basic-review-domain-sheet）と同じ区画・列を、ドメイン 1 つにつき 1 ファイルのマークダウンにする。
-  表の値は、文書ビューと同じ部品のビュー（domain-definition-*）の行を読む。
-  レポートの $view はビューの params（domain）を渡せないので、部品のビューは全ドメインの行を返す。どの行がこのドメインのものかは、
-  ドメインのレコードの入るエンティティ（ID）と、生成入力のビュー（basic-model-*）のレコードの参照（owner・entity・reference.entities）で、
-  部品のビューの照合と同じ条件で決める（行の値は、部品のビューの行のまま。UX-448）。
+  表の値は、文書ビューと同じ部品のビュー（domain-definition-*）に、文書ビューの grid と同じく受け取る値 domain を渡して読む（$view の $params）。
   作り直しは scripts/design-docs.py（ドメインの一覧は、計画のレポート design-docs-outputs がドメインのレコードから決める）
 params: [domain]
 build:
   $let:
-    # ドメインのレコード（入るエンティティの ID）と、一覧の行（名称・説明）
-    record: { $view: system-domains-input, $where: [{ path: id, equals: $domain }], $one: true }
+    # 一覧の行（名称・説明）
     summary: { $view: domain-definition-domains, $where: [{ path: id, equals: $domain }], $one: true }
-    entityIds: { $copy: values.record.entities, $of: record }
-    # 関連: ドメインのエンティティが持つ項目（domain-definition-relations の ENT e ← owner ← FLD f）
-    ownFields:
-      $each: { $view: basic-model-fields, $where: [{ path: values.record.owner, oneOf: { $copy: ., $of: entityIds } }] }
-      $build: { $copy: id }
-    # ほかのドメインから指される関連: このドメインのエンティティを参照し、参照元エンティティがこのドメインに入らない項目
-    # （domain-definition-incoming-relations の ENT e ← entities ← FLD f → owner → ENT o、o のドメインは e のドメインと違う）
-    incomingFields:
-      $each:
-        $view: basic-model-fields
-        $where:
-          - or:
-              - { path: values.record.reference.entities, includesAny: { $copy: ., $of: entityIds } }
-              - { path: values.record.item.reference.entities, includesAny: { $copy: ., $of: entityIds } }
-          - not: { path: values.record.owner, oneOf: { $copy: ., $of: entityIds } }
-      $build: { $copy: id }
-    # ライフサイクル: ドメインのエンティティの Lifecycle の、初期状態（entries）と遷移（transitions）
-    # （domain-definition-transitions の ENT e ← entity ← LCY l ⊃ TRN t）
-    transitionIds:
-      $each: { $view: basic-model-states, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
-      $flatten: true
-      $build:
-        $concat:
-          - { $each: values.record.entries, $build: { $copy: id } }
-          - { $each: values.record.transitions, $build: { $copy: id } }
-    # アクションとデータ制約: 対象のエンティティがドメインに入るもの（ENT e ← entity ← ACT a・RUL r）
-    operationIds:
-      $each: { $view: basic-model-operations, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
-      $build: { $copy: id }
-    ruleIds:
-      $each: { $view: basic-model-rules, $where: [{ path: values.record.entity, oneOf: { $copy: ., $of: entityIds } }] }
-      $build: { $copy: id }
   $build:
     domain:
       id: { $copy: id, $of: summary }
@@ -55,7 +19,7 @@ build:
       $apply: section
       $with:
         rows:
-          $each: { $view: domain-definition-entities, $where: [{ path: id, oneOf: { $copy: ., $of: entityIds } }] }
+          $each: { $view: domain-definition-entities, $params: { domain: $domain } }
           $build:
             id: { $copy: id }
             label: { $first: [{ $copy: values.名称 }, ""] }
@@ -66,7 +30,7 @@ build:
       $apply: section
       $with:
         rows:
-          $each: { $view: domain-definition-relations, $where: [{ path: id, oneOf: { $copy: ., $of: ownFields } }] }
+          $each: { $view: domain-definition-relations, $params: { domain: $domain } }
           $build:
             id: { $copy: id }
             owner: { $first: [{ $copy: values.参照元エンティティ }, ""] }
@@ -78,7 +42,7 @@ build:
       $apply: section
       $with:
         rows:
-          $each: { $view: domain-definition-incoming-relations, $where: [{ path: id, oneOf: { $copy: ., $of: incomingFields } }] }
+          $each: { $view: domain-definition-incoming-relations, $params: { domain: $domain } }
           $build:
             id: { $copy: id }
             ownerDomain: { $first: [{ $copy: values.参照元ドメイン }, ""] }
@@ -90,7 +54,7 @@ build:
       $apply: section
       $with:
         rows:
-          $each: { $view: domain-definition-transitions, $where: [{ path: id, oneOf: { $copy: ., $of: transitionIds } }] }
+          $each: { $view: domain-definition-transitions, $params: { domain: $domain } }
           $build:
             id: { $copy: id }
             entity: { $first: [{ $copy: values.エンティティ }, ""] }
@@ -101,7 +65,7 @@ build:
       $apply: section
       $with:
         rows:
-          $each: { $view: domain-definition-operations, $where: [{ path: id, oneOf: { $copy: ., $of: operationIds } }] }
+          $each: { $view: domain-definition-operations, $params: { domain: $domain } }
           $build:
             id: { $copy: id }
             label: { $first: [{ $copy: values.名称 }, ""] }
@@ -112,7 +76,7 @@ build:
       $apply: section
       $with:
         rows:
-          $each: { $view: domain-definition-rules, $where: [{ path: id, oneOf: { $copy: ., $of: ruleIds } }] }
+          $each: { $view: domain-definition-rules, $params: { domain: $domain } }
           $build:
             id: { $copy: id }
             label: { $first: [{ $copy: values.名称 }, ""] }

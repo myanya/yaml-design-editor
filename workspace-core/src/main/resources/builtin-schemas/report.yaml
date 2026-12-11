@@ -24,7 +24,7 @@ root:
       label: 値の一式（変換のひな型）
       type: any
       required: true
-      description: "変換のひな型（$copy / $format / $value / $each など）。{$view: ビューID, $where: [条件], $one: true} でビューの行（id・title・key・cells・values）を受け取れる。{$each: {$view: ビューID, $where: [条件]}, $build: ひな型} なら行を 1 行ずつ組み立てる"
+      description: "変換のひな型（$copy / $format / $value / $each など）。{$view: ビューID, $where: [条件], $one: true} でビューの行（id・title・key・cells・values）を受け取れる。$params: {名前: ひな型} でビューの受け取る値（params）を渡す（値が無い・空なら、その値で絞らない）。{$each: {$view: ビューID, $where: [条件]}, $build: ひな型} なら行を 1 行ずつ組み立てる"
     - key: rules
       label: 名前を付けた組み立て
       type: array

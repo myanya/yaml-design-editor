@@ -19,7 +19,7 @@ tests:
 - name: ReportBatchTest
 - name: ReportBatchCliTest
 - name: SemanticTransformTest
-  note: $view の行と $where の絞り込み、比較値の $copy（同じ行の列との比較と、$of が無く行の外を読むつもりの書き方の定義エラー）
+  note: $view の行と $where の絞り込み、比較値の $copy（同じ行の列との比較と、$of が無く行の外を読むつもりの書き方の定義エラー）、$params でビューの受け取る値を渡す（無い・空は渡さない）
 design:
 - label: transform
   link: architecture/transform.md

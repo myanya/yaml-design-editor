@@ -526,6 +526,15 @@ object VirtualViews {
     ): List<VirtualRow> = resolveDetailed(viewDef, ids, refs, graph, rel, tree, fieldAt, params).rows
 
     /**
+     * 変換の `$view` から渡された受け取る値（`$params`）の名前が、ビューの params にあること（無い名前は、渡した値が黙って使われないので誤り）。
+     * 値の無い名前（null・空）も確かめる。値を外すのは [bindParams]。
+     */
+    fun requireParamNames(view: VirtualGridDef, names: Collection<String>) {
+        names.firstOrNull { it !in view.params }
+            ?.let { error("ビュー「${view.id}」に受け取る値「$it」はありません（params: ${view.params.joinToString(", ").ifEmpty { "なし" }}）") }
+    }
+
+    /**
      * 受け取る値（params）を差し込む: クエリ行の原文とクロス集計の cells に書いた `$名前` を値に置き換える。
      * 値の無い名前を使う条件（where）は外す（空＝絞らない。ダッシュボードの入力と同じ決まり＝ActionRequire.prune）。
      */
@@ -1335,7 +1344,7 @@ object VirtualViews {
             val rows = gridRows(def, params)
             val result = SemanticTransform.build(
                 Template.ViewRows(grid.view), emptyMap(), here,
-                views = { id -> if (id == grid.view) ReportRows.node(rows) else null },
+                views = { id, _ -> if (id == grid.view) ReportRows.node(rows) else null },
             )
             return VirtualDocSectionResolved(
                 section, term = result.term, gridParams = params, gridRows = rows, gridView = def,

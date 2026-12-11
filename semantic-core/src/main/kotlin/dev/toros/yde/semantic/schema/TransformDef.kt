@@ -122,8 +122,13 @@ sealed interface Template {
     /**
      * ビューの行（レポートの `$view`。R30-04）: 行＝{id, title, key, cells: [{column, value}], values: {列: 値}}。
      * `$where` の条件で行を絞り（条件はその行の上で見る）、`$one` なら最初の 1 行（無ければ「無い」）。行は呼び出し側が渡す。
+     * params はビューの受け取る値（`$params`。名前 → ひな型。書いた場所で組み立て、スカラーの文字にして渡す。
+     * 「無い」と空の文字は値を渡さない＝その値で絞らない。ビューの params に無い名前は、行の供給元が誤りにする）。
      */
-    data class ViewRows(val view: String, val conditions: List<TemplateCondition> = emptyList(), val one: Boolean = false) : Template {
+    data class ViewRows(
+        val view: String, val conditions: List<TemplateCondition> = emptyList(), val one: Boolean = false,
+        val params: List<Pair<String, Template>> = emptyList(),
+    ) : Template {
         companion object {
             const val ROW_ID = "id"
             const val ROW_TITLE = "title"
@@ -282,6 +287,7 @@ data class TransformDef(
         private const val VIEW = "\$view"
         private const val WHERE = "\$where"
         private const val ONE = "\$one"
+        private const val PARAMS = "\$params"
         private const val BIND = "\$bind"
         private const val FLATTEN = "\$flatten"
         private const val GROUP = "\$group"
@@ -295,7 +301,7 @@ data class TransformDef(
         private const val LET = "\$let"
         private const val FIELD_ISSUES = "\$fieldIssues"
         private val PRIMARY = listOf(COPY, FORMAT, MAP, FIRST, EACH, EACH_ENTRY, ZIP, GROUP, APPLY, CONCAT, THEN, DATE, NUMBER, TRIM, CASE, VALUE, VIEW, ENTRIES, COMPOSE, SCHEMA_MODEL, SCHEMA_USES, VALIDATE, FAIL, LET, FIELD_ISSUES)
-        private val DIRECTIVE_KEYS = PRIMARY + listOf(OF, IN, USING, BUILD, AT, WHEN, AS, WITH, WHERE, ONE, BIND, FLATTEN, BY)
+        private val DIRECTIVE_KEYS = PRIMARY + listOf(OF, IN, USING, BUILD, AT, WHEN, AS, WITH, WHERE, ONE, PARAMS, BIND, FLATTEN, BY)
 
         /** `$as`（日付の出力の形）に書ける文字: 年 y・月 M・日 d と区切り。 */
         private val DATE_PATTERN = Regex("""[yMd\-/.]+""")
@@ -494,8 +500,8 @@ data class TransformDef(
                     }
                     VALUE -> { allow(); Template.ValueOf(ValueExpr.parse(m[VALUE], "$where.$VALUE", current = true)) }
                     VIEW -> {
-                        // ビューの行（レポート）: $where＝行の上の条件、$one＝最初の 1 行
-                        allow(WHERE, ONE)
+                        // ビューの行（レポート）: $where＝行の上の条件、$one＝最初の 1 行、$params＝ビューの受け取る値
+                        allow(WHERE, ONE, PARAMS)
                         val one = when (val o = m[ONE]) {
                             null -> false
                             is Boolean -> o
@@ -518,9 +524,19 @@ data class TransformDef(
                                     )
                                 }
                         }
+                        // $params: ビューの受け取る値（名前 → ひな型）。値は $view を書いた場所で組み立てる（行の上ではない）
+                        val params = m[PARAMS]?.let { raw ->
+                            val pm = (raw as? Map<*, *>)?.takeIf { it.isNotEmpty() }
+                                ?: error("$where.$PARAMS は {ビューの受け取る値の名前: ひな型} で書きます（例 {entity: {\$copy: id}}）")
+                            pm.entries.map { (k, v) ->
+                                val name = k.toString()
+                                require(PARAM_NAME.matches(name)) { "$where.$PARAMS: 名前は英字で始まる英数字で書きます: $name" }
+                                name to parseTemplate(v, "$where.$PARAMS.$name")
+                            }
+                        }.orEmpty()
                         Template.ViewRows(
                             m[VIEW]?.toString()?.takeIf { it.isNotBlank() } ?: error("$where.$VIEW にはビューの ID を書きます"),
-                            conditions, one,
+                            conditions, one, params,
                         )
                     }
                     MAP -> {

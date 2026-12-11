@@ -337,8 +337,8 @@ object Importer {
                 is Template.CaseOf -> walk(t.input)
                 // 値の式がいまの場所（行）から読む項目の先頭の名前（列の名前）
                 is Template.ValueOf -> t.expr.reads().filter { it.of == null }.forEach { g -> (g.path.firstOrNull() as? String)?.let(names::add) }
-                is Template.ViewRows -> Unit
-                is Template.Each -> { site(t.site); walk(t.body) }
+                is Template.ViewRows -> t.params.forEach { walk(it.second) }
+                is Template.Each -> { site(t.site); t.rows?.let(::walk); walk(t.body) }
                 is Template.Zip -> { t.sites.forEach { site(it.second) }; walk(t.body) }
                 is Template.Apply -> { site(t.site); t.with.forEach { walk(it.second) } }
                 is Template.Concat -> t.parts.forEach(::walk)

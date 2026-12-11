@@ -1005,6 +1005,104 @@ template: example.md
 {/each}
 ```
 
+## $view の $params でビューの受け取る値を渡し、要素ごとにビューの行を読む。値が無ければ絞らない
+
+- ID: EX-template-view-params
+- 示す仕様: CTX-report・KW-template.$view・KW-template.$params・KW-template.$each・KW-view-grid.params
+- 結果: 通る（誤りも警告も無い）
+
+レポート `example` の出力（渡す値: none＝）:
+
+```text
+- done: 設計, 試験
+- doing: 実装
+- 全部: 設計, 実装, 試験
+```
+
+`.yde/schemas/task.yaml`
+
+```yaml
+id: task
+match: "tasks/*.yaml"
+entity: { type: task, defines: true }
+root:
+  type: object
+  fields:
+    - { key: id, type: id, required: true }
+    - { key: title, type: string, role: title }
+    - { key: status, type: enum, values: [todo, doing, done] }
+```
+
+`tasks/a.yaml`
+
+```yaml
+id: TASK-1
+title: 設計
+status: done
+```
+
+`tasks/b.yaml`
+
+```yaml
+id: TASK-2
+title: 実装
+status: doing
+```
+
+`tasks/c.yaml`
+
+```yaml
+id: TASK-3
+title: 試験
+status: done
+```
+
+`.yde/views/tasks-by-status.yaml`
+
+```yaml
+id: tasks-by-status
+params: [status]
+rows:
+  match: [{ node: { id: "TASK-*", bind: t } }]
+  where: [{ of: t, path: status, equals: $status }]
+columns:
+  - { label: 題, path: title }
+```
+
+`.yde/reports/example.yaml`
+
+```yaml
+id: example
+params: [none]
+build:
+  $let:
+    statuses: [{ status: done }, { status: doing }]
+  $build:
+    # 要素ごとに、要素の値をビューの受け取る値 status に渡す（値は $each を書いた場所＝要素で組み立てる）
+    groups:
+      $each: .
+      $of: statuses
+      $build:
+        status: { $copy: status }
+        rows:
+          $each: { $view: tasks-by-status, $params: { status: { $copy: status } } }
+          $build: { title: { $copy: values.題 } }
+    # 空の値は渡さない（その値で絞らない）
+    all:
+      $each: { $view: tasks-by-status, $params: { status: $none } }
+      $build: { title: { $copy: values.題 } }
+template: example.md
+```
+
+`.yde/reports/example.md`
+
+```yaml
+{#each groups}
+- {status}: {#each rows}{title}{#if more}, {/if}{/each}
+{/each}
+- 全部: {#each all}{title}{#if more}, {/if}{/each}
+```
+
 ## $when は条件に合うときだけ出し、$where はビューの行を絞る
 
 - ID: EX-template-when-where

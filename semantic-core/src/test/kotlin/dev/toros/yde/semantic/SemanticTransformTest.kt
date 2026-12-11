@@ -40,7 +40,7 @@ class SemanticTransformTest {
             """
         )
         val rows = YamlIO.parse("- { id: 2026-09, values: { 合計: 100 } }\n- { id: 2026-10, values: { 合計: 200 } }")
-        val result = SemanticTransform.run(transform, YamlIO.parse("{}"), params = mapOf("month" to "2026-10"), views = { id -> rows.takeIf { id == "sales" } })
+        val result = SemanticTransform.run(transform, YamlIO.parse("{}"), params = mapOf("month" to "2026-10"), views = { id, _ -> rows.takeIf { id == "sales" } })
         assertEquals(
             expected(
                 """
@@ -58,10 +58,75 @@ class SemanticTransformTest {
     }
 
     @Test
+    fun `view の params は書いた場所で組み立てて ビューの受け取る値として供給元へ渡す 無い値と空の文字は null`() {
+        val d = "${'$'}"
+        val transform = def(
+            """
+            id: t
+            params: [owner]
+            build:
+              # 繰り返しの要素ごとに、要素の値をビューへ渡す（繰り返しの源のビューの行も、繰り返しを書いた場所で組み立てる）
+              byItem:
+                ${d}each: items
+                ${d}build:
+                  rows: { ${d}view: tasks, ${d}params: { entity: { ${d}copy: id }, owner: ${d}owner } }
+                  each:
+                    ${d}each: { ${d}view: tasks, ${d}params: { entity: { ${d}copy: id } } }
+                    ${d}build: { ${d}copy: id }
+              # 値が無い・空の文字は null（渡さない＝絞らない）
+              missing: { ${d}view: tasks, ${d}params: { entity: { ${d}copy: nothing }, owner: "" } }
+            """
+        )
+        val calls = mutableListOf<Pair<String, Map<String, String?>>>()
+        val result = SemanticTransform.run(
+            transform, YamlIO.parse("{ items: [{ id: E-1 }, { id: E-2 }] }"), params = mapOf("owner" to "me"),
+            views = { id, given -> calls += id to given; YamlIO.parse("- { id: " + (given["entity"] ?: "all") + " }") },
+        )
+        assertEquals(
+            expected(
+                """
+                byItem:
+                  - { rows: [{ id: E-1 }], each: [E-1] }
+                  - { rows: [{ id: E-2 }], each: [E-2] }
+                missing: [{ id: all }]
+                """
+            ),
+            plain(result.term),
+        )
+        assertEquals(
+            listOf(
+                "tasks" to mapOf("entity" to "E-1", "owner" to "me"), "tasks" to mapOf("entity" to "E-1"),
+                "tasks" to mapOf("entity" to "E-2", "owner" to "me"), "tasks" to mapOf("entity" to "E-2"),
+                "tasks" to mapOf("entity" to null, "owner" to null),
+            ),
+            calls,
+        )
+        // 渡す値の出どころは記録しない（値は出力ではない）
+        assertTrue(result.origins.none { it.output.firstOrNull() == "missing" })
+        // $params の無い $view は、空の受け取る値で呼ぶ（いままでどおり）
+        val none = mutableListOf<Map<String, String?>>()
+        SemanticTransform.run(def("id: t\nbuild: { x: { ${d}view: tasks } }"), YamlIO.parse("{}"), views = { _, given -> none += given; YamlIO.parse("[]") })
+        assertEquals(listOf(emptyMap<String, String?>()), none)
+        // 配列・マップは渡せない（評価のエラー）
+        assertFailsWith<IllegalStateException> {
+            SemanticTransform.run(
+                def("id: t\nbuild: { x: { ${d}view: tasks, ${d}params: { entity: { ${d}copy: items } } } }"),
+                YamlIO.parse("{ items: [a, b] }"), views = { _, _ -> YamlIO.parse("[]") },
+            )
+        }
+        // 書き方の誤り: マップでない・空・名前の形・$view 以外に添える・宣言していない受け取る値
+        assertFailsWith<IllegalStateException> { def("id: t\nbuild: { x: { ${d}view: tasks, ${d}params: [entity] } }") }
+        assertFailsWith<IllegalStateException> { def("id: t\nbuild: { x: { ${d}view: tasks, ${d}params: {} } }") }
+        assertFailsWith<IllegalArgumentException> { def("id: t\nbuild: { x: { ${d}view: tasks, ${d}params: { 1st: a } } }") }
+        assertFailsWith<IllegalStateException> { def("id: t\nbuild: { x: { ${d}copy: id, ${d}params: { entity: a } } }") }
+        assertFailsWith<IllegalArgumentException> { def("id: t\nbuild: { x: { ${d}view: tasks, ${d}params: { entity: ${d}undeclared } } }") }
+    }
+
+    @Test
     fun `where の比較値の copy は 行の中のパスか of で読む場所を書く 行の外を読むつもりの書き方は定義エラー`() {
         val d = "${'$'}"
         val rows = YamlIO.parse("- { id: T-1, values: { 名前: 一覧, 別名: T-1 } }\n- { id: T-2, values: { 名前: 詳細, 別名: 詳細 } }")
-        fun run(transform: TransformDef) = plain(SemanticTransform.run(transform, YamlIO.parse("{ items: [{ ref: T-2 }, { ref: T-9 }] }"), views = { id -> rows.takeIf { id == "tables" } }).term)
+        fun run(transform: TransformDef) = plain(SemanticTransform.run(transform, YamlIO.parse("{ items: [{ ref: T-2 }, { ref: T-9 }] }"), views = { id, _ -> rows.takeIf { id == "tables" } }).term)
         // 正しい書き方: 繰り返しの要素に名前を付け、規則が受け取った値を $of で読む
         val correct = def(
             """
@@ -163,7 +228,7 @@ class SemanticTransformTest {
             - { id: P2, values: { 状態: todo, 項目: [ { id: R2-01, state: done, date: 2026-11-08 }, { id: R2-02, state: todo } ] } }
             """.trimIndent()
         )
-        val result = SemanticTransform.run(transform, YamlIO.parse("{}"), views = { id -> rows.takeIf { id == "themes" } })
+        val result = SemanticTransform.run(transform, YamlIO.parse("{}"), views = { id, _ -> rows.takeIf { id == "themes" } })
         assertEquals(expected("themes:\n  - { id: P2, items: [\"R2-01 ✅ 2026-11-08\", \"R2-02 📋\"] }"), plain(result.term))
         // 源のビューの行に of / in・$one は書けない
         assertFailsWith<IllegalStateException> { def("id: t\nbuild: { x: { ${'$'}each: { ${'$'}view: v, ${'$'}one: true }, ${'$'}build: { ${'$'}copy: id } } }") }

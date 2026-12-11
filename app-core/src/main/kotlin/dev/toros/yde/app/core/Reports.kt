@@ -5,6 +5,8 @@ import dev.toros.yde.app.schema.SchemaDef
 import dev.toros.yde.semantic.ReportRows
 import dev.toros.yde.semantic.SemanticTransform
 import dev.toros.yde.semantic.TextTemplate
+import dev.toros.yde.semantic.ViewRowsSource
+import dev.toros.yde.semantic.VirtualViews
 import dev.toros.yde.workspace.ReportDef
 import dev.toros.yde.workspace.ReportDefinitions
 import dev.toros.yde.workspace.WorkspacePaths
@@ -67,9 +69,15 @@ object Reports {
         val def = loaded.def
         def.params.filter { it !in params }.takeIf { it.isNotEmpty() }
             ?.let { error("レポート「${def.id}」は値「${it.joinToString("・")}」を受け取ります（--param 名前=値）") }
-        val cache = HashMap<String, YNode?>()
-        val views: (String) -> YNode? = { id ->
-            if (id in cache) cache[id] else catalog.view(id)?.let { v -> ReportRows.node(Views.resolve(v, index, loader, schemaFor)) }.also { cache[id] = it }
+        // 同じビューと受け取る値の行は 1 回だけ解決する（受け取る値はビューの params へ。値の無い名前は絞らない）
+        val cache = HashMap<Pair<String, Map<String, String?>>, YNode?>()
+        val views: ViewRowsSource = { id, given ->
+            cache.getOrPut(id to given) {
+                catalog.view(id)?.let { v ->
+                    VirtualViews.requireParamNames(v, given.keys)
+                    ReportRows.node(Views.resolve(v, index, loader, schemaFor, given))
+                }
+            }
         }
         val built = SemanticTransform.run(def.transform, YNode.Map(LinkedHashMap()), null, params, views).term ?: YNode.Map(LinkedHashMap())
         val rendered = TextTemplate.render(loaded.templateText, built)

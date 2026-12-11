@@ -376,7 +376,9 @@ internal fun Template.forEachNested(local: LocalNames = LocalNames(), outer: Loc
     visit(this, local)
     fun Template.inner() = forEachNested(local, local, visit)
     when (this) {
-        is Template.Literal, is Template.Param, is Template.Copy, is Template.ValueOf, is Template.ViewRows -> Unit
+        is Template.Literal, is Template.Param, is Template.Copy, is Template.ValueOf -> Unit
+        // ビューの受け取る値（$params）は、$view を書いた場所で組み立てる
+        is Template.ViewRows -> params.forEach { it.second.inner() }
         is Template.MapOf -> entries.forEach { it.second.inner() }
         is Template.ListOf -> items.forEach { it.inner() }
         is Template.Format -> with.forEach { it.second.inner() }

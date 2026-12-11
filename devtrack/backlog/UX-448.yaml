@@ -1,6 +1,6 @@
 id: UX-448
 title: レポートの $view でビューの受け取る値（params）を渡せず、受け取る値で絞るビューを、レポートがドメインなどごとに読めない
-status: todo
+status: resolved
 kind: feature
 origin_on: 2026-12-11
 origin: samples/todos-sysdev のドメイン定義書を、レポートでマークダウンにしたとき
@@ -13,3 +13,10 @@ memo: |-
   期待する結果: $view にビューの受け取る値を渡す書き方（例 $params: {domain: $domain}）があり、文書ビューの grid の params と同じ行をレポートで読める。足すときはオーナーに確認する（評価器を足す変更）。
 features:
   - X-15
+closed_on: 2026-12-11
+resolutions:
+  - date: 2026-12-11
+    kind: 解決
+    note: 変換の $view に $params（名前 → ひな型。書いた場所で組み立て、無い・空は渡さない＝絞らない）を足し、ドメイン定義書のレポートを部品のビューに domain を渡す形に直した
+    targets: FEATURES-X-15
+targets: FEATURES-X-15

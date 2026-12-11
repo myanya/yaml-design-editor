@@ -124,7 +124,7 @@ class TransformConditionKindTest {
         val rows = YamlIO.parse("- { id: A, values: { tags: [x] } }\n- { id: B, values: { tags: x } }\n- { id: C, values: {} }")
         fun result(input: String, limit: Any?) = SemanticTransform.runAt(
             def, SemanticTransform.TemplatePlace(YamlIO.parse(input)!!, DocumentId("input.yaml"), emptyList()),
-            params = mapOf("limit" to limit), views = { if (it == "list") rows else null },
+            params = mapOf("limit" to limit), views = { id, _ -> if (id == "list") rows else null },
         ).term!!.let(YamlIO::toAny) as Map<*, *>
         assertEquals(
             mapOf(
