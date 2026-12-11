@@ -1,0 +1,46 @@
+id: basic-entity-list-md
+name: エンティティ定義一覧（マークダウン）
+description: >-
+  ダッシュボード「【基本設計】エンティティ定義一覧」（basic-review-entity-list）の表を、マークダウンにする。
+  表の値は、ダッシュボードと同じ部品のビュー（entity-definition-list）の行を読み、ID から各エンティティのエンティティ定義書（レポート basic-entity-sheet-md の出力）へリンクする。
+  作り直しは scripts/design-docs.py
+build:
+  entities:
+    $apply: section
+    $with:
+      rows:
+        $each: { $view: entity-definition-list }
+        $build:
+          id: { $copy: id }
+          # エンティティ定義書のファイル名（ENT- の後ろ。basic-entity-sheet-md の output と同じ）
+          name: { $value: { extract: [{ path: id }, "^ENT-(.+)$"] } }
+          label: { $first: [{ $copy: values.名称 }, ""] }
+          domains: { $apply: texts, $with: { value: { $copy: values.ドメイン } } }
+          entityClass: { $first: [{ $copy: values.区分 }, ""] }
+          parent: { $first: [{ $copy: values.親エンティティ }, ""] }
+          fieldCount: { $first: [{ $copy: values.項目の数 }, ""] }
+          operationCount: { $first: [{ $copy: values.アクションの数 }, ""] }
+          description: { $first: [{ $copy: values.説明 }, ""] }
+rules:
+  # 区画: 行があれば rows、0 行なら none（ひな形で「なし」と書く。ひな形に else は無い）
+  - id: section
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build: { rows: { $copy: ., $of: rows } }
+  - id: section
+    with: [rows]
+    build: { none: true }
+  # 値の式の列（all）は、値の並び。並びの要素を { v } にして、ひな形で「, 」でつなぐ（画面の表の見せ方と同じ）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: entity-list.md
+output: docs/design/basic/entities.md

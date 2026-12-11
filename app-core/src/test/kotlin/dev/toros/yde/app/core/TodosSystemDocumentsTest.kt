@@ -237,21 +237,7 @@ class TodosSystemDocumentsTest {
             }
             return out
         }
-        fun outputs(root: Path): Map<String, String> {
-            val ws = Workspace.open(root)
-            val loaded = Reports.load(root)
-            assertEquals(emptyList(), loaded.errors)
-            val catalog = Views.load(root, ws.schemas)
-            fun run(id: String, params: Map<String, Any?> = emptyMap()) =
-                Reports.run(assertNotNull(loaded.report(id)), params, catalog, ws.index, ws::treeOf, ws::schemaFor).also { assertEquals(emptyList(), it.missing, id) }
-            // 作るファイルの一覧は、計画のレポートがドメインのレコードから決める（report --batch の形）
-            val plan = (YamlIO.toAny(YamlIO.parseFirst(run("design-docs-outputs").text)!!) as Map<*, *>)["outputs"] as List<*>
-            return plan.associate { entry ->
-                val request = entry as Map<*, *>
-                val result = run(request["report"].toString(), (request["params"] as Map<*, *>?).orEmpty().mapKeys { it.key.toString() })
-                assertNotNull(result.outputRel) to result.text
-            }
-        }
+        fun outputs(root: Path): Map<String, String> = designDocs(root) { it.startsWith("basic-domain-") }
         // 文書ビューの表（区画の名前 → 行の ID）
         fun sheet(root: Path, id: String): Map<String, List<String>> {
             val ws = Workspace.open(root)
@@ -301,6 +287,121 @@ class TodosSystemDocumentsTest {
         } finally {
             copy.toFile().deleteRecursively()
         }
+    }
+
+    /**
+     * 定義書のマークダウン（scripts/design-docs.py と同じ: 計画のレポート design-docs-outputs が決めた出力を、report --batch の形で作る）。
+     * 出力先 → 中身（計画の順）。どのレポートも埋まらない穴を残さない。reports は作るレポートの ID の条件（試験の時間を抑えるため、見る定義書のレポートだけを実行する）
+     */
+    private fun designDocs(root: Path, reports: (String) -> Boolean): Map<String, String> {
+        val ws = Workspace.open(root)
+        val loaded = Reports.load(root)
+        assertEquals(emptyList(), loaded.errors)
+        val catalog = Views.load(root, ws.schemas)
+        fun run(id: String, params: Map<String, Any?> = emptyMap()) =
+            Reports.run(assertNotNull(loaded.report(id)), params, catalog, ws.index, ws::treeOf, ws::schemaFor).also { assertEquals(emptyList(), it.missing, id) }
+        // 作るファイルの一覧は、計画のレポートがドメインとエンティティのレコードから決める（report --batch の形）
+        val plan = (YamlIO.toAny(YamlIO.parseFirst(run("design-docs-outputs").text)!!) as Map<*, *>)["outputs"] as List<*>
+        return plan.map { it as Map<*, *> }.filter { reports(it["report"].toString()) }.associate { request ->
+            val result = run(request["report"].toString(), (request["params"] as Map<*, *>?).orEmpty().mapKeys { it.key.toString() })
+            assertNotNull(result.outputRel) to result.text
+        }
+    }
+
+    /**
+     * マークダウンの表: 見出し（## と ###。### は「## の見出し / ### の見出し」）→ 列の見出しと、行の先頭の列（ID。リンクなら文字だけ）。
+     * 「なし」は列も行も空。見出しの下に表が無い区画（文だけ）は入らない
+     */
+    private fun markdownTables(text: String): Map<String, Pair<List<String>, List<String>>> {
+        val out = LinkedHashMap<String, Pair<MutableList<String>, MutableList<String>>>()
+        var section: String? = null
+        var top: String? = null
+        var lines = 0
+        fun cells(line: String) = line.removePrefix("|").removeSuffix("|").split(Regex("""(?<!\\)\|""")).map { it.trim() }
+        for (line in text.lines()) {
+            when {
+                line.startsWith("## ") -> { top = line.removePrefix("## "); section = top; lines = 0 }
+                line.startsWith("### ") -> { section = "$top / ${line.removePrefix("### ")}"; lines = 0 }
+                section != null && line == "なし" -> out[section!!] = mutableListOf<String>() to mutableListOf()
+                section != null && line.startsWith("|") -> {
+                    val (headers, ids) = out.getOrPut(section!!) { mutableListOf<String>() to mutableListOf() }
+                    when (lines++) {
+                        0 -> headers += cells(line)
+                        1 -> Unit
+                        else -> ids += cells(line).first().replace(Regex("""^\[(.+)]\(.+\)$"""), "$1")
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /** 基本設計のレコードの文書ビューの表: 区画の名前（each の区画は「まとまりの見出し / 中の区画の名前」）→ 列の見出し（ID と、先頭の行のセルの列）と、行の ID。 */
+    private fun docViewTables(root: Path, id: String, view: String): Map<String, Pair<List<String>, List<String>>> {
+        val ws = Workspace.open(root)
+        val views = Views.load(root, ws.schemas)
+        val (found, occurrence) = assertNotNull(views.elementViewFor(id, ws.index.occurrences(id)), id)
+        assertEquals(view, found.id)
+        fun table(section: dev.toros.yde.semantic.VirtualDocSectionResolved): Pair<List<String>, List<String>> {
+            assertEquals(null, section.reason, "$id ${section.section.label}")
+            val rows = assertNotNull(section.gridRows)
+            return (if (rows.isEmpty()) emptyList() else listOf("ID") + rows.first().cells.map { it.column.label }) to rows.map { it.id }
+        }
+        val out = LinkedHashMap<String, Pair<List<String>, List<String>>>()
+        for (section in Views.resolveDocument(found, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = views, at = occurrence.path)) {
+            if (section.gridRows != null) out[section.section.label.orEmpty()] = table(section)
+            section.groups?.forEach { group ->
+                group.sections.filter { it.gridRows != null }.forEach { inner -> out["${group.label} / ${inner.section.label}"] = table(inner) }
+            }
+        }
+        return out
+    }
+
+    /**
+     * エンティティ定義一覧・エンティティ定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューに、
+     * 文書ビューの grid と同じ受け取る値（entity・field）を渡して作る。エンティティごとに 1 ファイルで、どの表も、文書ビューの表と同じ列の見出しと行
+     * （項目 × アクション・子要素 × アクションの列は、そのエンティティのアクション）。確認用の区画は出さない。
+     */
+    @Test
+    fun `エンティティの定義書のマークダウンは 文書ビューと同じ列と行で エンティティごとに 1 ファイル作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-entity-") }
+        val names = listOf("category", "tag", "todo", "todo-task")
+        assertEquals(listOf("docs/design/basic/entities.md") + names.map { "docs/design/basic/entities/$it.md" }, current.keys.toList())
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+
+        // 一覧: ダッシュボードの表と同じ行。ID から定義書へリンクする
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-entity-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val listRows = dashboard.sections.single().rows
+        val list = markdownTables(current.getValue("docs/design/basic/entities.md")).getValue("エンティティ一覧")
+        assertEquals(listOf("ID") + listRows.first().cells.map { it.column.label }, list.first)
+        assertEquals(listRows.map { it.id }, list.second)
+        assertEquals(names.map { "ENT-$it" }, list.second)
+        assertTrue("| [ENT-todo](entities/todo.md) | TODO | TODO |" in current.getValue("docs/design/basic/entities.md"), "一覧の ID からエンティティ定義書へリンクする")
+
+        // 定義書: 確認用でない表は、どれも文書ビューと同じ列の見出しと行。ID の採番は「項目 | 値」の表
+        for (name in names) {
+            val text = current.getValue("docs/design/basic/entities/$name.md")
+            val markdown = markdownTables(text)
+            val sheet = docViewTables(sample, "ENT-$name", "entity-definition-sheet").filterKeys { !it.startsWith("確認用") }
+            assertEquals(sheet.keys.toList(), (markdown - "ID の採番").keys.toList(), name)
+            sheet.forEach { (label, table) -> assertEquals(table, markdown[label], "$name $label") }
+            assertEquals(listOf("項目", "値"), markdown.getValue("ID の採番").first, name)
+            assertTrue("確認用" !in text, "$name: 確認用の区画は出さない")
+        }
+        val todo = current.getValue("docs/design/basic/entities/todo.md")
+        val todoTables = markdownTables(todo)
+        // 項目 × アクションの列は、TODO のアクション（列の数はアクションの数）
+        val actionCount = listRows.single { it.id == "ENT-todo" }.cells.single { it.column.label == "アクションの数" }.value.let { (it as dev.toros.yde.yaml.model.YNode.Scalar).value.toString().toInt() }
+        assertEquals(4 + actionCount, todoTables.getValue("項目 × アクション（C＝追加する・U＝更新する・D＝削除する）").first.size)
+        assertEquals(listOf("ID項目", "接頭辞", "桁", "ID形式の説明"), todoTables.getValue("ID の採番").second)
+        // 子要素: 項目を持つ子要素（コメント一覧・状態の履歴）と、子がエンティティの子要素（作業項目。そのエンティティの定義書へリンクする）
+        assertTrue("## 子要素: コメント一覧" in todo && "## 子要素: 状態の履歴" in todo && "## 子要素: 作業項目" in todo)
+        assertTrue("エンティティ [ENT-todo-task](todo-task.md) の項目です" in todo, "子のエンティティの定義書へリンクする")
+        assertTrue("| 接頭辞 | {id}-S（owner の値で穴を埋める） |" in current.getValue("docs/design/basic/entities/todo-task.md"), "組み立ての接頭辞は、ひな型と読む場所を書く")
+        // ドメイン定義書のエンティティの表から、エンティティ定義書へリンクする
+        assertTrue("| [ENT-todo](../entities/todo.md) | TODO |" in Files.readString(sample.resolve("docs/design/basic/domains/todo.md")))
     }
 
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */

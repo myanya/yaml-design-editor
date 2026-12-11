@@ -16,7 +16,7 @@
 | ID | 名称 | 区分 | 親エンティティ | 説明 |
 |---|---|---|---|---|
 {#each entities.rows}
-| {id} | {label:cell} | {entityClass:cell} | {parent:cell} | {description:cell} |
+| [{id}](../entities/{name}.md) | {label:cell} | {entityClass:cell} | {parent:cell} | {description:cell} |
 {/each}
 {/if}
 {#if entities.none}

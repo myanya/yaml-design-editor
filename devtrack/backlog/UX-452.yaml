@@ -1,0 +1,13 @@
+id: UX-452
+title: レポートから文書ビューの区画（each のまとまり）を読めず、エンティティ定義書のマークダウンが子要素の区画の選び方を書き直している
+status: todo
+origin_on: 2026-12-11
+kind: feature
+origin: samples/todos-sysdev のエンティティ定義書を、レポートでマークダウンにしたとき
+memo: |-
+  対象: samples/todos-sysdev の .yde/reports/design/basic/entity-sheet-md.yaml（basic-entity-sheet-md）と、文書ビュー entity-definition-sheet の each の区画（items[*] の where: item.fields exists・item.entity exists）。
+  事実: レポートの $view で読めるのはグリッドとクロス集計の行だけで、文書ビューの each のまとまり（どの要素に区画を重ねるか）は読めない。そのため、レポートは確認用の表 entity-definition-items の行を、列（配列の要素.fields・要素のエンティティ）で同じ条件に絞って選び直している（条件が 2 か所）。
+  今の守り: TodosSystemDocumentsTest が、どのエンティティの定義書も、文書ビューと同じ区画・列・行であることを確かめる。
+  案: 文書ビューの each の区画を、要素の行を返す表（params を受け取るグリッド）で書けるようにする（each の源に grid を書く）か、レポートから文書ビューの区画の解決結果を読む $docView を足す。どちらも語彙を足す変更なので、オーナーに確認する。
+features:
+  - X-15

@@ -3,6 +3,7 @@ name: ドメイン定義書（マークダウン）
 description: >-
   文書ビュー「【基本設計】ドメイン定義書」（basic-review-domain-sheet）と同じ区画・列を、ドメイン 1 つにつき 1 ファイルのマークダウンにする。
   表の値は、文書ビューと同じ部品のビュー（domain-definition-*）に、文書ビューの grid と同じく受け取る値 domain を渡して読む（$view の $params）。
+  エンティティの ID から、各エンティティのエンティティ定義書（レポート basic-entity-sheet-md の出力）へリンクする。
   作り直しは scripts/design-docs.py（ドメインの一覧は、計画のレポート design-docs-outputs がドメインのレコードから決める）
 params: [domain]
 build:
@@ -22,6 +23,8 @@ build:
           $each: { $view: domain-definition-entities, $params: { domain: $domain } }
           $build:
             id: { $copy: id }
+            # エンティティ定義書のファイル名（ENT- の後ろ。basic-entity-sheet-md の output と同じ）
+            name: { $value: { extract: [{ path: id }, "^ENT-(.+)$"] } }
             label: { $first: [{ $copy: values.名称 }, ""] }
             entityClass: { $first: [{ $copy: values.区分 }, ""] }
             parent: { $first: [{ $copy: values.親エンティティ }, ""] }

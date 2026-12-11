@@ -1,0 +1,168 @@
+id: basic-entity-sheet-md
+name: エンティティ定義書（マークダウン）
+description: >-
+  文書ビュー「【基本設計】エンティティ定義書」（entity-definition-sheet）と同じ区画・列を、エンティティ 1 つにつき 1 ファイルのマークダウンにする。
+  確認用の区画（確認用: …）は出さない（読むための文書。確認はアプリで行う）。
+  表の値は、文書ビューと同じ部品のビュー（entity-definition-*）に、文書ビューの grid と同じ受け取る値（entity・field）を $view の $params で渡して読む。
+  ID の採番は、確認用の概要の表（entity-definition-summary）の採番の列を「項目 | 値」の表にする。
+  子要素ごとの区画は、文書ビューの each と同じく、エンティティの項目（entity-definition-items の行）のうち、
+  配列の要素が項目を持つもの（配列の要素.fields）と、配列の要素がエンティティのもの（要素のエンティティ）を、この順に並べる（文書ビューの each の where と同じ条件。文書ビューの区画はレポートから読めないため、ここにも書く。UX-452）。
+  項目 × アクション・子要素 × アクションの表の列は、部品のビューの列（アクションごとに広げた列）のままで、見出しも行のセルの列から読む。
+  作り直しは scripts/design-docs.py（エンティティの一覧は、計画のレポート design-docs-outputs がエンティティのレコードから決める）
+params: [entity]
+build:
+  $let:
+    # 概要の 1 行（エンティティ定義一覧と同じ行）と、採番の列を持つ確認用の概要の 1 行
+    summary: { $view: entity-definition-list, $params: { entity: $entity }, $one: true }
+    numbering: { $view: entity-definition-summary, $params: { entity: $entity }, $one: true }
+  $build:
+    entity:
+      id: { $copy: id, $of: summary }
+      name: { $value: { extract: [{ of: summary, path: id }, "^ENT-(.+)$"] } }
+      label: { $first: [{ $copy: values.名称, $of: summary }, ""] }
+    overview:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: entity-definition-list, $params: { entity: $entity } }
+          $apply: entity-row
+    # ID の採番: 確認用の概要の表の採番の列（値のある列だけ）。接頭辞が組み立て（$format と $of）なら、ひな型と読む場所を書く
+    numbering:
+      $apply: section
+      $with:
+        rows:
+          - $when: [{ of: numbering, path: values.ID項目, exists: true }]
+            name: ID項目
+            vs: { $apply: texts, $with: { value: { $copy: values.ID項目, $of: numbering } } }
+          - $when: [{ of: numbering, path: values.接頭辞, is: map }]
+            name: 接頭辞
+            vs:
+              - v:
+                  $format: "{f}（{o} の値で穴を埋める）"
+                  $with:
+                    f: { $copy: "values.接頭辞.$format", $of: numbering }
+                    o: { $copy: "values.接頭辞.$of", $of: numbering }
+          - $when: [{ of: numbering, path: values.接頭辞, is: [string, number] }]
+            name: 接頭辞
+            vs: [{ v: { $copy: values.接頭辞, $of: numbering } }]
+          - $when: [{ of: numbering, path: values.桁, exists: true }]
+            name: 桁
+            vs: [{ v: { $copy: values.桁, $of: numbering } }]
+          - $when: [{ of: numbering, path: values.ID形式の説明, exists: true }]
+            name: ID形式の説明
+            vs: [{ v: { $copy: values.ID形式の説明, $of: numbering } }]
+    items:
+      $apply: section
+      $with:
+        rows:
+          $each: { $view: entity-definition-review-items, $params: { entity: $entity } }
+          $apply: item-row
+    crud:
+      $apply: matrix
+      $with:
+        rows: { $view: entity-definition-crud, $params: { entity: $entity } }
+    children:
+      $apply: matrix
+      $with:
+        rows: { $view: entity-definition-children, $params: { entity: $entity } }
+    # 子要素ごとの区画（文書ビューの each と同じ順: 配列の要素が項目を持つもの → 配列の要素がエンティティのもの）
+    childSections:
+      $concat:
+        - $each: { $view: entity-definition-items, $params: { entity: $entity }, $where: [{ path: values.配列の要素.fields, exists: true }] }
+          $build:
+            label: { $first: [{ $copy: values.名称 }, ""] }
+            childItems:
+              $apply: section
+              $with:
+                rows:
+                  $each: { $view: entity-definition-child-items, $params: { field: { $copy: id } } }
+                  $apply: item-row
+            childCrud:
+              $apply: matrix
+              $with:
+                rows: { $view: entity-definition-child-crud, $params: { field: { $copy: id } } }
+        - $each: { $view: entity-definition-items, $params: { entity: $entity }, $where: [{ path: values.要素のエンティティ, exists: true }] }
+          $build:
+            label: { $first: [{ $copy: values.名称 }, ""] }
+            # 子のエンティティの定義書（同じフォルダの <ENT- の後ろ>.md）
+            childEntity:
+              id: { $copy: values.要素のエンティティ }
+              name: { $value: { extract: [{ path: values.要素のエンティティ }, "^ENT-(.+)$"] } }
+            childItems:
+              $apply: section
+              $with:
+                rows:
+                  $each: { $view: entity-definition-review-items, $params: { entity: { $copy: values.要素のエンティティ } } }
+                  $apply: item-row
+            childCrud:
+              $apply: matrix
+              $with:
+                rows: { $view: entity-definition-crud, $params: { entity: { $copy: values.要素のエンティティ } } }
+rules:
+  # 区画: 行があれば rows、0 行なら none（ひな形で「なし」と書く。ひな形に else は無い）
+  - id: section
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build: { rows: { $copy: ., $of: rows } }
+  - id: section
+    with: [rows]
+    build: { none: true }
+  # エンティティの行（entity-definition-list の列）
+  - id: entity-row
+    build:
+      id: { $copy: id }
+      label: { $first: [{ $copy: values.名称 }, ""] }
+      domains: { $apply: texts, $with: { value: { $copy: values.ドメイン } } }
+      entityClass: { $first: [{ $copy: values.区分 }, ""] }
+      parent: { $first: [{ $copy: values.親エンティティ }, ""] }
+      fieldCount: { $first: [{ $copy: values.項目の数 }, ""] }
+      operationCount: { $first: [{ $copy: values.アクションの数 }, ""] }
+      description: { $first: [{ $copy: values.説明 }, ""] }
+  # 項目の行（entity-definition-review-items・entity-definition-child-items の 8 列）
+  - id: item-row
+    build:
+      id: { $copy: id }
+      seq: { $first: [{ $copy: values.項番 }, ""] }
+      label: { $first: [{ $copy: values.名称 }, ""] }
+      key: { $first: [{ $copy: values.項目 }, ""] }
+      type: { $first: [{ $copy: values.型 }, ""] }
+      required: { $first: [{ $copy: values.必須 }, ""] }
+      range: { $apply: texts, $with: { value: { $copy: values.値の範囲 } } }
+      default: { $apply: texts, $with: { value: { $copy: values.初期値 } } }
+      description: { $first: [{ $copy: values.説明 }, ""] }
+  # 行 × アクションの表: 列の見出しは、先頭の行のセルの列（部品のビューの列。アクションの列は、ビューがアクションごとに広げた列で、ビューの列の順）。
+  # 行ごとに、セルの値（値の並びは「, 」でつなぐ）を列の順に並べる。列がアクションごとに変わるので、見出しも行から読む
+  - id: matrix
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build:
+      columns:
+        $each: "[0].cells"
+        $of: rows
+        $build: { label: { $copy: column } }
+      rows:
+        $each: .
+        $of: rows
+        $build:
+          id: { $copy: id }
+          cells:
+            $each: cells
+            $build: { vs: { $apply: texts, $with: { value: { $copy: value } } } }
+  - id: matrix
+    with: [rows]
+    build: { none: true }
+  # 値の式の列（each・all・first）と、並びの値（初期値の [] など）は、値の並び。並びの要素を { v } にして、ひな形で「, 」でつなぐ（画面の表の見せ方と同じ。
+  # 0 件は、画面では「—」、マークダウンでは空のセル。ドメイン定義書と同じ）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: entity-sheet.md
+output: docs/design/basic/entities/{entity.name}.md
