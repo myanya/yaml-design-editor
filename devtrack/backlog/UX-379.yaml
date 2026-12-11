@@ -1,6 +1,6 @@
 id: UX-379
 title: CLI の view は、文字の配列のセルを「（配列 n 件）」と出す（画面は「, 」でつないで中身を出す）
-status: todo
+status: duplicate
 kind: usability
 origin_on: 2026-11-23
 origin: エンティティ定義書のレビュー用の表（UX-378）を、CLI の view で確かめたとき
@@ -13,3 +13,9 @@ features:
 related:
   - UX-144
   - UX-378
+closed_on: 2026-12-11
+duplicate_of: UX-447
+resolutions:
+  - date: 2026-12-11
+    kind: 重複
+    note: 同じ指摘（CLI の view で、文字の配列のセルが「（配列 n 件）」になる）

@@ -346,4 +346,16 @@ class VirtualViewsTest {
         assertEquals(listOf("P", "Q", "R", "S", "T"), order(value("size", numeric = true)))
         assertEquals(listOf("P", "Q", "R", "S", "T"), order())
     }
+
+    @Test
+    fun `表のセルの文字は スカラーだけの配列を つないで出し ほかの複合値は要約のまま`() {
+        fun text(yaml: String) = VirtualViews.joinedCellText(YamlIO.parse(yaml))
+        assertEquals("未完了, 作業中", text("[未完了, 作業中]"))
+        assertEquals("→ タグ", text("[→ タグ]"), "1 件の配列も、値を出す（「（配列 1 件）」にしない）")
+        assertEquals("—", text("[]"))
+        assertEquals("（配列 2 件）", text("[{a: 1}, {b: 2}]"), "オブジェクトの配列は要約のまま")
+        assertEquals("（オブジェクト: a）", text("{a: 1}"))
+        assertEquals("100", text("100"))
+        assertEquals("a, …", VirtualViews.joinedCellText(YamlIO.parse("[a, b, c]"), 3), "上限を超えると切る")
+    }
 }

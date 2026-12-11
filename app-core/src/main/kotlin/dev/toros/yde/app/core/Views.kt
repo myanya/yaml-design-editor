@@ -433,4 +433,5 @@ object Views {
 
     /** セル値の1行要約（本体はカーネル。UI・CLI の既存呼び出しの互換維持）。 */
     fun cellText(value: YNode?, maxLength: Int = 80): String = VirtualViews.cellText(value, maxLength)
+    fun joinedCellText(value: YNode?, maxLength: Int = Int.MAX_VALUE): String = VirtualViews.joinedCellText(value, maxLength)
 }

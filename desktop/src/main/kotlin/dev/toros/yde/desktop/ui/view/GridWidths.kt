@@ -8,11 +8,9 @@ import dev.toros.yde.yaml.model.pretty
 
 /**
  * 計算セル（値の式の列）の表示の文字。スカラーの配列は要素を「, 」でつないで見せ（0 件は「—」）、それ以外は Views.cellText。
- * 以前は配列が「（配列 1 件）」と出て、外部キーの参照先のような 1 件の値も読めなかった。見せ方だけで、CLI・read_view の値は変えない。
+ * つなぎ方は CLI の view・read_view と共通（Views.joinedCellText）。
  */
-internal fun computedCellText(value: YNode?): String =
-    if (value is YNode.Seq && value.items.all { it is YNode.Scalar }) value.items.joinToString(", ") { Views.cellText(it) }.ifEmpty { "—" }
-    else Views.cellText(value)
+internal fun computedCellText(value: YNode?): String = Views.joinedCellText(value)
 
 /** 編集できるセルの原本の場所の文字（文書 :: パス）。計算セルのメニューの副題と同じ形。 */
 internal fun cellOriginText(document: dev.toros.yde.yaml.model.DocumentId, path: dev.toros.yde.yaml.model.YPath): String =

@@ -1641,6 +1641,17 @@ object VirtualViews {
     }
 
     /** セル値の1行要約。 */
+    /**
+     * 表のセルを読むための文字（画面の計算セル・CLI の view・read_view で共通）。スカラーだけの配列は要素を「, 」でつなぎ
+     * （0 件は「—」）、それ以外は [cellText]。以前は画面だけがつないでいて、CLI と read_view では「（配列 1 件）」になり、
+     * 参照先の名称のような 1 件の値も読めなかった（UX-447）。
+     */
+    fun joinedCellText(value: YNode?, maxLength: Int = Int.MAX_VALUE): String =
+        if (value is YNode.Seq && value.items.all { it is YNode.Scalar }) {
+            val joined = value.items.joinToString(", ") { cellText(it) }.ifEmpty { "—" }
+            if (joined.length > maxLength) joined.take(maxLength) + "…" else joined
+        } else cellText(value)
+
     fun cellText(value: YNode?, maxLength: Int = 80): String = when (value) {
         null -> "（未設定）"
         is YNode.Scalar -> {
@@ -1658,7 +1669,7 @@ object VirtualViews {
      * 値そのものはID（括弧はエージェント向けの注記）——パッチにはIDだけを書く前提は変えない。
      */
     private fun refAnnotatedCellText(value: YNode?, ids: Map<String, List<ScannedId>>?): String {
-        if (ids == null) return cellText(value)
+        if (ids == null) return joinedCellText(value, 200)
         fun annotate(scalar: YNode.Scalar): String? {
             val id = scalar.value?.toString() ?: return null
             val title = ids[id]?.firstNotNullOfOrNull { it.title } ?: return null
@@ -1677,6 +1688,6 @@ object VirtualViews {
             }
             else -> {}
         }
-        return cellText(value)
+        return joinedCellText(value, 200)
     }
 }

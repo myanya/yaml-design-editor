@@ -1,6 +1,6 @@
 id: UX-447
 title: CLI の view と read_view で、表のセルがスカラーの配列のとき「（配列 N 件）」になり、値が見えない（画面のグリッドは「, 」でつないで出す）
-status: todo
+status: resolved
 kind: spec
 origin_on: 2026-12-11
 origin: samples/todos-sysdev の基本設計の定義一覧・定義書を、CLI view で解いて確かめたとき
@@ -12,3 +12,8 @@ memo: |-
 features:
   - X-13
   - X-05
+closed_on: 2026-12-11
+resolutions:
+  - date: 2026-12-11
+    kind: 解決
+    note: スカラーだけの配列のセルを、画面と同じく要素を「, 」でつなぐ共通の関数（VirtualViews.joinedCellText）にし、CLI の view・read_view・画面の計算セルが使う

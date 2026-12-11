@@ -260,11 +260,11 @@ private fun gridRowMap(ws: dev.toros.yde.app.core.Workspace, view: dev.toros.yde
         "id" to row.id,
         "title" to row.title,
         "cells" to row.cells.map { cell ->
-            // 複合値は要約に留める（全文は read コマンドで座標を指定して取得する）
+            // スカラーだけの配列は、画面と同じく要素を「, 」でつなぐ。ほかの複合値は要約に留める（全文は read コマンドで座標を指定して取得する）
             val value = when (cell.value) {
                 is YNode.Scalar -> dev.toros.yde.yaml.YamlIO.toAny(cell.value!!)
                 null -> null
-                else -> Views.cellText(cell.value)
+                else -> Views.joinedCellText(cell.value)
             }
             linkedMapOf<String, Any?>(
                 "column" to cell.column.label,
