@@ -1,0 +1,9 @@
+# 一覧: ドメインの全件。ドメインの ID を押すと、そのドメインのドメイン定義書（文書ビュー basic-review-domain-sheet）が開く
+id: basic-review-domain-list
+name: 【基本設計】ドメイン定義一覧
+kind: dashboard
+description: >-
+  基本設計の「ドメイン」（業務領域のまとまり）の全件を、名称・説明・エンティティの数・操作の数で並べる。
+  ドメインの ID から、そのドメインを 1 枚で読むドメイン定義書（エンティティ・関連・状態の流れ・操作・データ制約）へ進む
+sections:
+  - { id: domains, label: ドメイン一覧, view: domain-definition-domains }

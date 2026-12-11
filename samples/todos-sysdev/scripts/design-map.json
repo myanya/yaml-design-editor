@@ -142,6 +142,20 @@
       "input": "design/basic/inputs/policies.yaml"
     },
     {
+      "id": "dom",
+      "name": "ドメイン",
+      "column": "basic",
+      "lane": "data",
+      "transforms": [
+        "basic-domains"
+      ],
+      "ids": [
+        "DOM-*",
+        "SYS-basic-domains"
+      ],
+      "input": "design/basic/inputs/policies.yaml"
+    },
+    {
       "id": "sta",
       "name": "状態と遷移",
       "column": "basic",
@@ -666,7 +680,7 @@
           "in:design/basic/inputs/policies.yaml",
           "in:design/basic/inputs/decisions.yaml"
         ],
-        "note": "全体の方針指定（policies.yaml。区分の定義、同時更新を版で検出する方式の指定）と、個別のオーバーライド（decisions.yaml。区分の割当と、項目・操作・画面・メッセージへのオーバーライドを、1 つの一覧に書く）の 2 ファイルです。いまあるのは、区分の割当の 4 件です。"
+        "note": "全体の方針指定（policies.yaml。ドメイン、区分の定義、同時更新を版で検出する方式の指定）と、個別のオーバーライド（decisions.yaml。区分の割当と、項目・操作・画面・メッセージへのオーバーライドを、1 つの一覧に書く）の 2 ファイルです。いまあるのは、区分の割当の 4 件です。"
       },
       {
         "id": "b-ent",
@@ -684,6 +698,22 @@
           "t:basic-types",
           "t:basic-classes"
         ]
+      },
+      {
+        "id": "b-dom",
+        "layer": "basic",
+        "row": 1,
+        "col": 2,
+        "kind": "main",
+        "shape": "items",
+        "label": [
+          "ドメイン",
+          "（ID 付きレコード）"
+        ],
+        "members": [
+          "t:basic-domains"
+        ],
+        "note": "人が書く全体の方針指定（policies.yaml の domains）から作ります。ドメイン 1 つを 1 レコード（DOM-）にし、名称・説明と、入るエンティティを ID で参照します。操作・状態と遷移・データ制約はレコードに持たず、ビューがエンティティからたどります。エンティティは、どれか 1 つのドメインにだけ入ります（入らない・2 つに入る・無いエンティティは、この変換定義の検査が止めます）。"
       },
       {
         "id": "b-sta",
@@ -710,10 +740,13 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "状態・制約・",
-          "検索条件の一覧"
+          "状態遷移・データ制約・",
+          "検索条件の定義一覧"
         ],
         "views": [
+          "basic/review/basic-review-state-list.yaml",
+          "basic/review/basic-review-rule-list.yaml",
+          "basic/review/basic-review-query-list.yaml",
           "basic/review/state-definition-*.yaml",
           "basic/review/rule-definition.yaml",
           "basic/review/query-definition.yaml"
@@ -729,9 +762,12 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "エンティティ定義書"
+          "エンティティ定義書・",
+          "定義一覧と型定義一覧"
         ],
         "views": [
+          "basic/review/basic-review-entity*.yaml",
+          "basic/review/basic-review-type-list.yaml",
           "basic/review/entity-definition*.yaml",
           "basic/review/basic-types.yaml"
         ],
@@ -794,10 +830,12 @@
         "col": 3,
         "kind": "view",
         "label": [
-          "エラー定義書・",
-          "メッセージ定義書"
+          "エラー定義一覧・",
+          "メッセージ定義一覧"
         ],
         "views": [
+          "basic/review/basic-review-error-list.yaml",
+          "basic/review/basic-review-message-list.yaml",
           "basic/review/error-definition*.yaml",
           "basic/review/message-definition*.yaml"
         ],
@@ -812,9 +850,10 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "画面遷移定義書"
+          "画面遷移定義一覧"
         ],
         "views": [
+          "basic/review/basic-review-transition-list.yaml",
           "basic/review/transition-definition*.yaml"
         ],
         "reads": [
@@ -828,17 +867,20 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "ドメイン定義書"
+          "ドメイン定義書・",
+          "定義一覧"
         ],
         "views": [
+          "basic/review/basic-review-domain*.yaml",
           "basic/review/domain-definition*.yaml"
         ],
         "reads": [
+          "b-dom",
           "b-ent",
           "b-sta",
           "b-ops"
         ],
-        "note": "ファイルを持たないビューです。エンティティ・状態と遷移・操作・データ制約のレコードを読むビューを、1 枚のダッシュボードに並べます。"
+        "note": "ファイルを持たないビューです。ドメインの定義一覧（ダッシュボード）に、ドメインのレコードを並べます。ID を押すと開くドメイン定義書（文書ビュー）は、ドメインに入るエンティティから、関連・状態と遷移・操作・データ制約のレコードをたどって並べます。"
       },
       {
         "id": "b-ops",
@@ -863,10 +905,11 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "操作の一覧と",
-          "アクション定義書"
+          "アクション定義書・",
+          "定義一覧"
         ],
         "views": [
+          "basic/review/basic-review-action*.yaml",
           "basic/review/operation-definition*.yaml"
         ],
         "reads": [
@@ -896,10 +939,11 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "画面の一覧と",
-          "画面定義書"
+          "画面定義書・",
+          "定義一覧"
         ],
         "views": [
+          "basic/review/basic-review-screen*.yaml",
           "basic/review/screen-definition*.yaml"
         ],
         "reads": [
@@ -1500,7 +1544,7 @@
         "current": [
           "in:design/basic/inputs/policies.yaml"
         ],
-        "note": "同じ種類すべてに適用する方針（design/basic/inputs/policies.yaml）。いまは、区分（マスタ・トランザクション）の定義と、同時更新を版で検出する方式の指定（対象は区分。その区分のエンティティに項目「版」を追加する）です。認証・認可や監査項目の方針も、ここに書きます。"
+        "note": "同じ種類すべてに適用する方針（design/basic/inputs/policies.yaml）。いまは、ドメイン（入るエンティティ）と、区分（マスタ・トランザクション）の定義と、同時更新を版で検出する方式の指定（対象は区分。その区分のエンティティに項目「版」を追加する）です。認証・認可や監査項目の方針も、ここに書きます。"
       },
       {
         "id": "a-dec",
@@ -1557,6 +1601,25 @@
         ],
         "unit": "エンティティごと",
         "note": "いまは 1 ファイル（約 2,750 行）です。エンティティごとに分けます。"
+      },
+      {
+        "id": "a-dom",
+        "layer": "a",
+        "kind": "model",
+        "row": 2,
+        "col": 3,
+        "label": [
+          "ドメイン"
+        ],
+        "status": "same",
+        "current": [
+          "t:basic-domains"
+        ],
+        "refs": [
+          "a-ent"
+        ],
+        "unit": "1 ファイル",
+        "note": "2026-12-11 に追加しました。業務領域のまとまり 1 つを 1 レコード（DOM-）にし、入るエンティティを ID で参照します。人が書く全体の方針指定（domains）から作ります。"
       },
       {
         "id": "a-sta",
@@ -1868,12 +1931,13 @@
         ],
         "status": "same",
         "reads": [
+          "a-dom",
           "a-ent",
           "a-op",
           "a-sta",
           "a-rul"
         ],
-        "note": "2026-11-28 に、ファイルを持たないビューにしました（ダッシュボード「ドメイン定義書」。エンティティ・状態と遷移・操作・データ制約のレコードを読むビューを並べ、関連は、ほかのエンティティを参照する項目から読みます）。"
+        "note": "2026-11-28 に、ファイルを持たないビューにしました（ダッシュボード「ドメイン定義書」。エンティティ・状態と遷移・操作・データ制約のレコードを読むビューを並べ、関連は、ほかのエンティティを参照する項目から読みます）。 2026-12-11 に、ドメインのレコードを読む形にしました（ダッシュボード「【基本設計】ドメイン定義一覧」と、ID を押すと開く文書ビュー「【基本設計】ドメイン定義書」）。"
       },
       {
         "id": "c-policy",
@@ -2704,7 +2768,7 @@
         "layer": "basic",
         "lane": "in",
         "label": "全体の方針指定",
-        "files": "design/basic/inputs/policies.yaml（区分の定義・方式の指定）",
+        "files": "design/basic/inputs/policies.yaml（ドメイン・区分の定義・方式の指定）",
         "count": 1
       },
       {
@@ -2738,6 +2802,14 @@
         "label": "エンティティと項目",
         "files": "entities/<エンティティ>.yaml",
         "count": 4
+      },
+      {
+        "id": "dom",
+        "layer": "basic",
+        "lane": "data",
+        "label": "ドメイン",
+        "files": "domains.yaml",
+        "count": 1
       },
       {
         "id": "qry",
@@ -3433,6 +3505,17 @@
         }
       },
       {
+        "target": "dom",
+        "subject": "basic-domains",
+        "action": "追加する",
+        "step": 6,
+        "aspect": "making",
+        "why": "ドメインを、人が書く全体の方針指定（domains）から ID 付きレコードで作る（操作・状態・制約は持たず、ビューがエンティティからたどる）",
+        "done": {
+          "exists": ".yde/transforms/design/basic/basic-domains.yaml"
+        }
+      },
+      {
         "target": "v-dom",
         "subject": "ドメイン定義書のビュー",
         "action": "追加する",
@@ -3440,7 +3523,7 @@
         "aspect": "view",
         "why": "エンティティ・操作・状態・制約のレコードを読むビュー",
         "done": {
-          "exists": ".yde/views/design/basic/review/domain-definition*.yaml"
+          "exists": ".yde/views/design/basic/review/basic-review-domain*.yaml"
         }
       },
       {
@@ -5538,6 +5621,11 @@
       [
         "dmsg",
         "w-msg",
+        "view"
+      ],
+      [
+        "dom",
+        "v-dom",
         "view"
       ]
     ]

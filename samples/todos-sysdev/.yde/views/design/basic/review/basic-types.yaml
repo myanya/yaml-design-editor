@@ -1,5 +1,5 @@
 id: basic-types
-name: 論理型一覧
+name: "表: 論理型"
 description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
 rows: { idPattern: "TYP-*" }
 order: { schemaId: basic-type-list }

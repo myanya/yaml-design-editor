@@ -1,0 +1,40 @@
+# ドメイン定義書の部品: ほかのドメインのエンティティから、このドメインのエンティティを指す関連（参照）を、少ない列で並べる。
+# クエリの束縛は別々の要素に当たる（同じ要素を 2 つの名前に束縛しない）ので、指す側のドメイン（d1）は、指される側のドメイン（d）と違うドメインだけになる
+id: domain-definition-incoming-relations
+name: "表: ほかのドメインから指される関連"
+description: >-
+  ドメインをまたぐ関連のうち、ほかのドメインのエンティティの項目が、このドメインのエンティティを参照するものを並べる（持つ側のドメインの名称つき）。
+  ドメインを受け取ると、そのドメインのエンティティを指す関連だけにする（受け取らなければ、ドメインをまたぐ関連の全件）
+params: [domain]
+rows:
+  match:
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+    - edge: { via: entities }
+    - node: { id: "ENT-*", bind: e }
+    # 1 件の参照（reference.entities）と、参照の並び（item.reference.entities）
+    - edge: { via: entities, dir: in }
+    - node: { id: "FLD-*", bind: f }
+    - edge: { via: owner }
+    - node: { id: "ENT-*", bind: o }
+    - edge: { via: entities, dir: in }
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d1 }
+  rowKey: f
+  where:
+    - { of: d, path: id, equals: $domain }
+order: { schemaId: basic-entity-list }
+columns:
+  - label: 持つ側のドメイン
+    of: d1
+    path: label
+  - label: 持つ側
+    of: o
+    path: label
+  - label: 項目
+    path: label
+  - label: 参照先
+    of: e
+    path: label
+  - label: いくつ
+    value:
+      map: { path: base }
+      using: { ref: 1 つまで, array: いくつでも }

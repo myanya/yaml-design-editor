@@ -1,13 +1,13 @@
 id: basic-final
-name: 基本設計の確定値の検証（型・区分・エンティティ）
+name: 基本設計の確定値の検証（型・区分・エンティティ・ドメイン）
 description: >-
-  基本設計の型・区分・エンティティのレコード（design/basic/final/types.yaml・classes.yaml・entities/<エンティティ>.yaml）を、
+  基本設計の型・区分・エンティティ・ドメインのレコード（design/basic/final/types.yaml・classes.yaml・entities/<エンティティ>.yaml・domains.yaml）を、
   設計のスキーマと、業務モデルのスキーマとビューを含むスキーマ一式で検証する（スキーマと ID 参照）。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
   人が書く個別のオーバーライド（対象が、型・区分・エンティティのレコードのもの）と方式の指定の対象（target）が、確定したレコードへの参照として解決できることも、ここで検証する。
-  レコードを作るのは basic-types・basic-classes・basic-entities で、この定義は確定の後に検証だけを行う（3 本に依存する。3 本はこの定義を読まない）。
+  レコードを作るのは basic-types・basic-classes・basic-entities・basic-domains で、この定義は確定の後に検証だけを行う（4 本に依存する。4 本はこの定義を読まない）。
   受け付けない入力（属性・方式・追加の種類）は入力バリデーション（basic-document-input-gate）が、対象の無いオーバーライドと競合は、適用する 3 本の $compose が止める。
-  文書は、ビューの行（ID ごとに 1 行）から組み立て直す。同じ ID のレコード（TYP-・ENT-・CLS-）が 2 件あっても、検証には 1 件しか入らないので、ここでは重複を検出しない
-  （レコードの中の項目の ID の重複は検出する）。ID の重複は、レコードを作る 3 本の検査（checks）と $compose が止める。
+  文書は、ビューの行（ID ごとに 1 行）から組み立て直す。同じ ID のレコード（TYP-・ENT-・CLS-・DOM-）が 2 件あっても、検証には 1 件しか入らないので、ここでは重複を検出しない
+  （レコードの中の項目の ID の重複は検出する）。ID の重複は、レコードを作る 3 本の検査（checks）と $compose が止める（ドメインの ID の重複は、入力バリデーションが止める）。
   レコードの source は業務モデルの要素を参照するので、$validate の scopes に business を書いて、業務モデルのスキーマとビュー定義を検証にだけ追加する
   （scope は design のままなので、model には設計のスキーマしか現れない。業務モデルを導出には使えない）
 scope: design
@@ -15,6 +15,7 @@ dependsOn:
   - basic-types
   - basic-classes
   - basic-entities
+  - basic-domains
 output: design/basic/composed/review.yaml
 input:
   $apply: validate-final
@@ -31,6 +32,7 @@ input:
               - basic-entity-list
               - basic-type-list
               - basic-classes
+              - basic-domain-list
               - basic-final-gate
         $then:
           $copy: declared
@@ -79,6 +81,14 @@ rules:
                     classes:
                       $each:
                         $view: system-classes-input
+                      $build:
+                        $copy: values.record
+                - key: design/basic/final/domains.yaml
+                  value:
+                    documentId: SYS-basic-domains
+                    domains:
+                      $each:
+                        $view: system-domains-input
                       $build:
                         $copy: values.record
                 # 型・区分・エンティティへのオーバーライドと、方式の指定の対象が、確定したレコードにあること（参照として解決できること）。

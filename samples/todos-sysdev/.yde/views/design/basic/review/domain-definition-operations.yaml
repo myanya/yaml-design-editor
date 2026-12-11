@@ -1,0 +1,30 @@
+# ドメイン定義書の部品: 操作を、全体感を読むための少ない列で並べる（入力・前提・制約の ID まで出す列は operation-definition）
+id: domain-definition-operations
+name: "表: ドメインの操作"
+description: >-
+  基本設計の「操作」を、名称・エンティティ・移り先の状態・説明で並べる。操作は、対象のエンティティのドメインに入る。
+  ドメインを受け取ると、そのドメインのエンティティの操作だけにする
+params: [domain]
+rows:
+  match:
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+    - edge: { via: entities }
+    - node: { id: "ENT-*", bind: e }
+    - edge: { via: entity, dir: in }
+    - node: { id: "ACT-*", schema: basic-operation, bind: a }
+  rowKey: a
+  where:
+    - { of: d, path: id, equals: $domain }
+order: { of: a, path: seq }
+columns:
+  - { label: 名称, path: label }
+  - label: エンティティ
+    of: e
+    path: label
+  # 移り先の状態: 状態を移す操作は遷移の移り先、要素を作る操作は、はじまりの状態
+  - label: 移り先の状態
+    value:
+      first:
+        - { via: [transition, to], path: label }
+        - { via: [entry, to], path: label }
+  - { label: 説明, path: description }

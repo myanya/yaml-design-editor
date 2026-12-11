@@ -1,7 +1,19 @@
 id: screen-definition-sections
-name: 画面（セクションと表）
-description: 基本設計の「画面」のセクション（一覧画面）と表（詳細画面）を並べる。名称・行・列は、参照した検索条件・項目・エンティティが持つ
-rows: { idPattern: "SEC-*", schemaIds: [basic-screen] }
+name: "表: 画面のセクションと表"
+description: 基本設計の「画面」のセクション（一覧画面）と表（詳細画面）を並べる。名称・行・列は、参照した検索条件・項目・エンティティが持つ。画面を受け取ると、その画面のセクションと表だけにする
+params: [screen]
+# 行の要素（x）から、入れ子の外側の、ファイルの根の画面（r。画面の種類 kind を持つのは根だけ）へたどる。根は行ごとに 1 つなので、画面を受け取らないときも、行は重ならない
+rows:
+  match:
+    - node: { id: "SEC-*", schema: basic-screen, bind: x }
+    - edge: { contains: true, dir: in, repeat: { min: 1 } }
+    - node: { id: "SCR-*", bind: r }
+  rowKey: x
+  where:
+    - { of: r, path: kind, exists: true }
+    - { of: r, path: id, equals: $screen }
+# 並び: ID の順（画面を受け取らない一覧は、行を ID で並べていたときと同じ順）
+order: { path: id }
 columns:
   - label: 検索条件
     path: query

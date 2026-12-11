@@ -96,6 +96,127 @@ class TodosSystemDocumentsTest {
         assertEquals(detailed["confirm"], cell(screen, "confirm"))
         assertEquals(listOf("PAGE-complete-todo", "SCR-complete-todo"), listOf(detailed["id"], detailed["source"]), "操作の画面コンポーネントと入力は ID 付きレコードで、基本設計の画面を参照する")
     }
+
+    /**
+     * 基本設計の入口は、ダッシュボード「【基本設計】○○定義一覧」（全件。入力なし）の 11 本。
+     * ドメイン・エンティティ・アクション・画面は、一覧の先頭の区画の行の ID を押すと、文書ビュー「【基本設計】○○定義書」（idPattern）が開く。
+     * どの一覧の区画も行が出て、定義書は、並べた表をその要素の分に絞る。
+     */
+    @Test
+    fun `基本設計の定義一覧のダッシュボードは どの区画にも行が出て 先頭の行の ID から定義書の文書ビューが開く`() {
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        assertEquals(emptyList(), views.errors)
+        val date = LocalDate.of(2026, 12, 10)
+        fun resolve(id: String) = Dashboards.resolve(views.dashboards.single { it.id == id }, date, views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+
+        val dashboards = views.dashboards.filter { it.id.startsWith("basic-review-") }.associateBy { it.id }
+        val lists = listOf("domain", "entity", "action", "screen", "transition", "error", "message", "rule", "query", "type", "state").map { "basic-review-$it-list" }
+        assertEquals(lists.toSet(), dashboards.keys)
+        assertTrue(dashboards.values.all { it.name.startsWith("【基本設計】") && it.name.endsWith("定義一覧") && it.inputs.isEmpty() }, "名前は【基本設計】○○定義一覧で、入力を持たない")
+        // どの区画も、誤りなく行が出る
+        val resolved = lists.associateWith { resolve(it) }
+        resolved.forEach { (id, result) ->
+            assertTrue(result.sections.all { it.error == null && it.pending.isEmpty() && it.rows.isNotEmpty() },
+                "$id: " + result.sections.filter { it.error != null || it.rows.isEmpty() }.map { it.definition.id to it.error })
+        }
+
+        // 一覧の先頭の区画の行の ID に、定義書の文書ビューが当たる（業務詳細で ID を押すと開く 1 枚）
+        val sheets = mapOf(
+            "basic-review-domain-list" to "basic-review-domain-sheet",
+            "basic-review-entity-list" to "entity-definition-sheet",
+            "basic-review-action-list" to "basic-review-action-sheet",
+            "basic-review-screen-list" to "basic-review-screen-sheet",
+        )
+        for ((list, sheet) in sheets) {
+            assertEquals("【基本設計】" + views.dashboards.single { it.id == list }.name.removePrefix("【基本設計】").removeSuffix("一覧") + "書", assertNotNull(views.docView(sheet)).name)
+            resolved.getValue(list).sections.first().rows.forEach { row ->
+                assertEquals(sheet, views.elementViewFor(row.id, ws.index.occurrences(row.id))?.first?.id, "$list ${row.id}")
+            }
+        }
+        // 個票の無い種類の一覧の行には、定義書は当たらない
+        (lists - sheets.keys).forEach { list ->
+            val first = resolved.getValue(list).sections.first().rows.first().id
+            assertEquals(null, views.elementViewFor(first, ws.index.occurrences(first)), "$list $first")
+        }
+
+        // 定義書の表（区画の名前 → 行の ID）
+        fun sheet(id: String): Map<String, List<String>> {
+            val (view, occurrence) = assertNotNull(views.elementViewFor(id, ws.index.occurrences(id)), id)
+            val sections = Views.resolveDocument(view, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = views, at = occurrence.path)
+            sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }
+            return sections.filter { it.gridRows != null }.associate { it.section.label.orEmpty() to assertNotNull(it.gridRows).map { r -> r.id } }
+        }
+        // ドメイン定義書: ドメインに入るエンティティから、関連・状態の流れ・操作・データ制約をたどる
+        val domain = sheet("DOM-todo")
+        assertEquals(listOf("ENT-category", "ENT-tag", "ENT-todo", "ENT-todo-task"), domain["エンティティ（親エンティティは保有の関係）"])
+        assertEquals(listOf("FLD-todo.category", "FLD-todo.tags", "FLD-todo.follows"), domain["関連（このドメインのエンティティが持つ参照）"])
+        assertEquals(emptyList(), domain["関連（ほかのドメインから指される参照）"])
+        assertEquals(6, domain.getValue("状態の流れ（はじまりと遷移）").size)
+        assertEquals(15, domain.getValue("操作").size)
+        assertEquals(16, domain.getValue("データ制約").size)
+        // アクション定義書: 概要はその操作の 1 行、入力・効果・エラーケースはその操作の分
+        val action = sheet("ACT-complete-todo")
+        assertEquals(listOf("ACT-complete-todo"), action["概要"])
+        assertTrue(action.getValue("入力").isNotEmpty() && action.getValue("入力").all { it.startsWith("PRM-complete-todo.") })
+        assertTrue(action.getValue("効果").isNotEmpty() && action.getValue("効果").all { it.startsWith("EFF-complete-todo.") })
+        assertTrue(action.getValue("エラーケース").isNotEmpty() && action.getValue("エラーケース").all { it.startsWith("ERR-complete-todo.") })
+        // 画面定義書: 操作の画面は、入力画面・確認画面（子画面）の行と、そこからの遷移も出る。子画面の ID でも開き、その子画面の分だけになる
+        val operationScreen = sheet("SCR-complete-todo")
+        assertEquals(listOf("SCR-complete-todo", "SCR-complete-todo.confirm", "SCR-complete-todo.input"), operationScreen["概要"])
+        assertEquals(setOf("NAV-complete-todo.input.submit", "NAV-complete-todo.confirm.back", "NAV-complete-todo.confirm.execute"), operationScreen.getValue("この画面からの遷移").toSet())
+        val input = sheet("SCR-complete-todo.input")
+        assertEquals(listOf("SCR-complete-todo.input"), input["概要"])
+        assertEquals(listOf("NAV-complete-todo.input.submit"), input["この画面からの遷移"])
+        val detail = sheet("SCR-todo")
+        assertEquals(listOf("SCR-todo"), detail["概要"], "画面の ID の後ろに続く別の画面（SCR-todo-dashboard）は入らない")
+        assertTrue(detail.getValue("セクションと表").isNotEmpty() && detail.getValue("セクションと表").all { it.startsWith("SEC-todo.") })
+        assertTrue(detail.getValue("ボタン").isNotEmpty() && detail.getValue("ボタン").all { it.startsWith("BTN-todo.") })
+        assertTrue("NAV-todo.complete-todo" in detail.getValue("この画面からの遷移") && detail.getValue("この画面からの遷移").none { it.startsWith("NAV-todo-dashboard.") })
+        // 操作・画面のファイルの文書ビュー（基本から詳細まで読む設計書）は、ファイルに当たり、要素の定義書とは別に残る
+        assertEquals("action-design", views.docViewFor("design/basic/final/operations/complete-todo.yaml", "basic-operation")?.id)
+        assertEquals("screen-design", views.docViewFor("design/basic/final/screens/complete-todo.yaml", "basic-screen")?.id)
+    }
+
+    /**
+     * ドメイン（全体の方針指定 policies.yaml の domains）: エンティティは、どれか 1 つのドメインにだけ入る。
+     * 無いエンティティ・どのドメインにも入らないエンティティ・2 つのドメインに入るエンティティは、ドメインのレコードを作る basic-domains の検査が止め、
+     * ID の重なりと、同じドメインに同じエンティティを 2 度書いたものは、入力バリデーションが止める。
+     */
+    @Test
+    fun `ドメインに入れるエンティティの誤りは 生成の前に止まる`() {
+        val policies = DocumentId(TodosSysdevFiles.POLICIES)
+        val text = store().read(policies)!!.text
+        fun errors(edit: (String) -> String): List<String> {
+            val input = store()
+            input.write(policies, edit(text))
+            return Generators.plan(WorkspaceSession(input), setOf("basic-domains")).errors
+        }
+        assertEquals(emptyList(), errors { it })
+        val entities = "      - ENT-todo\n      - ENT-category\n      - ENT-tag\n      - ENT-todo-task\n"
+        assertTrue(entities in text, "サンプルのドメインの書き方")
+        val unknown = errors { it.replace(entities, entities + "      - ENT-nothing\n") }
+        assertEquals(listOf("basic-domains: ドメイン DOM-todo に書いたエンティティ ENT-nothing はありません。全体の方針指定（design/basic/inputs/policies.yaml）の domains には、確定したエンティティ（design/basic/final/entities/）の ID を書きます"), unknown)
+        val missing = errors { it.replace("      - ENT-tag\n", "") }
+        assertEquals(listOf("basic-domains: エンティティ ENT-tag は、どのドメインにも入っていません。全体の方針指定（design/basic/inputs/policies.yaml）の domains で、どれか 1 つのドメインの entities に書きます"), missing)
+        val other = "  - id: DOM-master\n    label: 分類\n    description: TODO を分ける区分\n    entities: [ENT-tag]\nadditions:\n"
+        val twice = errors { it.replace("additions:\n", other) }
+        assertEquals(setOf("DOM-master と DOM-todo", "DOM-todo と DOM-master").map { "basic-domains: エンティティ ENT-tag は、ドメイン $it の両方に入っています。エンティティは、1 つのドメインにだけ入れます（全体の方針指定 design/basic/inputs/policies.yaml の domains）" }.toSet(), twice.toSet())
+        // 入力バリデーション（ID の重なり・同じエンティティの 2 度書き）
+        val sameId = errors { it.replace("additions:\n", "  - id: DOM-todo\n    label: 重なり\n    description: 重なり\n    entities: []\nadditions:\n") }
+        assertTrue(sameId.first().contains("ID「DOM-todo」がこの文書内で重複しています"), sameId.toString())
+        val duplicate = errors { it.replace("      - ENT-tag\n", "      - ENT-tag\n      - ENT-tag\n") }
+        assertTrue(duplicate.first().contains("「入るエンティティ」に同じ値「ENT-tag」があります"), duplicate.toString())
+        // ドメインを 2 つに分けると、どちらにもレコードができる
+        val split = store()
+        split.write(policies, text.replace("      - ENT-category\n      - ENT-tag\n", "").replace("additions:\n", other.replace("[ENT-tag]", "[ENT-category, ENT-tag]")))
+        val plan = Generators.plan(WorkspaceSession(split), setOf("basic-domains"))
+        assertEquals(emptyList(), plan.errors)
+        val domains = YamlIO.toAny(YamlIO.parseFirst(plan.outputs.single { it.generator == "basic-domains" }.text)!!) as Map<*, *>
+        assertEquals(mapOf<Any?, Any?>("DOM-master" to listOf("ENT-category", "ENT-tag"), "DOM-todo" to listOf("ENT-todo", "ENT-todo-task")),
+            (domains["domains"] as List<*>).associate { d -> (d as Map<*, *>)["id"] to d["entities"] })
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

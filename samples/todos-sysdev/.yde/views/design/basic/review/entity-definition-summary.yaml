@@ -1,5 +1,5 @@
 id: entity-definition-summary
-name: エンティティ定義書（概要）
+name: "表: エンティティの概要"
 description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
 params: [entity]
 rows:

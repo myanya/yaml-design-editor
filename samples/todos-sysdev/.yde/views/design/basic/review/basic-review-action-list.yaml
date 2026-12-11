@@ -1,0 +1,11 @@
+# 一覧: 操作（アクション）の全件。操作一覧の ID を押すと、その操作のアクション定義書（文書ビュー basic-review-action-sheet）が開く
+id: basic-review-action-list
+name: 【基本設計】アクション定義一覧
+kind: dashboard
+description: >-
+  基本設計の「操作」の全件を、操作・入力・効果の表で並べる。値は確定項目をそのまま読む。
+  操作一覧の ID から、1 つの操作を 1 枚で読むアクション定義書（概要・入力・効果・エラーケース）へ進む
+sections:
+  - { id: operations, label: 操作一覧, view: operation-definition }
+  - { id: inputs, label: 入力, view: operation-definition-inputs }
+  - { id: effects, label: 効果, view: operation-definition-effects }

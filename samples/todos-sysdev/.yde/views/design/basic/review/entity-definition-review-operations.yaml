@@ -1,6 +1,6 @@
 # レビュー用: 操作と、その操作が書く項目（項目は名称で）
 id: entity-definition-review-operations
-name: エンティティ定義書（レビュー・操作と書く項目）
+name: "表: 操作と書く項目"
 description: 操作ごとに、作成か更新かと、書く項目を名称で表示する。値は確定項目のままで、ビューでは再計算しない
 params: [entity]
 rows:
@@ -16,6 +16,8 @@ order:
   - { of: e, path: seq }
   - { schemaId: basic-entity-list }
 columns:
+  # エンティティ: エンティティで絞らない一覧（ダッシュボード「【基本設計】エンティティ定義一覧」）で、どのエンティティの行かを読む
+  - { label: エンティティ, of: e, path: label }
   - { label: 項番, path: seq }
   - { label: 名称, path: label }
   - { label: 操作, path: action }

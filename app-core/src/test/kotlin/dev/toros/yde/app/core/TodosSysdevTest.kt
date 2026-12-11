@@ -256,25 +256,40 @@ class TodosSysdevTest {
     }
 
     /**
+     * ドメインは、人が書く全体の方針指定（policies.yaml の domains）から作る ID 付きレコード（design/basic/final/domains.yaml）。
      * ドメイン定義書とドメイン関連定義書は、ファイルを持たない（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）。
-     * 基本設計のレコード（エンティティ・状態と遷移・操作・データ制約）を読むビューを、ダッシュボード「ドメイン定義書」に並べる。
+     * ダッシュボード「【基本設計】ドメイン定義一覧」にドメインを並べ、ID を押すと開く文書ビュー「【基本設計】ドメイン定義書」が、
+     * ドメインに入るエンティティから、関連・状態の流れ・操作・データ制約のレコードをたどって並べる。
      */
     @Test
-    fun `ドメイン定義書はファイルを持たず 基本設計のレコードを読むビューで見る`() {
+    fun `ドメインはレコードで持ち ドメイン定義書はエンティティからたどる表で見る`() {
+        fun doc(path: String) = dev.toros.yde.yaml.YamlIO.toAny(dev.toros.yde.yaml.YamlIO.parseFirst(java.nio.file.Files.readString(root.resolve(path)))!!) as Map<*, *>
+        // ドメインのレコードは、名称・説明と、入るエンティティ（ENT- への参照）だけを持つ（操作・状態・制約は重ねて持たない）
+        val domains = (doc("design/basic/final/domains.yaml")["domains"] as List<*>).map { it as Map<*, *> }
+        assertEquals(listOf("DOM-todo"), domains.map { it["id"] })
+        assertEquals(setOf("id", "label", "description", "entities"), domains.single().keys.map { it.toString() }.toSet())
+        assertEquals(listOf("ENT-todo", "ENT-category", "ENT-tag", "ENT-todo-task"), domains.single()["entities"])
         val ws = Workspace.open(root)
         val views = Views.load(ws.root, ws.schemas)
         assertEquals(emptyList(), views.errors)
         fun shown(name: String) = Views.resolve(assertNotNull(views.view(name)), ws.index, ws::treeOf, ws::schemaFor, emptyMap())
         fun cell(row: dev.toros.yde.semantic.VirtualRow, label: String) = row.cells.single { it.column.label == label }.value?.let(dev.toros.yde.yaml.YamlIO::toAny)
-        // 関連（参照）は、エンティティの項目のうち、ほかのエンティティを参照する項目から読む
+        // 一覧のドメインの表: エンティティの数と、そのエンティティを対象にする操作の数
+        val listed = shown("domain-definition-domains").single()
+        assertEquals(listOf("TODO", "4", "15"), listOf(cell(listed, "名称"), cell(listed, "エンティティの数"), cell(listed, "操作の数")).map { it?.toString() })
+        // 関連（参照）は、エンティティの項目のうち、ほかのエンティティを参照する項目から読む。参照先のエンティティが入るドメインの名称も出す
         val relations = shown("domain-definition-relations")
-        assertEquals(listOf("in-category" to "1 つまで", "tagged" to "いくつでも", "follow-up-of" to "1 つまで"), relations.map { cell(it, "関連の名前") to cell(it, "いくつ") })
+        assertEquals(listOf(listOf("カテゴリ") to "1 つまで", listOf("タグ") to "いくつでも", listOf("TODO") to "1 つまで"), relations.map { cell(it, "参照先") to cell(it, "いくつ") })
         assertEquals(listOf<Any?>("TODO"), relations.map { cell(it, "持つ側") }.distinct())
-        // 保有（作業項目は TODO の中にだけある）は、エンティティ一覧の親エンティティで読む
-        assertEquals(listOf<Any?>("TODO"), shown("entity-definition-list").map { cell(it, "親エンティティ") }.filter { it != null && it != "" })
-        val dashboard = java.nio.file.Files.readString(root.resolve(".yde/views/design/basic/review/domain-definition.yaml"))
-        assertTrue(listOf("entity-definition-list", "state-definition-states", "operation-definition", "rule-definition", "domain-definition-relations").all { "view: $it" in dashboard })
-        assertTrue(listOf("design/basic/final/domains", "design/basic/final/domain-relations.yaml", "design/basic/derived/documents/domains").none { java.nio.file.Files.exists(root.resolve(it)) }, "ドメイン定義書のファイルは無い")
+        assertEquals(listOf<Any?>(listOf("TODO")), relations.map { cell(it, "参照先のドメイン") }.distinct())
+        // ドメインが 1 つなので、ほかのドメインから指される関連は無い
+        assertEquals(emptyList(), shown("domain-definition-incoming-relations"))
+        // 保有（作業項目は TODO の中にだけある）は、エンティティの表の親エンティティで読む
+        assertEquals(listOf<Any?>("TODO"), shown("domain-definition-entities").map { cell(it, "親エンティティ") }.filter { it != null && it != "" })
+        val sheet = java.nio.file.Files.readString(root.resolve(".yde/views/design/basic/review/basic-review-domain-sheet.yaml"))
+        assertTrue(listOf("entities", "relations", "incoming-relations", "transitions", "operations", "rules").all { "view: domain-definition-$it," in sheet }, sheet)
+        assertTrue("view: domain-definition-domains" in java.nio.file.Files.readString(root.resolve(".yde/views/design/basic/review/basic-review-domain-list.yaml")))
+        assertTrue(listOf("design/basic/final/domain-relations.yaml", "design/basic/derived/documents/domains").none { java.nio.file.Files.exists(root.resolve(it)) }, "ドメイン定義書のファイルは無い")
     }
 
     /**
@@ -403,6 +418,8 @@ class TodosSysdevTest {
                     "  - {id: BDEC-shape, target: ENT-shape, set: {entityClass: CLS-transaction}, reason: 見本の区分}\n" +
                     "  - {id: BDEC-shape-spec, target: ENT-shape-spec, set: {entityClass: CLS-transaction}, reason: 見本の区分}\n"
             }
+            // 足したエンティティは、どれか 1 つのドメインに入れる（全体の方針指定の domains）
+            edit(TodosSysdevFiles.POLICIES) { TodosSysdevFiles.withDomainEntities(it, listOf("ENT-shape", "ENT-shape-spec")) }
             edit(TodosSysdevFiles.DETAIL_POLICIES) {
                 // 組込みの整数（SQL-int）は、サンプルの型対応表にある（方式が追加する項目「版」が使う）
                 TodosSysdevFiles.withSqlTypes(it, "  - { seq: '92', id: SQL-shape-list.見本番号, type: TYP-shape-list.見本番号, sql: VARCHAR, literal: string }\n" +
@@ -593,7 +610,7 @@ class TodosSysdevTest {
         // エンティティは業務モデルから直接作り、確定の後の検証（basic-final）が、型・区分・エンティティに依存する
         val basicDefinitions = Generators.definitions(WorkspaceSession(FileSystemDocumentStore(root))).first.associateBy { it.id }
         assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes"), basicDefinitions.getValue("basic-entities").dependsOn.toSet())
-        assertEquals(setOf("basic-types", "basic-classes", "basic-entities"), basicDefinitions.getValue("basic-final").dependsOn.toSet())
+        assertEquals(setOf("basic-types", "basic-classes", "basic-entities", "basic-domains"), basicDefinitions.getValue("basic-final").dependsOn.toSet())
         assertEquals(null, lineage["detail-processes"]?.get("stage"))
         assertTrue((lineage["detail-processes"]?.get("reads") as List<*>).contains("designActions[*].effects[*].field.key"))
     }

@@ -748,6 +748,42 @@ definitions:
         expect: absent
         level: error
         message: '追加 {id} の区分の項番（class.seq）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+  ドメインの定義:
+    type: object
+    unknownFields: error
+    description: >-
+      業務領域のまとまり（人が書く入力 design/basic/inputs/policies.yaml の domains）。エンティティ（ENT-…）は、どれか 1 つのドメインにだけ入れる。
+      入らないエンティティ・2 つのドメインに入るエンティティ・無いエンティティは、ドメインのレコードを作る定義（basic-domains）の検査が止める
+    fields:
+      - { key: id, label: ドメインID, type: id, pattern: '^DOM-\S+$', required: true }
+      - { key: label, label: 名称, type: string, required: true }
+      - { key: description, label: 説明, type: text, required: true, description: 業務の言葉で 1〜2 文 }
+      - key: entities
+        label: 入るエンティティ
+        type: array
+        required: true
+        unique: true
+        item: { type: 生成対象, pattern: '^ENT-\S+$' }
+    # 文字で書く場所に書いた、数・真偽値・配列・マップを止める（追加・方式の指定と同じ）
+    constraints:
+      - id: text-id
+        description: ドメインの ID は文字で書く
+        where: [{ path: id, exists: true }, { not: { path: id, is: string } }]
+        expect: absent
+        level: error
+        message: 'ドメインの ID（id）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-label
+        description: ドメインの名称は文字で書く
+        where: [{ path: label, exists: true }, { not: { path: label, is: string } }]
+        expect: absent
+        level: error
+        message: 'ドメイン {id} の名称（label）は、文字で書きます（数・真偽値・配列・マップは書けません）'
+      - id: text-description
+        description: ドメインの説明は文字で書く
+        where: [{ path: description, exists: true }, { not: { path: description, is: string } }]
+        expect: absent
+        level: error
+        message: 'ドメイン {id} の説明（description）は、文字で書きます（数・真偽値・配列・マップは書けません）'
   個別のオーバーライド一覧:
     type: object
     unknownFields: error
@@ -758,9 +794,10 @@ definitions:
   全体の方針指定:
     type: object
     unknownFields: error
-    description: 人が書く入力 design/basic/inputs/policies.yaml の形。区分の定義（additions）と、方式の指定（specifications）
+    description: 人が書く入力 design/basic/inputs/policies.yaml の形。ドメイン（domains）と、区分の定義（additions）と、方式の指定（specifications）
     fields:
       - { key: inputId, type: id, required: true }
+      - { key: domains, label: ドメイン, type: array, item: { type: ドメインの定義 } }
       - { key: additions, label: 追加（区分の定義）, type: array, item: { type: 追加 } }
       - { key: specifications, label: 方式の指定, type: array, item: { type: 指定 } }
   規則による変更:
@@ -801,3 +838,17 @@ definitions:
     unknownFields: error
     fields:
       - { key: classes, label: エンティティ区分, type: array, item: { type: 確定した区分 }, required: true }
+  確定したドメイン:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: 設計項目ID, type: id, pattern: '^DOM-\S+$', required: true }
+      - { key: label, label: 名称, type: string, required: true, role: title }
+      - { key: description, label: 説明, type: text, required: true }
+      - { key: entities, label: エンティティ, type: array, required: true, item: { type: ref, idPatterns: [ENT-*] } }
+  確定ドメイン一覧:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: documentId, type: id, required: true }
+      - { key: domains, label: ドメイン, type: array, item: { type: 確定したドメイン }, required: true }

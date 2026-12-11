@@ -1,0 +1,6 @@
+id: basic-review-transition-list
+name: 【基本設計】画面遷移定義一覧
+kind: dashboard
+description: 基本設計の画面遷移（1 件を 1 行）を全件で並べる。画面の名称と完了通知のテキストは、ID で参照した先の画面・メッセージのレコードから取得する
+sections:
+  - { id: transitions, label: 画面遷移, view: transition-definition }

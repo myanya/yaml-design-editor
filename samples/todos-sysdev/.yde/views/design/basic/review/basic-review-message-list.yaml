@@ -1,0 +1,6 @@
+id: basic-review-message-list
+name: 【基本設計】メッセージ定義一覧
+kind: dashboard
+description: 基本設計のメッセージ（1 件を 1 行）を全件で並べる
+sections:
+  - { id: messages, label: メッセージ, view: message-definition }

@@ -23,4 +23,4 @@ root:
         - or: [{ path: inputId, exists: true }, { not: { path: inputId, exists: true } }]
       expect: absent
       level: error
-      message: 'このファイルは、基本設計の入力として読まれません。基本設計で人が書く入力は、design/basic/inputs/ の policies.yaml（区分の定義と方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルです。内容をどちらかへ移して、このファイルを削除します'
+      message: 'このファイルは、基本設計の入力として読まれません。基本設計で人が書く入力は、design/basic/inputs/ の policies.yaml（ドメイン・区分の定義・方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルです。内容をどちらかへ移して、このファイルを削除します'

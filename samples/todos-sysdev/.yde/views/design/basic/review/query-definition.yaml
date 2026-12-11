@@ -1,5 +1,5 @@
 id: query-definition
-name: 一覧の検索条件（一覧）
+name: "表: 一覧画面の検索条件"
 description: 基本設計の「一覧の検索条件」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない
 rows: { idPattern: "QRY-*", schemaIds: [basic-query-list] }
 order: { schemaId: basic-query-list }

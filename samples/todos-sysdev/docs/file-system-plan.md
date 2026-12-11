@@ -87,7 +87,7 @@
 オーナーの確認済み: 進める順（ドメイン → エラーとメッセージ → 処理フロー → エラーハンドリング）、チェック方法（Java か SQL か）は詳細設計の処理フローだけが持つ、
 基本設計のレコードへの個別のオーバーライドは `design/basic/inputs/decisions.yaml` の 1 ファイル、ID はエラーケース `ERR-`・メッセージ `MSG-`・処理 `PRC-`・ステップ `STP-`・例外 `EXC-`。
 
-- 3-1 ドメイン定義書とドメイン関連定義書は、ファイルを持たないビュー（ダッシュボード `domain-definition`）にした。
+- 3-1 ドメイン定義書とドメイン関連定義書は、ファイルを持たないビュー（ダッシュボード `domain-definition`）にした（2026-12-11 に、一覧のダッシュボード `basic-review-domain-list` と、ID から開く文書ビュー `basic-review-domain-sheet` に置き換えた。ドメインそのものは、確定したレコード `design/basic/final/domains.yaml` に持つ）。
 - 3-2 エラーとメッセージを ID 付きレコードにした（`basic-errors`・`basic-messages`）。移行用の暫定処理の「オーバーライド後の業務モデル（3 段目）」を削除した。
   - エラー種別の ID は `ERK-`、個別のオーバーライドの ID は `BDEC-`（説明に無かった ID）。
   - エラーケース（`ERR-`）が出すメッセージ（`MSG-`）を参照し、メッセージはテキストの生成元（遷移・前提・制約・操作・エンティティ・項目）を参照する。メッセージはエラーケースを参照しない（見つからない・制約・二重送信のメッセージは、複数のエラーケースで共有するため）。
@@ -115,7 +115,7 @@
 | ファイル | 中身 | いま | ステップ |
 |---|---|---|---|
 | `.yde/schemas/business/`・`.yde/views/business/` | 業務モデル | そのまま | ― |
-| `design/basic/inputs/policies.yaml`（全体の方針指定） | 区分の定義、方式の指定（同時更新の検出など） | 済み（ステップ 6-2 で、`entities/additions.yaml` と、`entities/corrections.yaml` の方式の指定をまとめた） | 6 |
+| `design/basic/inputs/policies.yaml`（全体の方針指定） | ドメイン（入るエンティティ）、区分の定義、方式の指定（同時更新の検出など） | 済み（ステップ 6-2 で、`entities/additions.yaml` と、`entities/corrections.yaml` の方式の指定をまとめた。2026-12-11 に、ドメインのセクション `domains` を足した） | 6 |
 | `design/basic/inputs/decisions.yaml`（個別のオーバーライド） | 区分の割当、項目・操作・画面・メッセージなどへのオーバーライド（対象の ID と置き換える値） | 済み（ステップ 6-2 で、`entities/`・`operations/`・`screens/` の 3 ファイルと `decisions.yaml` を、1 つの一覧にまとめた。ID は `BDEC-`） | 6 |
 | `design/detail/inputs/policies.yaml`（全体の方針指定） | 方式の指定（論理削除など）、画面のクラスの追加、SQL の型対応、Java の型対応、テーマ | 済み（ステップ 6-6 で、`specifications.yaml`・`appearance/classes.yaml`・`tables/sql-types.yaml`・`application/java-types.yaml`・`appearance/theme.yaml` の 5 ファイルを、セクション `specifications`・`additions`・`sqlTypes`・`javaTypes`・`theme` にまとめた。先頭は `inputId: INPUT-detail-policies`。セクションは省けない） | 6 |
 | `design/detail/inputs/decisions.yaml`（個別のオーバーライド） | 詳細設計のレコードへのオーバーライド（`decisions`。テーブル・カラム・索引・外部キー・型対応表の行へのオーバーライドも含む。対象の ID と置き換える値）、索引の追加（`indexes`。業務モデルから導けない索引） | 済み（ステップ 6-3 で、`tables/corrections.yaml` を `decisions` の 1 つの一覧にまとめた。ID は `DDEC-`。ステップ 6-6 で、テーブルの台帳 `tables/ledger.yaml` を、セクション `indexes` にまとめた。文書へのオーバーライド・追加の `documents/` は、ステップ 4-4 で削除した。セクションは省けない） | 1〜4・6 |
@@ -129,6 +129,7 @@
 |---|---|---|---|---|
 | `types.yaml` | 型 | 1 | そのまま | ― |
 | `classes.yaml` | 区分 | 1 | そのまま | ― |
+| `domains.yaml` | ドメイン（入るエンティティを ID で参照する。操作・状態・制約は持たない） | 1 | 済み（2026-12-11 に追加。人が書く全体の方針指定の `domains` から作る） | ― |
 | `entities/<エンティティ>.yaml` | エンティティと項目 | 4 | 済み（エンティティごとのファイルに分けた。ステップ 5-4） | 5 |
 | `states.yaml` | 状態と遷移 | 1 | そのまま | ― |
 | `rules.yaml` | データ制約 | 1 | そのまま | ― |
@@ -141,6 +142,7 @@
 | （検証結果） | 入力バリデーションの結果と、確定の後の検証の結果 | 2 | 済み（`design/basic/composed/input-check.yaml`・`review.yaml`。ステップ 6-4 で、`documents/input-check.yaml`・`final.yaml` から名前を揃えた） | 6 |
 
 定義書（ビュー。ファイルを持たない）: エンティティ・アクション・画面・画面遷移（ステップ 4）・エラー・メッセージ・ドメイン（ステップ 3）の 7 種とも済みです。
+2026-12-11 に、入口をダッシュボード「【基本設計】○○定義一覧」の 11 本にそろえました（ステップ 3-1 のダッシュボード `domain-definition` と、エンティティ定義書のダッシュボード `entity-definition` は、一覧 `basic-review-domain-list`・`basic-review-entity-list` に置き換えました）。ドメイン・エンティティ・アクション・画面は、一覧の ID を押すと開く文書ビュー「【基本設計】○○定義書」で 1 件を読みます。
 「数」は、いまのファイルの数です（2026-12-07 に数え直した。計画を立てた時点は、操作 14・画面 18。ステップ 2-3 で、操作「作業項目を削除する」を追加した）。
 
 ### 詳細設計（具体システムモデル）: `design/detail/final/`

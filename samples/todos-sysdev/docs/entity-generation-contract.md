@@ -361,14 +361,13 @@ decisions:
 
 確認は作業用コピーで生成し、次を比較する。
 
-1. エンティティ定義書で TODO を選び、タイトルの最大文字数 100、日付形式、`tasks` の初期値 `[]` を確認する。
-2. エンティティの指定を外し、横断の項目一覧で同じ値を確認する。保存された `entities/<エンティティ>.yaml` とも一致する。
+1. エンティティ定義書（文書ビュー `entity-definition-sheet`）で TODO を開き、タイトルの最大文字数 100、日付形式、`tasks` の初期値 `[]` を確認する。
+2. エンティティ定義一覧（ダッシュボード `basic-review-entity-list`）の横断の項目一覧で、同じ値を確認する。保存された `entities/<エンティティ>.yaml` とも一致する。
 3. TODO のタイトルだけを 60 にオーバーライドして再生成する（`design/basic/inputs/decisions.yaml` に `target: FLD-todo.title`・`set: {maxLength: 60}`。タイトルへ書く操作の入力 `PRM-register-todo.title`・`PRM-edit-todo.title` も、同じ値に狭める）。タイトルは 60、カテゴリ名は 100 のまま、DDL もそれぞれの長さになる。
 4. 概要の区分、操作一覧と CRUD、コメントの子項目の制約と導出元を確認する。
 5. 対象のないオーバーライド、未対応の方式、型（`TYP-`）へのオーバーライドを入れると、原因を示したエラーで生成が止まり、前回の生成物を変えないことを確認する。
 
-CLI は `generate <コピー> --apply`、`view <コピー> entity-definition --param entity=ENT-todo`、`report <コピー> ddl` を使う。
-単独グリッドの CLI はパラメータで絞らないため、個別表示はダッシュボードを使う。
+CLI は `generate <コピー> --apply`、`view <コピー> entity-definition-sheet ENT-todo`（エンティティ定義書。文書ビューを ID で開く）、`report <コピー> ddl` を使う。
 `TodosEntityFoundationTest`・`TodosFieldCorrectionsTest`・`TodosSysdevTest` は保存値とビュー・DDL、オーバーライドの適用と受け付けない入力、側面の間の説明の食い違い、根拠（明記と継承）、再生成、検証、H2 への適用を確認する。
 
 ## 次に接続する追加と方式

@@ -1,0 +1,14 @@
+id: basic-domain-list
+name: 基本設計項目一覧（ドメイン）
+kind: document
+description: >-
+  抽象システムモデルの「ドメイン」。業務領域のまとまり 1 つを 1 レコード（DOM-）にし、名称・説明と、入るエンティティ（ENT-）を ID で参照する。
+  エンティティは、どれか 1 つのドメインにだけ入る。操作・状態と遷移・データ制約はレコードに重ねて持たず、エンティティからたどる（操作は、対象のエンティティのドメインに入る）。
+  ドメイン定義書（文書ビュー basic-review-domain-sheet）は、このレコードを読むビュー。
+  人が書く入力（design/basic/inputs/policies.yaml の domains）から作る生成物（.yde/transforms/design/basic/basic-domains.yaml）で、手で直さない
+match: design/basic/final/domains.yaml
+entity:
+  type: sysdev-domain-list
+  defines: true
+root:
+  type: basic-design-contract#確定ドメイン一覧

@@ -1,7 +1,12 @@
 id: error-definition
-name: エラー定義書（エラーケース）
-description: 基本設計のエラー定義のレコード（操作がエラーになるケース 1 件を 1 行）を一覧する。エラー定義書にあたるビューで、エラー種別・操作・メッセージは、ID で参照した先のレコードから取得する
-rows: { idPattern: "ERR-*", schemaIds: [basic-error-list] }
+name: "表: エラーケース"
+description: 基本設計のエラー定義のレコード（操作がエラーになるケース 1 件を 1 行）を一覧する。ダッシュボード「【基本設計】エラー定義一覧」と文書ビュー「【基本設計】アクション定義書」が並べる表で、エラー種別・操作・メッセージは、ID で参照した先のレコードから取得する。操作を受け取ると、その操作のエラーケースだけにする
+params: [operation]
+rows:
+  match:
+    - node: { id: "ERR-*", schema: basic-error-list, bind: r }
+  where:
+    - { of: r, path: operation, equals: $operation }
 columns:
   - label: 操作
     value: { via: operation, path: label }

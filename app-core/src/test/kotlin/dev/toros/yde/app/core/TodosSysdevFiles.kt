@@ -79,6 +79,16 @@ internal object TodosSysdevFiles {
         return text.substring(0, at) + additions.joinToString("") { "  - $it\n" } + text.substring(at) + specifications.joinToString("") { "  - $it\n" }
     }
 
+    /**
+     * 全体の方針指定の文面の、サンプルのドメイン DOM-todo に、試験で業務モデルに足したエンティティを入れたもの。
+     * エンティティは、どれか 1 つのドメインに入れる（どのドメインにも入らないと、basic-domains の検査で生成が止まる）。
+     */
+    fun withDomainEntities(policies: String, ids: List<String>): String {
+        val last = "      - ENT-todo-task\n"
+        check(policies.split(last).size == 2) { "サンプルのドメイン DOM-todo は、入るエンティティの最後に ENT-todo-task を書く" }
+        return policies.replace(last, last + ids.joinToString("") { "      - $it\n" })
+    }
+
     /** 詳細設計の個別のオーバーライド（人が書く入力。レコードへのオーバーライド DDEC- と、索引の追加 IDX-）。 */
     const val DETAIL_DECISIONS = "design/detail/inputs/decisions.yaml"
 

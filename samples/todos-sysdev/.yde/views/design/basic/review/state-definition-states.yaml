@@ -1,5 +1,5 @@
 id: state-definition-states
-name: 状態と遷移（状態）
+name: "表: 状態"
 description: 基本設計の「状態と遷移」の項目一覧から、状態を並べる。値は確定項目をそのまま読み、ビューでは計算しない
 rows:
   match:

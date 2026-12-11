@@ -1,5 +1,5 @@
 id: state-definition-transitions
-name: 状態と遷移（はじまりと遷移）
+name: "表: はじまりと遷移"
 description: 基本設計の「状態と遷移」の項目一覧から、要素を作る操作（できる状態が空）と、状態を移す操作を並べる。状態と操作は、同じ段の項目への参照
 rows:
   match:

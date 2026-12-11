@@ -1,0 +1,30 @@
+# ドメイン定義書の部品: 状態の流れ（はじまりと遷移）を、名称で読む少ない列で並べる（ID で並べる列は state-definition-transitions）
+id: domain-definition-transitions
+name: "表: ドメインの状態の流れ"
+description: >-
+  基本設計の「状態と遷移」の、要素を作る操作（できる状態が空）と状態を移す操作を、エンティティ・操作・できる状態・移り先の状態の名称で並べる。
+  ドメインを受け取ると、そのドメインのエンティティの遷移だけにする
+params: [domain]
+rows:
+  match:
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+    - edge: { via: entities }
+    - node: { id: "ENT-*", bind: e }
+    - edge: { via: entity, dir: in }
+    - node: { id: "LCY-*", bind: l }
+    - edge: { contains: true }
+    - node: { id: "TRN-*", bind: t }
+  rowKey: t
+  where:
+    - { of: d, path: id, equals: $domain }
+order: { schemaId: basic-state-list }
+columns:
+  - label: エンティティ
+    of: e
+    path: label
+  - label: 操作
+    value: { via: operation, path: label }
+  - label: できる状態
+    value: { each: { path: from }, value: { path: label } }
+  - label: 移り先の状態
+    value: { via: to, path: label }

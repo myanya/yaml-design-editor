@@ -2,7 +2,7 @@ id: basic-document-input-gate
 name: 基本設計の入力ファイル（個別のオーバーライドと、全体の方針指定）を検証する
 description: >-
   人が書く入力ファイルを、スキーマで検証する（入力バリデーション）。検証に失敗すると、生成の定義のエラーとして、書き込みの前に止まる。
-  対象は 2 ファイル。個別のオーバーライド（design/basic/inputs/decisions.yaml。BDEC-）と、全体の方針指定（design/basic/inputs/policies.yaml。追加 ADD- と方式の指定 SPC-）。
+  対象は 2 ファイル。個別のオーバーライド（design/basic/inputs/decisions.yaml。BDEC-）と、全体の方針指定（design/basic/inputs/policies.yaml。ドメイン DOM-・追加 ADD-・方式の指定 SPC-）。
   ファイル全体を検証するので、ID の形が違う要素（例 COR- で書いたオーバーライド）と、対象にできない種類の ID（知らない接頭辞）も、ここで止まる。
   受け付ける範囲（個別のオーバーライドの、対象の種類ごとの属性。方式。追加の種類）も検査する（スキーマ basic-input-gate）。
   型（TYP-）へのオーバーライドと、項目（FLD-）の型の変更は、ここで止める（業務モデルを直す。ADR-0042）。
@@ -14,7 +14,8 @@ description: >-
   入力のスキーマの条件（basic-design-contract のオーバーライド・指定・追加の text-…。条件の is）が止める。
   受け付ける範囲の検査の行（input-gate.yaml）は、対象・方式・追加するものが文字の入力にだけ作る。
   対象の無いオーバーライド・競合・区分の名前の重複は、その種類のレコードを作る定義の $compose が止める
-  （エンティティ・項目・エンティティの操作は basic-entities、区分は basic-classes、操作と操作の入力は basic-operations、画面とその部品は basic-screens、メッセージは basic-messages）
+  （エンティティ・項目・エンティティの操作は basic-entities、区分は basic-classes、操作と操作の入力は basic-operations、画面とその部品は basic-screens、メッセージは basic-messages）。
+  ドメインに入れたエンティティ（無いエンティティ・どのドメインにも入らないエンティティ・2 つ以上のドメインに入るエンティティ）は、ドメインのレコードを作る basic-domains の検査が止める
 scope: design
 dependsOn: []
 output: design/basic/composed/input-check.yaml
@@ -177,7 +178,7 @@ checks:
       $each:
         $view: basic-unread-inputs
       $build:
-        $format: 基本設計の入力のフォルダ（design/basic/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID {id}）。基本設計の入力は、policies.yaml（区分の定義と方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルに書きます。内容を移して、そのファイルを削除します（場所は、./yde validate が示します）
+        $format: 基本設計の入力のフォルダ（design/basic/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID {id}）。基本設計の入力は、policies.yaml（ドメイン・区分の定義・方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルに書きます。内容を移して、そのファイルを削除します（場所は、./yde validate が示します）
   # 入力ファイルを、ファイル全体として読めること。ファイル全体を読むビューの行は、先頭の inputId で決まる。
   # inputId が決まった値でない（別の値・配列など）と、行にならず、ファイル全体の検証が行われない（ID を読めない要素が、黙って読まれなくなる）。
   # 行があるかではなく、そのファイルから読めたか（列 record＝そのファイルの内容の inputId）を見る。行は ID で決まるので、

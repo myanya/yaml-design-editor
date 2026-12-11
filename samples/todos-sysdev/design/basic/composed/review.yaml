@@ -8,3 +8,4 @@ validated:
   - design/basic/final/entities/todo-task.yaml
   - design/basic/final/types.yaml
   - design/basic/final/classes.yaml
+  - design/basic/final/domains.yaml

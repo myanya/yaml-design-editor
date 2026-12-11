@@ -1,0 +1,6 @@
+id: basic-review-type-list
+name: 【基本設計】型定義一覧
+kind: dashboard
+description: 基本設計の論理型を全件で並べる。値は確定項目をそのまま読む
+sections:
+  - { id: types, label: 論理型, view: basic-types }

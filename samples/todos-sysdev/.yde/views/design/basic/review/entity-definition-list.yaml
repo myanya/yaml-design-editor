@@ -1,6 +1,6 @@
 # エンティティの一覧。ID を押すと、そのエンティティの個票（entity-definition-sheet）が開く
 id: entity-definition-list
-name: エンティティ定義書（一覧）
+name: "表: エンティティ"
 description: 確定項目一覧のエンティティを並べる。ID から個票へ進む
 rows:
   idPattern: "ENT-*"

@@ -1,5 +1,5 @@
 id: entity-definition-operations
-name: エンティティ定義書（操作一覧）
+name: "表: エンティティの操作（書く項目の ID）"
 description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
 params: [entity]
 rows:

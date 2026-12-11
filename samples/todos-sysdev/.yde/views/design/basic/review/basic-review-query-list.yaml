@@ -1,0 +1,6 @@
+id: basic-review-query-list
+name: 【基本設計】検索条件定義一覧
+kind: dashboard
+description: 基本設計の「一覧の検索条件」（一覧画面のセクションが読む行・列・受け取る値）を全件で並べる
+sections:
+  - { id: queries, label: 一覧画面の検索条件, view: query-definition }

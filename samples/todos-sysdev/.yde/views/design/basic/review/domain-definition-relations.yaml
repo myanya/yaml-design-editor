@@ -1,11 +1,19 @@
+# ドメイン定義書の部品: ドメインのエンティティが持つ関連（参照）を、少ない列で並べる。参照先が入るドメインの名称も出す（ドメインをまたぐ関連では、相手のドメイン）。
+# ほかのドメインのエンティティから指される関連は、domain-definition-incoming-relations
 id: domain-definition-relations
-name: ドメイン定義書（関連）
-description: エンティティの間の関連（参照）を並べる。基本設計のエンティティの項目のうち、ほかのエンティティを参照する項目（1 件の参照と、参照の並び）から読む。値は確定項目をそのまま読み、ビューでは計算しない
+name: "表: ドメインの関連"
+description: >-
+  エンティティの間の関連（参照）を並べる。基本設計のエンティティの項目のうち、ほかのエンティティを参照する項目（1 件の参照と、参照の並び）から読む。
+  値は確定項目をそのまま読み、ビューでは計算しない。ドメインを受け取ると、そのドメインのエンティティが持つ関連だけにする。
+  最後の列は、参照先のエンティティが入るドメインの名称（ドメインをまたぐ関連では、相手のドメインの名称が出る）
+params: [domain]
 rows:
   match:
-    - node:
-        id: "FLD-*"
-        bind: f
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+    - edge: { via: entities }
+    - node: { id: "ENT-*", bind: e }
+    - edge: { via: owner, dir: in }
+    - node: { id: "FLD-*", bind: f }
   rowKey: f
   where:
     - or:
@@ -15,25 +23,32 @@ rows:
         - of: f
           path: item.reference.entities
           exists: true
+    - { of: d, path: id, equals: $domain }
 order: { schemaId: basic-entity-list }
 columns:
   - label: 持つ側
-    value: { via: owner, path: label }
+    of: e
+    path: label
   - label: 項目
     path: label
   - label: 参照先
     value:
       first:
-        - path: reference.entities
-        - path: item.reference.entities
-  - label: 関連の名前
-    value:
-      first:
-        - path: reference.relation
-        - path: item.reference.relation
+        - { each: { path: reference.entities }, value: { path: label } }
+        - { each: { path: item.reference.entities }, value: { path: label } }
   - label: いくつ
     value:
       map: { path: base }
       using: { ref: 1 つまで, array: いくつでも }
-  - label: 説明
-    path: description
+  # 参照先のエンティティ（1 件の参照と、参照の並び）が入るドメイン
+  - label: 参照先のドメイン
+    value:
+      all:
+        of: t
+        path: label
+        match:
+          - node: { id: "FLD-*", bind: r }
+          - edge: { via: entities }
+          - node: { id: "ENT-*", bind: x }
+          - edge: { via: entities, dir: in }
+          - node: { id: "DOM-*", schema: basic-domain-list, bind: t }

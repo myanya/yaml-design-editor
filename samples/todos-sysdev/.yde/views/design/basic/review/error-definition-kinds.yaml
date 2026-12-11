@@ -1,5 +1,5 @@
 id: error-definition-kinds
-name: エラー定義書（エラー種別）
+name: "表: エラー種別"
 description: 基本設計のエラー種別（発生タイミングと表示場所）を一覧する
 rows: { idPattern: "ERK-*", schemaIds: [basic-error-list] }
 columns:

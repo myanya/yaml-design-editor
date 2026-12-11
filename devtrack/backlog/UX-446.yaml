@@ -1,0 +1,14 @@
+id: UX-446
+title: 'todos-sysdev の文書ビュー action-design・screen-design の区画「関連する確定設計項目」が、詳細設計のレコードを生のキーの見出しと「（オブジェクト: …）」「（配列 N 件）」のセルで並べ、中身が読めない'
+status: todo
+kind: usability
+origin_on: 2026-12-11
+origin: samples/todos-sysdev の基本設計の定義書を、一覧のダッシュボードと文書ビュー（idPattern）にそろえたとき、既存の文書ビュー action-design（アクション設計）と screen-design（画面設計）を見直して
+memo: |-
+  対象: samples/todos-sysdev/.yde/views/design/common/review/action-design-related.yaml と screen-design-related.yaml（action-design・screen-design の区画から参照する表）。
+  結果: action-design-related の列は service・confirm・transaction・steps、screen-design-related の列は form・input・confirm で、見出しが YAML のキーのままである。
+  値は詳細設計のレコード（sysdev-process など）の入れ子なので、セルは「（オブジェクト: …）」か「（配列 N 件）」になり、何が書かれているかは読めない。
+  期待する結果: 詳細設計の何を確かめる区画かが分かる見出しと、読める値（入れ子の中の名称や件数の意味が分かる形）で出す。または、詳細設計のビューへの導線だけにする。
+  補足: 基本設計の定義書（【基本設計】アクション定義書・画面定義書。idPattern の文書ビュー）とは別物で、ファイルを開いたときのビューのタブに出る。今回の作業（基本設計のビュー）の範囲の外なので、直していない。
+features:
+  - X-07

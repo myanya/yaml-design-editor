@@ -1,0 +1,8 @@
+id: basic-review-state-list
+name: 【基本設計】状態遷移定義一覧
+kind: dashboard
+description: >-
+  基本設計の「状態と遷移」を全件で並べる。状態と、要素を作る操作（はじまり）・状態を移す操作（遷移）を、状態の流れごとに読む
+sections:
+  - { id: states, label: 状態, view: state-definition-states }
+  - { id: transitions, label: はじまりと遷移, view: state-definition-transitions }

@@ -1,0 +1,26 @@
+# ドメイン定義書の部品: データ制約を、全体感を読むための少ない列で並べる（制約の形・読む項目の場所まで出す列は rule-definition）
+id: domain-definition-rules
+name: "表: ドメインのデータ制約"
+description: >-
+  基本設計の「データ制約」を、名称・エンティティ・厳しさ・違反したときの文で並べる。
+  ドメインを受け取ると、そのドメインのエンティティのデータ制約だけにする
+params: [domain]
+rows:
+  match:
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+    - edge: { via: entities }
+    - node: { id: "ENT-*", bind: e }
+    - edge: { via: entity, dir: in }
+    - node: { id: "RUL-*", schema: basic-rule-list, bind: r }
+  rowKey: r
+  where:
+    - { of: d, path: id, equals: $domain }
+order: { schemaId: basic-rule-list }
+columns:
+  - { label: 名称, path: label }
+  - label: エンティティ
+    of: e
+    path: label
+  - label: 厳しさ
+    value: { map: { path: level }, using: { error: エラー, warning: 警告 } }
+  - { label: 違反したときの文, path: message }

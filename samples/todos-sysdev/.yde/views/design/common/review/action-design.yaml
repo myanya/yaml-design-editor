@@ -29,5 +29,5 @@ sections:
       params:
         source:
           path: source
-  - label: この操作を扱う Controller と Mapper
+  - label: この操作を参照している項目
     backlinks: {}

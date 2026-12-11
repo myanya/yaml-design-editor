@@ -1,0 +1,114 @@
+id: basic-domains
+name: 基本設計のドメイン
+description: >-
+  人が書くドメイン（design/basic/inputs/policies.yaml の domains）から、ドメインのレコード（DOM-）を作る。レコードは、名称・説明と、入るエンティティ（ENT- への参照）を持つ。
+  操作・状態と遷移・データ制約はレコードに重ねて持たず、ビューがエンティティからたどる（操作は、対象のエンティティのドメインに入る）。
+  エンティティは、どれか 1 つのドメインにだけ入る。無いエンティティを書いた・どのドメインにも入らないエンティティがある・2 つ以上のドメインに入るエンティティがあるときは、この定義の検査（checks）が止める。
+  入力の形（ID の形・文字で書く場所・同じドメインに同じエンティティを 2 度書いた）と ID の重なりは、入力バリデーション（basic-document-input-gate）が止める。
+  エンティティは、確定したエンティティのレコード（basic-entities が作る）と比べる。業務モデルは読まないので、scope は書かない
+dependsOn:
+  - basic-document-input-gate
+  - basic-entities
+output: design/basic/final/domains.yaml
+checks:
+  # 書いたエンティティが、確定したエンティティにあること
+  - $fail:
+      $let:
+        entities:
+          $each:
+            $view: basic-model-entities
+          $build:
+            $copy: id
+      $build:
+        $each:
+          $view: basic-domains-input
+        $bind: domain
+        $flatten: true
+        $build:
+          $each: values.record.entities
+          $flatten: true
+          $build:
+            - $when:
+                - not:
+                    path: $entities
+                    includes:
+                      $copy: .
+              $then:
+                $format: ドメイン {d} に書いたエンティティ {e} はありません。全体の方針指定（design/basic/inputs/policies.yaml）の domains には、確定したエンティティ（design/basic/final/entities/）の ID を書きます
+                $with:
+                  d:
+                    $copy: id
+                    $of: domain
+                  e:
+                    $copy: .
+  # 確定したエンティティが、どれかのドメインに入っていること
+  - $fail:
+      $let:
+        listed:
+          $each:
+            $view: basic-domains-input
+          $flatten: true
+          $build:
+            $copy: values.record.entities
+      $build:
+        $each:
+          $view: basic-model-entities
+        $flatten: true
+        $build:
+          - $when:
+              - not:
+                  path: $listed
+                  includes:
+                    $copy: id
+            $then:
+              $format: エンティティ {id} は、どのドメインにも入っていません。全体の方針指定（design/basic/inputs/policies.yaml）の domains で、どれか 1 つのドメインの entities に書きます
+  # エンティティが、2 つ以上のドメインに入っていないこと。どちらのドメインからも、相手の ID を示す
+  - $fail:
+      $each:
+        $view: basic-domains-input
+      $bind: one
+      $flatten: true
+      $build:
+        $each:
+          $view: basic-domains-input
+        $bind: other
+        $flatten: true
+        $build:
+          $each: values.record.entities
+          $flatten: true
+          $build:
+            - $when:
+                - of: other
+                  path: id
+                  notEquals:
+                    $copy: id
+                    $of: one
+                - of: one
+                  path: values.record.entities
+                  includes:
+                    $copy: .
+              $then:
+                $format: エンティティ {e} は、ドメイン {a} と {b} の両方に入っています。エンティティは、1 つのドメインにだけ入れます（全体の方針指定 design/basic/inputs/policies.yaml の domains）
+                $with:
+                  e:
+                    $copy: .
+                  a:
+                    $copy: id
+                    $of: one
+                  b:
+                    $copy: id
+                    $of: other
+build:
+  documentId: SYS-basic-domains
+  domains:
+    $each:
+      $view: basic-domains-input
+    $build:
+      id:
+        $copy: id
+      label:
+        $copy: values.record.label
+      description:
+        $copy: values.record.description
+      entities:
+        $copy: values.record.entities

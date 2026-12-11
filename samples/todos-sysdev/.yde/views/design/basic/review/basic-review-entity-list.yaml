@@ -1,0 +1,11 @@
+# 一覧: エンティティの全件。エンティティ一覧の ID を押すと、そのエンティティのエンティティ定義書（文書ビュー entity-definition-sheet）が開く
+id: basic-review-entity-list
+name: 【基本設計】エンティティ定義一覧
+kind: dashboard
+description: >-
+  確定項目一覧のエンティティ・項目・操作を全件で並べる。項目と操作には、どのエンティティの行かを読む「エンティティ」の列がある。
+  エンティティ一覧の ID から、1 エンティティを 1 枚で読むエンティティ定義書（entity-definition-sheet）へ進む
+sections:
+  - { id: entities, label: エンティティ一覧, view: entity-definition-list }
+  - { id: items, label: 項目一覧, view: entity-definition-review-items }
+  - { id: operations, label: 操作一覧（操作と書く項目）, view: entity-definition-review-operations }

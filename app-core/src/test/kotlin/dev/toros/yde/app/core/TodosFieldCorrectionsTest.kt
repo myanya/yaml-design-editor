@@ -844,7 +844,7 @@ class TodosFieldCorrectionsTest {
         // サンプルの入力（2 ファイル）は、受け皿のスキーマ basic-unread-inputs に一致しない（一致すると、必ずエラーになる）
         assertEquals(emptyList(), validated())
         assertEquals("", gate("basic-screens"))
-        val unread = ": このファイルは、基本設計の入力として読まれません。基本設計で人が書く入力は、design/basic/inputs/ の policies.yaml（区分の定義と方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルです"
+        val unread = ": このファイルは、基本設計の入力として読まれません。基本設計で人が書く入力は、design/basic/inputs/ の policies.yaml（ドメイン・区分の定義・方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルです"
         val stopped = "basic-document-input-gate: 基本設計の入力のフォルダ（design/basic/inputs/）に、読まれないファイルがあります（そのファイルに書かれた ID "
         val entry = "{id: BDEC-950, target: FLD-todo.title, set: {maxLength: 60}, reason: 検証}"
         // 古い場所のファイル・名前を書き間違えたファイル・分けたファイルは、検証が場所を示し、生成は、そこに書かれた ID ごとに止まる（部分生成でも）
@@ -859,7 +859,7 @@ class TodosFieldCorrectionsTest {
             assertEquals(listOf(file), validated().filter { unread in it }.map { it.substringBefore(":") }, file)
             for (target in listOf(null, "basic-screens")) {
                 val errors = gate(target)
-                ids.forEach { assertTrue("$stopped$it）。基本設計の入力は、policies.yaml（区分の定義と方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルに書きます" in errors, "$file $target $it: $errors") }
+                ids.forEach { assertTrue("$stopped$it）。基本設計の入力は、policies.yaml（ドメイン・区分の定義・方式の指定）と decisions.yaml（個別のオーバーライド）の 2 ファイルに書きます" in errors, "$file $target $it: $errors") }
             }
             Files.delete(path)
         }
@@ -1457,6 +1457,8 @@ class TodosFieldCorrectionsTest {
         // 試験用のエンティティ型 pick。項目も入力も、名前付きの型で書く（詳細設計のテーブルは、名前付きの型を、型対応表から引く。型対応表は人が書く入力なので、コピーに足す。
         // 名前の無い id・string・enum の型は、型対応が無く、全体の生成が止まる＝UX-415）
         Files.writeString(dir.resolve(".yde/schemas/business/pick.yaml"), pickSchema + "\n")
+        val policies = dir.resolve(TodosSysdevFiles.POLICIES)
+        Files.writeString(policies, TodosSysdevFiles.withDomainEntities(Files.readString(policies), listOf("ENT-pick")))
         Files.writeString(dir.resolve(".yde/views/business/pick-list.yaml"), pickView + "\n")
         val dashboard = dir.resolve(".yde/views/business/todo-dashboard.yaml")
         val sections = Files.readString(dashboard)

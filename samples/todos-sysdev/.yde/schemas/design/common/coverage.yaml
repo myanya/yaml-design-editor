@@ -311,13 +311,7 @@ constraints:
         equals: dashboard
       - of: v
         path: id
-        notEquals: entity-definition
-      - of: v
-        path: id
         notEquals: table-definition
-      - of: v
-        path: id
-        notEquals: domain-definition
       - of: v
         path: id
         notEquals: system-review
@@ -328,6 +322,11 @@ constraints:
           of: v
           path: id
           startsWith: design-review-
+      # 基本設計の定義書・定義一覧のダッシュボード（basic-review-*）は、設計書を読む入口で、業務のダッシュボードではない
+      - not:
+          of: v
+          path: id
+          startsWith: basic-review-
     check:
       - gte:
           - count:

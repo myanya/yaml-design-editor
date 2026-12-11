@@ -1,0 +1,20 @@
+# 画面の個票（ダッシュボード「【基本設計】画面定義一覧」の画面一覧で ID を押すと出る 1 枚）
+# 根は SCR-* の要素。一覧画面・詳細画面・操作の画面のほか、操作の画面の中の入力画面・確認画面（子画面。SCR-操作.input など）にも当たる。
+# 操作の画面を開くと、表はその子画面の行も含む。子画面を開くと、その子画面の行だけになる（セクションとボタンは、根の画面だけが持つ）
+id: basic-review-screen-sheet
+name: 【基本設計】画面定義書
+kind: document
+idPattern: "SCR-*"
+schemaId: basic-screen
+description: >-
+  画面 1 つについて、概要（画面と、その入力画面・確認画面の行）・セクションと表・ボタン・この画面からの遷移を 1 枚で読む。値は確定項目をそのまま読む。
+  基本設計から詳細設計まで続けて読むのは、画面のファイルの文書ビュー screen-design（画面の設計書）
+sections:
+  - label: 概要
+    grid: { view: screen-definition, params: { screen: { path: id } } }
+  - label: セクションと表
+    grid: { view: screen-definition-sections, params: { screen: { path: id } } }
+  - label: ボタン
+    grid: { view: screen-definition-buttons, params: { screen: { path: id } } }
+  - label: この画面からの遷移
+    grid: { view: transition-definition, params: { screen: { path: id } } }

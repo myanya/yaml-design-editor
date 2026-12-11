@@ -1,7 +1,16 @@
 id: screen-definition
-name: 画面（一覧）
-description: 基本設計の「画面」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。操作の画面は、グループ（種類が operation の行）と、その入力画面・確認画面が 1 行ずつ並ぶ
-rows: { idPattern: "SCR-*", schemaIds: [basic-screen] }
+name: "表: 画面"
+description: >-
+  基本設計の「画面」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。操作の画面は、グループ（種類が operation の行）と、その入力画面・確認画面が 1 行ずつ並ぶ。
+  画面を受け取ると、その画面と、その中の入力画面・確認画面（子画面）の行だけにする（子画面を受け取ると、その子画面の行だけ）
+params: [screen]
+# 操作の画面の入力画面・確認画面（子画面）の ID は「操作の画面の ID.input」の形（スキーマ basic-screen）なので、受け取った画面の ID か、その後ろに「.」が続く ID の行にする。
+# 入れ子をたどる形（contains）は、画面を受け取らないときに子画面の行が親の分と 2 回出るので使わない
+rows:
+  match:
+    - node: { id: "SCR-*", schema: basic-screen, bind: s }
+  where:
+    - { of: s, path: id, matches: '$screen(\..+)?' }
 columns:
   - label: 名称
     path: label

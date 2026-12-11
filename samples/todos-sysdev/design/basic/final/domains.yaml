@@ -1,0 +1,11 @@
+# 生成物（basic-domains）: 手で直さず、業務モデルか生成の定義（design/basic/basic-domains.yaml）を直して作り直します（CLI generate）。
+documentId: SYS-basic-domains
+domains:
+  - id: DOM-todo
+    label: TODO
+    description: やることを登録し、着手・中断・完了・中止で進み具合を追う。分類のカテゴリとタグ、やることを分けた作業項目も、ここで扱う
+    entities:
+      - ENT-todo
+      - ENT-category
+      - ENT-tag
+      - ENT-todo-task

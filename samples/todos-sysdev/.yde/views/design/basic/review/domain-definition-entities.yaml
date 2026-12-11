@@ -1,0 +1,23 @@
+# ドメイン定義書の部品: ドメインに入るエンティティを、全体感を読むための少ない列で並べる（詳しい列は entity-definition-list）
+id: domain-definition-entities
+name: "表: ドメインのエンティティ"
+description: >-
+  ドメインに入るエンティティを、名称・区分・親エンティティ（保有の関係）・説明で並べる。
+  ドメインを受け取ると、そのドメインのエンティティだけにする（受け取らなければ、どれかのドメインに入るエンティティの全件）
+params: [domain]
+rows:
+  match:
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+    - edge: { via: entities }
+    - node: { id: "ENT-*", schema: basic-entity-list, bind: e }
+  rowKey: e
+  where:
+    - { of: d, path: id, equals: $domain }
+order: { of: e, path: seq }
+columns:
+  - { label: 名称, path: label }
+  - label: 区分
+    value: { via: entityClass, path: label }
+  - label: 親エンティティ
+    value: { via: parent, path: label }
+  - { label: 説明, path: description }

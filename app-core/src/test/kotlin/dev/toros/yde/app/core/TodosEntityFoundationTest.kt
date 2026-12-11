@@ -131,21 +131,26 @@ class TodosEntityFoundationTest {
             assertEquals(emptyList(), occurrence.path)
             val sections = Views.resolveDocument(sheet, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = occurrence.path)
             assertEquals(
-                listOf("概要", "項目", "操作と、書く項目", "項目 × 操作", "子要素 × 操作（C＝追加する・U＝変える・D＝削除する）", "子要素: {label}", "子要素: {label}"),
+                listOf("概要", "項目", "ネストした項目（配列の要素の項目）", "操作と、書く項目", "項目 × 操作", "子要素 × 操作（C＝追加する・U＝変える・D＝削除する）", "子要素: {label}", "子要素: {label}",
+                    "確認用: 概要", "確認用: 項目（根拠つき）", "確認用: 操作（書く項目の ID）"),
                 sections.map { it.section.label },
             )
             sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }
             // 表はどれも、このエンティティの id を受け取る値にして解く
-            sections.subList(1, 5).forEach { assertEquals(mapOf<String, Any?>("entity" to id), it.gridParams, it.section.label) }
+            (sections.subList(1, 6) + sections.subList(8, 11)).forEach { assertEquals(mapOf<String, Any?>("entity" to id), it.gridParams, it.section.label) }
             val items = list(entity, "items")
             assertEquals(items.map { it["id"] }, assertNotNull(sections[1].gridRows).map { it.id }, "項目は確定項目の順")
-            assertEquals(list(entity, "operations").map { it["id"] }, assertNotNull(sections[2].gridRows).map { it.id })
-            assertEquals(items.map { it["id"] }, assertNotNull(sections[3].gridRows).map { it.id })
-            assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, assertNotNull(sections[4].gridRows).map { it.id }, "子要素は配列の項目")
+            assertEquals(list(entity, "operations").map { it["id"] }, assertNotNull(sections[3].gridRows).map { it.id })
+            assertEquals(items.map { it["id"] }, assertNotNull(sections[4].gridRows).map { it.id })
+            assertEquals(items.filter { it["base"] == "array" }.map { it["id"] }, assertNotNull(sections[5].gridRows).map { it.id }, "子要素は配列の項目")
+            // 確認用の表も、このエンティティの分（概要は 1 行、根拠つきの項目と書く項目の ID は、確定項目の項目と操作）
+            assertEquals(listOf(id), assertNotNull(sections[8].gridRows).map { it.id })
+            assertEquals(items.map { it["id"] }, assertNotNull(sections[9].gridRows).map { it.id })
+            assertEquals(list(entity, "operations").map { it["id"] }, assertNotNull(sections[10].gridRows).map { it.id })
             // 子要素ごとのグループ: 配列の中に項目を持つ子要素と、子がエンティティの子要素に分かれ、その子要素を根にして表を解く
             val inline = items.filter { (it["item"] as? Map<*, *>)?.get("fields") != null }
             val nested = items.filter { (it["item"] as? Map<*, *>)?.get("entity") != null }
-            val inlineGroups = assertNotNull(sections[5].groups)
+            val inlineGroups = assertNotNull(sections[6].groups)
             assertEquals(inline.map { it["id"] }, inlineGroups.map { it.id })
             assertEquals(inline.map { "子要素: ${it["label"]}" }, inlineGroups.map { it.label })
             inlineGroups.forEach { g ->
@@ -153,7 +158,7 @@ class TodosEntityFoundationTest {
                 val fields = list(inline.single { it["id"] == g.id }["item"] as Map<*, *>, "fields").map { it["id"] }
                 g.sections.forEach { assertEquals(fields, assertNotNull(it.gridRows).map { r -> r.id }, "${g.id} ${it.section.label}") }
             }
-            val nestedGroups = assertNotNull(sections[6].groups)
+            val nestedGroups = assertNotNull(sections[7].groups)
             assertEquals(nested.map { it["id"] }, nestedGroups.map { it.id })
             nestedGroups.forEach { g ->
                 val child = (nested.single { it["id"] == g.id }["item"] as Map<*, *>)["entity"]
@@ -165,8 +170,8 @@ class TodosEntityFoundationTest {
         // TODO の個票には、コメント一覧・状態の履歴（配列の中の項目）と、作業項目（子のエンティティ）のグループが出る
         val todoSheet = assertNotNull(catalog.elementViewFor("ENT-todo", ws.index.occurrences("ENT-todo")))
         val todoSections = Views.resolveDocument(todoSheet.first, todoSheet.second.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = todoSheet.second.path)
-        assertEquals(listOf("子要素: コメント一覧", "子要素: 状態の履歴"), todoSections[5].groups?.map { it.label })
-        assertEquals(listOf("子要素: 作業項目"), todoSections[6].groups?.map { it.label })
+        assertEquals(listOf("子要素: コメント一覧", "子要素: 状態の履歴"), todoSections[6].groups?.map { it.label })
+        assertEquals(listOf("子要素: 作業項目"), todoSections[7].groups?.map { it.label })
         // レビュー用の表は、値を読みやすい言葉に直すだけ（型は名前・必須は ●・書く項目は名称）
         val title = rows(ws, "entity-definition-review-items", "ENT-todo").single { it.id == "FLD-todo.title" }
         assertEquals("一行の文", value(title, "型"))
@@ -543,6 +548,10 @@ class TodosEntityFoundationTest {
                       - {key: name, label: ラベル名, type: common#一行の文, role: title, required: true}
         """.trimIndent() + "\n")
         decide(dir, listOf("{id: BDEC-label, target: ENT-label, set: {entityClass: CLS-master}, reason: 検査}"))
+        // 足したエンティティは、どれか 1 つのドメインに入れる（どのドメインにも入らないと、basic-domains の検査で止まる）
+        val policiesFile = dir.resolve(TodosSysdevFiles.POLICIES)
+        val policiesText = Files.readString(policiesFile)
+        Files.writeString(policiesFile, TodosSysdevFiles.withDomainEntities(policiesText, listOf("ENT-label")))
         val session = WorkspaceSession(FileSystemDocumentStore(dir))
         val added = Generators.plan(session, setOf("basic-final"))
         assertEquals(emptyList(), added.errors)
@@ -570,6 +579,7 @@ class TodosEntityFoundationTest {
         // 業務モデルからエンティティ型を削除すると、そのファイルを削除し、seq を元に戻す計画になる
         Files.delete(schema)
         decide(dir, emptyList())
+        Files.writeString(policiesFile, policiesText)
         val fresh = WorkspaceSession(FileSystemDocumentStore(dir))
         val removed = Generators.plan(fresh, setOf("basic-final"))
         assertEquals(emptyList(), removed.errors)
@@ -591,15 +601,18 @@ class TodosEntityFoundationTest {
         assertEquals(setOf("basic-document-input-gate"), closure("basic-types"))
         assertEquals(setOf("basic-document-input-gate"), closure("basic-classes"))
         assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes"), closure("basic-entities"))
-        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities"), closure("basic-final"), "確定の後に検証する（3 本は basic-final に依存しない）")
-        for (id in listOf("basic-types", "basic-classes", "basic-entities", "basic-final", "basic-document-input-gate")) {
+        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities"), closure("basic-domains"), "ドメインは、確定したエンティティと照合する")
+        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities", "basic-domains"), closure("basic-final"), "確定の後に検証する（4 本は basic-final に依存しない）")
+        for (id in listOf("basic-types", "basic-classes", "basic-entities", "basic-domains", "basic-final", "basic-document-input-gate")) {
             val text = Files.readString(root.resolve(TodosSysdevFiles.definition(root, "transforms", id)))
             val views = Regex("""\${'$'}view: (\S+)""").findAll(text).map { it.groupValues[1] }.toSet() +
                 (if (definitions.getValue(id).uses.isEmpty()) emptySet() else Regex("""\${'$'}view: (\S+)""")
                     .findAll(Files.readString(root.resolve(TodosSysdevFiles.definition(root, "transforms", "lib-basic-values")))).map { it.groupValues[1] }.toSet())
             // 読むビューは、人が書く入力（個別のオーバーライド BDEC-・方式の指定 SPC-・追加 ADD-。1 件ずつと、ファイル全体。
-            // 入力のフォルダにある、読まれないファイル＝basic-unread-inputs も、人が置いたファイル）と、確定したレコード（ENT-・TYP-・CLS-）だけ
+            // 入力のフォルダにある、読まれないファイル＝basic-unread-inputs も、人が置いたファイル。ドメイン DOM- の入力＝basic-domains-input）と、
+            // 確定したレコード（ENT-・TYP-・CLS-・DOM-）だけ
             val allowed = setOf("basic-decisions-input", "basic-specifications-input", "basic-additions-input", "system-classes-input",
+                "basic-domains-input", "system-domains-input",
                 "basic-model-entities", "basic-model-types", "basic-decisions", "basic-policies", "basic-unread-inputs")
             assertTrue(allowed.containsAll(views), "$id: ${views - allowed}")
         }
@@ -612,12 +625,13 @@ class TodosEntityFoundationTest {
         assertEquals(setOf("entities", "types", "states", "actions"), concepts("basic-entities"))
         assertEquals(emptySet(), concepts("basic-classes"))
         assertEquals(emptySet(), concepts("basic-final"))
+        assertEquals(emptySet(), concepts("basic-domains"))
         assertEquals(listOf("basic-values"), lineage.getValue("basic-types")["uses"])
         assertEquals(listOf("basic-values", "basic-choices", "basic-attributes"), lineage.getValue("basic-entities")["uses"])
-        // 確定の後の検証までの部分生成の計画は、この 5 本だけ（中間ファイルを作る定義は無い）
+        // 確定の後の検証までの部分生成の計画は、この 6 本だけ（中間ファイルを作る定義は無い）
         val plan = Generators.plan(session, setOf("basic-final"))
         assertEquals(emptyList(), plan.errors)
-        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities", "basic-final"), plan.outputs.map { it.generator }.toSet())
+        assertEquals(setOf("basic-document-input-gate", "basic-types", "basic-classes", "basic-entities", "basic-domains", "basic-final"), plan.outputs.map { it.generator }.toSet())
         // 古い多段のパイプラインの中間ファイル（derived/ と、composed/ の候補・変更の記録・解決し直した業務モデル）は無い
         assertTrue(Files.notExists(root.resolve("design/basic/derived")))
         assertEquals(listOf("input-check.yaml", "review.yaml"), Files.list(root.resolve("design/basic/composed")).use { paths -> paths.map { it.fileName.toString() }.sorted().toList() })
@@ -625,7 +639,7 @@ class TodosEntityFoundationTest {
         val checked = doc(root, "design/basic/composed/review.yaml")
         assertEquals(setOf("id", "status", "validated"), checked.keys)
         // エンティティは 1 エンティティ 1 ファイル。並びは seq（業務モデルでの並び順）で、ファイルの名前の順（todo-task が todo より先）ではない
-        assertEquals(listOf("category", "tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile) + listOf("design/basic/final/types.yaml", "design/basic/final/classes.yaml"), checked["validated"])
+        assertEquals(listOf("category", "tag", "todo", "todo-task").map(TodosSysdevFiles::entityFile) + listOf("design/basic/final/types.yaml", "design/basic/final/classes.yaml", "design/basic/final/domains.yaml"), checked["validated"])
         assertEquals(listOf("01" to "ENT-category", "02" to "ENT-tag", "03" to "ENT-todo", "04" to "ENT-todo-task"), TodosSysdevFiles.entities(root).map { it["seq"] to it["id"] })
         assertTrue(Files.notExists(root.resolve("design/basic/final/entities.yaml")), "全エンティティの 1 ファイルは無い")
     }
