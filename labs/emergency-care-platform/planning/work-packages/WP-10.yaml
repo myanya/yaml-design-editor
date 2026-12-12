@@ -20,8 +20,8 @@ kind: phase
 parent: WP-G1
 order: 10
 breakdown: provisional
-summary: 156末端仕様と画面・入力・ERの対応を管理。別紙1（130条件・57業務行・55説明）、別紙2（41項目）、別紙5（43項目）を初回照合。報告書は1〜11ページ55項目、12〜19ページ74項目、43〜49ページ59項目を初回照合した。現行・目的・過去記録・将来案を区別し、20〜42ページと仕様書案の残る箇所、未指定条件・外部基準の合意は継続中。
-nextAction: WP-20-14で報告書20〜22ページの実証業務・端末条件、WP-20-15で23〜30ページの効果測定、WP-20-16で31〜42ページのアンケートを照合する。仕様書案の残る章・表・図注、未指定条件と外部基準の採用合意も継続する。
+summary: 156末端仕様と画面・入力・ERの対応を管理。別紙1（130条件・57業務行・55説明）、別紙2（41項目）、別紙5（43項目）を初回照合。報告書は1〜11ページ55項目、12〜19ページ74項目、20〜22ページ40項目、43〜49ページ59項目を初回照合した。現行・目的・過去記録・将来案を区別し、23〜42ページと仕様書案の残る箇所、未指定条件・外部基準の合意は継続中。
+nextAction: WP-20-15で報告書23〜30ページの効果測定、WP-20-16で31〜42ページのアンケートを照合する。仕様書案の残る章・表・図注、未指定条件と外部基準の採用合意も継続する。
 evidence:
 - assurance/decisions/DEC-29.yaml
 - output/flow-audit.md
@@ -30,4 +30,6 @@ evidence:
 - assurance/decisions/DEC-33.yaml
 - assurance/decisions/DEC-35.yaml
 - assurance/decisions/DEC-36.yaml
+- assurance/decisions/DEC-37.yaml
+- output/report-operation.md
 references: []

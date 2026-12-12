@@ -1,0 +1,18 @@
+id: RA-P21-04
+title: 色・点線枠・番号の凡例
+pdfPage: 21
+order: 4
+source: FR-REPORT-P21-04
+location: 第3章 3-3-2 PDF21ページ 図の上の凡例
+part: 図の上の凡例
+kind: context
+excerpt: 消防・医療機関による業務／PF導入効果が期待される業務／将来的なPF機能拡張によりPF導入効果が期待される業務／No 前頁吹き出し内の番号に対応
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 画像で灰色の業務、薄緑の効果対象、緑の点線枠の将来拡張を区別した。①〜④は20ページの吹き出し番号。枠と色は業務の実施済み・適合判定の状態ではない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

@@ -1,0 +1,19 @@
+id: RA-P21-02
+title: 今回の効率化の対象範囲
+pdfPage: 21
+order: 2
+source: FR-REPORT-P21-02
+location: 第3章 3-3-2 PDF21ページ 上段本文 前半
+part: 上段本文 前半
+kind: objective
+excerpt: 本実証においては「救急隊によるプラットフォームへの患者情報登録から医療機関による受入承諾までの一連の業務」にて業務効率化が期待されます。
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R81
+proposalGroup: []
+decisions: []
+interpretation: 今回の期待範囲は登録から受入承諾まで。搬送完了・病院収容・入院帰宅までの効率化達成と読み替えない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

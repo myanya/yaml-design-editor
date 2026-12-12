@@ -1,0 +1,27 @@
+id: report-operation-dashboard
+name: 報告書の実証業務・端末条件の点検
+kind: dashboard
+default: false
+description: 第3章20〜22ページの40項目。現行6・目的8・将来4・事業記録9・参考13。電話合意と確定、今回の期待と将来連携、端末の過去記録を分ける。23〜42ページは継続中。
+sections:
+- id: specifications
+  label: 現行6項目・既存4仕様の7対応
+  view: report-operation-specifications
+- id: objectives
+  label: 今回の目的・期待効果
+  view: report-operation-objectives
+- id: future
+  label: 未採用の将来連携
+  view: report-operation-future
+- id: flow-context
+  label: 業務例の凡例・レーンと周辺業務
+  view: report-operation-flow-context
+- id: devices
+  label: 実証時の端末貸与・設定（現在の実績ではない）
+  view: report-operation-devices
+- id: comparisons
+  label: 比較先の現在の判定（採用とは別）
+  view: report-operation-comparisons
+- id: audits
+  label: 20〜22ページの全40項目
+  view: report-operation-audits

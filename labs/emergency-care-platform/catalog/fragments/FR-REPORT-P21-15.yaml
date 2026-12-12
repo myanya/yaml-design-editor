@@ -1,0 +1,11 @@
+id: FR-REPORT-P21-15
+title: 電子カルテへの将来連携
+source: SRC-01
+pdfPage: 21
+printedPage: '21'
+location: 第3章 3-3-2 PDF21ページ ToBe 医療機関レーン 緑の点線枠
+disposition: future
+review: reviewed
+reason: 緑の点線枠と下の将来拡張の注記が示す未採用の連携案。現状の手書きメモ転記と区別し、接続先・方式・送信項目・権限はこの図から確定しない。
+excerpt: 電子カルテ作成（PFから電子カルテへの情報連携）
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。

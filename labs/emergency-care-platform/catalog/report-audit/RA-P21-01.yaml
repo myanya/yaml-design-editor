@@ -1,0 +1,18 @@
+id: RA-P21-01
+title: 業務効果のフロー図の範囲
+pdfPage: 21
+order: 1
+source: FR-REPORT-P21-01
+location: 第3章 3-3-2 PDF21ページ 見出し・右上の実証ステップ
+part: 見出し・右上の実証ステップ
+kind: context
+excerpt: 3-3-2．実証の実施／プラットフォーム導入効果が期待される業務
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 導入効果の期待を説明する比較図。AsIsとToBe（案）の同じ業務名は別の出現として読み、図全体を採用済み仕様・実行可能なLifecycleへ変換しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

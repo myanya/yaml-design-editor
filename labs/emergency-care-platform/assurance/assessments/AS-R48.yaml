@@ -9,7 +9,7 @@ model:
 - update-hospital-user
 - delete-hospital-user
 evidence:
-- RUN-YAML-24
+- RUN-YAML-25
 gaps:
 - GAP-01
 - GAP-11

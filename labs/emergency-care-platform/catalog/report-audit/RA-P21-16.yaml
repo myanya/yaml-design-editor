@@ -1,0 +1,19 @@
+id: RA-P21-16
+title: 消防OAへの将来連携
+pdfPage: 21
+order: 16
+source: FR-REPORT-P21-16
+location: 第3章 3-3-2 PDF21ページ ToBe 消防機関レーン 緑の点線枠
+part: ToBe 消防機関レーン 緑の点線枠
+kind: future
+excerpt: PFから消防OAへの情報連携
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 緑の点線枠の将来拡張。活動記録登録から帰署に続く案の位置を保持するが、外部APIや患者データ送信を実装・採用済みとは扱わない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

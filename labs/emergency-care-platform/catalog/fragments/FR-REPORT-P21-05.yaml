@@ -1,0 +1,11 @@
+id: FR-REPORT-P21-05
+title: 業務フローは一例という限定
+source: SRC-01
+pdfPage: 21
+printedPage: '21'
+location: 第3章 3-3-2 PDF21ページ 図の左上 注記
+disposition: reference
+review: reviewed
+reason: すべての消防機関・医療機関に対する唯一の手順ではない。図の矢印を網羅的な例外・競合・必須順序の仕様として補完しない。
+excerpt: ※本頁の業務フローは一例
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。

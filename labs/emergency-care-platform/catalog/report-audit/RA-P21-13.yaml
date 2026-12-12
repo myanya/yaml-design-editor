@@ -1,0 +1,19 @@
+id: RA-P21-13
+title: 案に併記された救急隊の周辺業務
+pdfPage: 21
+order: 13
+source: FR-REPORT-P21-13
+location: 第3章 3-3-2 PDF21ページ ToBe 消防機関レーン 灰色の周辺ノード
+part: ToBe 消防機関レーン 灰色の周辺ノード
+kind: context
+excerpt: 搬送票への患者情報の記録／搬送／病院収容・搬送票作成／帰署
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R151
+proposalGroup: []
+decisions: []
+interpretation: 薄緑の①②と区別する周辺業務。受入承諾から搬送へ上向きの矢印、収容から医療機関の引継ぎへ下向きの矢印を保持し、搬送開始や帰署の自動操作を追加しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

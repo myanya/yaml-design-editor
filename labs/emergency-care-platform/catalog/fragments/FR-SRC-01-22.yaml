@@ -5,5 +5,5 @@ pdfPage: 22
 printedPage: '22'
 location: SRC-01 PDF 22ページ 実証準備・実績・データ分析
 disposition: reference
-review: inventory
-reason: 実証の背景・結果・意見と将来案。現行の必須仕様へ自動昇格させない。細目の読み合わせを継続する。
+review: reviewed
+reason: DEC-37でPDF22ページの本文・図表・注記を初回照合。細目はcatalog/report-auditの同ページの項目へ分割。採用対応と目的・将来案・過去記録・文脈を区別する。

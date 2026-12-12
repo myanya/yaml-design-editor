@@ -1,0 +1,20 @@
+id: RA-P21-11
+title: 今回の効果対象③ 患者情報確認
+pdfPage: 21
+order: 11
+source: FR-REPORT-P21-11
+location: 第3章 3-3-2 PDF21ページ ToBe 医療機関レーン 薄緑の③
+part: ToBe 医療機関レーン 薄緑の③
+kind: objective
+excerpt: ③ 患者情報確認（PF含）
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R104
+- SPEC-R107
+proposalGroup: []
+decisions: []
+interpretation: 20ページ③と対応。PFも用いる確認業務への期待であり、専用画面や添付画像参照の実装の充足を示さない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

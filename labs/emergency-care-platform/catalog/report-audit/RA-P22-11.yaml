@@ -1,0 +1,18 @@
+id: RA-P22-11
+title: 写真と貸与物一覧の番号対応
+pdfPage: 22
+order: 11
+source: FR-REPORT-P22-11
+location: 第3章 3-3-2 PDF22ページ 二つの実物写真の①②③と表の番号
+part: 二つの実物写真の①②③と表の番号
+kind: context
+excerpt: ①／②／③
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 両機種の写真の①は端末、②はケース、③は充電器・ケーブルに対応する。番号は物品数や業務の操作順序ではない。写真は出典内で参照し、実データの添付画像として複写しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

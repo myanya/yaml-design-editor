@@ -1,0 +1,19 @@
+id: RA-P20-06
+title: 架電による照会を維持する
+pdfPage: 20
+order: 6
+source: FR-REPORT-P20-06
+location: 第3章 3-3-2 PDF20ページ 中央 吹き出し②・受入照会の矢印
+part: 中央 吹き出し②・受入照会の矢印
+kind: current
+excerpt: ②架電による受入照会／あくまでも架電による受入照会を実施し、システムを介して患者情報を共有
+disposition: mapped
+specifications:
+- SPEC-R07
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 矢印は救急隊から医療機関への受入照会。情報共有は電話合意を代替しない。自動架電や自動搬送先選定を要求する記載ではない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

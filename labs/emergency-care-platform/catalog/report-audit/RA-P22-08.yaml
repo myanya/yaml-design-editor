@@ -1,0 +1,18 @@
+id: RA-P22-08
+title: 貸与物③ 充電器と端子
+pdfPage: 22
+order: 8
+source: FR-REPORT-P22-08
+location: 第3章 3-3-2 PDF22ページ 貸与物一覧 ③ 項目・備考
+part: 貸与物一覧 ③ 項目・備考
+kind: project
+excerpt: ③ 充電アダプタ・ケーブル／充電ケーブルの端子規格は、Lightning端子
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 過去の貸与物の端子規格。業務アプリの対応端末や全機種の接続要件へ一般化しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

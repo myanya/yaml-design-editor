@@ -1,0 +1,11 @@
+id: FR-REPORT-P21-17
+title: 案にあるPFへの活動記録登録
+source: SRC-01
+pdfPage: 21
+printedPage: '21'
+location: 第3章 3-3-2 PDF21ページ ToBe 消防機関レーン 病院収容後の通常枠
+disposition: reference
+review: reviewed
+reason: PFから消防OAへの点線枠に先行する通常枠のノード。図中の通常枠を今回の効果対象の薄緑と取り違えない。案の周辺業務として保持し、活動記録の入力仕様や画面を補完しない。
+excerpt: PFへの活動記録登録
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。

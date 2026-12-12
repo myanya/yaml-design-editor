@@ -1,0 +1,19 @@
+id: RA-P21-18
+title: 今回の効率化対象を示す図注
+pdfPage: 21
+order: 18
+source: FR-REPORT-P21-18
+location: 第3章 3-3-2 PDF21ページ 下部 左の注記・薄緑の①〜④への指示線
+part: 下部 左の注記・薄緑の①〜④への指示線
+kind: objective
+excerpt: 本実証において、プラットフォーム導入による効率化が期待される搬送調整業務
+disposition: context
+specifications: []
+relatedSpecifications:
+- SPEC-R81
+proposalGroup: []
+decisions: []
+interpretation: 指示線は①〜④を囲む今回の効果対象へつながる。効果測定値・実績とは分け、将来の点線枠への説明と混ぜない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

@@ -1,0 +1,19 @@
+id: RA-P21-19
+title: 将来の効果対象を示す図注
+pdfPage: 21
+order: 19
+source: FR-REPORT-P21-19
+location: 第3章 3-3-2 PDF21ページ 下部 右の注記・二つの点線枠への指示線
+part: 下部 右の注記・二つの点線枠への指示線
+kind: future
+excerpt: 将来的なプラットフォームの機能拡張により、プラットフォーム導入効果が期待される業務
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 指示線の接続先は電子カルテ連携と消防OA連携の点線枠。矢印を現在の送信処理や導入効果の達成証跡と扱わない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

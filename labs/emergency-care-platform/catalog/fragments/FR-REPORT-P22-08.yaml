@@ -1,0 +1,11 @@
+id: FR-REPORT-P22-08
+title: 貸与物③ 充電器と端子
+source: SRC-01
+pdfPage: 22
+printedPage: '22'
+location: 第3章 3-3-2 PDF22ページ 貸与物一覧 ③ 項目・備考
+disposition: reference
+review: reviewed
+reason: 過去の貸与物の端子規格。業務アプリの対応端末や全機種の接続要件へ一般化しない。
+excerpt: ③ 充電アダプタ・ケーブル／充電ケーブルの端子規格は、Lightning端子
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。

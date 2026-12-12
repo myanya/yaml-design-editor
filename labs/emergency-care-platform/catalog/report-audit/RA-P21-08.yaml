@@ -1,0 +1,18 @@
+id: RA-P21-08
+title: PF使用なしの医療機関の業務例
+pdfPage: 21
+order: 8
+source: FR-REPORT-P21-08
+location: 第3章 3-3-2 PDF21ページ AsIs 医療機関レーン 左から右
+part: AsIs 医療機関レーン 左から右
+kind: context
+excerpt: 患者情報確認／受入承諾／電子カルテ作成（手書きメモから電子カルテへの転記）／患者の受入準備／患者の引継ぎ・搬送票受領／患者の処置／入院・帰宅
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: PF使用なしの比較用の並び。手書きメモの義務や、電子カルテ機能の実装要件と扱わない。受入承諾から救急隊の搬送、病院収容から引継ぎへの矢印はレーン間の業務上の接点。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

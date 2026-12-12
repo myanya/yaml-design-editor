@@ -1,0 +1,11 @@
+id: FR-REPORT-P21-07
+title: PF使用なしの救急隊の業務例
+source: SRC-01
+pdfPage: 21
+printedPage: '21'
+location: 第3章 3-3-2 PDF21ページ AsIs 消防機関レーン 左から右
+disposition: reference
+review: reviewed
+reason: PF使用なしの比較用の並び。PFの新規機能・現在の採用済み業務制約にしない。救急隊レーンの実搬送と収容後の事務を分けて保持する。
+excerpt: 搬送票への患者情報の記録／受入照会／搬送／病院収容・搬送票作成／帰署／消防OAへの活動記録登録
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。

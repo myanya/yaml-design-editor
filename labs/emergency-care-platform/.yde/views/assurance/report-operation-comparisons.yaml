@@ -1,0 +1,64 @@
+id: report-operation-comparisons
+name: 目的・過去記録との比較先の現在の判定
+description: 第3章20〜22ページの40項目。現行6・目的8・将来4・事業記録9・参考13。電話合意と確定、今回の期待と将来連携、端末の過去記録を分ける。23〜42ページは継続中。
+rows:
+  match:
+  - node:
+      entity: report-audit
+      bind: c
+  - edge:
+      relation: report-audit-comparison
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+  where:
+  - of: c
+    path: review
+    equals: DEC-37
+columns:
+- label: 報告書の監査項目
+  of: c
+  path: id
+- label: PDFページ
+  of: c
+  path: pdfPage
+- label: 原文の抜粋
+  of: c
+  path: excerpt
+- label: 処置
+  of: c
+  path: disposition
+- label: 報告書の出典
+  of: c
+  path: source
+- label: 対応理由
+  of: c
+  path: interpretation
+- label: 判断待ち
+  of: c
+  path: decisions
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

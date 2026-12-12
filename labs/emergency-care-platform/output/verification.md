@@ -25,6 +25,7 @@
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
 | TEST-REPORT-AUDIT 報告書第4章の現状・将来案・観察と再認証条件 | 16 | 59項目の取り込み区分、左右と出典、比較参照と現行対応、未採用案の隔離、未実行の認証条件、逆引きと一覧生成を検査する。意味的網羅・実認証・報告書全体の受入を証明しない。 |
 | TEST-REPORT-FOUNDATION 報告書の目的・実施条件と現行仕様の区別 | 15 | 冒頭・第1/2章の55項目、6種類の用途、既存7仕様の判定、逆引きと生成を確認する。期待効果・過去の日程/体制から実績・現行仕様への昇格を拒否する。資料全体の意味的網羅や実運用の受入を証明しない。 |
+| TEST-REPORT-OPERATION 報告書の実証業務・端末条件と現在の実現の区別 | 17 | 20〜22ページの40項目、現行6項目と既存4仕様の7対応、凡例/将来連携/過去の端末記録の保持、逆引き・7区画・一覧生成と誤転用の拒否を確認する。実通話・認可・MDM・効率化の実現を証明しない。 |
 | TEST-REPORT-PREPARATION 報告書の地域選定・開始準備と現在の仕様判定の区別 | 17 | 12〜19ページの74項目、現行3項目と既存5仕様、候補条件/実績/原記号の保持、未実行の維持、逆引き・7区画・一覧生成と誤った転用の拒否を検査する。実証・訓練の実施や全資料の意味的網羅は証明しない。 |
 | TEST-SCREEN-CONTRACTS 画面の表示・遷移・データ段階の対応 | 13 | 17画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。 |
 | TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 13 | 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。 |
@@ -384,6 +385,23 @@
 | [CHECK-RF-013 過去の実施時期の抜粋を改変して出典と食い違う誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
 | [CHECK-RF-014 過去の事業記録へ実行済み欄を追加する誤りを拒否](../assurance/tests/suites/report-foundation.yaml) | validate | 2 | — | — |
 | [CHECK-RF-015 負例を復元し元の整合を再確認](../assurance/tests/suites/report-foundation.yaml) | validate | 3 | — | — |
+| [CHECK-RO-001 40項目・出典・対応・具体作業の整合](../assurance/tests/suites/report-operation.yaml) | validate | 3 | — | — |
+| [CHECK-RO-002 全40項目と現行・目的・将来・事業記録・参考の内訳](../assurance/tests/suites/report-operation.yaml) | view | 2 | — | — |
+| [CHECK-RO-003 電話合意・押下・個人情報表示は既存4仕様の7対応](../assurance/tests/suites/report-operation.yaml) | view | 1 | — | — |
+| [CHECK-RO-004 期待効果8項目を達成実績へ昇格しない](../assurance/tests/suites/report-operation.yaml) | view | 2 | — | — |
+| [CHECK-RO-005 電子カルテ・消防OAなど将来4項目は未採用の目録に保持](../assurance/tests/suites/report-operation.yaml) | view | 5 | — | — |
+| [CHECK-RO-006 凡例・一例・レーン・通常枠の活動記録を文脈として保持](../assurance/tests/suites/report-operation.yaml) | view | 4 | — | — |
+| [CHECK-RO-007 1隊/1院の貸与数・機種・付属品・脚注を過去記録で保持](../assurance/tests/suites/report-operation.yaml) | view | 3 | — | — |
+| [CHECK-RO-008 過去の設定/MDM導入の比較先は未充足・未実行](../assurance/tests/suites/report-operation.yaml) | view | 1 | — | — |
+| [CHECK-RO-009 電話合意仕様の現行根拠と期待・過去記録を別の欄から逆引き](../assurance/tests/suites/report-operation.yaml) | view | 1 | — | — |
+| [CHECK-RO-010 点検ダッシュボードの7区画を解決](../assurance/tests/suites/report-operation.yaml) | view | 2 | — | — |
+| [CHECK-RO-011 YDEのレポート生成と保存済み一覧が一致](../assurance/tests/suites/report-operation.yaml) | report | 1 | — | — |
+| [CHECK-RO-012 将来連携を現行仕様へ誤対応する変更を拒否](../assurance/tests/suites/report-operation.yaml) | validate | 2 | — | — |
+| [CHECK-RO-013 過去のMDM導入を現在の実行済みへ変える誤りを拒否](../assurance/tests/suites/report-operation.yaml) | validate | 2 | — | — |
+| [CHECK-RO-014 効果対象④を現行の充足根拠へ昇格する誤りを拒否](../assurance/tests/suites/report-operation.yaml) | validate | 2 | — | — |
+| [CHECK-RO-015 電話合意後の押下条件を落とす転記の食い違いを拒否](../assurance/tests/suites/report-operation.yaml) | validate | 2 | — | — |
+| [CHECK-RO-016 貸与数の対象単位を同時接続上限へ書き換える誤りを拒否](../assurance/tests/suites/report-operation.yaml) | validate | 2 | — | — |
+| [CHECK-RO-017 負例の復元後に台帳整合を確認](../assurance/tests/suites/report-operation.yaml) | validate | 3 | — | — |
 | [CHECK-RP-001 台帳・出典・対応・具体作業の整合を確認](../assurance/tests/suites/report-preparation.yaml) | validate | 3 | — | — |
 | [CHECK-RP-002 12〜19ページの全74項目と4種類を保持](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
 | [CHECK-RP-003 設計の目標13項目を達成実績から分ける](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |

@@ -166,6 +166,9 @@ steps:
     - FA-P02-04
     - FA-P03-04
     - RA-P14-09
+    - RA-P20-07
+    - RA-P20-10
+    - RA-P21-11
 - id: CHECK-SC-004
   title: 一つの原画面から調整中と自院確定後の両契約を逆引き
   source: assurance/tests/suites/screen-contracts.yaml

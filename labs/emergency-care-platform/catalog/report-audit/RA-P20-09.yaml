@@ -1,0 +1,19 @@
+id: RA-P20-09
+title: 確定後の氏名と生年月日の表示
+pdfPage: 20
+order: 9
+source: FR-REPORT-P20-09
+location: 第3章 3-3-2 PDF20ページ 医療機関側 吹き出し④ 後半
+part: 医療機関側 吹き出し④ 後半
+kind: current
+excerpt: 患者の個人情報(氏名、生年月日)が表示
+disposition: mapped
+specifications:
+- SPEC-R105
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 同じ吹き出し前半の電話合意と確定押下を前提とする表示。抜粋だけを独立させて無条件表示にしない。R105と上段本文を合わせて読む。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

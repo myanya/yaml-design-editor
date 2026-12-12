@@ -1,0 +1,11 @@
+id: FR-REPORT-P21-14
+title: 案に併記された医療機関の周辺業務
+source: SRC-01
+pdfPage: 21
+printedPage: '21'
+location: 第3章 3-3-2 PDF21ページ ToBe 医療機関レーン 灰色の周辺ノード
+disposition: reference
+review: reviewed
+reason: 薄緑の③④や点線枠の連携と分ける実業務の文脈。医療判断・処置・入院帰宅をYDEの状態や自動業務へ取り込まない。
+excerpt: 患者の受入準備／患者の引継ぎ・搬送票受領／患者の処置／入院・帰宅
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。

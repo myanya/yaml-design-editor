@@ -33,6 +33,7 @@ body: |
   | UX-406 | 現状と将来像の比較参照を採用・評価へ混ぜる | 図の左右・時点・役割と、採用／比較の別関係を保持 |
   | UX-407 | 期待効果・過去の工程・支援関係を実績や権限へ転用する | 事業情報の用途と時点を保持し、現在の計画・認可・証跡と分離 |
   | UX-409 | 地域選定の目安・参考人口・採択数を業務制約へ転用する | 数量の対象・単位・概数と条件／実績の用途を保持 |
+  | UX-410 | 同じToBe図の効果対象・周辺業務・将来連携を一括分類する | 凡例・枠・指示線・番号対応と局所的な適用範囲を保持 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -715,3 +716,42 @@ body: |
 
   現物: [自治体の目安](../labs/emergency-care-platform/catalog/report-audit/RA-P15-03.yaml)、[人口条件](../labs/emergency-care-platform/catalog/report-audit/RA-P15-05.yaml)、
   [参加実績](../labs/emergency-care-platform/catalog/report-audit/RA-P16-01.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-36.yaml)。
+
+
+  #### 25. 図の凡例と注記の局所的な適用範囲を保持する（UX-410）
+
+  困った入力: 報告書21ページのToBe（案）には、薄緑の①〜④、灰色の周辺業務、緑の点線枠の電子カルテ/消防OA連携が同居する。①〜④は20ページの吹き出しと対応する。ToBeという見出しだけですべてを未採用の将来案にしたり、PF使用ありを根拠にすべてを現行機能にしたくない。
+
+  提案API（疑似コード。凡例の意味と採否はレビューで指定する）:
+
+  ```python
+  figure = ReportFigure(page=21, scope="ToBe（案）", note="本頁の業務フローは一例")
+  effect = figure.occurrence(lane="医療機関", label="受入承諾",
+      legend="薄緑・今回の効果対象", callout="④", corresponds_to=(20, "④"))
+  effect.keep_as("objective", compare=[spec("SPEC-R07")])
+  future = figure.occurrence(lane="医療機関", label="電子カルテ作成",
+      legend="緑の点線枠・将来の拡張", note_at="下部右の注記")
+  future.keep_as("future", group=spec("SPEC-FUTURE-01"))
+  ```
+
+  通常YAMLの出力例（既存欄へ位置・凡例の意味を保持。他の必須項目は省略）:
+
+  ```yaml
+  id: RA-P21-15
+  part: ToBe 医療機関レーン 緑の点線枠
+  kind: future
+  excerpt: 電子カルテ作成（PFから電子カルテへの情報連携）
+  disposition: future
+  specifications: []
+  relatedSpecifications: []
+  proposalGroup: [SPEC-FUTURE-01]
+  interpretation: 点線枠と下部右の注記が示す未採用の連携案。接続方式や送信項目を補完しない。
+  review: DEC-37
+  ```
+
+  診断したい例: 図全体の見出しをすべての出現へ同じkindとして適用する、AsIsとToBeの同名ノードを統合する、前頁の④との対応を状態遷移番号にする、点線枠だけの将来拡張の注記を周辺の灰色ノードにも適用する、図の矢印からAPIや臨床判断の自動処理を生成する。凡例の語句と見た目を一組で保存し、解釈は明記する。
+
+  完了条件: 図・レーン・出現・凡例・注記の対応先とレビュー根拠を通常YAMLへ出力できる。現行対応・期待・将来案・周辺文脈を別に辿れ、意味の変更には採用判断を要する。凡例の欠落や適用先の競合を診断し、色のOCRやToBeという語だけでは自動分類しない。SDKなしでも既存YDEの検証・逆引き・レポート生成を使える。
+
+  現物: [凡例](../labs/emergency-care-platform/catalog/report-audit/RA-P21-04.yaml)、[効果対象④](../labs/emergency-care-platform/catalog/report-audit/RA-P21-12.yaml)、
+  [電子カルテ連携](../labs/emergency-care-platform/catalog/report-audit/RA-P21-15.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-37.yaml)。

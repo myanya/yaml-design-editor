@@ -1,0 +1,18 @@
+id: RA-P22-02
+title: 救急隊への端末貸与数
+pdfPage: 22
+order: 2
+source: FR-REPORT-P22-02
+location: 第3章 3-3-2 PDF22ページ 上段本文 救急隊側
+part: 上段本文 救急隊側
+kind: project
+excerpt: 各救急隊には1隊につきiPhoneを1台
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 原事業の貸与数と単位を保持する。救急隊の同時利用者数やユーザー登録件数の上限に変換しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

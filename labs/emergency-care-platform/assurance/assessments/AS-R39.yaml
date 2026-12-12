@@ -8,6 +8,6 @@ model:
 - register-case
 - hospital
 evidence:
-- RUN-YAML-24
+- RUN-YAML-25
 gaps: []
 rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-21で確認した。

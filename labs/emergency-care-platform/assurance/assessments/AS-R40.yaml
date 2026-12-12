@@ -8,7 +8,7 @@ model:
 - register-case
 - emergency-team
 evidence:
-- RUN-YAML-24
+- RUN-YAML-25
 gaps:
 - GAP-03
 - GAP-10

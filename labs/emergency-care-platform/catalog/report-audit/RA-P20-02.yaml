@@ -1,0 +1,19 @@
+id: RA-P20-02
+title: 登録後に架電して受入を判断する
+pdfPage: 20
+order: 2
+source: FR-REPORT-P20-02
+location: 第3章 3-3-2 PDF20ページ 上段本文 前半
+part: 上段本文 前半
+kind: current
+excerpt: 救急隊は患者情報をプラットフォームに登録後、医療機関に対して受入照会(架電)を実施し、医療機関はプラットフォーム上の患者情報を確認しながら患者受入を判断します。
+disposition: mapped
+specifications:
+- SPEC-R07
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 電話による合意を残す既存条件の補足根拠。閲覧・自主的な受入可回答だけで確定しない。実通話と臨床判断は人の業務であり、模擬の電話確認申告の成功とは区別する。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

@@ -1,0 +1,18 @@
+id: RA-P21-17
+title: 案にあるPFへの活動記録登録
+pdfPage: 21
+order: 17
+source: FR-REPORT-P21-17
+location: 第3章 3-3-2 PDF21ページ ToBe 消防機関レーン 病院収容後の通常枠
+part: ToBe 消防機関レーン 病院収容後の通常枠
+kind: context
+excerpt: PFへの活動記録登録
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: PFから消防OAへの点線枠に先行する通常枠のノード。図中の通常枠を今回の効果対象の薄緑と取り違えない。案の周辺業務として保持し、活動記録の入力仕様や画面を補完しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

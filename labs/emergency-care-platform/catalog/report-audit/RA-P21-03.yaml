@@ -1,0 +1,19 @@
+id: RA-P21-03
+title: 搬送調整後への将来の機能拡張
+pdfPage: 21
+order: 3
+source: FR-REPORT-P21-03
+location: 第3章 3-3-2 PDF21ページ 上段本文 後半
+part: 上段本文 後半
+kind: future
+excerpt: 将来的には、搬送調整後の業務においてもプラットフォームの機能拡張によりさらなるプラットフォーム導入効果が期待されると考えています。
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 搬送調整後の拡張は将来の期待として未採用で保持。実証時の実装や現行の必須連携へ昇格しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

@@ -1,0 +1,20 @@
+id: RA-P20-07
+title: 患者情報を見ながら受入を判断する
+pdfPage: 20
+order: 7
+source: FR-REPORT-P20-07
+location: 第3章 3-3-2 PDF20ページ 医療機関側 吹き出し③
+part: 医療機関側 吹き出し③
+kind: current
+excerpt: ③患者情報を確認／添付画像や主訴等を確認しながら患者受入を判断
+disposition: mapped
+specifications:
+- SPEC-R104
+relatedSpecifications:
+- SPEC-R107
+proposalGroup: []
+decisions: []
+interpretation: 調整中の患者詳細参照へ対応。添付画像の確認も記載されるが、サムネイルや拡大遷移の細目はこの図だけでは決まらないためSPEC-R107は比較先とする。患者受入の判断を自動化しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

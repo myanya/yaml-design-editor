@@ -4,11 +4,13 @@ kind: task
 parent: WP-20
 order: 2014
 breakdown: defined
-status: planned
+status: done
 owner: Codex
-summary: 報告書PDF20〜22ページの細目照合は未着手。対象ページ・目的・完了条件を具体作業として分離した。
-nextAction: 本文と図表を照合し、原文・処置理由・対応又は比較先・未指定条件をYAMLへ記録する。
-evidence: []
+summary: 報告書20〜22ページの40項目を現行6・目的8・将来4・事業記録9・参考13へ整理。現行6項目は既存4末端仕様への7対応。電話合意→確定登録→個人情報表示の条件、効率化の対象と将来連携、端末・MDMの過去記録を分けた。
+nextAction: WP-20-15で報告書23〜30ページの効果測定、WP-20-16で31〜42ページのアンケートを照合する。仕様書案の残る章・表・図注、未指定条件と外部基準の採用合意も継続する。
+evidence:
+- assurance/decisions/DEC-37.yaml
+- output/report-operation.md
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

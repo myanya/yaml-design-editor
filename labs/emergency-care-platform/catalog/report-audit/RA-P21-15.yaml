@@ -1,0 +1,19 @@
+id: RA-P21-15
+title: 電子カルテへの将来連携
+pdfPage: 21
+order: 15
+source: FR-REPORT-P21-15
+location: 第3章 3-3-2 PDF21ページ ToBe 医療機関レーン 緑の点線枠
+part: ToBe 医療機関レーン 緑の点線枠
+kind: future
+excerpt: 電子カルテ作成（PFから電子カルテへの情報連携）
+disposition: future
+specifications: []
+relatedSpecifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+interpretation: 緑の点線枠と下の将来拡張の注記が示す未採用の連携案。現状の手書きメモ転記と区別し、接続先・方式・送信項目・権限はこの図から確定しない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

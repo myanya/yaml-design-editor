@@ -1,0 +1,18 @@
+id: RA-P21-14
+title: 案に併記された医療機関の周辺業務
+pdfPage: 21
+order: 14
+source: FR-REPORT-P21-14
+location: 第3章 3-3-2 PDF21ページ ToBe 医療機関レーン 灰色の周辺ノード
+part: ToBe 医療機関レーン 灰色の周辺ノード
+kind: context
+excerpt: 患者の受入準備／患者の引継ぎ・搬送票受領／患者の処置／入院・帰宅
+disposition: context
+specifications: []
+relatedSpecifications: []
+proposalGroup: []
+decisions: []
+interpretation: 薄緑の③④や点線枠の連携と分ける実業務の文脈。医療判断・処置・入院帰宅をYDEの状態や自動業務へ取り込まない。
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用変更・効果の達成・実環境での充足には別の判断と証跡を要する。
+review: DEC-37

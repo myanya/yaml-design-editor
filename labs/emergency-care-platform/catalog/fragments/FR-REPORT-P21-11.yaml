@@ -1,0 +1,11 @@
+id: FR-REPORT-P21-11
+title: 今回の効果対象③ 患者情報確認
+source: SRC-01
+pdfPage: 21
+printedPage: '21'
+location: 第3章 3-3-2 PDF21ページ ToBe 医療機関レーン 薄緑の③
+disposition: reference
+review: reviewed
+reason: 20ページ③と対応。PFも用いる確認業務への期待であり、専用画面や添付画像参照の実装の充足を示さない。
+excerpt: ③ 患者情報確認（PF含）
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。

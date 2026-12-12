@@ -1,0 +1,11 @@
+id: FR-REPORT-P21-01
+title: 業務効果のフロー図の範囲
+source: SRC-01
+pdfPage: 21
+printedPage: '21'
+location: 第3章 3-3-2 PDF21ページ 見出し・右上の実証ステップ
+disposition: reference
+review: reviewed
+reason: 導入効果の期待を説明する比較図。AsIsとToBe（案）の同じ業務名は別の出現として読み、図全体を採用済み仕様・実行可能なLifecycleへ変換しない。
+excerpt: 3-3-2．実証の実施／プラットフォーム導入効果が期待される業務
+notes: DEC-37。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。図のレーン・凡例・番号・指示線と本文/脚注を照合。現行の条件、期待、案、過去記録、画面例を区別する。
