@@ -1,6 +1,8 @@
 {{"outputs":[
   {{"report":"basic-domain-list-md"}},
 {#each domains}  {{"report":"basic-domain-sheet-md","params":{{"domain":"{id}"}}}},
-{/each}  {{"report":"basic-entity-list-md"}}{#if entities},{/if}
-{#each entities}  {{"report":"basic-entity-sheet-md","params":{{"entity":"{id}"}}}}{#if more},{/if}
+{/each}  {{"report":"basic-entity-list-md"}},
+{#each entities}  {{"report":"basic-entity-sheet-md","params":{{"entity":"{id}"}}}},
+{/each}  {{"report":"basic-action-list-md"}}{#if actions},{/if}
+{#each actions}  {{"report":"basic-action-sheet-md","params":{{"action":"{id}"}}}}{#if more},{/if}
 {/each}]}}

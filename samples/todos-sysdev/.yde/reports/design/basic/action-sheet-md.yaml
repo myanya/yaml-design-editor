@@ -1,0 +1,80 @@
+id: basic-action-sheet-md
+name: アクション定義書（マークダウン）
+description: >-
+  文書ビュー「【基本設計】アクション定義書」（basic-review-action-sheet）と同じ区画・列を、アクション 1 つにつき 1 ファイルのマークダウンにする。
+  確認用の区画（確認用: …）は出さない（読むための文書。確認はアプリで行う）。
+  表の値は、文書ビューと同じ部品のビュー（operation-definition-*）に、文書ビューの grid と同じ受け取る値（operation）を $view の $params で渡して読む。
+  列は部品のビューの列のままで、見出しも行のセルの列から読む（規則 grid）。行の ID（PRM-・PRE-・EFF-・RUL-・ERR-）を先頭の列に出す。
+  作り直しは scripts/design-docs.py（アクションの一覧は、計画のレポート design-docs-outputs がアクションのレコードから決める）
+params: [action]
+build:
+  $let:
+    summary: { $view: operation-definition-list, $params: { operation: $action }, $one: true }
+  $build:
+    action:
+      id: { $copy: id, $of: summary }
+      name: { $value: { extract: [{ of: summary, path: id }, "^ACT-(.+)$"] } }
+      label: { $first: [{ $copy: values.名称, $of: summary }, ""] }
+    overview:
+      $apply: grid
+      $with:
+        rows: { $view: operation-definition-list, $params: { operation: $action } }
+    transition:
+      $apply: grid
+      $with:
+        rows: { $view: operation-definition-transition, $params: { operation: $action } }
+    inputs:
+      $apply: grid
+      $with:
+        rows: { $view: operation-definition-input-items, $params: { operation: $action } }
+    preconditions:
+      $apply: grid
+      $with:
+        rows: { $view: operation-definition-preconditions, $params: { operation: $action } }
+    effects:
+      $apply: grid
+      $with:
+        rows: { $view: operation-definition-effect-items, $params: { operation: $action } }
+    checks:
+      $apply: grid
+      $with:
+        rows: { $view: operation-definition-checks, $params: { operation: $action } }
+    errors:
+      $apply: grid
+      $with:
+        rows: { $view: operation-definition-errors, $params: { operation: $action } }
+rules:
+  # 表: 列の見出しは、先頭の行のセルの列（部品のビューの列の順）。行ごとに、セルの値（値の並びは「, 」でつなぐ）を列の順に並べる。0 行なら none（ひな形で「なし」と書く。ひな形に else は無い）
+  - id: grid
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build:
+      columns:
+        $each: "[0].cells"
+        $of: rows
+        $build: { label: { $copy: column } }
+      rows:
+        $each: .
+        $of: rows
+        $build:
+          id: { $copy: id }
+          cells:
+            $each: cells
+            $build: { vs: { $apply: texts, $with: { value: { $copy: value } } } }
+  - id: grid
+    with: [rows]
+    build: { none: true }
+  # 値の式の列（first・all）と、並びの値は、値の並び。並びの要素を { v } にして、ひな形で「, 」でつなぐ（画面の表の見せ方と同じ。0 件はマークダウンでは空のセル）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: action-sheet.md
+output: docs/design/basic/actions/{action.name}.md

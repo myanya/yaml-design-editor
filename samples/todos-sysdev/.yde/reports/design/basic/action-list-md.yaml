@@ -1,0 +1,49 @@
+id: basic-action-list-md
+name: アクション定義一覧（マークダウン）
+description: >-
+  ダッシュボード「【基本設計】アクション定義一覧」（basic-review-action-list）の表を、マークダウンにする。
+  表の値は、ダッシュボードと同じ部品のビュー（operation-definition-list）の行を読み、ID から各アクションのアクション定義書（レポート basic-action-sheet-md の出力）へリンクする。
+  列は部品のビューの列のままで、見出しも行のセルの列から読む（アクション定義書と同じ規則 grid）。
+  作り直しは scripts/design-docs.py
+build:
+  actions:
+    $apply: grid
+    $with:
+      rows: { $view: operation-definition-list }
+rules:
+  # 表: 列の見出しは、先頭の行のセルの列（部品のビューの列の順）。行ごとに、セルの値（値の並びは「, 」でつなぐ）を列の順に並べる。0 行なら none
+  - id: grid
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build:
+      columns:
+        $each: "[0].cells"
+        $of: rows
+        $build: { label: { $copy: column } }
+      rows:
+        $each: .
+        $of: rows
+        $build:
+          id: { $copy: id }
+          # アクション定義書のファイル名（ACT- の後ろ。basic-action-sheet-md の output と同じ）
+          name: { $value: { extract: [{ path: id }, "^ACT-(.+)$"] } }
+          cells:
+            $each: cells
+            $build: { vs: { $apply: texts, $with: { value: { $copy: value } } } }
+  - id: grid
+    with: [rows]
+    build: { none: true }
+  # 値の式の列（first・all）は、値の並び。並びの要素を { v } にして、ひな形で「, 」でつなぐ（画面の表の見せ方と同じ）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: action-list.md
+output: docs/design/basic/actions.md

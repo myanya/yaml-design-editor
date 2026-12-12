@@ -414,6 +414,41 @@ class TodosSystemDocumentsTest {
         assertTrue("| [ENT-todo](../entities/todo.md) | TODO |" in Files.readString(sample.resolve("docs/design/basic/domains/todo.md")))
     }
 
+    /**
+     * アクション定義一覧・アクション定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューに、
+     * 文書ビューの grid と同じ受け取る値（operation）を渡して作る。アクションごとに 1 ファイルで、どの表も、文書ビューの表と同じ列の見出しと行。確認用の区画は出さない。
+     */
+    @Test
+    fun `アクションの定義書のマークダウンは 文書ビューと同じ列と行で アクションごとに 1 ファイル作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-action-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+
+        // 一覧: ダッシュボードの表と同じ列と行。ID から定義書へリンクする
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-action-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val listRows = dashboard.sections.single().rows
+        val list = markdownTables(current.getValue("docs/design/basic/actions.md")).getValue("アクション一覧")
+        assertEquals(listOf("ID") + listRows.first().cells.map { it.column.label }, list.first)
+        assertEquals(listRows.map { it.id }, list.second)
+        val names = list.second.map { it.removePrefix("ACT-") }
+        assertEquals(listOf("docs/design/basic/actions.md") + names.map { "docs/design/basic/actions/$it.md" }, current.keys.toList())
+        assertTrue("| [ACT-complete-todo](actions/complete-todo.md) | TODOを完了する |" in current.getValue("docs/design/basic/actions.md"), "一覧の ID からアクション定義書へリンクする")
+
+        // 定義書: 確認用でない表は、どれも文書ビューと同じ列の見出しと行（行の無い表は「なし」）
+        for (name in names) {
+            val text = current.getValue("docs/design/basic/actions/$name.md")
+            val sheet = docViewTables(sample, "ACT-$name", "basic-review-action-sheet").filterKeys { !it.startsWith("確認用") }
+            assertEquals(sheet, markdownTables(text), name)
+            assertTrue("確認用" !in text, "$name: 確認用の区画は出さない")
+        }
+        val complete = current.getValue("docs/design/basic/actions/complete-todo.md")
+        assertTrue("| EFF-complete-todo.05 | 更新 | 更新日 | システム日付 |  | 自動設定 |" in complete, "データ更新は、定義書と同じ言葉")
+        assertTrue("## 状態遷移\n\nなし\n" in current.getValue("docs/design/basic/actions/add-tag.md"), "状態遷移の無いアクションは「なし」")
+        // ドメイン定義書のアクションの表から、アクション定義書へリンクする
+        assertTrue("| [ACT-complete-todo](../actions/complete-todo.md) | TODOを完了する |" in Files.readString(sample.resolve("docs/design/basic/domains/todo.md")))
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

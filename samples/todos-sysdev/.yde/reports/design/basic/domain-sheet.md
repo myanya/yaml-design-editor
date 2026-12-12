@@ -68,7 +68,7 @@
 | ID | 名称 | エンティティ | 遷移先状態 | 説明 |
 |---|---|---|---|---|
 {#each operations.rows}
-| {id} | {label:cell} | {entity:cell} | {to:cell} | {description:cell} |
+| [{id}](../actions/{name}.md) | {label:cell} | {entity:cell} | {to:cell} | {description:cell} |
 {/each}
 {/if}
 {#if operations.none}

@@ -70,7 +70,7 @@
 | `design/basic/composed/`・`design/detail/composed/` | 検証結果（確定項目としては使わない）。名前は、段ごとに同じ（ステップ 6-4）。`input-check.yaml` は、入力バリデーションの結果（基本設計は `basic-document-input-gate`、詳細設計は `detail-document-input-gate`。テーマと画面のクラスの追加も、ここで検証する）。`review.yaml` は、段の全体の検査の結果（基本設計は、型・区分・エンティティの確定値の検証 `basic-final`。詳細設計は、テーブルの確定値の検証 `system-final`）。導出記録（`derived/`）と合成途中の候補は、無くなりました |
 | `design/detail/reports/ddl/` | 確定したテーブル設計から出力する DDL |
 | `.yde/reports/design/` と `design/detail/reports/ddl/` | DDL のレポート（テーブル設計書のビューからひな形で作る）と、作った DDL `schema.sql`（派生物） |
-| `.yde/reports/design/basic/`・`.yde/reports/design/design-docs-outputs.yaml` と `docs/design/` | レビューが済んだ定義書をマークダウンにするレポート（定義書のビューと同じ部品のビューの行からひな形で作る）と、その出力単位の計画。作ったマークダウン（派生物。いまはドメインとエンティティの定義一覧・定義書）。下の「定義書のマークダウン」 |
+| `.yde/reports/design/basic/`・`.yde/reports/design/design-docs-outputs.yaml` と `docs/design/` | レビューが済んだ定義書をマークダウンにするレポート（定義書のビューと同じ部品のビューの行からひな形で作る）と、その出力単位の計画。作ったマークダウン（派生物。いまはドメイン・エンティティ・アクションの定義一覧・定義書）。下の「定義書のマークダウン」 |
 | `design/program/` | プログラム設計（詳細設計から置き場所を分けた。ステップ 6-1）。`inputs/settings.yaml` は、業務モデルから導けないアプリ方式の設定（人が書く）。`final/` は、検査後の確定値 `application.yaml` と、行モデル・Mapper・状態型と例外・Service・Form・Controller と画面・出力計画の確定項目（`application-*.yaml`）。`composed/` は、入力と受け渡しの検査の結果。`reports/application-files.json` は、アプリの生成記録。Java の型対応（`java-types.yaml`）とテーマ（`application-theme.yaml`）は、詳細設計の全体の方針指定なので、`design/detail/` に残る |
 | `.yde/reports/application/` | 確定設定からアプリを作る文字のひな形 |
 | `assets/gradle-wrapper/`・`scripts/` | 固定版の Wrapper 資源と、YDE の出力を計画して適用する手順 |
@@ -123,7 +123,7 @@
 - ダッシュボード「【基本設計】エンティティ定義一覧」の「エンティティ一覧」で ID を押すと、そのエンティティの「【基本設計】エンティティ定義書」が開きます。概要（一覧と同じ 1 行。ドメインを含む）・ID の採番・項目・項目 × アクション・子要素 × アクションを 1 枚に重ね、その下に子要素（配列の項目）ごとの表と、確認用の表を並べた文書ビュー（`entity-definition-sheet`。`idPattern: "ENT-*"`）です。確認用の表を除いた同じ内容のマークダウンが [docs/design/basic/entities.md](docs/design/basic/entities.md) と `docs/design/basic/entities/<名前>.md` にあります（下の「定義書のマークダウン」）。項目の表は 8 列（項番・名称・項目・型・必須・値の範囲・初期値・説明）で、値の範囲は参照先・文字数・選択肢のうち、その項目にあるものです。基底・形式などの全部の列は、確認用の項目の表で読みます。
 - 子要素ごとの表は、コメント一覧・状態の履歴のように配列の中に項目を持つ子要素なら「項目」と「項目 × アクション」、作業項目のように子がエンティティなら、そのエンティティの「項目」と「項目 × アクション」です（セクションの繰り返し `each`）。
 - 子要素への作用は C＝作成・U＝更新・D＝削除 で、業務モデルの操作の書き方から導きます。並びに追加する（`insert`）は C、並びを丸ごと入れ替える（`set`）と削除する（`delete`）は C・U・D、インデックスで指定した 1 件の書き換え（`comments[$row].body` への `set`）は U、1 件の削除は D、子のエンティティの中への作用（作業項目を済にする）は親から見て U です。確定項目では、書込（`CRUD-*`）の `element` と `elementItems`（書く子の項目）に保存します。
-- ダッシュボード「【基本設計】アクション定義一覧」（`basic-review-action-list`）は、アクション一覧の表 1 つ（名称・ドメイン・対象エンティティ・遷移元状態・遷移先状態・入力パラメータ・画面・説明）です。ID を押すと「【基本設計】アクション定義書」（`basic-review-action-sheet`。`idPattern: "ACT-*"`）が開き、概要・状態遷移・入力パラメータ・前提条件・データ更新・データ制約チェック・エラーケースと、確認用の表（導出元のキー・ID・コードのままの全部の列）を並べます。状態は名称で、遷移元状態は業務モデルの順（中止は 未着手・対応中・中断）、登録は「初期状態」です。データ更新の操作種別（更新・追加・新規作成・削除）・契機（アクション・状態遷移・自動設定）・設定値（「入力パラメータ date」・「システム日付」・「インクリメント」・「現在値 status」・「todo.id」・固定値）は、確定項目の値を言葉にしたもので、ID を値に書かずに自動で採番する項目は「採番項目」の列に出ます。用語は docs/CONVENTIONS.md「用語の置換表」に合わせ、エンジニアが使う語（入力パラメータ・インクリメント・インデックスなど）にしています。
+- ダッシュボード「【基本設計】アクション定義一覧」（`basic-review-action-list`）は、アクション一覧の表 1 つ（名称・ドメイン・対象エンティティ・遷移元状態・遷移先状態・入力パラメータ・画面・説明）です。ID を押すと「【基本設計】アクション定義書」（`basic-review-action-sheet`。`idPattern: "ACT-*"`）が開き（確認用の表を除いた同じ内容のマークダウンが [docs/design/basic/actions.md](docs/design/basic/actions.md) と `docs/design/basic/actions/<名前>.md` にあります）、概要・状態遷移・入力パラメータ・前提条件・データ更新・データ制約チェック・エラーケースと、確認用の表（導出元のキー・ID・コードのままの全部の列）を並べます。状態は名称で、遷移元状態は業務モデルの順（中止は 未着手・対応中・中断）、登録は「初期状態」です。データ更新の操作種別（更新・追加・新規作成・削除）・契機（アクション・状態遷移・自動設定）・設定値（「入力パラメータ date」・「システム日付」・「インクリメント」・「現在値 status」・「todo.id」・固定値）は、確定項目の値を言葉にしたもので、ID を値に書かずに自動で採番する項目は「採番項目」の列に出ます。用語は docs/CONVENTIONS.md「用語の置換表」に合わせ、エンジニアが使う語（入力パラメータ・インクリメント・インデックスなど）にしています。
 - エンティティ定義書の表（項目・ネストした項目・操作と更新対象項目・項目 × 操作・子要素 × 操作）は、人が中身を読むための列だけにしています。型は名前、必須は ●、参照先と更新対象項目は名称で出します。経路・属性の状態・根拠・導出元は、末尾の「確認用」の表で見ます。
 - 共通型への参照を保ちながら、各項目にも適用する制約を保存します。項目の値の制約のオーバーライドは、その項目のレコードだけに適用し、型と、同じ型を使うほかの項目は変えません。業務モデルの制約より緩い値にはできません。
 - 区分は業務モデルから導かず人が追加します。エンティティへの割当は指定で行い、確定したエンティティの `entityClass` を両設計書で読みます。
@@ -280,14 +280,16 @@
 
 ## 定義書のマークダウン
 
-オーナーのレビューが済んだ定義書は、YDE のビューとして見るほかに、`docs/design/` の下にマークダウンでも作ります（生成物で、Git に入れています）。いまはドメインとエンティティの 4 つです。ほかの定義書も、レビューが済んだものから同じ形で追加します。
+オーナーのレビューが済んだ定義書は、YDE のビューとして見るほかに、`docs/design/` の下にマークダウンでも作ります（生成物で、Git に入れています）。いまはドメイン・エンティティ・アクションの 6 つです。ほかの定義書も、レビューが済んだものから同じ形で追加します。
 
 | ファイル | 中身 | レポート |
 |---|---|---|
 | [docs/design/basic/domains.md](docs/design/basic/domains.md) | ドメイン定義一覧（ダッシュボード「【基本設計】ドメイン定義一覧」の表。ID から各ドメインの定義書へリンク） | `basic-domain-list-md` |
-| `docs/design/basic/domains/<名前>.md`（例 [todo.md](docs/design/basic/domains/todo.md)） | ドメイン定義書（文書ビュー「【基本設計】ドメイン定義書」と同じ区画と列。行が 0 の表は「なし」。エンティティの ID から各エンティティの定義書へリンク）。`<名前>` は `DOM-` の後ろ | `basic-domain-sheet-md`（受け取る値 `domain`） |
+| `docs/design/basic/domains/<名前>.md`（例 [todo.md](docs/design/basic/domains/todo.md)） | ドメイン定義書（文書ビュー「【基本設計】ドメイン定義書」と同じ区画と列。行が 0 の表は「なし」。エンティティとアクションの ID から、それぞれの定義書へリンク）。`<名前>` は `DOM-` の後ろ | `basic-domain-sheet-md`（受け取る値 `domain`） |
 | [docs/design/basic/entities.md](docs/design/basic/entities.md) | エンティティ定義一覧（ダッシュボード「【基本設計】エンティティ定義一覧」の表。ID から各エンティティの定義書へリンク） | `basic-entity-list-md` |
 | `docs/design/basic/entities/<名前>.md`（例 [todo.md](docs/design/basic/entities/todo.md)） | エンティティ定義書（文書ビュー「【基本設計】エンティティ定義書」と同じ区画と列。確認用の区画は出しません。ID の採番は「項目 \| 値」の表、項目 × アクション・子要素 × アクションの列はそのエンティティのアクション）。`<名前>` は `ENT-` の後ろ | `basic-entity-sheet-md`（受け取る値 `entity`） |
+| [docs/design/basic/actions.md](docs/design/basic/actions.md) | アクション定義一覧（ダッシュボード「【基本設計】アクション定義一覧」の表。ID から各アクションの定義書へリンク） | `basic-action-list-md` |
+| `docs/design/basic/actions/<名前>.md`（例 [complete-todo.md](docs/design/basic/actions/complete-todo.md)） | アクション定義書（文書ビュー「【基本設計】アクション定義書」と同じ区画と列。確認用の区画は出しません。行の ID（`PRM-`・`PRE-`・`EFF-`・`RUL-`・`ERR-`）を先頭の列に出します）。`<名前>` は `ACT-` の後ろ（型の操作は `todo-task.finish` のように点を含みます） | `basic-action-sheet-md`（受け取る値 `action`） |
 
 ```bash
 python3 samples/todos-sysdev/scripts/design-docs.py            # 作成・更新・削除の予定を表示する（書かない）
@@ -295,8 +297,8 @@ python3 samples/todos-sysdev/scripts/design-docs.py --apply    # 作り直す
 python3 samples/todos-sysdev/scripts/design-docs.py --check    # 最新かを確認する（違えば終了コード 1）
 ```
 
-- 表の値は、レポート（`.yde/reports/design/basic/`）が、ダッシュボードと文書ビューと同じ部品のビュー（`domain-definition-*`・`entity-definition-*`）の行から、変換の `build` とひな形だけで作ります。表のセルの縦棒と改行は、ひな形の `{パス:cell}` が逃がします。
-- 作るファイルの一覧は、計画のレポート `design-docs-outputs` が、ドメインとエンティティのレコードから決めます（1 件に 1 ファイル。ドメインやエンティティが増えても、レポートの定義は直しません）。スクリプトは、設計を一時領域へコピーして `report --batch` を実行し、`docs/design/` と比べて差し替えます（アプリの生成 `generate-app.py` と同じ流れ）。
+- 表の値は、レポート（`.yde/reports/design/basic/`）が、ダッシュボードと文書ビューと同じ部品のビュー（`domain-definition-*`・`entity-definition-*`・`operation-definition-*`）の行から、変換の `build` とひな形だけで作ります。表のセルの縦棒と改行は、ひな形の `{パス:cell}` が逃がします。
+- 作るファイルの一覧は、計画のレポート `design-docs-outputs` が、ドメイン・エンティティ・アクションのレコードから決めます（1 件に 1 ファイル。ドメインやエンティティが増えても、レポートの定義は直しません）。スクリプトは、設計を一時領域へコピーして `report --batch` を実行し、`docs/design/` と比べて差し替えます（アプリの生成 `generate-app.py` と同じ流れ）。
 - `docs/design/` の下は、すべて生成物として扱います（計画に無いファイルは削除の予定になります）。手で書く文書は、ここに置きません。
 - 定義書のレポートは、文書ビューの表（`grid`）と同じく、部品のビューに受け取る値（ドメイン定義書は `domain`、エンティティ定義書は `entity` と、子要素の区画の `field`）を渡して読みます（`$view` の `$params`）。行の選び方はビューだけにあり、レポートには書きません（`TodosSystemDocumentsTest` が、どの表の列と行も文書ビューと同じことを確かめます。ドメインは、2 つに分けた作業用コピーでも確かめます）。
 - ただし、エンティティ定義書の子要素の区画を並べる条件（配列の要素が項目を持つ・配列の要素がエンティティ）は、文書ビューの `each` の `where` と同じ条件を、レポート `basic-entity-sheet-md` にも書いています（文書ビューの区画は、レポートから読めないため。UX-452）。`each` の条件を変えたときは、レポートも合わせます。
