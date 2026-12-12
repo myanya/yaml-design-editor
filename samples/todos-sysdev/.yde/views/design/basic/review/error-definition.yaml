@@ -10,7 +10,7 @@ rows:
 columns:
   - label: アクション
     value: { via: operation, path: label }
-  - label: 種類
+  - label: エラー種別
     value: { via: kind, path: label }
   - label: 発生タイミング
     value: { via: kind, path: when }

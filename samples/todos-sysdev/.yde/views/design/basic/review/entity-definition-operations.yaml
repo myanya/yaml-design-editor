@@ -1,5 +1,5 @@
 id: entity-definition-operations
-name: "表: エンティティのアクション（書く項目の ID）"
+name: "表: エンティティのアクション（更新対象項目の ID）"
 description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
 params: [entity]
 rows:
@@ -23,6 +23,6 @@ columns:
     path: label
   - label: 作成・更新
     path: crud
-  - label: 書く項目
+  - label: 更新対象項目
     value:
       path: writes[*].item

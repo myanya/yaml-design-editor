@@ -1,10 +1,10 @@
-# アクション定義書の部品: 入力を、人が中身を読むための列だけで並べる（エンティティ定義書の「項目」と同じ形）
-# 基底の種類・表示の形・参照先の ID は operation-definition-inputs（確認用）にある
+# アクション定義書の部品: 入力パラメータを、人が中身を読むための列だけで並べる（エンティティ定義書の「項目」と同じ形）
+# 基本データ型・表示形式・参照先の ID は operation-definition-inputs（確認用）にある
 id: operation-definition-input-items
-name: "表: アクションの入力（読む列）"
+name: "表: アクションの入力パラメータ（読む列）"
 description: >-
-  基本設計の「アクション」の入力を、名称・入力・型・必須・値の範囲・初期値・説明で並べる。値は確定項目をそのまま読む。
-  アクションを受け取ると、そのアクションの入力だけにする
+  基本設計の「アクション」の入力パラメータを、名称・キー・型・必須・値の範囲・初期値・説明で並べる。値は確定項目をそのまま読む。
+  アクションを受け取ると、そのアクションの入力パラメータだけにする
 params: [operation]
 rows:
   match:
@@ -19,12 +19,12 @@ order:
   - { schemaId: basic-operation }
 columns:
   - { label: 名称, path: label }
-  - { label: 入力, path: key }
-  # 型: 並びは「要素の型 の並び」。型の名前は「common#一行の文」の # の後ろ。型の名前の無い入力（版など）は組込みの型
+  - { label: キー, path: key }
+  # 型: 配列は「要素の型 の配列」。型の名前は「common#一行の文」の # の後ろ。型の名前の無い入力（版など）は組込みの型
   - label: 型
     value:
       first:
-        - format: "{t} の並び"
+        - format: "{t} の配列"
           with: { t: { extract: [ { via: item.type, path: name }, "([^#]+)$" ] } }
         - extract: [ { via: type, path: name }, "([^#]+)$" ]
         - { path: builtin }
@@ -39,14 +39,14 @@ columns:
         - { each: { path: item.reference.entities }, value: "→ {label}" }
         - "{maxLength} 文字まで"
         - "{min} 以上"
-  # 初期値: 画面を開いたときに入れておく値。今日・対象の項目の今の値（対象＝アクションの対象エンティティ、親＝その親）
+  # 初期値: 画面を開いたときに入れておく値。システム日付・現在値（更新前の、対象エンティティの値）・親エンティティの現在値
   - label: 初期値
     value:
       first:
         - { path: default }
-        - { map: { extract: [ { path: "initial.$copy" }, "^(today)$" ] }, using: { today: 今日 } }
-        - format: "{o}の {c}"
+        - { map: { extract: [ { path: "initial.$copy" }, "^(today)$" ] }, using: { today: システム日付 } }
+        - format: "{o} {c}"
           with:
-            o: { map: { path: "initial.$of" }, using: { self: 対象, owner: 親 } }
+            o: { map: { path: "initial.$of" }, using: { self: 現在値, owner: 親エンティティの現在値 } }
             c: { path: "initial.$copy" }
   - { label: 説明, path: description }

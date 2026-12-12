@@ -1,0 +1,12 @@
+id: UX-454
+title: サンプル todos-sysdev の基本設計のスキーマ・変換の項目名に、エンジニアが使わない言葉（書く項目・効果・書き方など）が残る
+status: todo
+origin_on: 2026-12-12
+kind: usability
+origin: 2026-12-12 samples/todos-sysdev のアクション定義書の用語をエンジニアの語に直したとき（ビューの列名・区画名だけを直した）
+body: アクション定義書・エンティティ定義書のビューの列名と区画名は、CONVENTIONS「用語の置換表」に沿って 入力パラメータ・データ更新・操作種別・更新対象項目・設定値・契機・C＝作成・U＝更新・D＝削除 に直した。ただし、確定項目のスキーマの項目名（basic-operation.yaml
+  の「書く項目」「この操作が書く項目の場所」、basic-design-contract.yaml の「書く項目」と説明の「C＝追加する・U＝変える・D＝削除する」、detail-table-access.yaml の「書く項目」）と、変換の検査メッセージ（basic-operations.yaml
+  の「操作 {o} の効果 {e}（書く項目 {key}）」）は元のまま。フォームと検証のメッセージで、ビューと違う言葉が出る。
+memo: 変換のメッセージを変えると TodosFieldCorrectionsTest の期待値（「（書く項目 kind）」など）も変わる。業務モデル（.yde/schemas/business）の言葉は UX-450 でまとめて決めるので、ここでは設計のスキーマ・変換だけを対象にする。
+related:
+  - UX-450

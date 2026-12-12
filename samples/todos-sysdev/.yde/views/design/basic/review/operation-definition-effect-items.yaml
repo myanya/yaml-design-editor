@@ -1,10 +1,10 @@
-# アクション定義書の部品: 効果を、人が中身を読むための列だけで並べる
-# 書く項目の ID・書く場所・行の番号・追加する先の並びは operation-definition-effects（確認用）にある
+# アクション定義書の部品: データ更新（効果）を、人が中身を読むための列だけで並べる
+# 更新対象項目の ID・更新パス・インデックス・追加先の配列は operation-definition-effects（確認用）にある
 id: operation-definition-effect-items
-name: "表: アクションの効果（読む列）"
+name: "表: アクションのデータ更新（読む列）"
 description: >-
-  基本設計の「アクション」の効果を、書き方・書く項目・書く値・起こりで並べる。値は確定項目をそのまま読み、書き方・起こり・書く値の式を言葉にする。
-  アクションを受け取ると、そのアクションの効果だけにする
+  基本設計の「アクション」のデータ更新（効果）を、操作種別・更新対象項目・設定値・採番項目・契機で並べる。値は確定項目をそのまま読み、操作種別・契機・設定値の式を言葉にする。
+  アクションを受け取ると、そのアクションのデータ更新だけにする
 params: [operation]
 rows:
   match:
@@ -18,46 +18,49 @@ order:
   - { of: a, path: seq }
   - { schemaId: basic-operation }
 columns:
-  - label: 書き方
-    value: { map: { path: op }, using: { set: 更新する, insert: 追加する, create: 作成する, delete: 削除する } }
-  # 書く項目: 項目 1 つに書くならその項目。エンティティの一覧へ追加する・文書を作るなら、そのエンティティ
-  - label: 書く項目
+  - label: 操作種別
+    value: { map: { path: op }, using: { set: 更新, insert: 追加, create: 新規作成, delete: 削除 } }
+  # 更新対象項目: 項目 1 つを更新するならその項目。エンティティの一覧へ追加する・ドキュメントを新規作成するなら、そのエンティティ
+  - label: 更新対象項目
     value:
       first:
-        # 並びの 1 行を入力の番号で指す効果（コメントを編集する など）: 並びの項目・行を指す入力・書く子の項目
-        - format: "{l}（「{r}」の行）の {k}"
+        # 配列要素をインデックスで指定するデータ更新（コメントを編集する など）: 配列の項目・インデックスの入力パラメータ・更新する子の項目
+        - format: "{l}（インデックス指定: {r}）の {k}"
           with: { l: { via: item, path: label }, r: { via: row, path: label }, k: { path: "written[0].key" } }
-        - format: "{l}（「{r}」の行）"
+        - format: "{l}（インデックス指定: {r}）"
           with: { l: { via: item, path: label }, r: { via: row, path: label } }
         - { via: item, path: label }
         - { via: entity, path: label }
-  # 書く値: 自動で入る値（今日・版を 1 増やす）、入力の値（入力のキー）、決まった値。追加・作成は、書く項目ごとに「キー: 値」。
-  # 値の「対象の status」は対象エンティティの今の値。$of がほかの名前（作成した要素の束縛など）なら、その名前のまま出す
-  - label: 書く値
+  # 設定値: 自動設定の値（システム日付・版のインクリメント）、入力パラメータの値（キー）、固定値。追加・新規作成は、項目ごとに「キー: 値」。
+  # 「現在値 status」は更新前の、対象エンティティの値。$of がほかの名前（新規作成した要素の束縛名）なら「束縛名.項目」
+  - label: 設定値
     value:
       first:
-        - { map: { path: auto }, using: { created: 今日, updated: 今日, revision: 1 増やす } }
-        # 書く項目ごとの値（追加・作成と、並びの 1 行への書き換え）。式（$copy）の値を先に読み、文字の取り出し（extract）はスカラーの値にだけ当てる
+        - { map: { path: auto }, using: { created: システム日付, updated: システム日付, revision: インクリメント } }
+        # 項目ごとの値（追加・新規作成と、インデックス指定の更新）。式（$copy）の値を先に読み、文字の取り出し（extract）はスカラーの値にだけ適用する
         - each: { path: written }
           value:
             first:
               - format: "{key}: {t}"
-                with: { t: { map: { extract: [ { path: "value.$copy" }, "^(today)$" ] }, using: { today: 今日 } } }
-              - format: "{key}: {o}の {c}"
+                with: { t: { map: { extract: [ { path: "value.$copy" }, "^(today)$" ] }, using: { today: システム日付 } } }
+              - format: "{key}: {o} {c}"
                 with:
-                  o: { map: { path: "value.$of" }, using: { self: 対象, owner: 親 } }
+                  o: { map: { extract: [ { path: "value.$of" }, "^(self|owner)$" ] }, using: { self: 現在値, owner: 親エンティティの現在値 } }
                   c: { path: "value.$copy" }
+              # ほかの $of は、同じアクションで新規作成した要素の束縛名（register-todo の todo など）。「束縛名.項目」
+              - format: "{key}: {o}.{c}"
+                with: { o: { path: "value.$of" }, c: { path: "value.$copy" } }
               # $of の無い $copy は、入力の値（作成する文書の値）
-              - format: "{key}: 入力 {c}"
+              - format: "{key}: 入力パラメータ {c}"
                 with: { c: { path: "value.$copy" } }
-              - format: "{key}: 入力 {k}"
+              - format: "{key}: 入力パラメータ {k}"
                 with: { k: { extract: [ { path: value }, '^\$(.+)$' ] } }
               - "{key}: {value}"
               - "{key}"
-        - format: "入力 {k}"
+        - format: "入力パラメータ {k}"
           with: { k: { extract: [ { path: value }, '^\$(.+)$' ] } }
         - { path: value }
-  # 採番: 追加・作成で自動で採番する項目（値に書いていなくても書く。タグを追加する の id など）
-  - { label: 採番, path: numbering.path }
-  - label: 起こり
-    value: { map: { path: cause }, using: { do: アクション, lifecycle: 状態遷移, auto: 自動 } }
+  # 採番項目: 追加・新規作成で自動で採番する項目（設定値に書いていなくても設定する。タグを追加する の id など）
+  - { label: 採番項目, path: numbering.path }
+  - label: 契機
+    value: { map: { path: cause }, using: { do: アクション, lifecycle: 状態遷移, auto: 自動設定 } }

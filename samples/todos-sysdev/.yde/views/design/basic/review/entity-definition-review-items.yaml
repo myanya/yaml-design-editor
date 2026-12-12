@@ -19,14 +19,14 @@ columns:
   - { label: 項番, path: seq }
   - { label: 名称, path: label }
   - { label: 項目, path: key }
-  # 型: 並びは「要素の型 の並び」。型の名前は「common#一行の文」の # の後ろ
+  # 型: 配列は「要素の型 の配列」。型の名前は「common#一行の文」の # の後ろ
   - label: 型
     schemaId: basic-entity-list
     value:
       first:
-        - format: "{t} の並び"
+        - format: "{t} の配列"
           with: { t: { extract: [ { via: item.type, path: name }, "([^#]+)$" ] } }
-        - format: "{t} の並び"
+        - format: "{t} の配列"
           with: { t: { via: item.entity, path: label } }
         - extract: [ { via: type, path: name }, "([^#]+)$" ]
         - { path: base }

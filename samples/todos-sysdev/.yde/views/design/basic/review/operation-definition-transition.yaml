@@ -26,4 +26,4 @@ columns:
       first:
         - { via: [transition, to], path: label }
         - { via: [entry, to], path: label }
-  - { label: 遷移できないときのメッセージ, path: refusal }
+  - { label: 状態エラーメッセージ, path: refusal }

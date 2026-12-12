@@ -131,8 +131,8 @@ class TodosEntityFoundationTest {
             assertEquals(emptyList(), occurrence.path)
             val sections = Views.resolveDocument(sheet, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = catalog, at = occurrence.path)
             assertEquals(
-                listOf("概要", "ID の採番", "項目", "項目 × アクション（C＝追加する・U＝更新する・D＝削除する）", "子要素 × アクション（C＝追加する・U＝更新する・D＝削除する）", "子要素: {label}", "子要素: {label}",
-                    "確認用: 概要", "確認用: 項目（根拠つき）", "確認用: アクション（書く項目の ID）"),
+                listOf("概要", "ID の採番", "項目", "項目 × アクション（C＝作成・U＝更新・D＝削除）", "子要素 × アクション（C＝作成・U＝更新・D＝削除）", "子要素: {label}", "子要素: {label}",
+                    "確認用: 概要", "確認用: 項目（根拠つき）", "確認用: アクション（更新対象項目の ID）"),
                 sections.map { it.section.label },
             )
             sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }
@@ -184,7 +184,7 @@ class TodosEntityFoundationTest {
         assertEquals("一行の文", value(reviewed("title"), "型"))
         assertEquals("●", value(reviewed("title"), "必須"))
         assertEquals("100 文字まで", value(reviewed("title"), "値の範囲"))
-        assertEquals("タグ参照 の並び", value(reviewed("tags"), "型"))
+        assertEquals("タグ参照 の配列", value(reviewed("tags"), "型"))
         assertEquals(listOf("→ タグ"), value(reviewed("tags"), "値の範囲"))
         assertEquals(listOf("→ カテゴリ"), value(reviewed("category"), "値の範囲"))
         assertEquals(5, (value(reviewed("status"), "値の範囲") as List<*>).size, "選択肢")
@@ -350,10 +350,10 @@ class TodosEntityFoundationTest {
 
     /**
      * アクション定義一覧・定義書の読む表: 状態は名称で、遷移元状態は業務モデルの順（中止は 3 つ）、登録は「初期状態」。
-     * 入力の型・値の範囲・初期値、効果の書き方・書く値・起こりは、確定項目の値を言葉にする（ID・コードは確認用の表に残す）。
+     * 入力パラメータの型・値の範囲・初期値、データ更新の操作種別・設定値・契機は、確定項目の値を言葉にする（ID・コードは確認用の表に残す）。
      */
     @Test
-    fun `アクションの読む表は 状態遷移と入力と効果を 名称と言葉で出す`() {
+    fun `アクションの読む表は 状態遷移と入力パラメータとデータ更新を 名称と言葉で出す`() {
         val ws = Workspace.open(root)
         val list = rows(ws, "operation-definition-list").associateBy { it.id }
         assertEquals(listOf("未着手", "対応中", "中断"), value(list.getValue("ACT-cancel-todo"), "遷移元状態"))
@@ -362,24 +362,25 @@ class TodosEntityFoundationTest {
         assertEquals("未着手", value(list.getValue("ACT-register-todo"), "遷移先状態"))
         assertEquals(null, value(list.getValue("ACT-add-tag"), "遷移元状態"), "状態を変えないアクション")
         assertEquals(listOf("TODO"), value(list.getValue("ACT-complete-todo"), "ドメイン"))
-        assertEquals(listOf("完了日", "完了結果", "版"), value(list.getValue("ACT-complete-todo"), "入力"))
+        assertEquals(listOf("完了日", "完了結果", "版"), value(list.getValue("ACT-complete-todo"), "入力パラメータ"))
         assertEquals(6, rows(ws, "operation-definition-transition").size, "状態を変えるアクション（登録と 5 つの遷移）だけ")
 
         val inputs = rows(ws, "operation-definition-input-items").associateBy { it.id }
-        assertEquals(listOf("年月日", "●", "今日"), listOf("型", "必須", "初期値").map { value(inputs.getValue("PRM-complete-todo.date"), it) })
-        assertEquals("対象の version", value(inputs.getValue("PRM-complete-todo.version"), "初期値"))
-        assertEquals("タグ参照 の並び", value(inputs.getValue("PRM-register-todo.tags"), "型"))
+        assertEquals(listOf("年月日", "●", "システム日付"), listOf("型", "必須", "初期値").map { value(inputs.getValue("PRM-complete-todo.date"), it) })
+        assertEquals("現在値 version", value(inputs.getValue("PRM-complete-todo.version"), "初期値"))
+        assertEquals("タグ参照 の配列", value(inputs.getValue("PRM-register-todo.tags"), "型"))
         assertEquals(listOf("→ タグ"), value(inputs.getValue("PRM-register-todo.tags"), "値の範囲"))
 
         val effects = rows(ws, "operation-definition-effect-items").associateBy { it.id }
-        fun effect(id: String) = listOf("書き方", "書く項目", "書く値", "起こり").map { value(effects.getValue(id), it) }
-        assertEquals(listOf("更新する", "完了日", "入力 date", "アクション"), effect("EFF-complete-todo.01"))
-        assertEquals(listOf("更新する", "ステータス", "CLOSED", "状態遷移"), effect("EFF-complete-todo.03"))
-        assertEquals(listOf("更新する", "版", "1 増やす", "自動"), effect("EFF-complete-todo.version"))
-        assertEquals(listOf("date: 入力 date", "action: complete-todo", "from: 対象の status", "to: CLOSED"), value(effects.getValue("EFF-complete-todo.04"), "書く値"))
-        assertEquals("コメント一覧（「コメントの番号」の行）の date", value(effects.getValue("EFF-edit-todo-comment.01"), "書く項目"))
-        assertEquals(listOf("追加する", "タグ", listOf("name: 入力 name"), "アクション"), effect("EFF-add-tag.01"))
-        assertEquals("id", value(effects.getValue("EFF-add-tag.01"), "採番"), "ID を値に書かない追加も、採番する項目が分かる")
+        fun effect(id: String) = listOf("操作種別", "更新対象項目", "設定値", "契機").map { value(effects.getValue(id), it) }
+        assertEquals(listOf("更新", "完了日", "入力パラメータ date", "アクション"), effect("EFF-complete-todo.01"))
+        assertEquals(listOf("更新", "ステータス", "CLOSED", "状態遷移"), effect("EFF-complete-todo.03"))
+        assertEquals(listOf("更新", "版", "インクリメント", "自動設定"), effect("EFF-complete-todo.version"))
+        assertEquals(listOf("date: 入力パラメータ date", "action: complete-todo", "from: 現在値 status", "to: CLOSED"), value(effects.getValue("EFF-complete-todo.04"), "設定値"))
+        assertEquals("コメント一覧（インデックス指定: コメントの番号）の date", value(effects.getValue("EFF-edit-todo-comment.01"), "更新対象項目"))
+        assertEquals("id: todo.id", (value(effects.getValue("EFF-register-todo.02"), "設定値") as List<*>).first(), "新規作成した要素の値は「束縛名.項目」")
+        assertEquals(listOf("追加", "タグ", listOf("name: 入力パラメータ name"), "アクション"), effect("EFF-add-tag.01"))
+        assertEquals("id", value(effects.getValue("EFF-add-tag.01"), "採番項目"), "ID を値に書かない追加も、採番する項目が分かる")
     }
 
     @Test

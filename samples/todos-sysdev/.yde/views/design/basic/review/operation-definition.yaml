@@ -1,6 +1,6 @@
 id: operation-definition
 name: "表: アクション"
-description: 基本設計の「アクション」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。対象・対象エンティティ・遷移は、同じ段の項目への参照。アクションを受け取ると、そのアクションの 1 行だけにする
+description: 基本設計の「アクション」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。エンティティ・レシーバ・状態遷移は、同じ段の項目への参照。アクションを受け取ると、そのアクションの 1 行だけにする
 params: [operation]
 rows:
   match:
@@ -13,25 +13,25 @@ columns:
     path: source
   - label: 名称
     path: label
-  - label: 種類
+  - label: 種別
     path: kind
-  - label: 対象
+  - label: エンティティ
     path: entity
-  - label: 対象エンティティ
+  - label: レシーバ
     path: receiver
-  - label: 作る要素
+  - label: 作成するエンティティ
     value:
       path: creates[*]
   - label: 初期状態
     path: entry
-  - label: 遷移
+  - label: 状態遷移
     path: transition
-  - label: 入力
+  - label: 入力パラメータ
     value:
       path: inputs[*].key
-  - label: 前提
+  - label: 前提条件
     value:
       path: preconditions[*].source
-  - label: チェックする制約
+  - label: データ制約チェック
     value:
       path: checks[*].rule

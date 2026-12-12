@@ -12,7 +12,7 @@ rows:
   where:
     - { of: r, path: operation, equals: $operation }
 columns:
-  - label: 種類
+  - label: エラー種別
     value: { via: kind, path: label }
   - label: 発生タイミング
     value: { via: kind, path: when }

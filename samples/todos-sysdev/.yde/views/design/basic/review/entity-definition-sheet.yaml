@@ -13,9 +13,9 @@ sections:
     fields: { include: [identifiers, numbering] }
   - label: 項目
     grid: { view: entity-definition-review-items, params: { entity: { path: id } } }
-  - label: 項目 × アクション（C＝追加する・U＝更新する・D＝削除する）
+  - label: 項目 × アクション（C＝作成・U＝更新・D＝削除）
     grid: { view: entity-definition-crud, params: { entity: { path: id } } }
-  - label: 子要素 × アクション（C＝追加する・U＝更新する・D＝削除する）
+  - label: 子要素 × アクション（C＝作成・U＝更新・D＝削除）
     grid: { view: entity-definition-children, params: { entity: { path: id } } }
   # 配列の中に項目を持つ子要素（コメント一覧・状態の履歴 など）: 子要素ごとに、項目の表と 項目 × アクション を並べる
   - label: "子要素: {label}"
@@ -23,7 +23,7 @@ sections:
     sections:
       - label: 項目
         grid: { view: entity-definition-child-items, params: { field: { path: id } } }
-      - label: 項目 × アクション（C＝追加する・U＝更新する・D＝削除する）
+      - label: 項目 × アクション（C＝作成・U＝更新・D＝削除）
         grid: { view: entity-definition-child-crud, params: { field: { path: id } } }
   # 子がエンティティの子要素（作業項目 など）: そのエンティティの項目と 項目 × アクション を並べる（詳しくは、そのエンティティの個票）
   - label: "子要素: {label}"
@@ -31,12 +31,12 @@ sections:
     sections:
       - label: 項目
         grid: { view: entity-definition-review-items, params: { entity: { path: item.entity } } }
-      - label: 項目 × アクション（C＝追加する・U＝更新する・D＝削除する）
+      - label: 項目 × アクション（C＝作成・U＝更新・D＝削除）
         grid: { view: entity-definition-crud, params: { entity: { path: item.entity } } }
   # 確認用: 経路・属性の状態・根拠・導出元まで出す表（エンティティ定義一覧には並べない）
   - label: "確認用: 概要"
     grid: { view: entity-definition-summary, params: { entity: { path: id } } }
   - label: "確認用: 項目（根拠つき）"
     grid: { view: entity-definition-items, params: { entity: { path: id } } }
-  - label: "確認用: アクション（書く項目の ID）"
+  - label: "確認用: アクション（更新対象項目の ID）"
     grid: { view: entity-definition-operations, params: { entity: { path: id } } }

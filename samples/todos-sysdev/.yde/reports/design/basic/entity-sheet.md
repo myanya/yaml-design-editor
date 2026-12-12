@@ -42,7 +42,7 @@
 なし
 {/if}
 
-## 項目 × アクション（C＝追加する・U＝更新する・D＝削除する）
+## 項目 × アクション（C＝作成・U＝更新・D＝削除）
 
 {#if crud.rows}
 | ID |{#each crud.columns} {label:cell} |{/each}
@@ -55,7 +55,7 @@
 なし
 {/if}
 
-## 子要素 × アクション（C＝追加する・U＝更新する・D＝削除する）
+## 子要素 × アクション（C＝作成・U＝更新・D＝削除）
 
 {#if children.rows}
 | ID |{#each children.columns} {label:cell} |{/each}
@@ -88,7 +88,7 @@
 なし
 {/if}
 
-### 項目 × アクション（C＝追加する・U＝更新する・D＝削除する）
+### 項目 × アクション（C＝作成・U＝更新・D＝削除）
 
 {#if childCrud.rows}
 | ID |{#each childCrud.columns} {label:cell} |{/each}

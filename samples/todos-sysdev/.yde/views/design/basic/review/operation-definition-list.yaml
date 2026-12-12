@@ -1,5 +1,5 @@
 # アクションの一覧。ID を押すと、そのアクションの個票（basic-review-action-sheet）が開く
-# レビュー用: 中身を読むための列だけ。導出元のキー・種類・作る要素・前提・チェックする制約の ID は operation-definition（確認用）にある
+# レビュー用: 中身を読むための列だけ。導出元のキー・種別・作成するエンティティ・前提条件・データ制約チェックの ID は operation-definition（確認用）にある
 id: operation-definition-list
 name: "表: アクション一覧"
 description: >-
@@ -41,7 +41,7 @@ columns:
       first:
         - { via: [transition, to], path: label }
         - { via: [entry, to], path: label }
-  - label: 入力
+  - label: 入力パラメータ
     value: { each: { path: inputs }, value: { path: label } }
   # 画面: このアクションを行う画面（画面のレコードの operation）
   - label: 画面
