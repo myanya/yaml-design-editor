@@ -1,0 +1,26 @@
+# データ制約の個票（ダッシュボード「【基本設計】データ制約定義一覧」のデータ制約一覧で ID を押すと出る 1 枚）。データ制約ごとに 1 枚
+# 根は RUL-* の要素。読むための表を並べ、ID・コードと条件の式まで出すのは「確認用」の章に置く
+id: basic-review-rule-sheet
+name: 【基本設計】データ制約定義書
+kind: document
+idPattern: "RUL-*"
+schemaId: basic-rule-list
+description: >-
+  データ制約 1 つについて、概要（名称・エンティティ・制約の種別・重大度・チェック対象項目・エラーメッセージ）と、
+  この制約を書く前にチェックするアクションと、この制約が原因のエラーを 1 枚で読む。
+  条件は名称が言葉で表し、業務モデルの式そのもの（条件の式・関連の制約の種類と上限・参照の項目）は確認用の章に置く。
+  ファイルは持たず、基本設計の「データ制約」のレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  - label: 概要
+    grid: { view: rule-definition-list, params: { rule: { path: id } } }
+  - label: チェックするアクション
+    grid: { view: rule-definition-operations, params: { rule: { path: id } } }
+  - label: エラー
+    grid: { view: rule-definition-errors, params: { rule: { path: id } } }
+  # 確認用: ID・コード・参照先の ID のまま出す表と、業務モデルの式（データ制約定義一覧には並べない）
+  - label: "確認用: 概要"
+    grid: { view: rule-definition, params: { rule: { path: id } } }
+  - label: "確認用: エラー"
+    grid: { view: error-definition, params: { rule: { path: id } } }
+  - label: "確認用: 条件"
+    fields: { include: [rule, kind, relation, limit, sources, targets, fields] }

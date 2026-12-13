@@ -1,0 +1,22 @@
+# データ制約定義書の部品: データ制約が原因のエラー（ID・コードのままの列は確認用の error-definition）
+id: rule-definition-errors
+name: "表: データ制約が原因のエラー"
+description: >-
+  基本設計のエラー定義のうち、原因がこのデータ制約のものを、アクション・エラー種別・エラー表示項目・メッセージの名称とテキストで並べる。
+  データ制約を受け取ると、その制約が原因のエラーだけにする
+params: [rule]
+rows:
+  match:
+    - node: { id: "ERR-*", schema: basic-error-list, bind: e }
+  rowKey: e
+  where:
+    - { of: e, path: cause, equals: $rule }
+columns:
+  - label: アクション
+    value: { via: operation, path: label }
+  - label: エラー種別
+    value: { via: kind, path: label }
+  - label: エラー表示項目
+    value: { each: { path: inputs }, value: { path: label } }
+  - label: メッセージ
+    value: { via: message, path: text }

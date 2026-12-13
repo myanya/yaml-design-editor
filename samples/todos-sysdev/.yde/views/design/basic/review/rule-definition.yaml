@@ -1,7 +1,13 @@
 id: rule-definition
 name: "表: データ制約"
-description: 基本設計の「データ制約」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない
-rows: { idPattern: "RUL-*", schemaIds: [basic-rule-list] }
+description: 基本設計の「データ制約」の項目一覧を、ID・コードのまま並べる（データ制約定義書の確認用の表）。値は確定項目をそのまま読み、ビューでは計算しない。データ制約を受け取ると、その行だけにする
+params: [rule]
+rows:
+  match:
+    - node: { id: "RUL-*", schema: basic-rule-list, bind: r }
+  rowKey: r
+  where:
+    - { of: r, path: id, equals: $rule }
 order: { schemaId: basic-rule-list }
 columns:
   - label: 制約
@@ -14,7 +20,7 @@ columns:
     path: level
   - label: エンティティ
     path: entity
-  - label: 読む項目の場所
+  - label: チェック対象項目のパス
     value:
       path: reads[*]
   - label: エラーメッセージ

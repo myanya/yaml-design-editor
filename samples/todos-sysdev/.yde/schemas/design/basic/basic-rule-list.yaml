@@ -76,9 +76,9 @@ root:
             label: 対象の場所
             type: string
           - key: reads
-            label: 読む項目の場所
+            label: チェック対象項目のパス
             type: array
-            description: 導出元（業務モデル）の項目の場所（エンティティ型.項目のキー。配列の中は [*]）。ネストした項目を設計 ID へ対応付けるのは、項目を ID で参照する形にそろえるときに行う
+            description: 導出元（業務モデル）の項目のパス（エンティティ型.項目のキー。配列の中は [*]）。ネストした項目を設計 ID へ対応付けるのは、項目を ID で参照する形にそろえるときに行う
             item:
               type: string
           - key: rule

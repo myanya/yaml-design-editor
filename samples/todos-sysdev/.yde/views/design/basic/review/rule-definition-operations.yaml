@@ -1,0 +1,21 @@
+# データ制約定義書の部品: データ制約をチェックするアクション
+id: rule-definition-operations
+name: "表: データ制約をチェックするアクション"
+description: >-
+  基本設計の「データ制約」を、書く前にチェックするアクション（アクションの checks がこの制約を参照する）を、名称・対象エンティティ・説明で並べる。
+  データ制約を受け取ると、その制約をチェックするアクションだけにする
+params: [rule]
+rows:
+  match:
+    - node: { id: "RUL-*", schema: basic-rule-list, bind: r }
+    - edge: { via: rule, dir: in }
+    - node: { id: "ACT-*", schema: basic-operation, bind: a }
+  rowKey: a
+  where:
+    - { of: r, path: id, equals: $rule }
+order: { schemaId: basic-operation }
+columns:
+  - { label: 名称, path: label }
+  - label: 対象エンティティ
+    value: { via: entity, path: label }
+  - { label: 説明, path: description }

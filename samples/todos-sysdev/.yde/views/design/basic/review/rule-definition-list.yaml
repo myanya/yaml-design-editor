@@ -1,0 +1,32 @@
+# データ制約定義一覧・データ制約定義書の部品: データ制約を、読むための列で並べる（ID・コードのままの列は確認用の rule-definition）
+id: rule-definition-list
+name: "表: データ制約（読む列）"
+description: >-
+  基本設計の「データ制約」を、名称・エンティティ・制約の種別・重大度・チェック対象項目・エラーメッセージで並べる。
+  制約の種別は、単一エンティティ（1 件の中の項目の間）・複数エンティティ（親と子エンティティのつながり）・出現件数（ほかの文書に書かれているか）・関連（参照の項目の多重度・参照先の型・循環）。
+  チェック対象項目は、業務モデルの項目のパス（エンティティ.項目のキー）。データ制約を受け取ると、その行だけにする
+params: [rule]
+rows:
+  match:
+    - node: { id: "RUL-*", schema: basic-rule-list, bind: r }
+  rowKey: r
+  where:
+    - { of: r, path: id, equals: $rule }
+order: { schemaId: basic-rule-list }
+columns:
+  - { label: 名称, path: label }
+  - label: エンティティ
+    value: { via: entity, path: label }
+  - label: 制約の種別
+    value:
+      map: { path: form }
+      using:
+        element: 単一エンティティ
+        pattern: 複数エンティティ
+        occurrence: 出現件数
+        relation: 関連
+  - label: 重大度
+    value: { map: { path: level }, using: { error: エラー, warning: 警告 } }
+  - label: チェック対象項目
+    value: { path: "reads[*]" }
+  - { label: エラーメッセージ, path: message }

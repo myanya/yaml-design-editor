@@ -51,7 +51,7 @@ root:
             idPatterns: [ENT-*, FLD-*, TRN-*, PRE-*, RUL-*, SCR-*]
             description: 見つからない＝対象エンティティか配列の項目・状態＝状態の遷移・前提＝操作の前提・制約＝データ制約・二重の確定＝操作の画面
           - key: inputs
-            label: 入力欄にも表示する入力パラメータ
+            label: エラー表示項目
             type: array
             item:
               type: ref

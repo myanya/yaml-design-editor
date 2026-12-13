@@ -1,6 +1,9 @@
+# 一覧: データ制約の全件。データ制約一覧の ID を押すと、そのデータ制約のデータ制約定義書（文書ビュー basic-review-rule-sheet）が開く
 id: basic-review-rule-list
 name: 【基本設計】データ制約定義一覧
 kind: dashboard
-description: 基本設計の「データ制約」を全件で並べる。値は確定項目をそのまま読む
+description: >-
+  基本設計の「データ制約」の全件を、読むための列（名称・エンティティ・制約の種別・重大度・チェック対象項目・エラーメッセージ）の表で並べる。
+  データ制約一覧の ID から、1 つのデータ制約を 1 枚で読むデータ制約定義書（概要・チェックするアクション・エラーと、確認用の表と条件の式）へ進む
 sections:
-  - { id: rules, label: データ制約, view: rule-definition }
+  - { id: rules, label: データ制約一覧, view: rule-definition-list }

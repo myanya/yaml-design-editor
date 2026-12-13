@@ -99,7 +99,7 @@ class TodosSystemDocumentsTest {
 
     /**
      * 基本設計の入口は、ダッシュボード「【基本設計】○○定義一覧」（全件。入力なし）の 11 本。
-     * ドメイン・エンティティ・アクション・画面・画面遷移・状態遷移は、一覧の先頭の区画の行の ID を押すと、文書ビュー「【基本設計】○○定義書」（idPattern）が開く。
+     * ドメイン・エンティティ・アクション・画面・画面遷移・状態遷移・データ制約は、一覧の先頭の区画の行の ID を押すと、文書ビュー「【基本設計】○○定義書」（idPattern）が開く。
      * 画面遷移定義書はドメインごとの 1 枚で、ドメインの ID の既定の個票（ドメイン定義書）ではないので、区画の opens で名指しして開く。
      * どの一覧の区画も行が出て、定義書は、並べた表をその要素の分に絞る。
      */
@@ -130,6 +130,7 @@ class TodosSystemDocumentsTest {
             "basic-review-screen-list" to "basic-review-screen-sheet",
             "basic-review-transition-list" to "basic-review-transition-sheet",
             "basic-review-state-list" to "basic-review-state-sheet",
+            "basic-review-rule-list" to "basic-review-rule-sheet",
         )
         for ((list, sheet) in sheets) {
             assertEquals("【基本設計】" + views.dashboards.single { it.id == list }.name.removePrefix("【基本設計】").removeSuffix("一覧") + "書", assertNotNull(views.docView(sheet)).name)
@@ -227,6 +228,16 @@ class TodosSystemDocumentsTest {
         assertEquals("TRN-todo-lifecycle.register-todo", lifecycle.getValue("状態遷移").first())
         assertEquals(lifecycle["状態遷移"], lifecycle["確認用: 状態遷移"])
         assertEquals(resolved.getValue("basic-review-state-list").sections.single { it.definition.id == "transitions" }.rows.map { it.id }, lifecycle["状態遷移"], "ライフサイクルが 1 つなので、一覧の全件と同じ")
+        // データ制約定義書（制約ごと）: チェックするアクション（checks が参照する）と、原因がこの制約のエラー。条件の式は確認用のフォーム（表ではない）
+        val rule = sheet("RUL-closed-has-result")
+        assertEquals(listOf("概要", "チェックするアクション", "エラー", "確認用: 概要", "確認用: エラー"), rule.keys.toList())
+        assertEquals(listOf("RUL-closed-has-result"), rule["概要"])
+        assertEquals(setOf("ACT-complete-todo", "ACT-edit-todo"), rule.getValue("チェックするアクション").toSet())
+        assertEquals(listOf("ERR-complete-todo.check.closed-has-result", "ERR-edit-todo.check.closed-has-result").sorted(), rule.getValue("エラー").sorted())
+        assertEquals(rule["エラー"], rule["確認用: エラー"])
+        val relationRule = sheet("RUL-in-category.outMax")
+        assertEquals(emptyList(), relationRule["エラー"], "警告の関連の制約は、エラーにならない")
+        assertTrue(relationRule.getValue("チェックするアクション").isNotEmpty(), "関連の制約も、書く前にチェックする")
         // 画面定義一覧: 画面種別・HTTP メソッド・URL・アクションを言葉と名称で読む（子画面のアクションは、外側のアクション画面から）
         fun screenRow(id: String) = resolved.getValue("basic-review-screen-list").sections.first().rows.single { it.id == id }
             .cells.associate { c ->

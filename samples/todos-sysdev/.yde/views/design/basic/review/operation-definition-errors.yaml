@@ -1,5 +1,5 @@
 # アクション定義書の部品: エラーケースを、人が中身を読むための列だけで並べる
-# 原因・入力欄にも表示する入力パラメータ・設計項目 ID は error-definition（確認用）にある
+# 原因・エラー表示項目・設計項目 ID は error-definition（確認用）にある
 id: operation-definition-errors
 name: "表: アクションのエラーケース（読む列）"
 description: >-
