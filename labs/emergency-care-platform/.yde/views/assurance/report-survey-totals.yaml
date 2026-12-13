@@ -1,0 +1,46 @@
+id: report-survey-totals
+name: 質問別の図中値合計（公表母数とは別）
+rows:
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  where:
+  - of: q
+    path: mode
+    oneOf:
+    - chart-counts
+    - category-counts
+    - multiple-counts
+columns:
+- label: 質問
+  of: q
+  path: id
+- label: 回答する役割
+  of: q
+  path: role
+- label: 掲載形式
+  of: q
+  path: mode
+- label: 公表母数の記載
+  of: q
+  path: reportedBase
+- label: 限定・未記載
+  of: q
+  path: limitations
+- label: 掲載値の合計（派生値）
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: survey-question
+            bind: q
+        - edge:
+            relation: survey-value-question
+            dir: in
+        - node:
+            entity: survey-value
+            bind: v
+        of: v
+        path: count

@@ -1,0 +1,26 @@
+id: report-survey-dashboard
+name: 報告書のアンケートの点検
+kind: dashboard
+description: 代表者29行・個別14系列・自由回答6欄と76掲載値。意見を現行仕様の充足へ転用しない。
+sections:
+- id: questions
+  label: 全49質問・役割
+  view: report-survey-questions
+- id: values
+  label: 図と記載の76値
+  view: report-survey-values
+- id: totals
+  label: 掲載値合計と公表母数の区別
+  view: report-survey-totals
+- id: proposals
+  label: 未採用の希望と混在する回答
+  view: report-survey-proposals
+- id: not-asked
+  label: 質問・回答がなしの業務行
+  view: report-survey-not-asked
+- id: comparisons
+  label: 比較先の現在の判定
+  view: report-survey-comparisons
+- id: audits
+  label: 全出典と処置
+  view: report-survey-audits

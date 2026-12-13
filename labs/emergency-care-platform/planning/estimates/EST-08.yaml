@@ -1,0 +1,14 @@
+id: EST-08
+title: 機械生成へ渡す範囲・不足の整理
+order: 8
+workPackage: WP-60-03
+covers: []
+scope: next
+asOf: '2026-12-14'
+initialLow: 3
+initialHigh: 5
+remainingLow: 3
+remainingHigh: 5
+basis: todos-sysdevとの対応範囲と不足一覧、移植の前提を整理するだけ。
+uncertainty: 当面の3目標に対する追加枠。SDK・生成基盤の実装は含めない。
+baseline: EST-BASE

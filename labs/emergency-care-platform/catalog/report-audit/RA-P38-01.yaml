@@ -1,0 +1,18 @@
+id: RA-P38-01
+title: 質問・役割・掲載位置と共通の記法
+pdfPage: 38
+order: 1
+part: 見出し・凡例・回答概要の注記
+kind: context
+excerpt: 3-3-3．実証のデータ収集・解析／実証参加者への個別アンケート集計結果(1/5)／消防機関／医療機関
+interpretation: 質問のない業務行も残す。代表者の回答概要は統合・一部修正された記載で、機関別の生回答ではない。個別アンケートの図は質問と役割ごとに区別する。共通の実証ステップ表示・著作権・ページ番号も確認。
+relatedSpecifications: []
+source: FR-REPORT-P38-01
+location: 第3章 3-3-3 PDF38ページ 見出し・凡例・回答概要の注記
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

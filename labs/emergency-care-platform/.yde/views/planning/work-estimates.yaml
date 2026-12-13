@@ -1,0 +1,40 @@
+id: work-estimates
+name: 残作業の見積もり（重複除外済み）
+rows:
+  match:
+  - node:
+      entity: work-estimate
+      bind: e
+order:
+  path: order
+columns:
+- label: 主たる具体作業
+  schemaId: work-estimate
+  path: workPackage
+- label: 重複計上しない関連作業
+  schemaId: work-estimate
+  path: covers
+- label: 見積の範囲
+  schemaId: work-estimate
+  path: scope
+- label: 見積基準日
+  schemaId: work-estimate
+  path: asOf
+- label: 着手時下限（時間）
+  schemaId: work-estimate
+  path: initialLow
+- label: 着手時上限（時間）
+  schemaId: work-estimate
+  path: initialHigh
+- label: 現在の残量下限（時間）
+  schemaId: work-estimate
+  path: remainingLow
+- label: 現在の残量上限（時間）
+  schemaId: work-estimate
+  path: remainingHigh
+- label: 算定範囲と重複除外
+  schemaId: work-estimate
+  path: basis
+- label: 幅の理由・依存・再見積条件
+  schemaId: work-estimate
+  path: uncertainty

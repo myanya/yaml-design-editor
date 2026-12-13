@@ -1,0 +1,44 @@
+id: report-survey-values
+name: 質問・役割別の掲載76値
+rows:
+  match:
+  - node:
+      entity: survey-value
+      bind: v
+  - edge:
+      via: question
+  - node:
+      entity: survey-question
+      bind: q
+  rowKey: v
+columns:
+- label: 質問
+  of: q
+  path: id
+- label: PDFページ
+  of: q
+  path: pdfPage
+- label: 回答する役割
+  of: q
+  path: role
+- label: 業務行・質問番号
+  of: q
+  path: business
+- label: 掲載形式
+  of: q
+  path: mode
+- label: 掲載順
+  of: v
+  path: order
+- label: 掲載された区分
+  of: v
+  path: option
+- label: 掲載された数値
+  of: v
+  path: count
+- label: 数値の原単位
+  of: q
+  path: unit
+- label: 公表母数の記載
+  of: q
+  path: reportedBase

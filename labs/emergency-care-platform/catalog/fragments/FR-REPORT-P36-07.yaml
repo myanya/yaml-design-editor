@@ -1,0 +1,11 @@
+id: FR-REPORT-P36-07
+title: 電子カルテ作成：質問・回答なし
+source: SRC-01
+pdfPage: 36
+printedPage: '36'
+location: 第3章 3-3-3 PDF36ページ 1-5 電子カルテ作成 医療機関
+disposition: reference
+review: reviewed
+reason: 質問と役割を一組で保持。回答の性質はnone。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+excerpt: 質問：（なし）／回答概要：（なし）
+notes: DEC-39。表の行・役割・質問・回答、図の色と凡例を画像で確認。改行のみ整理。質問/回答/系列の欄名と区切りは転記上の補助であり、連続した本文の引用ではない。原文の誤記も保持。

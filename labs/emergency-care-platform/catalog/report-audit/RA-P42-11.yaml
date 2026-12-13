@@ -1,0 +1,18 @@
+id: RA-P42-11
+title: Q10 医療機関の自由回答
+pdfPage: 42
+order: 11
+part: 個別アンケート Q10 医療機関
+kind: observation
+excerpt: 質問：Q10．実証用端末に関して、ご要望、フィードバック等があればご記入ください／回答概要：複数の端末台数・種類によってPFの利便性向上が期待される•ホットラインや担当医の数に合わせて複数台のタブレット端末で使用できると良い•タブレット端末では持ち運ぶことは難しかった
+interpretation: 質問と役割を一組で保持。回答の性質はmixed。観察と改善要望が混在する回答であり、要望部分を個別の未採用案にも分ける。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+relatedSpecifications: []
+source: FR-REPORT-P42-11
+location: 第3章 3-3-3 PDF42ページ 個別アンケート Q10 医療機関
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

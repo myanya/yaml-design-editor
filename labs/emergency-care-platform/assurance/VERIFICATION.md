@@ -36,6 +36,8 @@
 | [report-preparation.yaml](tests/suites/report-preparation.yaml) | 第3章12〜19ページの74項目、地域条件・過去の開始判定と現在の未実行、5対応・逆引き・生成・誤った転用の拒否を扱う17手順 |
 | [report-operation.yaml](tests/suites/report-operation.yaml) | 20〜22ページの40項目、電話合意・確定・表示の対応、効果対象/将来連携/過去の端末記録の区別、逆引き・7区画・一覧生成と誤転用の拒否 |
 | [report-effect.yaml](tests/suites/report-effect.yaml) | 23〜30ページ115項目・55公表値、分母・未記載条件と現行判定の分離、逆引き・7区画・一覧生成・8負例を確認する20手順 |
+| [report-survey.yaml](tests/suites/report-survey.yaml) | 49質問・役割、76掲載値、82監査項目と比較先、未記載母数・複数回答・未採用案の保持、7区画・再生成・8負例を19手順で確認 |
+| [work-estimates.yaml](tests/suites/work-estimates.yaml) | WP工数の重複除外・着手時と残量・次段階・検証待ち、進捗画面・再生成・境界や二重割当の拒否を10手順で確認 |
 | [policy.yaml](tests/policy.yaml) | 全実行の対象、版照合の対象、原資料のハッシュ照合 |
 
 `assurance/reviews/`は人による未実施の確認計画です。担当・環境・手順・期待結果・証跡欄をYAMLで管理します。スイートが検査するのは構造・参照・逆引きであり、操作・訓練を実施した証跡にはしません。全84計画を`verification-catalog`へ生成し、版照合にも含めます。

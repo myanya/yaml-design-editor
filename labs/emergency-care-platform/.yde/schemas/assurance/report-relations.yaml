@@ -22,3 +22,31 @@ relations:
   - report-measurement
   target:
   - report-audit
+- name: survey-audit
+  label: アンケートの出典
+  inverseLabel: アンケートの出典
+  source:
+  - survey-question
+  target:
+  - report-audit
+- name: survey-comparison
+  label: アンケートと比較する仕様（採用とは別）
+  inverseLabel: アンケートと比較する仕様（採用とは別）
+  source:
+  - survey-question
+  target:
+  - specification
+- name: survey-proposal
+  label: 回答に含まれる未採用案
+  inverseLabel: 回答に含まれる未採用案
+  source:
+  - survey-question
+  target:
+  - report-audit
+- name: survey-value-question
+  label: 掲載値の質問・役割
+  inverseLabel: 掲載値の質問・役割
+  source:
+  - survey-value
+  target:
+  - survey-question

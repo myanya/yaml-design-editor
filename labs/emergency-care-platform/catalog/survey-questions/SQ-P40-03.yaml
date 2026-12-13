@@ -1,0 +1,18 @@
+id: SQ-P40-03
+title: Q6 PFの必要性の実感
+pdfPage: 40
+surveyType: individual
+role: fire
+business: 個別アンケート Q6
+question: Q6．実証期間を通じて、プラットフォームの必要性を感じましたか
+questionParts: 1
+answer: 円グラフと凡例の対応を画像で照合。掲載値とラベルを系列へ転記。
+nature: observation
+mode: chart-counts
+unit: 図中値
+audit: RA-P40-05
+comparisonSpecifications: []
+proposalAudits: []
+reportedBase: 未記載（質問別の母数の独立した明記なし）
+period: 実証期間に関する回答。質問別の回収期間・締切の明記なし。
+limitations: 質問別の対象者数・回収率・除外/欠測条件・個人/機関別の原回答は未記載。回答数・多数という表現から現在の充足を推定しない。図中値の合計は派生表示であり、公表された母数とは呼ばない。図にない区分を0件にしない。役割を合算した割合や他質問との対応を推定しない。

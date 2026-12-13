@@ -1,0 +1,14 @@
+id: EST-06
+title: 証跡の鮮度と再評価待ちのYDE運用
+order: 6
+workPackage: WP-50-04
+covers: []
+scope: current
+asOf: '2026-12-14'
+initialLow: 8
+initialHigh: 16
+remainingLow: 8
+remainingHigh: 16
+basis: 定義変更で古い証跡を現在の充足根拠から外す運用・表示・対象集計を定義し、変更と再評価を再現する。
+uncertainty: 既存の版照合を活用。自動化の範囲と過去判定の扱いにより幅がある。
+baseline: EST-BASE

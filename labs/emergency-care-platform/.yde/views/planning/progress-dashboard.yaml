@@ -15,3 +15,9 @@ sections:
 - id: tree
   label: 階層をまとめて確認
   view: work-breakdown
+- id: estimate-summary
+  label: 残作業量と前提
+  view: work-estimate-summary
+- id: estimates
+  label: WPごとの見積もり
+  view: work-estimates

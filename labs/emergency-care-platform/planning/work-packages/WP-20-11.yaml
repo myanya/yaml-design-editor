@@ -7,10 +7,12 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 第4章43〜49ページの59項目を、現行対応3・詳細判断待ち1・将来案37・観察/参考18へ整理。24時間無操作後の再認証と救急隊の確定登録禁止を2仕様に追加し、未充足・未実行として管理した。
-nextAction: WP-20-16で報告書31〜42ページのアンケートを照合する。仕様書案の残る章・表・図注、未指定条件と外部基準の採用合意も継続する。
+nextAction: WP-20-06で仕様書案の残る章・表・図注と取り込み漏れを点検する。未指定条件と外部基準の採用合意、評価の残課題も継続する。
 evidence:
 - assurance/decisions/DEC-33.yaml
 - output/report-audit.md
+- assurance/decisions/DEC-39.yaml
+- output/report-survey.md
 references:
 - DEC-34
 dependsOn: []

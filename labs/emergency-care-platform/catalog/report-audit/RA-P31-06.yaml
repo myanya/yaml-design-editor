@@ -1,0 +1,18 @@
+id: RA-P31-06
+title: 医療機関のPF操作体制
+pdfPage: 31
+order: 6
+part: 1-3-2 伝達情報の手書きメモ 医療機関
+kind: observation
+excerpt: 質問：医療機関のPFを使用した受入照会体制救急隊からの受入照会を受けてプラットフォームを操作するのは医師、看護師のどちらでしたか。時間帯や曜日によって異なる等、院内の体制ルールがあればご教示ください／回答概要：時間帯に応じて医師または看護師が操作していた• 終日医師：1院• 終日看護師：3院• 日中看護師・夜間休日医師：2院／図・記載数の対応：終日医師：1／終日看護師：3／日中看護師・夜間休日医師：2
+interpretation: 質問と役割を一組で保持。回答の性質はobservation。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+relatedSpecifications: []
+source: FR-REPORT-P31-06
+location: 第3章 3-3-3 PDF31ページ 1-3-2 伝達情報の手書きメモ 医療機関
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

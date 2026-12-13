@@ -1,0 +1,316 @@
+id: survey-question
+name: アンケートの質問・役割・回答と集計条件
+kind: document
+match: catalog/survey-questions/*.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: survey-question
+    defines: true
+  fields:
+  - key: id
+    label: 質問ID
+    type: id
+    required: true
+    pattern: SQ-P[0-9]{2}-[0-9]{2}
+  - key: title
+    label: 名称
+    type: line
+    required: true
+    role: title
+  - key: pdfPage
+    label: PDFページ
+    type: int
+    required: true
+  - key: surveyType
+    label: 調査の種類
+    type: enum
+    required: true
+    values:
+    - value: representative
+      label: 代表者アンケート
+    - value: individual
+      label: 個別アンケート
+  - key: role
+    label: 回答する役割
+    type: enum
+    required: true
+    values:
+    - value: fire
+      label: 消防機関（救急隊）
+    - value: hospital
+      label: 医療機関
+  - key: business
+    label: 業務行・質問番号
+    type: line
+    required: true
+  - key: question
+    label: 質問の原文
+    type: text
+    required: true
+  - key: questionParts
+    label: 番号付きの小問数
+    type: int
+    required: true
+  - key: answer
+    label: 回答概要・図の転記方針
+    type: text
+    required: true
+  - key: nature
+    label: 回答の性質
+    type: enum
+    required: true
+    values:
+    - value: observation
+      label: 観察・実感
+    - value: future
+      label: 未採用の希望・提案
+    - value: mixed
+      label: 観察と要望の混在
+    - value: none
+      label: 質問・回答なしの記載
+  - key: mode
+    label: 掲載形式
+    type: enum
+    required: true
+    values:
+    - value: not-asked
+      label: 質問・回答欄は「なし」
+    - value: free
+      label: 自由回答概要
+    - value: category-counts
+      label: 区分別の機関数
+    - value: multiple-counts
+      label: 複数回答の機関数
+    - value: chart-counts
+      label: 円グラフの掲載値
+  - key: unit
+    label: 数値の原単位
+    type: enum
+    required: true
+    values:
+    - value: 院
+      label: 院
+    - value: 図中値
+      label: 図中値（単位表記なし）
+    - value: なし
+      label: 数値系列なし
+  - key: audit
+    label: 質問・回答の出典監査
+    type: ref
+    required: true
+    idPatterns:
+    - RA-P*
+    relation: survey-audit
+  - key: comparisonSpecifications
+    label: 比較する仕様（採用とは別）
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: survey-comparison
+  - key: proposalAudits
+    label: 未採用の改善要望
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - RA-P*
+      relation: survey-proposal
+  - key: reportedBase
+    label: 公表母数の記載
+    type: line
+    required: true
+  - key: period
+    label: 回答対象期間と未記載条件
+    type: text
+    required: true
+  - key: limitations
+    label: 限定・未記載・転用しない範囲
+    type: text
+    required: true
+constraints:
+- id: survey-page
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  - edge:
+      via: audit
+  - node:
+      entity: report-audit
+      bind: a
+  level: error
+  message: 質問と出典監査のPDFページを一致させてください。
+  check:
+  - eq:
+    - of: q
+      path: pdfPage
+    - of: a
+      path: pdfPage
+- id: survey-no-current-adoption
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  - edge:
+      via: audit
+  - node:
+      entity: report-audit
+      bind: a
+  level: error
+  message: アンケートを現行仕様への採用根拠にしないでください。
+  check:
+  - eq:
+    - count:
+        each:
+          of: a
+          path: specifications
+        value: 1
+    - 0
+- id: survey-future-proposal
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  - edge:
+      relation: survey-proposal
+  - node:
+      entity: report-audit
+      bind: a
+  level: error
+  message: 要望は同じページの未採用案を参照してください。
+  check:
+  - eq:
+    - of: a
+      path: kind
+    - future
+  - eq:
+    - of: q
+      path: pdfPage
+    - of: a
+      path: pdfPage
+- id: survey-mode-not-asked
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  where:
+  - of: q
+    path: mode
+    equals: not-asked
+  level: error
+  message: 掲載形式と回答の性質・単位を一致させてください。
+  check:
+  - eq:
+    - of: q
+      path: nature
+    - none
+  - eq:
+    - of: q
+      path: unit
+    - なし
+- id: survey-mode-multiple-counts
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  where:
+  - of: q
+    path: mode
+    equals: multiple-counts
+  level: error
+  message: 掲載形式と回答の性質・単位を一致させてください。
+  check:
+  - eq:
+    - of: q
+      path: nature
+    - observation
+  - eq:
+    - of: q
+      path: unit
+    - 院
+- id: survey-mode-chart-counts
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  where:
+  - of: q
+    path: mode
+    equals: chart-counts
+  level: error
+  message: 掲載形式と回答の性質・単位を一致させてください。
+  check:
+  - eq:
+    - of: q
+      path: nature
+    - observation
+  - eq:
+    - of: q
+      path: unit
+    - 図中値
+- id: survey-proposal-required-mixed
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  where:
+  - of: q
+    path: nature
+    equals: mixed
+  level: error
+  message: 混在する要望・将来案には未採用案の参照を指定してください。
+  check:
+  - gt:
+    - count:
+        each:
+          of: q
+          path: proposalAudits
+        value: 1
+    - 0
+- id: survey-proposal-required-future
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  where:
+  - of: q
+    path: nature
+    equals: future
+  level: error
+  message: 混在する要望・将来案には未採用案の参照を指定してください。
+  check:
+  - gt:
+    - count:
+        each:
+          of: q
+          path: proposalAudits
+        value: 1
+    - 0
+- id: survey-not-asked-literal
+  match:
+  - node:
+      entity: survey-question
+      bind: q
+  where:
+  - of: q
+    path: mode
+    equals: not-asked
+  level: error
+  message: 質問・回答欄の「なし」を0件や対象外へ置き換えないでください。
+  check:
+  - eq:
+    - of: q
+      path: question
+    - （なし）
+  - eq:
+    - of: q
+      path: answer
+    - （なし）

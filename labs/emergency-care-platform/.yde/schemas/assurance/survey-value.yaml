@@ -1,0 +1,72 @@
+id: survey-value
+name: アンケートの掲載区分と値
+kind: document
+match: catalog/survey-values/*.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: survey-value
+    defines: true
+  fields:
+  - key: id
+    label: 値ID
+    type: id
+    required: true
+    pattern: SV-P[0-9]{2}-[0-9]{2}-[0-9]{2}
+  - key: title
+    label: 名称
+    type: line
+    required: true
+    role: title
+  - key: question
+    label: 質問・役割
+    type: ref
+    required: true
+    idPatterns:
+    - SQ-*
+    relation: survey-value-question
+  - key: order
+    label: 掲載順
+    type: int
+    required: true
+  - key: option
+    label: 掲載された区分
+    type: line
+    required: true
+  - key: count
+    label: 掲載された数値
+    type: int
+    required: true
+constraints:
+- id: survey-value-nonnegative
+  match:
+  - node:
+      entity: survey-value
+      bind: v
+  level: error
+  message: 掲載数は0以上にしてください。
+  check:
+  - gte:
+    - of: v
+      path: count
+    - 0
+- id: survey-value-question-mode
+  match:
+  - node:
+      entity: survey-value
+      bind: v
+  - edge:
+      via: question
+  - node:
+      entity: survey-question
+      bind: q
+  level: error
+  message: 数値は図または機関数が掲載された質問へ結び付けてください。
+  check:
+  - oneOf:
+    - of: q
+      path: mode
+    - - chart-counts
+      - category-counts
+      - multiple-counts

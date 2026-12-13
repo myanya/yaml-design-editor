@@ -1,0 +1,72 @@
+id: estimate-baseline
+name: 見積の前提・境界・検証待ち
+kind: document
+match: planning/estimate-baselines/*.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: estimate-baseline
+    defines: true
+  fields:
+  - key: id
+    label: 基準ID
+    type: id
+    required: true
+  - key: title
+    label: 名称
+    type: line
+    required: true
+    role: title
+  - key: asOf
+    label: 基準日
+    type: date
+    required: true
+  - key: confidence
+    label: 確度
+    type: text
+    required: true
+  - key: unit
+    label: 時間の意味
+    type: text
+    required: true
+  - key: waitLow
+    label: 残る検証待ち下限
+    type: int
+    required: true
+  - key: waitHigh
+    label: 残る検証待ち上限
+    type: int
+    required: true
+  - key: initialWaitLow
+    label: 着手時検証待ち下限
+    type: int
+    required: true
+  - key: initialWaitHigh
+    label: 着手時検証待ち上限
+    type: int
+    required: true
+  - key: waitBasis
+    label: 検証待ちの根拠
+    type: text
+    required: true
+  - key: scope
+    label: 対象範囲
+    type: text
+    required: true
+  - key: deduplication
+    label: 重複の除外
+    type: text
+    required: true
+  - key: exclusions
+    label: 見積に含まない範囲
+    type: text
+    required: true
+  - key: approvals
+    label: 判断と予定待ち
+    type: text
+    required: true
+  - key: updateRule
+    label: 更新の規則
+    type: text
+    required: true

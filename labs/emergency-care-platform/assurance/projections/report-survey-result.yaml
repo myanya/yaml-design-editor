@@ -1,0 +1,69 @@
+id: report-survey-result
+description: 公表値・出典・判定の比較値と検証診断を保持する。ダッシュボードの全セルを履歴へ重複して蓄積せず、区画と逆引きに必要な項目をYDEで射影する。
+build:
+  raw:
+    errors:
+      $copy: errors
+    warnings:
+      $copy: warnings
+    schemaErrors:
+      $copy: schemaErrors
+    files:
+      $copy: files
+    missing:
+      $copy: missing
+    sections:
+      $each: sections
+      $build:
+        view:
+          $copy: view
+        label:
+          $copy: label
+        rows:
+          $each: rows
+          $build:
+            backlinks:
+              $each: backlinks
+              $build:
+                id:
+                  $copy: id
+  rows:
+    $each: rows
+    $build:
+      id:
+        $copy: id
+      values:
+        $entries:
+          $each: cells
+          $build:
+            $when:
+              path: column
+              oneOf:
+              - PDFページ
+              - 回答する役割
+              - 掲載形式
+              - 回答の性質
+              - 番号付きの小問数
+              - 質問・回答の出典監査
+              - 比較する仕様（採用とは別）
+              - 未採用の改善要望
+              - 公表母数の記載
+              - 掲載された区分
+              - 掲載された数値
+              - 数値の原単位
+              - 質問
+              - 掲載値の合計（派生値）
+              - 記載の種類
+              - 現行仕様への対応数
+              - 仕様
+              - 判定
+              - 実行済み
+            $then:
+              key:
+                $copy: column
+              value:
+                $copy: value
+  ids:
+    $each: rows
+    $build:
+      $copy: id

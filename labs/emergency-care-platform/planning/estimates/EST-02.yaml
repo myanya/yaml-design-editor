@@ -1,0 +1,15 @@
+id: EST-02
+title: 仕様書案18ページの残照合と全資料の取り込み監査
+order: 2
+workPackage: WP-20-06
+covers:
+- WP-10-02
+scope: current
+asOf: '2026-12-14'
+initialLow: 10
+initialHigh: 18
+remainingLow: 10
+remainingHigh: 18
+basis: 既に分解した要求との照合を再利用し、章・表・図注・非機能の残条件と重複/欠落を点検。18ページ全部を未読とは数えない。
+uncertainty: 追加の末端仕様や資料間の矛盾が増える場合は上限側。
+baseline: EST-BASE

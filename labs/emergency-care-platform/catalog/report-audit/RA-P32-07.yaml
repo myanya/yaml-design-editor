@@ -1,0 +1,19 @@
+id: RA-P32-07
+title: 患者一覧への追加項目の希望
+pdfPage: 32
+order: 7
+part: 1-3-4 PF上の患者情報確認 医療機関
+kind: future
+excerpt: 質問：患者情報一覧画面で受入可否検討のきっかけとなる項目追加患者情報の一覧画面にどのような項目があれば、詳細情報の確認や、自院での受入可否を検討するきっかけになりますか／回答概要：かかりつけ医は気になる。その他、重症度等の緊急性が分かる情報もあると良い• かかりつけ医がほしい（回答多数）• 重症度や、救急隊によるトリアージ判断結果(赤、黄等の色表示)があるとよい• 現在のADL状況（活動状況）、自宅か施設かがあるとよい
+interpretation: 質問と役割を一組で保持。回答の性質はfuture。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+relatedSpecifications: []
+source: FR-REPORT-P32-07
+location: 第3章 3-3-3 PDF32ページ 1-3-4 PF上の患者情報確認 医療機関
+disposition: future
+specifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

@@ -1,0 +1,19 @@
+id: SQ-P31-02
+title: PFによる情報共有の有用性
+pdfPage: 31
+surveyType: representative
+role: fire
+business: 1-2 PFへの患者情報登録
+question: PFによる情報共有の有用性、及び具体ケース従来の口頭のみによる伝達だけでなく、プラットフォームを介して文字、数値、画像による共有が有用であるとの実感はありましたか。それを特に強く感じるのはどのようなケース、または項目でしたか
+questionParts: 1
+answer: 有用であった。特に視覚的な画像共有が有用に感じた• 文字・数値・画像すべての、視覚的な共有ができて有用• 口頭では伝わりづらい所見（外傷、皮膚色、血液量等）を画像共有できて有用
+nature: observation
+mode: free
+unit: なし
+audit: RA-P31-04
+comparisonSpecifications:
+- SPEC-R150
+proposalAudits: []
+reportedBase: 未記載（質問別の母数の独立した明記なし）
+period: 実証期間に関する回答。質問別の回収期間・締切の明記なし。
+limitations: 質問別の対象者数・回収率・除外/欠測条件・個人/機関別の原回答は未記載。回答数・多数という表現から現在の充足を推定しない。

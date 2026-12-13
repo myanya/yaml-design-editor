@@ -1,0 +1,14 @@
+id: EST-05
+title: 全対象仕様の評価・保留理由・担当の整備
+order: 5
+workPackage: WP-50-03
+covers: []
+scope: current
+asOf: '2026-12-14'
+initialLow: 8
+initialHigh: 14
+remainingLow: 8
+remainingHigh: 14
+basis: 現行156評価と84未実施計画を点検。未評価15件を放置せず確認先・理由・次の担当を決め、追加分を評価台帳へ反映。
+uncertainty: 全84件の実端末・現場・運用確認の実施ではない。実施必須とする対象を増やす場合は再見積もり。
+baseline: EST-BASE

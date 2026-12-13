@@ -5,8 +5,8 @@ order: 1
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 156末端仕様と画面・入力・ERの対応を管理。別紙1（130条件・57業務行・55説明）、別紙2（41項目）、別紙5（43項目）を初回照合。報告書は1〜11ページ55項目、12〜19ページ74項目、20〜22ページ40項目、23〜30ページ115項目と公表値55件、43〜49ページ59項目を初回照合した。現行・目的・過去記録・将来案を区別し、31〜42ページと仕様書案の残る箇所、未指定条件・外部基準の合意は継続中。
-nextAction: WP-20-16で報告書31〜42ページのアンケートを照合する。仕様書案の残る章・表・図注、未指定条件と外部基準の採用合意も継続する。
+summary: 156末端仕様と画面・入力・ERの対応を管理。別紙1（130条件・57業務行・55説明）、別紙2（41項目）、別紙5（43項目）を初回照合。報告書は全49ページ425監査項目を初回照合し、測定値55件とアンケート49記録・掲載76値を管理する。現行・目的・過去記録・将来案を区別。仕様書案の残る箇所、未指定条件・外部基準の合意は継続中。
+nextAction: WP-20-06で仕様書案の残る章・表・図注と取り込み漏れを点検する。未指定条件と外部基準の採用合意、評価の残課題も継続する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -28,6 +28,8 @@ evidence:
 - output/report-operation.md
 - assurance/decisions/DEC-38.yaml
 - output/report-effect.md
+- assurance/decisions/DEC-39.yaml
+- output/report-survey.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

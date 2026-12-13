@@ -1,0 +1,14 @@
+id: EST-07
+title: 全体受入の準備・代表操作・差異確認
+order: 7
+workPackage: WP-60-02
+covers: []
+scope: current
+asOf: '2026-12-14'
+initialLow: 6
+initialHigh: 10
+remainingLow: 6
+remainingHigh: 10
+basis: 受入資料と再現手順の整備、代表シナリオの確認、差異・保留を含む依頼者の受入記録。確認者の実作業2〜4時間程度を内数として想定。
+uncertainty: 依頼者の予定待ちは別。意味の変わる採用や最終受入は実際の回答が必要。
+baseline: EST-BASE

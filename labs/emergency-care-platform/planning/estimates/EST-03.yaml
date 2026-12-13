@@ -1,0 +1,15 @@
+id: EST-03
+title: 基準版・外部基準・未指定条件の判断整理
+order: 3
+workPackage: WP-20-05
+covers:
+- WP-10-03
+scope: current
+asOf: '2026-12-14'
+initialLow: 6
+initialHigh: 12
+remainingLow: 6
+remainingHigh: 12
+basis: DEC-01等の争点、4外部基準の採用範囲、確認先・理由付き保留を揃える。採用を代行しない。
+uncertainty: 外部基準の全条項監査を今回の受入に必須とする場合は追加見積もり。判断待ちの経過日数は含めない。
+baseline: EST-BASE

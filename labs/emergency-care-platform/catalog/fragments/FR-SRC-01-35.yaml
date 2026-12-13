@@ -5,5 +5,5 @@ pdfPage: 35
 printedPage: '35'
 location: SRC-01 PDF 35ページ 代表者・参加者アンケート
 disposition: reference
-review: inventory
-reason: 実証の背景・結果・意見と将来案。現行の必須仕様へ自動昇格させない。細目の読み合わせを継続する。
+review: reviewed
+reason: DEC-39でPDF35ページの3監査項目を画像・本文で初回照合。質問・役割・原値・複数回答・なし・未記載母数を保持。観察と要望、現在の判定を区別する。

@@ -36,6 +36,8 @@ body: |
   | UX-410 | 同じToBe図の効果対象・周辺業務・将来連携を一括分類する | 凡例・枠・指示線・番号対応と局所的な適用範囲を保持 |
   | UX-411 | 同じ件数の段階割合と全体割合、月次値と日次平均を混同する | 分母の参照・集計条件・未記載と公表値を保持 |
   | UX-412 | 外側の順序なし比較を入れ子の参照配列にも適用したと思い込む | 配列ごとの順序の意味と比較単位を明示 |
+  | UX-413 | 質問・役割・複数回答・未掲載を同一視 | 原値と条件を保持し母数を補完しない |
+  | UX-414 | 階層WPの共有作業と待ち時間の二重計上 | 主たる作業の工数だけを集計 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -838,3 +840,60 @@ body: |
   診断したい例: 外側だけ順序なしと指定して内側も同じだと思い込む、順番が意味を持つ状態遷移を並べ替えて成功にする、集合化で重複を消す、平坦化で空の区画を落とす、別の区画へ参照を移しても全IDだけで一致とする。
   完了条件: 順序付き・順序なしを配列ごとに明示し、区画・参照・重複・空の欠落を検出できる。比較の意味を通常YAMLから確認でき、SDK独自の実行エンジンを要しない。期待値の変更だけでも版を更新し、影響する検証を再実行する。
   現物: [既存の逆引き検証](../labs/emergency-care-platform/assurance/tests/suites/report-audit.yaml)、[同じ逆引きの追加検証](../labs/emergency-care-platform/assurance/tests/suites/report-effect.yaml)。
+
+  #### 28. 質問・役割・回答形式ごとの条件を保持する（UX-413）
+
+  困った入力: 報告書34ページの複数回答はa=4、b=0、c=3、d=1で、合計8は回答医療機関数ではない。38ページQ1の医療機関側は「2週間程度」が凡例に存在しない。消防側にある区分を共通化して0で埋めると、原資料にない値になる。各図の合計208・59は派生値で、公表母数や回答率ではない。
+
+  提案API（未実装）:
+
+  ```text
+  question("SQ-P34-01", role=Hospital, mode=MultipleChoice,
+           values=published({a:4,b:0,c:3,d:1}), reportedBase=Unstated)
+  question("SQ-P38-02", role=Hospital,
+           options=PublishedOnly, missingOption=NotPublished)
+  ```
+
+  出力する通常YAMLの要部（質問・出典などの必須項目は省略）:
+
+  ```yaml
+  id: SQ-P34-01
+  role: hospital
+  mode: multiple-counts
+  unit: 院
+  reportedBase: この回答欄には明記されていない
+  ```
+
+  診断したい例: 複数回答の合計を回答者数にする、未掲載を0にする、回答欄の「なし」を業務の対象外にする、異なる質問を個人単位で結合する、観察と要望が混在する文から要望だけを現行仕様へ自動採用する。
+  完了条件: 質問・役割・出典・掲載形式・原値・未記載条件を保持した通常YAMLと集計ビューを出力できる。原値と合計を区別し、母数・因果・採否をSDKが推測しない。提案部分は明示した抜粋と参照で保持する。
+  現物: [複数回答](../labs/emergency-care-platform/catalog/survey-questions/SQ-P34-01.yaml)、[医療機関Q1](../labs/emergency-care-platform/catalog/survey-questions/SQ-P38-02.yaml)、[定義](../labs/emergency-care-platform/.yde/schemas/assurance/survey-question.yaml)。
+
+  #### 29. WPの共有作業・残量・待ち時間を分ける（UX-414）
+
+  困った入力: 仕様書案の読み合わせはWP-10-02とWP-20-06に現れるが実作業は同じ。目標・工程・具体作業の見積を全て足したり、自動検証の経過時間を人の工数に足したりすると、残作業量を過大に表示する。
+
+  提案API（未実装）:
+
+  ```text
+  estimate(primary=WP("20-06"), covers=[WP("10-02")],
+           baseline=Hours(10,18), remaining=Hours(10,18))
+  complete(WP("20-16"), remaining=Hours(0,0), preserveBaseline=true)
+  verificationWait(Hours(12,20)); approvalWait=Unscheduled
+  ```
+
+  出力する通常YAMLの要部（名称・基準日・根拠などの必須項目は省略）:
+
+  ```yaml
+  id: EST-02
+  workPackage: WP-20-06
+  covers: [WP-10-02]
+  scope: current
+  initialLow: 10
+  initialHigh: 18
+  remainingLow: 10
+  remainingHigh: 18
+  ```
+
+  診断したい例: 同じ具体作業への二重割当、工程への工数割当、上限と下限の逆転、完了後の残量、coversも集計、着手時を残量で上書き、待ち時間を納期の確約へ変換する。
+  完了条件: 工数の主たる具体作業・共有先・対象範囲・基準日・根拠を通常YAMLへ出力し、YDEのビューとレポートから同じ合計を得る。実作業・自動検証待ち・確認待ちは別に保持し、関連付けだけで重複加算しない。追加範囲や採用判断に応じた再見積もりの前提も出力する。
+  現物: [見積](../labs/emergency-care-platform/planning/estimates/EST-02.yaml)、[前提](../labs/emergency-care-platform/planning/estimate-baselines/EST-BASE.yaml)、[集計](../labs/emergency-care-platform/.yde/views/planning/work-estimate-summary.yaml)。

@@ -1,0 +1,186 @@
+id: work-estimate
+name: WPに対応する残作業見積もり
+kind: document
+match: planning/estimates/EST-*.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: work-estimate
+    defines: true
+  fields:
+  - key: id
+    label: 見積ID
+    type: id
+    required: true
+    pattern: EST-[0-9]{2}
+  - key: title
+    label: 残作業
+    type: line
+    required: true
+    role: title
+  - key: order
+    label: 順序
+    type: int
+    required: true
+  - key: workPackage
+    label: 主たる具体作業
+    type: ref
+    required: true
+    idPatterns:
+    - WP-*
+    relation: estimate-work
+  - key: covers
+    label: 重複計上しない関連作業
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - WP-*
+  - key: scope
+    label: 見積の範囲
+    type: enum
+    required: true
+    values:
+    - value: current
+      label: 当面の3目標
+    - value: next
+      label: 次段階の受け渡し準備
+  - key: asOf
+    label: 見積基準日
+    type: date
+    required: true
+  - key: initialLow
+    label: 着手時下限（時間）
+    type: int
+    required: true
+  - key: initialHigh
+    label: 着手時上限（時間）
+    type: int
+    required: true
+  - key: remainingLow
+    label: 現在の残量下限（時間）
+    type: int
+    required: true
+  - key: remainingHigh
+    label: 現在の残量上限（時間）
+    type: int
+    required: true
+  - key: basis
+    label: 算定範囲と重複除外
+    type: text
+    required: true
+  - key: uncertainty
+    label: 幅の理由・依存・再見積条件
+    type: text
+    required: true
+  - key: baseline
+    label: 見積の前提
+    type: ref
+    required: true
+    idPatterns:
+    - EST-BASE
+    relation: estimate-baseline
+constraints:
+- id: estimate-bounds-initialLow
+  match:
+  - node:
+      entity: work-estimate
+      bind: e
+  level: error
+  message: 見積は0以上で上限が下限以上となる範囲にしてください。
+  check:
+  - gte:
+    - of: e
+      path: initialLow
+    - 0
+  - gte:
+    - of: e
+      path: initialHigh
+    - of: e
+      path: initialLow
+- id: estimate-bounds-remainingLow
+  match:
+  - node:
+      entity: work-estimate
+      bind: e
+  level: error
+  message: 見積は0以上で上限が下限以上となる範囲にしてください。
+  check:
+  - gte:
+    - of: e
+      path: remainingLow
+    - 0
+  - gte:
+    - of: e
+      path: remainingHigh
+    - of: e
+      path: remainingLow
+- id: estimate-task-only
+  match:
+  - node:
+      entity: work-estimate
+      bind: e
+  - edge:
+      via: workPackage
+  - node:
+      entity: work-package
+      bind: w
+  level: error
+  message: 工数は目標や工程ではなく具体作業へ一度だけ割り当ててください。
+  check:
+  - eq:
+    - of: w
+      path: kind
+    - task
+- id: estimate-done-zero
+  match:
+  - node:
+      entity: work-estimate
+      bind: e
+  - edge:
+      via: workPackage
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: status
+    equals: done
+  level: error
+  message: 完了した具体作業は残量を0にし、着手時の見積を残してください。
+  check:
+  - eq:
+    - of: e
+      path: remainingLow
+    - 0
+  - eq:
+    - of: e
+      path: remainingHigh
+    - 0
+- id: estimate-no-duplicate
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  level: error
+  message: 同じ具体作業への主たる見積を重複して割り当てないでください。
+  check:
+  - lte:
+    - count:
+        all:
+          from: w
+          match:
+          - node:
+              entity: work-package
+              bind: w
+          - edge:
+              relation: estimate-work
+              dir: in
+          - node:
+              entity: work-estimate
+              bind: e
+          of: e
+    - 1

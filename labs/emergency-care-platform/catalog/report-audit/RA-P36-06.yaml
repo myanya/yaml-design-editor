@@ -1,0 +1,18 @@
+id: RA-P36-06
+title: 搬送：質問・回答なし
+pdfPage: 36
+order: 6
+part: 1-4 搬送 消防機関（救急隊）
+kind: context
+excerpt: 質問：（なし）／回答概要：（なし）
+interpretation: 質問と役割を一組で保持。回答の性質はnone。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+relatedSpecifications: []
+source: FR-REPORT-P36-06
+location: 第3章 3-3-3 PDF36ページ 1-4 搬送 消防機関（救急隊）
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

@@ -1,0 +1,20 @@
+id: SQ-P32-01
+title: PF上での患者同定
+pdfPage: 32
+surveyType: representative
+role: hospital
+business: 1-3-4 PF上の患者情報確認
+question: PF上でのスムーズな患者同定救急隊からの受入照会時、プラットフォーム上の患者情報詳細画面上で、速やかに当該患者の同定はできましたか。また、患者同定に当たって苦労した点があればご回答ください
+questionParts: 1
+answer: 基本的には問題なくPF上の患者情報を同定できた• 多くの場面では、特に問題なくPF上の患者情報を同定することができた（回答多数）• 当該患者が一覧表の最上部になかった場合には、患者番号を探すのに時間を要することもあった• 救急隊が自身の入力誤りに気付かず患者情報を登録していることがあった。受入照会の架電中にその誤りに気付き、混乱することがあった
+nature: observation
+mode: free
+unit: なし
+audit: RA-P32-03
+comparisonSpecifications:
+- SPEC-R114
+- SPEC-R152
+proposalAudits: []
+reportedBase: 未記載（質問別の母数の独立した明記なし）
+period: 実証期間に関する回答。質問別の回収期間・締切の明記なし。
+limitations: 質問別の対象者数・回収率・除外/欠測条件・個人/機関別の原回答は未記載。回答数・多数という表現から現在の充足を推定しない。

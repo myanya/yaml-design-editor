@@ -1,0 +1,18 @@
+id: RA-P35-02
+title: 報告書による当該ページの総括
+pdfPage: 35
+order: 2
+part: 緑字の総括
+kind: observation
+excerpt: 浜松市内においては応需情報一覧(いつ、どの重症度の患者が、どの病院に搬送されたか)を浜松市消防局が作成し、各医療機関に共有していました。応需情報については、搬送調整時の参考情報として有用であり、応需情報等を閲覧可能なダッシュボードをPFに追加することにより、さらなる業務効率化も期待できます。
+interpretation: 報告書の考察・実感・提案を含む総括として保持する。割合の母数・因果効果・現在の充足を推定しない。34ページの約88%を27ページの88.78%や全搬送割合と自動同一化しない。
+relatedSpecifications: []
+source: FR-REPORT-P35-02
+location: 第3章 3-3-3 PDF35ページ 緑字の総括
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

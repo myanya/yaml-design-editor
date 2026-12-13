@@ -1,0 +1,17 @@
+id: estimate-relations
+kind: relations
+relations:
+- name: estimate-work
+  label: 工数の主たる具体作業
+  inverseLabel: 対応する見積もり
+  source:
+  - work-estimate
+  target:
+  - work-package
+- name: estimate-baseline
+  label: 見積の前提
+  inverseLabel: この前提に基づく見積
+  source:
+  - work-estimate
+  target:
+  - estimate-baseline

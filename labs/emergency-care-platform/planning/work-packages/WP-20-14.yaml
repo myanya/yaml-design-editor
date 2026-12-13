@@ -7,10 +7,12 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 報告書20〜22ページの40項目を現行6・目的8・将来4・事業記録9・参考13へ整理。現行6項目は既存4末端仕様への7対応。電話合意→確定登録→個人情報表示の条件、効率化の対象と将来連携、端末・MDMの過去記録を分けた。
-nextAction: WP-20-16で報告書31〜42ページのアンケートを照合する。仕様書案の残る章・表・図注、未指定条件と外部基準の採用合意も継続する。
+nextAction: WP-20-06で仕様書案の残る章・表・図注と取り込み漏れを点検する。未指定条件と外部基準の採用合意、評価の残課題も継続する。
 evidence:
 - assurance/decisions/DEC-37.yaml
 - output/report-operation.md
+- assurance/decisions/DEC-39.yaml
+- output/report-survey.md
 references: []
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。

@@ -1,0 +1,56 @@
+id: report-survey-questions
+name: アンケートの全49質問・役割の記録
+rows:
+  match:
+  - node:
+      entity: survey-question
+      bind: x
+columns:
+- label: PDFページ
+  schemaId: survey-question
+  path: pdfPage
+- label: 調査の種類
+  schemaId: survey-question
+  path: surveyType
+- label: 回答する役割
+  schemaId: survey-question
+  path: role
+- label: 業務行・質問番号
+  schemaId: survey-question
+  path: business
+- label: 質問の原文
+  schemaId: survey-question
+  path: question
+- label: 番号付きの小問数
+  schemaId: survey-question
+  path: questionParts
+- label: 回答概要・図の転記方針
+  schemaId: survey-question
+  path: answer
+- label: 回答の性質
+  schemaId: survey-question
+  path: nature
+- label: 掲載形式
+  schemaId: survey-question
+  path: mode
+- label: 数値の原単位
+  schemaId: survey-question
+  path: unit
+- label: 質問・回答の出典監査
+  schemaId: survey-question
+  path: audit
+- label: 比較する仕様（採用とは別）
+  schemaId: survey-question
+  path: comparisonSpecifications
+- label: 未採用の改善要望
+  schemaId: survey-question
+  path: proposalAudits
+- label: 公表母数の記載
+  schemaId: survey-question
+  path: reportedBase
+- label: 回答対象期間と未記載条件
+  schemaId: survey-question
+  path: period
+- label: 限定・未記載・転用しない範囲
+  schemaId: survey-question
+  path: limitations

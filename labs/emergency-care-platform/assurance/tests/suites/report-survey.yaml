@@ -1,0 +1,1403 @@
+id: TEST-REPORT-SURVEY
+title: アンケートの質問・役割・原値・条件と現在判定の分離
+description: アンケートの質問・役割・原値・条件と現在判定の分離。作業コピー上でYDEの検証・表示・再生成と負例を確認し、GUI操作の実施は含めない。
+projection: assurance/projections/report-survey-result.yaml
+steps:
+- id: CHECK-RS-001
+  title: 原本の型と参照・出典整合
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+- id: CHECK-RS-002
+  title: 49質問・役割・形式・複合質問の保持
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-questions
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - SQ-P31-01
+    - SQ-P31-02
+    - SQ-P31-03
+    - SQ-P31-04
+    - SQ-P31-05
+    - SQ-P31-06
+    - SQ-P32-01
+    - SQ-P32-02
+    - SQ-P32-03
+    - SQ-P32-04
+    - SQ-P33-01
+    - SQ-P33-02
+    - SQ-P33-03
+    - SQ-P33-04
+    - SQ-P33-05
+    - SQ-P34-01
+    - SQ-P34-02
+    - SQ-P35-01
+    - SQ-P36-01
+    - SQ-P36-02
+    - SQ-P36-03
+    - SQ-P36-04
+    - SQ-P36-05
+    - SQ-P37-01
+    - SQ-P37-02
+    - SQ-P37-03
+    - SQ-P37-04
+    - SQ-P37-05
+    - SQ-P37-06
+    - SQ-P38-01
+    - SQ-P38-02
+    - SQ-P38-03
+    - SQ-P38-04
+    - SQ-P39-01
+    - SQ-P39-02
+    - SQ-P39-03
+    - SQ-P39-04
+    - SQ-P40-01
+    - SQ-P40-02
+    - SQ-P40-03
+    - SQ-P40-04
+    - SQ-P41-01
+    - SQ-P41-02
+    - SQ-P42-01
+    - SQ-P42-02
+    - SQ-P42-03
+    - SQ-P42-04
+    - SQ-P42-05
+    - SQ-P42-06
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - page: 31
+      role: fire
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 31
+      role: fire
+      mode: free
+      nature: observation
+      parts: 1
+    - page: 31
+      role: fire
+      mode: free
+      nature: observation
+      parts: 1
+    - page: 31
+      role: hospital
+      mode: category-counts
+      nature: observation
+      parts: 1
+    - page: 31
+      role: hospital
+      mode: category-counts
+      nature: observation
+      parts: 1
+    - page: 31
+      role: hospital
+      mode: free
+      nature: mixed
+      parts: 1
+    - page: 32
+      role: hospital
+      mode: free
+      nature: observation
+      parts: 1
+    - page: 32
+      role: hospital
+      mode: free
+      nature: mixed
+      parts: 1
+    - page: 32
+      role: hospital
+      mode: free
+      nature: observation
+      parts: 1
+    - page: 32
+      role: hospital
+      mode: free
+      nature: future
+      parts: 1
+    - page: 33
+      role: hospital
+      mode: free
+      nature: future
+      parts: 1
+    - page: 33
+      role: hospital
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 33
+      role: fire
+      mode: free
+      nature: observation
+      parts: 1
+    - page: 33
+      role: fire
+      mode: free
+      nature: mixed
+      parts: 1
+    - page: 33
+      role: fire
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 34
+      role: hospital
+      mode: multiple-counts
+      nature: observation
+      parts: 1
+    - page: 34
+      role: hospital
+      mode: free
+      nature: future
+      parts: 1
+    - page: 35
+      role: hospital
+      mode: free
+      nature: future
+      parts: 4
+    - page: 36
+      role: fire
+      mode: free
+      nature: mixed
+      parts: 2
+    - page: 36
+      role: fire
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 36
+      role: hospital
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 36
+      role: hospital
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 36
+      role: fire
+      mode: free
+      nature: future
+      parts: 2
+    - page: 37
+      role: hospital
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 37
+      role: hospital
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 37
+      role: fire
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 37
+      role: fire
+      mode: free
+      nature: future
+      parts: 2
+    - page: 37
+      role: fire
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 37
+      role: hospital
+      mode: not-asked
+      nature: none
+      parts: 1
+    - page: 38
+      role: fire
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 38
+      role: hospital
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 38
+      role: fire
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 38
+      role: hospital
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 39
+      role: fire
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 39
+      role: hospital
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 39
+      role: fire
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 39
+      role: hospital
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 40
+      role: fire
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 40
+      role: hospital
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 40
+      role: fire
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 40
+      role: hospital
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 41
+      role: fire
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 41
+      role: hospital
+      mode: chart-counts
+      nature: observation
+      parts: 1
+    - page: 42
+      role: fire
+      mode: free
+      nature: mixed
+      parts: 1
+    - page: 42
+      role: hospital
+      mode: free
+      nature: mixed
+      parts: 1
+    - page: 42
+      role: fire
+      mode: free
+      nature: future
+      parts: 1
+    - page: 42
+      role: hospital
+      mode: free
+      nature: future
+      parts: 1
+    - page: 42
+      role: fire
+      mode: free
+      nature: future
+      parts: 1
+    - page: 42
+      role: hospital
+      mode: free
+      nature: mixed
+      parts: 1
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        page:
+          $copy: values.PDFページ
+        role:
+          $copy: values.回答する役割
+        mode:
+          $copy: values.掲載形式
+        nature:
+          $copy: values.回答の性質
+        parts:
+          $copy: values.番号付きの小問数
+- id: CHECK-RS-003
+  title: 82監査項目と現行への採用0件
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-audits
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P31-01
+    - RA-P31-02
+    - RA-P31-03
+    - RA-P31-04
+    - RA-P31-05
+    - RA-P31-06
+    - RA-P31-07
+    - RA-P31-08
+    - RA-P31-09
+    - RA-P32-01
+    - RA-P32-02
+    - RA-P32-03
+    - RA-P32-04
+    - RA-P32-05
+    - RA-P32-06
+    - RA-P32-07
+    - RA-P33-01
+    - RA-P33-02
+    - RA-P33-03
+    - RA-P33-04
+    - RA-P33-05
+    - RA-P33-06
+    - RA-P33-07
+    - RA-P33-08
+    - RA-P34-01
+    - RA-P34-02
+    - RA-P34-03
+    - RA-P34-04
+    - RA-P35-01
+    - RA-P35-02
+    - RA-P35-03
+    - RA-P36-01
+    - RA-P36-02
+    - RA-P36-03
+    - RA-P36-04
+    - RA-P36-05
+    - RA-P36-06
+    - RA-P36-07
+    - RA-P36-08
+    - RA-P36-09
+    - RA-P37-01
+    - RA-P37-02
+    - RA-P37-03
+    - RA-P37-04
+    - RA-P37-05
+    - RA-P37-06
+    - RA-P37-07
+    - RA-P37-08
+    - RA-P38-01
+    - RA-P38-02
+    - RA-P38-03
+    - RA-P38-04
+    - RA-P38-05
+    - RA-P38-06
+    - RA-P39-01
+    - RA-P39-02
+    - RA-P39-03
+    - RA-P39-04
+    - RA-P39-05
+    - RA-P39-06
+    - RA-P40-01
+    - RA-P40-02
+    - RA-P40-03
+    - RA-P40-04
+    - RA-P40-05
+    - RA-P40-06
+    - RA-P41-01
+    - RA-P41-02
+    - RA-P41-03
+    - RA-P41-04
+    - RA-P42-01
+    - RA-P42-02
+    - RA-P42-03
+    - RA-P42-04
+    - RA-P42-05
+    - RA-P42-06
+    - RA-P42-07
+    - RA-P42-08
+    - RA-P42-09
+    - RA-P42-10
+    - RA-P42-11
+    - RA-P42-12
+  - title: projected/adopted
+    path:
+    - projected
+    - adopted
+    operator: each-equals
+    expected: '0'
+  project:
+    adopted:
+      $each: current.rows
+      $build:
+        $copy: values.現行仕様への対応数
+- id: CHECK-RS-004
+  title: 掲載76値の区分と原値・医療機関Q1に未掲載の2週間を追加しない
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-values
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - SV-P31-04-01
+    - SV-P31-04-02
+    - SV-P31-04-03
+    - SV-P31-05-01
+    - SV-P31-05-02
+    - SV-P34-01-01
+    - SV-P34-01-02
+    - SV-P34-01-03
+    - SV-P34-01-04
+    - SV-P38-01-01
+    - SV-P38-01-02
+    - SV-P38-01-03
+    - SV-P38-01-04
+    - SV-P38-01-05
+    - SV-P38-02-01
+    - SV-P38-02-02
+    - SV-P38-02-03
+    - SV-P38-02-04
+    - SV-P38-03-01
+    - SV-P38-03-02
+    - SV-P38-03-03
+    - SV-P38-03-04
+    - SV-P38-04-01
+    - SV-P38-04-02
+    - SV-P38-04-03
+    - SV-P38-04-04
+    - SV-P39-01-01
+    - SV-P39-01-02
+    - SV-P39-01-03
+    - SV-P39-01-04
+    - SV-P39-01-05
+    - SV-P39-02-01
+    - SV-P39-02-02
+    - SV-P39-02-03
+    - SV-P39-02-04
+    - SV-P39-02-05
+    - SV-P39-03-01
+    - SV-P39-03-02
+    - SV-P39-03-03
+    - SV-P39-03-04
+    - SV-P39-03-05
+    - SV-P39-04-01
+    - SV-P39-04-02
+    - SV-P39-04-03
+    - SV-P39-04-04
+    - SV-P39-04-05
+    - SV-P40-01-01
+    - SV-P40-01-02
+    - SV-P40-01-03
+    - SV-P40-01-04
+    - SV-P40-01-05
+    - SV-P40-02-01
+    - SV-P40-02-02
+    - SV-P40-02-03
+    - SV-P40-02-04
+    - SV-P40-02-05
+    - SV-P40-03-01
+    - SV-P40-03-02
+    - SV-P40-03-03
+    - SV-P40-03-04
+    - SV-P40-03-05
+    - SV-P40-04-01
+    - SV-P40-04-02
+    - SV-P40-04-03
+    - SV-P40-04-04
+    - SV-P40-04-05
+    - SV-P41-01-01
+    - SV-P41-01-02
+    - SV-P41-01-03
+    - SV-P41-01-04
+    - SV-P41-01-05
+    - SV-P41-02-01
+    - SV-P41-02-02
+    - SV-P41-02-03
+    - SV-P41-02-04
+    - SV-P41-02-05
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - question: SQ-P31-04
+      option: 終日医師
+      count: 1
+    - question: SQ-P31-04
+      option: 終日看護師
+      count: 3
+    - question: SQ-P31-04
+      option: 日中看護師・夜間休日医師
+      count: 2
+    - question: SQ-P31-05
+      option: メモあり
+      count: 5
+    - question: SQ-P31-05
+      option: メモなし
+      count: 1
+    - question: SQ-P34-01
+      option: a 個人情報の確認
+      count: 4
+    - question: SQ-P34-01
+      option: b 自院確定患者一覧の確認
+      count: 0
+    - question: SQ-P34-01
+      option: c 調整中一覧から非表示
+      count: 3
+    - question: SQ-P34-01
+      option: d その他
+      count: 1
+    - question: SQ-P38-01
+      option: 1日程度
+      count: 116
+    - question: SQ-P38-01
+      option: 3日程度
+      count: 55
+    - question: SQ-P38-01
+      option: 1週間程度
+      count: 18
+    - question: SQ-P38-01
+      option: 2週間程度
+      count: 2
+    - question: SQ-P38-01
+      option: 使い慣れなかった
+      count: 17
+    - question: SQ-P38-02
+      option: 1日程度
+      count: 35
+    - question: SQ-P38-02
+      option: 3日程度
+      count: 14
+    - question: SQ-P38-02
+      option: 1週間程度
+      count: 4
+    - question: SQ-P38-02
+      option: 使い慣れなかった
+      count: 6
+    - question: SQ-P38-03
+      option: 1日に1回以上
+      count: 157
+    - question: SQ-P38-03
+      option: 3日に1回以上
+      count: 19
+    - question: SQ-P38-03
+      option: 1週間に1回以上
+      count: 23
+    - question: SQ-P38-03
+      option: 1週間に1回以下
+      count: 9
+    - question: SQ-P38-04
+      option: 1日に1回以上
+      count: 25
+    - question: SQ-P38-04
+      option: 3日に1回以上
+      count: 10
+    - question: SQ-P38-04
+      option: 1週間に1回以上
+      count: 13
+    - question: SQ-P38-04
+      option: 1週間に1回以下
+      count: 11
+    - question: SQ-P39-01
+      option: 多くの場面で感じた
+      count: 3
+    - question: SQ-P39-01
+      option: 時々感じた
+      count: 39
+    - question: SQ-P39-01
+      option: どちらともいえない
+      count: 48
+    - question: SQ-P39-01
+      option: あまり感じなかった
+      count: 55
+    - question: SQ-P39-01
+      option: 全く感じなかった
+      count: 63
+    - question: SQ-P39-02
+      option: 多くの場面で感じた
+      count: 6
+    - question: SQ-P39-02
+      option: 時々感じた
+      count: 23
+    - question: SQ-P39-02
+      option: どちらともいえない
+      count: 17
+    - question: SQ-P39-02
+      option: あまり感じなかった
+      count: 7
+    - question: SQ-P39-02
+      option: 全く感じなかった
+      count: 6
+    - question: SQ-P39-03
+      option: 多くの場面で感じた
+      count: 21
+    - question: SQ-P39-03
+      option: 時々感じた
+      count: 73
+    - question: SQ-P39-03
+      option: どちらともいえない
+      count: 51
+    - question: SQ-P39-03
+      option: あまり感じなかった
+      count: 42
+    - question: SQ-P39-03
+      option: 全く感じなかった
+      count: 21
+    - question: SQ-P39-04
+      option: 多くの場面で感じた
+      count: 10
+    - question: SQ-P39-04
+      option: 時々感じた
+      count: 18
+    - question: SQ-P39-04
+      option: どちらともいえない
+      count: 19
+    - question: SQ-P39-04
+      option: あまり感じなかった
+      count: 8
+    - question: SQ-P39-04
+      option: 全く感じなかった
+      count: 4
+    - question: SQ-P40-01
+      option: 多くの場面で感じた
+      count: 33
+    - question: SQ-P40-01
+      option: 時々感じた
+      count: 108
+    - question: SQ-P40-01
+      option: どちらともいえない
+      count: 36
+    - question: SQ-P40-01
+      option: あまり感じなかった
+      count: 22
+    - question: SQ-P40-01
+      option: 全く感じなかった
+      count: 9
+    - question: SQ-P40-02
+      option: 多くの場面で感じた
+      count: 12
+    - question: SQ-P40-02
+      option: 時々感じた
+      count: 34
+    - question: SQ-P40-02
+      option: どちらともいえない
+      count: 8
+    - question: SQ-P40-02
+      option: あまり感じなかった
+      count: 3
+    - question: SQ-P40-02
+      option: 全く感じなかった
+      count: 2
+    - question: SQ-P40-03
+      option: 多くの場面で感じた
+      count: 12
+    - question: SQ-P40-03
+      option: 時々感じた
+      count: 54
+    - question: SQ-P40-03
+      option: どちらともいえない
+      count: 63
+    - question: SQ-P40-03
+      option: あまり感じなかった
+      count: 48
+    - question: SQ-P40-03
+      option: 全く感じなかった
+      count: 31
+    - question: SQ-P40-04
+      option: 多くの場面で感じた
+      count: 13
+    - question: SQ-P40-04
+      option: 時々感じた
+      count: 20
+    - question: SQ-P40-04
+      option: どちらともいえない
+      count: 14
+    - question: SQ-P40-04
+      option: あまり感じなかった
+      count: 6
+    - question: SQ-P40-04
+      option: 全く感じなかった
+      count: 6
+    - question: SQ-P41-01
+      option: ぜひ使用したい
+      count: 14
+    - question: SQ-P41-01
+      option: どちらかといえば使用したい
+      count: 32
+    - question: SQ-P41-01
+      option: どちらともいえない
+      count: 83
+    - question: SQ-P41-01
+      option: どちらかといえば使用したくない
+      count: 38
+    - question: SQ-P41-01
+      option: 使用したくない
+      count: 41
+    - question: SQ-P41-02
+      option: ぜひ使用したい
+      count: 11
+    - question: SQ-P41-02
+      option: どちらかといえば使用したい
+      count: 20
+    - question: SQ-P41-02
+      option: どちらともいえない
+      count: 13
+    - question: SQ-P41-02
+      option: どちらかといえば使用したくない
+      count: 7
+    - question: SQ-P41-02
+      option: 使用したくない
+      count: 8
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        question:
+          $copy: values.質問
+        option:
+          $copy: values.掲載された区分
+        count:
+          $copy: values.掲載された数値
+- id: CHECK-RS-005
+  title: 複数回答8・各図208/59を派生合計として表示し未記載母数を保持
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-totals
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - question: SQ-P31-04
+      role: hospital
+      mode: category-counts
+      total: '6'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P31-05
+      role: hospital
+      mode: category-counts
+      total: '6'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P34-01
+      role: hospital
+      mode: multiple-counts
+      total: '8'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P38-01
+      role: fire
+      mode: chart-counts
+      total: '208'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P38-02
+      role: hospital
+      mode: chart-counts
+      total: '59'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P38-03
+      role: fire
+      mode: chart-counts
+      total: '208'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P38-04
+      role: hospital
+      mode: chart-counts
+      total: '59'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P39-01
+      role: fire
+      mode: chart-counts
+      total: '208'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P39-02
+      role: hospital
+      mode: chart-counts
+      total: '59'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P39-03
+      role: fire
+      mode: chart-counts
+      total: '208'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P39-04
+      role: hospital
+      mode: chart-counts
+      total: '59'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P40-01
+      role: fire
+      mode: chart-counts
+      total: '208'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P40-02
+      role: hospital
+      mode: chart-counts
+      total: '59'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P40-03
+      role: fire
+      mode: chart-counts
+      total: '208'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P40-04
+      role: hospital
+      mode: chart-counts
+      total: '59'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P41-01
+      role: fire
+      mode: chart-counts
+      total: '208'
+      base: 未記載（質問別の母数の独立した明記なし）
+    - question: SQ-P41-02
+      role: hospital
+      mode: chart-counts
+      total: '59'
+      base: 未記載（質問別の母数の独立した明記なし）
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        question:
+          $copy: values.質問
+        role:
+          $copy: values.回答する役割
+        mode:
+          $copy: values.掲載形式
+        total:
+          $copy: values.掲載値の合計（派生値）
+        base:
+          $copy: values.公表母数の記載
+- id: CHECK-RS-006
+  title: 質問なしを業務対象外や0件へ変更しない
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-not-asked
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - SQ-P31-01
+    - SQ-P33-02
+    - SQ-P33-05
+    - SQ-P36-02
+    - SQ-P36-03
+    - SQ-P36-04
+    - SQ-P37-01
+    - SQ-P37-02
+    - SQ-P37-03
+    - SQ-P37-05
+    - SQ-P37-06
+- id: CHECK-RS-007
+  title: 混在する要望と全体が将来案の回答を保持
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-proposals
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - SQ-P31-06
+    - SQ-P32-02
+    - SQ-P32-04
+    - SQ-P33-01
+    - SQ-P33-04
+    - SQ-P34-02
+    - SQ-P35-01
+    - SQ-P36-01
+    - SQ-P36-05
+    - SQ-P37-04
+    - SQ-P42-01
+    - SQ-P42-02
+    - SQ-P42-03
+    - SQ-P42-04
+    - SQ-P42-05
+    - SQ-P42-06
+- id: CHECK-RS-008
+  title: 登録後修正の要望などの比較先は現在の判定を維持
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-comparisons
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - question: SQ-P31-02
+      spec: SPEC-R150
+      result: unfulfilled
+      executed: false
+    - question: SQ-P31-03
+      spec: SPEC-R21
+      result: unfulfilled
+      executed: false
+    - question: SQ-P31-06
+      spec: SPEC-R123
+      result: unfulfilled
+      executed: false
+    - question: SQ-P31-06
+      spec: SPEC-R124
+      result: unfulfilled
+      executed: false
+    - question: SQ-P31-06
+      spec: SPEC-R158
+      result: unfulfilled
+      executed: false
+    - question: SQ-P32-01
+      spec: SPEC-R114
+      result: unfulfilled
+      executed: false
+    - question: SQ-P32-01
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - question: SQ-P32-02
+      spec: SPEC-R104
+      result: unfulfilled
+      executed: false
+    - question: SQ-P32-02
+      spec: SPEC-R105
+      result: unfulfilled
+      executed: false
+    - question: SQ-P32-03
+      spec: SPEC-R150
+      result: unfulfilled
+      executed: false
+    - question: SQ-P32-04
+      spec: SPEC-R110
+      result: unfulfilled
+      executed: false
+    - question: SQ-P33-01
+      spec: SPEC-R104
+      result: unfulfilled
+      executed: false
+    - question: SQ-P33-03
+      spec: SPEC-R07
+      result: partial
+      executed: true
+    - question: SQ-P33-04
+      spec: SPEC-R104
+      result: unfulfilled
+      executed: false
+    - question: SQ-P34-01
+      spec: SPEC-R105
+      result: unfulfilled
+      executed: false
+    - question: SQ-P34-01
+      spec: SPEC-R109
+      result: unfulfilled
+      executed: false
+    - question: SQ-P34-01
+      spec: SPEC-R112
+      result: unfulfilled
+      executed: false
+    - question: SQ-P34-02
+      spec: SPEC-R105
+      result: unfulfilled
+      executed: false
+    - question: SQ-P35-01
+      spec: SPEC-R109
+      result: unfulfilled
+      executed: false
+    - question: SQ-P35-01
+      spec: SPEC-R110
+      result: unfulfilled
+      executed: false
+    - question: SQ-P36-01
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - question: SQ-P36-01
+      spec: SPEC-R153
+      result: unfulfilled
+      executed: false
+    - question: SQ-P42-01
+      spec: SPEC-R07
+      result: partial
+      executed: true
+    - question: SQ-P42-01
+      spec: SPEC-R117
+      result: unfulfilled
+      executed: false
+    - question: SQ-P42-02
+      spec: SPEC-R109
+      result: unfulfilled
+      executed: false
+    - question: SQ-P42-02
+      spec: SPEC-R111
+      result: unfulfilled
+      executed: false
+    - question: SQ-P42-02
+      spec: SPEC-R117
+      result: unfulfilled
+      executed: false
+    - question: SQ-P42-03
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - question: SQ-P42-03
+      spec: SPEC-R153
+      result: unfulfilled
+      executed: false
+    - question: SQ-P42-04
+      spec: SPEC-R107
+      result: unfulfilled
+      executed: false
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        question:
+          $copy: values.質問
+        spec:
+          $copy: values.仕様
+        result:
+          $copy: values.判定
+        executed:
+          $copy: values.実行済み
+- id: CHECK-RS-009
+  title: アンケートダッシュボードの7区画
+  source: assurance/tests/suites/report-survey.yaml
+  command: view
+  args:
+  - report-survey-dashboard
+  checks:
+  - title: projected/views
+    path:
+    - projected
+    - views
+    operator: unordered-equals
+    expected:
+    - report-survey-questions
+    - report-survey-values
+    - report-survey-totals
+    - report-survey-proposals
+    - report-survey-not-asked
+    - report-survey-comparisons
+    - report-survey-audits
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-RS-010
+  title: YAMLから同一の照合一覧を再生成
+  source: assurance/tests/suites/report-survey.yaml
+  command: report
+  args:
+  - report-survey-report
+  checks:
+  - title: texts/output/report-survey.md
+    path:
+    - texts
+    - output/report-survey.md
+    operator: text-contains
+    expected: 公表母数
+  - title: texts/output/report-survey.md
+    path:
+    - texts
+    - output/report-survey.md
+    operator: text-contains
+    expected: 0件のデータを追加していません
+  - title: texts/output/report-survey.md
+    path:
+    - texts
+    - output/report-survey.md
+    operator: text-contains
+    expected: 仕様書案
+  sameFiles:
+  - output/report-survey.md
+  texts:
+  - output/report-survey.md
+- id: CHECK-RS-011
+  title: 質問の出典ページ不一致を検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: PDFページを一致
+  restore: &id001
+  - catalog/survey-questions/SQ-P34-01.yaml
+  - catalog/survey-questions/SQ-P31-01.yaml
+  - catalog/survey-questions/SQ-P42-06.yaml
+  - catalog/survey-values/SV-P34-01-01.yaml
+  prepare:
+  - file: catalog/survey-questions/SQ-P34-01.yaml
+    ops:
+    - op: set
+      path: pdfPage
+      value: 35
+- id: CHECK-RS-012
+  title: なしを0件に読み替えを検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 0件や対象外
+  restore: *id001
+  prepare:
+  - file: catalog/survey-questions/SQ-P31-01.yaml
+    ops:
+    - op: set
+      path: answer
+      value: 0件
+- id: CHECK-RS-013
+  title: 複数回答の原単位を図中値へ変更する誤りを検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 性質・単位
+  restore: *id001
+  prepare:
+  - file: catalog/survey-questions/SQ-P34-01.yaml
+    ops:
+    - op: set
+      path: unit
+      value: 図中値
+- id: CHECK-RS-014
+  title: 混在要望の参照を欠落を検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未採用案の参照
+  restore: *id001
+  prepare:
+  - file: catalog/survey-questions/SQ-P42-06.yaml
+    ops:
+    - op: set
+      path: proposalAudits
+      value: []
+- id: CHECK-RS-015
+  title: 要望へ観察記録を参照を検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未採用案
+  restore: *id001
+  prepare:
+  - file: catalog/survey-questions/SQ-P42-06.yaml
+    ops:
+    - op: set
+      path: proposalAudits
+      value:
+      - RA-P42-03
+- id: CHECK-RS-016
+  title: 掲載値を負数へ変更を検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 0以上
+  restore: *id001
+  prepare:
+  - file: catalog/survey-values/SV-P34-01-01.yaml
+    ops:
+    - op: set
+      path: count
+      value: -1
+- id: CHECK-RS-017
+  title: 数値系列のない質問へ値を付けるを検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 数値は図または機関数
+  restore: *id001
+  prepare:
+  - file: catalog/survey-values/SV-P34-01-01.yaml
+    ops:
+    - op: set
+      path: question
+      value: SQ-P31-01
+- id: CHECK-RS-018
+  title: 現在の実行状態を過去の回答へ混入を検出
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: executed
+  restore: *id001
+  prepare:
+  - file: catalog/survey-questions/SQ-P34-01.yaml
+    ops:
+    - op: set
+      path: executed
+      value: true
+- id: CHECK-RS-019
+  title: 負例を復元し整合を確認
+  source: assurance/tests/suites/report-survey.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+  restore: *id001

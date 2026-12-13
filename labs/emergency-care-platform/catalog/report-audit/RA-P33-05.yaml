@@ -1,0 +1,18 @@
+id: RA-P33-05
+title: PFの情報だけで伝達が完結した事案
+pdfPage: 33
+order: 5
+part: 1-3-6 医療機関からの質問への回答 消防機関（救急隊）
+kind: observation
+excerpt: 質問：PF上の情報のみで情報伝達が完結したケースプラットフォーム上の情報に加えて、口頭で追加の情報を伝達することなく、医療機関側が患者の受入判断を実施したケースはありましたか。それはどのようなケースでしたか／回答概要：主にかかりつけである場合にPF上の情報のみで十分だった搬送事案もあったが、基本的には無い• そのような搬送事案もあった。かかりつけであった場合が多いように思われる• そのような事案は無かった
+interpretation: 質問と役割を一組で保持。回答の性質はobservation。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+relatedSpecifications: []
+source: FR-REPORT-P33-05
+location: 第3章 3-3-3 PDF33ページ 1-3-6 医療機関からの質問への回答 消防機関（救急隊）
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

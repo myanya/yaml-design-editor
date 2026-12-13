@@ -1,0 +1,22 @@
+id: SQ-P31-06
+title: PF操作の容易性と手間
+pdfPage: 31
+surveyType: representative
+role: hospital
+business: 1-3-3 プラットフォーム起動
+question: PF操作の容易性や手間プラットフォームに関して、特に難しい操作や煩雑に感じる操作はありましたか。それはどの操作でしたか
+questionParts: 1
+answer: 基本的にはPF操作に問題なかった。ログイン操作や受入確定操作、画面遷移速度に改善の余地を感じる• 特に問題なく使用できた（回答多数）• 端末ロック解除(パスコード入力)、ログイン時の二要素認証が手間である• 「受入確定」操作時のボタン押下回数が多い(確認画面を含めて2回の「受入確定」ボタン押下、確認画面を閉じるための「×」ボタン押下)• 画面遷移が遅いことがある
+nature: mixed
+mode: free
+unit: なし
+audit: RA-P31-08
+comparisonSpecifications:
+- SPEC-R123
+- SPEC-R124
+- SPEC-R158
+proposalAudits:
+- RA-P31-09
+reportedBase: 未記載（質問別の母数の独立した明記なし）
+period: 実証期間に関する回答。質問別の回収期間・締切の明記なし。
+limitations: 質問別の対象者数・回収率・除外/欠測条件・個人/機関別の原回答は未記載。回答数・多数という表現から現在の充足を推定しない。

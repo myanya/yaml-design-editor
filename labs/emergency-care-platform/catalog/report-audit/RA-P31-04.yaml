@@ -1,0 +1,18 @@
+id: RA-P31-04
+title: PFによる情報共有の有用性
+pdfPage: 31
+order: 4
+part: 1-2 PFへの患者情報登録 消防機関（救急隊）
+kind: observation
+excerpt: 質問：PFによる情報共有の有用性、及び具体ケース従来の口頭のみによる伝達だけでなく、プラットフォームを介して文字、数値、画像による共有が有用であるとの実感はありましたか。それを特に強く感じるのはどのようなケース、または項目でしたか／回答概要：有用であった。特に視覚的な画像共有が有用に感じた• 文字・数値・画像すべての、視覚的な共有ができて有用• 口頭では伝わりづらい所見（外傷、皮膚色、血液量等）を画像共有できて有用
+interpretation: 質問と役割を一組で保持。回答の性質はobservation。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+relatedSpecifications: []
+source: FR-REPORT-P31-04
+location: 第3章 3-3-3 PDF31ページ 1-2 PFへの患者情報登録 消防機関（救急隊）
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

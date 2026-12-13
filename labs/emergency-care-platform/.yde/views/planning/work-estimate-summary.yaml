@@ -1,0 +1,207 @@
+id: work-estimate-summary
+name: 残作業の合計と見積の前提
+rows:
+  match:
+  - node:
+      entity: estimate-baseline
+      bind: b
+columns:
+- label: 基準日
+  schemaId: estimate-baseline
+  path: asOf
+- label: 確度
+  schemaId: estimate-baseline
+  path: confidence
+- label: 時間の意味
+  schemaId: estimate-baseline
+  path: unit
+- label: 残る検証待ち下限
+  schemaId: estimate-baseline
+  path: waitLow
+- label: 残る検証待ち上限
+  schemaId: estimate-baseline
+  path: waitHigh
+- label: 着手時検証待ち下限
+  schemaId: estimate-baseline
+  path: initialWaitLow
+- label: 着手時検証待ち上限
+  schemaId: estimate-baseline
+  path: initialWaitHigh
+- label: 検証待ちの根拠
+  schemaId: estimate-baseline
+  path: waitBasis
+- label: 対象範囲
+  schemaId: estimate-baseline
+  path: scope
+- label: 重複の除外
+  schemaId: estimate-baseline
+  path: deduplication
+- label: 見積に含まない範囲
+  schemaId: estimate-baseline
+  path: exclusions
+- label: 判断と予定待ち
+  schemaId: estimate-baseline
+  path: approvals
+- label: 更新の規則
+  schemaId: estimate-baseline
+  path: updateRule
+- label: 3目標着手時下限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: current
+        of: e
+        path: initialLow
+- label: 3目標着手時上限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: current
+        of: e
+        path: initialHigh
+- label: 3目標残量下限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: current
+        of: e
+        path: remainingLow
+- label: 3目標残量上限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: current
+        of: e
+        path: remainingHigh
+- label: 受け渡し準備着手時下限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: next
+        of: e
+        path: initialLow
+- label: 受け渡し準備着手時上限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: next
+        of: e
+        path: initialHigh
+- label: 受け渡し準備残量下限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: next
+        of: e
+        path: remainingLow
+- label: 受け渡し準備残量上限
+  value:
+    sum:
+      all:
+        match:
+        - node:
+            entity: estimate-baseline
+            bind: b
+        - edge:
+            relation: estimate-baseline
+            dir: in
+        - node:
+            entity: work-estimate
+            bind: e
+        where:
+        - of: e
+          path: scope
+          equals: next
+        of: e
+        path: remainingHigh

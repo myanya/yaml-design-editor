@@ -1,0 +1,18 @@
+id: SQ-P36-03
+title: 電子カルテ作成：質問・回答なし
+pdfPage: 36
+surveyType: representative
+role: hospital
+business: 1-5 電子カルテ作成
+question: （なし）
+questionParts: 1
+answer: （なし）
+nature: none
+mode: not-asked
+unit: なし
+audit: RA-P36-07
+comparisonSpecifications: []
+proposalAudits: []
+reportedBase: 未記載（質問別の母数の独立した明記なし）
+period: 実証期間に関する回答。質問別の回収期間・締切の明記なし。
+limitations: 質問別の対象者数・回収率・除外/欠測条件・個人/機関別の原回答は未記載。回答数・多数という表現から現在の充足を推定しない。「なし」は質問・回答欄の記載で、業務の不存在・対象外・回答0件を意味しない。

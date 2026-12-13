@@ -1,0 +1,54 @@
+id: report-survey-comparisons
+name: アンケートの比較先と現在の判定
+description: 質問の観察・希望は採用や現在の充足の根拠ではない。
+rows:
+  match:
+  - node:
+      entity: survey-question
+      bind: c
+  - edge:
+      relation: survey-comparison
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+columns:
+- label: 質問
+  of: c
+  path: id
+- label: PDFページ
+  of: c
+  path: pdfPage
+- label: 回答する役割
+  of: c
+  path: role
+- label: 回答の性質
+  of: c
+  path: nature
+- label: 出典監査
+  of: c
+  path: audit
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

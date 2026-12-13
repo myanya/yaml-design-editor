@@ -1,0 +1,95 @@
+id: report-survey-report
+name: 報告書のアンケート照合
+build:
+  questions:
+    $each:
+      $view: report-survey-questions
+    $build:
+      id:
+        $copy: id
+      page:
+        $copy: values.PDFページ
+      surveyType:
+        $copy: values.調査の種類
+      role:
+        $copy: values.回答する役割
+      business:
+        $copy: values.業務行・質問番号
+      question:
+        $copy: values.質問の原文
+      answer:
+        $copy: values.回答概要・図の転記方針
+      nature:
+        $copy: values.回答の性質
+      mode:
+        $copy: values.掲載形式
+      audit:
+        $copy: values.質問・回答の出典監査
+      base:
+        $copy: values.公表母数の記載
+      limitations:
+        $copy: values.限定・未記載・転用しない範囲
+  values:
+    $each:
+      $view: report-survey-values
+    $build:
+      id:
+        $copy: id
+      question:
+        $copy: values.質問
+      role:
+        $copy: values.回答する役割
+      option:
+        $copy: values.掲載された区分
+      count:
+        $copy: values.掲載された数値
+      unit:
+        $copy: values.数値の原単位
+  totals:
+    $each:
+      $view: report-survey-totals
+    $build:
+      id:
+        $copy: id
+      role:
+        $copy: values.回答する役割
+      mode:
+        $copy: values.掲載形式
+      total:
+        $copy: values.掲載値の合計（派生値）
+      base:
+        $copy: values.公表母数の記載
+  comparisons:
+    $each:
+      $view: report-survey-comparisons
+    $build:
+      id:
+        $copy: id
+      question:
+        $copy: values.質問
+      spec:
+        $copy: values.仕様
+      assessment:
+        $copy: values.評価
+      result:
+        $copy: values.判定
+      executed:
+        $copy: values.実行済み
+  audits:
+    $each:
+      $view: report-survey-audits
+    $build:
+      id:
+        $copy: id
+      page:
+        $copy: values.PDFページ
+      part:
+        $copy: values.左右・表の欄・図注
+      kind:
+        $copy: values.記載の種類
+      excerpt:
+        $copy: values.原文の抜粋
+      interpretation:
+        $copy: values.解釈と処置理由
+template: report-survey.md
+output: output/report-survey.md

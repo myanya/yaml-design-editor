@@ -1,4 +1,6 @@
 suites:
+- assurance/tests/suites/report-survey.yaml
+- assurance/tests/suites/work-estimates.yaml
 - assurance/tests/suites/report-effect.yaml
 - assurance/tests/suites/report-operation.yaml
 - assurance/tests/suites/report-preparation.yaml
@@ -46,6 +48,8 @@ hashes:
   - .yde/schemas/planning/**/*
   - .yde/views/planning/**/*
   - .yde/reports/planning/**/*
+  - planning/estimates/**/*
+  - planning/estimate-baselines/**/*
   verification:
   - assurance/tests/**/*
   - assurance/projections/**/*

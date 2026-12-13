@@ -1,0 +1,73 @@
+id: work-estimate-report
+name: 残作業見積もり
+build:
+  totals:
+    $each:
+      $view: work-estimate-summary
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      date:
+        $copy: values.基準日
+      unit:
+        $copy: values.時間の意味
+      confidence:
+        $copy: values.確度
+      initialLow:
+        $copy: values.3目標着手時下限
+      initialHigh:
+        $copy: values.3目標着手時上限
+      remainingLow:
+        $copy: values.3目標残量下限
+      remainingHigh:
+        $copy: values.3目標残量上限
+      nextLow:
+        $copy: values.受け渡し準備残量下限
+      nextHigh:
+        $copy: values.受け渡し準備残量上限
+      waitLow:
+        $copy: values.残る検証待ち下限
+      waitHigh:
+        $copy: values.残る検証待ち上限
+      waitBasis:
+        $copy: values.検証待ちの根拠
+      scope:
+        $copy: values.対象範囲
+      dedup:
+        $copy: values.重複の除外
+      exclusions:
+        $copy: values.見積に含まない範囲
+      approvals:
+        $copy: values.判断と予定待ち
+      update:
+        $copy: values.更新の規則
+  rows:
+    $each:
+      $view: work-estimates
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      wp:
+        $copy: values.主たる具体作業
+      covers:
+        $copy: values.重複計上しない関連作業
+      scope:
+        $copy: values.見積の範囲
+      low:
+        $copy: values.着手時下限（時間）
+      high:
+        $copy: values.着手時上限（時間）
+      remainLow:
+        $copy: values.現在の残量下限（時間）
+      remainHigh:
+        $copy: values.現在の残量上限（時間）
+      basis:
+        $copy: values.算定範囲と重複除外
+      uncertainty:
+        $copy: values.幅の理由・依存・再見積条件
+template: work-estimates.md
+output: output/work-estimates.md

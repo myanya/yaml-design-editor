@@ -1,0 +1,382 @@
+id: TEST-WORK-ESTIMATES
+title: WP工数の重複除外・着手時と残量・待ち時間の分離
+description: WP工数の重複除外・着手時と残量・待ち時間の分離。作業コピー上でYDEの検証・表示・再生成と負例を確認し、GUI操作の実施は含めない。
+projection: assurance/projections/work-estimates-result.yaml
+steps:
+- id: CHECK-WE-001
+  title: 具体作業と見積の参照・境界
+  source: assurance/tests/suites/work-estimates.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+- id: CHECK-WE-002
+  title: 重複計上しない8行の見積と完了した作業の残量0
+  source: assurance/tests/suites/work-estimates.yaml
+  command: view
+  args:
+  - work-estimates
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - EST-01
+    - EST-02
+    - EST-03
+    - EST-04
+    - EST-05
+    - EST-06
+    - EST-07
+    - EST-08
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - wp: WP-20-16
+      initialLow: 12
+      initialHigh: 20
+      low: 0
+      high: 0
+      covers: （配列 2 件）
+    - wp: WP-20-06
+      initialLow: 10
+      initialHigh: 18
+      low: 10
+      high: 18
+      covers: （配列 1 件）
+    - wp: WP-20-05
+      initialLow: 6
+      initialHigh: 12
+      low: 6
+      high: 12
+      covers: （配列 1 件）
+    - wp: WP-40-06
+      initialLow: 4
+      initialHigh: 8
+      low: 4
+      high: 8
+      covers: （配列 0 件）
+    - wp: WP-50-03
+      initialLow: 8
+      initialHigh: 14
+      low: 8
+      high: 14
+      covers: （配列 0 件）
+    - wp: WP-50-04
+      initialLow: 8
+      initialHigh: 16
+      low: 8
+      high: 16
+      covers: （配列 0 件）
+    - wp: WP-60-02
+      initialLow: 6
+      initialHigh: 10
+      low: 6
+      high: 10
+      covers: （配列 0 件）
+    - wp: WP-60-03
+      initialLow: 3
+      initialHigh: 5
+      low: 3
+      high: 5
+      covers: （配列 0 件）
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        wp:
+          $copy: values.主たる具体作業
+        initialLow:
+          $copy: values.着手時下限（時間）
+        initialHigh:
+          $copy: values.着手時上限（時間）
+        low:
+          $copy: values.現在の残量下限（時間）
+        high:
+          $copy: values.現在の残量上限（時間）
+        covers:
+          $copy: values.重複計上しない関連作業
+- id: CHECK-WE-003
+  title: 当面3目標42〜78時間・次段階3〜5時間・検証待ち12〜20時間を分離
+  source: assurance/tests/suites/work-estimates.yaml
+  command: view
+  args:
+  - work-estimate-summary
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: equals
+    expected:
+    - initialLow: '54'
+      initialHigh: '98'
+      low: '42'
+      high: '78'
+      nextLow: '3'
+      nextHigh: '5'
+      waitLow: 12
+      waitHigh: 20
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        initialLow:
+          $copy: values.3目標着手時下限
+        initialHigh:
+          $copy: values.3目標着手時上限
+        low:
+          $copy: values.3目標残量下限
+        high:
+          $copy: values.3目標残量上限
+        nextLow:
+          $copy: values.受け渡し準備残量下限
+        nextHigh:
+          $copy: values.受け渡し準備残量上限
+        waitLow:
+          $copy: values.残る検証待ち下限
+        waitHigh:
+          $copy: values.残る検証待ち上限
+- id: CHECK-WE-004
+  title: 進捗ダッシュボードから見積と前提へ辿れる
+  source: assurance/tests/suites/work-estimates.yaml
+  command: view
+  args:
+  - progress-dashboard
+  checks:
+  - title: 進捗画面の見積
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: work-estimate-summary
+  - title: 進捗画面の見積
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: work-estimates
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-WE-005
+  title: 見積YAMLから同じMarkdownを再生成
+  source: assurance/tests/suites/work-estimates.yaml
+  command: report
+  args:
+  - work-estimate-report
+  checks:
+  - title: texts/output/work-estimates.md
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: 42〜78時間
+  - title: texts/output/work-estimates.md
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: 54〜98時間
+  - title: texts/output/work-estimates.md
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: 12〜20時間
+  - title: texts/output/work-estimates.md
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: WP-10-02
+  - title: texts/output/work-estimates.md
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: 返信や日程待ち
+  - title: 共有WPの参照を生成した実値で照合 EST-01
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: '| [WP-20-16 アンケート12ページの質問・役割・集計条件](../planning/work-packages/WP-20-16.yaml) | current | 12〜20 | 0〜0 | WP-10-02 WP-20-06'
+  - title: 共有WPの参照を生成した実値で照合 EST-02
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: '| [WP-20-06 仕様書案18ページの残照合と全資料の取り込み監査](../planning/work-packages/WP-20-06.yaml) | current | 10〜18 | 10〜18 | WP-10-02'
+  - title: 共有WPの参照を生成した実値で照合 EST-03
+    path:
+    - texts
+    - output/work-estimates.md
+    operator: text-contains
+    expected: '| [WP-20-05 基準版・外部基準・未指定条件の判断整理](../planning/work-packages/WP-20-05.yaml) | current | 6〜12 | 6〜12 | WP-10-03'
+  sameFiles:
+  - output/work-estimates.md
+  texts:
+  - output/work-estimates.md
+- id: CHECK-WE-006
+  title: 上限下限の逆転を検出
+  source: assurance/tests/suites/work-estimates.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 上限が下限以上
+  restore: &id001
+  - planning/estimates/EST-02.yaml
+  - planning/estimates/EST-01.yaml
+  - planning/estimates/EST-03.yaml
+  prepare:
+  - file: planning/estimates/EST-02.yaml
+    ops:
+    - op: set
+      path: remainingHigh
+      value: 9
+- id: CHECK-WE-007
+  title: 完了した具体作業への残量を検出
+  source: assurance/tests/suites/work-estimates.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 残量を0
+  restore: *id001
+  prepare:
+  - file: planning/estimates/EST-01.yaml
+    ops:
+    - op: set
+      path: remainingHigh
+      value: 1
+- id: CHECK-WE-008
+  title: 工程への工数割当を検出
+  source: assurance/tests/suites/work-estimates.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 具体作業へ一度だけ
+  restore: *id001
+  prepare:
+  - file: planning/estimates/EST-02.yaml
+    ops:
+    - op: set
+      path: workPackage
+      value: WP-20
+- id: CHECK-WE-009
+  title: 同じ具体作業への二重割当を検出
+  source: assurance/tests/suites/work-estimates.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 重複して割り当て
+  restore: *id001
+  prepare:
+  - file: planning/estimates/EST-03.yaml
+    ops:
+    - op: set
+      path: workPackage
+      value: WP-20-06
+- id: CHECK-WE-010
+  title: 負例を復元して見積の整合を確認
+  source: assurance/tests/suites/work-estimates.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+  restore: *id001

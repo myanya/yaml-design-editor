@@ -1,0 +1,16 @@
+id: EST-01
+title: アンケート12ページの質問・役割・集計条件
+order: 1
+workPackage: WP-20-16
+covers:
+- WP-10-02
+- WP-20-06
+scope: current
+asOf: '2026-12-14'
+initialLow: 12
+initialHigh: 20
+remainingLow: 0
+remainingHigh: 0
+basis: 49記録・76値・出典・分類・表示・回帰検証の定義を含む。今回完了したため残量は0。
+uncertainty: 今回の成果物の確認。実装の充足率から算定しない。
+baseline: EST-BASE

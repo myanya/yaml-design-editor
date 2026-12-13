@@ -1,0 +1,18 @@
+id: RA-P38-06
+title: Q2 受入照会での使用頻度
+pdfPage: 38
+order: 6
+part: 個別アンケート Q2 医療機関
+kind: observation
+excerpt: 質問：Q2．実証期間中、どれくらいの頻度でプラットフォームを使用した受入照会業務を実施しましたか／回答概要：円グラフと凡例の対応を画像で照合。掲載値とラベルを系列へ転記。／図・記載数の対応：1日に1回以上：25／3日に1回以上：10／1週間に1回以上：13／1週間に1回以下：11
+interpretation: 質問と役割を一組で保持。回答の性質はobservation。比較する仕様は質問台帳の独立した比較線で辿り、採用・充足の根拠にはしない。
+relatedSpecifications: []
+source: FR-REPORT-P38-06
+location: 第3章 3-3-3 PDF38ページ 個別アンケート Q2 医療機関
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。回答や報告書の考察を現行仕様・現在の充足・実測の因果効果へ転用しない。
+review: DEC-39

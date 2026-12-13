@@ -28,11 +28,13 @@
 | TEST-REPORT-FOUNDATION 報告書の目的・実施条件と現行仕様の区別 | 15 | 冒頭・第1/2章の55項目、6種類の用途、既存7仕様の判定、逆引きと生成を確認する。期待効果・過去の日程/体制から実績・現行仕様への昇格を拒否する。資料全体の意味的網羅や実運用の受入を証明しない。 |
 | TEST-REPORT-OPERATION 報告書の実証業務・端末条件と現在の実現の区別 | 17 | 20〜22ページの40項目、現行6項目と既存4仕様の7対応、凡例/将来連携/過去の端末記録の保持、逆引き・7区画・一覧生成と誤転用の拒否を確認する。実通話・認可・MDM・効率化の実現を証明しない。 |
 | TEST-REPORT-PREPARATION 報告書の地域選定・開始準備と現在の仕様判定の区別 | 17 | 12〜19ページの74項目、現行3項目と既存5仕様、候補条件/実績/原記号の保持、未実行の維持、逆引き・7区画・一覧生成と誤った転用の拒否を検査する。実証・訓練の実施や全資料の意味的網羅は証明しない。 |
+| TEST-REPORT-SURVEY アンケートの質問・役割・原値・条件と現在判定の分離 | 19 | アンケートの質問・役割・原値・条件と現在判定の分離。作業コピー上でYDEの検証・表示・再生成と負例を確認し、GUI操作の実施は含めない。 |
 | TEST-SCREEN-CONTRACTS 画面の表示・遷移・データ段階の対応 | 13 | 17画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。 |
 | TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 13 | 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。 |
 | TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
 | TEST-TIME 画像10分・事案48時間の時間条件 | 37 | 時計を明示して599/600/601秒、48時間境界、月・年・閏日境界を確認する。公開範囲の非表示を認証・データ削除と数えない。 |
 | TEST-TRACEABILITY ダッシュボードから要求仕様への追跡 | 13 | 全業務操作と閲覧区画を実際の定義へ照合する。未実現の条件、実験用追加、参照切れ、逆引き、YDEによる対応表の再生成を確認する。 |
+| TEST-WORK-ESTIMATES WP工数の重複除外・着手時と残量・待ち時間の分離 | 10 | WP工数の重複除外・着手時と残量・待ち時間の分離。作業コピー上でYDEの検証・表示・再生成と負例を確認し、GUI操作の実施は含めない。 |
 
 ## 具体的な検証
 
@@ -440,6 +442,25 @@
 | [CHECK-RP-015 過去の開始チェックに現在の実行済み欄を追加する誤りを拒否](../assurance/tests/suites/report-preparation.yaml) | validate | 2 | — | — |
 | [CHECK-RP-016 概略画面から評価対象外の親仕様へ対応する誤りを拒否](../assurance/tests/suites/report-preparation.yaml) | validate | 2 | — | — |
 | [CHECK-RP-017 負例を復元し元の整合を確認](../assurance/tests/suites/report-preparation.yaml) | validate | 3 | — | — |
+| [CHECK-RS-001 原本の型と参照・出典整合](../assurance/tests/suites/report-survey.yaml) | validate | 3 | — | — |
+| [CHECK-RS-002 49質問・役割・形式・複合質問の保持](../assurance/tests/suites/report-survey.yaml) | view | 2 | — | — |
+| [CHECK-RS-003 82監査項目と現行への採用0件](../assurance/tests/suites/report-survey.yaml) | view | 2 | — | — |
+| [CHECK-RS-004 掲載76値の区分と原値・医療機関Q1に未掲載の2週間を追加しない](../assurance/tests/suites/report-survey.yaml) | view | 2 | — | — |
+| [CHECK-RS-005 複数回答8・各図208/59を派生合計として表示し未記載母数を保持](../assurance/tests/suites/report-survey.yaml) | view | 1 | — | — |
+| [CHECK-RS-006 質問なしを業務対象外や0件へ変更しない](../assurance/tests/suites/report-survey.yaml) | view | 1 | — | — |
+| [CHECK-RS-007 混在する要望と全体が将来案の回答を保持](../assurance/tests/suites/report-survey.yaml) | view | 1 | — | — |
+| [CHECK-RS-008 登録後修正の要望などの比較先は現在の判定を維持](../assurance/tests/suites/report-survey.yaml) | view | 1 | — | — |
+| [CHECK-RS-009 アンケートダッシュボードの7区画](../assurance/tests/suites/report-survey.yaml) | view | 1 | — | — |
+| [CHECK-RS-010 YAMLから同一の照合一覧を再生成](../assurance/tests/suites/report-survey.yaml) | report | 3 | — | — |
+| [CHECK-RS-011 質問の出典ページ不一致を検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-012 なしを0件に読み替えを検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-013 複数回答の原単位を図中値へ変更する誤りを検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-014 混在要望の参照を欠落を検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-015 要望へ観察記録を参照を検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-016 掲載値を負数へ変更を検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-017 数値系列のない質問へ値を付けるを検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-018 現在の実行状態を過去の回答へ混入を検出](../assurance/tests/suites/report-survey.yaml) | validate | 2 | — | — |
+| [CHECK-RS-019 負例を復元し整合を確認](../assurance/tests/suites/report-survey.yaml) | validate | 3 | — | — |
 | [CHECK-S-001 業務ダッシュボードにユーザー・QRの保守対象がある](../assurance/tests/suites/support.yaml) | view | 3 | — | — |
 | [CHECK-S-002 所属先の未使用病院を登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
 | [CHECK-S-003 PF-01から医療機関ユーザーを登録](../assurance/tests/suites/support.yaml) | action | 0 | — | — |
@@ -542,6 +563,16 @@
 | [CHECK-TM-035 画像なし経路への画像パラメータ混入を拒否](../assurance/tests/suites/time-control.yaml) | action | 0 | firstImage | — |
 | [CHECK-TM-036 登録時点で10分経過する不整合な原本を検出](../assurance/tests/suites/time-control.yaml) | validate | 1 | — | — |
 | [CHECK-TM-037 負例の復元後の検証](../assurance/tests/suites/time-control.yaml) | validate | 2 | — | — |
+| [CHECK-WE-001 具体作業と見積の参照・境界](../assurance/tests/suites/work-estimates.yaml) | validate | 3 | — | — |
+| [CHECK-WE-002 重複計上しない8行の見積と完了した作業の残量0](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
+| [CHECK-WE-003 当面3目標42〜78時間・次段階3〜5時間・検証待ち12〜20時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
+| [CHECK-WE-004 進捗ダッシュボードから見積と前提へ辿れる](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
+| [CHECK-WE-005 見積YAMLから同じMarkdownを再生成](../assurance/tests/suites/work-estimates.yaml) | report | 8 | — | — |
+| [CHECK-WE-006 上限下限の逆転を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |
+| [CHECK-WE-007 完了した具体作業への残量を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |
+| [CHECK-WE-008 工程への工数割当を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |
+| [CHECK-WE-009 同じ具体作業への二重割当を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |
+| [CHECK-WE-010 負例を復元して見積の整合を確認](../assurance/tests/suites/work-estimates.yaml) | validate | 3 | — | — |
 
 ## YDE標準の状態遷移検証
 

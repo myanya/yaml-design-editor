@@ -1,0 +1,18 @@
+id: SQ-P31-05
+title: 手書きメモの有無と用途
+pdfPage: 31
+surveyType: representative
+role: hospital
+business: 1-3-2 伝達情報の手書きメモ
+question: 手書きメモの有無、及び手書きメモの用途受入照会時に、プラットフォーム上のデータを手書きのメモに書き写す作業を実施していましたか。また、その手書きのメモの用途をご教示ください
+questionParts: 1
+answer: 基本的には手書きメモを使用していた• メモありは5院、メモなしは1院患者情報・応需状況の院内共有用に手書きメモを用いる• 医師、看護師、事務スタッフ間の情報共有に用いる• 応需状況(件数等)の集計、分析に用いる• 電子カルテ作成のためのインプットに用いる
+nature: observation
+mode: category-counts
+unit: 院
+audit: RA-P31-07
+comparisonSpecifications: []
+proposalAudits: []
+reportedBase: 未記載（質問別の母数の独立した明記なし）
+period: 実証期間に関する回答。質問別の回収期間・締切の明記なし。
+limitations: 質問別の対象者数・回収率・除外/欠測条件・個人/機関別の原回答は未記載。回答数・多数という表現から現在の充足を推定しない。掲載された区分の合計と、独立に明記された回答機関総数を区別する。

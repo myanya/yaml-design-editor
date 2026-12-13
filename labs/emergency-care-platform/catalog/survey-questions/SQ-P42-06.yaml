@@ -1,0 +1,19 @@
+id: SQ-P42-06
+title: Q10 医療機関の自由回答
+pdfPage: 42
+surveyType: individual
+role: hospital
+business: 個別アンケート Q10
+question: Q10．実証用端末に関して、ご要望、フィードバック等があればご記入ください
+questionParts: 1
+answer: 複数の端末台数・種類によってPFの利便性向上が期待される•ホットラインや担当医の数に合わせて複数台のタブレット端末で使用できると良い•タブレット端末では持ち運ぶことは難しかった
+nature: mixed
+mode: free
+unit: なし
+audit: RA-P42-11
+comparisonSpecifications: []
+proposalAudits:
+- RA-P42-12
+reportedBase: 未記載（質問別の母数の独立した明記なし）
+period: 実証期間に関する回答。質問別の回収期間・締切の明記なし。
+limitations: 質問別の対象者数・回収率・除外/欠測条件・個人/機関別の原回答は未記載。回答数・多数という表現から現在の充足を推定しない。
