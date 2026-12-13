@@ -109,7 +109,7 @@ internal fun viewCommand(rest: List<String>): CliResult = run {
         var at: dev.toros.yde.yaml.model.YPath = emptyList()
         var elementId: String? = null
         val rel = if (dv.idPattern != null) {
-            fun targetOf(id: String) = loaded.elementViewFor(id, ws.index.occurrences(id))?.takeIf { it.first.id == dv.id }?.second
+            fun targetOf(id: String) = loaded.elementViewFor(id, ws.index.occurrences(id), dv.id)?.second
             val candidates = ws.index.entries.keys.filter { targetOf(it) != null }.sorted()
             val id = targetArg ?: candidates.singleOrNull() ?: return asData(
                 linkedMapOf(

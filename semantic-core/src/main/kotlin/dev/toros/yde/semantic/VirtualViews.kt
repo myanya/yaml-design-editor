@@ -373,6 +373,11 @@ data class VirtualDocViewDef(
      * 区画のパスと受け取る値は、その要素を根として読む。match / schemaId は、要素が書かれた文書の絞り込みになる。
      */
     val idPattern: String? = null,
+    /**
+     * ID を押したときの既定の個票にするか（`default`。idPattern を書いたビューだけ）。false なら、ダッシュボードの区画の
+     * `opens` で名指ししたときだけ開く（同じ ID に既定の個票は 1 つ）。
+     */
+    val default: Boolean = true,
 ) : VirtualViewDefinition {
     private val regex: Regex? by lazy { match?.let { runCatching { globToRegex(it) }.getOrNull() } }
 
@@ -382,7 +387,7 @@ data class VirtualDocViewDef(
     /** ワークスペース相対パス（区切りは '/'）の文書にこのビューを適用するか。要素に当てるビュー（idPattern）は文書には当たらない。 */
     fun appliesTo(relPath: String, schemaId: String?): Boolean = idPattern == null && documentMatches(relPath, schemaId)
 
-    /** ID の要素（書かれた文書の相対パスとスキーマ）の個票に、このビューを適用するか。 */
+    /** ID の要素（書かれた文書の相対パスとスキーマ）の個票に、このビューを適用するか（既定の個票かどうかは問わない。既定は [default]）。 */
     fun appliesToElement(id: String, relPath: String, schemaId: String?): Boolean =
         idPattern != null && idMatchesPattern(id, idPattern) && documentMatches(relPath, schemaId)
 }

@@ -79,6 +79,7 @@ sections:
 | sections[].group | 群の名前。同じ名前の区画を見出し付きでまとめ、見出しで畳めます。書かない区画は無名の群として先頭に並びます |
 | sections[].view | 一意なgrid・matrix・chartのID |
 | sections[].filter | 行のエンティティを起点に判定する条件、省略すると全行（chartの区画には書けません） |
+| sections[].opens | 行の ID を押したときに開く個票の文書ビュー（`idPattern` を書いた文書ビューの ID）。省略すると、その ID の既定の個票を開きます。既定にしない個票（`default: false`。[views.md](views.md)「個票に当てる文書ビュー」）は、ここで名指しして開きます |
 
 defaultを省略すると、一意なIDを持つダッシュボードを定義ファイル名順で選びます。
 複数のdefault指定はエラーを表示し、同じ規則で先頭を開きます。切替は上部の名前から行います。

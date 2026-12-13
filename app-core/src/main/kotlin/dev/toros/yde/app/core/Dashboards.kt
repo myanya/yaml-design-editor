@@ -149,6 +149,8 @@ object Dashboards {
             "sections" to result.sections.map { section -> linkedMapOf(
                 "id" to section.definition.id, "label" to section.definition.label, "view" to section.definition.view,
                 "group" to section.definition.group,
+                // 行の ID で開く個票（opens を書いた区画だけ）
+                *listOfNotNull(section.definition.opens?.let { "opens" to it }).toTypedArray(),
                 "count" to if (section.error == null) section.count.toInt() else null,
                 // 元の表のクエリ行が limit で切れたとき（書かなければ上限なし）
                 "truncated" to section.truncation?.let { linkedMapOf("limit" to it.limit, "total" to it.total) },

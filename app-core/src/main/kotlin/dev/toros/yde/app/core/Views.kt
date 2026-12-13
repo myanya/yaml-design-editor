@@ -150,14 +150,17 @@ object Views {
         fun docViewsFor(relPath: String, schemaId: String?): List<DocViewDef> =
             docViews.filter { it.appliesTo(relPath, schemaId) }
 
-        /** ID の要素（書かれた文書の相対パスとスキーマ）の個票に当たる文書ビュー（`idPattern` を書いたもの。定義ファイル名順の先頭）。 */
-        fun elementViewFor(id: String, relPath: String, schemaId: String?): DocViewDef? =
-            docViews.firstOrNull { it.appliesToElement(id, relPath, schemaId) }
+        /**
+         * ID の要素（書かれた文書の相対パスとスキーマ）の個票に当たる文書ビュー（`idPattern` を書いたもの）。
+         * view を渡すとそのビュー（ダッシュボードの区画の `opens`。当たらなければ null）、渡さなければ既定の個票（`default: false` でないもの。定義ファイル名順の先頭）。
+         */
+        fun elementViewFor(id: String, relPath: String, schemaId: String?, view: String? = null): DocViewDef? =
+            docViews.firstOrNull { (if (view != null) it.id == view else it.default) && it.appliesToElement(id, relPath, schemaId) }
 
-        /** ID の要素の個票に当たる文書ビューと、根にする出現（定義した側の出現を優先し、同じなら索引の順）。当たるビューが無ければ null。 */
-        fun elementViewFor(id: String, occurrences: List<IdEntry>): Pair<DocViewDef, IdEntry>? =
+        /** ID の要素の個票に当たる文書ビューと、根にする出現（定義した側の出現を優先し、同じなら索引の順）。当たるビューが無ければ null。view は上と同じ。 */
+        fun elementViewFor(id: String, occurrences: List<IdEntry>, view: String? = null): Pair<DocViewDef, IdEntry>? =
             occurrences.sortedBy { if (it.role == dev.toros.yde.semantic.schema.EntityRole.DEFINING) 0 else 1 }
-                .firstNotNullOfOrNull { occ -> elementViewFor(id, occ.document.value, occ.schemaId)?.let { it to occ } }
+                .firstNotNullOfOrNull { occ -> elementViewFor(id, occ.document.value, occ.schemaId, view)?.let { it to occ } }
     }
 
     /**

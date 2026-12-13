@@ -261,6 +261,7 @@ cells の columns。
 | `idPattern` |  | ID の形（glob の文字列。例 ENT-*） |  | 文書ではなく、この形の ID を持つ要素（エンティティ）の個票に当てます。区画のパス（fields.path・grid.params の path）は、その要素を根として読みます。match と schemaId は、要素が書かれた文書の絞り込みになります。attachments と、拡張の種類の区画（flow・chart など）は一緒に書けません。 |
 | `sections` |  | 区画の配列 |  | 区画。必ず書きます。1 つの区画は fields・backlinks・grid・each（と、あとから足せる種類の区画）のどれか 1 つです。 |
 | `attachments` |  | {label, at, backlinks} の配列 |  | at の形に合う要素のフォームの中に、その要素の ID への参照元の表を差し込みます。 |
+| `default` |  | 真偽値 | true（ID を押したときの既定の個票） | idPattern を書いた文書ビューだけに書けます。false なら、ID を押したときの既定の個票にせず、ダッシュボードの区画の opens で名指ししたときだけ開きます。同じ ID の形（idPattern・schemaId・match が同じ）の既定の個票が 2 つあると、定義のエラーです。 |
 
 ## 区画（sections の要素）
 
@@ -283,6 +284,7 @@ cells の columns。
 | `each` |  | {path, where} |  | 文書ビューで、区画を要素ごとに繰り返します。根の要素から path に合う要素ごとに、その要素を根にして sections の区画を重ねます。見出し（label）の {パス} は、その要素の値で埋まります。fields・backlinks・grid とは一緒に書けません。 |
 | `sections` |  | 区画の配列 |  | each の要素ごとに重ねる区画。書き方は sections の区画と同じで、パス（fields.path・grid.params の path・each.path）はその要素からの相対です。each と一緒に書き、拡張の種類の区画（flow・chart など）は書けません。 |
 | `when` |  | 条件の配列 | いつでも出す | 文書ビューで、区画を出す条件（かつ）です。変換の $when と同じ書き方で、path は根の要素（文書のルートか、idPattern の要素。each の中ならその要素）からの相対です（例 [{path: kind, equals: operation}]）。合わなければ、その区画を出しません。fields・backlinks・grid・each のどの区画にも書けます。比べる値にした場所の値（{$copy: パス}）に配列・マップが届いたときは、条件を評価できないので区画を出し、理由を出します。 |
+| `opens` |  | 文書ビューの ID | その ID の既定の個票（default が false でない、当たる文書ビュー） | ダッシュボードで、区画の行の ID を押したときに開く個票です。idPattern を書いた文書ビューを 1 つ名指しします（それ以外は定義のエラー）。default: false の文書ビューは、ここで名指ししたときだけ開きます。 |
 
 ## フォームの区画（fields）
 

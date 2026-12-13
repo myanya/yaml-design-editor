@@ -91,6 +91,24 @@ class ViewDefinitionsTest {
     }
 
     @Test
+    fun `ダッシュボードの区画の opens は idPattern の文書ビューを名指しし default false の個票は既定にならない`() {
+        val sheet = "id: screen-sheet\nkind: document\nidPattern: \"SCR-*\"\nsections:\n  - { label: 概要, fields: { include: [name] } }"
+        val memo = "id: screen-memo\nkind: document\nidPattern: \"SCR-*\"\ndefault: false\nsections:\n  - { label: 名前, fields: { include: [name] } }"
+        val dashboard = "id: board\nkind: dashboard\nsections:\n  - { id: screens, view: screen-list, opens: screen-memo }"
+        fun load(vararg files: Pair<String, String>) =
+            ViewDefinitions.load(listOf(DocumentId("_views/a-grid.yaml") to grid) + files.map { DocumentId("_views/${it.first}.yaml") to it.second }, schemas())
+        val catalog = load("c-sheet" to sheet, "d-memo" to memo, "e-board" to dashboard)
+        assertEquals(emptyList(), catalog.errors)
+        assertEquals("screen-memo", catalog.dashboards.single().sections.single().opens)
+        assertEquals(listOf(true, false), catalog.docViews.map { it.default })
+        // 名指しの先は idPattern を書いた文書ビュー
+        assertTrue(load("e-board" to dashboard.replace("opens: screen-memo", "opens: screen-list")).errors.any { "opens「screen-list」" in it })
+        // default は要素の個票にだけ書け、同じ ID の形の既定の個票は 1 つ
+        assertTrue(load("x" to "id: x\nkind: document\nschemaId: screen\ndefault: false\nsections:\n  - fields: {}").errors.any { "default は idPattern を書いた文書ビュー" in it })
+        assertTrue(load("c-sheet" to sheet, "d-memo" to memo.replace("default: false\n", "")).errors.any { "既定の個票が複数あります" in it })
+    }
+
+    @Test
     fun `区画の繰り返しは each と sections で読め パスと中の区画を その要素を根にして検査する`() {
         val sheet = """
             id: screen-sheet

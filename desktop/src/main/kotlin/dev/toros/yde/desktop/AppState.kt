@@ -309,10 +309,10 @@ class AppState(
 
     /**
      * ID の要素の個票に当たる文書ビュー（`idPattern` を書いたもの）と、根にする出現。無ければ null（個票は項目のフォームを出す）。
-     * 定義も出現も未保存の編集を見る。
+     * 定義も出現も未保存の編集を見る。view を渡すと、そのビュー（ダッシュボードの区画の `opens`）を当てる（当たらなければ null）。
      */
-    fun elementViewFor(id: String): Pair<DocViewDef, IdEntry>? =
-        viewCatalog()?.elementViewFor(id, overlayIndex().occurrences(id))
+    fun elementViewFor(id: String, view: String? = null): Pair<DocViewDef, IdEntry>? =
+        viewCatalog()?.elementViewFor(id, overlayIndex().occurrences(id), view)
 
     /**
      * 未保存編集を重ねたオーバーレイ索引（architecture/index-references.md「索引の二層」）。UI 層の検証・カバレッジ・ビュー行集合・
@@ -489,23 +489,27 @@ class AppState(
     var dashboardId by mutableStateOf<String?>(null)
     /** 一覧条件とは独立した場所。完了で行が消えても同じ対象を表示する。 */
     var dashboardEntityId by mutableStateOf<String?>(null)
+    /** 詳細に出す個票の文書ビュー（区画の `opens`）。null なら、その ID の既定の個票。 */
+    var dashboardEntityView by mutableStateOf<String?>(null)
 
     fun openDashboard(id: String? = null) {
         if (uiSpace != UiSpace.DASHBOARD || (id != null && dashboardId != id)) {
             pushBack(currentLocation())
         }
-        if (id != null && dashboardId != id) { dashboardId = id; dashboardEntityId = null }
+        if (id != null && dashboardId != id) { dashboardId = id; dashboardEntityId = null; dashboardEntityView = null }
         uiSpace = UiSpace.DASHBOARD
     }
 
-    fun openDashboardEntity(id: String) {
+    /** 業務詳細で ID の対象を開く。view は個票にする文書ビュー（ダッシュボードの区画の `opens`。null なら既定の個票）。 */
+    fun openDashboardEntity(id: String, view: String? = null) {
         if (overlayIndex().occurrences(id).isEmpty()) {
             status = "対象「$id」が見つかりません"
             return
         }
-        if (uiSpace == UiSpace.DASHBOARD && dashboardEntityId == id) return
+        if (uiSpace == UiSpace.DASHBOARD && dashboardEntityId == id && dashboardEntityView == view) return
         pushBack(currentLocation())
         dashboardEntityId = id
+        dashboardEntityView = view
         uiSpace = UiSpace.DASHBOARD
     }
 
@@ -513,6 +517,7 @@ class AppState(
         if (dashboardEntityId == null && uiSpace == UiSpace.DASHBOARD) return
         pushBack(currentLocation())
         dashboardEntityId = null
+        dashboardEntityView = null
         uiSpace = UiSpace.DASHBOARD
     }
 
@@ -1043,6 +1048,7 @@ class AppState(
         flowViewId = null
         dashboardId = null
         dashboardEntityId = null
+        dashboardEntityView = null
         flowDocument = null
         openDoc = null
         highlightPath = null
@@ -1641,6 +1647,7 @@ class AppState(
         val referenceLine: Int = 1,
         val dashboardId: String? = null,
         val dashboardEntityId: String? = null,
+        val dashboardEntityView: String? = null,
     )
 
     private var backStack by mutableStateOf<List<NavLocation>>(emptyList())
@@ -1655,10 +1662,10 @@ class AppState(
     private fun historyLocation(): NavLocation {
         val loc = currentLocation()
         return when (loc.space) {
-            UiSpace.EDIT -> loc.copy(crossId = null, gridId = null, flowId = null, flowDocument = null, flowSelections = emptyMap(), dashboardId = null, dashboardEntityId = null)
+            UiSpace.EDIT -> loc.copy(crossId = null, gridId = null, flowId = null, flowDocument = null, flowSelections = emptyMap(), dashboardId = null, dashboardEntityId = null, dashboardEntityView = null)
             UiSpace.DASHBOARD -> NavLocation(UiSpace.DASHBOARD, 0, null, null, null, null,
                 dashboardId = loc.dashboardId ?: historyViewCatalog()?.defaultDashboard()?.id,
-                dashboardEntityId = loc.dashboardEntityId)
+                dashboardEntityId = loc.dashboardEntityId, dashboardEntityView = loc.dashboardEntityView)
             UiSpace.LEDGER -> {
                 val catalog = if ((loc.view == 4 && loc.gridId == null) || (loc.view == 5 && loc.flowId == null)) historyViewCatalog() else null
                 val grid = if (loc.view == 4) loc.gridId ?: catalog?.views?.firstOrNull()?.id else null
@@ -1667,7 +1674,7 @@ class AppState(
                     flowId = if (loc.view == 5) loc.flowId ?: catalog?.extensionViews?.firstOrNull { it is dev.toros.yde.app.view.flow.VirtualFlowDef }?.id else null,
                     flowDocument = loc.flowDocument.takeIf { loc.view == 5 },
                     flowSelections = if (loc.view == 5) loc.flowSelections.toMap() else emptyMap(),
-                    dashboardId = null, dashboardEntityId = null)
+                    dashboardId = null, dashboardEntityId = null, dashboardEntityView = null)
             }
             else -> NavLocation(loc.space, 0, null, null, null, null)
         }
@@ -1711,7 +1718,7 @@ class AppState(
         NavLocation(uiSpace, workspaceView, activeFile, highlightPath, crossViewId, viewGridId,
             flowViewId, flowDocument, flowSelections, help = openHelp, tab = editorTab,
             reference = openPreview != null, referenceLine = previewLine, dashboardId = dashboardId,
-            dashboardEntityId = dashboardEntityId)
+            dashboardEntityId = dashboardEntityId, dashboardEntityView = dashboardEntityView)
 
     /** 何も開いていない編集スペースは履歴に積む価値がない（台帳・実行・設計はそれ自体が場所）。 */
     private fun isEmptyLocation(loc: NavLocation): Boolean =
@@ -1749,6 +1756,7 @@ class AppState(
             UiSpace.DASHBOARD -> {
                 dashboardId = loc.dashboardId
                 dashboardEntityId = loc.dashboardEntityId
+                dashboardEntityView = loc.dashboardEntityView
                 uiSpace = UiSpace.DASHBOARD
             }
             UiSpace.RUNS, UiSpace.DESIGN -> uiSpace = loc.space

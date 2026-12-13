@@ -125,7 +125,7 @@ fun DashboardPane(state: AppState, entityPage: @Composable (id: String) -> Unit)
                     if (state.overlayIndex().occurrences(entity).isEmpty()) {
                         Text("対象「" + entity + "」は削除されたか、現在の索引にありません。一覧へ戻るか、Undoで確認してください。",
                             Modifier.padding(16.dp), color = Palette.WarnOrange)
-                    } else key(view.id, entity) { entityPage(entity) }
+                    } else key(view.id, entity, state.dashboardEntityView) { entityPage(entity) }
                 }
             }
         }
@@ -155,7 +155,8 @@ private fun ColumnScope.SectionBody(state: AppState, view: VirtualDashboardDef, 
             ResolvedViewGrid(state, grid, section.rows, section.selected(state.memory.dashboardRow[sectionKey])?.key,
                 position = state.memory.dashboardScroll.getOrPut(sectionKey) { dev.toros.yde.desktop.TableScrollPosition() }) { row ->
                 state.memory.dashboardRow[sectionKey] = row.key
-                state.openDashboardEntity(row.id)
+                // 区画の opens（行の ID で開く個票の文書ビュー）があれば、その個票で開く
+                state.openDashboardEntity(row.id, section.definition.opens)
             }
         }
     } }

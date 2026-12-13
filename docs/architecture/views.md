@@ -75,6 +75,7 @@
 - **個票に当てる文書ビュー**: `idPattern`（`VirtualDocViewDef.idPattern`）を書いた文書ビューは、文書ではなく、その形の ID を持つ要素に当たる（`appliesToElement`。`appliesTo` は偽＝ビューのタブには出ない）。
   解決は同じ `resolveDocument` に根の場所 `at` を渡すだけで、区画のパス・受け取る値・被参照の行を、その要素を根として読む（`DocResolver` の `rootNode`）。
   画面は業務詳細（`EntityPage` の `business`）が `AppState.elementViewFor`（定義した側の出現を優先）で引き、`ElementSheet` が `DocViewSections` に `at` を渡して描く。区画の描き方は文書ビューと同じで、個票のための描画は足していない。
+  同じ ID に当たる個票が複数あるときの選び方は `Views.elementViewFor` の 1 か所: ビュー ID を渡せばそのビュー（ダッシュボードの区画の `opens`＝`DashboardSection.opens`。業務詳細の場所 `AppState.dashboardEntityView` が持ち、戻るで戻る）、渡さなければ既定の個票（`VirtualDocViewDef.default` が真のもの。`default: false` は名指しでだけ開く）。既定の個票が同じ ID の形で 2 つあるのは定義のエラー（`ViewDefinitions.load`）で、読み込みの順で開くビューが決まることはない。
 - **区画の繰り返し（`each`）**: 区画の `each: {path, where}` と `sections`（`VirtualDocEach`）は、根の要素から path に合う要素ごとに、その要素を根にして中の区画を解く。
   個票と同じ「根の場所 `at` を渡す」だけの仕組みで、`resolveDocument` が要素ごとに `DocResolver` を作り直し、結果は区画の `groups`（`VirtualDocEachGroup`＝場所・見出し・ID・中の区画）に入る。
   要素の絞り込みと見出しのプレースホルダの置換は変換の条件とひな型（`SemanticTransform.holds`・`Template.Format`）で、独自の条件やプレースホルダの置換は書かない。

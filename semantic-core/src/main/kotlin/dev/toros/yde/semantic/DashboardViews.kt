@@ -139,6 +139,11 @@ data class DashboardSection(
     val filter: ActionRequire? = null,
     /** 群の名前（同じ名前の区画を見出し付きでまとめ、畳める。null＝無名の群で先頭に並ぶ）。 */
     val group: String? = null,
+    /**
+     * 行の ID を押したときに開く文書ビュー（`opens`。idPattern を書いた文書ビューの ID）。null なら、その ID の既定の個票
+     * （`default: false` でない、当たる文書ビュー）を開く。
+     */
+    val opens: String? = null,
 )
 
 /** 区画を群ごとに分ける。無名の群（group なし）が先頭で、名前のある群は最初に現れた順。区画の順は定義のまま。 */

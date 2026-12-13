@@ -158,7 +158,7 @@ fun IdCrossView(state: AppState) {
 // ================================================================ ページ本体
 
 @Composable
-internal fun EntityPage(state: AppState, id: String, business: Boolean = false, aside: (@Composable () -> Unit)? = null) {
+internal fun EntityPage(state: AppState, id: String, business: Boolean = false, view: String? = null, aside: (@Composable () -> Unit)? = null) {
     // 合成は core.Aspects（read_entity / CLI と同一実装）。loader は文書キャッシュのツリー
     // ＝未保存編集に追随し、編集はそのツリーへの Slot ルーティングで dirty・Undo・保存が効く（architecture/graph-query.md「エンティティページ」）
     val composite = remember(id, state.indexVersion, state.editVersion) {
@@ -224,8 +224,9 @@ internal fun EntityPage(state: AppState, id: String, business: Boolean = false, 
             aside?.invoke()
 
             // ---------------- 個票のビュー（要素に当てる文書ビュー。業務詳細だけ） ----------------
-            // 当たるビューがあれば、項目のツリーの代わりに、そのビューの区画を上から重ねて出す（architecture/views.md「文書ビュー」）
-            val sheet = if (business) remember(id, state.indexVersion, state.editVersion) { state.elementViewFor(id) } else null
+            // 当たるビューがあれば、項目のツリーの代わりに、そのビューの区画を上から重ねて出す（architecture/views.md「文書ビュー」）。
+            // view（ダッシュボードの区画の opens）を渡されたら、既定の個票でなく、そのビュー
+            val sheet = if (business) remember(id, view, state.indexVersion, state.editVersion) { state.elementViewFor(id, view) } else null
             if (sheet != null) {
                 ElementSheet(state, sheet.first, sheet.second)
             } else

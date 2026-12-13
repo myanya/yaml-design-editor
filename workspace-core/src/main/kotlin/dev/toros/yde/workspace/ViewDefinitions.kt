@@ -180,6 +180,13 @@ object ViewDefinitions {
                 if (single is VirtualGridDef && single.matrix != null || single is ExtensionViewDef)
                     errors += "${fileName(dashboard.source)}: flow.steps の「$step」はグリッドの区画にしてください（クロス集計・チャートは段にできません）"
             }
+            // 行の ID を押したときに開く文書ビュー（opens）: 要素の個票（idPattern を書いた文書ビュー）
+            dashboard.sections.forEach { section ->
+                val opens = section.opens ?: return@forEach
+                val target = all.filter { it.id == opens }.singleOrNull()
+                if (target !is VirtualDocViewDef || target.idPattern == null)
+                    errors += "${fileName(dashboard.source)}: sections.${section.id}.opens「$opens」は一意な、idPattern を書いた文書ビューを参照してください"
+            }
             DashboardFlows.lint(dashboard).forEach { errors += "${fileName(dashboard.source)}: $it" }
             if (schemas.isNotEmpty()) errors += lintDashboard(dashboard, schemas)
         }
@@ -191,6 +198,12 @@ object ViewDefinitions {
         }
         if (schemas.isNotEmpty()) errors += lint(views, docViews, schemas)
         if (schemas.isNotEmpty()) errors += lintLens(lensViews, schemas)
+        // 既定の個票（default: false でない要素の個票）は、同じ ID の形・同じ文書の絞り込みに 1 つ（2 つあると、開くビューが読み込みの順で決まる）
+        docViews.filter { it.idPattern != null && it.default }.groupBy { Triple(it.idPattern, it.schemaId, it.match) }
+            .filterValues { it.size > 1 }.forEach { (key, duplicates) ->
+                errors += "idPattern「${key.first}」の既定の個票が複数あります（${duplicates.joinToString(", ") { fileName(it.source) }}）。" +
+                    "既定にしないビューに default: false を書き、ダッシュボードの区画の opens で開きます"
+            }
         docViews.forEach { doc ->
             fun check(section: VirtualDocSection, w: String) {
                 section.each?.sections?.forEachIndexed { k, inner -> check(inner, "$w.sections[$k]") }
@@ -405,11 +418,11 @@ object ViewDefinitions {
         val parsed = fromLifecycle?.second.orEmpty() + sections.mapIndexed { i, item ->
             val at = "dashboard.sections[$i]"
             val map = item as? Map<*, *> ?: error("$at はobjectで指定してください")
-            keys(map, setOf("id", "label", "view", "filter", "group"), at)
+            keys(map, setOf("id", "label", "view", "filter", "group", "opens"), at)
             val key = text(map, "id", at)
             DashboardSection(key, map["label"]?.let { text(map, "label", at) } ?: key, text(map, "view", at),
                 map["filter"]?.let { ActionRequire.parse(it, "$at.filter", setOf("today") + inputs.map { i -> i.key }, hasStart = true) },
-                group = map["group"]?.let { text(map, "group", at) })
+                group = map["group"]?.let { text(map, "group", at) }, opens = map["opens"]?.let { text(map, "opens", at) })
         }
         require(parsed.map { it.id }.distinct().size == parsed.size) { "dashboard.sections のidが重複しています（流れを Lifecycle から作ると、State の ID の区画ができます）" }
         val actions = when (val value = raw["actions"]) {
@@ -1029,6 +1042,9 @@ object ViewDefinitions {
         if (match == null && schemaId == null && idPattern == null) {
             error("文書ビューには match（適用先glob）か schemaId か idPattern（当てる要素の ID の形）が必要です")
         }
+        // 既定の個票か（default。要素に当てるビューだけ）: false なら、ダッシュボードの区画の opens で名指ししたときだけ開く
+        val default = raw["default"]?.let { it as? Boolean ?: error("default は true / false で書きます") } ?: true
+        if (raw.containsKey("default") && idPattern == null) error("default は idPattern を書いた文書ビュー（要素の個票）にだけ書けます")
         if (idPattern != null && raw.containsKey("attachments")) error("idPattern を書いた文書ビューに attachments は書けません（要素の個票に当てるビューは区画だけ）")
         match?.let { runCatching { globToRegex(it) }.getOrElse { e -> error("match が不正です: ${e.message}") } }
         val sectionsRaw = raw["sections"] as? List<*> ?: error("sections が必要です")
@@ -1181,6 +1197,7 @@ object ViewDefinitions {
             attachments = attachments,
             source = source,
             idPattern = idPattern,
+            default = default,
         )
     }
 

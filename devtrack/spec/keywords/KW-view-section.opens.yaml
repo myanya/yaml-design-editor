@@ -1,0 +1,9 @@
+id: KW-view-section.opens
+key: "opens"
+context: CTX-view-section
+order: 12
+status: stable
+forms:
+  - value: "文書ビューの ID"
+    default: "その ID の既定の個票（default が false でない、当たる文書ビュー）"
+    meaning: "ダッシュボードで、区画の行の ID を押したときに開く個票です。idPattern を書いた文書ビューを 1 つ名指しします（それ以外は定義のエラー）。default: false の文書ビューは、ここで名指ししたときだけ開きます。"

@@ -145,7 +145,7 @@ private fun AppRootContent(
             Box(Modifier.width(1.dp).fillMaxHeight().background(Palette.Border))
             when (state.uiSpace) {
                 UiSpace.DASHBOARD -> Box(Modifier.weight(1f).fillMaxHeight()) {
-                    DashboardPane(state, entityPage = { id -> EntityPage(state, id, business = true, aside = { DashboardPositionPanel(state, id) }) })
+                    DashboardPane(state, entityPage = { id -> EntityPage(state, id, business = true, view = state.dashboardEntityView, aside = { DashboardPositionPanel(state, id) }) })
                 }
                 UiSpace.RUNS -> Box(Modifier.weight(1f).fillMaxHeight()) {
                     RunsSpace(state, automation, runController, automationVersion)

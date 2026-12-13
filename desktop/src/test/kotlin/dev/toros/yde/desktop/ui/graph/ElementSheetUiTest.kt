@@ -199,4 +199,46 @@ class ElementSheetUiTest {
             cleanup(root)
         }
     }
+
+    /**
+     * 既定にしない個票（`default: false`）: ID を押したときの既定の個票にはならず、ダッシュボードの区画の `opens` で名指ししたときだけ開く。
+     * 業務詳細の場所（戻る）は、開いた個票のビューも覚える。
+     */
+    @Test fun `default false の個票は 既定にならず opens で名指ししたときだけ開く`() = runComposeUiTest {
+        val root = workspace()
+        Files.writeString(root.resolve("_views/item-memo.yaml"), """
+            id: item-memo
+            name: 品目のメモの個票
+            kind: document
+            idPattern: "ITM-*"
+            default: false
+            sections:
+              - { label: メモだけ, fields: { include: [note] } }
+        """.trimIndent() + "\n")
+        val state = AppState()
+        try {
+            state.openWorkspace(root)
+            assertEquals("item-sheet", assertNotNull(state.elementViewFor("ITM-1")).first.id, "既定の個票は default: false でないビュー")
+            assertEquals("item-memo", assertNotNull(state.elementViewFor("ITM-1", "item-memo")).first.id)
+            assertNull(state.elementViewFor("PRT-1", "item-memo"), "名指ししても、ID の形が合わない要素には当たらない")
+            // 業務詳細の場所: 名指しした個票 → 既定の個票 → 戻ると、名指しした個票に戻る
+            state.openDashboardEntity("ITM-1", "item-memo")
+            assertEquals("item-memo", state.dashboardEntityView)
+            state.openDashboardEntity("ITM-1")
+            assertEquals(null, state.dashboardEntityView)
+            state.goBack()
+            assertEquals("ITM-1" to "item-memo", state.dashboardEntityId to state.dashboardEntityView)
+            setContent {
+                CompositionLocalProvider(LocalFormSlots provides slots) {
+                    Box(Modifier.size(1200.dp, 900.dp)) { EntityPage(state, "ITM-1", business = true, view = state.dashboardEntityView) }
+                }
+            }
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("element-sheet").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("品目のメモの個票").assertExists()
+            onNodeWithText("メモだけ").assertExists()
+            onAllNodesWithText("部品の一覧").assertCountEquals(0)
+        } finally {
+            cleanup(root)
+        }
+    }
 }

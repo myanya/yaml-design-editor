@@ -108,9 +108,9 @@ root:
               - {key: notation, label: 記法ID, type: string, required: true}
               - {key: inputs, label: 入力のひな型, type: any}
     - key: default
-      label: 開始時に表示（dashboard）
+      label: 開始時に表示（dashboard）・既定の個票（document）
       type: boolean
-      description: ワークスペースの開始画面にするダッシュボードを1件指定する（未指定なら定義ファイル名順）
+      description: "dashboard: ワークスペースの開始画面にするダッシュボードを1件指定する（未指定なら定義ファイル名順）。document（idPattern を書いたもの）: false なら、ID を押したときの既定の個票にせず、ダッシュボードの区画の opens で名指ししたときだけ開く（省略は true。同じ ID の形の既定の個票は 1 つ）"
     - key: id
       label: ビューID
       type: id
@@ -430,6 +430,11 @@ root:
             type: ref
             scope: {schemaIds: [builtin-view]}
             description: 一意なgridまたはmatrixのID
+          - key: opens
+            label: 行の ID で開く文書ビュー（dashboard）
+            type: ref
+            scope: {schemaIds: [builtin-view]}
+            description: 行の ID を押したときに開く、idPattern を書いた文書ビューの ID。省略すると、その ID の既定の個票（default が false でない文書ビュー）を開く
           - key: filter
             label: 対象の条件（dashboard）
             type: object

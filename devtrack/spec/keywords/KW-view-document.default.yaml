@@ -1,0 +1,9 @@
+id: KW-view-document.default
+key: "default"
+context: CTX-view-document
+order: 6
+status: stable
+forms:
+  - value: "真偽値"
+    default: "true（ID を押したときの既定の個票）"
+    meaning: "idPattern を書いた文書ビューだけに書けます。false なら、ID を押したときの既定の個票にせず、ダッシュボードの区画の opens で名指ししたときだけ開きます。同じ ID の形（idPattern・schemaId・match が同じ）の既定の個票が 2 つあると、定義のエラーです。"
