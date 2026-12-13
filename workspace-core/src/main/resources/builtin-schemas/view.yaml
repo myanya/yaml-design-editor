@@ -529,6 +529,11 @@ root:
                 type: array
                 item: {type: any}
                 description: "要素の条件（かつ）。変換の $when と同じ書き方で、path はその要素からの相対（例 {path: item.fields, exists: true}）"
+          - key: when
+            label: 出す条件（document）
+            type: array
+            item: {type: any}
+            description: "文書ビューのみ: 区画を出す条件（かつ）。変換の $when と同じ書き方で、path は根の要素（文書のルートか、idPattern の要素。each の中ならその要素）からの相対（例 [{path: kind, equals: operation}]）。合わなければ区画を出さない。省くといつでも出す"
           - key: sections
             label: 要素ごとに重ねる区画（each）
             type: array

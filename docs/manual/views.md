@@ -576,6 +576,25 @@ sections:
 - 中の区画のパス（`fields.path`・`grid.params` の `path`・中の `each.path`）は、その要素からの相対です。書ける区画は `fields`・`backlinks`・`grid`・`each` です。
 - 文書に当てる文書ビュー（`match`・`schemaId`）にも書けます。CLI の出力では、区画の `each.groups` に、要素ごとのまとまり（`id`・`at`・`label`・`sections`）が入ります。
 
+### 区画を出す条件（`when`）
+
+要素の種類によって出す区画を変えたいとき（画面定義書で、一覧画面・詳細画面・アクションの画面ごとに違う区画など）は、区画に `when` を書きます。合わない区画は出しません（画面にも CLI の出力にも出ません）。
+
+```yaml
+sections:
+  - label: セクション
+    when: [{ path: kind, equals: list }]                         # 一覧画面だけ
+    grid: { view: screen-definition-section-items, params: { screen: { path: id } } }
+  - label: 確認画面の表示項目
+    when: [{ path: kind, equals: operation }, { path: confirm.shows, empty: false }]   # 並べると「かつ」
+    grid: { view: screen-definition-params, params: { screen: { path: confirm.id } } }
+```
+
+- 書き方は `each.where` と同じ（変換の `$when`）で、`path` は根の要素（文書のルートか、`idPattern` の要素。`each` の中ならその要素）からの相対です。
+- `fields`・`backlinks`・`grid`・`each` のどの区画にも書けます。`each` の区画に書くと、区画ごと（要素の繰り返しの前に）決まります。
+- 比べる値（`{$copy: パス}`）に配列・マップが届いて評価できないときは、区画を出して理由を出します（`each.where` と同じ）。
+- 空の並び（`shows: []`）も `exists` には合います。中身のある並びだけにするときは `empty: false` を書きます。
+
 
 区画の解決は「区画から変換のひな型（写し・ビューの行）を組んで評価し、出どころで原本に結ぶ」形で、後の段階（開いた文書から線を辿った要素の区画・任意の木の射影）は同じ経路で足します（[ROADMAP「複合文書ビューと射影ビュー」](../ROADMAP.md)）。
 

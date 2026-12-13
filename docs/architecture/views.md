@@ -80,6 +80,8 @@
   要素の絞り込みと見出しのプレースホルダの置換は変換の条件とひな型（`SemanticTransform.holds`・`Template.Format`）で、独自の条件やプレースホルダの置換は書かない。
   条件の比べる値に配列・マップが届いた要素（定義のエラー。文書の値しだいで起きる）は、`eachSection` が要素ごとに受けて、その要素を出さず、セクションの `reason` に最初の要素の場所と文面を出す（例外を画面・CLI へ出さない）。画面は `ResolvedSections` が自分を要素の場所で呼び直す。検査（`lintSection`）も、中のセクションをその要素の定義を根にして見る。
   リントは、パスと選別キーを、スキーマの ID を持つ要素のどれかから解決できるかで見る（どの要素に当たるかは定義からは 1 つに決まらない）。
+- **区画を出す条件（`when`）**: 区画の `when`（`VirtualDocSection.shownWhen`）は、根の要素（each の中ならその要素）を「いまの場所」にした変換の条件（`SemanticTransform.holds`）で、合わない区画を `resolveDocument` の結果から外す（画面・CLI・テストは外れた区画を見ない）。
+  評価できない条件（比べる値に配列・マップが届いた）は、each の where と同じく区画を出して `reason` に文面を出す（`DocResolver.shown`）。画面の種類ごとに区画が違う個票（画面定義書の一覧画面・詳細画面・アクションの画面）に使う。
 - **複合文書ビュー（段階 1）**: 区画に `fields.in`（同じ ID の別の出現＝側面。`VirtualDocSection.fieldsIn`）と `grid`（受け取る値つきの表の埋め込み。`VirtualDocGrid`）を足した。解決は `VirtualViews.resolveDocument` の `DocResolver` が、区画から**変換のひな型**を組んで `SemanticTransform.build` で評価する: 側面は束縛 `self`（ルートの ID の出現を選び方で選ぶ）への写し `Template.Copy`、表は `Template.ViewRows`（行は呼び出し側の `gridRows` が受け取る値で解決）。結果は `VirtualDocSectionResolved` の `term`（組み立てた項）と `origins`（出どころ）で、側面の区画は出どころが原本 1 か所の部分木なので `occurrence`（出現の座標）をそのまま編集面にする。表の行は派生（出どころ無し）。解決できなければ `reason`。
   表の区画の `columns`（`VirtualDocGrid.columns`）は見せる列の見出しで、`VirtualViews.selectColumns` が定義に当ててから解く（解決の呼び出し側は `gridDef` で定義を引き、`gridRows` で列を選んだ定義を受け取る値で解く）。クロス集計と要素ごとに広げる列は選べない（読み込み時の点検）。
   画面（`DocViewSections`）は側面の区画を `OccurrenceSection`（出現の文書を `ensureDoc` で取り込み、エンティティページの側面カードと同じ `FormCtx`＋`Slot` の経路で編集）、表の区画を `GridSection`（`FormSlots.embeddedGrid`＝台帳のビュータブと同じ `ResolvedViewGrid`。遅延描画の表に行数で高さを与える）で描く。表の定義は呼び出し側が `catalog`（`Views.LoadResult`）で渡し、CLI `view`・`read_view`・画面が同じ `resolveDocument` を使う。骨子（`documentViewOutline`）では側面・表の区画は「関連情報」の 1 項目（`isLocalFields` が偽）。

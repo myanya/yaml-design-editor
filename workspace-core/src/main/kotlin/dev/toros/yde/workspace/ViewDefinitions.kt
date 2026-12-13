@@ -1033,7 +1033,12 @@ object ViewDefinitions {
         match?.let { runCatching { globToRegex(it) }.getOrElse { e -> error("match が不正です: ${e.message}") } }
         val sectionsRaw = raw["sections"] as? List<*> ?: error("sections が必要です")
         require(sectionsRaw.isNotEmpty()) { "sections には1つ以上のセクションが必要です" }
+        // 区画を出す条件（`when`）: 根の要素（each の中ならその要素）に対する条件。区画の種類によらず書ける
         fun parseSection(entry: Any?, w: String, element: Boolean): VirtualDocSection {
+            val shownWhen = (entry as? Map<*, *>)?.get("when")?.let { raw ->
+                runCatching { TransformDef.parseConditions(raw, "$w.when") }.getOrElse { error(it.message ?: "$w.when が読めません") }
+            }.orEmpty()
+            val section = run body@{
         val m = entry as? Map<*, *> ?: error("$w はobjectである必要があります")
         val label = m["label"]?.toString()?.takeIf { it.isNotBlank() }
         val fieldsRaw = m["fields"]
@@ -1058,7 +1063,7 @@ object ViewDefinitions {
             val innerRaw = (m["sections"] as? List<*>)?.takeIf { it.isNotEmpty() }
                 ?: error("$w.sections が必要です（each の要素ごとに重ねる区画を 1 つ以上）")
             val inner = innerRaw.mapIndexed { k, e -> parseSection(e, "$w.sections[$k]", element = true) }
-            return VirtualDocSection(label = label, each = VirtualDocEach(pathText, pattern, conditions, inner))
+            return@body VirtualDocSection(label = label, each = VirtualDocEach(pathText, pattern, conditions, inner))
         }
         // 表の埋め込み（複合文書ビュー 段階 1）: `grid: {view, params: {名前: {path}}, columns: [見出し…]}`。受け取る値は開いた文書の値
         if (gridRaw != null) {
@@ -1086,7 +1091,7 @@ object ViewDefinitions {
             }
             columns.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.firstOrNull()
                 ?.let { error("$w.grid.columns: 見出し「$it」が重複しています") }
-            return VirtualDocSection(label = label, grid = VirtualDocGrid(target, params, columns))
+            return@body VirtualDocSection(label = label, grid = VirtualDocGrid(target, params, columns))
         }
         embeds.singleOrNull()?.let { (key, value) ->
             if (element) error("$w.$key: 要素を根にした区画（idPattern を書いた文書ビュー・each の中）には書けません（書けるのは fields / backlinks / grid / each）")
@@ -1096,13 +1101,13 @@ object ViewDefinitions {
             if (!em.containsKey("view")) {
                 val where = "$w.$key"
                 val inline = kind.parseSection(em, source, where) ?: error("${where}にはviewが必要です")
-                return VirtualDocSection(label = label, embed = VirtualDocEmbed(kind.id, where, kind.label, inline))
+                return@body VirtualDocSection(label = label, embed = VirtualDocEmbed(kind.id, where, kind.label, inline))
             }
             require(em.keys.all { it == "view" }) { "$w.${key}にはviewだけを指定できます（その場の定義なら view を書きません）" }
             val target = (em["view"] as? String)?.takeIf { it.isNotBlank() } ?: error("$w.$key.viewが必要です")
-            return VirtualDocSection(label = label, embed = VirtualDocEmbed(kind.id, target, kind.label))
+            return@body VirtualDocSection(label = label, embed = VirtualDocEmbed(kind.id, target, kind.label))
         }
-        return if (fieldsRaw != null) {
+        return@body if (fieldsRaw != null) {
             val fm = fieldsRaw as? Map<*, *> ?: error("$w.fields はobjectである必要があります（空なら {}）")
             // definition（R14-02）: このセクションが参照する named definition の宣言。修飾名へ正規化して保持し、
             // 存在（パース・ゲート）と実使用（リント）を検査する
@@ -1150,6 +1155,8 @@ object ViewDefinitions {
             VirtualDocSection(label = label, backlinks = parseDocBacklinks(bm, "$w.backlinks"))
         }
     
+            }
+            return if (shownWhen.isEmpty()) section else section.copy(shownWhen = shownWhen)
         }
         val sections = sectionsRaw.mapIndexed { i, entry -> parseSection(entry, "sections[$i]", element = idPattern != null) }
         val attachments = (raw["attachments"] as? List<*>)?.mapIndexed { i, entry ->

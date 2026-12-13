@@ -133,6 +133,27 @@ class VirtualViewsTest {
     }
 
     @Test
+    fun `orderの文書の中の順のソートキーは マップのキーを名前でなく書いた順で比べる`() {
+        // 同じ文書のマップの中の要素（input → confirm の順に書いた）。キーの名前の順なら confirm が先になる
+        val doc = DocumentId("screens/s.yaml")
+        val tree = YamlIO.parse("id: SCR-1\ninput:\n  id: SCR-1.input\nconfirm:\n  id: SCR-1.confirm\n")
+        val ids = listOf(
+            ScannedId("SCR-1", doc, emptyList(), null, "screen", doc.value),
+            ScannedId("SCR-1.input", doc, listOf("input"), null, "screen", doc.value),
+            ScannedId("SCR-1.confirm", doc, listOf("confirm"), null, "screen", doc.value),
+        ).associate { it.id to listOf(it) }
+        val view = VirtualGridDef(
+            id = "v", name = "画面",
+            rows = VirtualRowsDef(idPattern = "SCR-*"),
+            columns = listOf(VirtualViewColumn(label = "ID", path = listOf("id"))),
+            order = listOf(VirtualOrderKey(source = VirtualViewSource(schemaId = "screen"))),
+            source = DocumentId("_views/v.yaml"),
+        )
+        val rows = VirtualViews.resolve(view, ids, emptyList(), graphOf(ids, emptyList()), rel = { it.value }, tree = { tree.takeIf { _ -> it == doc } })
+        assertEquals(listOf("SCR-1", "SCR-1.input", "SCR-1.confirm"), rows.map { it.id })
+    }
+
+    @Test
     fun `文書ビューは被参照表を原本座標つきで解決しアタッチはat一致要素だけを行にする`() {
         val spec = DocumentId("specs/s.yaml")
         val task = DocumentId("tasks/t.yaml")

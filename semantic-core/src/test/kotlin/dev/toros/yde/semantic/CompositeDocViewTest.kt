@@ -230,4 +230,45 @@ class CompositeDocViewTest {
         assertEquals(listOf("カラム"), groups[0].sections.map { it.section.label })
         assertNull(groups[0].sections.single().reason)
     }
+
+    @Test
+    fun `区画を出す条件 when に合わない区画は出さず 評価できない条件は区画に理由を出す`() {
+        val doc = DocumentId("model/screens.yaml")
+        val tree = YamlIO.parse(
+            """
+            screens:
+              - { id: SCR-1, label: 一覧, kind: list, tags: [a, b] }
+              - { id: SCR-2, label: 登録, kind: operation }
+            """.trimIndent()
+        )
+        val scanned = listOf(
+            ScannedId("SCR-1", doc, listOf("screens", 0), "一覧", "scr", doc.value, role = EntityRole.DEFINING),
+            ScannedId("SCR-2", doc, listOf("screens", 1), "登録", "scr", doc.value, role = EntityRole.DEFINING),
+        )
+        fun conditions(vararg c: Map<String, Any?>) = TransformDef.parseConditions(c.toList(), "when")
+        val sheet = VirtualDocViewDef(
+            id = "sheet", name = "画面定義書", idPattern = "SCR-*",
+            sections = listOf(
+                VirtualDocSection(label = "概要", fieldsPath = emptyList()),
+                VirtualDocSection(label = "セクション", fieldsPath = emptyList(), shownWhen = conditions(mapOf("path" to "kind", "equals" to "list"))),
+                VirtualDocSection(label = "入力画面", fieldsPath = emptyList(), shownWhen = conditions(mapOf("path" to "kind", "equals" to "operation"))),
+                // 比べる値（{$copy: tags}）に配列が届く: 評価できない
+                VirtualDocSection(label = "壊れた条件", fieldsPath = emptyList(), shownWhen = conditions(mapOf("path" to "label", "equals" to mapOf("\$copy" to "tags")))),
+            ),
+            source = DocumentId("_views/sheet.yaml"),
+        )
+        fun resolve(index: Int) = VirtualViews.resolveDocument(
+            sheet, doc, scanned.groupBy { it.id }, emptyList(),
+            SemanticEntityGraph.build(listOf(DocumentScan(doc, doc.value, scanned, emptyList())), scanned.groupBy { it.id }),
+            localIds = null, rel = { it.value }, tree = { tree.takeIf { _ -> it == doc } },
+            at = listOf("screens", index),
+        )
+        // 条件の無い区画はいつでも出し、条件のある区画は根の要素（idPattern の要素）の値で決まる
+        val list = resolve(0)
+        assertEquals(listOf("概要", "セクション", "壊れた条件"), list.map { it.section.label })
+        assertTrue("when を評価できません" in assertNotNull(list.last().reason), list.last().reason)
+        val operation = resolve(1)
+        assertEquals(listOf("概要", "入力画面"), operation.map { it.section.label })
+        assertTrue(operation.all { it.reason == null })
+    }
 }

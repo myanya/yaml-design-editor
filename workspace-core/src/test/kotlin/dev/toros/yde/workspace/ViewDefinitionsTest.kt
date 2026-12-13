@@ -124,6 +124,14 @@ class ViewDefinitionsTest {
   fields: {}
   sections:
     - fields: {}"""))
+        // 区画を出す条件（when）は、区画の種類によらず書け、条件の書き方の誤りは定義のエラー
+        val shown = ViewDefinitions.load(
+            listOf(DocumentId("_views/a-grid.yaml") to grid, DocumentId("_views/w.yaml") to "id: w\nkind: document\nschemaId: screen\nsections:\n  - { label: 必須の項目, when: [ { path: name, exists: true } ], each: { path: \"items[*]\" }, sections: [ { fields: {} } ] }\n  - { label: 概要, when: [ { path: name, exists: true } ], fields: {} }"),
+            schemas(),
+        )
+        assertTrue(shown.errors.none { "w.yaml" in it }, shown.errors.toString())
+        assertEquals(listOf(1, 1), shown.docViews.single { it.id == "w" }.sections.map { it.shownWhen.size })
+        assertTrue("when" in errorsOf("""- { fields: {}, when: [ { path: name, nothing: 1 } ] }"""))
         assertTrue("未知のキーです: when" in errorsOf("""- each: { path: "items[*]", when: [] }
   sections:
     - fields: {}"""))

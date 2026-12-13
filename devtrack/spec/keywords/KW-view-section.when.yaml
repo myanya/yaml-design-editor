@@ -1,0 +1,9 @@
+id: KW-view-section.when
+key: "when"
+context: CTX-view-section
+order: 11
+status: stable
+forms:
+  - value: "条件の配列"
+    default: "いつでも出す"
+    meaning: "文書ビューで、区画を出す条件（かつ）です。変換の $when と同じ書き方で、path は根の要素（文書のルートか、idPattern の要素。each の中ならその要素）からの相対です（例 [{path: kind, equals: operation}]）。合わなければ、その区画を出しません。fields・backlinks・grid・each のどの区画にも書けます。比べる値にした場所の値（{$copy: パス}）に配列・マップが届いたときは、条件を評価できないので区画を出し、理由を出します。"

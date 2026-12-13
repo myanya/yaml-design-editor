@@ -334,6 +334,11 @@ data class VirtualDocSection(
     val grid: VirtualDocGrid? = null,
     /** 区画の繰り返し（`each: {path, where}` と `sections`）。 */
     val each: VirtualDocEach? = null,
+    /**
+     * 区画を出す条件（`when`。かつ）。根の要素（文書のルートか idPattern の要素。each の中ならその要素）を「いまの場所」にして評価し、
+     * 合わなければ区画を出さない。空＝いつでも出す。
+     */
+    val shownWhen: List<TemplateCondition> = emptyList(),
 ) {
     /** 開いた文書そのもののフォーム区画か（別の出現の区画・表・被参照・埋め込みではない）。 */
     val isLocalFields: Boolean get() = fieldsPath != null && fieldsIn == null
@@ -1186,11 +1191,15 @@ object VirtualViews {
     ): List<VirtualDocSectionResolved> {
         fun resolve(sections: List<VirtualDocSection>, root: YPath): List<VirtualDocSectionResolved> {
             val resolver = DocResolver(document, ids, refs, graph, localIds, rel, tree, root)
-            return sections.map { section ->
-                section.each?.let { each -> return@map resolver.eachSection(section, each) { path -> resolve(each.sections, path) } }
-                section.backlinks?.let { return@map VirtualDocSectionResolved(section, resolver.rowsFor(it)) }
-                if (section.fieldsIn != null) return@map resolver.occurrenceSection(section)
-                section.grid?.let { return@map resolver.gridSection(section, it, gridDef, gridRows) }
+            return sections.mapNotNull { section ->
+                // 出す条件（when）に合わない区画は出さない。評価できなければ、区画に理由を出す
+                val shown = resolver.shown(section)
+                shown.reason?.let { return@mapNotNull VirtualDocSectionResolved(section, reason = it) }
+                if (!shown.shows) return@mapNotNull null
+                section.each?.let { each -> return@mapNotNull resolver.eachSection(section, each) { path -> resolve(each.sections, path) } }
+                section.backlinks?.let { return@mapNotNull VirtualDocSectionResolved(section, resolver.rowsFor(it)) }
+                if (section.fieldsIn != null) return@mapNotNull resolver.occurrenceSection(section)
+                section.grid?.let { return@mapNotNull resolver.gridSection(section, it, gridDef, gridRows) }
                 VirtualDocSectionResolved(section)
             }
         }
@@ -1279,6 +1288,23 @@ object VirtualViews {
             }
             return VirtualDocSectionResolved(section, occurrence = occ, term = result.term, origins = result.origins)
         }
+
+        /**
+         * 区画を出す条件（`when`）の評価。評価できない（比べる値に配列・マップが届いた＝定義のエラー）ときは、区画に理由を出す
+         * （例外を呼び出し側へ出さない。each の where と同じ扱い）。根の要素が読めなければ出す（ほかの区画と同じく、区画の解決で理由が出る）。
+         */
+        fun shown(section: VirtualDocSection): Shown {
+            if (section.shownWhen.isEmpty()) return Shown(true)
+            val place = here ?: return Shown(true)
+            return try {
+                Shown(SemanticTransform.holds(section.shownWhen, emptyMap(), place, operands = ConditionOperands.STRICT))
+            } catch (e: IllegalStateException) {
+                Shown(true, "when を評価できません: ${e.message ?: e}")
+            }
+        }
+
+        /** 区画を出すか（shows）と、出す条件を評価できなかった理由（reason。あれば区画に出す）。 */
+        class Shown(val shows: Boolean, val reason: String? = null)
 
         /**
          * `each` の区画: 根の要素から path に合う要素（木の順）のうち、where に合うものごとに、その要素を根にして区画を重ねる。
@@ -1430,12 +1456,13 @@ object VirtualViews {
         val matched = rows.map(::occurrences)
         val value = key.value
         if (value == null) {
-            // 文書の中の順: 合う出現の（ファイル → 文書の中の場所）。合う出現が無い行は後ろ
+            // 文書の中の順: 合う出現の（ファイル → 文書の中の場所。マップのキーは書いた順）。合う出現が無い行は後ろ
             val anchors = matched.map { it.firstOrNull() }
+            val places = anchors.map { occ -> occ?.let { documentOrderKey(tree(it.document), it.path) } }
             return compareBy(
                 { i -> if (anchors[i] == null) 1 else 0 },
                 { i -> anchors[i]?.let { rel(it.document) } ?: "" },
-                { i -> anchors[i]?.path?.let(::pathSortKey) ?: "" },
+                { i -> places[i] ?: "" },
             )
         }
         // 順序の種類: 宣言（type）か、並びの値を読む項目の型（行のどれかの出現から。決まらなければ文字の順）
@@ -1457,6 +1484,25 @@ object VirtualViews {
     }
 
     /** YPath の文書内順を保つソートキー（配列インデックスはゼロ詰めで桁を揃える）。 */
+    /**
+     * 文書の中の場所の順のキー: 並びの添字と、マップのキーの書いた位置（木の中の順）を、ゼロ埋めの数でつなぐ。
+     * 木で場所をたどれなくなったら、残りはキーの名前（pathSortKey と同じ）で比べる。
+     */
+    fun documentOrderKey(root: YNode?, path: YPath): String {
+        var node = root
+        return path.joinToString("/") { seg ->
+            val here = node
+            when {
+                seg is Int -> { node = (here as? YNode.Seq)?.items?.getOrNull(seg); "%08d".format(seg) }
+                here is YNode.Map && seg is String && here.entries.containsKey(seg) -> {
+                    node = here.entries[seg]
+                    "%08d".format(here.entries.keys.indexOf(seg))
+                }
+                else -> { node = null; seg.toString() }
+            }
+        }
+    }
+
     fun pathSortKey(path: YPath): String =
         path.joinToString("/") { seg -> if (seg is Int) "%08d".format(seg) else seg.toString() }
 

@@ -264,7 +264,7 @@ cells の columns。
 
 ## 区画（sections の要素）
 
-文書ビューとダッシュボードの sections の要素。文書ビューでは label と、fields・backlinks・grid のどれかを書きます。ダッシュボードでは id・label・group・view・filter を書きます。
+文書ビューとダッシュボードの sections の要素。文書ビューでは label と、fields・backlinks・grid・each のどれかを書き、区画を出す条件 when も書けます。ダッシュボードでは id・label・group・view・filter を書きます。
 
 - メタスキーマ: builtin-schemas/view.yaml の root.sections.item
 - 読む実装: workspace-core/workspace/ViewDefinitions.kt の parseDocView・parseDashboard
@@ -282,6 +282,7 @@ cells の columns。
 | `grid` |  | {view, params, columns} |  | 文書ビューで、グリッドかクロス集計のビューを区画に置きます。 |
 | `each` |  | {path, where} |  | 文書ビューで、区画を要素ごとに繰り返します。根の要素から path に合う要素ごとに、その要素を根にして sections の区画を重ねます。見出し（label）の {パス} は、その要素の値で埋まります。fields・backlinks・grid とは一緒に書けません。 |
 | `sections` |  | 区画の配列 |  | each の要素ごとに重ねる区画。書き方は sections の区画と同じで、パス（fields.path・grid.params の path・each.path）はその要素からの相対です。each と一緒に書き、拡張の種類の区画（flow・chart など）は書けません。 |
+| `when` |  | 条件の配列 | いつでも出す | 文書ビューで、区画を出す条件（かつ）です。変換の $when と同じ書き方で、path は根の要素（文書のルートか、idPattern の要素。each の中ならその要素）からの相対です（例 [{path: kind, equals: operation}]）。合わなければ、その区画を出しません。fields・backlinks・grid・each のどの区画にも書けます。比べる値にした場所の値（{$copy: パス}）に配列・マップが届いたときは、条件を評価できないので区画を出し、理由を出します。 |
 
 ## フォームの区画（fields）
 
