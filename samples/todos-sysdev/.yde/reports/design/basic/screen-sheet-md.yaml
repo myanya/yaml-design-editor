@@ -1,0 +1,114 @@
+id: basic-screen-sheet-md
+name: 画面定義書（マークダウン）
+description: >-
+  文書ビュー「【基本設計】画面定義書」（basic-review-screen-sheet）と同じセクション・列を、画面 1 つにつき 1 ファイルのマークダウンにする。
+  ファイルは一覧画面・詳細画面・アクション画面ごとで、アクション画面のファイルに、その入力画面・確認画面（子画面）の行と項目が入る（子画面だけのファイルは作らない）。
+  確認用のセクション（確認用: …）は出さない（読むための文書。確認はアプリで行う）。
+  どのセクションを出すかは、文書ビューのセクションの when と同じ条件を、画面種別（kind）ごとの規則 kind-sections に書く。
+  アクション画面の入力項目・表示項目・hidden 項目は、文書ビューと同じく、項目が無ければセクションごと出さない（規則 section-if-any）。
+  表の値は、文書ビューと同じ部品のビュー（screen-definition-*）に、文書ビューの grid と同じ受け取る値（screen）を $view の $params で渡して読む。
+  列は部品のビューの列のままで、見出しも行のセルの列から読む（規則 section）。
+  作り直しは scripts/design-docs.py（画面の一覧は、計画のレポート design-docs-outputs が画面のレコードから決める）
+params: [screen]
+build:
+  $let:
+    # 確認用の表の、受け取った画面の行（先頭の行。子画面の行は後ろに並ぶ）。画面種別（kind）と、子画面の ID を読む
+    record: { $view: screen-definition, $params: { screen: $screen }, $one: true }
+  $build:
+    screen:
+      id: { $copy: id, $of: record }
+      name: { $value: { extract: [{ of: record, path: id }, "^SCR-(.+)$"] } }
+      label: { $first: [{ $copy: values.名称, $of: record }, ""] }
+    sections:
+      $concat:
+        - $apply: section
+          $with: { label: 概要, rows: { $view: screen-definition-list, $params: { screen: $screen } } }
+        - $apply: kind-sections
+          $with: { kind: { $copy: values.画面種別, $of: record } }
+        - $apply: section
+          $with: { label: 画面遷移, rows: { $view: screen-definition-transitions, $params: { screen: $screen } } }
+rules:
+  # 画面種別ごとのセクション（文書ビューの when と同じ）
+  - id: kind-sections
+    with: [kind]
+    when: [{ of: kind, path: ., equals: list }]
+    build:
+      $concat:
+        - $apply: section
+          $with: { label: フィルタ, rows: { $view: screen-definition-filters, $params: { screen: $screen } } }
+        - $apply: section
+          $with: { label: セクション, rows: { $view: screen-definition-section-items, $params: { screen: $screen } } }
+        - $apply: section
+          $with: { label: ボタン, rows: { $view: screen-definition-screen-buttons, $params: { screen: $screen } } }
+  - id: kind-sections
+    with: [kind]
+    when: [{ of: kind, path: ., equals: detail }]
+    build:
+      $concat:
+        - $apply: section
+          $with: { label: 表示項目, rows: { $view: screen-definition-items, $params: { screen: $screen } } }
+        - $apply: section
+          $with: { label: テーブル, rows: { $view: screen-definition-tables, $params: { screen: $screen } } }
+        - $apply: section
+          $with: { label: ボタン, rows: { $view: screen-definition-screen-buttons, $params: { screen: $screen } } }
+  # アクション画面: 入力画面・確認画面の ID は、子画面の ID の形（スキーマ basic-screen の「アクション画面の ID.input」）
+  - id: kind-sections
+    with: [kind]
+    when: [{ of: kind, path: ., equals: operation }]
+    build:
+      $concat:
+        - $apply: section-if-any
+          $with: { label: 入力画面の入力項目, rows: { $view: screen-definition-params, $params: { screen: { $format: "{s}.input", $with: { s: $screen } } } } }
+        - $apply: section-if-any
+          $with: { label: 確認画面の表示項目, rows: { $view: screen-definition-params, $params: { screen: { $format: "{s}.confirm", $with: { s: $screen } } } } }
+        - $apply: section-if-any
+          $with: { label: hidden 項目, rows: { $view: screen-definition-params, $params: { screen: $screen } } }
+  - id: kind-sections
+    with: [kind]
+    build: []
+  # セクション: 列の見出しは、先頭の行のセルの列（部品のビューの列の順）。行ごとに、セルの値（値の並びは「, 」でつなぐ）を列の順に並べる。0 行なら none（ひな形で「なし」と書く）
+  - id: section
+    with: [label, rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build: [{ $apply: grid, $with: { label: $label, rows: $rows } }]
+  - id: section
+    with: [label, rows]
+    build: [{ label: { $copy: ., $of: label }, none: true }]
+  # 行の無いセクションは出さない
+  - id: section-if-any
+    with: [label, rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build: [{ $apply: grid, $with: { label: $label, rows: $rows } }]
+  - id: section-if-any
+    with: [label, rows]
+    build: []
+  - id: grid
+    with: [label, rows]
+    build:
+      label: { $copy: ., $of: label }
+      columns:
+        $each: "[0].cells"
+        $of: rows
+        $build: { label: { $copy: column } }
+      rows:
+        $each: .
+        $of: rows
+        $build:
+          id: { $copy: id }
+          cells:
+            $each: cells
+            $build: { vs: { $apply: texts, $with: { value: { $copy: value } } } }
+  # 値の並びは要素を { v } にして、ひな形で「, 」でつなぐ（0 件は空のセル）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: screen-sheet.md
+output: docs/design/basic/screens/{screen.name}.md

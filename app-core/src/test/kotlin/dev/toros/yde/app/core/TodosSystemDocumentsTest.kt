@@ -487,6 +487,43 @@ class TodosSystemDocumentsTest {
         assertTrue("| [ACT-complete-todo](../actions/complete-todo.md) | TODOを完了する |" in Files.readString(sample.resolve("docs/design/basic/domains/todo.md")))
     }
 
+    /**
+     * 画面定義一覧・画面定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューに、
+     * 文書ビューの grid と同じ受け取る値（screen）を渡して作る。一覧画面・詳細画面・アクション画面ごとに 1 ファイルで、入力画面・確認画面は外側のアクション画面のファイルに入る。
+     * 出すセクションは文書ビューの when と同じで、どの表も、文書ビューの表と同じ列の見出しと行。確認用のセクションは出さない。
+     */
+    @Test
+    fun `画面の定義書のマークダウンは 文書ビューと同じセクションと列と行で 画面ごとに 1 ファイル作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-screen-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+
+        // 一覧: ダッシュボードの表と同じ列と行。ID から定義書へリンクし、子画面の行は外側のアクション画面の定義書へ
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-screen-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val listRows = dashboard.sections.single().rows
+        val list = markdownTables(current.getValue("docs/design/basic/screens.md")).getValue("画面一覧")
+        assertEquals(listOf("ID") + listRows.first().cells.map { it.column.label }, list.first)
+        assertEquals(listRows.map { it.id }, list.second)
+        val names = list.second.filter { '.' !in it }.map { it.removePrefix("SCR-") }
+        assertEquals(listOf("docs/design/basic/screens.md") + names.map { "docs/design/basic/screens/$it.md" }, current.keys.toList())
+        val listText = current.getValue("docs/design/basic/screens.md")
+        assertTrue("| [SCR-todo](screens/todo.md) | TODO詳細 |" in listText, "一覧の ID から画面定義書へリンクする")
+        assertTrue("| [SCR-complete-todo.input](screens/complete-todo.md) |" in listText, "子画面は、外側のアクション画面の定義書へリンクする")
+
+        // 定義書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行（行の無い表は「なし」）
+        for (name in names) {
+            val text = current.getValue("docs/design/basic/screens/$name.md")
+            val sheet = docViewTables(sample, "SCR-$name", "basic-review-screen-sheet").filterKeys { !it.startsWith("確認用") }
+            assertEquals(sheet.keys.toList(), markdownTables(text).keys.toList(), name)
+            assertEquals(sheet, markdownTables(text), name)
+            assertTrue("確認用" !in text, "$name: 確認用のセクションは出さない")
+        }
+        assertEquals(listOf("概要", "フィルタ", "セクション", "ボタン", "画面遷移"), markdownTables(current.getValue("docs/design/basic/screens/todo-dashboard.md")).keys.toList())
+        assertEquals(listOf("概要", "hidden 項目", "画面遷移"), markdownTables(current.getValue("docs/design/basic/screens/delete-todo-comment.md")).keys.toList(), "項目の無い入力画面・確認画面のセクションは出さない")
+        assertTrue("| NAV-complete-todo.input.submit | TODOを完了する（入力） | 送信 |  | TODOを完了する（確認） |  |" in current.getValue("docs/design/basic/screens/complete-todo.md"))
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
