@@ -16,8 +16,9 @@ build:
   actions:
     $each: { $view: operation-definition-list }
     $build: { id: { $copy: id } }
-  # 画面定義書は、子画面（ID が「アクション画面の ID.input」の形）でない画面ごと
+  # 画面定義書は、子画面（ID が「アクション画面の ID.input」「….confirm」の形）でない画面ごと。
+  # 型の操作の画面（SCR-todo-task.finish）のように、根の画面の ID にも点が入る
   screens:
-    $each: { $view: screen-definition-list, $where: [{ path: id, matches: '^SCR-[^.]+$' }] }
+    $each: { $view: screen-definition-list, $where: [{ not: { path: id, matches: '.+\.(input|confirm)' } }] }
     $build: { id: { $copy: id } }
 template: design-docs-outputs.json

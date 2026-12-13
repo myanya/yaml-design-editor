@@ -2,6 +2,8 @@
 id: SCR-category
 source: category
 kind: detail
+domains:
+  - DOM-todo
 seq: 2-02
 label: カテゴリ詳細
 entity: ENT-category

@@ -2,6 +2,8 @@
 id: SCR-add-todo-comment
 source: add-todo-comment
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-03
 label: TODOにコメントを追加する
 operation: ACT-add-todo-comment

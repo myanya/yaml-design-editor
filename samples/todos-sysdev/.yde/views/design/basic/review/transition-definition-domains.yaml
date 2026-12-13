@@ -1,0 +1,41 @@
+# 画面遷移定義一覧の部品: ドメインを、名称・画面の数・画面遷移の数・説明で並べる（ID を押すと、画面遷移定義書 basic-review-transition-sheet が開く）
+id: transition-definition-domains
+name: "表: 画面遷移のドメイン"
+description: >-
+  画面遷移を読む単位のドメインを、名称・画面の数・画面遷移の数・説明で並べる。
+  画面の数は、ドメインを持つ画面（入力画面・確認画面は数えない）。画面遷移の数は、遷移元画面がドメインの画面か、その中の入力画面・確認画面の遷移。
+  ダッシュボードのように扱うエンティティを持たない画面は、遷移先の画面のドメインに入るので、1 つの画面と遷移が 2 つのドメインに数えられることがある。
+  ドメインを受け取ると、そのドメインの行だけにする
+params: [domain]
+rows:
+  match:
+    - node: { id: "DOM-*", schema: basic-domain-list, bind: d }
+  rowKey: d
+  where:
+    - { of: d, path: id, equals: $domain }
+order: { schemaId: basic-domain-list }
+columns:
+  - { label: 名称, path: label }
+  - label: 画面の数
+    value:
+      count:
+        all:
+          of: s
+          match:
+            - node: { id: "DOM-*", bind: d }
+            - edge: { via: domains, dir: in }
+            - node: { id: "SCR-*", schema: basic-screen, bind: s }
+  - label: 画面遷移の数
+    value:
+      count:
+        all:
+          of: n
+          match:
+            - node: { id: "DOM-*", bind: d }
+            - edge: { via: domains, dir: in }
+            - node: { id: "SCR-*", schema: basic-screen, bind: r }
+            - edge: { contains: true, repeat: { min: 0 } }
+            - node: { id: "SCR-*", bind: f }
+            - edge: { via: from, dir: in }
+            - node: { id: "NAV-*", bind: n }
+  - { label: 説明, path: description }

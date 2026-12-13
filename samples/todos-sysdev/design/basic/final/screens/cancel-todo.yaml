@@ -2,6 +2,8 @@
 id: SCR-cancel-todo
 source: cancel-todo
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-13
 label: TODOを中止する
 operation: ACT-cancel-todo

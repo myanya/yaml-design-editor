@@ -1,10 +1,13 @@
 id: basic-domains-input
 name: 基本設計の生成入力（ドメイン）
-description: ドメイン（DOM-。design/basic/inputs/policies.yaml の domains）を 1 件ずつ読む
+description: ドメイン（DOM-。design/basic/inputs/policies.yaml の domains）を、方針指定に書いた順に 1 件ずつ読む
 rows:
   schemaIds:
     - basic-policies
   idPattern: DOM-*
+# ID の順でなく、人が方針指定に書いた順（ドメインのレコードと、画面のドメインの並び）
+order:
+  schemaId: basic-policies
 columns:
   - label: record
     path: .

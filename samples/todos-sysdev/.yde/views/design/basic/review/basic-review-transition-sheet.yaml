@@ -1,0 +1,20 @@
+# 画面遷移の個票（ダッシュボード「【基本設計】画面遷移定義一覧」のドメイン一覧で ID を押すと出る 1 枚）。ドメインごとに 1 枚
+# 根は DOM-* の要素。ドメインの ID の既定の個票はドメイン定義書なので、この文書ビューは既定にせず（default: false）、一覧の区画の opens で開く
+id: basic-review-transition-sheet
+name: 【基本設計】画面遷移定義書
+kind: document
+idPattern: "DOM-*"
+schemaId: basic-domain-list
+default: false
+description: >-
+  ドメイン 1 つについて、画面遷移（遷移元画面・トリガー・コンポーネント・遷移先画面・完了通知）を 1 枚で読む。
+  遷移のドメインは遷移元画面のドメイン。扱うエンティティを持たない画面（ダッシュボード）は、遷移先の画面のドメインに入る。
+  ファイルは持たず、基本設計の画面遷移のレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  - label: 概要
+    grid: { view: transition-definition-domains, params: { domain: { path: id } } }
+  - label: 画面遷移
+    grid: { view: screen-definition-transitions, params: { domain: { path: id } } }
+  # 確認用: ID・コード・参照先の ID のまま、全部の列を出す表（画面遷移定義一覧には並べない）
+  - label: "確認用: 画面遷移"
+    grid: { view: transition-definition, params: { domain: { path: id } } }

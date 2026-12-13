@@ -2,6 +2,8 @@
 id: SCR-add-todo-task
 source: add-todo-task
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-06
 label: 作業項目を追加する
 operation: ACT-add-todo-task

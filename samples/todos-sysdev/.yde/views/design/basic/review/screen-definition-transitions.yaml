@@ -3,16 +3,22 @@ name: "表: 画面からの遷移（読む列）"
 description: >-
   画面遷移のレコードを、遷移元画面・トリガー・コンポーネント・遷移先画面・完了通知で並べる。画面・コンポーネントは名称、トリガーは言葉で読む（ID・コードは確認用の表 transition-definition）。
   確認画面で確定して遷移元画面（アクションを始めた画面）へ戻る遷移は、遷移先が実行時に決まるので「遷移元画面」と出す。
-  画面を受け取ると、その画面（と、その中の入力画面・確認画面）からの遷移だけにする
-params: [screen]
+  画面を受け取ると、その画面（と、その中の入力画面・確認画面）からの遷移だけにする。ドメインを受け取ると、そのドメインの遷移（遷移元画面のドメイン）だけにする
+params: [screen, domain]
 rows:
   match:
     - node: { id: NAV-*, bind: n }
     - edge: { via: from }
     - node: { id: "SCR-*", bind: f }
+    # 遷移のドメインは、遷移元画面のドメイン（入力画面・確認画面は、それを持つアクション画面のドメイン）
+    - edge: { contains: true, dir: in, repeat: { min: 0 } }
+    - node: { id: "SCR-*", schema: basic-screen, bind: r }
+    - edge: { via: domains }
+    - node: { id: "DOM-*", bind: d }
   rowKey: n
   where:
     - { of: f, path: id, matches: '$screen(\..+)?' }
+    - { of: d, path: id, equals: $domain }
 order:
   schemaId: basic-transition-list
 columns:

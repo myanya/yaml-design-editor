@@ -2,6 +2,8 @@
 id: SCR-todo
 source: todo
 kind: detail
+domains:
+  - DOM-todo
 seq: 2-01
 label: TODO詳細
 entity: ENT-todo

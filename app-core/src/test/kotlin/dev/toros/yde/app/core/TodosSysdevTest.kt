@@ -293,6 +293,39 @@ class TodosSysdevTest {
     }
 
     /**
+     * 画面のレコードは、画面が扱うエンティティのドメイン（domains）を持つ（画面遷移定義書をドメインごとに 1 枚にするため。遷移のドメインは遷移元画面のドメイン）。
+     * エンティティを持つ画面はそのエンティティのドメイン、アクションの画面はアクションの対象のエンティティのドメイン。
+     * エンティティを持たない一覧画面（ダッシュボード）は、遷移先の画面のドメインを、全体の方針指定に書いた順に持つ。
+     * サンプルはドメインが 1 つなので、カテゴリとタグを 2 つ目のドメインへ分けて確かめる。
+     */
+    @Test
+    fun `画面のレコードは扱うエンティティのドメインを持ち ダッシュボードは遷移先の画面のドメインを持つ`() {
+        val dir = java.nio.file.Files.createTempDirectory("todos-sysdev-screen-domains")
+        try {
+            TodosSysdevFiles.copy(root, dir)
+            val policies = dir.resolve(TodosSysdevFiles.POLICIES)
+            val original = java.nio.file.Files.readString(policies)
+            val split = original
+                .replace("      - ENT-category\n      - ENT-tag\n", "")
+                .replace("additions:\n", "  - id: DOM-master\n    label: マスタ\n    description: TODO を分類するカテゴリとタグ\n    entities:\n      - ENT-category\n      - ENT-tag\nadditions:\n")
+            assertTrue(split != original && "DOM-master" in split, "サンプルの方針指定の書き方が変わった")
+            java.nio.file.Files.writeString(policies, split)
+            generate(dir)
+            fun screen(name: String) = dev.toros.yde.yaml.YamlIO.toAny(dev.toros.yde.yaml.YamlIO.parseFirst(
+                java.nio.file.Files.readString(dir.resolve("design/basic/final/screens/$name.yaml")))!!) as Map<*, *>
+            assertEquals(listOf("DOM-master"), screen("category")["domains"], "エンティティを持つ画面")
+            assertEquals(listOf("DOM-master"), screen("add-tag")["domains"], "アクションの画面は、アクションの対象のエンティティから")
+            assertEquals(listOf("DOM-todo"), screen("todo")["domains"])
+            assertEquals(listOf("DOM-todo"), screen("todo-task.finish")["domains"], "型の操作の画面")
+            assertEquals(listOf("DOM-todo"), screen("start-todo")["domains"])
+            assertEquals(listOf("DOM-todo", "DOM-master"), screen("todo-dashboard")["domains"], "ダッシュボードは遷移先の画面のドメインを、方針指定の順に持つ")
+            assertEquals(listOf("id", "source", "kind", "domains"), screen("todo-dashboard").keys.take(4).map { it.toString() }, "domains は種別の後")
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
+    }
+
+    /**
      * エンティティ定義書の原本（基本設計項目一覧。ADR-0035）: 設計項目は ID（ENT-・FLD-・OPS-・CRUD-）と導出元の参照を持ち、
      * 値は業務モデルの項と同じ書き方（型の名前・auto・選択肢・採番）のまま。CRUD はエンティティの中に、操作一覧と同じ書く印から作る。
      */

@@ -2,6 +2,8 @@
 id: SCR-edit-todo
 source: edit-todo
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-08
 label: TODOを編集する
 operation: ACT-edit-todo

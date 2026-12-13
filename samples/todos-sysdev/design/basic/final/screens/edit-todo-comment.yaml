@@ -2,6 +2,8 @@
 id: SCR-edit-todo-comment
 source: edit-todo-comment
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-04
 label: コメントを編集する
 operation: ACT-edit-todo-comment

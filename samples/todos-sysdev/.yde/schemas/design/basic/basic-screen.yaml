@@ -62,6 +62,16 @@ root:
           label: 詳細画面
         - value: operation
           label: 操作の画面
+    - key: domains
+      label: ドメイン
+      type: array
+      description: >-
+        画面が扱うエンティティの入るドメイン（全体の方針指定の domains の順）。詳細画面はその画面のエンティティ、操作の画面は操作のエンティティ、
+        一覧画面は遷移先の画面（行リンク・セルリンク・ボタン・行ボタンの先の、詳細画面と操作の画面）のエンティティから決める。画面遷移定義書は、遷移元画面のドメインで分ける
+      item:
+        type: ref
+        idPatterns:
+          - DOM-*
     - key: seq
       label: 並び順
       type: string

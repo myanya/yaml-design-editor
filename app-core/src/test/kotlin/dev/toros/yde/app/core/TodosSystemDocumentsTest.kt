@@ -99,7 +99,8 @@ class TodosSystemDocumentsTest {
 
     /**
      * 基本設計の入口は、ダッシュボード「【基本設計】○○定義一覧」（全件。入力なし）の 11 本。
-     * ドメイン・エンティティ・アクション・画面は、一覧の先頭の区画の行の ID を押すと、文書ビュー「【基本設計】○○定義書」（idPattern）が開く。
+     * ドメイン・エンティティ・アクション・画面・画面遷移は、一覧の先頭の区画の行の ID を押すと、文書ビュー「【基本設計】○○定義書」（idPattern）が開く。
+     * 画面遷移定義書はドメインごとの 1 枚で、ドメインの ID の既定の個票（ドメイン定義書）ではないので、区画の opens で名指しして開く。
      * どの一覧の区画も行が出て、定義書は、並べた表をその要素の分に絞る。
      */
     @Test
@@ -127,11 +128,13 @@ class TodosSystemDocumentsTest {
             "basic-review-entity-list" to "entity-definition-sheet",
             "basic-review-action-list" to "basic-review-action-sheet",
             "basic-review-screen-list" to "basic-review-screen-sheet",
+            "basic-review-transition-list" to "basic-review-transition-sheet",
         )
         for ((list, sheet) in sheets) {
             assertEquals("【基本設計】" + views.dashboards.single { it.id == list }.name.removePrefix("【基本設計】").removeSuffix("一覧") + "書", assertNotNull(views.docView(sheet)).name)
-            resolved.getValue(list).sections.first().rows.forEach { row ->
-                assertEquals(sheet, views.elementViewFor(row.id, ws.index.occurrences(row.id))?.first?.id, "$list ${row.id}")
+            val first = resolved.getValue(list).sections.first()
+            first.rows.forEach { row ->
+                assertEquals(sheet, views.elementViewFor(row.id, ws.index.occurrences(row.id), first.definition.opens)?.first?.id, "$list ${row.id}")
             }
         }
         // 個票の無い種類の一覧の行には、定義書は当たらない
@@ -141,8 +144,8 @@ class TodosSystemDocumentsTest {
         }
 
         // 定義書の表（区画の名前 → 行の ID）
-        fun sheet(id: String): Map<String, List<String>> {
-            val (view, occurrence) = assertNotNull(views.elementViewFor(id, ws.index.occurrences(id)), id)
+        fun sheet(id: String, named: String? = null): Map<String, List<String>> {
+            val (view, occurrence) = assertNotNull(views.elementViewFor(id, ws.index.occurrences(id), named), id)
             val sections = Views.resolveDocument(view, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = views, at = occurrence.path)
             sections.forEach { assertEquals(null, it.reason, "$id ${it.section.label}") }
             return sections.filter { it.gridRows != null }.associate { it.section.label.orEmpty() to assertNotNull(it.gridRows).map { r -> r.id } }
@@ -207,6 +210,14 @@ class TodosSystemDocumentsTest {
         )
         assertEquals(listOf("FLT-todo-dashboard.tags", "FLT-todo-dashboard.category"), list["フィルタ"])
         assertEquals("SEC-todo-dashboard.overdue", list.getValue("セクション").first(), "セクションは書いた順")
+        // 画面遷移定義書（ドメインごと。opens で名指しして開く）: 遷移のドメインは遷移元画面のドメインで、入力画面・確認画面からの遷移も入る
+        val transitions = sheet("DOM-todo", "basic-review-transition-sheet")
+        assertEquals(listOf("概要", "画面遷移", "確認用: 画面遷移"), transitions.keys.toList())
+        assertEquals(listOf("DOM-todo"), transitions["概要"])
+        val allTransitions = resolved.getValue("basic-review-transition-list").sections.single { it.definition.id == "transitions" }.rows.map { it.id }
+        assertEquals(allTransitions, transitions["画面遷移"], "ドメインが 1 つなので、全件と同じ遷移が同じ順に並ぶ")
+        assertEquals(transitions["画面遷移"], transitions["確認用: 画面遷移"])
+        assertTrue(listOf("NAV-todo-dashboard.all.link", "NAV-complete-todo.input.submit").all { it in allTransitions }, allTransitions.toString())
         // 画面定義一覧: 画面種別・HTTP メソッド・URL・アクションを言葉と名称で読む（子画面のアクションは、外側のアクション画面から）
         fun screenRow(id: String) = resolved.getValue("basic-review-screen-list").sections.first().rows.single { it.id == id }
             .cells.associate { c ->
@@ -505,7 +516,9 @@ class TodosSystemDocumentsTest {
         val list = markdownTables(current.getValue("docs/design/basic/screens.md")).getValue("画面一覧")
         assertEquals(listOf("ID") + listRows.first().cells.map { it.column.label }, list.first)
         assertEquals(listRows.map { it.id }, list.second)
-        val names = list.second.filter { '.' !in it }.map { it.removePrefix("SCR-") }
+        // 子画面（入力画面・確認画面）でない画面ごと。型の操作の画面（SCR-todo-task.finish）は、根の画面の ID にも点が入る
+        val names = list.second.filterNot { Regex("""\.(input|confirm)$""").containsMatchIn(it) }.map { it.removePrefix("SCR-") }
+        assertTrue("todo-task.finish" in names, "型の操作の画面の定義書も作る")
         assertEquals(listOf("docs/design/basic/screens.md") + names.map { "docs/design/basic/screens/$it.md" }, current.keys.toList())
         val listText = current.getValue("docs/design/basic/screens.md")
         assertTrue("| [SCR-todo](screens/todo.md) | TODO詳細 |" in listText, "一覧の ID から画面定義書へリンクする")

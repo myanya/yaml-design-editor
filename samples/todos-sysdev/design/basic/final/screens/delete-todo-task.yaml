@@ -2,6 +2,8 @@
 id: SCR-delete-todo-task
 source: delete-todo-task
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-07
 label: 作業項目を削除する
 operation: ACT-delete-todo-task

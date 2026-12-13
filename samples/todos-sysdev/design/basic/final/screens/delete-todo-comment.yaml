@@ -2,6 +2,8 @@
 id: SCR-delete-todo-comment
 source: delete-todo-comment
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-05
 label: コメントを削除する
 operation: ACT-delete-todo-comment

@@ -2,6 +2,8 @@
 id: SCR-register-todo
 source: register-todo
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-02
 label: TODOを登録する
 operation: ACT-register-todo

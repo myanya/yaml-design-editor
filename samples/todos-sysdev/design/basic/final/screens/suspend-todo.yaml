@@ -2,6 +2,8 @@
 id: SCR-suspend-todo
 source: suspend-todo
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-10
 label: TODOを中断する
 operation: ACT-suspend-todo

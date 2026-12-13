@@ -2,6 +2,8 @@
 id: SCR-start-todo
 source: start-todo
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-09
 label: TODOに着手する
 operation: ACT-start-todo

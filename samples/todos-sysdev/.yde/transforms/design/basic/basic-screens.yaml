@@ -73,36 +73,247 @@ rules:
     with:
       - composed
     build:
-      documents:
-        $each: records
-        $of: composed
-        $bind: record
-        $build:
-          file:
-            $format: design/basic/final/screens/{value.source}
-          document:
-            $apply: decided
-            $with:
-              value:
-                $copy: value
-              decisions:
-                $each: decisions
-                $of: composed
-                $build:
-                  $when:
-                    - path: target
-                      equals:
-                        $copy: id
-                        $of: record
-                  $then:
-                    path:
-                      $copy: path
+      # 画面のドメイン（domains）を決める材料: ドメインに入るエンティティ（全体の方針指定）・アクションのエンティティ・確定した画面
+      $let:
+        domainEntities:
+          $each:
+            $view: basic-domains-input
+          $build:
+            id:
+              $copy: id
+            entities:
+              $copy: values.record.entities
+        operationEntities:
+          $each:
+            $view: basic-model-operations
+          $build:
+            id:
+              $copy: id
+            entity:
+              $copy: values.record.entity
+        screenList:
+          $each: records
+          $of: composed
+          $build:
+            id:
+              $copy: value.id
+            # 子画面（入力画面・確認画面）の ID の頭（SCR-アクション.）
+            prefix:
+              $format: '{i}.'
+              $with:
+                i:
+                  $copy: value.id
+            kind:
+              $copy: value.kind
+            entity:
+              $copy: value.entity
+            operation:
+              $copy: value.operation
+      $build:
+        documents:
+          $each: records
+          $of: composed
+          $bind: record
+          $build:
+            file:
+              $format: design/basic/final/screens/{value.source}
+            document:
+              $apply: decided
+              $with:
+                value:
+                  $apply: with-domains
+                  $with:
                     value:
-                      $copy: selected[0].value
-                    by:
-                      $each: selected
-                      $build:
-                        $copy: source.id
+                      $copy: value
+                    domains:
+                      $apply: screen-domains
+                      $with:
+                        entities:
+                          $apply: screen-entities
+                          $with:
+                            screen:
+                              $copy: value
+                            operationEntities: $operationEntities
+                            screenList: $screenList
+                        domainEntities: $domainEntities
+                decisions:
+                  $each: decisions
+                  $of: composed
+                  $build:
+                    $when:
+                      - path: target
+                        equals:
+                          $copy: id
+                          $of: record
+                    $then:
+                      path:
+                        $copy: path
+                      value:
+                        $copy: selected[0].value
+                      by:
+                        $each: selected
+                        $build:
+                          $copy: source.id
+  # 画面のドメイン（domains）: 画面が扱うエンティティの入るドメイン（全体の方針指定の domains の順）。
+  # 詳細画面はその画面のエンティティ、アクション画面はアクションのエンティティ、一覧画面は遷移先の画面（行リンク・セルリンク・
+  # ボタン・行ボタンの先の、詳細画面とアクション画面）のエンティティ。ドメインに入らない画面（遷移先の無い一覧画面）は書かない
+  - id: with-domains
+    with:
+      - value
+      - domains
+    when:
+      - of: domains
+        path: .
+        empty: false
+    build:
+      # 画面の種類（kind）の次に置く
+      $entries:
+        $eachEntry: .
+        $of: value
+        $flatten: true
+        $build:
+          $concat:
+            - - key: $key
+                value:
+                  $copy: .
+            - $when:
+                - path: $key
+                  equals: kind
+              $then:
+                - key: domains
+                  value: $domains
+  - id: with-domains
+    with:
+      - value
+      - domains
+    build:
+      $copy: .
+      $of: value
+  - id: screen-domains
+    with:
+      - entities
+      - domainEntities
+    build:
+      $each: .
+      $of: domainEntities
+      $flatten: true
+      $build:
+        $when:
+          - path: entities
+            includesAny: $entities
+        $then:
+          - $copy: id
+  # 画面が扱うエンティティ（重なりはそのまま。ドメインは screen-domains が 1 つずつにする）
+  - id: screen-entities
+    with:
+      - screen
+      - operationEntities
+      - screenList
+    when:
+      - of: screen
+        path: kind
+        equals: list
+    build:
+      $let:
+        targets:
+          $concat:
+            - $each: sections
+              $of: screen
+              $flatten: true
+              $build:
+                $concat:
+                  - $when:
+                      - path: link.to
+                        exists: true
+                    $then:
+                      - $copy: link.to
+                  - $when:
+                      - path: cell.to
+                        exists: true
+                    $then:
+                      - $copy: cell.to
+                  - $each: rowButtons
+                    $build:
+                      $copy: to
+            - $each: tables
+              $of: screen
+              $flatten: true
+              $build:
+                $each: rowButtons
+                $build:
+                  $copy: to
+            - $each: buttons
+              $of: screen
+              $build:
+                $copy: to
+      $build:
+        $each: .
+        $of: targets
+        $bind: t
+        $flatten: true
+        $build:
+          $each: .
+          $of: screenList
+          $bind: s
+          $flatten: true
+          $build:
+            $when:
+              - or:
+                  - path: $t
+                    equals:
+                      $copy: id
+                      $of: s
+                  - path: $t
+                    startsWith:
+                      $copy: prefix
+                      $of: s
+            $then:
+              $apply: own-entities
+              $with:
+                screen:
+                  $copy: .
+                  $of: s
+                operationEntities: $operationEntities
+  - id: screen-entities
+    with:
+      - screen
+      - operationEntities
+      - screenList
+    build:
+      $apply: own-entities
+      $with:
+        screen:
+          $copy: .
+          $of: screen
+        operationEntities: $operationEntities
+  # 詳細画面はその画面のエンティティ、アクション画面はアクションのエンティティ
+  - id: own-entities
+    with:
+      - screen
+      - operationEntities
+    when:
+      - of: screen
+        path: entity
+        exists: true
+    build:
+      - $copy: entity
+        $of: screen
+  - id: own-entities
+    with:
+      - screen
+      - operationEntities
+    build:
+      $each: .
+      $of: operationEntities
+      $flatten: true
+      $build:
+        $when:
+          - path: id
+            equals:
+              $copy: operation
+              $of: screen
+        $then:
+          - $copy: entity
   - id: decided
     with:
       - value

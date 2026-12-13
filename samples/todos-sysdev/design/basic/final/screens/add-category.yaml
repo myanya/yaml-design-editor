@@ -2,6 +2,8 @@
 id: SCR-add-category
 source: add-category
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-01
 label: カテゴリを追加する
 operation: ACT-add-category

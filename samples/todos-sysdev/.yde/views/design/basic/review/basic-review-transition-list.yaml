@@ -1,6 +1,11 @@
+# 一覧: 画面遷移を読む単位のドメインの全件と、画面遷移の全件。ドメイン一覧の ID を押すと、そのドメインの画面遷移定義書（文書ビュー basic-review-transition-sheet）が開く
 id: basic-review-transition-list
 name: 【基本設計】画面遷移定義一覧
 kind: dashboard
-description: 基本設計の画面遷移（1 件を 1 行）を全件で並べる。画面の名称と完了通知のテキストは、ID で参照した先の画面・メッセージのレコードから取得する
+description: >-
+  基本設計の画面遷移を、ドメインの表（名称・画面の数・画面遷移の数・説明）と、全件の表（遷移元画面・トリガー・コンポーネント・遷移先画面・完了通知）で並べる。
+  ドメイン一覧の ID から、1 つのドメインの画面遷移を 1 枚で読む画面遷移定義書（概要・画面遷移と、確認用の表）へ進む。
+  遷移のドメインは遷移元画面のドメインで、画面の名称と完了通知のテキストは、ID で参照した先の画面・メッセージのレコードから取得する
 sections:
-  - { id: transitions, label: 画面遷移, view: transition-definition }
+  - { id: domains, label: ドメイン一覧, view: transition-definition-domains, opens: basic-review-transition-sheet }
+  - { id: transitions, label: 画面遷移一覧, view: screen-definition-transitions }

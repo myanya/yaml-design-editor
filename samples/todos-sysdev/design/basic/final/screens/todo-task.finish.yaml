@@ -2,6 +2,8 @@
 id: SCR-todo-task.finish
 source: todo-task.finish
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-15
 label: 作業項目を済にする
 operation: ACT-todo-task.finish

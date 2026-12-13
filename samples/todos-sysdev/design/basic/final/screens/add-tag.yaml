@@ -2,6 +2,8 @@
 id: SCR-add-tag
 source: add-tag
 kind: operation
+domains:
+  - DOM-todo
 seq: 3-14
 label: タグを追加する
 operation: ACT-add-tag
