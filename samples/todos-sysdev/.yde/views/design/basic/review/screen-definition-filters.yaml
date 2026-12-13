@@ -1,6 +1,6 @@
 id: screen-definition-filters
-name: "表: 一覧画面の絞り込み"
-description: 一覧画面の絞り込み（filters）を、名称・キー・型・複数選択で並べる。型は名称で読む。画面を受け取ると、その画面の絞り込みだけにする
+name: "表: 一覧画面のフィルタ"
+description: 一覧画面のフィルタ（filters）を、名称・キー・型・複数選択で並べる。型は名称で読む。画面を受け取ると、その画面のフィルタだけにする
 params: [screen]
 rows:
   match:

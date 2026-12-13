@@ -171,43 +171,43 @@ class TodosSystemDocumentsTest {
         assertTrue(action.getValue("エラーケース").isNotEmpty() && action.getValue("エラーケース").all { it.startsWith("ERR-complete-todo.") })
         listOf("概要", "入力パラメータ", "データ更新", "エラーケース").forEach { assertEquals(action[it], action["確認用: $it"], it) }
         assertEquals(emptyList(), sheet("ACT-add-tag")["状態遷移"], "状態を変えないアクションの状態遷移は空")
-        // 画面定義書: 区画は画面種別ごとに違う（when）。アクションの画面は、入力画面・確認画面（子画面）の行と、その項目と、そこからの遷移も出る。
+        // 画面定義書: セクションは画面種別ごとに違う（when）。アクション画面は、入力画面・確認画面（子画面）の行と、その項目と、そこからの遷移も出る。
         // 子画面の ID でも開き、その子画面の分だけになる
         val operationScreen = sheet("SCR-complete-todo")
         assertEquals(
-            listOf("概要", "入力画面の入力項目", "確認画面の表示項目", "hidden 項目", "この画面からの遷移", "確認用: 概要", "確認用: この画面からの遷移"),
+            listOf("概要", "入力画面の入力項目", "確認画面の表示項目", "hidden 項目", "画面遷移", "確認用: 概要", "確認用: 画面遷移"),
             operationScreen.keys.toList(),
         )
-        assertEquals(listOf("SCR-complete-todo", "SCR-complete-todo.input", "SCR-complete-todo.confirm"), operationScreen["概要"], "アクションの画面 → 入力画面 → 確認画面の順")
+        assertEquals(listOf("SCR-complete-todo", "SCR-complete-todo.input", "SCR-complete-todo.confirm"), operationScreen["概要"], "アクション画面 → 入力画面 → 確認画面の順")
         assertEquals(operationScreen["概要"], operationScreen["確認用: 概要"])
         assertEquals(listOf("PRM-complete-todo.date", "PRM-complete-todo.result"), operationScreen["入力画面の入力項目"])
         assertEquals(listOf("PRM-complete-todo.date", "PRM-complete-todo.result"), operationScreen["確認画面の表示項目"])
         assertEquals(listOf("PRM-complete-todo.version"), operationScreen["hidden 項目"])
-        assertEquals(setOf("NAV-complete-todo.input.submit", "NAV-complete-todo.confirm.back", "NAV-complete-todo.confirm.execute"), operationScreen.getValue("この画面からの遷移").toSet())
-        assertTrue("確認画面の表示項目" !in sheet("SCR-delete-todo-comment"), "表示項目の無い確認画面は、区画を出さない")
+        assertEquals(setOf("NAV-complete-todo.input.submit", "NAV-complete-todo.confirm.back", "NAV-complete-todo.confirm.execute"), operationScreen.getValue("画面遷移").toSet())
+        assertTrue("確認画面の表示項目" !in sheet("SCR-delete-todo-comment"), "表示項目の無い確認画面は、セクションを出さない")
         val input = sheet("SCR-complete-todo.input")
-        assertEquals(listOf("概要", "入力項目", "この画面からの遷移", "確認用: 概要", "確認用: この画面からの遷移"), input.keys.toList())
+        assertEquals(listOf("概要", "入力項目", "画面遷移", "確認用: 概要", "確認用: 画面遷移"), input.keys.toList())
         assertEquals(listOf("SCR-complete-todo.input"), input["概要"])
-        assertEquals(listOf("NAV-complete-todo.input.submit"), input["この画面からの遷移"])
+        assertEquals(listOf("NAV-complete-todo.input.submit"), input["画面遷移"])
         val detail = sheet("SCR-todo")
         assertEquals(
-            listOf("概要", "表示項目", "表", "ボタン", "この画面からの遷移", "確認用: 概要", "確認用: セクションと表", "確認用: ボタン", "確認用: この画面からの遷移"),
+            listOf("概要", "表示項目", "テーブル", "ボタン", "画面遷移", "確認用: 概要", "確認用: セクションとテーブル", "確認用: ボタン", "確認用: 画面遷移"),
             detail.keys.toList(),
         )
         assertEquals(listOf("SCR-todo"), detail["概要"], "画面の ID の後ろに続く別の画面（SCR-todo-dashboard）は入らない")
         assertEquals(listOf("FLD-todo.id", "FLD-todo.title"), detail.getValue("表示項目").take(2))
-        assertEquals(listOf("SEC-todo.comments", "SEC-todo.history", "SEC-todo.tasks"), detail["表"])
-        assertTrue(detail.getValue("ボタン").isNotEmpty() && detail.getValue("ボタン").all { it.startsWith("BTN-todo.") && it.count { c -> c == '.' } == 1 }, "画面に置くボタンだけ（行のボタンは表の列）")
-        assertTrue(detail.getValue("確認用: ボタン").any { it.startsWith("BTN-todo.comments.") }, "確認用のボタンは行のボタンも含む")
-        assertTrue("NAV-todo.complete-todo" in detail.getValue("この画面からの遷移") && detail.getValue("この画面からの遷移").none { it.startsWith("NAV-todo-dashboard.") })
+        assertEquals(listOf("SEC-todo.comments", "SEC-todo.history", "SEC-todo.tasks"), detail["テーブル"])
+        assertTrue(detail.getValue("ボタン").isNotEmpty() && detail.getValue("ボタン").all { it.startsWith("BTN-todo.") && it.count { c -> c == '.' } == 1 }, "画面に置くボタンだけ（行ボタンはテーブルの列）")
+        assertTrue(detail.getValue("確認用: ボタン").any { it.startsWith("BTN-todo.comments.") }, "確認用のボタンは行ボタンも含む")
+        assertTrue("NAV-todo.complete-todo" in detail.getValue("画面遷移") && detail.getValue("画面遷移").none { it.startsWith("NAV-todo-dashboard.") })
         val list = sheet("SCR-todo-dashboard")
         assertEquals(
-            listOf("概要", "絞り込み", "セクション", "ボタン", "この画面からの遷移", "確認用: 概要", "確認用: セクションと表", "確認用: ボタン", "確認用: この画面からの遷移"),
+            listOf("概要", "フィルタ", "セクション", "ボタン", "画面遷移", "確認用: 概要", "確認用: セクションとテーブル", "確認用: ボタン", "確認用: 画面遷移"),
             list.keys.toList(),
         )
-        assertEquals(listOf("FLT-todo-dashboard.tags", "FLT-todo-dashboard.category"), list["絞り込み"])
+        assertEquals(listOf("FLT-todo-dashboard.tags", "FLT-todo-dashboard.category"), list["フィルタ"])
         assertEquals("SEC-todo-dashboard.overdue", list.getValue("セクション").first(), "セクションは書いた順")
-        // 画面定義一覧: 画面種別・メソッド・URL・アクションを言葉と名称で読む（子画面のアクションは、外側のアクションの画面から）
+        // 画面定義一覧: 画面種別・HTTP メソッド・URL・アクションを言葉と名称で読む（子画面のアクションは、外側のアクション画面から）
         fun screenRow(id: String) = resolved.getValue("basic-review-screen-list").sections.first().rows.single { it.id == id }
             .cells.associate { c ->
                 // 値の式の列（all）は並び。並びは「, 」でつなぐ（画面の表の見せ方と同じ）
@@ -218,9 +218,9 @@ class TodosSystemDocumentsTest {
             }
         assertEquals(
             listOf("入力画面", "GET", "/todo/{id}/complete-todo", "TODO", "TODOを完了する"),
-            screenRow("SCR-complete-todo.input").let { listOf(it["画面種別"], it["メソッド"], it["URL"], it["エンティティ"], it["アクション"]) },
+            screenRow("SCR-complete-todo.input").let { listOf(it["画面種別"], it["HTTP メソッド"], it["URL"], it["エンティティ"], it["アクション"]) },
         )
-        assertEquals(listOf("一覧画面", "GET", "/"), screenRow("SCR-todo-dashboard").let { listOf(it["画面種別"], it["メソッド"], it["URL"]) })
+        assertEquals(listOf("一覧画面", "GET", "/"), screenRow("SCR-todo-dashboard").let { listOf(it["画面種別"], it["HTTP メソッド"], it["URL"]) })
         // 操作・画面のファイルの文書ビュー（基本から詳細まで読む設計書）は、ファイルに当たり、要素の定義書とは別に残る
         assertEquals("action-design", views.docViewFor("design/basic/final/operations/complete-todo.yaml", "basic-operation")?.id)
         assertEquals("screen-design", views.docViewFor("design/basic/final/screens/complete-todo.yaml", "basic-screen")?.id)

@@ -18,15 +18,15 @@ order:
 columns:
   - label: 遷移元
     path: from
-  - label: 遷移元の名称
+  - label: 遷移元画面名
     value: { via: from, path: label }
-  - label: トリガーの種類
+  - label: トリガー種別
     path: trigger
-  - label: トリガーのコンポーネント
+  - label: コンポーネント
     path: by
   - label: 遷移先
     path: to
-  - label: 遷移先の名称
+  - label: 遷移先画面名
     value: { via: to, path: label }
   - label: 遷移元画面へ戻る
     path: toOrigin

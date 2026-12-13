@@ -1,0 +1,14 @@
+id: UX-455
+title: サンプル todos-sysdev の基本設計の画面スキーマ・画面遷移の変換と詳細設計に、エンジニアが使わない言葉（行き先・絞り込み・行のボタン・セクションと表など）が残る
+status: todo
+origin_on: 2026-12-13
+kind: usability
+origin: 2026-12-13 samples/todos-sysdev の画面定義一覧・画面定義書の用語をエンジニアの語に直したとき（ビューの列名・区画名だけを直した）
+body: 画面定義一覧・画面定義書のビュー（.yde/views/design/basic/review/ の screen-definition*・transition-definition・basic-review-screen-*）の列名と区画名は、CONVENTIONS「用語の置換表」に沿って
+  アクション画面・HTTP メソッド・フィルタ・テーブル・行ボタン・行リンクの遷移先・セルリンクの遷移先・コンポーネント・名称のオーバーライド・遷移先画面・画面遷移 に直した。ただし、確定項目のスキーマ basic-screen.yaml
+  の項目名（行き先・絞り込み・行の ID の行き先・セルの行き先・行のボタン）、変換定義（basic-screens.yaml・basic-transitions.yaml・detail-controllers.yaml・detail-pages-details.yaml）の説明文と検査メッセージ（「画面（SCR-）・絞り込み（FLT-）・セクションと表（SEC-）・ボタン（BTN-）では置き換えられない属性があります」など）、
+  詳細設計の出力の値（design/detail/final/controllers/todo.yaml の place の値「画面のボタン」）は元のまま。フォームと検証のメッセージで、ビューと違う言葉が出る。
+memo: 検査メッセージを変えると TodosFieldCorrectionsTest の期待値も変わる。詳細設計の値（place）は生成物なので変換定義で直して作り直す。design-map.json の説明文にも「絞り込み・セクションと表・行き先の画面」が残る。UX-454（アクションの同じ問題）と一緒に直すとよい。
+related:
+  - UX-454
+  - UX-450

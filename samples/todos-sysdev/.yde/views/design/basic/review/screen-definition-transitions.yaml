@@ -1,7 +1,7 @@
 id: screen-definition-transitions
 name: "表: 画面からの遷移（読む列）"
 description: >-
-  画面遷移のレコードを、遷移元の画面・トリガー・部品・遷移先の画面・完了通知で並べる。画面・部品は名称、トリガーは言葉で読む（ID・コードは確認用の表 transition-definition）。
+  画面遷移のレコードを、遷移元画面・トリガー・コンポーネント・遷移先画面・完了通知で並べる。画面・コンポーネントは名称、トリガーは言葉で読む（ID・コードは確認用の表 transition-definition）。
   確認画面で確定して遷移元画面（アクションを始めた画面）へ戻る遷移は、遷移先が実行時に決まるので「遷移元画面」と出す。
   画面を受け取ると、その画面（と、その中の入力画面・確認画面）からの遷移だけにする
 params: [screen]
@@ -16,29 +16,29 @@ rows:
 order:
   schemaId: basic-transition-list
 columns:
-  - label: 遷移元の画面
+  - label: 遷移元画面
     value: { via: from, path: label }
   - label: トリガー
     value:
       map: { path: trigger }
       using:
-        row-link: 行の ID のリンク
-        cell: セルのリンク
-        item-link: 項目のリンク
+        row-link: 行リンク
+        cell: セルリンク
+        item-link: 項目リンク
         button: ボタン
-        row-button: 行のボタン
-        submit: 確認へ（送信）
+        row-button: 行ボタン
+        submit: 送信
         back: 戻る
         execute: 確定
-  # 部品: ボタンは、この画面でだけ変えた名称かアクションの名称、セクション・表は名称か検索条件・項目の名称、項目のリンクは項目の名称
-  - label: 部品
+  # コンポーネント: ボタンは、この画面でオーバーライドした名称かアクションの名称、セクション・テーブルは名称か検索条件・項目の名称、項目リンクは項目の名称
+  - label: コンポーネント
     value:
       first:
         - { via: by, path: label }
         - { via: [by, operation], path: label }
         - { via: [by, query], path: label }
         - { via: [by, item], path: label }
-  - label: 遷移先の画面
+  - label: 遷移先画面
     value:
       first:
         - { via: to, path: label }

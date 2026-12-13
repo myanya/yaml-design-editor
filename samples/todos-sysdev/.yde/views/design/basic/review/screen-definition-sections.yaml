@@ -1,8 +1,8 @@
 id: screen-definition-sections
-name: "表: 画面のセクションと表"
-description: 基本設計の「画面」のセクション（一覧画面）と表（詳細画面）を並べる。名称・行・列は、参照した検索条件・項目・エンティティが持つ。画面を受け取ると、その画面のセクションと表だけにする
+name: "表: 画面のセクションとテーブル"
+description: 基本設計の「画面」のセクション（一覧画面）とテーブル（詳細画面）を並べる。名称・行・列は、参照した検索条件・項目・エンティティが持つ。画面を受け取ると、その画面のセクションとテーブルだけにする
 params: [screen]
-# 行の要素（x）から、入れ子の外側の、ファイルの根の画面（r。画面の種類 kind を持つのは根だけ）へたどる。根は行ごとに 1 つなので、画面を受け取らないときも、行は重ならない
+# 行の要素（x）から、ネストの外側の、ファイルの根の画面（r。画面種別 kind を持つのは根だけ）へたどる。根は行ごとに 1 つなので、画面を受け取らないときも、行は重ならない
 rows:
   match:
     - node: { id: "SEC-*", schema: basic-screen, bind: x }
@@ -21,12 +21,12 @@ columns:
     path: item
   - label: 子エンティティ
     path: entity
-  - label: 行の ID の行き先
+  - label: 行リンクの遷移先
     path: link.to
-  - label: セルの行き先
+  - label: セルリンクの遷移先
     path: cell.to
-  - label: 行のボタン
+  - label: 行ボタン
     value:
       path: rowButtons[*].operation
-  - label: 名称（この画面でだけ）
+  - label: 名称のオーバーライド
     path: label

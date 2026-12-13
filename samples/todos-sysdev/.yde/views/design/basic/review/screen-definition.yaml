@@ -1,12 +1,12 @@
 id: screen-definition
 name: "表: 画面"
 description: >-
-  基本設計の「画面」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。アクションの画面は、グループ（種類が operation の行）と、その入力画面・確認画面が 1 行ずつ並ぶ。
+  基本設計の「画面」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない。アクション画面は、グループ（画面種別が operation の行）と、その入力画面・確認画面が 1 行ずつ並ぶ。
   画面を受け取ると、その画面と、その中の入力画面・確認画面（子画面）の行だけにする（子画面を受け取ると、その子画面の行だけ）
 params: [screen]
-# アクションの画面の入力画面・確認画面（子画面）の ID は「アクションの画面の ID.input」の形（スキーマ basic-screen）なので、受け取った画面の ID か、その後ろに「.」が続く ID の行にする。
-# 入れ子をたどる形（contains）は、画面を受け取らないときに子画面の行が親の分と 2 回出るので使わない
-# 根の画面（r。画面の種類 kind を持つのは根だけ）を、子画面からは入れ子の外側へたどって束縛する（根の画面は 0 回たどった自分）
+# アクション画面の入力画面・確認画面（子画面）の ID は「アクション画面の ID.input」の形（スキーマ basic-screen）なので、受け取った画面の ID か、その後ろに「.」が続く ID の行にする。
+# ネストをたどる形（contains）は、画面を受け取らないときに子画面の行が親の分と 2 回出るので使わない
+# 根の画面（r。画面種別 kind を持つのは根だけ）を、子画面からはネストの外側へたどって束縛する（根の画面は 0 回たどった自分）
 rows:
   match:
     - node: { id: "SCR-*", schema: basic-screen, bind: s }
@@ -16,14 +16,14 @@ rows:
   where:
     - { of: r, path: kind, exists: true }
     - { of: s, path: id, matches: '$screen(\..+)?' }
-# 並び: 根の画面の seq（業務モデルでの並び順）→ ファイルの中の順（アクションの画面 → 入力画面 → 確認画面）。読む表（screen-definition-list）と同じ
+# 並び: 根の画面の seq（業務モデルでの並び順）→ ファイルの中の順（アクション画面 → 入力画面 → 確認画面）。読む表（screen-definition-list）と同じ
 order:
   - { of: r, path: seq }
   - { schemaId: basic-screen }
 columns:
   - label: 名称
     path: label
-  - label: 種類
+  - label: 画面種別
     path: kind
   - label: URL
     path: url
@@ -33,21 +33,21 @@ columns:
     path: operation
   - label: エンティティ
     path: entity
-  - label: 絞り込み
+  - label: フィルタ
     value:
       path: filters[*].key
   - label: セクション
     value:
       path: sections[*].query
-  - label: 表
+  - label: テーブル
     value:
       path: tables[*].item
-  - label: 画面のボタン
+  - label: ボタン
     value:
       path: buttons[*].operation
-  - label: 入力する項目
+  - label: 入力項目
     value:
       path: items[*]
-  - label: 表示する入力
+  - label: 表示項目
     value:
       path: shows[*]

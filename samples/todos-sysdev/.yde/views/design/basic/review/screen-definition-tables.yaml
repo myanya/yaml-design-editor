@@ -1,8 +1,8 @@
 id: screen-definition-tables
-name: "表: 詳細画面の表"
+name: "表: 詳細画面のテーブル"
 description: >-
-  詳細画面の表（tables。配列の項目と子エンティティ）を、名称・子エンティティ・行のボタンで並べる。名称は項目の名称（この画面でだけ変えたときは、その名称）、
-  子エンティティと行のボタンは名称で読む。画面を受け取ると、その画面の表だけにする
+  詳細画面のテーブル（tables。配列の項目と子エンティティ）を、名称・子エンティティ・行ボタンで並べる。名称は項目の名称（この画面でオーバーライドしたときは、その名称）、
+  子エンティティと行ボタンは名称で読む。画面を受け取ると、その画面のテーブルだけにする
 params: [screen]
 rows:
   match:
@@ -20,10 +20,10 @@ columns:
       first:
         - { path: label }
         - { via: item, path: label }
-  - label: 項目
+  - label: キー
     value: { via: item, path: key }
   - label: 子エンティティ
     value: { via: entity, path: label }
-  # 行のボタン: 書いた順（アクションの名称）
-  - label: 行のボタン
+  # 行ボタン: 書いた順（アクションの名称）
+  - label: 行ボタン
     value: { each: { path: "rowButtons[*].operation" }, value: { path: label } }
