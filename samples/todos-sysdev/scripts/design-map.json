@@ -740,11 +740,11 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "状態遷移・データ制約・",
+          "状態遷移定義書・データ制約・",
           "検索条件の定義一覧"
         ],
         "views": [
-          "basic/review/basic-review-state-list.yaml",
+          "basic/review/basic-review-state-*.yaml",
           "basic/review/basic-review-rule-list.yaml",
           "basic/review/basic-review-query-list.yaml",
           "basic/review/state-definition-*.yaml",

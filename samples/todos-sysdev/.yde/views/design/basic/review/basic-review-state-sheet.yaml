@@ -1,0 +1,24 @@
+# ライフサイクルの個票（ダッシュボード「【基本設計】状態遷移定義一覧」のライフサイクル一覧で ID を押すと出る 1 枚）。ライフサイクルごとに 1 枚
+# 根は LCY-* の要素。読むための表を並べ、ID・コードまで出す表は「確認用」の章に置く
+id: basic-review-state-sheet
+name: 【基本設計】状態遷移定義書
+kind: document
+idPattern: "LCY-*"
+schemaId: basic-state-list
+description: >-
+  ライフサイクル 1 つ（エンティティ 1 つの状態の流れ）について、概要（エンティティ・状態を持つ項目・初期状態・終了状態）と、状態・状態グループ・状態遷移を 1 枚で読む。
+  ファイルは持たず、基本設計の「状態と遷移」のレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  - label: 概要
+    grid: { view: state-definition-lifecycles, params: { lifecycle: { path: id } } }
+  - label: 状態
+    grid: { view: state-definition-lifecycle-states, params: { lifecycle: { path: id } } }
+  - label: 状態グループ
+    grid: { view: state-definition-lifecycle-groups, params: { lifecycle: { path: id } } }
+  - label: 状態遷移
+    grid: { view: state-definition-lifecycle-transitions, params: { lifecycle: { path: id } } }
+  # 確認用: ID・コード・参照先の ID のまま出す表（状態遷移定義一覧には並べない）
+  - label: "確認用: 状態"
+    grid: { view: state-definition-states, params: { lifecycle: { path: id } } }
+  - label: "確認用: 状態遷移"
+    grid: { view: state-definition-transitions, params: { lifecycle: { path: id } } }

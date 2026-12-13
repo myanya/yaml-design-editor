@@ -99,7 +99,7 @@ class TodosSystemDocumentsTest {
 
     /**
      * 基本設計の入口は、ダッシュボード「【基本設計】○○定義一覧」（全件。入力なし）の 11 本。
-     * ドメイン・エンティティ・アクション・画面・画面遷移は、一覧の先頭の区画の行の ID を押すと、文書ビュー「【基本設計】○○定義書」（idPattern）が開く。
+     * ドメイン・エンティティ・アクション・画面・画面遷移・状態遷移は、一覧の先頭の区画の行の ID を押すと、文書ビュー「【基本設計】○○定義書」（idPattern）が開く。
      * 画面遷移定義書はドメインごとの 1 枚で、ドメインの ID の既定の個票（ドメイン定義書）ではないので、区画の opens で名指しして開く。
      * どの一覧の区画も行が出て、定義書は、並べた表をその要素の分に絞る。
      */
@@ -129,6 +129,7 @@ class TodosSystemDocumentsTest {
             "basic-review-action-list" to "basic-review-action-sheet",
             "basic-review-screen-list" to "basic-review-screen-sheet",
             "basic-review-transition-list" to "basic-review-transition-sheet",
+            "basic-review-state-list" to "basic-review-state-sheet",
         )
         for ((list, sheet) in sheets) {
             assertEquals("【基本設計】" + views.dashboards.single { it.id == list }.name.removePrefix("【基本設計】").removeSuffix("一覧") + "書", assertNotNull(views.docView(sheet)).name)
@@ -218,6 +219,14 @@ class TodosSystemDocumentsTest {
         assertEquals(allTransitions, transitions["画面遷移"], "ドメインが 1 つなので、全件と同じ遷移が同じ順に並ぶ")
         assertEquals(transitions["画面遷移"], transitions["確認用: 画面遷移"])
         assertTrue(listOf("NAV-todo-dashboard.all.link", "NAV-complete-todo.input.submit").all { it in allTransitions }, allTransitions.toString())
+        // 状態遷移定義書（ライフサイクルごと）: 状態・状態グループ・状態遷移を読む表と、ID のままの確認用の表。要素を作るアクションの遷移が先に並ぶ
+        val lifecycle = sheet("LCY-todo-lifecycle")
+        assertEquals(listOf("概要", "状態", "状態グループ", "状態遷移", "確認用: 状態", "確認用: 状態遷移"), lifecycle.keys.toList())
+        assertEquals(listOf("STA-todo-OPEN", "STA-todo-IN_PROGRESS", "STA-todo-SUSPENDED", "STA-todo-CLOSED", "STA-todo-CANCELED"), lifecycle["状態"])
+        assertEquals(listOf("STG-todo-ACTIVE"), lifecycle["状態グループ"])
+        assertEquals("TRN-todo-lifecycle.register-todo", lifecycle.getValue("状態遷移").first())
+        assertEquals(lifecycle["状態遷移"], lifecycle["確認用: 状態遷移"])
+        assertEquals(resolved.getValue("basic-review-state-list").sections.single { it.definition.id == "transitions" }.rows.map { it.id }, lifecycle["状態遷移"], "ライフサイクルが 1 つなので、一覧の全件と同じ")
         // 画面定義一覧: 画面種別・HTTP メソッド・URL・アクションを言葉と名称で読む（子画面のアクションは、外側のアクション画面から）
         fun screenRow(id: String) = resolved.getValue("basic-review-screen-list").sections.first().rows.single { it.id == id }
             .cells.associate { c ->

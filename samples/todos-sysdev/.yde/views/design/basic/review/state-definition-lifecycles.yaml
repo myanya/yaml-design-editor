@@ -1,0 +1,45 @@
+# 状態遷移定義一覧・状態遷移定義書の部品: ライフサイクルを、エンティティ・状態を持つ項目・状態の数・初期状態・終了状態・状態遷移の数で並べる
+id: state-definition-lifecycles
+name: "表: ライフサイクル"
+description: >-
+  基本設計の「状態と遷移」のライフサイクル（エンティティ 1 つの状態の流れ）を、エンティティ・状態を持つ項目・状態の数・初期状態・終了状態・状態遷移の数で並べる。
+  初期状態は、要素を作るアクションの遷移先状態。状態遷移の数は、要素を作るアクションと状態を移すアクションの合計。
+  ライフサイクルを受け取ると、その行だけにする
+params: [lifecycle]
+rows:
+  match:
+    - node: { id: "LCY-*", schema: basic-state-list, bind: l }
+  rowKey: l
+  where:
+    - { of: l, path: id, equals: $lifecycle }
+order: { schemaId: basic-state-list }
+columns:
+  - label: エンティティ
+    value: { via: entity, path: label }
+  - label: 状態を持つ項目
+    value:
+      each:
+        all:
+          of: f
+          match:
+            - node: { id: "LCY-*", bind: l }
+            - edge: { contains: true }
+            - node: { id: "STA-*", bind: s }
+            - edge: { via: field }
+            - node: { id: "FLD-*", bind: f }
+      value: { path: label }
+  - label: 状態の数
+    value: { count: { path: "states[*]" } }
+  - label: 初期状態
+    value: { each: { path: "entries[*].to" }, value: { path: label } }
+  - label: 終了状態
+    value: { each: { path: terminal }, value: { path: label } }
+  - label: 状態遷移の数
+    value:
+      count:
+        all:
+          of: t
+          match:
+            - node: { id: "LCY-*", bind: l }
+            - edge: { contains: true }
+            - node: { id: "TRN-*", bind: t }

@@ -1,12 +1,15 @@
 id: state-definition-transitions
 name: "表: 状態遷移"
-description: 基本設計の「状態と遷移」の項目一覧から、要素を作るアクション（遷移元状態が空）と、状態を移すアクションを並べる。状態とアクションは、同じ段の項目への参照
+description: 基本設計の「状態と遷移」の項目一覧から、要素を作るアクション（遷移元状態が空）と、状態を移すアクションを並べる。状態とアクションは、同じ段の項目への参照で、ID のまま出す（状態遷移定義書の確認用の表）。ライフサイクルを受け取ると、そのライフサイクルの遷移だけにする
+params: [lifecycle]
 rows:
   match:
     - node: { id: "LCY-*", bind: l }
     - edge: { contains: true }
     - node: { id: "TRN-*", bind: t }
   rowKey: t
+  where:
+    - { of: l, path: id, equals: $lifecycle }
 order: { schemaId: basic-state-list }
 columns:
   - label: ライフサイクル

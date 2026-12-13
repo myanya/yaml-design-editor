@@ -1,0 +1,26 @@
+# 状態遷移定義一覧・状態遷移定義書の部品: 状態遷移を、名称で読む列で並べる（ID の列は確認用の state-definition-transitions）
+id: state-definition-lifecycle-transitions
+name: "表: ライフサイクルの状態遷移"
+description: >-
+  基本設計の「状態と遷移」の、要素を作るアクション（遷移元状態が空）と状態を移すアクションを、エンティティ・アクション・遷移元状態・遷移先状態の名称で並べる。
+  ライフサイクルを受け取ると、そのライフサイクルの遷移だけにする
+params: [lifecycle]
+rows:
+  match:
+    - node: { id: "LCY-*", schema: basic-state-list, bind: l }
+    - edge: { contains: true }
+    - node: { id: "TRN-*", bind: t }
+  rowKey: t
+  where:
+    - { of: l, path: id, equals: $lifecycle }
+order: { schemaId: basic-state-list }
+columns:
+  - label: エンティティ
+    of: l
+    value: { via: entity, path: label }
+  - label: アクション
+    value: { via: operation, path: label }
+  - label: 遷移元状態
+    value: { each: { path: from }, value: { path: label } }
+  - label: 遷移先状態
+    value: { via: to, path: label }

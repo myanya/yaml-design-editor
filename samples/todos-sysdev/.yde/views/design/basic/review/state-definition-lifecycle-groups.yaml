@@ -1,0 +1,20 @@
+# 状態遷移定義書の部品: 状態グループ（いくつかの状態をまとめて呼ぶ名前。例「未完了」）を、名称・入る状態で並べる
+id: state-definition-lifecycle-groups
+name: "表: ライフサイクルの状態グループ"
+description: >-
+  基本設計の「状態と遷移」の状態グループを、名称と、入る状態の名称で並べる。状態グループは、検索条件やデータ制約が「未完了」のように状態をまとめて指すときの名前。
+  ライフサイクルを受け取ると、そのライフサイクルの状態グループだけにする
+params: [lifecycle]
+rows:
+  match:
+    - node: { id: "LCY-*", schema: basic-state-list, bind: l }
+    - edge: { contains: true }
+    - node: { id: "STG-*", bind: g }
+  rowKey: g
+  where:
+    - { of: l, path: id, equals: $lifecycle }
+order: { schemaId: basic-state-list }
+columns:
+  - { label: 名称, path: label }
+  - label: 状態
+    value: { each: { path: states }, value: { path: label } }

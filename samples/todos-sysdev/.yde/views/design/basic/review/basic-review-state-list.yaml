@@ -1,8 +1,11 @@
+# 一覧: ライフサイクルの全件と、状態遷移の全件。ライフサイクル一覧の ID を押すと、そのライフサイクルの状態遷移定義書（文書ビュー basic-review-state-sheet）が開く
 id: basic-review-state-list
 name: 【基本設計】状態遷移定義一覧
 kind: dashboard
 description: >-
-  基本設計の「状態と遷移」を全件で並べる。状態と、要素を作るアクション（初期状態）・状態を移すアクション（遷移）を、ライフサイクルごとに読む
+  基本設計の「状態と遷移」を、ライフサイクルの表（エンティティ・状態を持つ項目・状態の数・初期状態・終了状態・状態遷移の数）と、
+  状態遷移の全件の表（エンティティ・アクション・遷移元状態・遷移先状態）で並べる。
+  ライフサイクル一覧の ID から、1 つのライフサイクルを 1 枚で読む状態遷移定義書（概要・状態・状態グループ・状態遷移と、確認用の表）へ進む
 sections:
-  - { id: states, label: 状態, view: state-definition-states }
-  - { id: transitions, label: 状態遷移, view: state-definition-transitions }
+  - { id: lifecycles, label: ライフサイクル一覧, view: state-definition-lifecycles }
+  - { id: transitions, label: 状態遷移一覧, view: state-definition-lifecycle-transitions }

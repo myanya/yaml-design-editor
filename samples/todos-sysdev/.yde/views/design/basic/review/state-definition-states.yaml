@@ -1,12 +1,15 @@
 id: state-definition-states
 name: "表: 状態"
-description: 基本設計の「状態と遷移」の項目一覧から、状態を並べる。値は確定項目をそのまま読み、ビューでは計算しない
+description: 基本設計の「状態と遷移」の項目一覧から、状態を ID・コードのまま並べる（状態遷移定義書の確認用の表）。値は確定項目をそのまま読み、ビューでは計算しない。ライフサイクルを受け取ると、そのライフサイクルの状態だけにする
+params: [lifecycle]
 rows:
   match:
     - node: { id: "LCY-*", bind: l }
     - edge: { contains: true }
     - node: { id: "STA-*", bind: s }
   rowKey: s
+  where:
+    - { of: l, path: id, equals: $lifecycle }
 order: { schemaId: basic-state-list }
 columns:
   - label: ライフサイクル
