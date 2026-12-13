@@ -850,10 +850,11 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "画面遷移定義一覧"
+          "画面遷移定義書・",
+          "定義一覧"
         ],
         "views": [
-          "basic/review/basic-review-transition-list.yaml",
+          "basic/review/basic-review-transition*.yaml",
           "basic/review/transition-definition*.yaml"
         ],
         "reads": [

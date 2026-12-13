@@ -399,7 +399,8 @@ class TodosSystemDocumentsTest {
     private fun docViewTables(root: Path, id: String, view: String): Map<String, Pair<List<String>, List<String>>> {
         val ws = Workspace.open(root)
         val views = Views.load(root, ws.schemas)
-        val (found, occurrence) = assertNotNull(views.elementViewFor(id, ws.index.occurrences(id)), id)
+        // 既定の個票はそのまま当たり、既定にしない個票（default: false）は名指しで当たる
+        val (found, occurrence) = assertNotNull(views.elementViewFor(id, ws.index.occurrences(id), view.takeIf { views.docView(it)?.default == false }), id)
         assertEquals(view, found.id)
         fun table(section: dev.toros.yde.semantic.VirtualDocSectionResolved): Pair<List<String>, List<String>> {
             assertEquals(null, section.reason, "$id ${section.section.label}")
@@ -535,6 +536,40 @@ class TodosSystemDocumentsTest {
         assertEquals(listOf("概要", "フィルタ", "セクション", "ボタン", "画面遷移"), markdownTables(current.getValue("docs/design/basic/screens/todo-dashboard.md")).keys.toList())
         assertEquals(listOf("概要", "hidden 項目", "画面遷移"), markdownTables(current.getValue("docs/design/basic/screens/delete-todo-comment.md")).keys.toList(), "項目の無い入力画面・確認画面のセクションは出さない")
         assertTrue("| NAV-complete-todo.input.submit | TODOを完了する（入力） | 送信 |  | TODOを完了する（確認） |  |" in current.getValue("docs/design/basic/screens/complete-todo.md"))
+    }
+
+    /**
+     * 画面遷移定義一覧・画面遷移定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューに、
+     * 文書ビューの grid と同じ受け取る値（domain）を渡して作る。画面遷移定義書はドメインごとに 1 ファイルで、一覧のドメインの ID からリンクする（ダッシュボードの opens と同じ行き先）。
+     * どの表も、ダッシュボード・文書ビューの表と同じ列の見出しと行。確認用のセクションは出さない。
+     */
+    @Test
+    fun `画面遷移の定義書のマークダウンは 文書ビューと同じセクションと列と行で ドメインごとに 1 ファイル作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-transition-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/basic/transitions.md", "docs/design/basic/transitions/todo.md"), current.keys.toList())
+
+        // 一覧: ダッシュボードの 2 つの表と同じ列と行。ドメインの ID から画面遷移定義書へリンクする
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-transition-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val listText = current.getValue("docs/design/basic/transitions.md")
+        val list = markdownTables(listText)
+        assertEquals(dashboard.sections.map { it.definition.label }, list.keys.toList())
+        dashboard.sections.forEach { section ->
+            val table = list.getValue(section.definition.label)
+            assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, table.first, section.definition.label)
+            assertEquals(section.rows.map { it.id }, table.second, section.definition.label)
+        }
+        assertTrue("| [DOM-todo](transitions/todo.md) | TODO |" in listText, "ドメインの ID から画面遷移定義書へリンクする")
+
+        // 定義書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行
+        val text = current.getValue("docs/design/basic/transitions/todo.md")
+        val sheet = docViewTables(sample, "DOM-todo", "basic-review-transition-sheet").filterKeys { !it.startsWith("確認用") }
+        assertEquals(listOf("概要", "画面遷移"), sheet.keys.toList())
+        assertEquals(sheet, markdownTables(text))
+        assertTrue("確認用" !in text, "確認用のセクションは出さない")
+        assertTrue("| NAV-complete-todo.input.submit | TODOを完了する（入力） | 送信 |  | TODOを完了する（確認） |  |" in text, "入力画面からの遷移も、アクション画面のドメインに入る")
     }
 
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */

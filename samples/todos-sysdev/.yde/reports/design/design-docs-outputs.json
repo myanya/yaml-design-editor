@@ -5,6 +5,8 @@
 {#each entities}  {{"report":"basic-entity-sheet-md","params":{{"entity":"{id}"}}}},
 {/each}  {{"report":"basic-action-list-md"}}{#if actions},{/if}
 {#each actions}  {{"report":"basic-action-sheet-md","params":{{"action":"{id}"}}}},
-{/each}  {{"report":"basic-screen-list-md"}}{#if screens},{/if}
-{#each screens}  {{"report":"basic-screen-sheet-md","params":{{"screen":"{id}"}}}}{#if more},{/if}
+{/each}  {{"report":"basic-screen-list-md"}},
+{#each screens}  {{"report":"basic-screen-sheet-md","params":{{"screen":"{id}"}}}},
+{/each}  {{"report":"basic-transition-list-md"}}{#if domains},{/if}
+{#each domains}  {{"report":"basic-transition-sheet-md","params":{{"domain":"{id}"}}}}{#if more},{/if}
 {/each}]}}
