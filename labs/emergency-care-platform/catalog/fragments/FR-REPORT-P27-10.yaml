@@ -1,0 +1,11 @@
+id: FR-REPORT-P27-10
+title: 件数の出所を分ける括弧
+source: SRC-01
+pdfPage: 27
+printedPage: '27'
+location: 第3章 3-3-3 PDF27ページ 図下の2本の括弧
+disposition: reference
+review: reviewed
+reason: 左の括弧は全搬送・参加医療機関への搬送・PF患者登録、右は受入確定登録を指す。全段階をPFデータだけの集計に読み替えない。
+excerpt: 消防機関からの受領データより集計／PF登録データより集計
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

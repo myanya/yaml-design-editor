@@ -1,0 +1,15 @@
+id: RM-P24-10
+title: 時々感じた・実証参加者の回答（本頁に回答期間の記載なし）
+pdfPage: 24
+order: 10
+audit: RA-P24-08
+metric: 時々感じた
+valueText: '53'
+unit: '%'
+kind: ratio
+period: 実証参加者の回答（本頁に回答期間の記載なし）
+population: 消防/医療機関双方を含む回答者
+statistic: 回答割合（末尾の約70は原報告の要約）
+basis: not-stated
+dataSource: 24ページの円グラフ・凡例・定量本文。26ページの調査方法と比較。
+limitations: 分母の回答人数・各選択肢の人数・無回答の扱い・丸め規則は本頁に未記載。搬送件数を分母にしない。

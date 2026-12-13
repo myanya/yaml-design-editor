@@ -1,0 +1,20 @@
+id: RA-P24-07
+title: 情報共有の有用性と活用拡大への期待
+pdfPage: 24
+order: 7
+part: 左下の緑帯・上段本文後半
+kind: observation
+excerpt: 文字、数値、画像は正確な患者情報の共有に有用／PFを活用する業務/システム範囲の拡大による「救急医療の質」向上への期待
+interpretation: 原報告の評価と期待を保持。医療の質の向上を測定済み、又は臨床判断を自動化できる根拠にはしない。
+relatedSpecifications:
+- SPEC-R19
+- SPEC-R107
+source: FR-REPORT-P24-07
+location: 第3章 3-3-3 PDF24ページ 左下の緑帯・上段本文後半
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

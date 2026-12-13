@@ -1,0 +1,18 @@
+id: RA-P27-04
+title: 実証不参加医療機関への搬送
+pdfPage: 27
+order: 4
+part: 2段目上の白い区画と右端の比率
+kind: observation
+excerpt: 実証に参加していない医療機関への搬送／438件(13.25%)／13.25%
+interpretation: 438/3,305に対応する割合を、区画内と右側の2つの出現として保持。医療機関の施設数ではない。
+relatedSpecifications: []
+source: FR-REPORT-P27-04
+location: 第3章 3-3-3 PDF27ページ 2段目上の白い区画と右端の比率
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

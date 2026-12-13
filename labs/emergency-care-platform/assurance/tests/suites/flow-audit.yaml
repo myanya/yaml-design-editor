@@ -216,6 +216,7 @@ steps:
     - RA-P09-05
     - RA-P14-01
     - RA-P14-05
+    - RA-P25-13
 - id: CHECK-FA-006
   title: 図の取り込み点検ダッシュボードを解決
   source: assurance/tests/suites/flow-audit.yaml

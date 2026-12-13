@@ -1,0 +1,11 @@
+id: FR-REPORT-P30-07
+title: バイタル・心電図の写真共有の実感
+source: SRC-01
+pdfPage: 30
+printedPage: '30'
+location: 第3章 3-3-3 PDF30ページ 消防・情報の質 第1項
+disposition: reference
+review: reviewed
+reason: 画像の用途の例。心電図の解析機能や診断精度の要件を推定しない。
+excerpt: バイタルサインや心電図波形などを写真で視覚的に分かりやすく共有でき、認識齟齬も減少
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

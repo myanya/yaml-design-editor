@@ -24,6 +24,7 @@
 | TEST-LIST-CONTRACTS 患者一覧・検索・受入可否・現在の対応状況の対応 | 8 | 8手順で逆引き・一覧生成・回答項目の定義参照と矛盾の拒否を検査する。検索・自動リロード・専用画面の実行証跡ではない。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
 | TEST-REPORT-AUDIT 報告書第4章の現状・将来案・観察と再認証条件 | 16 | 59項目の取り込み区分、左右と出典、比較参照と現行対応、未採用案の隔離、未実行の認証条件、逆引きと一覧生成を検査する。意味的網羅・実認証・報告書全体の受入を証明しない。 |
+| TEST-REPORT-EFFECT 報告書の効果測定・現地意見と現在の判定の区別 | 20 | 115項目・55値、分母参照・未記載・期間/単位・将来21案・判定維持、逆引きと7区画、一覧の再生成と8負例を検証。実証データの再解析・因果効果・GUI操作の確認は含まない。 |
 | TEST-REPORT-FOUNDATION 報告書の目的・実施条件と現行仕様の区別 | 15 | 冒頭・第1/2章の55項目、6種類の用途、既存7仕様の判定、逆引きと生成を確認する。期待効果・過去の日程/体制から実績・現行仕様への昇格を拒否する。資料全体の意味的網羅や実運用の受入を証明しない。 |
 | TEST-REPORT-OPERATION 報告書の実証業務・端末条件と現在の実現の区別 | 17 | 20〜22ページの40項目、現行6項目と既存4仕様の7対応、凡例/将来連携/過去の端末記録の保持、逆引き・7区画・一覧生成と誤転用の拒否を確認する。実通話・認可・MDM・効率化の実現を証明しない。 |
 | TEST-REPORT-PREPARATION 報告書の地域選定・開始準備と現在の仕様判定の区別 | 17 | 12〜19ページの74項目、現行3項目と既存5仕様、候補条件/実績/原記号の保持、未実行の維持、逆引き・7区画・一覧生成と誤った転用の拒否を検査する。実証・訓練の実施や全資料の意味的網羅は証明しない。 |
@@ -370,6 +371,26 @@
 | [CHECK-RA-014 未採用の将来目録を一致度へ算入する変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
 | [CHECK-RA-015 監査項目へ実装済みモデルを紛れ込ませる変更を拒否](../assurance/tests/suites/report-audit.yaml) | validate | 1 | — | — |
 | [CHECK-RA-016 負例を戻して原本と同じ整合状態へ戻す](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
+| [CHECK-RE-001 115監査項目・55測定値と出典・参照の整合](../assurance/tests/suites/report-effect.yaml) | validate | 3 | — | — |
+| [CHECK-RE-002 用途別115項目と現行への採用対応0件](../assurance/tests/suites/report-effect.yaml) | view | 3 | — | — |
+| [CHECK-RE-003 全55値の原表記・単位・期間・対象と未記載条件を保持](../assurance/tests/suites/report-effect.yaml) | view | 1 | — | — |
+| [CHECK-RE-004 段階割合と全搬送割合10件の分子・分母を混同しない](../assurance/tests/suites/report-effect.yaml) | view | 1 | — | — |
+| [CHECK-RE-005 未採用21案は評価対象外の将来目録に結ぶ](../assurance/tests/suites/report-effect.yaml) | view | 1 | — | — |
+| [CHECK-RE-006 過去の調査・報告18項目を現在の実施済みから分ける](../assurance/tests/suites/report-effect.yaml) | view | 1 | — | — |
+| [CHECK-RE-007 観察・案の比較先の現在の判定と実行状態を維持](../assurance/tests/suites/report-effect.yaml) | view | 1 | — | — |
+| [CHECK-RE-008 修正禁止の仕様から課題と未採用の修正案を逆引き](../assurance/tests/suites/report-effect.yaml) | view | 1 | — | — |
+| [CHECK-RE-009 無操作24時間の仕様から1日1回程度という別の意見へ逆引き](../assurance/tests/suites/report-effect.yaml) | view | 1 | — | — |
+| [CHECK-RE-010 点検ダッシュボードの7区画を解決](../assurance/tests/suites/report-effect.yaml) | view | 2 | — | — |
+| [CHECK-RE-011 一覧をYAMLから再生成して保存済み結果と照合](../assurance/tests/suites/report-effect.yaml) | report | 1 | — | — |
+| [CHECK-RE-012 割合から分母の件数参照を落とす誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-013 件数でない測定値を分母にする誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-014 回答人数が未記載の調査へ搬送件数を補う誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-015 月次値の出典ページを日次グラフへ取り違える誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-016 掲載件数の単位を分へ変更する誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-017 過去の平均値へ現在の実行済み欄を混入する誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-018 登録後修正の希望を現行仕様の対応へ昇格する誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-019 全搬送の確定登録割合を搬送完了率に書き換える誤りを拒否](../assurance/tests/suites/report-effect.yaml) | validate | 2 | — | — |
+| [CHECK-RE-020 負例を復元して台帳と参照の整合を確認](../assurance/tests/suites/report-effect.yaml) | validate | 3 | — | — |
 | [CHECK-RF-001 冒頭・第1/2章の台帳・出典・仕様・判断の整合](../assurance/tests/suites/report-foundation.yaml) | validate | 3 | — | — |
 | [CHECK-RF-002 55項目を6種類で保持し第4章の項目を混ぜない](../assurance/tests/suites/report-foundation.yaml) | view | 2 | — | — |
 | [CHECK-RF-003 12件の目的・期待効果を実績から区別](../assurance/tests/suites/report-foundation.yaml) | view | 1 | — | — |

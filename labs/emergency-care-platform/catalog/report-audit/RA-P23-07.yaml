@@ -1,0 +1,18 @@
+id: RA-P23-07
+title: 事務局の報告書作成と継続支援
+pdfPage: 23
+order: 7
+part: 厚労省(デロイト)のレーン
+kind: project
+excerpt: モデル実証実施報告書(中間)の作成／モデル実証実施報告書(最終)の作成／実証全般に関する問合せ対応等の支援／実証実施に関するFAQ・留意事項等の共有
+interpretation: 定例会議と中間・最終報告会に加えた作成・支援工程。報告の作成と、問合せ/FAQの継続支援を区別する。
+relatedSpecifications: []
+source: FR-REPORT-P23-07
+location: 第3章 3-3-3 PDF23ページ 厚労省(デロイト)のレーン
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

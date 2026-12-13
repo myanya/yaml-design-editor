@@ -1,0 +1,19 @@
+id: RA-P25-13
+title: 情報の読み上げ確認
+pdfPage: 25
+order: 13
+part: 医療機関・時間短縮 黒字「業」第2項
+kind: observation
+excerpt: 認識齟齬を防ぐために、PF上の情報の読み上げ確認を実施していることがある
+interpretation: 一部の運用観察。共通患者番号による照合との比較であり、全項目の読み上げを新たに義務化しない。
+relatedSpecifications:
+- SPEC-R150
+source: FR-REPORT-P25-13
+location: 第3章 3-3-3 PDF25ページ 医療機関・時間短縮 黒字「業」第2項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

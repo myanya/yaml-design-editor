@@ -34,6 +34,8 @@ body: |
   | UX-407 | 期待効果・過去の工程・支援関係を実績や権限へ転用する | 事業情報の用途と時点を保持し、現在の計画・認可・証跡と分離 |
   | UX-409 | 地域選定の目安・参考人口・採択数を業務制約へ転用する | 数量の対象・単位・概数と条件／実績の用途を保持 |
   | UX-410 | 同じToBe図の効果対象・周辺業務・将来連携を一括分類する | 凡例・枠・指示線・番号対応と局所的な適用範囲を保持 |
+  | UX-411 | 同じ件数の段階割合と全体割合、月次値と日次平均を混同する | 分母の参照・集計条件・未記載と公表値を保持 |
+  | UX-412 | 外側の順序なし比較を入れ子の参照配列にも適用したと思い込む | 配列ごとの順序の意味と比較単位を明示 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -138,6 +140,18 @@ body: |
 
   SDKでは表示用の件数を、対象のビュー・絞り込み・数える単位への明示的な参照として組み立てたい。数える対象は評価単位だけ、原条件と仕様の対応組は別単位、などを保つ。集計・MarkdownはYDEのビューとレポートへ出し、固定の見出しは件数を重ねて持たない。自由文中の数字の意味を推測して置換しない。
   完了条件の追加: 同じ版の台帳から表示用の値を再生成する対象を列挙し、古い表示値を残した負例を診断する。過去の実行記録の件数は書き換えず、現行の要約と分ける。独立に作った受入テストの期待IDや判定値を、実装側の集計へ自動追随させない。
+
+  検証履歴の保持量も依存の一部として管理したい。効果測定の7区画ダッシュボードは単独で52,401ノードだったが、前9手順の全表示情報を`current`/`saved`へ重複して保持すると、比較用変換の入力が展開上限100,000ノードを超えた。表示の成功と、履歴を含む検証入力の大きさは別である。
+
+  ```text
+  避けたい保持: 全セル・表示メタデータ × 全手順の履歴
+  必要な保持: 公表値/単位/条件/分母参照、判定、区画ID、逆引きID、診断
+  提案: expectedFromの依存先と比較対象を宣言し、YDE射影と保持期間へ出力
+  負例: 使う診断や分母を落とす、検証自体を削る、上限だけを引き上げる
+  ```
+
+  完了条件の追加: 保存する値と参照する手順を対応づけ、必要な比較値・エラーを残した通常YAMLの射影を出せる。生の出力はハッシュ等の証跡と区別し、比較の期待値を自動で変更しない。
+  現物: [効果測定の射影](../labs/emergency-care-platform/assurance/projections/report-effect-result.yaml)、[20手順の定義](../labs/emergency-care-platform/assurance/tests/suites/report-effect.yaml)。SDKは未実装。
 
   #### 6. 汎用SDKと案件の部品を分ける（UX-390）
 
@@ -755,3 +769,72 @@ body: |
 
   現物: [凡例](../labs/emergency-care-platform/catalog/report-audit/RA-P21-04.yaml)、[効果対象④](../labs/emergency-care-platform/catalog/report-audit/RA-P21-12.yaml)、
   [電子カルテ連携](../labs/emergency-care-platform/catalog/report-audit/RA-P21-15.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-37.yaml)。
+
+  #### 26. 測定値の分母・集計条件・未記載を一組にする（UX-411）
+
+  困った入力: 報告書27ページの受入確定2,041件は、PF登録2,299件に対して88.78%、全搬送3,305件に対して61.75%。同じ件数でも分母が違う。24ページの約70%は消防/医療機関双方を含む回答者の実感で、回答人数は本頁にない。28ページの架電時間2.84分と29ページの平均2.70分も、後者だけに「実証参加あり医療機関のみ」と明記され、平均対象期間・重み付けは未記載である。
+
+  SDKへの期待: 数値を単独で組み立てず、原表記・単位・統計量・期間・集団・出所と結ぶ。割合は分子/分母の掲載件数へ明示的な参照を作り、図の区画から読んだ解釈も残す。母数や平均方法がない場合は「未記載」を保持する。同じ値の再掲を同じ出現へ統合せず、再計算値がある場合も公表値を上書きしない。
+
+  提案APIの疑似例（未実装）:
+
+  ```text
+  ratio("RM-P27-13", published="88.78", unit="%",
+        numerator=count("RM-P27-07"), denominator=count("RM-P27-05"),
+        basis=reviewedFigureRelation("RA-P27-09"))
+  ratio("RM-P27-17", published="61.75", unit="%",
+        numerator=count("RM-P27-07"), denominator=count("RM-P27-01"),
+        basis=reviewedFigureRelation("RA-P27-09"))
+  chartMean("RM-P29-01", published="2.70", unit="分",
+            population="実証参加あり医療機関のみ",
+            meanWindow=Unstated, sampleSize=Unstated, weighting=Unstated)
+  ```
+
+  出力する通常YAMLの要部（この例では名称・期間・出所などの必須項目を省略。完全な現物は下記リンク）:
+
+  ```yaml
+  id: RM-P27-13
+  audit: RA-P27-09
+  valueText: '88.78'
+  unit: '%'
+  kind: ratio
+  basis: figure-counts
+  numerator: RM-P27-07
+  denominator: RM-P27-05
+  ```
+
+  診断したい例: 88.78%の分母を全搬送へすり替える、約70%の回答人数を搬送3,305件で補う、月次2.84を日次平均2.70で上書きする、架電グラフだけの対象限定を全指標へ広げる、折れ線の点・軸文字から精密な日別値を捏造する、未記載を0と扱う、段階比率を足して構成比や現在の適合率にする、前後差から因果効果や統計的有意差を生成する。
+
+  完了条件: 出現ごとの原値・単位・期間・集団・分母参照・根拠と未記載を通常YAMLへ出力でき、YDEで出典と件数へ辿れる。件数以外への分母参照、欠落、異なる出典ページ、現在の実行済み欄の混入を検出する。公表された割合と再計算した割合を別値として説明できる。集計方法や採否をSDKが推定しない。
+
+  現物: [段階割合88.78%](../labs/emergency-care-platform/catalog/report-measurements/RM-P27-13.yaml)、[全体割合61.75%](../labs/emergency-care-platform/catalog/report-measurements/RM-P27-17.yaml)、[限定のある平均](../labs/emergency-care-platform/catalog/report-measurements/RM-P29-01.yaml)、[測定値の定義](../labs/emergency-care-platform/.yde/schemas/assurance/report-measurement.yaml)、[照合記録](../labs/emergency-care-platform/assurance/decisions/DEC-38.yaml)。
+
+  #### 27. 入れ子の配列ごとに比較の順序を決める（UX-412）
+
+  困った入力: CHECK-RA-007の比較先へRA-P25-23・RA-P30-12・RA-P30-14を末尾に追加したところ、既存のRA-P44-04・RA-P47-06より後ろになった。実際の逆引きはID順で返る。外側の区画は`unordered-equals`でも、区画内の`refs`は順序を含むため不一致になる。同じビューを検証したCHECK-RE-008の実行結果から食い違いを確認し、今回は期待値を既存のID順へ揃えた。
+
+  ```text
+  外側を順序なしで比較:
+    期待 [{section: 比較, refs: [A, C, B]}]
+    実際 [{section: 比較, refs: [A, B, C]}]
+  現行の結果: 内側のrefsの順序が異なるため不一致
+  提案API（未実装）: unorderedRows(section=..., refs=unorderedValues(...))
+  順番に意味がある場合: refs=orderedValues(...) を明示
+  ```
+
+  SDKへの期待: 比較を行う配列の階層と、順序・重複・空の扱いを宣言する。順序なしの参照は、YDE変換で「区画と参照の組」へ平坦化するなど、既存のYAML検証へ降ろす。診断は`sections[比較].refs`のように相違箇所を示し、実際の出力へ期待値を無条件に追随させない。
+
+  出力する通常YAMLの要部（YDE変換で実際の値も同じ組へ射影する。空の区画と区画一覧は別に比較し、手順の必須項目はこの例では省略）:
+
+  ```yaml
+  operator: unordered-equals
+  expected:
+  - section: 比較
+    reference: RA-P04-11
+  - section: 比較
+    reference: RA-P25-23
+  ```
+
+  診断したい例: 外側だけ順序なしと指定して内側も同じだと思い込む、順番が意味を持つ状態遷移を並べ替えて成功にする、集合化で重複を消す、平坦化で空の区画を落とす、別の区画へ参照を移しても全IDだけで一致とする。
+  完了条件: 順序付き・順序なしを配列ごとに明示し、区画・参照・重複・空の欠落を検出できる。比較の意味を通常YAMLから確認でき、SDK独自の実行エンジンを要しない。期待値の変更だけでも版を更新し、影響する検証を再実行する。
+  現物: [既存の逆引き検証](../labs/emergency-care-platform/assurance/tests/suites/report-audit.yaml)、[同じ逆引きの追加検証](../labs/emergency-care-platform/assurance/tests/suites/report-effect.yaml)。

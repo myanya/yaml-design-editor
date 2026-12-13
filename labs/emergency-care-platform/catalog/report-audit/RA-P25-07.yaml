@@ -1,0 +1,18 @@
+id: RA-P25-07
+title: 時間短縮の評価観点
+pdfPage: 25
+order: 7
+part: 左上 評価観点欄
+kind: context
+excerpt: 1回あたりの受入照会(架電)時間を短縮できているか／搬送先選定所要時間、現場滞在時間、病院収容所要時間を短縮できているか
+interpretation: 評価の問い。架電時間と後続の時間指標を区別し、数値目標・合格閾値を補完しない。
+relatedSpecifications: []
+source: FR-REPORT-P25-07
+location: 第3章 3-3-3 PDF25ページ 左上 評価観点欄
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

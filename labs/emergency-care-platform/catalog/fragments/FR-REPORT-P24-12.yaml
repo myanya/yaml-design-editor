@@ -1,0 +1,11 @@
+id: FR-REPORT-P24-12
+title: 受入照会以外のシステム連携希望
+source: SRC-01
+pdfPage: 24
+printedPage: '24'
+location: 第3章 3-3-3 PDF24ページ 左下定性欄 第3項
+disposition: future
+review: reviewed
+reason: 未採用の連携希望。現行モデルに外部接続済みの参照を作らない。
+excerpt: 受入照会以外の業務で使用するシステム(消防OA、電子カルテ等)とも連携してほしい
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

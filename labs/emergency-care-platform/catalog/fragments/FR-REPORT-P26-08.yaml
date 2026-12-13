@@ -1,0 +1,11 @@
+id: FR-REPORT-P26-08
+title: 個別Webアンケートの設計
+source: SRC-01
+pdfPage: 26
+printedPage: '26'
+location: 第3章 3-3-3 PDF26ページ 定性 アンケート・個別の行
+disposition: reference
+review: reviewed
+reason: 個人単位の簡易アンケート。機関数・搬送患者数を回答数の代わりにしない。
+excerpt: 機関単位ではなく個人単位でのフィードバックを広く収集／Webフォームによる簡易的なアンケート
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

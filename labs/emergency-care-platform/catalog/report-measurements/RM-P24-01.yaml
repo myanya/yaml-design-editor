@@ -1,0 +1,15 @@
+id: RM-P24-01
+title: 1回あたりの架電時間・令和6年1月
+pdfPage: 24
+order: 1
+audit: RA-P24-03
+metric: 1回あたりの架電時間
+valueText: '2.73'
+unit: 分
+kind: monthly
+period: 令和6年1月
+population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+statistic: 集計値（算出方法未記載）
+basis: not-stated
+dataSource: 24ページのサマリ表。28ページに同じ指標を再掲。
+limitations: 対象件数・欠測/除外条件・算出式・重み付け・時間の開始/終了イベントは本頁に未記載。丸められた原値を保持し、日次平均と同じ算出条件と仮定しない。

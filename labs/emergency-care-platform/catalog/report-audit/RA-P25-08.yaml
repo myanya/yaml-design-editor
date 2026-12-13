@@ -1,0 +1,18 @@
+id: RA-P25-08
+title: 情報の十分性・正確性の評価観点
+pdfPage: 25
+order: 8
+part: 左下 評価観点欄
+kind: context
+excerpt: 医療機関による受入判断に十分な情報の共有(情報の十分性)／テキスト、数値、画像等による正確な情報共有(情報の正確性)
+interpretation: 十分性と正確性の2観点。主観的な回答だけで全データの正確性や臨床妥当性を保証しない。
+relatedSpecifications: []
+source: FR-REPORT-P25-08
+location: 第3章 3-3-3 PDF25ページ 左下 評価観点欄
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

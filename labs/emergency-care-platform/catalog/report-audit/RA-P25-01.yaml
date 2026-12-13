@@ -1,0 +1,18 @@
+id: RA-P25-01
+title: 評価観点とフィードバックの一覧
+pdfPage: 25
+order: 1
+part: 見出し・表の列
+kind: context
+excerpt: PF導入効果の評価観点と実証参加者からのフィードバック一覧
+interpretation: 評価観点、消防機関(救急隊)、医療機関の列を分け、上段の時間短縮と下段の情報の質・量を保持する。
+relatedSpecifications: []
+source: FR-REPORT-P25-01
+location: 第3章 3-3-3 PDF25ページ 見出し・表の列
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

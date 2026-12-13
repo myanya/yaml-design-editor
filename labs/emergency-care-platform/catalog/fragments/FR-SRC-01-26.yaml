@@ -5,5 +5,5 @@ pdfPage: 26
 printedPage: '26'
 location: SRC-01 PDF 26ページ 実証準備・実績・データ分析
 disposition: reference
-review: inventory
-reason: 実証の背景・結果・意見と将来案。現行の必須仕様へ自動昇格させない。細目の読み合わせを継続する。
+review: reviewed
+reason: DEC-38でPDF26ページの8項目を画像・本文で初回照合。測定条件・観察・提案と現在の充足を区別。測定値は公表値だけを保持する。

@@ -26,6 +26,7 @@ steps:
     - FA-P01-17
     - GA-P04-02
     - RA-P20-08
+    - RA-P25-28
 - id: CHECK-AC-002
   title: 取り下げの表記保留から対応操作と未実施計画を辿る
   source: assurance/tests/suites/action-contracts.yaml

@@ -1,0 +1,21 @@
+id: RA-P30-12
+title: 登録後修正機能の希望
+pdfPage: 30
+order: 12
+part: 消防・PF仕様 第1項 前半
+kind: future
+excerpt: PF登録済患者情報の修正機能があると良い
+interpretation: 修正禁止・電話訂正の現行仕様と比較する未採用案。既存条件は維持する。
+relatedSpecifications:
+- SPEC-R152
+- SPEC-R153
+source: FR-REPORT-P30-12
+location: 第3章 3-3-3 PDF30ページ 消防・PF仕様 第1項 前半
+disposition: future
+specifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

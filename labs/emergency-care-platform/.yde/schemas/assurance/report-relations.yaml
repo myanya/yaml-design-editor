@@ -15,3 +15,10 @@ relations:
   - report-audit
   target:
   - specification
+- name: report-measurement-audit
+  label: 測定値の出典と解釈
+  inverseLabel: 公表された測定値
+  source:
+  - report-measurement
+  target:
+  - report-audit

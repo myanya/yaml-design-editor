@@ -1,0 +1,21 @@
+id: RA-P30-13
+title: 1日1回程度のログイン負荷への意見
+pdfPage: 30
+order: 13
+part: 消防・PF仕様 第1項 後半
+kind: future
+excerpt: ログイン作業は必要になるかもしれないが、1日1回程度であればそれほど負荷も大きくないと思う
+interpretation: 個別の仮定付き意見。「無操作24時間後」の現行条件と別であり、1日1回のログイン強制や認証省略の合意にはしない。
+relatedSpecifications:
+- SPEC-R21
+- SPEC-R158
+source: FR-REPORT-P30-13
+location: 第3章 3-3-3 PDF30ページ 消防・PF仕様 第1項 後半
+disposition: future
+specifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

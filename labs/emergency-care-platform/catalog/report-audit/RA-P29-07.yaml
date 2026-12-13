@@ -1,0 +1,18 @@
+id: RA-P29-07
+title: 病院収容所要時間の平均注記
+pdfPage: 29
+order: 7
+part: 右下グラフ
+kind: observation
+excerpt: 病院収容所要時間／実証期間前よりやや減少傾向／平均45.27分
+interpretation: 図中の平均注記。平均線を性能目標や閾値へ読み替えず、日別の分散・信頼区間・欠測を補完しない。
+relatedSpecifications: []
+source: FR-REPORT-P29-07
+location: 第3章 3-3-3 PDF29ページ 右下グラフ
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

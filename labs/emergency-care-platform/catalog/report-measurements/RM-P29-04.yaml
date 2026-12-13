@@ -1,0 +1,15 @@
+id: RM-P29-04
+title: 病院収容所要時間・横軸は令和7年1〜2月（平均の対象期間は未記載）
+pdfPage: 29
+order: 4
+audit: RA-P29-07
+metric: 病院収容所要時間
+valueText: '45.27'
+unit: 分
+kind: chart-average
+period: 横軸は令和7年1〜2月（平均の対象期間は未記載）
+population: 対象医療機関の限定・対象件数は本図に未記載
+statistic: グラフに記載された平均
+basis: not-stated
+dataSource: 29ページの各グラフの黒い線と平均注記。日別値の表は非掲載。
+limitations: 平均の対象期間・対象数・重み付け・欠測/除外条件は未記載。月次値と混同しない。折れ線や軸文字から日別の原値を復元しない。

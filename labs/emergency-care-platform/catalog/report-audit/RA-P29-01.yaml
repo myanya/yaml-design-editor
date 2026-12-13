@@ -1,0 +1,18 @@
+id: RA-P29-01
+title: 日次比較の4図
+pdfPage: 29
+order: 1
+part: 見出し・2行2列のグラフ
+kind: context
+excerpt: 各指標集計結果(日次比較)
+interpretation: グラフは架電・選定・現場滞在・病院収容の4つ。上段本文にある受入照会回数の独立グラフは本頁にはない。
+relatedSpecifications: []
+source: FR-REPORT-P29-01
+location: 第3章 3-3-3 PDF29ページ 見出し・2行2列のグラフ
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

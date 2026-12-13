@@ -1,0 +1,20 @@
+id: RA-P30-11
+title: 一覧だけでも判断の参考になる意見
+pdfPage: 30
+order: 11
+part: 医療機関・情報の質 第2項
+kind: observation
+excerpt: 一覧画面上の情報だけでも「受入可否」判断の参考にはなる
+interpretation: 一覧が参考になるという意見。詳細確認・電話合意の不要化ではない。
+relatedSpecifications:
+- SPEC-R110
+- SPEC-R154
+source: FR-REPORT-P30-11
+location: 第3章 3-3-3 PDF30ページ 医療機関・情報の質 第2項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

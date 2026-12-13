@@ -1,0 +1,51 @@
+id: report-effect-measurements
+name: 公表値55件と期間・集団・集計条件
+description: 報告書23〜30ページの115項目と公表値55件。過去の調査工程・観察・未採用案、割合の分母、月次と日次平均、役割別の意見を区別。31〜42ページは継続中。
+rows:
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+columns:
+- label: PDFページ
+  path: pdfPage
+  schemaId: report-measurement
+- label: 出典の監査項目
+  path: audit
+  schemaId: report-measurement
+- label: 指標・回答区分
+  path: metric
+  schemaId: report-measurement
+- label: 公表された原値
+  path: valueText
+  schemaId: report-measurement
+- label: 単位
+  path: unit
+  schemaId: report-measurement
+- label: 測定値の種類
+  path: kind
+  schemaId: report-measurement
+- label: 対象期間と未記載条件
+  path: period
+  schemaId: report-measurement
+- label: 対象集団と未記載条件
+  path: population
+  schemaId: report-measurement
+- label: 統計量の説明
+  path: statistic
+  schemaId: report-measurement
+- label: 分母・母数の根拠
+  path: basis
+  schemaId: report-measurement
+- label: 分子の件数
+  path: numerator
+  schemaId: report-measurement
+- label: 分母の件数
+  path: denominator
+  schemaId: report-measurement
+- label: 集計資料・出所
+  path: dataSource
+  schemaId: report-measurement
+- label: 限定・未記載・転用しない範囲
+  path: limitations
+  schemaId: report-measurement

@@ -1,0 +1,15 @@
+id: RM-P27-04
+title: 参加医療機関への搬送のうちPF登録なし・実証期間中（令和7年2月、開始2/3は29ページ本文）
+pdfPage: 27
+order: 4
+audit: RA-P27-06
+metric: 参加医療機関への搬送のうちPF登録なし
+valueText: '568'
+unit: 件
+kind: count
+period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+population: 参加医療機関への搬送のうちPF登録なし
+statistic: 掲載件数
+basis: not-applicable
+dataSource: 消防機関からの受領データ（図の差分区画）
+limitations: 各段階の件数。全搬送・参加医療機関への搬送・PF登録・確定登録を区別。個票の突合方法や除外条件は本頁に未記載。

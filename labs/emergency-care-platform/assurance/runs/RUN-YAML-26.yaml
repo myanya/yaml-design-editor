@@ -1,0 +1,11 @@
+id: RUN-YAML-26
+title: 報告書の効果測定115項目・公表値55件の取り込み後の全件検証
+recordedAt: '2026-12-13T22:43:39'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261212.2-dirty | commit: 7fe36aa0'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 02237f37d7b96221d2841d47b0a3c3e47fbc99fc5f819b523766b21caa01a4f5
+evidence: assurance/evidence/yaml-tests-26.json
+command: 既存scripts/run_checks.pyのRunner/suite/probesを作業用full_check.pyから最大4個の独立コピーで実行。本体Web検査の間は次のCLI呼出を待機する。原本5種・全生成出力・CLI配布物SHA-256・CLI版が同じこの作業内の成功記録だけを再利用し、全手順ID・比較数を照合してpolicy順に集約。負例は1件ずつ独立実行。通常の全件再実行はREADMEのコマンドを参照。
+scope: 全25スイート504手順と検証器の負例5件。報告書23〜30ページを画像・本文で照合し、115項目（事業記録18・観察58・将来21・目的1・参考17）と公表値55件を記録（DEC-38）。割合の分母・対象集団・期間・単位、未記載条件、月次/日次平均、役割別の意見を保持。現行への採用対応と新規末端仕様なし。156判定（充足18・部分21・未充足90・保留12・未評価15）・39実行状態・84未実施計画、25差異171対応、26操作13閲覧245対応、原資料・業務モデル・既存仕様全文を維持。実行済み39件の参照証跡だけを更新。GUI個別クリック・実証データの再解析・因果効果の証明・実運用の効果測定は含まない。31〜42ページ・仕様書案の残る照合と3目標の全体受入は継続中。SDK要望UX-411/412とUX-389の追記は未実装。

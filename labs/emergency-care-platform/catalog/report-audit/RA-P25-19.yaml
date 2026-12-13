@@ -1,0 +1,20 @@
+id: RA-P25-19
+title: 画像による正確な情報共有の実感
+pdfPage: 25
+order: 19
+part: 消防・情報の質 緑字「シ」第1項
+kind: observation
+excerpt: 文字、数値、特に画像(外傷、皮膚色、血液量等)によって正確な情報共有ができていると感じる
+interpretation: 主観的な有用性。具体例は説明として保持し、患者データや診断規則を作らない。
+relatedSpecifications:
+- SPEC-R107
+- SPEC-R108
+source: FR-REPORT-P25-19
+location: 第3章 3-3-3 PDF25ページ 消防・情報の質 緑字「シ」第1項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

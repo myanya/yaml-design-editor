@@ -1,0 +1,20 @@
+id: RA-P30-07
+title: バイタル・心電図の写真共有の実感
+pdfPage: 30
+order: 7
+part: 消防・情報の質 第1項
+kind: observation
+excerpt: バイタルサインや心電図波形などを写真で視覚的に分かりやすく共有でき、認識齟齬も減少
+interpretation: 画像の用途の例。心電図の解析機能や診断精度の要件を推定しない。
+relatedSpecifications:
+- SPEC-R107
+- SPEC-R108
+source: FR-REPORT-P30-07
+location: 第3章 3-3-3 PDF30ページ 消防・情報の質 第1項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

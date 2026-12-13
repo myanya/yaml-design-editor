@@ -1,0 +1,11 @@
+id: FR-REPORT-P30-14
+title: 重症事案での段階的な情報追記案
+source: SRC-01
+pdfPage: 30
+printedPage: '30'
+location: 第3章 3-3-3 PDF30ページ 消防・PF仕様 第2項
+disposition: future
+review: reviewed
+reason: 未採用の使い方の提案。既存の必須項目や登録後修正禁止を解除しない。
+excerpt: 重症患者(CPA等)／最低限の情報のみ登録しておき、その後情報を追記する
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

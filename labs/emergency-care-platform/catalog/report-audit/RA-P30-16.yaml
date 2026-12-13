@@ -1,0 +1,20 @@
+id: RA-P30-16
+title: 端末付近での確認と回答の負荷
+pdfPage: 30
+order: 16
+part: 医療機関・PF仕様 第2項
+kind: observation
+excerpt: 医師又は看護師が実証用端末の近くに常駐して患者情報の確認が必要であり、回答は難しいと思う
+interpretation: 原運用への意見。常駐義務を追加せず、自主回答が必須でない条件と比較する。
+relatedSpecifications:
+- SPEC-R08
+- SPEC-R154
+source: FR-REPORT-P30-16
+location: 第3章 3-3-3 PDF30ページ 医療機関・PF仕様 第2項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

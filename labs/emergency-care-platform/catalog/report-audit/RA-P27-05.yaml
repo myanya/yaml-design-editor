@@ -1,0 +1,18 @@
+id: RA-P27-05
+title: 実証参加医療機関への搬送
+pdfPage: 27
+order: 5
+part: 2段目下の緑の区画
+kind: observation
+excerpt: 実証に参加している医療機関への搬送／2,867件(86.75%)
+interpretation: 段階の分母は全搬送3,305件。参加医療機関への搬送のうちPF登録の有無を次段で分ける。
+relatedSpecifications: []
+source: FR-REPORT-P27-05
+location: 第3章 3-3-3 PDF27ページ 2段目下の緑の区画
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

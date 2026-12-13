@@ -1,0 +1,18 @@
+id: RA-P28-07
+title: 病院収容所要時間の月次集計
+pdfPage: 28
+order: 7
+part: 表 病院収容所要時間の行
+kind: observation
+excerpt: 44.37分／43.24分／47.32分／45.77分
+interpretation: 月次の集計値。日次グラフの平均45.27分と同じ期間・対象・重み付けとは仮定しない。
+relatedSpecifications: []
+source: FR-REPORT-P28-07
+location: 第3章 3-3-3 PDF28ページ 表 病院収容所要時間の行
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

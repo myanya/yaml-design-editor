@@ -1,0 +1,20 @@
+id: RA-P25-14
+title: 新規患者の継続監視と自主回答の難しさ
+pdfPage: 25
+order: 14
+part: 医療機関・時間短縮 黒字「業」第3項
+kind: observation
+excerpt: 新規のPF登録患者を継続的に確認することは難しく、医療機関側から「受入可否」を回答することが難しい
+interpretation: 回答の運用課題。自主回答の任意性と比較し、常時監視の新しい必須要件にはしない。
+relatedSpecifications:
+- SPEC-R08
+- SPEC-R154
+source: FR-REPORT-P25-14
+location: 第3章 3-3-3 PDF25ページ 医療機関・時間短縮 黒字「業」第3項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

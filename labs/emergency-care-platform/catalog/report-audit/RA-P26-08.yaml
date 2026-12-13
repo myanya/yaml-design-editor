@@ -1,0 +1,18 @@
+id: RA-P26-08
+title: 個別Webアンケートの設計
+pdfPage: 26
+order: 8
+part: 定性 アンケート・個別の行
+kind: project
+excerpt: 機関単位ではなく個人単位でのフィードバックを広く収集／Webフォームによる簡易的なアンケート
+interpretation: 個人単位の簡易アンケート。機関数・搬送患者数を回答数の代わりにしない。
+relatedSpecifications: []
+source: FR-REPORT-P26-08
+location: 第3章 3-3-3 PDF26ページ 定性 アンケート・個別の行
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

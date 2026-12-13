@@ -1,0 +1,17 @@
+id: RM-P27-09
+title: 参加医療機関搬送／全搬送・実証期間中（令和7年2月、開始2/3は29ページ本文）
+pdfPage: 27
+order: 9
+audit: RA-P27-05
+metric: 参加医療機関搬送／全搬送
+valueText: '86.75'
+unit: '%'
+kind: ratio
+period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+population: 全搬送
+statistic: 掲載割合（原値を保持）
+basis: figure-counts
+dataSource: 27ページの段階区画・右側の矢印と件数
+limitations: 分子・分母は図の区画関係からの読み取り。再計算で原値を上書きせず、丸め方法や突合条件は推定しない。確定登録を実搬送完了や現在の仕様適合と同一視しない。
+numerator: RM-P27-03
+denominator: RM-P27-01

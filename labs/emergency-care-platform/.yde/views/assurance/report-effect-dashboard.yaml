@@ -1,0 +1,27 @@
+id: report-effect-dashboard
+name: 報告書の効果測定・現地意見の点検
+kind: dashboard
+default: false
+description: 報告書23〜30ページの115項目と公表値55件。過去の調査工程・観察・未採用案、割合の分母、月次と日次平均、役割別の意見を区別。31〜42ページは継続中。
+sections:
+- id: measurements
+  label: 公表値55件と集計条件
+  view: report-effect-measurements
+- id: ratios
+  label: 分母が異なる利用割合10件
+  view: report-effect-ratios
+- id: process
+  label: 過去の調査・報告工程
+  view: report-effect-process
+- id: observations
+  label: 観察結果と役割別の実感・課題
+  view: report-effect-observations
+- id: future
+  label: 未採用の改善・連携案
+  view: report-effect-future
+- id: comparisons
+  label: 比較先の現在の判定（採用とは別）
+  view: report-effect-comparisons
+- id: audits
+  label: 23〜30ページの全115項目
+  view: report-effect-audits

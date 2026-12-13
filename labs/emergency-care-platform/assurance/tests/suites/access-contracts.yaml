@@ -39,6 +39,8 @@ steps:
     - RA-P04-07
     - RA-P04-09
     - RA-P04-12
+    - RA-P25-18
+    - RA-P30-13
 - id: CHECK-AU-002
   title: 状態別の入口とホームを既存の代替一覧へ対応づける
   source: assurance/tests/suites/access-contracts.yaml

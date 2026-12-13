@@ -1,0 +1,11 @@
+id: FR-REPORT-P24-15
+title: 消防指令システムからの入電情報連携案
+source: SRC-01
+pdfPage: 24
+printedPage: '24'
+location: 第3章 3-3-3 PDF24ページ 右中段左 緑点線枠「将来」
+disposition: future
+review: reviewed
+reason: 図では消防指令システムを介する案。項目・方向の詳細・同意・通信方式は未指定。
+excerpt: 入電情報をプラットフォームに連携
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

@@ -1,0 +1,11 @@
+id: FR-REPORT-P29-01
+title: 日次比較の4図
+source: SRC-01
+pdfPage: 29
+printedPage: '29'
+location: 第3章 3-3-3 PDF29ページ 見出し・2行2列のグラフ
+disposition: reference
+review: reviewed
+reason: グラフは架電・選定・現場滞在・病院収容の4つ。上段本文にある受入照会回数の独立グラフは本頁にはない。
+excerpt: 各指標集計結果(日次比較)
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

@@ -1,0 +1,344 @@
+id: report-measurement
+name: 報告書の公表値と集計条件
+kind: document
+match: catalog/report-measurements/*.yaml
+filePattern: catalog/report-measurements/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: report-measurement
+    defines: true
+  fields:
+  - key: id
+    label: 測定値ID
+    type: id
+    required: true
+    pattern: RM-P[0-9]{2}-[0-9]{2}
+  - key: title
+    label: 名称
+    type: line
+    required: true
+    role: title
+  - key: pdfPage
+    label: PDFページ
+    type: int
+    required: true
+  - key: order
+    label: ページ内の値の順序
+    type: int
+    required: true
+  - key: audit
+    label: 出典の監査項目
+    type: ref
+    required: true
+    idPatterns:
+    - RA-P*
+    relation: report-measurement-audit
+  - key: metric
+    label: 指標・回答区分
+    type: line
+    required: true
+  - key: valueText
+    label: 公表された原値
+    type: line
+    required: true
+  - key: unit
+    label: 単位
+    type: enum
+    required: true
+    values:
+    - value: 件
+      label: 件
+    - value: '%'
+      label: '%'
+    - value: 分
+      label: 分
+    - value: 回
+      label: 回
+  - key: kind
+    label: 測定値の種類
+    type: enum
+    required: true
+    values:
+    - value: count
+      label: 掲載件数
+    - value: ratio
+      label: 掲載割合
+    - value: monthly
+      label: 月次集計値
+    - value: chart-average
+      label: 日次グラフの平均注記
+  - key: period
+    label: 対象期間と未記載条件
+    type: line
+    required: true
+  - key: population
+    label: 対象集団と未記載条件
+    type: line
+    required: true
+  - key: statistic
+    label: 統計量の説明
+    type: line
+    required: true
+  - key: basis
+    label: 分母・母数の根拠
+    type: enum
+    required: true
+    values:
+    - value: figure-counts
+      label: 図の件数と区画関係
+    - value: not-stated
+      label: 母数・集計条件は未記載
+    - value: not-applicable
+      label: 件数の原値（割合ではない）
+  - key: numerator
+    label: 分子の件数
+    type: ref
+    idPatterns:
+    - RM-P*
+  - key: denominator
+    label: 分母の件数
+    type: ref
+    idPatterns:
+    - RM-P*
+  - key: dataSource
+    label: 集計資料・出所
+    type: text
+    required: true
+  - key: limitations
+    label: 限定・未記載・転用しない範囲
+    type: text
+    required: true
+constraints:
+- id: measurement-audit-page
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  - edge:
+      via: audit
+  - node:
+      entity: report-audit
+      bind: a
+  level: error
+  message: 測定値のページと観察の監査項目を一致させてください。
+  check:
+  - eq:
+    - of: m
+      path: pdfPage
+    - of: a
+      path: pdfPage
+  - eq:
+    - of: a
+      path: kind
+    - observation
+- id: measurement-required-numerator
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 図の件数による割合には分子・分母の件数参照が必要です。
+  where:
+  - of: m
+    path: basis
+    equals: figure-counts
+  - of: m
+    path: numerator
+    empty: true
+  expect: absent
+- id: measurement-no-inferred-numerator
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 母数が未記載の測定値へ件数参照を補完しないでください。
+  where:
+  - of: m
+    path: basis
+    notEquals: figure-counts
+  - of: m
+    path: numerator
+    empty: false
+  expect: absent
+- id: measurement-count-target-numerator
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  - edge:
+      via: numerator
+  - node:
+      entity: report-measurement
+      bind: n
+  level: error
+  message: 割合の分子・分母は同じページの掲載件数を参照してください。
+  check:
+  - eq:
+    - of: n
+      path: kind
+    - count
+  - eq:
+    - of: n
+      path: unit
+    - 件
+  - eq:
+    - of: m
+      path: pdfPage
+    - of: n
+      path: pdfPage
+- id: measurement-required-denominator
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 図の件数による割合には分子・分母の件数参照が必要です。
+  where:
+  - of: m
+    path: basis
+    equals: figure-counts
+  - of: m
+    path: denominator
+    empty: true
+  expect: absent
+- id: measurement-no-inferred-denominator
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 母数が未記載の測定値へ件数参照を補完しないでください。
+  where:
+  - of: m
+    path: basis
+    notEquals: figure-counts
+  - of: m
+    path: denominator
+    empty: false
+  expect: absent
+- id: measurement-count-target-denominator
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  - edge:
+      via: denominator
+  - node:
+      entity: report-measurement
+      bind: n
+  level: error
+  message: 割合の分子・分母は同じページの掲載件数を参照してください。
+  check:
+  - eq:
+    - of: n
+      path: kind
+    - count
+  - eq:
+    - of: n
+      path: unit
+    - 件
+  - eq:
+    - of: m
+      path: pdfPage
+    - of: n
+      path: pdfPage
+- id: measurement-ratio-basis
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 図の件数の参照は割合だけに指定してください。
+  where:
+  - of: m
+    path: basis
+    equals: figure-counts
+  check:
+  - eq:
+    - of: m
+      path: kind
+    - ratio
+- id: measurement-unit-count
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 測定値の種類と単位を一致させてください。
+  where:
+  - of: m
+    path: kind
+    equals: count
+  check:
+  - eq:
+    - of: m
+      path: unit
+    - 件
+- id: measurement-unit-ratio
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 測定値の種類と単位を一致させてください。
+  where:
+  - of: m
+    path: kind
+    equals: ratio
+  check:
+  - eq:
+    - of: m
+      path: unit
+    - '%'
+- id: measurement-unit-chart-average
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 測定値の種類と単位を一致させてください。
+  where:
+  - of: m
+    path: kind
+    equals: chart-average
+  check:
+  - eq:
+    - of: m
+      path: unit
+    - 分
+- id: measurement-monthly-unit
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 月次集計は時間の分と照会回数の回を区別してください。
+  where:
+  - of: m
+    path: kind
+    equals: monthly
+  check:
+  - oneOf:
+    - of: m
+      path: unit
+    - - 分
+      - 回
+- id: measurement-count-basis
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  level: error
+  message: 掲載件数の原値は割合の分母・母数未記載と区別してください。
+  where:
+  - of: m
+    path: kind
+    equals: count
+  check:
+  - eq:
+    - of: m
+      path: basis
+    - not-applicable

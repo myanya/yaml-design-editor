@@ -1,0 +1,18 @@
+id: RA-P23-06
+title: 県の定例会議・報告会
+pdfPage: 23
+order: 6
+part: 静岡県庁様のレーン
+kind: project
+excerpt: 運用定例会議／中間報告会／最終報告会
+interpretation: 県の参加工程。報告書作成を県の単独作業と推定しない。
+relatedSpecifications: []
+source: FR-REPORT-P23-06
+location: 第3章 3-3-3 PDF23ページ 静岡県庁様のレーン
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

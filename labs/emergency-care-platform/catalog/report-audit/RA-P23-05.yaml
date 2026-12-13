@@ -1,0 +1,18 @@
+id: RA-P23-05
+title: 市・消防の評価データ整理と提供
+pdfPage: 23
+order: 5
+part: 浜松市・浜松市消防局・湖西市・湖西市消防本部のレーン
+kind: project
+excerpt: 実証評価用データの整理・提供
+interpretation: 市・消防のレーンには実証、定例会議、アンケート・ヒアリング回答、端末返送、中間・最終報告会と評価用データの整理・提供がある。医療機関のレーンへデータ提供の担当を移さない。
+relatedSpecifications: []
+source: FR-REPORT-P23-05
+location: 第3章 3-3-3 PDF23ページ 浜松市・浜松市消防局・湖西市・湖西市消防本部のレーン
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

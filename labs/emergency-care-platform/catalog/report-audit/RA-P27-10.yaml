@@ -1,0 +1,18 @@
+id: RA-P27-10
+title: 件数の出所を分ける括弧
+pdfPage: 27
+order: 10
+part: 図下の2本の括弧
+kind: context
+excerpt: 消防機関からの受領データより集計／PF登録データより集計
+interpretation: 左の括弧は全搬送・参加医療機関への搬送・PF患者登録、右は受入確定登録を指す。全段階をPFデータだけの集計に読み替えない。
+relatedSpecifications: []
+source: FR-REPORT-P27-10
+location: 第3章 3-3-3 PDF27ページ 図下の2本の括弧
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

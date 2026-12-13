@@ -1,0 +1,22 @@
+id: RA-P25-22
+title: 受入判断項目の追加検討
+pdfPage: 25
+order: 22
+part: 消防・情報の質 黒字「シ」第1項
+kind: future
+excerpt: システム操作を複雑化させることなく／重症度、緊急度、かかりつけ医等／追加の検討
+interpretation: 複雑化を避ける条件付きの提案。新規入力欄や医学的な判定閾値を自動採用しない。
+relatedSpecifications:
+- SPEC-R19
+- SPEC-R78
+- SPEC-R81
+source: FR-REPORT-P25-22
+location: 第3章 3-3-3 PDF25ページ 消防・情報の質 黒字「シ」第1項
+disposition: future
+specifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

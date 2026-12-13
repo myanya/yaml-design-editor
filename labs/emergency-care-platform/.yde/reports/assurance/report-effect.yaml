@@ -1,0 +1,137 @@
+build:
+  comparisons:
+    $build:
+      acceptance:
+        $copy: values.受入条件
+      assessment:
+        $copy: values.評価
+      context:
+        $copy: values.報告書の監査項目
+      executed:
+        $copy: values.実行済み
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          out-of-scope: 対象外
+          partial: 部分充足
+          unassessed: 未評価
+          unfulfilled: 未充足
+          withheld: 保留
+      spec:
+        $copy: values.仕様
+    $each:
+      $view: report-effect-comparisons
+  rows:
+    $build:
+      decisions:
+        $build:
+          id:
+            $copy: .
+        $each: values.残る判断
+      disposition:
+        $map:
+          $copy: values.取り込みの処置
+        $using:
+          context: 目的・事業記録・観察・参考として保持
+          future: 将来案として保持（未採用）
+          mapped: 現行仕様へ対応（充足とは別）
+          unclear: 既知条件へ対応・詳細判断待ち
+      excerpt:
+        $copy: values.原文の抜粋
+      id:
+        $copy: id
+      interpretation:
+        $copy: values.解釈と処置理由
+      kind:
+        $map:
+          $copy: values.記載の種類
+        $using:
+          context: 見出し・記法・参考
+          current: 実証時の動作
+          future: 改善・将来の提案
+          objective: 事業の目的・期待効果
+          observation: 実証の観察・考察
+          project: 事業の実施記録
+      location:
+        $copy: values.資料内の位置
+      nextAction:
+        $copy: values.次の確認
+      order:
+        $copy: values.ページ内の監査番号
+      owner:
+        $copy: values.担当
+      part:
+        $copy: values.左右・表の欄・図注
+      pdfPage:
+        $copy: values.PDFページ
+      proposalGroup:
+        $build:
+          id:
+            $copy: .
+        $each: values.将来案の目録
+      relatedSpecifications:
+        $build:
+          id:
+            $copy: .
+        $each: values.比較する仕様（採用・充足の根拠ではない）
+      source:
+        $copy: values.報告書の出典
+      specifications:
+        $build:
+          id:
+            $copy: .
+        $each: values.対応する現行の末端仕様
+      title:
+        $copy: title
+    $each:
+      $view: report-effect-audits
+  measurements:
+    $each:
+      $view: report-effect-measurements
+    $build:
+      id:
+        $copy: id
+      metric:
+        $copy: values.指標・回答区分
+      audit:
+        $copy: values.出典の監査項目
+      value:
+        $copy: values.公表された原値
+      unit:
+        $copy: values.単位
+      period:
+        $copy: values.対象期間と未記載条件
+      population:
+        $copy: values.対象集団と未記載条件
+      statistic:
+        $copy: values.統計量の説明
+      dataSource:
+        $copy: values.集計資料・出所
+      limitations:
+        $copy: values.限定・未記載・転用しない範囲
+  ratios:
+    $each:
+      $view: report-effect-ratios
+    $build:
+      id:
+        $copy: values.測定値ID
+      metric:
+        $copy: values.指標・回答区分
+      value:
+        $copy: values.公表された原値
+      numerator:
+        $copy: values.分子の件数
+      denominator:
+        $copy: values.分母の件数
+      denominatorTitle:
+        $copy: values.分母の名称
+      denominatorValue:
+        $copy: values.分母の原値
+      audit:
+        $copy: values.出典の監査項目
+id: report-effect-report
+name: 報告書の効果測定・現地意見の照合
+output: output/report-effect.md
+template: report-effect.md

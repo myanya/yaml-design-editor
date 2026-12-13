@@ -1,0 +1,18 @@
+id: RA-P26-01
+title: 定量・定性評価の調査設計
+pdfPage: 26
+order: 1
+part: 見出しと表の構造
+kind: context
+excerpt: 実証評価のための定量・定性評価に必要な調査内容と調査方法
+interpretation: 定量2系統と定性3系統を、方法・対象・回答単位ごとに区別する。
+relatedSpecifications: []
+source: FR-REPORT-P26-01
+location: 第3章 3-3-3 PDF26ページ 見出しと表の構造
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

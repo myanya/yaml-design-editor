@@ -1,0 +1,15 @@
+id: RM-P27-07
+title: 受入確定登録あり・実証期間中（令和7年2月、開始2/3は29ページ本文）
+pdfPage: 27
+order: 7
+audit: RA-P27-09
+metric: 受入確定登録あり
+valueText: 2,041
+unit: 件
+kind: count
+period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+population: 受入確定登録あり
+statistic: 掲載件数
+basis: not-applicable
+dataSource: PF登録データ
+limitations: 各段階の件数。全搬送・参加医療機関への搬送・PF登録・確定登録を区別。個票の突合方法や除外条件は本頁に未記載。

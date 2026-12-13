@@ -1,0 +1,19 @@
+id: RA-P27-02
+title: 登録と確定の段階的実績
+pdfPage: 27
+order: 2
+part: 上段本文
+kind: observation
+excerpt: 全搬送件数3,305件／2,867件が実証参加医療機関への搬送／2,299件がプラットフォームに患者登録／2,041件の患者に対して「受入確定登録」
+interpretation: 過去の利用実績。現在の業務データ・テスト件数・同時接続数・容量の合格条件にはしない。
+relatedSpecifications:
+- SPEC-R53
+source: FR-REPORT-P27-02
+location: 第3章 3-3-3 PDF27ページ 上段本文
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

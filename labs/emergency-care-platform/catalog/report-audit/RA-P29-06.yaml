@@ -1,0 +1,18 @@
+id: RA-P29-06
+title: 現場滞在時間の平均注記
+pdfPage: 29
+order: 6
+part: 左下グラフ
+kind: observation
+excerpt: 現場滞在時間／実証期間前よりやや減少傾向／平均20.55分
+interpretation: 図中の平均注記。日別値を復元して再計算した値ではなく、実証月だけの平均と断定しない。
+relatedSpecifications: []
+source: FR-REPORT-P29-06
+location: 第3章 3-3-3 PDF29ページ 左下グラフ
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

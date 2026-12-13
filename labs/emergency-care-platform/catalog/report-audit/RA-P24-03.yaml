@@ -1,0 +1,18 @@
+id: RA-P24-03
+title: 架電時間の月別再掲
+pdfPage: 24
+order: 3
+part: 左上定量表 1回あたりの架電時間の行
+kind: observation
+excerpt: 令和6年 1月 2月／令和7年 1月 2月／2.73 2.77 2.76 2.84／単位は全て[分]
+interpretation: 月・年の対応と小数表記を保持。28ページの同じ指標との再掲関係を示すが、日次グラフの平均2.70分へ置き換えない。
+relatedSpecifications: []
+source: FR-REPORT-P24-03
+location: 第3章 3-3-3 PDF24ページ 左上定量表 1回あたりの架電時間の行
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

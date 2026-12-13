@@ -1,0 +1,18 @@
+id: RA-P28-05
+title: 搬送先選定所要時間の月次集計
+pdfPage: 28
+order: 5
+part: 表 搬送先選定所要時間の行
+kind: observation
+excerpt: 6.12分／5.91分／7.46分／6.14分
+interpretation: 原値・小数桁・月順を保持。架電時間×照会回数の独自計算で置き換えない。
+relatedSpecifications: []
+source: FR-REPORT-P28-05
+location: 第3章 3-3-3 PDF28ページ 表 搬送先選定所要時間の行
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

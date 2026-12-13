@@ -1,0 +1,18 @@
+id: RA-P23-09
+title: 中間報告の材料整理
+pdfPage: 23
+order: 9
+part: 中間報告書作成に向く吹き出し
+kind: project
+excerpt: アンケート・ヒアリング結果、実証評価用データを整理し、中間報告書を作成
+interpretation: 複数種類の材料を整理する工程。利用者の実感と定量データを同一の測定値にしない。
+relatedSpecifications: []
+source: FR-REPORT-P23-09
+location: 第3章 3-3-3 PDF23ページ 中間報告書作成に向く吹き出し
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

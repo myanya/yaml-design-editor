@@ -262,6 +262,9 @@ steps:
     - section: 報告書の比較・将来案（採用ではない）
       refs:
       - RA-P04-11
+      - RA-P25-23
+      - RA-P30-12
+      - RA-P30-14
       - RA-P44-04
       - RA-P47-06
   project:

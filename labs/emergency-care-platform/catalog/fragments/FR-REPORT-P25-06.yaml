@@ -1,0 +1,11 @@
+id: FR-REPORT-P25-06
+title: 文字色と記号の凡例
+source: SRC-01
+pdfPage: 25
+printedPage: '25'
+location: 第3章 3-3-3 PDF25ページ 凡例右端と各項目の記号
+disposition: reference
+review: reviewed
+reason: 文字色は効果/改善、丸記号は業務/システム/ルール等という異なる分類軸。色のみから現行要求や充足を決めない。
+excerpt: 緑字：効果／黒字：要改善事項
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

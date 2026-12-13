@@ -1,0 +1,19 @@
+id: RA-P24-05
+title: 照会回数と入力負荷の実感
+pdfPage: 24
+order: 5
+part: 左上定性欄 第1項
+kind: observation
+excerpt: 受入照会が回数が多い事案では効果を実感できた／すぐ搬送先が決まる事案ではPF入力の手間も発生
+interpretation: 参加者の実感として、照会が多い場合の効果と、すぐ決まる場合の入力負荷・現場滞在延長の感覚を併記。どの事案でも短縮するという条件にはしない。
+relatedSpecifications:
+- SPEC-R81
+source: FR-REPORT-P24-05
+location: 第3章 3-3-3 PDF24ページ 左上定性欄 第1項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

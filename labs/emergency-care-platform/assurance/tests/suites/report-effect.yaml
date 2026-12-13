@@ -1,0 +1,1634 @@
+id: TEST-REPORT-EFFECT
+title: 報告書の効果測定・現地意見と現在の判定の区別
+description: 115項目・55値、分母参照・未記載・期間/単位・将来21案・判定維持、逆引きと7区画、一覧の再生成と8負例を検証。実証データの再解析・因果効果・GUI操作の確認は含まない。
+projection: assurance/projections/report-effect-result.yaml
+steps:
+- id: CHECK-RE-001
+  title: 115監査項目・55測定値と出典・参照の整合
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+- id: CHECK-RE-002
+  title: 用途別115項目と現行への採用対応0件
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - report-effect-audits
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P23-01
+    - RA-P23-02
+    - RA-P23-03
+    - RA-P23-04
+    - RA-P23-05
+    - RA-P23-06
+    - RA-P23-07
+    - RA-P23-08
+    - RA-P23-09
+    - RA-P23-10
+    - RA-P23-11
+    - RA-P23-12
+    - RA-P24-01
+    - RA-P24-02
+    - RA-P24-03
+    - RA-P24-04
+    - RA-P24-05
+    - RA-P24-06
+    - RA-P24-07
+    - RA-P24-08
+    - RA-P24-09
+    - RA-P24-10
+    - RA-P24-11
+    - RA-P24-12
+    - RA-P24-13
+    - RA-P24-14
+    - RA-P24-15
+    - RA-P24-16
+    - RA-P24-17
+    - RA-P24-18
+    - RA-P25-01
+    - RA-P25-02
+    - RA-P25-03
+    - RA-P25-04
+    - RA-P25-05
+    - RA-P25-06
+    - RA-P25-07
+    - RA-P25-08
+    - RA-P25-09
+    - RA-P25-10
+    - RA-P25-11
+    - RA-P25-12
+    - RA-P25-13
+    - RA-P25-14
+    - RA-P25-15
+    - RA-P25-16
+    - RA-P25-17
+    - RA-P25-18
+    - RA-P25-19
+    - RA-P25-20
+    - RA-P25-21
+    - RA-P25-22
+    - RA-P25-23
+    - RA-P25-24
+    - RA-P25-25
+    - RA-P25-26
+    - RA-P25-27
+    - RA-P25-28
+    - RA-P25-29
+    - RA-P25-30
+    - RA-P26-01
+    - RA-P26-02
+    - RA-P26-03
+    - RA-P26-04
+    - RA-P26-05
+    - RA-P26-06
+    - RA-P26-07
+    - RA-P26-08
+    - RA-P27-01
+    - RA-P27-02
+    - RA-P27-03
+    - RA-P27-04
+    - RA-P27-05
+    - RA-P27-06
+    - RA-P27-07
+    - RA-P27-08
+    - RA-P27-09
+    - RA-P27-10
+    - RA-P28-01
+    - RA-P28-02
+    - RA-P28-03
+    - RA-P28-04
+    - RA-P28-05
+    - RA-P28-06
+    - RA-P28-07
+    - RA-P28-08
+    - RA-P29-01
+    - RA-P29-02
+    - RA-P29-03
+    - RA-P29-04
+    - RA-P29-05
+    - RA-P29-06
+    - RA-P29-07
+    - RA-P30-01
+    - RA-P30-02
+    - RA-P30-03
+    - RA-P30-04
+    - RA-P30-05
+    - RA-P30-06
+    - RA-P30-07
+    - RA-P30-08
+    - RA-P30-09
+    - RA-P30-10
+    - RA-P30-11
+    - RA-P30-12
+    - RA-P30-13
+    - RA-P30-14
+    - RA-P30-15
+    - RA-P30-16
+    - RA-P30-17
+    - RA-P30-18
+    - RA-P30-19
+    - RA-P30-20
+    - RA-P30-21
+    - RA-P30-22
+  - title: projected/counts
+    path:
+    - projected
+    - counts
+    operator: unordered-equals
+    expected:
+    - value: context
+      count: 17
+    - value: project
+      count: 18
+    - value: observation
+      count: 58
+    - value: future
+      count: 21
+    - value: objective
+      count: 1
+  - title: projected/adoptions
+    path:
+    - projected
+    - adoptions
+    operator: each-equals
+    expected: '0'
+  project:
+    counts:
+      $group: current.rows
+      $by:
+        $copy: values.記載の種類
+      $build:
+        value:
+          $copy: key
+        count:
+          $value:
+            count:
+              path: items
+    adoptions:
+      $each: current.rows
+      $build:
+        $copy: values.現行仕様への対応数
+- id: CHECK-RE-003
+  title: 全55値の原表記・単位・期間・対象と未記載条件を保持
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - report-effect-measurements
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - id: RM-P24-01
+      audit: RA-P24-03
+      metric: 1回あたりの架電時間
+      value: '2.73'
+      unit: 分
+      period: 令和6年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-02
+      audit: RA-P24-03
+      metric: 1回あたりの架電時間
+      value: '2.77'
+      unit: 分
+      period: 令和6年2月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-03
+      audit: RA-P24-03
+      metric: 1回あたりの架電時間
+      value: '2.76'
+      unit: 分
+      period: 令和7年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-04
+      audit: RA-P24-03
+      metric: 1回あたりの架電時間
+      value: '2.84'
+      unit: 分
+      period: 令和7年2月（実証期間の表示）
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-05
+      audit: RA-P24-04
+      metric: 現場滞在時間
+      value: '19.46'
+      unit: 分
+      period: 令和6年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-06
+      audit: RA-P24-04
+      metric: 現場滞在時間
+      value: '19.16'
+      unit: 分
+      period: 令和6年2月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-07
+      audit: RA-P24-04
+      metric: 現場滞在時間
+      value: '21.98'
+      unit: 分
+      period: 令和7年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-08
+      audit: RA-P24-04
+      metric: 現場滞在時間
+      value: '21.42'
+      unit: 分
+      period: 令和7年2月（実証期間の表示）
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P24-09
+      audit: RA-P24-08
+      metric: 多くの場面で感じた
+      value: '17'
+      unit: '%'
+      period: 実証参加者の回答（本頁に回答期間の記載なし）
+      population: 消防/医療機関双方を含む回答者
+      statistic: 回答割合（末尾の約70は原報告の要約）
+      basis: not-stated
+    - id: RM-P24-10
+      audit: RA-P24-08
+      metric: 時々感じた
+      value: '53'
+      unit: '%'
+      period: 実証参加者の回答（本頁に回答期間の記載なし）
+      population: 消防/医療機関双方を含む回答者
+      statistic: 回答割合（末尾の約70は原報告の要約）
+      basis: not-stated
+    - id: RM-P24-11
+      audit: RA-P24-08
+      metric: どちらともいえない
+      value: '17'
+      unit: '%'
+      period: 実証参加者の回答（本頁に回答期間の記載なし）
+      population: 消防/医療機関双方を含む回答者
+      statistic: 回答割合（末尾の約70は原報告の要約）
+      basis: not-stated
+    - id: RM-P24-12
+      audit: RA-P24-08
+      metric: あまり感じなかった
+      value: '9'
+      unit: '%'
+      period: 実証参加者の回答（本頁に回答期間の記載なし）
+      population: 消防/医療機関双方を含む回答者
+      statistic: 回答割合（末尾の約70は原報告の要約）
+      basis: not-stated
+    - id: RM-P24-13
+      audit: RA-P24-08
+      metric: 全く感じなかった
+      value: '4'
+      unit: '%'
+      period: 実証参加者の回答（本頁に回答期間の記載なし）
+      population: 消防/医療機関双方を含む回答者
+      statistic: 回答割合（末尾の約70は原報告の要約）
+      basis: not-stated
+    - id: RM-P24-14
+      audit: RA-P24-08
+      metric: 有用性を実感した割合の要約
+      value: 約70
+      unit: '%'
+      period: 実証参加者の回答（本頁に回答期間の記載なし）
+      population: 消防/医療機関双方を含む回答者
+      statistic: 回答割合（末尾の約70は原報告の要約）
+      basis: not-stated
+    - id: RM-P27-01
+      audit: RA-P27-03
+      metric: 全搬送
+      value: 3,305
+      unit: 件
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 全搬送
+      statistic: 掲載件数
+      basis: not-applicable
+    - id: RM-P27-02
+      audit: RA-P27-04
+      metric: 実証不参加医療機関への搬送
+      value: '438'
+      unit: 件
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 実証不参加医療機関への搬送
+      statistic: 掲載件数
+      basis: not-applicable
+    - id: RM-P27-03
+      audit: RA-P27-05
+      metric: 実証参加医療機関への搬送
+      value: 2,867
+      unit: 件
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 実証参加医療機関への搬送
+      statistic: 掲載件数
+      basis: not-applicable
+    - id: RM-P27-04
+      audit: RA-P27-06
+      metric: 参加医療機関への搬送のうちPF登録なし
+      value: '568'
+      unit: 件
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 参加医療機関への搬送のうちPF登録なし
+      statistic: 掲載件数
+      basis: not-applicable
+    - id: RM-P27-05
+      audit: RA-P27-07
+      metric: PF登録あり
+      value: 2,299
+      unit: 件
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: PF登録あり
+      statistic: 掲載件数
+      basis: not-applicable
+    - id: RM-P27-06
+      audit: RA-P27-08
+      metric: PF登録のうち受入確定登録なし
+      value: '258'
+      unit: 件
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: PF登録のうち受入確定登録なし
+      statistic: 掲載件数
+      basis: not-applicable
+    - id: RM-P27-07
+      audit: RA-P27-09
+      metric: 受入確定登録あり
+      value: 2,041
+      unit: 件
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 受入確定登録あり
+      statistic: 掲載件数
+      basis: not-applicable
+    - id: RM-P27-08
+      audit: RA-P27-04
+      metric: 不参加医療機関搬送／全搬送（区画内）
+      value: '13.25'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 全搬送（区画内）
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-09
+      audit: RA-P27-05
+      metric: 参加医療機関搬送／全搬送
+      value: '86.75'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 全搬送
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-10
+      audit: RA-P27-06
+      metric: PF登録なし／参加医療機関搬送
+      value: '19.81'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 参加医療機関搬送
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-11
+      audit: RA-P27-07
+      metric: PF登録あり／参加医療機関搬送
+      value: '80.19'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 参加医療機関搬送
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-12
+      audit: RA-P27-08
+      metric: 受入確定登録なし／PF登録
+      value: '11.22'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: PF登録
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-13
+      audit: RA-P27-09
+      metric: 受入確定登録あり／PF登録
+      value: '88.78'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: PF登録
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-14
+      audit: RA-P27-04
+      metric: 不参加医療機関搬送／全搬送（右側）
+      value: '13.25'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 全搬送（右側）
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-15
+      audit: RA-P27-06
+      metric: PF登録なし／全搬送（右側）
+      value: '17.19'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 全搬送（右側）
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-16
+      audit: RA-P27-08
+      metric: 受入確定登録なし／全搬送（右側）
+      value: '7.80'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 全搬送（右側）
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P27-17
+      audit: RA-P27-09
+      metric: 受入確定登録あり／全搬送（右側）
+      value: '61.75'
+      unit: '%'
+      period: 実証期間中（令和7年2月、開始2/3は29ページ本文）
+      population: 全搬送（右側）
+      statistic: 掲載割合（原値を保持）
+      basis: figure-counts
+    - id: RM-P28-01
+      audit: RA-P28-03
+      metric: 1回あたりの架電時間
+      value: '2.73'
+      unit: 分
+      period: 令和6年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-02
+      audit: RA-P28-03
+      metric: 1回あたりの架電時間
+      value: '2.77'
+      unit: 分
+      period: 令和6年2月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-03
+      audit: RA-P28-03
+      metric: 1回あたりの架電時間
+      value: '2.76'
+      unit: 分
+      period: 令和7年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-04
+      audit: RA-P28-03
+      metric: 1回あたりの架電時間
+      value: '2.84'
+      unit: 分
+      period: 令和7年2月（実証期間の表示）
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-05
+      audit: RA-P28-04
+      metric: 受入照会回数
+      value: '1.88'
+      unit: 回
+      period: 令和6年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-06
+      audit: RA-P28-04
+      metric: 受入照会回数
+      value: '1.75'
+      unit: 回
+      period: 令和6年2月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-07
+      audit: RA-P28-04
+      metric: 受入照会回数
+      value: '2.08'
+      unit: 回
+      period: 令和7年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-08
+      audit: RA-P28-04
+      metric: 受入照会回数
+      value: '1.74'
+      unit: 回
+      period: 令和7年2月（実証期間の表示）
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-09
+      audit: RA-P28-05
+      metric: 搬送先選定所要時間
+      value: '6.12'
+      unit: 分
+      period: 令和6年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-10
+      audit: RA-P28-05
+      metric: 搬送先選定所要時間
+      value: '5.91'
+      unit: 分
+      period: 令和6年2月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-11
+      audit: RA-P28-05
+      metric: 搬送先選定所要時間
+      value: '7.46'
+      unit: 分
+      period: 令和7年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-12
+      audit: RA-P28-05
+      metric: 搬送先選定所要時間
+      value: '6.14'
+      unit: 分
+      period: 令和7年2月（実証期間の表示）
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-13
+      audit: RA-P28-06
+      metric: 現場滞在時間
+      value: '19.46'
+      unit: 分
+      period: 令和6年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-14
+      audit: RA-P28-06
+      metric: 現場滞在時間
+      value: '19.16'
+      unit: 分
+      period: 令和6年2月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-15
+      audit: RA-P28-06
+      metric: 現場滞在時間
+      value: '21.98'
+      unit: 分
+      period: 令和7年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-16
+      audit: RA-P28-06
+      metric: 現場滞在時間
+      value: '21.42'
+      unit: 分
+      period: 令和7年2月（実証期間の表示）
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-17
+      audit: RA-P28-07
+      metric: 病院収容所要時間
+      value: '44.37'
+      unit: 分
+      period: 令和6年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-18
+      audit: RA-P28-07
+      metric: 病院収容所要時間
+      value: '43.24'
+      unit: 分
+      period: 令和6年2月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-19
+      audit: RA-P28-07
+      metric: 病院収容所要時間
+      value: '47.32'
+      unit: 分
+      period: 令和7年1月
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P28-20
+      audit: RA-P28-07
+      metric: 病院収容所要時間
+      value: '45.77'
+      unit: 分
+      period: 令和7年2月（実証期間の表示）
+      population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+      statistic: 集計値（算出方法未記載）
+      basis: not-stated
+    - id: RM-P29-01
+      audit: RA-P29-04
+      metric: 1回あたりの架電時間
+      value: '2.70'
+      unit: 分
+      period: 横軸は令和7年1〜2月（平均の対象期間は未記載）
+      population: 実証参加あり医療機関のみ（本グラフの題名に明記）
+      statistic: グラフに記載された平均
+      basis: not-stated
+    - id: RM-P29-02
+      audit: RA-P29-05
+      metric: 搬送先選定所要時間
+      value: '6.46'
+      unit: 分
+      period: 横軸は令和7年1〜2月（平均の対象期間は未記載）
+      population: 対象医療機関の限定・対象件数は本図に未記載
+      statistic: グラフに記載された平均
+      basis: not-stated
+    - id: RM-P29-03
+      audit: RA-P29-06
+      metric: 現場滞在時間
+      value: '20.55'
+      unit: 分
+      period: 横軸は令和7年1〜2月（平均の対象期間は未記載）
+      population: 対象医療機関の限定・対象件数は本図に未記載
+      statistic: グラフに記載された平均
+      basis: not-stated
+    - id: RM-P29-04
+      audit: RA-P29-07
+      metric: 病院収容所要時間
+      value: '45.27'
+      unit: 分
+      period: 横軸は令和7年1〜2月（平均の対象期間は未記載）
+      population: 対象医療機関の限定・対象件数は本図に未記載
+      statistic: グラフに記載された平均
+      basis: not-stated
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        audit:
+          $copy: values.出典の監査項目
+        metric:
+          $copy: values.指標・回答区分
+        value:
+          $copy: values.公表された原値
+        unit:
+          $copy: values.単位
+        period:
+          $copy: values.対象期間と未記載条件
+        population:
+          $copy: values.対象集団と未記載条件
+        statistic:
+          $copy: values.統計量の説明
+        basis:
+          $copy: values.分母・母数の根拠
+- id: CHECK-RE-004
+  title: 段階割合と全搬送割合10件の分子・分母を混同しない
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - report-effect-ratios
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - id: RM-P27-08
+      value: '13.25'
+      numerator: RM-P27-02
+      denominator: RM-P27-01
+      denominatorValue: 3,305
+    - id: RM-P27-09
+      value: '86.75'
+      numerator: RM-P27-03
+      denominator: RM-P27-01
+      denominatorValue: 3,305
+    - id: RM-P27-10
+      value: '19.81'
+      numerator: RM-P27-04
+      denominator: RM-P27-03
+      denominatorValue: 2,867
+    - id: RM-P27-11
+      value: '80.19'
+      numerator: RM-P27-05
+      denominator: RM-P27-03
+      denominatorValue: 2,867
+    - id: RM-P27-12
+      value: '11.22'
+      numerator: RM-P27-06
+      denominator: RM-P27-05
+      denominatorValue: 2,299
+    - id: RM-P27-13
+      value: '88.78'
+      numerator: RM-P27-07
+      denominator: RM-P27-05
+      denominatorValue: 2,299
+    - id: RM-P27-14
+      value: '13.25'
+      numerator: RM-P27-02
+      denominator: RM-P27-01
+      denominatorValue: 3,305
+    - id: RM-P27-15
+      value: '17.19'
+      numerator: RM-P27-04
+      denominator: RM-P27-01
+      denominatorValue: 3,305
+    - id: RM-P27-16
+      value: '7.80'
+      numerator: RM-P27-06
+      denominator: RM-P27-01
+      denominatorValue: 3,305
+    - id: RM-P27-17
+      value: '61.75'
+      numerator: RM-P27-07
+      denominator: RM-P27-01
+      denominatorValue: 3,305
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        value:
+          $copy: values.公表された原値
+        numerator:
+          $copy: values.分子の件数
+        denominator:
+          $copy: values.分母の件数
+        denominatorValue:
+          $copy: values.分母の原値
+- id: CHECK-RE-005
+  title: 未採用21案は評価対象外の将来目録に結ぶ
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - report-effect-future
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - id: RA-P24-11
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P24-12
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P24-15
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P24-16
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P24-17
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P24-18
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-03
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-04
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-05
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-17
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-22
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-24
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-26
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-27
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-28
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P25-29
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P30-09
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P30-12
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P30-13
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P30-14
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+    - id: RA-P30-22
+      group: SPEC-FUTURE-01
+      evaluation: false
+      baseline: future
+      adoptions: '0'
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        group:
+          $copy: values.将来案の目録ID
+        evaluation:
+          $copy: values.目録の評価対象
+        baseline:
+          $copy: values.目録の区分
+        adoptions:
+          $copy: values.現行仕様への対応数
+- id: CHECK-RE-006
+  title: 過去の調査・報告18項目を現在の実施済みから分ける
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - report-effect-process
+  checks:
+  - title: current/ids
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - RA-P23-02
+    - RA-P23-03
+    - RA-P23-04
+    - RA-P23-05
+    - RA-P23-06
+    - RA-P23-07
+    - RA-P23-08
+    - RA-P23-09
+    - RA-P23-10
+    - RA-P23-11
+    - RA-P23-12
+    - RA-P26-02
+    - RA-P26-03
+    - RA-P26-04
+    - RA-P26-05
+    - RA-P26-06
+    - RA-P26-07
+    - RA-P26-08
+- id: CHECK-RE-007
+  title: 観察・案の比較先の現在の判定と実行状態を維持
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - report-effect-comparisons
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - audit: RA-P24-05
+      spec: SPEC-R81
+      result: unassessed
+      executed: false
+    - audit: RA-P24-06
+      spec: SPEC-R08
+      result: fulfilled
+      executed: true
+    - audit: RA-P24-06
+      spec: SPEC-R154
+      result: unfulfilled
+      executed: false
+    - audit: RA-P24-07
+      spec: SPEC-R107
+      result: unfulfilled
+      executed: false
+    - audit: RA-P24-10
+      spec: SPEC-R107
+      result: unfulfilled
+      executed: false
+    - audit: RA-P24-10
+      spec: SPEC-R108
+      result: unfulfilled
+      executed: false
+    - audit: RA-P24-11
+      spec: SPEC-R52
+      result: withheld
+      executed: false
+    - audit: RA-P24-13
+      spec: SPEC-R104
+      result: unfulfilled
+      executed: false
+    - audit: RA-P24-13
+      spec: SPEC-R105
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-05
+      spec: SPEC-R72
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-05
+      spec: SPEC-R73
+      result: withheld
+      executed: false
+    - audit: RA-P25-11
+      spec: SPEC-R155
+      result: withheld
+      executed: false
+    - audit: RA-P25-11
+      spec: SPEC-R157
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-13
+      spec: SPEC-R150
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-14
+      spec: SPEC-R08
+      result: fulfilled
+      executed: true
+    - audit: RA-P25-14
+      spec: SPEC-R154
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-15
+      spec: SPEC-R92
+      result: unassessed
+      executed: false
+    - audit: RA-P25-16
+      spec: SPEC-R52
+      result: withheld
+      executed: false
+    - audit: RA-P25-16
+      spec: SPEC-R156
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-17
+      spec: SPEC-R52
+      result: withheld
+      executed: false
+    - audit: RA-P25-18
+      spec: SPEC-R21
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-18
+      spec: SPEC-R67
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-19
+      spec: SPEC-R107
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-19
+      spec: SPEC-R108
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-20
+      spec: SPEC-R71
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-20
+      spec: SPEC-R73
+      result: withheld
+      executed: false
+    - audit: RA-P25-21
+      spec: SPEC-R14
+      result: partial
+      executed: true
+    - audit: RA-P25-21
+      spec: SPEC-R105
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-22
+      spec: SPEC-R78
+      result: unassessed
+      executed: false
+    - audit: RA-P25-22
+      spec: SPEC-R81
+      result: unassessed
+      executed: false
+    - audit: RA-P25-23
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-23
+      spec: SPEC-R153
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-28
+      spec: SPEC-R72
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-28
+      spec: SPEC-R124
+      result: unfulfilled
+      executed: false
+    - audit: RA-P25-28
+      spec: SPEC-R159
+      result: unfulfilled
+      executed: false
+    - audit: RA-P26-03
+      spec: SPEC-R09
+      result: fulfilled
+      executed: true
+    - audit: RA-P26-03
+      spec: SPEC-R151
+      result: withheld
+      executed: false
+    - audit: RA-P27-02
+      spec: SPEC-R53
+      result: withheld
+      executed: false
+    - audit: RA-P27-09
+      spec: SPEC-R09
+      result: fulfilled
+      executed: true
+    - audit: RA-P27-09
+      spec: SPEC-R151
+      result: withheld
+      executed: false
+    - audit: RA-P30-05
+      spec: SPEC-R107
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-05
+      spec: SPEC-R108
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-07
+      spec: SPEC-R107
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-07
+      spec: SPEC-R108
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-08
+      spec: SPEC-R78
+      result: unassessed
+      executed: false
+    - audit: RA-P30-10
+      spec: SPEC-R107
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-10
+      spec: SPEC-R108
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-11
+      spec: SPEC-R110
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-11
+      spec: SPEC-R154
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-12
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-12
+      spec: SPEC-R153
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-13
+      spec: SPEC-R21
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-13
+      spec: SPEC-R158
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-14
+      spec: SPEC-R152
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-14
+      spec: SPEC-R157
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-15
+      spec: SPEC-R78
+      result: unassessed
+      executed: false
+    - audit: RA-P30-15
+      spec: SPEC-R92
+      result: unassessed
+      executed: false
+    - audit: RA-P30-16
+      spec: SPEC-R08
+      result: fulfilled
+      executed: true
+    - audit: RA-P30-16
+      spec: SPEC-R154
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-17
+      spec: SPEC-R81
+      result: unassessed
+      executed: false
+    - audit: RA-P30-22
+      spec: SPEC-R14
+      result: partial
+      executed: true
+    - audit: RA-P30-22
+      spec: SPEC-R72
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-22
+      spec: SPEC-R73
+      result: withheld
+      executed: false
+    - audit: RA-P30-22
+      spec: SPEC-R104
+      result: unfulfilled
+      executed: false
+    - audit: RA-P30-22
+      spec: SPEC-R105
+      result: unfulfilled
+      executed: false
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        audit:
+          $copy: values.報告書の監査項目
+        spec:
+          $copy: values.仕様
+        result:
+          $copy: values.判定
+        executed:
+          $copy: values.実行済み
+- id: CHECK-RE-008
+  title: 修正禁止の仕様から課題と未採用の修正案を逆引き
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R152
+  checks:
+  - title: projected/sections
+    path:
+    - projected
+    - sections
+    operator: unordered-equals
+    expected:
+    - section: 対応する報告書の現行条件
+      refs:
+      - RA-P04-06
+      - RA-P47-01
+    - section: 報告書の比較・将来案（採用ではない）
+      refs:
+      - RA-P04-11
+      - RA-P25-23
+      - RA-P30-12
+      - RA-P30-14
+      - RA-P44-04
+      - RA-P47-06
+  project:
+    sections:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: label
+          oneOf:
+          - 対応する報告書の現行条件
+          - 報告書の比較・将来案（採用ではない）
+        $then:
+          section:
+            $copy: label
+          refs:
+            $each: rows
+            $flatten: true
+            $build:
+              $each: backlinks
+              $build:
+                $copy: id
+- id: CHECK-RE-009
+  title: 無操作24時間の仕様から1日1回程度という別の意見へ逆引き
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - specification-detail
+  - SPEC-R158
+  checks:
+  - title: projected/sections
+    path:
+    - projected
+    - sections
+    operator: unordered-equals
+    expected:
+    - section: 対応する報告書の現行条件
+      refs:
+      - RA-P48-04
+    - section: 報告書の比較・将来案（採用ではない）
+      refs:
+      - RA-P30-13
+  project:
+    sections:
+      $each: current.raw.sections
+      $build:
+        $when:
+          path: label
+          oneOf:
+          - 対応する報告書の現行条件
+          - 報告書の比較・将来案（採用ではない）
+        $then:
+          section:
+            $copy: label
+          refs:
+            $each: rows
+            $flatten: true
+            $build:
+              $each: backlinks
+              $build:
+                $copy: id
+- id: CHECK-RE-010
+  title: 点検ダッシュボードの7区画を解決
+  source: assurance/tests/suites/report-effect.yaml
+  command: view
+  args:
+  - report-effect-dashboard
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  - title: projected/views
+    path:
+    - projected
+    - views
+    operator: unordered-equals
+    expected:
+    - report-effect-measurements
+    - report-effect-ratios
+    - report-effect-process
+    - report-effect-observations
+    - report-effect-future
+    - report-effect-comparisons
+    - report-effect-audits
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-RE-011
+  title: 一覧をYAMLから再生成して保存済み結果と照合
+  source: assurance/tests/suites/report-effect.yaml
+  command: report
+  args:
+  - report-effect-report
+  - --out
+  - output/report-effect.md
+  checks:
+  - title: current/raw/missing
+    path:
+    - current
+    - raw
+    - missing
+    operator: equals
+    expected: []
+  sameFiles:
+  - output/report-effect.md
+- id: CHECK-RE-012
+  title: 割合から分母の件数参照を落とす誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 分子・分母の件数参照
+  restore: &id001
+  - catalog/report-measurements/RM-P27-13.yaml
+  - catalog/report-measurements/RM-P24-09.yaml
+  - catalog/report-measurements/RM-P28-04.yaml
+  - catalog/report-measurements/RM-P27-01.yaml
+  - catalog/report-measurements/RM-P29-01.yaml
+  - catalog/report-audit/RA-P30-12.yaml
+  - catalog/report-audit/RA-P27-09.yaml
+  prepare:
+  - file: catalog/report-measurements/RM-P27-13.yaml
+    ops:
+    - op: set
+      path: denominator
+      value: ''
+- id: CHECK-RE-013
+  title: 件数でない測定値を分母にする誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 掲載件数を参照
+  restore: *id001
+  prepare:
+  - file: catalog/report-measurements/RM-P27-13.yaml
+    ops:
+    - op: set
+      path: denominator
+      value: RM-P27-17
+- id: CHECK-RE-014
+  title: 回答人数が未記載の調査へ搬送件数を補う誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 母数が未記載
+  restore: *id001
+  prepare:
+  - file: catalog/report-measurements/RM-P24-09.yaml
+    ops:
+    - op: set
+      path: denominator
+      value: RM-P27-01
+- id: CHECK-RE-015
+  title: 月次値の出典ページを日次グラフへ取り違える誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ページと観察
+  restore: *id001
+  prepare:
+  - file: catalog/report-measurements/RM-P28-04.yaml
+    ops:
+    - op: set
+      path: pdfPage
+      value: 29
+- id: CHECK-RE-016
+  title: 掲載件数の単位を分へ変更する誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 種類と単位
+  restore: *id001
+  prepare:
+  - file: catalog/report-measurements/RM-P27-01.yaml
+    ops:
+    - op: set
+      path: unit
+      value: 分
+- id: CHECK-RE-017
+  title: 過去の平均値へ現在の実行済み欄を混入する誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: executed
+  restore: *id001
+  prepare:
+  - file: catalog/report-measurements/RM-P29-01.yaml
+    ops:
+    - op: set
+      path: executed
+      value: true
+- id: CHECK-RE-018
+  title: 登録後修正の希望を現行仕様の対応へ昇格する誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未採用の提案・観察・参考
+  restore: *id001
+  prepare:
+  - file: catalog/report-audit/RA-P30-12.yaml
+    ops:
+    - op: set
+      path: disposition
+      value: mapped
+    - op: set
+      path: specifications
+      value:
+      - SPEC-R152
+- id: CHECK-RE-019
+  title: 全搬送の確定登録割合を搬送完了率に書き換える誤りを拒否
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: ページ・位置・抜粋・資料
+  restore: *id001
+  prepare:
+  - file: catalog/report-audit/RA-P27-09.yaml
+    ops:
+    - op: set
+      path: excerpt
+      value: 現在の全搬送完了率は88.78%
+- id: CHECK-RE-020
+  title: 負例を復元して台帳と参照の整合を確認
+  source: assurance/tests/suites/report-effect.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+  restore: *id001

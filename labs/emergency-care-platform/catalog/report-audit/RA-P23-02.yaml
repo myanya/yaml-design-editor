@@ -1,0 +1,18 @@
+id: RA-P23-02
+title: 報告書の材料と実施者
+pdfPage: 23
+order: 2
+part: 上段本文
+kind: project
+excerpt: 運用定例会議でのフィードバック、アンケート・ヒアリング結果、及び実証評価用データをもとにデロイトにて報告書を作成
+interpretation: 原事業の報告工程。定例会議、アンケート、ヒアリング、評価用データを材料とした中間・最終報告であり、このラボの試験結果ではない。
+relatedSpecifications: []
+source: FR-REPORT-P23-02
+location: 第3章 3-3-3 PDF23ページ 上段本文
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

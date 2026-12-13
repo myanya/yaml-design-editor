@@ -1,0 +1,18 @@
+id: RA-P26-05
+title: 消防受領データの5指標
+pdfPage: 26
+order: 5
+part: 定量 消防機関からの受領データ 第2項
+kind: project
+excerpt: 受入照会時間(1回あたりの架電時間)、受入照会回数、搬送先選定所要時間、現場滞在時間、病院収容所要時間
+interpretation: 5指標の名前を保持。時間の開始/終了イベント、除外条件、欠測処理、平均方法の詳細は本頁にないため未指定とする。
+relatedSpecifications: []
+source: FR-REPORT-P26-05
+location: 第3章 3-3-3 PDF26ページ 定量 消防機関からの受領データ 第2項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

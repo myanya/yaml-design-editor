@@ -1,0 +1,15 @@
+id: RM-P28-04
+title: 1回あたりの架電時間・令和7年2月（実証期間の表示）
+pdfPage: 28
+order: 4
+audit: RA-P28-03
+metric: 1回あたりの架電時間
+valueText: '2.84'
+unit: 分
+kind: monthly
+period: 令和7年2月（実証期間の表示）
+population: 月別の搬送調整業務（対象件数・詳細条件は未記載）
+statistic: 集計値（算出方法未記載）
+basis: not-stated
+dataSource: 28ページの月次表。26ページでは消防機関からの受領データの収集指標として説明。
+limitations: 対象件数・欠測/除外条件・算出式・重み付け・時間の開始/終了イベントは本頁に未記載。丸められた原値を保持し、日次平均と同じ算出条件と仮定しない。

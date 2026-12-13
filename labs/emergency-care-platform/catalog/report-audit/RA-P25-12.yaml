@@ -1,0 +1,18 @@
+id: RA-P25-12
+title: 手書きメモ作成の負荷
+pdfPage: 25
+order: 12
+part: 医療機関・時間短縮 黒字「業」第1項
+kind: observation
+excerpt: 情報共有、電子カルテ作成、及び応需状況集計等のために必要な手書きメモ作成に時間を要している
+interpretation: 原事業の業務上の負荷。現在のシステムが手書きを廃止した実績ではない。
+relatedSpecifications: []
+source: FR-REPORT-P25-12
+location: 第3章 3-3-3 PDF25ページ 医療機関・時間短縮 黒字「業」第1項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

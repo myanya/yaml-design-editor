@@ -1,0 +1,15 @@
+id: RM-P29-01
+title: 1回あたりの架電時間・横軸は令和7年1〜2月（平均の対象期間は未記載）
+pdfPage: 29
+order: 1
+audit: RA-P29-04
+metric: 1回あたりの架電時間
+valueText: '2.70'
+unit: 分
+kind: chart-average
+period: 横軸は令和7年1〜2月（平均の対象期間は未記載）
+population: 実証参加あり医療機関のみ（本グラフの題名に明記）
+statistic: グラフに記載された平均
+basis: not-stated
+dataSource: 29ページの各グラフの黒い線と平均注記。日別値の表は非掲載。
+limitations: 平均の対象期間・対象数・重み付け・欠測/除外条件は未記載。月次値と混同しない。折れ線や軸文字から日別の原値を復元しない。

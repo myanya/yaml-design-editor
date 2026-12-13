@@ -1,0 +1,11 @@
+id: FR-REPORT-P30-12
+title: 登録後修正機能の希望
+source: SRC-01
+pdfPage: 30
+printedPage: '30'
+location: 第3章 3-3-3 PDF30ページ 消防・PF仕様 第1項 前半
+disposition: future
+review: reviewed
+reason: 修正禁止・電話訂正の現行仕様と比較する未採用案。既存条件は維持する。
+excerpt: PF登録済患者情報の修正機能があると良い
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

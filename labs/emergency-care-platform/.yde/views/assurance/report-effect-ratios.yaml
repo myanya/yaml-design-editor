@@ -1,0 +1,49 @@
+id: report-effect-ratios
+name: 図の分母を辿る利用割合10件
+description: 27ページの段階割合と全搬送割合。表示値を再計算で上書きしない。
+rows:
+  match:
+  - node:
+      entity: report-measurement
+      bind: m
+  - edge:
+      via: denominator
+  - node:
+      entity: report-measurement
+      bind: d
+  rowKey: m
+  where:
+  - of: m
+    path: basis
+    equals: figure-counts
+columns:
+- label: 測定値ID
+  of: m
+  path: id
+- label: 指標・回答区分
+  of: m
+  path: metric
+- label: 公表された原値
+  of: m
+  path: valueText
+- label: 単位
+  of: m
+  path: unit
+- label: 分子の件数
+  of: m
+  path: numerator
+- label: 分母の件数
+  of: d
+  path: id
+- label: 分母の名称
+  of: d
+  path: metric
+- label: 分母の原値
+  of: d
+  path: valueText
+- label: 出典の監査項目
+  of: m
+  path: audit
+- label: 限定・未記載・転用しない範囲
+  of: m
+  path: limitations

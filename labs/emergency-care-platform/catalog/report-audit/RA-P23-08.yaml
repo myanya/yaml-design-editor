@@ -1,0 +1,18 @@
+id: RA-P23-08
+title: 運用フィードバックの協議
+pdfPage: 23
+order: 8
+part: 医療機関と消防の定例会議に向く吹き出し
+kind: project
+excerpt: 実証業務に関するフィードバック等を共有し、運用改善方法等について協議
+interpretation: 吹き出しと指示線の対象を保持。現在の運用改善が合意・完了した証跡ではない。
+relatedSpecifications: []
+source: FR-REPORT-P23-08
+location: 第3章 3-3-3 PDF23ページ 医療機関と消防の定例会議に向く吹き出し
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

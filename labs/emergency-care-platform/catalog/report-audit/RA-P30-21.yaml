@@ -1,0 +1,18 @@
+id: RA-P30-21
+title: 導入・継続改修のコスト懸念
+pdfPage: 30
+order: 21
+part: 医療機関・その他 第1項
+kind: observation
+excerpt: 救急関連システムに大きなコストをかけることは困難／機能追加などでさらにコストが膨らむ
+interpretation: 定性的な懸念。金額・予算上限・調達条件は未提示として保持する。
+relatedSpecifications: []
+source: FR-REPORT-P30-21
+location: 第3章 3-3-3 PDF30ページ 医療機関・その他 第1項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

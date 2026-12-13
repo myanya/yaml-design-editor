@@ -1,0 +1,11 @@
+id: FR-REPORT-P24-17
+title: 消防OA・各帳票への転記案
+source: SRC-01
+pdfPage: 24
+printedPage: '24'
+location: 第3章 3-3-3 PDF24ページ 右下段左 緑点線枠「将来」
+disposition: future
+review: reviewed
+reason: 3種類の帳票と消防OAを含む構想。現行の必須帳票や生成済み出力へ転用しない。
+excerpt: 活動報告書／国への報告データ／事後検証票／プラットフォーム情報を各帳票に転記
+notes: DEC-38。折返し・空白・括弧を整え、離れた抜粋は「／」で区切る。表の行列、図の括弧・分母・単位・色・役割・注記を画像と本文で照合。共通の章名・実証ステップ・著作権表記は文脈として保持。

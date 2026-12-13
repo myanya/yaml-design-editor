@@ -1,0 +1,18 @@
+id: RA-P24-04
+title: 現場滞在時間の月別再掲
+pdfPage: 24
+order: 4
+part: 左上定量表 現場滞在時間の行
+kind: observation
+excerpt: 19.46 19.16 21.98 21.42／単位は全て[分]
+interpretation: 列順は令和6年1月・2月、令和7年1月・2月。対象件数や重み付けはこの表にないため補完しない。
+relatedSpecifications: []
+source: FR-REPORT-P24-04
+location: 第3章 3-3-3 PDF24ページ 左上定量表 現場滞在時間の行
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

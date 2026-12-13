@@ -1,0 +1,20 @@
+id: RA-P24-06
+title: 自主回答で速やかに決まった一部事案
+pdfPage: 24
+order: 6
+part: 左上定性欄 第2項
+kind: observation
+excerpt: 医療機関から「受入可能」との回答があり、速やかに搬送先を決定できた事案も一部あった
+interpretation: 一部事案の観察。自主回答を必須にせず、架電先選定の参考という既存仕様と比較する。
+relatedSpecifications:
+- SPEC-R08
+- SPEC-R154
+source: FR-REPORT-P24-06
+location: 第3章 3-3-3 PDF24ページ 左上定性欄 第2項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

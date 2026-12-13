@@ -1,0 +1,20 @@
+id: RA-P24-11
+title: 複数端末と院内PCでの閲覧希望
+pdfPage: 24
+order: 11
+part: 左下定性欄 第2項
+kind: future
+excerpt: 複数台のタブレット端末、または院内デスクトップPCでもPF閲覧したい
+interpretation: ホットライン・担当医の数に合わせた希望。貸与台数や同時アクセス上限の決定ではない。
+relatedSpecifications:
+- SPEC-R52
+source: FR-REPORT-P24-11
+location: 第3章 3-3-3 PDF24ページ 左下定性欄 第2項
+disposition: future
+specifications: []
+proposalGroup:
+- SPEC-FUTURE-01
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38

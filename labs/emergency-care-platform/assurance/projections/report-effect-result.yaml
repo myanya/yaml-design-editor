@@ -1,0 +1,46 @@
+id: report-effect-result
+description: 公表値・出典・判定の比較値と検証診断を保持する。ダッシュボードの全セルを履歴へ重複して蓄積せず、区画と逆引きに必要な項目をYDEで射影する。
+build:
+  raw:
+    errors:
+      $copy: errors
+    warnings:
+      $copy: warnings
+    schemaErrors:
+      $copy: schemaErrors
+    files:
+      $copy: files
+    missing:
+      $copy: missing
+    sections:
+      $each: sections
+      $build:
+        view:
+          $copy: view
+        label:
+          $copy: label
+        rows:
+          $each: rows
+          $build:
+            backlinks:
+              $each: backlinks
+              $build:
+                id:
+                  $copy: id
+  rows:
+    $each: rows
+    $build:
+      id:
+        $copy: id
+      values:
+        $entries:
+          $each: cells
+          $build:
+            key:
+              $copy: column
+            value:
+              $copy: value
+  ids:
+    $each: rows
+    $build:
+      $copy: id

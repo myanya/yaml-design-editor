@@ -1,0 +1,20 @@
+id: RA-P25-23
+title: 登録後の変化・誤りを修正できない課題
+pdfPage: 25
+order: 23
+part: 消防・情報の質 黒字「シ」第2項
+kind: observation
+excerpt: 患者容態に変化があった場合や入力内容の誤りに気付いた場合等に、PF登録済患者情報を修正できない
+interpretation: フィードバックとして現行の修正禁止・電話訂正と比較。修正機能の実装済み扱いや禁止条件の解除はしない。
+relatedSpecifications:
+- SPEC-R152
+- SPEC-R153
+source: FR-REPORT-P25-23
+location: 第3章 3-3-3 PDF25ページ 消防・情報の質 黒字「シ」第2項
+disposition: context
+specifications: []
+proposalGroup: []
+decisions: []
+owner: Codex（照合）、依頼者・業務/運用設計担当（採否）
+nextAction: 初回照合済み。採用や現在の充足・効果の実証には別の判断と証跡を要する。未記載の母数・条件は補完しない。
+review: DEC-38
