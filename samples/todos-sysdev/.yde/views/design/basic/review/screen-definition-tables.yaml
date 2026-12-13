@@ -1,0 +1,29 @@
+id: screen-definition-tables
+name: "表: 詳細画面の表"
+description: >-
+  詳細画面の表（tables。配列の項目と子エンティティ）を、名称・子エンティティ・行のボタンで並べる。名称は項目の名称（この画面でだけ変えたときは、その名称）、
+  子エンティティと行のボタンは名称で読む。画面を受け取ると、その画面の表だけにする
+params: [screen]
+rows:
+  match:
+    - node: { id: "SEC-*", schema: basic-screen, bind: x }
+    - edge: { contains: true, dir: in }
+    - node: { id: "SCR-*", bind: r }
+  rowKey: x
+  where:
+    - { of: r, path: kind, equals: detail }
+    - { of: r, path: id, equals: $screen }
+order: { schemaId: basic-screen }
+columns:
+  - label: 名称
+    value:
+      first:
+        - { path: label }
+        - { via: item, path: label }
+  - label: 項目
+    value: { via: item, path: key }
+  - label: 子エンティティ
+    value: { via: entity, path: label }
+  # 行のボタン: 書いた順（アクションの名称）
+  - label: 行のボタン
+    value: { each: { path: "rowButtons[*].operation" }, value: { path: label } }

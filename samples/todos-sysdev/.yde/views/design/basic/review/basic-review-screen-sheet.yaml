@@ -1,20 +1,65 @@
 # 画面の個票（ダッシュボード「【基本設計】画面定義一覧」の画面一覧で ID を押すと出る 1 枚）
 # 根は SCR-* の要素。一覧画面・詳細画面・アクションの画面のほか、アクションの画面の中の入力画面・確認画面（子画面。SCR-アクション.input など）にも当たる。
-# アクションの画面を開くと、表はその子画面の行も含む。子画面を開くと、その子画面の行だけになる（セクションとボタンは、根の画面だけが持つ）
+# 区画は画面の種別ごとに違う（when）: 一覧画面は絞り込み・セクション・ボタン、詳細画面は表示項目・表・ボタン、アクションの画面は入力画面・確認画面の項目と hidden 項目。
+# 読むための表を並べ、ID・コードまで出す表は「確認用」の章に置く
 id: basic-review-screen-sheet
 name: 【基本設計】画面定義書
 kind: document
 idPattern: "SCR-*"
 schemaId: basic-screen
 description: >-
-  画面 1 つについて、概要（画面と、その入力画面・確認画面の行）・セクションと表・ボタン・この画面からの遷移を 1 枚で読む。値は確定項目をそのまま読む。
+  画面 1 つについて、概要（画面と、その入力画面・確認画面の行）と、画面種別ごとの区画（一覧画面は絞り込み・セクション・ボタン、詳細画面は表示項目・表・ボタン、
+  アクションの画面は入力画面の入力項目・確認画面の表示項目・hidden 項目）と、この画面からの遷移を 1 枚で読む。値は確定項目をそのまま読む。
   基本設計から詳細設計まで続けて読むのは、画面のファイルの文書ビュー screen-design（画面の設計書）
 sections:
+  # 概要: 画面定義一覧と同じ行（アクションの画面は、入力画面・確認画面の行も）
   - label: 概要
-    grid: { view: screen-definition, params: { screen: { path: id } } }
-  - label: セクションと表
-    grid: { view: screen-definition-sections, params: { screen: { path: id } } }
+    grid: { view: screen-definition-list, params: { screen: { path: id } } }
+  # 一覧画面
+  - label: 絞り込み
+    when: [{ path: kind, equals: list }]
+    grid: { view: screen-definition-filters, params: { screen: { path: id } } }
+  - label: セクション
+    when: [{ path: kind, equals: list }]
+    grid: { view: screen-definition-section-items, params: { screen: { path: id } } }
+  # 詳細画面
+  - label: 表示項目
+    when: [{ path: kind, equals: detail }]
+    grid: { view: screen-definition-items, params: { screen: { path: id } } }
+  - label: 表
+    when: [{ path: kind, equals: detail }]
+    grid: { view: screen-definition-tables, params: { screen: { path: id } } }
+  # 一覧画面・詳細画面の、画面に置くボタン（行のボタンは、セクション・表の列）
   - label: ボタン
-    grid: { view: screen-definition-buttons, params: { screen: { path: id } } }
+    when: [{ path: kind, oneOf: [list, detail] }]
+    grid: { view: screen-definition-screen-buttons, params: { screen: { path: id } } }
+  # アクションの画面: 入力画面・確認画面の項目と、画面が引き継ぐ hidden 項目
+  - label: 入力画面の入力項目
+    when: [{ path: kind, equals: operation }, { path: input.items, empty: false }]
+    grid: { view: screen-definition-params, params: { screen: { path: input.id } } }
+  - label: 確認画面の表示項目
+    when: [{ path: kind, equals: operation }, { path: confirm.shows, empty: false }]
+    grid: { view: screen-definition-params, params: { screen: { path: confirm.id } } }
+  - label: hidden 項目
+    when: [{ path: kind, equals: operation }, { path: hidden, empty: false }]
+    grid: { view: screen-definition-params, params: { screen: { path: id } } }
+  # 入力画面・確認画面（子画面）を開いたとき: その画面の項目
+  - label: 入力項目
+    when: [{ not: { path: kind, exists: true } }, { path: items, empty: false }]
+    grid: { view: screen-definition-params, params: { screen: { path: id } } }
+  - label: 表示項目
+    when: [{ not: { path: kind, exists: true } }, { path: shows, empty: false }]
+    grid: { view: screen-definition-params, params: { screen: { path: id } } }
   - label: この画面からの遷移
+    grid: { view: screen-definition-transitions, params: { screen: { path: id } } }
+  # 確認用: ID・コード・参照先の ID のまま、全部の列を出す表（画面定義一覧には並べない）
+  - label: "確認用: 概要"
+    grid: { view: screen-definition, params: { screen: { path: id } } }
+  - label: "確認用: セクションと表"
+    when: [{ path: kind, oneOf: [list, detail] }]
+    grid: { view: screen-definition-sections, params: { screen: { path: id } } }
+  - label: "確認用: ボタン"
+    when: [{ path: kind, oneOf: [list, detail] }]
+    grid: { view: screen-definition-buttons, params: { screen: { path: id } } }
+  - label: "確認用: この画面からの遷移"
     grid: { view: transition-definition, params: { screen: { path: id } } }

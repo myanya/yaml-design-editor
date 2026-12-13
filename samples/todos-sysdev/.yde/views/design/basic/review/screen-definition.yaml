@@ -6,11 +6,20 @@ description: >-
 params: [screen]
 # アクションの画面の入力画面・確認画面（子画面）の ID は「アクションの画面の ID.input」の形（スキーマ basic-screen）なので、受け取った画面の ID か、その後ろに「.」が続く ID の行にする。
 # 入れ子をたどる形（contains）は、画面を受け取らないときに子画面の行が親の分と 2 回出るので使わない
+# 根の画面（r。画面の種類 kind を持つのは根だけ）を、子画面からは入れ子の外側へたどって束縛する（根の画面は 0 回たどった自分）
 rows:
   match:
     - node: { id: "SCR-*", schema: basic-screen, bind: s }
+    - edge: { contains: true, dir: in, repeat: { min: 0 } }
+    - node: { id: "SCR-*", bind: r }
+  rowKey: s
   where:
+    - { of: r, path: kind, exists: true }
     - { of: s, path: id, matches: '$screen(\..+)?' }
+# 並び: 根の画面の seq（業務モデルでの並び順）→ ファイルの中の順（アクションの画面 → 入力画面 → 確認画面）。読む表（screen-definition-list）と同じ
+order:
+  - { of: r, path: seq }
+  - { schemaId: basic-screen }
 columns:
   - label: 名称
     path: label

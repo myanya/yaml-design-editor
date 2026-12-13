@@ -1,0 +1,41 @@
+id: screen-definition-items
+name: "表: 詳細画面の表示項目"
+description: >-
+  詳細画面に出すエンティティの項目（items）を、書いた順に、名称・項目・型・リンク先の画面で並べる。値は参照した項目・画面のレコードから読む。
+  画面を受け取ると、その画面の項目だけにする（表の項目は、表の区画 screen-definition-tables）
+params: [screen]
+# 画面（s）が items[*].item に書いた項目（f）。表（SEC-）の item は、表の要素が書いた参照なので、画面から直接たどる参照には入らない
+rows:
+  match:
+    - node: { id: "SCR-*", schema: basic-screen, bind: s }
+    - edge: { via: item }
+    - node: { id: "FLD-*", bind: f }
+  rowKey: f
+  where:
+    - { of: s, path: kind, equals: detail }
+    - { of: s, path: id, equals: $screen }
+# 並び: 項目の seq（エンティティの項目の順。画面の items もこの順に作る）
+order: { path: seq }
+columns:
+  - label: 名称
+    path: label
+  - label: 項目
+    path: key
+  - label: 型
+    value:
+      first:
+        - { extract: [{ via: type, path: name }, '#(.+)$'] }
+        - { path: base }
+  # リンク先: 画面遷移のレコードのうち、この項目のリンク（trigger: item-link。by がこの項目）の遷移先。
+  # 項目は 1 つのエンティティの項目で、詳細画面はエンティティに 1 つなので、遷移元の画面で絞らなくても、この画面のリンクになる
+  - label: リンク先の画面
+    value:
+      all:
+        of: l
+        path: label
+        match:
+          - node: { id: "FLD-*" }
+          - edge: { via: by, dir: in }
+          - node: { id: "NAV-*" }
+          - edge: { via: to }
+          - node: { id: "SCR-*", bind: l }

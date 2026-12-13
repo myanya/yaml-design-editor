@@ -1,0 +1,29 @@
+id: screen-definition-section-items
+name: "表: 一覧画面のセクション（読む列）"
+description: >-
+  一覧画面のセクションを、名称・行の ID の遷移先・セルの遷移先・行のボタンで並べる。名称は検索条件の名称（この画面でだけ変えたときは、その名称）、
+  遷移先は画面の名称、行のボタンはアクションの名称で読む。画面を受け取ると、その画面のセクションだけにする
+params: [screen]
+rows:
+  match:
+    - node: { id: "SEC-*", schema: basic-screen, bind: x }
+    - edge: { contains: true, dir: in }
+    - node: { id: "SCR-*", bind: r }
+  rowKey: x
+  where:
+    - { of: r, path: kind, equals: list }
+    - { of: r, path: id, equals: $screen }
+order: { schemaId: basic-screen }
+columns:
+  - label: 名称
+    value:
+      first:
+        - { path: label }
+        - { via: query, path: label }
+  - label: 行の ID の遷移先
+    value: { via: link.to, path: label }
+  - label: セルの遷移先
+    value: { via: cell.to, path: label }
+  # 行のボタン: 書いた順（アクションの名称）
+  - label: 行のボタン
+    value: { each: { path: "rowButtons[*].operation" }, value: { path: label } }

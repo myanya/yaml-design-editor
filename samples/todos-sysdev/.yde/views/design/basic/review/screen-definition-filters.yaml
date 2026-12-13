@@ -1,0 +1,28 @@
+id: screen-definition-filters
+name: "表: 一覧画面の絞り込み"
+description: 一覧画面の絞り込み（filters）を、名称・キー・型・複数選択で並べる。型は名称で読む。画面を受け取ると、その画面の絞り込みだけにする
+params: [screen]
+rows:
+  match:
+    - node: { id: "FLT-*", schema: basic-screen, bind: x }
+    - edge: { contains: true, dir: in }
+    - node: { id: "SCR-*", bind: r }
+  rowKey: x
+  where:
+    - { of: r, path: id, equals: $screen }
+order: { schemaId: basic-screen }
+columns:
+  - label: 名称
+    path: label
+  - label: キー
+    path: key
+  # 型: 型の名前（name の「#」の後ろ。エンティティ定義書の型の列と同じ読み方）
+  - label: 型
+    value:
+      first:
+        - { extract: [{ via: type, path: name }, '#(.+)$'] }
+        - { path: type }
+  - label: 複数選択
+    value:
+      map: { path: multiple }
+      using: { "true": ● }

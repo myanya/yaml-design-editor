@@ -1,0 +1,30 @@
+id: screen-definition-params
+name: "表: アクションの画面の入力パラメータ"
+description: >-
+  アクションの画面の入力画面の入力項目（input.items）・確認画面の表示項目（confirm.shows）・引き継ぐ hidden 項目（hidden）を、書いた順に、名称・キー・型・必須で並べる。
+  受け取る画面が、入力画面なら入力項目、確認画面なら表示項目、アクションの画面なら hidden 項目（入れ子の入力画面・確認画面の参照は、その画面が書いた参照なので入らない）
+params: [screen]
+rows:
+  match:
+    - node: { id: "SCR-*", schema: basic-screen, bind: s }
+    - edge: {}
+    - node: { id: "PRM-*", bind: p }
+  rowKey: p
+  where:
+    - { of: s, path: id, equals: $screen }
+# 並び: アクションの入力パラメータの順（アクションのファイルの中の順）
+order: { schemaId: basic-operation }
+columns:
+  - label: 名称
+    path: label
+  - label: キー
+    path: key
+  - label: 型
+    value:
+      first:
+        - { extract: [{ via: type, path: name }, '#(.+)$'] }
+        - { path: base }
+  - label: 必須
+    value:
+      map: { path: required }
+      using: { "true": ● }

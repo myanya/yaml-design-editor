@@ -1,0 +1,26 @@
+id: screen-definition-screen-buttons
+name: "表: 画面のボタン（読む列）"
+description: >-
+  一覧画面・詳細画面の、画面に置くボタン（buttons。行のボタンは、セクション・表の区画の列）を、書いた順に、ボタン名・アクション・遷移先の画面で並べる。
+  ボタン名は、この画面でだけ変えた名称か、アクションの名称。画面を受け取ると、その画面のボタンだけにする
+params: [screen]
+# 画面（r）の直下のボタン（セクション・表の中の行のボタンは、入れ子が 2 段なので入らない）
+rows:
+  match:
+    - node: { id: "BTN-*", schema: basic-screen, bind: x }
+    - edge: { contains: true, dir: in }
+    - node: { id: "SCR-*", bind: r }
+  rowKey: x
+  where:
+    - { of: r, path: id, equals: $screen }
+order: { schemaId: basic-screen }
+columns:
+  - label: ボタン名
+    value:
+      first:
+        - { path: label }
+        - { via: operation, path: label }
+  - label: アクション
+    value: { via: operation, path: label }
+  - label: 遷移先の画面
+    value: { via: to, path: label }
