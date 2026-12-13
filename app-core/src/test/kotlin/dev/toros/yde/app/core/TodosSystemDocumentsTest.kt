@@ -581,6 +581,41 @@ class TodosSystemDocumentsTest {
         assertTrue("| NAV-complete-todo.input.submit | TODOを完了する（入力） | 送信 |  | TODOを完了する（確認） |  |" in text, "入力画面からの遷移も、アクション画面のドメインに入る")
     }
 
+    /**
+     * 状態遷移定義一覧・状態遷移定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューに、
+     * 文書ビューの grid と同じ受け取る値（lifecycle）を渡して作る。状態遷移定義書はライフサイクルごとに 1 ファイルで、一覧のライフサイクルの ID からリンクする。
+     * どの表も、ダッシュボード・文書ビューの表と同じ列の見出しと行。確認用のセクションは出さない。
+     */
+    @Test
+    fun `状態遷移の定義書のマークダウンは 文書ビューと同じセクションと列と行で ライフサイクルごとに 1 ファイル作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-state-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/basic/states.md", "docs/design/basic/states/todo-lifecycle.md"), current.keys.toList())
+
+        // 一覧: ダッシュボードの 2 つの表と同じ列と行。ライフサイクルの ID から状態遷移定義書へリンクする
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-state-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val listText = current.getValue("docs/design/basic/states.md")
+        val list = markdownTables(listText)
+        assertEquals(dashboard.sections.map { it.definition.label }, list.keys.toList())
+        dashboard.sections.forEach { section ->
+            val table = list.getValue(section.definition.label)
+            assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, table.first, section.definition.label)
+            assertEquals(section.rows.map { it.id }, table.second, section.definition.label)
+        }
+        assertTrue("| [LCY-todo-lifecycle](states/todo-lifecycle.md) | TODO |" in listText, "ライフサイクルの ID から状態遷移定義書へリンクする")
+
+        // 定義書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行。見出しはエンティティの名称
+        val text = current.getValue("docs/design/basic/states/todo-lifecycle.md")
+        val sheet = docViewTables(sample, "LCY-todo-lifecycle", "basic-review-state-sheet").filterKeys { !it.startsWith("確認用") }
+        assertEquals(listOf("概要", "状態", "状態グループ", "状態遷移"), sheet.keys.toList())
+        assertEquals(sheet, markdownTables(text))
+        assertTrue("# 【基本設計】状態遷移定義書: TODO\n" in text, text.lines().take(3).toString())
+        assertTrue("確認用" !in text, "確認用のセクションは出さない")
+        assertTrue("| STG-todo-ACTIVE | 未完了 | 未着手, 対応中, 中断 |" in text)
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
