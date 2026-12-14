@@ -58,6 +58,22 @@ root:
             label: 関係の制約の種類
             type: string
             description: 関係の制約のとき（outMax・types・acyclic）
+          # 形式的な表現。どの制約も「対象の各要素について、前提 ⇒ 条件」と読む。項目と選択肢の値は名称で書く
+          - key: target
+            label: 対象
+            type: string
+            description: 制約を確かめる要素（例 各 TODO・各 状態の記録）
+          - key: premise
+            label: 前提
+            type: string
+            description: >-
+              この条件を満たす要素だけを確かめる（例 期限 ≠ 空）。条件を ∧ でつなぐ。無ければ、対象のすべての要素を確かめる
+          - key: condition
+            label: 条件
+            type: string
+            description: >-
+              前提を満たす要素が満たすべき条件。単体のレコードは項目どうしの比較（例 期限 ≥ 作成日）、
+              集合は件数 |…|・絞った集合 { … | … }・空集合 ∅・包含 ⊆・推移閉包 ⁺ で書く
           - key: subject
             label: 導出元のエンティティ型
             type: string

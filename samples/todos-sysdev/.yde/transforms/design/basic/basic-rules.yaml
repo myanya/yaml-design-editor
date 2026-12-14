@@ -4,6 +4,7 @@ description: >-
   業務モデルのデータ制約から、抽象システムモデルの「データ制約」を ID 付きレコードで作る（ADR-0042）。
   制約に設計 ID を振り、エンティティと、関係を持つ項目は ID で参照する。値はすべて業務モデルからコピーし、設計のオーバーライドは入れない。
   オーバーライド後の業務モデルを通さず、業務モデルを直接読む。
+  制約ごとに、形式的な表現（対象・前提・条件。「対象の各要素について、前提 ⇒ 条件」）を、項目と選択肢の値の名称で組み立てる（rules の formula）。
   項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、制約の条件が名指しで使っていれば、レコードを作る前の検査（checks）が止める
 scope: business
 dependsOn:
@@ -67,60 +68,544 @@ checks:
                       $format: データ制約 RUL-{id} の条件
                       $of: constraint
 build:
-  documentId: SYS-basic-rules
-  rules:
-    $each: constraints
-    $build:
-      id:
-        $format: RUL-{id}
-      source:
-        $copy: id
-      label:
-        $copy: label
-      message:
-        $copy: message
-      level:
-        $copy: level
-      form:
-        $copy: form
-      kind:
-        $copy: kind
-      subject:
-        $copy: entity
-      entity:
-        $format: ENT-{entity}
-      declaredIn:
-        $copy: source
-      at:
-        $copy: at
-      reads:
-        $copy: reads
-      rule:
-        $copy: rule
-      relation:
-        $copy: relation
-      relationLabel:
-        $copy: relationLabel
-      multiple:
-        $copy: multiple
-      limit:
-        $copy: limit
-      sources:
-        $copy: sources
-      targets:
-        $copy: targets
-      fields:
-        $when:
-          - path: fields
-            exists: true
-        $then:
-          $each: fields
+  $let:
+    # 名称を引く表: 項目（FLD-。名称と選択肢）とエンティティ（ENT-。名称）
+    # 項目の名称と選択肢。配列の項目は、要素（ID に .item を続けたもの。例 FLD-todo.history.item＝状態の記録）の名称も引けるようにする
+    fieldNames:
+      $concat:
+        - $each:
+            $view: basic-model-fields
           $build:
-            item:
-              $format: FLD-{entity}.{key}
-            subject:
-              $copy: entity
-            key:
-              $copy: key
-            multiple:
-              $copy: multiple
+            id:
+              $copy: id
+            label:
+              $copy: values.record.label
+            values:
+              $copy: values.record.values
+        - $each:
+            $view: basic-model-fields
+          $build:
+            $when:
+              - path: values.record.item.label
+                is: string
+            $then:
+              id:
+                $format: '{id}.item'
+              label:
+                $copy: values.record.item.label
+    entityNames:
+      $each:
+        $view: basic-model-entities
+      $build:
+        id:
+          $copy: id
+        label:
+          $copy: values.record.label
+  $build:
+    documentId: SYS-basic-rules
+    rules:
+      $each: constraints
+      $build:
+        $let:
+          # 条件を書いた要素の項目の ID の先頭（エンティティの根なら FLD-エンティティ、型に書いた決まりなら場所から作る。checks と同じ）
+          own:
+            $first:
+              - $when:
+                  - path: at
+                    exists: false
+                $then:
+                  $format: FLD-{entity}
+              - $when:
+                  - path: at
+                    is: string
+                $then:
+                  $apply: element-prefix
+                  $at: at
+                  $with:
+                    prefix:
+                      $format: FLD-{entity}
+          formula:
+            $apply: formula
+            $with:
+              own: $own
+              fields: $fieldNames
+              entities: $entityNames
+        $build:
+          id:
+            $format: RUL-{id}
+          source:
+            $copy: id
+          label:
+            $copy: label
+          message:
+            $copy: message
+          level:
+            $copy: level
+          form:
+            $copy: form
+          kind:
+            $copy: kind
+          # 形式的な表現（対象・前提・条件。業務モデルの式から組み立てる。項目と値は名称で書く。規則 formula）
+          target:
+            $copy: target
+            $of: formula
+          premise:
+            $copy: premise
+            $of: formula
+          condition:
+            $copy: condition
+            $of: formula
+          subject:
+            $copy: entity
+          entity:
+            $format: ENT-{entity}
+          declaredIn:
+            $copy: source
+          at:
+            $copy: at
+          reads:
+            $copy: reads
+          rule:
+            $copy: rule
+          relation:
+            $copy: relation
+          relationLabel:
+            $copy: relationLabel
+          multiple:
+            $copy: multiple
+          limit:
+            $copy: limit
+          sources:
+            $copy: sources
+          targets:
+            $copy: targets
+          fields:
+            $when:
+              - path: fields
+                exists: true
+            $then:
+              $each: fields
+              $build:
+                item:
+                  $format: FLD-{entity}.{key}
+                subject:
+                  $copy: entity
+                key:
+                  $copy: key
+                multiple:
+                  $copy: multiple
+rules:
+  # 形式的な表現（{target, premise, condition}）。前提: いまの場所は、業務モデルの制約 1 つ。
+  # どの制約も「対象の各要素について、前提 ⇒ 条件」の形にそろえる。前提が無ければ premise は「無い」。
+  # 単体のレコードへの表現（制約の形 element）は、そのレコードの項目どうしを比べる。
+  # 集合への表現（pattern・occurrence・relation）は、そのレコードからたどる集合を、件数 |…|・絞った集合 { … | … }・空集合 ∅・包含 ⊆・推移閉包 ⁺ で書く。
+  # 項目は名称（項目のレコードの label）、選択肢の値は選択肢の名称で書く。own は、条件を書いた要素の項目の ID の先頭（FLD-エンティティ か、場所から作ったもの）
+  - id: formula
+    with: [own, fields, entities]
+    build:
+      $let:
+        # 照合（match）の根（最初のノード）の束縛の名前と、条件の数
+        root:
+          $copy: rule.match[0].node.bind
+        count:
+          $value:
+            count:
+              path: rule.where[*]
+      $build:
+        target:
+          $apply: rule-target
+          $with: { own: $own, fields: $fields, entities: $entities }
+        premise:
+          $apply: join
+          $with:
+            sep: ' ∧ '
+            items:
+              $apply: premise-items
+              $with: { own: $own, fields: $fields, root: $root, count: $count }
+        condition:
+          $apply: rule-condition
+          $with: { own: $own, fields: $fields, entities: $entities, root: $root, count: $count }
+  # 対象: 「各 エンティティの名称」。型に書いた決まり（at。例 状態の履歴の要素）は、その場所の要素の名称（例 各 状態の記録）
+  - id: rule-target
+    with: [own, fields, entities]
+    when: [{ path: at, is: string }]
+    build:
+      $format: 各 {l}
+      $with:
+        l:
+          $apply: name-of
+          $with: { table: $fields, id: $own, fallback: { $copy: at } }
+  - id: rule-target
+    with: [own, fields, entities]
+    build:
+      $format: 各 {l}
+      $with:
+        l:
+          $apply: name-of
+          $with: { table: $entities, id: { $format: 'ENT-{entity}' }, fallback: { $copy: entity } }
+  # 前提の条件（文字の配列）。関連の制約は無い。照合（match）は、根の条件（of が根の束縛）。
+  # 単体の「無いこと」（expect: absent で照合が無い）は、最後の条件より前の条件（最後の条件は、否定して条件にする）。それ以外は、where の条件すべて
+  - id: premise-items
+    with: [own, fields, root, count]
+    when: [{ path: kind, exists: true }]
+    build: []
+  - id: premise-items
+    with: [own, fields, root, count]
+    when: [{ path: rule.match, exists: true }]
+    build:
+      $let:
+        match: { $copy: rule.match }
+      $build:
+        $each: rule.where
+        $build:
+          $when:
+            - path: of
+              equals: $root
+          $then:
+            $apply: cond
+            $with: { own: $own, fields: $fields, match: $match, root: $root, neg: false }
+  - id: premise-items
+    with: [own, fields, root, count]
+    when: [{ path: rule.expect, equals: absent }]
+    build:
+      $each: rule.where
+      $build:
+        $when:
+          - path: $position
+            lt: $count
+        $then:
+          $apply: cond
+          $with: { own: $own, fields: $fields, match: [], root: '', neg: false }
+  - id: premise-items
+    with: [own, fields, root, count]
+    build:
+      $each: rule.where
+      $build:
+        $apply: cond
+        $with: { own: $own, fields: $fields, match: [], root: '', neg: false }
+  # 条件。関連の制約は、種類（kind）ごとの集合の式。照合が 2 つ以上のノードを持つ「無いこと」は、子の集合が空であること。
+  # 単体の「無いこと」は、最後の条件の否定。それ以外は、check の比べる式すべて（∧ でつなぐ）
+  - id: rule-condition
+    with: [own, fields, entities, root, count]
+    when: [{ path: kind, equals: outMax }]
+    build:
+      $format: '|{relationLabel}| ≤ {limit}'
+  - id: rule-condition
+    with: [own, fields, entities, root, count]
+    when: [{ path: kind, equals: types }]
+    build:
+      $format: '{relationLabel} ⊆ {t}'
+      $with:
+        t:
+          $apply: join
+          $with:
+            sep: ' ∪ '
+            items:
+              $each: targets
+              $build:
+                $format: '{l}（エンティティ）'
+                $with:
+                  l:
+                    $apply: name-of
+                    $with: { table: $entities, id: { $format: 'ENT-{.}' }, fallback: { $copy: . } }
+  - id: rule-condition
+    with: [own, fields, entities, root, count]
+    when: [{ path: kind, equals: acyclic }]
+    build:
+      $format: 自分 ∉ {relationLabel}⁺
+  - id: rule-condition
+    with: [own, fields, entities, root, count]
+    when: [{ path: 'rule.match[1]', exists: true }, { path: rule.expect, equals: absent }]
+    build:
+      $let:
+        match: { $copy: rule.match }
+        child: { $copy: 'rule.match[2].node' }
+      $build:
+        $format: '{ {b} ∈ {e} | {c} } = ∅'
+        $with:
+          b: { $copy: bind, $of: child }
+          e:
+            $apply: name-of
+            $with:
+              table: $entities
+              id: { $format: 'ENT-{entity}', $of: child }
+              fallback: { $copy: entity, $of: child }
+          c:
+            $apply: join
+            $with:
+              sep: ' ∧ '
+              items:
+                $each: rule.where
+                $build:
+                  $when:
+                    - path: of
+                      equals: { $copy: bind, $of: child }
+                  $then:
+                    $apply: cond
+                    $with: { own: $own, fields: $fields, match: $match, root: $root, neg: false }
+  - id: rule-condition
+    with: [own, fields, entities, root, count]
+    when: [{ path: rule.expect, equals: absent }]
+    build:
+      $let:
+        last:
+          $each: rule.where
+          $build:
+            $when:
+              - path: $position
+                equals: $count
+            $then:
+              $apply: cond
+              $with: { own: $own, fields: $fields, match: [], root: '', neg: true }
+      $build:
+        $copy: '[0]'
+        $of: last
+  - id: rule-condition
+    with: [own, fields, entities, root, count]
+    build:
+      $let:
+        match: { $copy: rule.match }
+      $build:
+        $apply: join
+        $with:
+          sep: ' ∧ '
+          items:
+            $each: rule.check
+            $build:
+              $apply: compare
+              $with: { own: $own, fields: $fields, match: $match, root: $root }
+  # where の条件 1 つを文字に（例 期限 ≠ 空・ステータス = 完了）。neg が true なら否定した形（例 ステータス ≠ 完了）。
+  # of（照合の束縛）があれば、その束縛のエンティティの項目で、根でない束縛は「束縛.項目」と書く（例 s.済）
+  - id: cond
+    with: [own, fields, match, root, neg]
+    when: [{ path: not, exists: true }, { of: neg, path: ., equals: false }]
+    build:
+      $apply: cond
+      $at: not
+      $with: { own: $own, fields: $fields, match: $match, root: $root, neg: true }
+  - id: cond
+    with: [own, fields, match, root, neg]
+    when: [{ path: not, exists: true }]
+    build:
+      $apply: cond
+      $at: not
+      $with: { own: $own, fields: $fields, match: $match, root: $root, neg: false }
+  - id: cond
+    with: [own, fields, match, root, neg]
+    build:
+      $let:
+        item:
+          $apply: item-id
+          $with: { own: $own, match: $match }
+        name:
+          $apply: item-name
+          $with: { fields: $fields, match: $match, root: $root, item: { $apply: item-id, $with: { own: $own, match: $match } } }
+        # 空を言う条件（exists・empty）が、空であることを言っているか（否定を当てた後）
+        saysEmpty:
+          $first:
+            - $when: [{ path: exists, equals: false }, { of: neg, path: ., equals: false }]
+              $then: true
+            - $when: [{ path: exists, equals: true }, { of: neg, path: ., equals: true }]
+              $then: true
+            - $when: [{ path: empty, equals: true }, { of: neg, path: ., equals: false }]
+              $then: true
+            - $when: [{ path: empty, equals: false }, { of: neg, path: ., equals: true }]
+              $then: true
+            - false
+      $build:
+        $first:
+          - $when: [{ path: exists, exists: true }]
+            $then: { $apply: says-empty, $with: { name: $name, empty: $saysEmpty } }
+          - $when: [{ path: empty, exists: true }]
+            $then: { $apply: says-empty, $with: { name: $name, empty: $saysEmpty } }
+          - $when: [{ path: equals, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} = {v}', $with: { n: $name, v: { $apply: value-name, $at: equals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: equals, exists: true }]
+            $then: { $format: '{n} ≠ {v}', $with: { n: $name, v: { $apply: value-name, $at: equals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: notEquals, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} ≠ {v}', $with: { n: $name, v: { $apply: value-name, $at: notEquals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: notEquals, exists: true }]
+            $then: { $format: '{n} = {v}', $with: { n: $name, v: { $apply: value-name, $at: notEquals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: oneOf, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} ∈ {v}', $with: { n: $name, v: { $apply: value-set, $at: oneOf, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: oneOf, exists: true }]
+            $then: { $format: '{n} ∉ {v}', $with: { n: $name, v: { $apply: value-set, $at: oneOf, $with: { fields: $fields, item: $item } } } }
+  - id: says-empty
+    with: [name, empty]
+    when: [{ of: empty, path: ., equals: true }]
+    build: { $format: '{n} = 空', $with: { n: $name } }
+  - id: says-empty
+    with: [name, empty]
+    build: { $format: '{n} ≠ 空', $with: { n: $name } }
+  # check の比べる式 1 つを文字に（例 期限 ≥ 作成日）。演算子ごとに、2 つの項を記号でつなぐ
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: gte, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: gte
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '≥' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: gt, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: gt
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '>' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: lte, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: lte
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '≤' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: lt, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: lt
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '<' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: eq, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: eq
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '=' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: ne, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: ne
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '≠' }
+  # 前提: いまの場所は、2 つの項の配列
+  - id: compare-terms
+    with: [own, fields, match, root, sym]
+    build:
+      $format: '{a} {s} {b}'
+      $with:
+        a: { $apply: term, $at: '[0]', $with: { own: $own, fields: $fields, match: $match, root: $root } }
+        s: $sym
+        b: { $apply: term, $at: '[1]', $with: { own: $own, fields: $fields, match: $match, root: $root } }
+  # 比べる式の項 1 つ（項目は名称、文書への出現は件数、値はそのまま）
+  - id: term
+    with: [own, fields, match, root]
+    when: [{ path: path, is: string }]
+    build:
+      $apply: item-name
+      $with: { fields: $fields, match: $match, root: $root, item: { $apply: item-id, $with: { own: $own, match: $match } } }
+  - id: term
+    with: [own, fields, match, root]
+    when: [{ path: occurrenceCount, exists: true }]
+    build:
+      $format: '|{occurrenceCount.schema} への出現|'
+  - id: term
+    with: [own, fields, match, root]
+    build:
+      $format: '{.}'
+  # 条件の項目の ID（of があれば照合の束縛のエンティティ、無ければ own に、パスを続ける）
+  - id: item-id
+    with: [own, match]
+    when: [{ path: of, is: string }]
+    build:
+      $format: FLD-{e}.{path}
+      $with:
+        e:
+          $apply: bound-entity
+          $with: { match: $match, name: { $copy: of } }
+  - id: item-id
+    with: [own, match]
+    build:
+      $format: '{o}.{path}'
+      $with: { o: $own }
+  # 項目の名称（根でない束縛は「束縛.名称」）。名称が引けなければ、パスのまま
+  - id: item-name
+    with: [fields, match, root, item]
+    when: [{ path: of, is: string }, { not: { path: of, equals: $root } }]
+    build:
+      $format: '{of}.{n}'
+      $with:
+        n: { $apply: name-of, $with: { table: $fields, id: $item, fallback: { $copy: path } } }
+  - id: item-name
+    with: [fields, match, root, item]
+    build:
+      $apply: name-of
+      $with: { table: $fields, id: $item, fallback: { $copy: path } }
+  # 選択肢の値の名称（項目の選択肢に無ければ、値のまま）。前提: いまの場所は、値
+  - id: value-name
+    with: [fields, item]
+    build:
+      $let:
+        value: { $format: '{.}' }
+        found:
+          $each: .
+          $of: fields
+          $flatten: true
+          $build:
+            $when: [{ path: id, equals: $item }]
+            $then:
+              $each: values
+              $build:
+                $when: [{ path: value, equals: $value }]
+                $then: { $copy: label }
+      $build:
+        $first:
+          - $copy: '[0]'
+            $of: found
+          - $value
+  - id: value-set
+    with: [fields, item]
+    build:
+      $format: '{ {v} }'
+      $with:
+        v:
+          $apply: join
+          $with:
+            sep: ', '
+            items:
+              $each: .
+              $build:
+                $apply: value-name
+                $with: { fields: $fields, item: $item }
+  # 表（[{id, label}]）から、id の名称を引く。無ければ fallback
+  - id: name-of
+    with: [table, id, fallback]
+    build:
+      $let:
+        found:
+          $each: .
+          $of: table
+          $build:
+            $when: [{ path: id, equals: $id }]
+            $then: { $copy: label }
+      $build:
+        $first:
+          - $copy: '[0]'
+            $of: found
+          - $fallback
+  # 文字の配列を sep でつなぐ（空なら「無い」）
+  - id: join
+    with: [items, sep]
+    when: [{ of: items, path: '[1]', exists: true }]
+    build:
+      $format: '{h}{s}{t}'
+      $with:
+        h: { $copy: '[0]', $of: items }
+        s: $sep
+        t:
+          $apply: join
+          $with:
+            sep: $sep
+            items:
+              $each: .
+              $of: items
+              $build:
+                $when: [{ path: $index, gt: 0 }]
+                $then: { $copy: . }
+  - id: join
+    with: [items, sep]
+    build:
+      $copy: '[0]'
+      $of: items

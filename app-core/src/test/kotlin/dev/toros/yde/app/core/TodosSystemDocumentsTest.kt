@@ -238,6 +238,33 @@ class TodosSystemDocumentsTest {
         val relationRule = sheet("RUL-in-category.outMax")
         assertEquals(emptyList(), relationRule["エラー"], "警告の関連の制約は、エラーにならない")
         assertTrue(relationRule.getValue("チェックするアクション").isNotEmpty(), "関連の制約も、書く前にチェックする")
+        // データ制約定義一覧: 対象・前提・条件（「対象の各要素について、前提 ⇒ 条件」）は、生成定義 basic-rules が業務モデルの式から名称で組み立てる。
+        // 単体のレコードは項目どうしの比較、「無いこと」（expect: absent）は最後の条件を否定して条件にし、集合は |…|・{ … | … }・∅・⊆・⁺ で書く
+        val formulas = resolved.getValue("basic-review-rule-list").sections.single().rows.associate { row ->
+            val cells = row.cells.associate { it.column.label to (it.value as? dev.toros.yde.yaml.model.YNode.Scalar)?.value?.toString() }
+            row.id to listOf(cells["対象"], cells["前提"], cells["条件"])
+        }
+        assertEquals(
+            mapOf(
+                "RUL-due-not-before-created" to listOf("各 TODO", "期限 ≠ 空", "期限 ≥ 作成日"),
+                "RUL-updated-not-before-created" to listOf("各 TODO", null, "更新日 ≥ 作成日"),
+                "RUL-completed-not-before-created" to listOf("各 TODO", "完了日 ≠ 空", "完了日 ≥ 作成日"),
+                "RUL-closed-has-completed-on" to listOf("各 TODO", "ステータス = 完了", "完了日 ≠ 空"),
+                "RUL-closed-has-result" to listOf("各 TODO", "ステータス = 完了", "結果 ≠ 空"),
+                "RUL-unfinished-has-no-completed-on" to listOf("各 TODO", "ステータス ≠ 完了", "完了日 = 空"),
+                "RUL-resume-not-before-suspend" to listOf("各 状態の記録", "再開予定日 ≠ 空", "再開予定日 ≥ 日付"),
+                "RUL-follows-not-self" to listOf("各 TODO", "元のTODO ≠ 空", "元のTODO ≠ ID"),
+                "RUL-closed-has-no-open-task" to listOf("各 TODO", "ステータス = 完了", "{ s ∈ 作業項目 | s.済 = false } = ∅"),
+                "RUL-has-detail" to listOf("各 TODO", null, "|todo-detail への出現| ≥ 1"),
+                "RUL-in-category.outMax" to listOf("各 TODO", null, "|カテゴリ| ≤ 1"),
+                "RUL-in-category.types" to listOf("各 TODO", null, "カテゴリ ⊆ カテゴリ（エンティティ）"),
+                "RUL-tagged.types" to listOf("各 TODO", null, "タグ ⊆ タグ（エンティティ）"),
+                "RUL-follow-up-of.acyclic" to listOf("各 TODO", null, "自分 ∉ 元のTODO⁺"),
+                "RUL-follow-up-of.outMax" to listOf("各 TODO", null, "|元のTODO| ≤ 1"),
+                "RUL-follow-up-of.types" to listOf("各 TODO", null, "元のTODO ⊆ TODO（エンティティ）"),
+            ),
+            formulas,
+        )
         // 画面定義一覧: 画面種別・HTTP メソッド・URL・アクションを言葉と名称で読む（子画面のアクションは、外側のアクション画面から）
         fun screenRow(id: String) = resolved.getValue("basic-review-screen-list").sections.first().rows.single { it.id == id }
             .cells.associate { c ->

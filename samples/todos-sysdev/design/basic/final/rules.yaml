@@ -7,6 +7,9 @@ rules:
     message: TODO「{id}」の期限（{left}）が、作成日（{right}）より前です
     level: error
     form: element
+    target: 各 TODO
+    premise: 期限 ≠ 空
+    condition: 期限 ≥ 作成日
     subject: todo
     entity: ENT-todo
     declaredIn: common#TODO個票
@@ -27,6 +30,8 @@ rules:
     message: TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です
     level: error
     form: element
+    target: 各 TODO
+    condition: 更新日 ≥ 作成日
     subject: todo
     entity: ENT-todo
     declaredIn: common#TODO個票
@@ -44,6 +49,9 @@ rules:
     message: TODO「{id}」の完了日（{left}）が、作成日（{right}）より前です
     level: error
     form: element
+    target: 各 TODO
+    premise: 完了日 ≠ 空
+    condition: 完了日 ≥ 作成日
     subject: todo
     entity: ENT-todo
     declaredIn: common#TODO個票
@@ -64,6 +72,9 @@ rules:
     message: 完了した TODO「{id}」に完了日がありません
     level: error
     form: element
+    target: 各 TODO
+    premise: ステータス = 完了
+    condition: 完了日 ≠ 空
     subject: todo
     entity: ENT-todo
     declaredIn: common#TODO個票
@@ -83,6 +94,9 @@ rules:
     message: 完了した TODO「{id}」に結果がありません
     level: error
     form: element
+    target: 各 TODO
+    premise: ステータス = 完了
+    condition: 結果 ≠ 空
     subject: todo
     entity: ENT-todo
     declaredIn: common#TODO個票
@@ -102,6 +116,9 @@ rules:
     message: 完了していない TODO「{id}」に完了日が残っています
     level: error
     form: element
+    target: 各 TODO
+    premise: ステータス ≠ 完了
+    condition: 完了日 = 空
     subject: todo
     entity: ENT-todo
     declaredIn: common#TODO個票
@@ -122,6 +139,9 @@ rules:
     message: 再開予定日（{left}）は、中断した日（{right}）より前にできません
     level: error
     form: element
+    target: 各 状態の記録
+    premise: 再開予定日 ≠ 空
+    condition: 再開予定日 ≥ 日付
     subject: todo
     entity: ENT-todo
     declaredIn: common#状態の記録
@@ -143,6 +163,9 @@ rules:
     message: TODO「{id}」の元のTODOに、自分自身は選べません
     level: error
     form: element
+    target: 各 TODO
+    premise: 元のTODO ≠ 空
+    condition: 元のTODO ≠ ID
     subject: todo
     entity: ENT-todo
     declaredIn: common#TODO一覧の行
@@ -163,6 +186,9 @@ rules:
     message: 完了したTODO「{id}」に、済んでいない作業項目があります
     level: error
     form: pattern
+    target: 各 TODO
+    premise: ステータス = 完了
+    condition: '{ s ∈ 作業項目 | s.済 = false } = ∅'
     subject: todo
     entity: ENT-todo
     declaredIn: todo-detail
@@ -194,6 +220,8 @@ rules:
     message: TODO「{id}」に個票がありません（TODOは「TODOを登録する」で一覧と個票を一緒に作ります）
     level: error
     form: occurrence
+    target: 各 TODO
+    condition: '|todo-detail への出現| ≥ 1'
     subject: todo
     entity: ENT-todo
     declaredIn: todo-list
@@ -216,6 +244,8 @@ rules:
     level: warning
     form: relation
     kind: outMax
+    target: 各 TODO
+    condition: '|カテゴリ| ≤ 1'
     subject: todo
     entity: ENT-todo
     declaredIn: todo-relations
@@ -236,6 +266,8 @@ rules:
     level: warning
     form: relation
     kind: types
+    target: 各 TODO
+    condition: カテゴリ ⊆ カテゴリ（エンティティ）
     subject: todo
     entity: ENT-todo
     declaredIn: todo-relations
@@ -259,6 +291,8 @@ rules:
     level: warning
     form: relation
     kind: types
+    target: 各 TODO
+    condition: タグ ⊆ タグ（エンティティ）
     subject: todo
     entity: ENT-todo
     declaredIn: todo-relations
@@ -282,6 +316,8 @@ rules:
     level: error
     form: relation
     kind: acyclic
+    target: 各 TODO
+    condition: 自分 ∉ 元のTODO⁺
     subject: todo
     entity: ENT-todo
     declaredIn: todo-relations
@@ -301,6 +337,8 @@ rules:
     level: warning
     form: relation
     kind: outMax
+    target: 各 TODO
+    condition: '|元のTODO| ≤ 1'
     subject: todo
     entity: ENT-todo
     declaredIn: todo-relations
@@ -321,6 +359,8 @@ rules:
     level: warning
     form: relation
     kind: types
+    target: 各 TODO
+    condition: 元のTODO ⊆ TODO（エンティティ）
     subject: todo
     entity: ENT-todo
     declaredIn: todo-relations
