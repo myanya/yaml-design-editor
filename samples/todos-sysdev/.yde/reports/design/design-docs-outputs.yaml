@@ -2,10 +2,10 @@ id: design-docs-outputs
 name: 設計書のマークダウンの出力単位を実行スクリプトへ渡す
 description: >-
   レビューが済んだ定義書を docs/design/ の下にマークダウンで作るときの、出力単位の一覧（report --batch の形の JSON）。
-  scripts/design-docs.py が読み、一時領域で report --batch を実行する。定義書のファイルは、レコードごとに 1 つ（ドメイン・エンティティ・アクション・画面。それぞれのレコードから決める。画面は一覧画面・詳細画面・アクション画面ごとで、入力画面・確認画面は外側のアクション画面のファイルに入る）。画面遷移定義書は、ドメインごとに 1 つ（ドメイン定義書と同じドメインの一覧 domains から決める）。状態遷移定義書は、ライフサイクルごとに 1 つ。
+  scripts/design-docs.py が読み、一時領域で report --batch を実行する。定義書のファイルは、レコードごとに 1 つ（ドメイン・エンティティ・アクション・画面。それぞれのレコードから決める。画面は一覧画面・詳細画面・アクション画面ごとで、入力画面・確認画面は外側のアクション画面のファイルに入る）。画面遷移定義書は、ドメインごとに 1 つ（ドメイン定義書と同じドメインの一覧 domains から決める）。状態遷移定義書は、ライフサイクルごとに 1 つ。データ制約定義書は、データ制約ごとに 1 つ。
   出力先は各レポートの output（ドメイン定義書は docs/design/basic/domains/<DOM- の後ろ>.md、エンティティ定義書は docs/design/basic/entities/<ENT- の後ろ>.md、
-  アクション定義書は docs/design/basic/actions/<ACT- の後ろ>.md、画面定義書は docs/design/basic/screens/<SCR- の後ろ>.md、画面遷移定義書は docs/design/basic/transitions/<DOM- の後ろ>.md、状態遷移定義書は docs/design/basic/states/<LCY- の後ろ>.md）。
-  ID は設計項目 ID の形（DOM-\S+・ENT-\S+・ACT-\S+・SCR-\S+・LCY-\S+）で、JSON の文字の中に逃がす文字を持たない前提
+  アクション定義書は docs/design/basic/actions/<ACT- の後ろ>.md、画面定義書は docs/design/basic/screens/<SCR- の後ろ>.md、画面遷移定義書は docs/design/basic/transitions/<DOM- の後ろ>.md、状態遷移定義書は docs/design/basic/states/<LCY- の後ろ>.md、データ制約定義書は docs/design/basic/rules/<RUL- の後ろ>.md）。
+  ID は設計項目 ID の形（DOM-\S+・ENT-\S+・ACT-\S+・SCR-\S+・LCY-\S+・RUL-\S+）で、JSON の文字の中に逃がす文字を持たない前提
 build:
   domains:
     $each: { $view: domain-definition-domains }
@@ -23,5 +23,8 @@ build:
     $build: { id: { $copy: id } }
   lifecycles:
     $each: { $view: state-definition-lifecycles }
+    $build: { id: { $copy: id } }
+  rules:
+    $each: { $view: rule-definition-list }
     $build: { id: { $copy: id } }
 template: design-docs-outputs.json

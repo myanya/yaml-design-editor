@@ -9,6 +9,8 @@
 {#each screens}  {{"report":"basic-screen-sheet-md","params":{{"screen":"{id}"}}}},
 {/each}  {{"report":"basic-transition-list-md"}},
 {#each domains}  {{"report":"basic-transition-sheet-md","params":{{"domain":"{id}"}}}},
-{/each}  {{"report":"basic-state-list-md"}}{#if lifecycles},{/if}
-{#each lifecycles}  {{"report":"basic-state-sheet-md","params":{{"lifecycle":"{id}"}}}}{#if more},{/if}
+{/each}  {{"report":"basic-state-list-md"}},
+{#each lifecycles}  {{"report":"basic-state-sheet-md","params":{{"lifecycle":"{id}"}}}},
+{/each}  {{"report":"basic-rule-list-md"}}{#if rules},{/if}
+{#each rules}  {{"report":"basic-rule-sheet-md","params":{{"rule":"{id}"}}}}{#if more},{/if}
 {/each}]}}

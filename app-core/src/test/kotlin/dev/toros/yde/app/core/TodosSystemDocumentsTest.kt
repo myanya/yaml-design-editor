@@ -654,6 +654,45 @@ class TodosSystemDocumentsTest {
         assertTrue("| STG-todo-ACTIVE | 未完了 | 未着手, 対応中, 中断 |" in text)
     }
 
+    /**
+     * データ制約定義一覧・データ制約定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューに、
+     * 文書ビューの grid と同じ受け取る値（rule）を渡して作る。データ制約定義書は制約ごとに 1 ファイルで、一覧のデータ制約の ID からリンクする。
+     * どの表も、ダッシュボード・文書ビューの表と同じ列の見出しと行。確認用のセクションは出さない。条件の式の「|」は、表の区切りと取り違えないよう「\|」で書く。
+     */
+    @Test
+    fun `データ制約の定義書のマークダウンは 文書ビューと同じセクションと列と行で 制約ごとに 1 ファイル作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-rule-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+
+        // 一覧: ダッシュボードの表と同じ列と行。データ制約の ID からデータ制約定義書へリンクする
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-rule-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val listText = current.getValue("docs/design/basic/rules.md")
+        val list = markdownTables(listText)
+        assertEquals(dashboard.sections.map { it.definition.label }, list.keys.toList())
+        val section = dashboard.sections.single()
+        val table = list.getValue(section.definition.label)
+        assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, table.first)
+        assertEquals(section.rows.map { it.id }, table.second)
+        val names = section.rows.map { it.id.removePrefix("RUL-") }
+        assertEquals(listOf("docs/design/basic/rules.md") + names.map { "docs/design/basic/rules/$it.md" }, current.keys.toList())
+        assertTrue("| [RUL-due-not-before-created](rules/due-not-before-created.md) | 期限は作成日以降であること |" in listText, "データ制約の ID からデータ制約定義書へリンクする")
+        assertTrue("| 各 TODO | ステータス = 完了 | { s ∈ 作業項目 \\| s.済 = false } = ∅ |" in listText, "条件の式の「|」は「\\|」で書く")
+
+        // 定義書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行（行の無い表は「なし」）。見出しは制約の名称
+        for (name in names) {
+            val text = current.getValue("docs/design/basic/rules/$name.md")
+            val sheet = docViewTables(sample, "RUL-$name", "basic-review-rule-sheet").filterKeys { !it.startsWith("確認用") }
+            assertEquals(listOf("概要", "チェックするアクション", "エラー"), sheet.keys.toList(), name)
+            assertEquals(sheet, markdownTables(text), name)
+            assertTrue("確認用" !in text, "$name: 確認用のセクションは出さない")
+        }
+        val closed = current.getValue("docs/design/basic/rules/closed-has-result.md")
+        assertTrue("# 【基本設計】データ制約定義書: 完了したTODOには結果を記録すること\n" in closed, closed.lines().take(3).toString())
+        assertTrue("## エラー\n\nなし\n" in current.getValue("docs/design/basic/rules/in-category.outMax.md"), "エラーの無い制約は「なし」")
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
