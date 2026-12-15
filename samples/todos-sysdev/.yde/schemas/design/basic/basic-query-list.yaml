@@ -54,6 +54,34 @@ root:
                 label: 行の一覧
               - value: matrix
                 label: 集計（行 × 列の件数）
+          # 形式的な表現。「対象の各要素のうち、条件と絞り込みを満たすものを、並び順で読む」。項目と選択肢の値は名称で書く
+          - key: target
+            label: 対象
+            type: string
+            description: 行になる要素（例 各 TODO）
+          - key: condition
+            label: 条件
+            type: string
+            description: >-
+              行の条件のうち受け取る値と比べないものと、セクションの条件を ∧ でつないだもの（例 ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < 今日）。
+              今日は基準日。無ければ、対象のすべての要素
+          - key: narrowing
+            label: 絞り込み
+            type: string
+            description: >-
+              受け取る値と比べる条件（例 タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ）。:名前 は画面の絞り込みの入力で、入力が空なら、その条件は外す
+          - key: ordering
+            label: 並び順
+            type: string
+            description: 項目の値の順（例 期限 の昇順）か、文書に書いた順（スキーマかファイルのパターン）
+          - key: axisValues
+            label: 列の軸
+            type: string
+            description: 集計のとき、列にする項目と値（例 ステータス ∈ { 未着手, 対応中, … }）
+          - key: cellValue
+            label: セルの値
+            type: string
+            description: 集計のとき、行と列の組ごとに数える件数（例 |{ t ∈ TODO | t.カテゴリ = 行 ∧ t.ステータス = 列 }|）
           - key: subject
             label: 導出元のエンティティ型
             type: string
@@ -115,9 +143,19 @@ root:
             item:
               type: object
               fields:
+                - key: id
+                  label: 設計項目ID
+                  type: id
+                  description: COL-ダッシュボードの ID.セクションの ID.2 桁の番号（列の順）
                 - key: label
                   label: 見出し
                   type: string
+                - key: formula
+                  label: 値
+                  type: string
+                  description: >-
+                    列の値の形式的な表現。項目は名称、参照の項目は参照先の表示に使う項目（例 カテゴリ.カテゴリ名・{ x.タグ名 | x ∈ タグ }）、
+                    計算する列は式（例 |{ x ∈ TODO | x.カテゴリ = 行 }|。行は、その行の要素）
                 - key: path
                   label: 導出元の項目のキー
                   type: string

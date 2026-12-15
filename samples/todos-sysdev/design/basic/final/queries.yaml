@@ -9,6 +9,10 @@ queries:
     view: todo-by-due
     viewLabel: 期限順
     kind: grid
+    target: 各 TODO
+    condition: ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < 今日
+    narrowing: タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ
+    ordering: 期限 の昇順
     subject: todo
     entity: ENT-todo
     params:
@@ -51,16 +55,24 @@ queries:
       schemaId: todo-detail
       path: due_on
     columns:
-      - label: タイトル
+      - id: COL-todo-dashboard.overdue.01
+        label: タイトル
+        formula: タイトル
         path: title
         item: FLD-todo.title
-      - label: ステータス
+      - id: COL-todo-dashboard.overdue.02
+        label: ステータス
+        formula: ステータス
         path: status
         item: FLD-todo.status
-      - label: 期限
+      - id: COL-todo-dashboard.overdue.03
+        label: 期限
+        formula: 期限
         path: due_on
         item: FLD-todo.due_on
-      - label: 完了日
+      - id: COL-todo-dashboard.overdue.04
+        label: 完了日
+        formula: 完了日
         path: completed_on
         item: FLD-todo.completed_on
   - id: QRY-todo-dashboard.all
@@ -71,6 +83,9 @@ queries:
     view: todo-management
     viewLabel: TODO管理
     kind: grid
+    target: 各 TODO
+    narrowing: タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ
+    ordering: 文書に書いた順（todos/todo-list.yaml）
     subject: todo
     entity: ENT-todo
     params:
@@ -90,17 +105,23 @@ queries:
     order:
       fileGlob: todos/todo-list.yaml
     columns:
-      - label: カテゴリ
+      - id: COL-todo-dashboard.all.01
+        label: カテゴリ
+        formula: カテゴリ.カテゴリ名
         path: category
         item: FLD-todo.category
         reference:
           subject: category
           entity: ENT-category
           title: name
-      - label: ステータス
+      - id: COL-todo-dashboard.all.02
+        label: ステータス
+        formula: ステータス
         path: status
         item: FLD-todo.status
-      - label: 作業
+      - id: COL-todo-dashboard.all.03
+        label: 作業
+        formula: '{done}/{all}（done = |{ s ∈ 作業項目 | s.済 = true }|, all = |作業項目|。「0/0」は空欄）'
         computed: true
         value:
           map:
@@ -128,7 +149,9 @@ queries:
                   path: tasks[*].id
           using:
             0/0: ''
-      - label: タグ
+      - id: COL-todo-dashboard.all.04
+        label: タグ
+        formula: '{ x.タグ名 | x ∈ タグ }'
         path: tags
         item: FLD-todo.tags
         reference:
@@ -136,16 +159,24 @@ queries:
           entity: ENT-tag
           title: name
           many: true
-      - label: 期限
+      - id: COL-todo-dashboard.all.05
+        label: 期限
+        formula: 期限
         path: due_on
         item: FLD-todo.due_on
-      - label: 概要
+      - id: COL-todo-dashboard.all.06
+        label: 概要
+        formula: 概要
         path: summary
         item: FLD-todo.summary
-      - label: 作成日
+      - id: COL-todo-dashboard.all.07
+        label: 作成日
+        formula: 作成日
         path: created_on
         item: FLD-todo.created_on
-      - label: 更新日
+      - id: COL-todo-dashboard.all.08
+        label: 更新日
+        formula: 更新日
         path: updated_on
         item: FLD-todo.updated_on
   - id: QRY-todo-dashboard.categories
@@ -156,6 +187,10 @@ queries:
     view: category-status-matrix
     viewLabel: カテゴリ×ステータス
     kind: matrix
+    target: 各 カテゴリ
+    ordering: 文書に書いた順（category-list）
+    axisValues: ステータス ∈ { 未着手, 対応中, 中断, 完了, 中止 }
+    cellValue: '|{ t ∈ TODO | t.カテゴリ = 行 ∧ t.ステータス = 列 }|'
     subject: category
     entity: ENT-category
     match:
@@ -194,6 +229,10 @@ queries:
     view: tag-status-matrix
     viewLabel: タグ×ステータス
     kind: matrix
+    target: 各 タグ
+    ordering: 文書に書いた順（tag-list）
+    axisValues: ステータス ∈ { 未着手, 対応中, 中断, 完了, 中止 }
+    cellValue: '|{ t ∈ TODO | 行 ∈ t.タグ ∧ t.ステータス = 列 }|'
     subject: tag
     entity: ENT-tag
     match:
@@ -232,6 +271,8 @@ queries:
     view: category-management
     viewLabel: カテゴリ一覧
     kind: grid
+    target: 各 カテゴリ
+    ordering: 文書に書いた順（category-list）
     subject: category
     entity: ENT-category
     match:
@@ -241,10 +282,14 @@ queries:
     order:
       schemaId: category-list
     columns:
-      - label: カテゴリ名
+      - id: COL-todo-dashboard.categories-master.01
+        label: カテゴリ名
+        formula: カテゴリ名
         path: name
         item: FLD-category.name
-      - label: TODOの数
+      - id: COL-todo-dashboard.categories-master.02
+        label: TODOの数
+        formula: '|{ x ∈ TODO | x.カテゴリ = 行 }|'
         computed: true
         value:
           refCount:
@@ -259,6 +304,8 @@ queries:
     view: tag-management
     viewLabel: タグ一覧
     kind: grid
+    target: 各 タグ
+    ordering: 文書に書いた順（tag-list）
     subject: tag
     entity: ENT-tag
     match:
@@ -268,10 +315,14 @@ queries:
     order:
       schemaId: tag-list
     columns:
-      - label: タグ名
+      - id: COL-todo-dashboard.tags-master.01
+        label: タグ名
+        formula: タグ名
         path: name
         item: FLD-tag.name
-      - label: TODOの数
+      - id: COL-todo-dashboard.tags-master.02
+        label: TODOの数
+        formula: '|{ x ∈ TODO | 行 ∈ x.タグ }|'
         computed: true
         value:
           refCount:

@@ -1,0 +1,22 @@
+# 検索条件定義書の部品: 集計の行・列・セルの値
+id: query-definition-matrix
+name: "表: 一覧の検索条件の集計"
+description: >-
+  一覧の検索条件（集計）を、行・列の軸・セルの値・未分類の行で並べる。行は対象（行の要素）、列の軸は列にする項目と値、
+  セルの値は行と列の組ごとに数える件数の形式的な表現（行・列は、その行の要素と列の値）。未分類の行は、どの行にも入らない要素の行を出すか。
+  検索条件を受け取ると、その行だけにする
+params: [query]
+rows:
+  match:
+    - node: { id: "QRY-*", schema: basic-query-list, bind: q }
+  rowKey: q
+  where:
+    - { of: q, path: kind, equals: matrix }
+    - { of: q, path: id, equals: $query }
+order: { schemaId: basic-query-list }
+columns:
+  - { label: 行, path: target }
+  - { label: 列の軸, path: axisValues }
+  - { label: セルの値, path: cellValue }
+  - label: 未分類の行
+    value: { map: { path: unclassified }, using: { "true": 出す, "false": 出さない } }

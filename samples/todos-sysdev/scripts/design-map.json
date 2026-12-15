@@ -741,15 +741,15 @@
         "kind": "view",
         "label": [
           "状態遷移定義書・データ制約定義書・",
-          "検索条件の定義一覧"
+          "検索条件定義書・/定義一覧"
         ],
         "views": [
           "basic/review/basic-review-state-*.yaml",
           "basic/review/basic-review-rule-*.yaml",
-          "basic/review/basic-review-query-list.yaml",
+          "basic/review/basic-review-query-*.yaml",
           "basic/review/state-definition-*.yaml",
           "basic/review/rule-definition*.yaml",
-          "basic/review/query-definition.yaml"
+          "basic/review/query-definition*.yaml"
         ],
         "reads": [
           "b-sta"

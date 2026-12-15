@@ -1,0 +1,73 @@
+id: basic-query-sheet-md
+name: 検索条件定義書（マークダウン）
+description: >-
+  文書ビュー「【基本設計】検索条件定義書」（basic-review-query-sheet）と同じセクション・列を、一覧の検索条件 1 つ（一覧画面のセクション 1 つ）につき 1 ファイルのマークダウンにする。
+  確認用のセクション（確認用: …）は出さない（読むための文書。確認はアプリで行う）。
+  表の値は、文書ビューと同じ部品のビュー（query-definition-list・query-definition-columns・query-definition-matrix）に、
+  文書ビューの grid と同じ受け取る値（query）を $view の $params で渡して読む。
+  列（行の一覧のとき）と集計（集計のとき）は、文書ビューの when と同じく、どちらか一方だけを出す（行の無い方を出さない）。
+  列は部品のビューの列のままで、見出しも行のセルの列から読む（画面定義書と同じ規則 grid）。
+  作り直しは scripts/design-docs.py（検索条件の一覧は、計画のレポート design-docs-outputs が「一覧の検索条件」のレコードから決める）
+params: [query]
+build:
+  $let:
+    summary: { $view: query-definition-list, $params: { query: $query }, $one: true }
+  $build:
+    query:
+      id: { $copy: id, $of: summary }
+      name: { $value: { extract: [{ of: summary, path: id }, "^QRY-(.+)$"] } }
+      label: { $first: [{ $copy: values.名称, $of: summary }, ""] }
+    sections:
+      $concat:
+        - $apply: section
+          $with: { label: 概要, rows: { $view: query-definition-list, $params: { query: $query } } }
+        - $apply: optional-section
+          $with: { label: 列, rows: { $view: query-definition-columns, $params: { query: $query } } }
+        - $apply: optional-section
+          $with: { label: 集計, rows: { $view: query-definition-matrix, $params: { query: $query } } }
+rules:
+  # 出すかどうかが読み出しの形で決まるセクション（文書ビューの when）: 行が無ければ出さない
+  - id: optional-section
+    with: [label, rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build:
+      $apply: section
+      $with: { label: $label, rows: $rows }
+  - id: optional-section
+    with: [label, rows]
+    build: []
+  # セクション: 列の見出しは、先頭の行のセルの列（部品のビューの列の順）。行ごとに、セルの値（値の並びは「, 」でつなぐ）を列の順に並べる。0 行なら none（ひな形で「なし」と書く）
+  - id: section
+    with: [label, rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build:
+      - label: { $copy: ., $of: label }
+        columns:
+          $each: "[0].cells"
+          $of: rows
+          $build: { label: { $copy: column } }
+        rows:
+          $each: .
+          $of: rows
+          $build:
+            id: { $copy: id }
+            cells:
+              $each: cells
+              $build: { vs: { $apply: texts, $with: { value: { $copy: value } } } }
+  - id: section
+    with: [label, rows]
+    build: [{ label: { $copy: ., $of: label }, none: true }]
+  # 値の並びは要素を { v } にして、ひな形で「, 」でつなぐ（0 件は空のセル）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: query-sheet.md
+output: docs/design/basic/queries/{query.name}.md

@@ -1,0 +1,342 @@
+kind: library
+id: basic-formula
+name: 形式的な表現（名称で書いた式）の規則
+description: >-
+  業務モデルの式（条件 where・比べる式 check・集合の件数など）を、項目と選択肢の値の名称で書いた形式的な表現（例 期限 ≠ 空・期限 ≥ 作成日・ステータス ∈ {未着手, 対応中}）にする規則。
+  基本設計の変換定義（basic-rules・basic-queries）が、データ制約と一覧の検索条件の「対象・前提・条件」などを組み立てるときに共有する。
+  名称の表（field-names・entity-names）はビュー basic-model-fields・basic-model-entities を読むので、取り込む定義の dependsOn に basic-entities を書く。
+  規則ライブラリは別のライブラリを取り込めないので、照合の束縛のエンティティを引く規則（bind-entity）は、basic-choices の bound-entity と同じものを持つ
+rules:
+  # 項目の名称の表（[{id, label, values}]）。配列の項目は、要素（ID に .item を続けたもの。例 FLD-todo.history.item＝状態の記録）の名称も引けるようにする
+  - id: field-names
+    build:
+      $concat:
+        - $each:
+            $view: basic-model-fields
+          $build:
+            id:
+              $copy: id
+            label:
+              $copy: values.record.label
+            values:
+              $copy: values.record.values
+        - $each:
+            $view: basic-model-fields
+          $build:
+            $when:
+              - path: values.record.item.label
+                is: string
+            $then:
+              id:
+                $format: '{id}.item'
+              label:
+                $copy: values.record.item.label
+  # エンティティの名称の表（[{id, label}]）
+  - id: entity-names
+    build:
+      $each:
+        $view: basic-model-entities
+      $build:
+        id:
+          $copy: id
+        label:
+          $copy: values.record.label
+  # where の条件 1 つを文字に（例 期限 ≠ 空・ステータス = 完了）。neg が true なら否定した形（例 ステータス ≠ 完了）。
+  # of（照合の束縛）があれば、その束縛のエンティティの項目で、根でない束縛は「束縛.項目」と書く（例 s.済）
+  - id: cond
+    with: [own, fields, match, root, neg]
+    when: [{ path: not, exists: true }, { of: neg, path: ., equals: false }]
+    build:
+      $apply: cond
+      $at: not
+      $with: { own: $own, fields: $fields, match: $match, root: $root, neg: true }
+  - id: cond
+    with: [own, fields, match, root, neg]
+    when: [{ path: not, exists: true }]
+    build:
+      $apply: cond
+      $at: not
+      $with: { own: $own, fields: $fields, match: $match, root: $root, neg: false }
+  # または（or）: 選択肢を ∨ でつなぎ、括弧で囲む。否定は ¬( … )
+  - id: cond
+    with: [own, fields, match, root, neg]
+    when: [{ path: or, is: array }]
+    build:
+      $let:
+        alternatives:
+          $apply: join
+          $with:
+            sep: ' ∨ '
+            items:
+              $each: or
+              $build:
+                $apply: cond
+                $with: { own: $own, fields: $fields, match: $match, root: $root, neg: false }
+      $build:
+        $first:
+          - $when: [{ of: neg, path: ., equals: true }]
+            $then: { $format: '¬( {a} )', $with: { a: $alternatives } }
+          - $format: '( {a} )'
+            $with: { a: $alternatives }
+  # 項目を読まない条件（path が無い）は、書き表さない（業務モデルの式は確認用で読む）
+  - id: cond
+    with: [own, fields, match, root, neg]
+    when: [{ not: { path: path, is: string } }]
+    build: （式は確認用）
+  - id: cond
+    with: [own, fields, match, root, neg]
+    build:
+      $let:
+        item:
+          $apply: item-id
+          $with: { own: $own, match: $match }
+        name:
+          $apply: item-name
+          $with: { fields: $fields, match: $match, root: $root, item: { $apply: item-id, $with: { own: $own, match: $match } } }
+        # 空を言う条件（exists・empty）が、空であることを言っているか（否定を当てた後）
+        saysEmpty:
+          $first:
+            - $when: [{ path: exists, equals: false }, { of: neg, path: ., equals: false }]
+              $then: true
+            - $when: [{ path: exists, equals: true }, { of: neg, path: ., equals: true }]
+              $then: true
+            - $when: [{ path: empty, equals: true }, { of: neg, path: ., equals: false }]
+              $then: true
+            - $when: [{ path: empty, equals: false }, { of: neg, path: ., equals: true }]
+              $then: true
+            - false
+      $build:
+        $first:
+          - $when: [{ path: exists, exists: true }]
+            $then: { $apply: says-empty, $with: { name: $name, empty: $saysEmpty } }
+          - $when: [{ path: empty, exists: true }]
+            $then: { $apply: says-empty, $with: { name: $name, empty: $saysEmpty } }
+          - $when: [{ path: equals, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} = {v}', $with: { n: $name, v: { $apply: value-name, $at: equals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: equals, exists: true }]
+            $then: { $format: '{n} ≠ {v}', $with: { n: $name, v: { $apply: value-name, $at: equals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: notEquals, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} ≠ {v}', $with: { n: $name, v: { $apply: value-name, $at: notEquals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: notEquals, exists: true }]
+            $then: { $format: '{n} = {v}', $with: { n: $name, v: { $apply: value-name, $at: notEquals, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: oneOf, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} ∈ {v}', $with: { n: $name, v: { $apply: value-set, $at: oneOf, $with: { fields: $fields, item: $item } } } }
+          - $when: [{ path: oneOf, exists: true }]
+            $then: { $format: '{n} ∉ {v}', $with: { n: $name, v: { $apply: value-set, $at: oneOf, $with: { fields: $fields, item: $item } } } }
+          # 大小の比較（値はそのまま）。否定は ¬( … )
+          - $when: [{ path: gt, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} > {gt}', $with: { n: $name } }
+          - $when: [{ path: gte, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} ≥ {gte}', $with: { n: $name } }
+          - $when: [{ path: lt, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} < {lt}', $with: { n: $name } }
+          - $when: [{ path: lte, exists: true }, { of: neg, path: ., equals: false }]
+            $then: { $format: '{n} ≤ {lte}', $with: { n: $name } }
+          - （式は確認用）
+  - id: says-empty
+    with: [name, empty]
+    when: [{ of: empty, path: ., equals: true }]
+    build: { $format: '{n} = 空', $with: { n: $name } }
+  - id: says-empty
+    with: [name, empty]
+    build: { $format: '{n} ≠ 空', $with: { n: $name } }
+  # check の比べる式 1 つを文字に（例 期限 ≥ 作成日）。演算子ごとに、2 つの項を記号でつなぐ
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: gte, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: gte
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '≥' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: gt, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: gt
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '>' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: lte, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: lte
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '≤' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: lt, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: lt
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '<' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: eq, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: eq
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '=' }
+  - id: compare
+    with: [own, fields, match, root]
+    when: [{ path: ne, exists: true }]
+    build:
+      $apply: compare-terms
+      $at: ne
+      $with: { own: $own, fields: $fields, match: $match, root: $root, sym: '≠' }
+  # 前提: いまの場所は、2 つの項の配列
+  - id: compare-terms
+    with: [own, fields, match, root, sym]
+    build:
+      $format: '{a} {s} {b}'
+      $with:
+        a: { $apply: term, $at: '[0]', $with: { own: $own, fields: $fields, match: $match, root: $root } }
+        s: $sym
+        b: { $apply: term, $at: '[1]', $with: { own: $own, fields: $fields, match: $match, root: $root } }
+  # 比べる式の項 1 つ（項目は名称、文書への出現は件数、値はそのまま）
+  - id: term
+    with: [own, fields, match, root]
+    when: [{ path: path, is: string }]
+    build:
+      $apply: item-name
+      $with: { fields: $fields, match: $match, root: $root, item: { $apply: item-id, $with: { own: $own, match: $match } } }
+  - id: term
+    with: [own, fields, match, root]
+    when: [{ path: occurrenceCount, exists: true }]
+    build:
+      $format: '|{occurrenceCount.schema} への出現|'
+  # 基準日（$today）は「今日」
+  - id: term
+    with: [own, fields, match, root]
+    when: [{ path: ., matches: '^\$today$' }]
+    build: 今日
+  - id: term
+    with: [own, fields, match, root]
+    build:
+      $format: '{.}'
+  # 条件の項目の ID（of があれば照合の束縛のエンティティ、無ければ own に、パスを続ける）
+  - id: item-id
+    with: [own, match]
+    when: [{ path: of, is: string }, { path: path, is: string }]
+    build:
+      $format: FLD-{e}.{path}
+      $with:
+        e:
+          $apply: bind-entity
+          $with: { match: $match, name: { $copy: of } }
+  - id: item-id
+    with: [own, match]
+    when: [{ path: path, is: string }]
+    build:
+      $format: '{o}.{path}'
+      $with: { o: $own }
+  # 項目の名称（根でない束縛は「束縛.名称」）。名称が引けなければ、パスのまま
+  - id: item-name
+    with: [fields, match, root, item]
+    when: [{ path: of, is: string }, { not: { path: of, equals: $root } }]
+    build:
+      $format: '{of}.{n}'
+      $with:
+        n: { $apply: name-of, $with: { table: $fields, id: $item, fallback: { $copy: path } } }
+  - id: item-name
+    with: [fields, match, root, item]
+    build:
+      $apply: name-of
+      $with: { table: $fields, id: $item, fallback: { $copy: path } }
+  # 選択肢の値の名称（項目の選択肢に無ければ、値のまま）。前提: いまの場所は、値
+  - id: value-name
+    with: [fields, item]
+    build:
+      $let:
+        value: { $format: '{.}' }
+        found:
+          $each: .
+          $of: fields
+          $flatten: true
+          $build:
+            $when: [{ path: id, equals: $item }]
+            $then:
+              $each: values
+              $build:
+                $when: [{ path: value, equals: $value }]
+                $then: { $copy: label }
+      $build:
+        $first:
+          - $copy: '[0]'
+            $of: found
+          - $value
+  - id: value-set
+    with: [fields, item]
+    build:
+      $format: '{ {v} }'
+      $with:
+        v:
+          $apply: join
+          $with:
+            sep: ', '
+            items:
+              $each: .
+              $build:
+                $apply: value-name
+                $with: { fields: $fields, item: $item }
+  # 表（[{id, label}]）から、id の名称を引く。無ければ fallback
+  - id: name-of
+    with: [table, id, fallback]
+    build:
+      $let:
+        found:
+          $each: .
+          $of: table
+          $build:
+            $when: [{ path: id, equals: $id }]
+            $then: { $copy: label }
+      $build:
+        $first:
+          - $copy: '[0]'
+            $of: found
+          - $fallback
+  # 文字の配列を sep でつなぐ（空なら「無い」）。要素ごとに、残りの要素の配列を場所にして、自分を当て直す
+  - id: join
+    with: [items, sep]
+    when: [{ of: items, path: '[1]', exists: true }]
+    build:
+      $format: '{h}{s}{t}'
+      $with:
+        h: { $copy: '[0]', $of: items }
+        s: $sep
+        # 残りの要素（新しく作った配列）を場所にして当てる。同じ場所への再帰は止まるので、場所を移して当てる
+        t:
+          $let:
+            rest:
+              $each: .
+              $of: items
+              $build:
+                $when: [{ path: $index, gt: 0 }]
+                $then: { $copy: . }
+          $build:
+            $apply: join
+            $of: rest
+            $with: { sep: $sep, items: $rest }
+  - id: join
+    with: [items, sep]
+    build:
+      $copy: '[0]'
+      $of: items
+  # 照合（match）の束縛の名前から、そのノードのエンティティ（無ければ「無い」）。basic-choices の bound-entity と同じ
+  - id: bind-entity
+    with: [match, name]
+    build:
+      $let:
+        found:
+          $each: .
+          $of: match
+          $build:
+            $when:
+              - path: node.bind
+                equals: $name
+              - path: node.entity
+                is: string
+            $then:
+              $copy: node.entity
+      $build:
+        $copy: '[0]'
+        $of: found

@@ -1,0 +1,22 @@
+# 検索条件定義書の部品: 行の一覧の列を、見出し・項目・値で並べる
+id: query-definition-columns
+name: "表: 一覧の検索条件の列"
+description: >-
+  一覧の検索条件（行の一覧）が読む列（COL-）を、列の順に、見出し・項目・値で並べる。項目は列が読むエンティティの項目の名称（計算する列は空欄）。
+  値は形式的な表現で、参照の項目は参照先の表示に使う項目（例 カテゴリ.カテゴリ名・{ x.タグ名 | x ∈ タグ }）、計算する列は式（行は、その行の要素）。
+  検索条件を受け取ると、その検索条件の列だけにする
+params: [query]
+rows:
+  match:
+    - node: { id: "COL-*", schema: basic-query-list, bind: c }
+    - edge: { contains: true, dir: in }
+    - node: { id: "QRY-*", bind: q }
+  rowKey: c
+  where:
+    - { of: q, path: id, equals: $query }
+order: { schemaId: basic-query-list }
+columns:
+  - { label: 見出し, path: label }
+  - label: 項目
+    value: { via: item, path: label }
+  - { label: 値, path: formula }

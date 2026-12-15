@@ -1,0 +1,26 @@
+# 一覧の検索条件の個票（ダッシュボード「【基本設計】検索条件定義一覧」の検索条件一覧で ID を押すと出る 1 枚）。一覧画面のセクションごとに 1 枚
+# 根は QRY-* の要素。読むための表を並べ、ID・コードと業務モデルの式まで出すのは「確認用」の章に置く
+id: basic-review-query-sheet
+name: 【基本設計】検索条件定義書
+kind: document
+idPattern: "QRY-*"
+schemaId: basic-query-list
+description: >-
+  一覧の検索条件 1 つ（一覧画面のセクション 1 つ）について、概要（名称・画面・読み出しの形・対象・条件・絞り込み・並び順）と、
+  行の一覧なら列（見出し・項目・値）、集計なら行・列の軸・セルの値を 1 枚で読む。
+  条件と値は形式的な表現で、業務モデルの式そのもの（照合・行の条件・セクションの条件・並び・集計の軸・列の計算の式）は確認用の章に置く。
+  ファイルは持たず、基本設計の「一覧の検索条件」のレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  - label: 概要
+    grid: { view: query-definition-list, params: { query: { path: id } } }
+  - label: 列
+    when: [{ path: kind, notEquals: matrix }]
+    grid: { view: query-definition-columns, params: { query: { path: id } } }
+  - label: 集計
+    when: [{ path: kind, equals: matrix }]
+    grid: { view: query-definition-matrix, params: { query: { path: id } } }
+  # 確認用: ID・コード・参照先の ID のまま出す表と、業務モデルの式（検索条件定義一覧には並べない）
+  - label: "確認用: 概要"
+    grid: { view: query-definition, params: { query: { path: id } } }
+  - label: "確認用: 式"
+    fields: { include: [match, where, filter, order, counts, unclassified, axis, columns] }

@@ -1,0 +1,36 @@
+# 検索条件定義一覧・検索条件定義書の部品: 一覧の検索条件を、読むための列で並べる（ID・コードと業務モデルの式のままの列は確認用の query-definition）
+id: query-definition-list
+name: "表: 一覧の検索条件（読む列）"
+description: >-
+  基本設計の「一覧の検索条件」（一覧画面のセクション 1 つ）を、名称・画面・読み出しの形・対象・条件・絞り込み・並び順で並べる。
+  対象・条件・絞り込み・並び順は形式的な表現で、「対象の各要素のうち、条件と絞り込みを満たすものを、並び順で読む」と読む（項目と選択肢の値は名称。条件が無ければ空欄）。
+  絞り込みの「:名前」は画面の絞り込みの入力で、入力が空なら、その条件は外す。画面は、このセクションを置く一覧画面の名称。
+  検索条件を受け取ると、その行だけにする
+params: [query]
+rows:
+  match:
+    - node: { id: "QRY-*", schema: basic-query-list, bind: q }
+  rowKey: q
+  where:
+    - { of: q, path: id, equals: $query }
+order: { schemaId: basic-query-list }
+columns:
+  - { label: 名称, path: label }
+  # 画面: このセクション（SEC-。query がこの検索条件）を置く一覧画面
+  - label: 画面
+    value:
+      all:
+        of: r
+        path: label
+        match:
+          - node: { id: "QRY-*" }
+          - edge: { via: query, dir: in }
+          - node: { id: "SEC-*" }
+          - edge: { contains: true, dir: in }
+          - node: { id: "SCR-*", bind: r }
+  - label: 読み出しの形
+    value: { map: { path: kind }, using: { grid: 行の一覧, matrix: 集計 } }
+  - { label: 対象, path: target }
+  - { label: 条件, path: condition }
+  - { label: 絞り込み, path: narrowing }
+  - { label: 並び順, path: ordering }

@@ -4,12 +4,15 @@ description: >-
   業務モデルのダッシュボードのセクションとビューから、抽象システムモデルの「一覧の検索条件」を ID 付きレコードで作る（ADR-0042）。
   セクションごとに 1 つの読み出しとし、ビューの行の条件・並び・列と、セクションの条件を 1 つにまとめる。エンティティと列の項目は ID で参照する。
   条件と計算の式は業務モデルのまま持ち、設計のオーバーライドは入れない。オーバーライド後の業務モデルを通さず、業務モデルを直接読む。
+  検索条件ごとに、形式的な表現（対象・条件・絞り込み・並び順。集計は列の軸・セルの値。列は値）を、項目と選択肢の値の名称で組み立てる（規則ライブラリ basic-formula）。
+  列には、読むための ID（COL-ダッシュボード.セクション.2 桁の番号）を振る。
   項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、条件・集計の軸・列の計算式の中の条件が名指しで使っていれば、レコードを作る前の検査（checks）が止める
 scope: business
 dependsOn:
   - basic-entities
 uses:
   - basic-choices
+  - basic-formula
 output: design/basic/final/queries.yaml
 checks:
   # 選択肢を絞った項目（オーバーライドの values）の、外した値を、検索条件（行の条件・セクションの条件）と、集計の軸と、列の計算式の中の条件が、名指しで使っていないこと。
@@ -34,6 +37,7 @@ build:
   $with:
     views:
       $copy: views
+    formulas: true
 rules:
   # 一覧の検索条件が、項目の値を名指しで使う箇所（[{item, value, place}]）。条件（where・filter の where）の equals・notEquals・oneOf と、集計の軸の値と、
   # 列の計算式（value）の中の、集合を読む式（all）の条件。
@@ -46,6 +50,8 @@ rules:
           $with:
             views:
               $copy: views
+            # 検査は業務モデルの式だけを読むので、形式的な表現は作らない
+            formulas: false
       $build:
         $each: queries
         $of: document
@@ -164,12 +170,22 @@ rules:
               $apply: expression-uses
               $with:
                 place: $place
+  # formulas が true なら、形式的な表現（対象・条件・絞り込み・並び順・列の軸・セルの値・列の値）も作る
   - id: document
     with:
       - views
+      - formulas
     build:
-      documentId: SYS-basic-queries
-      queries:
+      $let:
+        fields:
+          $apply: field-names
+        entities:
+          $apply: entity-names
+        relations:
+          $copy: relations
+      $build:
+       documentId: SYS-basic-queries
+       queries:
         $each: dashboards
         $bind: d
         $flatten: true
@@ -188,6 +204,15 @@ rules:
                     $copy: view
                     $of: sec
               $then:
+               $let:
+                 inputs:
+                   $each: inputs
+                   $of: d
+                   $build: { id: { $copy: key }, label: { $copy: label } }
+                 qid:
+                   $format: '{d}.{s}'
+                   $with: { d: { $copy: id, $of: d }, s: { $copy: id, $of: sec } }
+               $build:
                 id:
                   $format: QRY-{d}.{s}
                   $with:
@@ -215,6 +240,47 @@ rules:
                   $copy: label
                 kind:
                   $copy: kind
+                # 形式的な表現（いまの場所は、ビュー）
+                target:
+                  $when: [{ of: formulas, path: ., equals: true }]
+                  $then:
+                    $apply: query-target
+                    $with: { entities: $entities }
+                condition:
+                  $when: [{ of: formulas, path: ., equals: true }]
+                  $then:
+                    $apply: join
+                    $with:
+                      sep: ' ∧ '
+                      items:
+                        $apply: condition-items
+                        $with: { fields: $fields, sec: $sec }
+                narrowing:
+                  $when: [{ of: formulas, path: ., equals: true }]
+                  $then:
+                    $apply: join
+                    $with:
+                      sep: ' ∧ '
+                      items:
+                        $each: where
+                        $build:
+                          $apply: narrow
+                          $with: { fields: $fields, inputs: $inputs, own: { $format: 'FLD-{rows}', $of: v }, match: { $copy: match, $of: v } }
+                ordering:
+                  $when: [{ of: formulas, path: ., equals: true }]
+                  $then:
+                    $apply: ordering
+                    $with: { fields: $fields }
+                axisValues:
+                  $when: [{ of: formulas, path: ., equals: true }]
+                  $then:
+                    $apply: axis-values
+                    $with: { fields: $fields }
+                cellValue:
+                  $when: [{ of: formulas, path: ., equals: true }]
+                  $then:
+                    $apply: cell-value
+                    $with: { fields: $fields, entities: $entities, relations: $relations }
                 subject:
                   $copy: rows
                 entity:
@@ -256,8 +322,20 @@ rules:
                   $then:
                     $each: columns
                     $build:
+                      id:
+                        $format: COL-{q}.{n}
+                        $with:
+                          q: $qid
+                          'n':
+                            $number: $position
+                            $as: '00'
                       label:
                         $copy: label
+                      formula:
+                        $when: [{ of: formulas, path: ., equals: true }]
+                        $then:
+                          $apply: column-formula
+                          $with: { fields: $fields, entities: $entities, relations: $relations, rows: { $copy: rows, $of: v } }
                       path:
                         $copy: path
                       item:
@@ -299,3 +377,318 @@ rules:
                               title:
                                 $copy: field.item.targetTitle
                               many: true
+  # 対象: 「各 行のエンティティの名称」。前提: いまの場所は、ビュー
+  - id: query-target
+    with: [entities]
+    build:
+      $format: 各 {l}
+      $with:
+        l:
+          $apply: name-of
+          $with: { table: $entities, id: { $format: 'ENT-{rows}' }, fallback: { $copy: rows } }
+  # 受け取る値の名前（$名前 の名前）。受け取る値と比べない条件は「無い」。前提: いまの場所は、条件 1 つ
+  - id: param-key
+    build:
+      $first:
+        - $value: { extract: [{ path: equals }, '^\$(.+)$'] }
+        - $value: { extract: [{ path: notEquals }, '^\$(.+)$'] }
+        - $value: { extract: [{ path: includesAny }, '^\$(.+)$'] }
+        - $value: { extract: [{ path: oneOf }, '^\$(.+)$'] }
+  # 条件（文字の配列）: ビューの行の条件のうち受け取る値と比べないものと、セクションの条件（where と check）。前提: いまの場所は、ビュー
+  - id: condition-items
+    with: [fields, sec]
+    build:
+      $let:
+        own: { $format: 'FLD-{rows}' }
+        match: { $copy: match }
+        root: { $copy: 'match[0].node.bind' }
+        filterMatch: { $copy: filter.match, $of: sec }
+        filterRoot: { $copy: 'filter.match[0].node.bind', $of: sec }
+      $build:
+        $concat:
+          - $each: where
+            $build:
+              $let:
+                p: { $apply: param-key }
+              $build:
+                $when: [{ of: p, path: ., exists: false }]
+                $then:
+                  $apply: cond
+                  $with: { own: $own, fields: $fields, match: $match, root: $root, neg: false }
+          - $each: filter.where
+            $of: sec
+            $build:
+              $apply: cond
+              $with: { own: $own, fields: $fields, match: $filterMatch, root: $filterRoot, neg: false }
+          - $each: filter.check
+            $of: sec
+            $build:
+              $apply: compare
+              $with: { own: $own, fields: $fields, match: $filterMatch, root: $filterRoot }
+  # 絞り込み 1 つ（受け取る値と比べる条件）。「:名前」は画面の絞り込みの入力（名前は、ダッシュボードの入力の名称）。
+  # 受け取る値と比べない条件は「無い」。前提: いまの場所は、条件 1 つ
+  - id: narrow
+    with: [fields, inputs, own, match]
+    build:
+      $let:
+        p: { $apply: param-key }
+        root: { $copy: 'match[0].node.bind', $of: match }
+      $build:
+        $when: [{ of: p, path: ., is: string }]
+        $then:
+          $let:
+            n:
+              $apply: item-name
+              $with:
+                fields: $fields
+                match: $match
+                root: { $copy: '[0].node.bind', $of: match }
+                item: { $apply: item-id, $with: { own: $own, match: $match } }
+            i:
+              $apply: name-of
+              $with: { table: $inputs, id: $p, fallback: $p }
+          $build:
+            $first:
+              - $when: [{ path: includesAny, exists: true }]
+                $then: { $format: '{n} ∩ :{i} ≠ ∅', $with: { n: $n, i: $i } }
+              - $when: [{ path: equals, exists: true }]
+                $then: { $format: '{n} = :{i}', $with: { n: $n, i: $i } }
+              - $when: [{ path: notEquals, exists: true }]
+                $then: { $format: '{n} ≠ :{i}', $with: { n: $n, i: $i } }
+              - $when: [{ path: oneOf, exists: true }]
+                $then: { $format: '{n} ∈ :{i}', $with: { n: $n, i: $i } }
+  # 並び順: 項目の値の順（昇順・降順）か、文書に書いた順（スキーマか、ファイルのパターン）。前提: いまの場所は、ビュー
+  - id: ordering
+    with: [fields]
+    when: [{ path: order.path, is: string }]
+    build:
+      $format: '{n} の{d}'
+      $with:
+        n:
+          $apply: name-of
+          $with: { table: $fields, id: { $format: 'FLD-{rows}.{order.path}' }, fallback: { $copy: order.path } }
+        d:
+          $first:
+            - $when: [{ path: order.direction, equals: desc }]
+              $then: 降順
+            - 昇順
+  - id: ordering
+    with: [fields]
+    when: [{ path: order.schemaId, is: string }]
+    build:
+      $format: 文書に書いた順（{order.schemaId}）
+  - id: ordering
+    with: [fields]
+    when: [{ path: order.fileGlob, is: string }]
+    build:
+      $format: 文書に書いた順（{order.fileGlob}）
+  - id: ordering
+    with: [fields]
+    build: { $copy: __none }
+  # 集計の列の軸: 「項目 ∈ { 値の名称, … }」。軸の項目は、数える要素（counts。無ければ行）の項目。集計でなければ「無い」。前提: いまの場所は、ビュー
+  - id: axis-values
+    with: [fields]
+    when: [{ path: kind, equals: matrix }, { path: columns.path, is: string }]
+    build:
+      $format: '{n} ∈ { {v} }'
+      $with:
+        n:
+          $apply: name-of
+          $with:
+            table: $fields
+            id: { $format: 'FLD-{e}.{columns.path}', $with: { e: { $first: [{ $copy: counts }, { $copy: rows }] } } }
+            fallback: { $copy: columns.path }
+        v:
+          $apply: join
+          $with:
+            sep: ', '
+            items:
+              $each: columns.values
+              $build: { $first: [{ $copy: label }, { $format: '{value}' }] }
+  - id: axis-values
+    with: [fields]
+    build: { $copy: __none }
+  # 集計のセルの値: 行の要素を関係で参照する、数える要素の件数（例 |{ t ∈ TODO | t.カテゴリ = 行 ∧ t.ステータス = 列 }|）。
+  # 照合は「行 ←関係− 数える要素」の 2 つのノード（数える要素が関係の参照元）だけを読む。それ以外の形は、確認用の式を見る
+  - id: cell-value
+    with: [fields, entities, relations]
+    when: [{ path: kind, equals: matrix }, { path: 'match[1].edge.relation', is: string }, { path: 'match[1].edge.dir', equals: in }, { path: 'match[2].node.entity', is: string }]
+    build:
+      $let:
+        relId: { $copy: 'match[1].edge.relation' }
+        rel:
+          $each: .
+          $of: relations
+          $build:
+            $when: [{ path: id, equals: $relId }]
+            $then: { $copy: . }
+        b: { $copy: 'match[2].node.bind' }
+        e:
+          $apply: name-of
+          $with: { table: $entities, id: { $format: 'ENT-{match[2].node.entity}' }, fallback: { $copy: 'match[2].node.entity' } }
+        a:
+          $apply: name-of
+          $with:
+            table: $fields
+            id: { $format: 'FLD-{match[2].node.entity}.{columns.path}' }
+            fallback: { $copy: columns.path }
+      $build:
+        $first:
+          - $when: [{ of: rel, path: '[0].fields[0].multiple', equals: true }]
+            $then:
+              $format: '|{ {b} ∈ {e} | 行 ∈ {b}.{r} ∧ {b}.{a} = 列 }|'
+              $with: { b: $b, e: $e, a: $a, r: { $copy: '[0].label', $of: rel } }
+          - $format: '|{ {b} ∈ {e} | {b}.{r} = 行 ∧ {b}.{a} = 列 }|'
+            $with: { b: $b, e: $e, a: $a, r: { $copy: '[0].label', $of: rel } }
+  - id: cell-value
+    with: [fields, entities, relations]
+    when: [{ path: kind, equals: matrix }]
+    build: （照合の式は確認用）
+  - id: cell-value
+    with: [fields, entities, relations]
+    build: { $copy: __none }
+  # 列の値: 項目は名称、参照の項目は参照先の表示に使う項目（例 カテゴリ.名前・{ x.名前 | x ∈ タグ }）、計算する列は式。前提: いまの場所は、列
+  - id: column-formula
+    with: [fields, entities, relations, rows]
+    when: [{ path: field.target, is: string }]
+    build:
+      $format: '{n}.{t}'
+      $with:
+        n: { $apply: name-of, $with: { table: $fields, id: { $format: 'FLD-{r}.{path}', $with: { r: $rows } }, fallback: { $copy: path } } }
+        t: { $apply: name-of, $with: { table: $fields, id: { $format: 'FLD-{field.target}.{field.targetTitle}' }, fallback: { $copy: field.targetTitle } } }
+  - id: column-formula
+    with: [fields, entities, relations, rows]
+    when: [{ path: field.item.target, is: string }]
+    build:
+      $format: '{ x.{t} | x ∈ {n} }'
+      $with:
+        n: { $apply: name-of, $with: { table: $fields, id: { $format: 'FLD-{r}.{path}', $with: { r: $rows } }, fallback: { $copy: path } } }
+        t: { $apply: name-of, $with: { table: $fields, id: { $format: 'FLD-{field.item.target}.{field.item.targetTitle}' }, fallback: { $copy: field.item.targetTitle } } }
+  - id: column-formula
+    with: [fields, entities, relations, rows]
+    when: [{ path: path, is: string }]
+    build:
+      $apply: name-of
+      $with: { table: $fields, id: { $format: 'FLD-{r}.{path}', $with: { r: $rows } }, fallback: { $copy: path } }
+  - id: column-formula
+    with: [fields, entities, relations, rows]
+    when: [{ path: value, exists: true }]
+    build:
+      $apply: expression
+      $at: value
+      $with: { fields: $fields, entities: $entities, relations: $relations, rows: $rows }
+  - id: column-formula
+    with: [fields, entities, relations, rows]
+    build: { $copy: __none }
+  # 値の式を名称で書く。前提: いまの場所は、値の式。
+  # 書式（map の format）は、書式のまま、穴の値の式を「名前 = 式」で添える。読み替え（using）は「「値」は「表示」」（表示が空なら空欄）。
+  # 集合の件数（count の all）は |{ 束縛 ∈ エンティティ | 条件 }|、配列の件数（count の path）は |項目|。ほかの式は、確認用の式を見る
+  - id: expression
+    with: [fields, entities, relations, rows]
+    when: [{ path: map.format, is: string }]
+    build:
+      $format: '{f}（{w}{u}）'
+      $with:
+        f: { $copy: map.format }
+        w:
+          $apply: join
+          $with:
+            sep: ', '
+            items:
+              $eachEntry: map.with
+              $flatten: true
+              $build:
+                - $format: '{k} = {e}'
+                  $with:
+                    k: $key
+                    e: { $apply: expression, $with: { fields: $fields, entities: $entities, relations: $relations, rows: $rows } }
+        u:
+          $first:
+            - $when: [{ path: using, is: map }]
+              $then:
+                $format: '。{t}'
+                $with:
+                  t:
+                    $apply: join
+                    $with:
+                      sep: '、'
+                      items:
+                        $eachEntry: using
+                        $flatten: true
+                        $build:
+                          - $first:
+                              - $when: [{ path: ., empty: true }]
+                                $then: { $format: '「{k}」は空欄', $with: { k: $key } }
+                              - $format: '「{k}」は「{v}」'
+                                $with: { k: $key, v: { $format: '{.}' } }
+            - ''
+  - id: expression
+    with: [fields, entities, relations, rows]
+    when: [{ path: count.all.match, is: array }]
+    build:
+      $let:
+        match: { $copy: count.all.match }
+        root: { $copy: 'count.all.match[0].node.bind' }
+        b: { $copy: count.all.of }
+      $build:
+        $format: '|{ {b} ∈ {e} | {c} }|'
+        $with:
+          b: $b
+          e:
+            $apply: name-of
+            $with:
+              table: $entities
+              id: { $format: 'ENT-{x}', $with: { x: { $apply: bind-entity, $with: { match: $match, name: $b } } } }
+              fallback: $b
+          c:
+            $apply: join
+            $with:
+              sep: ' ∧ '
+              items:
+                $each: count.all.where
+                $build:
+                  $apply: cond
+                  $with: { own: { $format: 'FLD-{r}', $with: { r: $rows } }, fields: $fields, match: $match, root: $root, neg: false }
+  - id: expression
+    with: [fields, entities, relations, rows]
+    when: [{ path: count.path, is: string }]
+    build:
+      $format: '|{n}|'
+      $with:
+        n:
+          $let:
+            arr: { $value: { extract: [{ path: count.path }, '^([^\[.]+)'] } }
+          $build:
+            $apply: name-of
+            $with: { table: $fields, id: { $format: 'FLD-{r}.{k}', $with: { r: $rows, k: $arr } }, fallback: $arr }
+  # 参照の件数（refCount。dir: in）は、行の要素を関係で参照する要素の件数（例 |{ x ∈ TODO | x.カテゴリ = 行 }|・|{ x ∈ TODO | 行 ∈ x.タグ }|）
+  - id: expression
+    with: [fields, entities, relations, rows]
+    when: [{ path: refCount.relation, is: string }, { path: refCount.dir, equals: in }]
+    build:
+      $let:
+        relId: { $copy: refCount.relation }
+        rel:
+          $each: .
+          $of: relations
+          $build:
+            $when: [{ path: id, equals: $relId }]
+            $then: { $copy: . }
+      $build:
+        $let:
+          e:
+            $apply: name-of
+            $with:
+              table: $entities
+              id: { $format: 'ENT-{x}', $with: { x: { $copy: '[0].source[0]', $of: rel } } }
+              fallback: { $copy: '[0].source[0]', $of: rel }
+          r: { $copy: '[0].label', $of: rel }
+        $build:
+          $first:
+            - $when: [{ of: rel, path: '[0].fields[0].multiple', equals: true }]
+              $then: { $format: '|{ x ∈ {e} | 行 ∈ x.{r} }|', $with: { e: $e, r: $r } }
+            - $format: '|{ x ∈ {e} | x.{r} = 行 }|'
+              $with: { e: $e, r: $r }
+  - id: expression
+    with: [fields, entities, relations, rows]
+    build: （式は確認用）

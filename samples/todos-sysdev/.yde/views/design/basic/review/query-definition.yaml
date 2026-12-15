@@ -1,7 +1,15 @@
 id: query-definition
 name: "表: 一覧画面の検索条件"
-description: 基本設計の「一覧の検索条件」の項目一覧を並べる。値は確定項目をそのまま読み、ビューでは計算しない
-rows: { idPattern: "QRY-*", schemaIds: [basic-query-list] }
+description: >-
+  基本設計の「一覧の検索条件」の項目一覧を、ID・コードのまま並べる（確認用。読むための表は query-definition-list）。値は確定項目をそのまま読み、ビューでは計算しない。
+  検索条件を受け取ると、その行だけにする
+params: [query]
+rows:
+  match:
+    - node: { id: "QRY-*", schema: basic-query-list, bind: q }
+  rowKey: q
+  where:
+    - { of: q, path: id, equals: $query }
 order: { schemaId: basic-query-list }
 columns:
   - label: セクション
