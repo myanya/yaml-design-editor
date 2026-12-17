@@ -2,9 +2,9 @@
 id: query-definition-list
 name: "表: 一覧の検索条件（読む列）"
 description: >-
-  基本設計の「一覧の検索条件」（一覧画面のセクション 1 つ）を、名称・画面・読み出しの形・対象・条件・絞り込み・並び順で並べる。
-  対象・条件・絞り込み・並び順は形式的な表現で、「対象の各要素のうち、条件と絞り込みを満たすものを、並び順で読む」と読む（項目と選択肢の値は名称。条件が無ければ空欄）。
-  絞り込みの「:名前」は画面の絞り込みの入力で、入力が空なら、その条件は外す。画面は、このセクションを置く一覧画面の名称。
+  基本設計の「一覧の検索条件」（一覧画面のセクション 1 つ）を、名称・画面・検索種別・検索対象・固定条件・入力条件・ソート順で並べる。
+  検索対象・固定条件・入力条件・ソート順は形式的な表現で、「検索対象のうち、固定条件と入力条件を満たすレコードを、ソート順で取得する」と読む（項目と選択肢の値は名称。条件が無ければ空欄）。
+  入力条件の「:名前」は画面の検索項目の入力値で、未入力なら、その条件は適用しない。画面は、このセクションを置く一覧画面の名称。
   検索条件を受け取ると、その行だけにする
 params: [query]
 rows:
@@ -28,9 +28,9 @@ columns:
           - node: { id: "SEC-*" }
           - edge: { contains: true, dir: in }
           - node: { id: "SCR-*", bind: r }
-  - label: 読み出しの形
-    value: { map: { path: kind }, using: { grid: 行の一覧, matrix: 集計 } }
-  - { label: 対象, path: target }
-  - { label: 条件, path: condition }
-  - { label: 絞り込み, path: narrowing }
-  - { label: 並び順, path: ordering }
+  - label: 検索種別
+    value: { map: { path: kind }, using: { grid: 一覧検索, matrix: クロス集計 } }
+  - { label: 検索対象, path: target }
+  - { label: 固定条件, path: condition }
+  - { label: 入力条件, path: narrowing }
+  - { label: ソート順, path: ordering }

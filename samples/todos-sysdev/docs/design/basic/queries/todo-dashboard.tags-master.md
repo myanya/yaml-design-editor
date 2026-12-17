@@ -5,13 +5,13 @@
 
 ## 概要
 
-| ID | 名称 | 画面 | 読み出しの形 | 対象 | 条件 | 絞り込み | 並び順 |
+| ID | 名称 | 画面 | 検索種別 | 検索対象 | 固定条件 | 入力条件 | ソート順 |
 |---|---|---|---|---|---|---|---|
-| QRY-todo-dashboard.tags-master | タグ一覧 | TODOダッシュボード | 行の一覧 | 各 タグ |  |  | 文書に書いた順（tag-list） |
+| QRY-todo-dashboard.tags-master | タグ一覧 | TODOダッシュボード | 一覧検索 | 各 タグ |  |  | 格納順（tag-list） |
 
-## 列
+## 表示項目
 
-| ID | 見出し | 項目 | 値 |
+| ID | 列見出し | 参照項目 | 表示値 |
 |---|---|---|---|
 | COL-todo-dashboard.tags-master.01 | タグ名 | タグ名 | タグ名 |
-| COL-todo-dashboard.tags-master.02 | TODOの数 |  | \|{ x ∈ TODO \| 行 ∈ x.タグ }\| |
+| COL-todo-dashboard.tags-master.02 | TODOの数 |  | \|{ x ∈ TODO \| 自レコード ∈ x.タグ }\| |

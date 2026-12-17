@@ -10,9 +10,9 @@ queries:
     viewLabel: 期限順
     kind: grid
     target: 各 TODO
-    condition: ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < 今日
+    condition: ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < システム日付
     narrowing: タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ
-    ordering: 期限 の昇順
+    ordering: 期限 昇順
     subject: todo
     entity: ENT-todo
     params:
@@ -85,7 +85,7 @@ queries:
     kind: grid
     target: 各 TODO
     narrowing: タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ
-    ordering: 文書に書いた順（todos/todo-list.yaml）
+    ordering: 格納順（todos/todo-list.yaml）
     subject: todo
     entity: ENT-todo
     params:
@@ -188,9 +188,9 @@ queries:
     viewLabel: カテゴリ×ステータス
     kind: matrix
     target: 各 カテゴリ
-    ordering: 文書に書いた順（category-list）
+    ordering: 格納順（category-list）
     axisValues: ステータス ∈ { 未着手, 対応中, 中断, 完了, 中止 }
-    cellValue: '|{ t ∈ TODO | t.カテゴリ = 行 ∧ t.ステータス = 列 }|'
+    cellValue: '|{ t ∈ TODO | t.カテゴリ = 縦軸 ∧ t.ステータス = 横軸 }|'
     subject: category
     entity: ENT-category
     match:
@@ -230,9 +230,9 @@ queries:
     viewLabel: タグ×ステータス
     kind: matrix
     target: 各 タグ
-    ordering: 文書に書いた順（tag-list）
+    ordering: 格納順（tag-list）
     axisValues: ステータス ∈ { 未着手, 対応中, 中断, 完了, 中止 }
-    cellValue: '|{ t ∈ TODO | 行 ∈ t.タグ ∧ t.ステータス = 列 }|'
+    cellValue: '|{ t ∈ TODO | 縦軸 ∈ t.タグ ∧ t.ステータス = 横軸 }|'
     subject: tag
     entity: ENT-tag
     match:
@@ -272,7 +272,7 @@ queries:
     viewLabel: カテゴリ一覧
     kind: grid
     target: 各 カテゴリ
-    ordering: 文書に書いた順（category-list）
+    ordering: 格納順（category-list）
     subject: category
     entity: ENT-category
     match:
@@ -289,7 +289,7 @@ queries:
         item: FLD-category.name
       - id: COL-todo-dashboard.categories-master.02
         label: TODOの数
-        formula: '|{ x ∈ TODO | x.カテゴリ = 行 }|'
+        formula: '|{ x ∈ TODO | x.カテゴリ = 自レコード }|'
         computed: true
         value:
           refCount:
@@ -305,7 +305,7 @@ queries:
     viewLabel: タグ一覧
     kind: grid
     target: 各 タグ
-    ordering: 文書に書いた順（tag-list）
+    ordering: 格納順（tag-list）
     subject: tag
     entity: ENT-tag
     match:
@@ -322,7 +322,7 @@ queries:
         item: FLD-tag.name
       - id: COL-todo-dashboard.tags-master.02
         label: TODOの数
-        formula: '|{ x ∈ TODO | 行 ∈ x.タグ }|'
+        formula: '|{ x ∈ TODO | 自レコード ∈ x.タグ }|'
         computed: true
         value:
           refCount:

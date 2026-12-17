@@ -2,9 +2,9 @@ id: basic-queries
 name: 基本設計項目一覧（一覧の検索条件）
 description: >-
   業務モデルのダッシュボードのセクションとビューから、抽象システムモデルの「一覧の検索条件」を ID 付きレコードで作る（ADR-0042）。
-  セクションごとに 1 つの読み出しとし、ビューの行の条件・並び・列と、セクションの条件を 1 つにまとめる。エンティティと列の項目は ID で参照する。
+  セクションごとに 1 つの検索とし、ビューの抽出条件・ソート条件・表示項目と、セクションの抽出条件を 1 つにまとめる。エンティティと表示項目の参照項目は ID で参照する。
   条件と計算の式は業務モデルのまま持ち、設計のオーバーライドは入れない。オーバーライド後の業務モデルを通さず、業務モデルを直接読む。
-  検索条件ごとに、形式的な表現（対象・条件・絞り込み・並び順。集計は列の軸・セルの値。列は値）を、項目と選択肢の値の名称で組み立てる（規則ライブラリ basic-formula）。
+  検索条件ごとに、形式的な表現（検索対象・固定条件・入力条件・ソート順。クロス集計は横軸・集計値。表示項目は表示値）を、項目と選択肢の値の名称で組み立てる（規則ライブラリ basic-formula）。
   列には、読むための ID（COL-ダッシュボード.セクション.2 桁の番号）を振る。
   項目の選択肢を絞るオーバーライド（FLD- の values）が外した値を、条件・集計の軸・列の計算式の中の条件が名指しで使っていれば、レコードを作る前の検査（checks）が止める
 scope: business
@@ -170,7 +170,7 @@ rules:
               $apply: expression-uses
               $with:
                 place: $place
-  # formulas が true なら、形式的な表現（対象・条件・絞り込み・並び順・列の軸・セルの値・列の値）も作る
+  # formulas が true なら、形式的な表現（検索対象・固定条件・入力条件・ソート順・横軸・集計値・表示値）も作る
   - id: document
     with:
       - views
@@ -377,7 +377,7 @@ rules:
                               title:
                                 $copy: field.item.targetTitle
                               many: true
-  # 対象: 「各 行のエンティティの名称」。前提: いまの場所は、ビュー
+  # 検索対象: 「各 検索対象エンティティの名称」。前提: いまの場所は、ビュー
   - id: query-target
     with: [entities]
     build:
@@ -394,7 +394,7 @@ rules:
         - $value: { extract: [{ path: notEquals }, '^\$(.+)$'] }
         - $value: { extract: [{ path: includesAny }, '^\$(.+)$'] }
         - $value: { extract: [{ path: oneOf }, '^\$(.+)$'] }
-  # 条件（文字の配列）: ビューの行の条件のうち受け取る値と比べないものと、セクションの条件（where と check）。前提: いまの場所は、ビュー
+  # 固定条件（文字の配列）: ビューの抽出条件のうち入力パラメータと比べないものと、セクションの抽出条件（where と check）。前提: いまの場所は、ビュー
   - id: condition-items
     with: [fields, sec]
     build:
@@ -425,7 +425,7 @@ rules:
             $build:
               $apply: compare
               $with: { own: $own, fields: $fields, match: $filterMatch, root: $filterRoot }
-  # 絞り込み 1 つ（受け取る値と比べる条件）。「:名前」は画面の絞り込みの入力（名前は、ダッシュボードの入力の名称）。
+  # 入力条件 1 つ（入力パラメータと比べる条件）。「:名前」は画面の検索項目の入力値（名前は、ダッシュボードの入力の名称）。
   # 受け取る値と比べない条件は「無い」。前提: いまの場所は、条件 1 つ
   - id: narrow
     with: [fields, inputs, own, match]
@@ -457,12 +457,12 @@ rules:
                 $then: { $format: '{n} ≠ :{i}', $with: { n: $n, i: $i } }
               - $when: [{ path: oneOf, exists: true }]
                 $then: { $format: '{n} ∈ :{i}', $with: { n: $n, i: $i } }
-  # 並び順: 項目の値の順（昇順・降順）か、文書に書いた順（スキーマか、ファイルのパターン）。前提: いまの場所は、ビュー
+  # ソート順: 項目の値の順（昇順・降順）か、格納順（文書に書いた順。スキーマか、ファイルのパターン）。前提: いまの場所は、ビュー
   - id: ordering
     with: [fields]
     when: [{ path: order.path, is: string }]
     build:
-      $format: '{n} の{d}'
+      $format: '{n} {d}'
       $with:
         n:
           $apply: name-of
@@ -476,16 +476,16 @@ rules:
     with: [fields]
     when: [{ path: order.schemaId, is: string }]
     build:
-      $format: 文書に書いた順（{order.schemaId}）
+      $format: 格納順（{order.schemaId}）
   - id: ordering
     with: [fields]
     when: [{ path: order.fileGlob, is: string }]
     build:
-      $format: 文書に書いた順（{order.fileGlob}）
+      $format: 格納順（{order.fileGlob}）
   - id: ordering
     with: [fields]
     build: { $copy: __none }
-  # 集計の列の軸: 「項目 ∈ { 値の名称, … }」。軸の項目は、数える要素（counts。無ければ行）の項目。集計でなければ「無い」。前提: いまの場所は、ビュー
+  # クロス集計の横軸: 「項目 ∈ { 値の名称, … }」。軸の項目は、集計対象（counts。無ければ検索対象）の項目。クロス集計でなければ「無い」。前提: いまの場所は、ビュー
   - id: axis-values
     with: [fields]
     when: [{ path: kind, equals: matrix }, { path: columns.path, is: string }]
@@ -508,7 +508,7 @@ rules:
   - id: axis-values
     with: [fields]
     build: { $copy: __none }
-  # 集計のセルの値: 行の要素を関係で参照する、数える要素の件数（例 |{ t ∈ TODO | t.カテゴリ = 行 ∧ t.ステータス = 列 }|）。
+  # クロス集計の集計値: 縦軸の要素を関係で参照する、集計対象の件数（例 |{ t ∈ TODO | t.カテゴリ = 縦軸 ∧ t.ステータス = 横軸 }|）。縦軸・横軸は、そのセルの縦軸の要素と横軸の値。
   # 照合は「行 ←関係− 数える要素」の 2 つのノード（数える要素が関係の参照元）だけを読む。それ以外の形は、確認用の式を見る
   - id: cell-value
     with: [fields, entities, relations]
@@ -536,9 +536,9 @@ rules:
         $first:
           - $when: [{ of: rel, path: '[0].fields[0].multiple', equals: true }]
             $then:
-              $format: '|{ {b} ∈ {e} | 行 ∈ {b}.{r} ∧ {b}.{a} = 列 }|'
+              $format: '|{ {b} ∈ {e} | 縦軸 ∈ {b}.{r} ∧ {b}.{a} = 横軸 }|'
               $with: { b: $b, e: $e, a: $a, r: { $copy: '[0].label', $of: rel } }
-          - $format: '|{ {b} ∈ {e} | {b}.{r} = 行 ∧ {b}.{a} = 列 }|'
+          - $format: '|{ {b} ∈ {e} | {b}.{r} = 縦軸 ∧ {b}.{a} = 横軸 }|'
             $with: { b: $b, e: $e, a: $a, r: { $copy: '[0].label', $of: rel } }
   - id: cell-value
     with: [fields, entities, relations]
@@ -547,7 +547,7 @@ rules:
   - id: cell-value
     with: [fields, entities, relations]
     build: { $copy: __none }
-  # 列の値: 項目は名称、参照の項目は参照先の表示に使う項目（例 カテゴリ.名前・{ x.名前 | x ∈ タグ }）、計算する列は式。前提: いまの場所は、列
+  # 表示値: 項目は名称、参照の項目は参照先の表示項目（例 カテゴリ.名前・{ x.名前 | x ∈ タグ }）、計算する列は式。前提: いまの場所は、列
   - id: column-formula
     with: [fields, entities, relations, rows]
     when: [{ path: field.target, is: string }]
@@ -661,7 +661,7 @@ rules:
           $build:
             $apply: name-of
             $with: { table: $fields, id: { $format: 'FLD-{r}.{k}', $with: { r: $rows, k: $arr } }, fallback: $arr }
-  # 参照の件数（refCount。dir: in）は、行の要素を関係で参照する要素の件数（例 |{ x ∈ TODO | x.カテゴリ = 行 }|・|{ x ∈ TODO | 行 ∈ x.タグ }|）
+  # 参照の件数（refCount。dir: in）は、自レコード（その行の要素）を関係で参照する要素の件数（例 |{ x ∈ TODO | x.カテゴリ = 自レコード }|・|{ x ∈ TODO | 自レコード ∈ x.タグ }|）
   - id: expression
     with: [fields, entities, relations, rows]
     when: [{ path: refCount.relation, is: string }, { path: refCount.dir, equals: in }]
@@ -686,8 +686,8 @@ rules:
         $build:
           $first:
             - $when: [{ of: rel, path: '[0].fields[0].multiple', equals: true }]
-              $then: { $format: '|{ x ∈ {e} | 行 ∈ x.{r} }|', $with: { e: $e, r: $r } }
-            - $format: '|{ x ∈ {e} | x.{r} = 行 }|'
+              $then: { $format: '|{ x ∈ {e} | 自レコード ∈ x.{r} }|', $with: { e: $e, r: $r } }
+            - $format: '|{ x ∈ {e} | x.{r} = 自レコード }|'
               $with: { e: $e, r: $r }
   - id: expression
     with: [fields, entities, relations, rows]

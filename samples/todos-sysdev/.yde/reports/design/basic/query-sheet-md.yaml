@@ -5,7 +5,7 @@ description: >-
   確認用のセクション（確認用: …）は出さない（読むための文書。確認はアプリで行う）。
   表の値は、文書ビューと同じ部品のビュー（query-definition-list・query-definition-columns・query-definition-matrix）に、
   文書ビューの grid と同じ受け取る値（query）を $view の $params で渡して読む。
-  列（行の一覧のとき）と集計（集計のとき）は、文書ビューの when と同じく、どちらか一方だけを出す（行の無い方を出さない）。
+  表示項目（一覧検索のとき）とクロス集計（クロス集計のとき）は、文書ビューの when と同じく、どちらか一方だけを出す（行の無い方を出さない）。
   列は部品のビューの列のままで、見出しも行のセルの列から読む（画面定義書と同じ規則 grid）。
   作り直しは scripts/design-docs.py（検索条件の一覧は、計画のレポート design-docs-outputs が「一覧の検索条件」のレコードから決める）
 params: [query]
@@ -22,11 +22,11 @@ build:
         - $apply: section
           $with: { label: 概要, rows: { $view: query-definition-list, $params: { query: $query } } }
         - $apply: optional-section
-          $with: { label: 列, rows: { $view: query-definition-columns, $params: { query: $query } } }
+          $with: { label: 表示項目, rows: { $view: query-definition-columns, $params: { query: $query } } }
         - $apply: optional-section
-          $with: { label: 集計, rows: { $view: query-definition-matrix, $params: { query: $query } } }
+          $with: { label: クロス集計, rows: { $view: query-definition-matrix, $params: { query: $query } } }
 rules:
-  # 出すかどうかが読み出しの形で決まるセクション（文書ビューの when）: 行が無ければ出さない
+  # 出すかどうかが検索種別で決まるセクション（文書ビューの when）: 行が無ければ出さない
   - id: optional-section
     with: [label, rows]
     when: [{ of: rows, path: ., empty: false }]

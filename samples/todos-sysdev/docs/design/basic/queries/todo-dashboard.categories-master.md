@@ -5,13 +5,13 @@
 
 ## 概要
 
-| ID | 名称 | 画面 | 読み出しの形 | 対象 | 条件 | 絞り込み | 並び順 |
+| ID | 名称 | 画面 | 検索種別 | 検索対象 | 固定条件 | 入力条件 | ソート順 |
 |---|---|---|---|---|---|---|---|
-| QRY-todo-dashboard.categories-master | カテゴリ一覧 | TODOダッシュボード | 行の一覧 | 各 カテゴリ |  |  | 文書に書いた順（category-list） |
+| QRY-todo-dashboard.categories-master | カテゴリ一覧 | TODOダッシュボード | 一覧検索 | 各 カテゴリ |  |  | 格納順（category-list） |
 
-## 列
+## 表示項目
 
-| ID | 見出し | 項目 | 値 |
+| ID | 列見出し | 参照項目 | 表示値 |
 |---|---|---|---|
 | COL-todo-dashboard.categories-master.01 | カテゴリ名 | カテゴリ名 | カテゴリ名 |
-| COL-todo-dashboard.categories-master.02 | TODOの数 |  | \|{ x ∈ TODO \| x.カテゴリ = 行 }\| |
+| COL-todo-dashboard.categories-master.02 | TODOの数 |  | \|{ x ∈ TODO \| x.カテゴリ = 自レコード }\| |

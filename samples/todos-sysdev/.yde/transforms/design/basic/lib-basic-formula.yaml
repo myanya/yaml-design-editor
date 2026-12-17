@@ -204,11 +204,11 @@ rules:
     when: [{ path: occurrenceCount, exists: true }]
     build:
       $format: '|{occurrenceCount.schema} への出現|'
-  # 基準日（$today）は「今日」
+  # 基準日（$today）は「システム日付」
   - id: term
     with: [own, fields, match, root]
     when: [{ path: ., matches: '^\$today$' }]
-    build: 今日
+    build: システム日付
   - id: term
     with: [own, fields, match, root]
     build:

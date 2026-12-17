@@ -266,14 +266,14 @@ class TodosSystemDocumentsTest {
             ),
             formulas,
         )
-        // 検索条件定義書（一覧画面のセクションごと）: 行の一覧は列（COL-。列の順）、集計は行・列の軸・セルの値。業務モデルの式は確認用のフォーム
+        // 検索条件定義書（一覧画面のセクションごと）: 一覧検索は表示項目（COL-。表示項目の順）、クロス集計は縦軸・横軸・集計値。業務モデルの式は確認用のフォーム
         val all = sheet("QRY-todo-dashboard.all")
-        assertEquals(listOf("概要", "列", "確認用: 概要"), all.keys.toList())
-        assertEquals((1..8).map { "COL-todo-dashboard.all.%02d".format(it) }, all["列"])
+        assertEquals(listOf("概要", "表示項目", "確認用: 概要"), all.keys.toList())
+        assertEquals((1..8).map { "COL-todo-dashboard.all.%02d".format(it) }, all["表示項目"])
         val tags = sheet("QRY-todo-dashboard.tags")
-        assertEquals(listOf("概要", "集計", "確認用: 概要"), tags.keys.toList())
-        // 検索条件定義一覧: 対象・条件・絞り込み・並び順は、生成定義 basic-queries が業務モデルのビューとセクションの式から名称で組み立てる。
-        // 「:名前」は画面の絞り込みの入力、「今日」は基準日。集計のセルの値と、計算する列の値も、名称で書いた式
+        assertEquals(listOf("概要", "クロス集計", "確認用: 概要"), tags.keys.toList())
+        // 検索条件定義一覧: 検索対象・固定条件・入力条件・ソート順は、生成定義 basic-queries が業務モデルのビューとセクションの式から名称で組み立てる。
+        // 「:名前」は画面の検索項目の入力値、「システム日付」は基準日。クロス集計の集計値と、計算項目の表示値も、名称で書いた式
         val queryRows = resolved.getValue("basic-review-query-list").sections.single().rows.associate { row ->
             // 画面は値の式の列（all）なので並び。並びは「, 」でつなぐ
             val cells = row.cells.associate { c ->
@@ -282,23 +282,23 @@ class TodosSystemDocumentsTest {
                     else -> (v as? dev.toros.yde.yaml.model.YNode.Scalar)?.value?.toString()
                 }
             }
-            row.id to listOf(cells["画面"], cells["読み出しの形"], cells["対象"], cells["条件"], cells["絞り込み"], cells["並び順"])
+            row.id to listOf(cells["画面"], cells["検索種別"], cells["検索対象"], cells["固定条件"], cells["入力条件"], cells["ソート順"])
         }
         val narrowing = "タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ"
         assertEquals(
             mapOf(
-                "QRY-todo-dashboard.overdue" to listOf("TODOダッシュボード", "行の一覧", "各 TODO", "ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < 今日", narrowing, "期限 の昇順"),
-                "QRY-todo-dashboard.all" to listOf("TODOダッシュボード", "行の一覧", "各 TODO", null, narrowing, "文書に書いた順（todos/todo-list.yaml）"),
-                "QRY-todo-dashboard.categories" to listOf("TODOダッシュボード", "集計", "各 カテゴリ", null, null, "文書に書いた順（category-list）"),
-                "QRY-todo-dashboard.tags" to listOf("TODOダッシュボード", "集計", "各 タグ", null, null, "文書に書いた順（tag-list）"),
-                "QRY-todo-dashboard.categories-master" to listOf("TODOダッシュボード", "行の一覧", "各 カテゴリ", null, null, "文書に書いた順（category-list）"),
-                "QRY-todo-dashboard.tags-master" to listOf("TODOダッシュボード", "行の一覧", "各 タグ", null, null, "文書に書いた順（tag-list）"),
+                "QRY-todo-dashboard.overdue" to listOf("TODOダッシュボード", "一覧検索", "各 TODO", "ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < システム日付", narrowing, "期限 昇順"),
+                "QRY-todo-dashboard.all" to listOf("TODOダッシュボード", "一覧検索", "各 TODO", null, narrowing, "格納順（todos/todo-list.yaml）"),
+                "QRY-todo-dashboard.categories" to listOf("TODOダッシュボード", "クロス集計", "各 カテゴリ", null, null, "格納順（category-list）"),
+                "QRY-todo-dashboard.tags" to listOf("TODOダッシュボード", "クロス集計", "各 タグ", null, null, "格納順（tag-list）"),
+                "QRY-todo-dashboard.categories-master" to listOf("TODOダッシュボード", "一覧検索", "各 カテゴリ", null, null, "格納順（category-list）"),
+                "QRY-todo-dashboard.tags-master" to listOf("TODOダッシュボード", "一覧検索", "各 タグ", null, null, "格納順（tag-list）"),
             ),
             queryRows,
         )
         val queries = raw(Files.readString(sample.resolve("design/basic/final/queries.yaml"))).let { it["queries"] as List<*> }.map { it as Map<*, *> }.associateBy { it["id"] }
-        assertEquals("|{ t ∈ TODO | t.カテゴリ = 行 ∧ t.ステータス = 列 }|", queries.getValue("QRY-todo-dashboard.categories")["cellValue"], "関係の参照が 1 つまでなら =")
-        assertEquals("|{ t ∈ TODO | 行 ∈ t.タグ ∧ t.ステータス = 列 }|", queries.getValue("QRY-todo-dashboard.tags")["cellValue"], "関係の参照が複数なら ∈")
+        assertEquals("|{ t ∈ TODO | t.カテゴリ = 縦軸 ∧ t.ステータス = 横軸 }|", queries.getValue("QRY-todo-dashboard.categories")["cellValue"], "関係の参照が 1 つまでなら =")
+        assertEquals("|{ t ∈ TODO | 縦軸 ∈ t.タグ ∧ t.ステータス = 横軸 }|", queries.getValue("QRY-todo-dashboard.tags")["cellValue"], "関係の参照が複数なら ∈")
         assertEquals("ステータス ∈ { 未着手, 対応中, 中断, 完了, 中止 }", queries.getValue("QRY-todo-dashboard.tags")["axisValues"])
         fun columnFormulas(id: String) = (queries.getValue(id)["columns"] as List<*>).map { (it as Map<*, *>)["label"] to it["formula"] }
         assertEquals(
@@ -309,7 +309,7 @@ class TodosSystemDocumentsTest {
             ),
             columnFormulas("QRY-todo-dashboard.all"),
         )
-        assertEquals(listOf("タグ名" to "タグ名", "TODOの数" to "|{ x ∈ TODO | 行 ∈ x.タグ }|"), columnFormulas("QRY-todo-dashboard.tags-master"))
+        assertEquals(listOf("タグ名" to "タグ名", "TODOの数" to "|{ x ∈ TODO | 自レコード ∈ x.タグ }|"), columnFormulas("QRY-todo-dashboard.tags-master"))
         // 画面定義一覧: 画面種別・HTTP メソッド・URL・アクションを言葉と名称で読む（子画面のアクションは、外側のアクション画面から）
         fun screenRow(id: String) = resolved.getValue("basic-review-screen-list").sections.first().rows.single { it.id == id }
             .cells.associate { c ->
@@ -741,7 +741,7 @@ class TodosSystemDocumentsTest {
     /**
      * 検索条件定義一覧・検索条件定義書のマークダウン（docs/design/basic/。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと文書ビューと同じ部品のビューに、
      * 文書ビューの grid と同じ受け取る値（query）を渡して作る。検索条件定義書は一覧の検索条件（一覧画面のセクション）ごとに 1 ファイルで、一覧の ID からリンクする。
-     * 列（行の一覧）と集計（集計）は、文書ビューの when と同じく、どちらか一方だけ。確認用のセクションは出さない。
+     * 表示項目（一覧検索）とクロス集計（クロス集計）は、文書ビューの when と同じく、どちらか一方だけ。確認用のセクションは出さない。
      */
     @Test
     fun `検索条件の定義書のマークダウンは 文書ビューと同じセクションと列と行で 検索条件ごとに 1 ファイル作る`() {
@@ -761,7 +761,7 @@ class TodosSystemDocumentsTest {
         assertEquals(section.rows.map { it.id }, table.second)
         val names = section.rows.map { it.id.removePrefix("QRY-") }
         assertEquals(listOf("docs/design/basic/queries.md") + names.map { "docs/design/basic/queries/$it.md" }.sorted(), listOf(current.keys.first()) + current.keys.drop(1).sorted())
-        assertTrue("| [QRY-todo-dashboard.overdue](queries/todo-dashboard.overdue.md) | 期限超過 | TODOダッシュボード | 行の一覧 |" in listText, "検索条件の ID から検索条件定義書へリンクする")
+        assertTrue("| [QRY-todo-dashboard.overdue](queries/todo-dashboard.overdue.md) | 期限超過 | TODOダッシュボード | 一覧検索 |" in listText, "検索条件の ID から検索条件定義書へリンクする")
 
         // 定義書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行。見出しは検索条件の名称
         for (name in names) {
@@ -770,11 +770,11 @@ class TodosSystemDocumentsTest {
             assertEquals(sheet, markdownTables(text), name)
             assertTrue("確認用" !in text, "$name: 確認用のセクションは出さない")
         }
-        assertEquals(listOf("概要", "列"), markdownTables(current.getValue("docs/design/basic/queries/todo-dashboard.all.md")).keys.toList())
+        assertEquals(listOf("概要", "表示項目"), markdownTables(current.getValue("docs/design/basic/queries/todo-dashboard.all.md")).keys.toList())
         val tags = current.getValue("docs/design/basic/queries/todo-dashboard.tags.md")
-        assertEquals(listOf("概要", "集計"), markdownTables(tags).keys.toList())
+        assertEquals(listOf("概要", "クロス集計"), markdownTables(tags).keys.toList())
         assertTrue("# 【基本設計】検索条件定義書: タグ別の状況\n" in tags, tags.lines().take(3).toString())
-        assertTrue("\\|{ t ∈ TODO \\| 行 ∈ t.タグ ∧ t.ステータス = 列 }\\|" in tags, "式の「|」は「\\|」で書く")
+        assertTrue("\\|{ t ∈ TODO \\| 縦軸 ∈ t.タグ ∧ t.ステータス = 横軸 }\\|" in tags, "式の「|」は「\\|」で書く")
     }
 
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */

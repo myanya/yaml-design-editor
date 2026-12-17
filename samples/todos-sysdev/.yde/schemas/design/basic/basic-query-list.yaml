@@ -2,9 +2,9 @@ id: basic-query-list
 name: 基本設計項目一覧（一覧の検索条件）
 kind: document
 description: >-
-  抽象システムモデルの「一覧の検索条件」。ダッシュボードのセクション 1 つを、1 つの読み出しとして項目にする（ADR-0042）。
-  業務モデルでは、行の条件・並び・列はビューに、そのセクションだけの条件はダッシュボードのセクションに書かれている。これをセクションごとに 1 つにまとめて持つ。
-  エンティティと列の項目は ID で参照する。dashboard・section・view・subject・path・params は導出元（業務モデル）の識別子で、where・filter・match・value は業務モデルの式（項目はキーで書く）。
+  抽象システムモデルの「一覧の検索条件」。ダッシュボードのセクション 1 つを、1 つの検索として ID 付きレコードにする（ADR-0042）。
+  業務モデルでは、抽出条件・ソート条件・表示項目はビューに、そのセクションだけの抽出条件はダッシュボードのセクションに書かれている。これをセクションごとに 1 つにまとめて持つ。
+  エンティティと表示項目の参照項目は ID で参照する。dashboard・section・view・subject・path・params は生成元（業務モデル）の識別子で、where・filter・match・value は業務モデルの式（項目はキーで書く）。
   詳細設計のテーブルアクセス設計書は、業務モデルではなくこの一覧から検索・件数・集計を作る。生成物で、手で直さない。
 match: design/basic/final/queries.yaml
 root:
@@ -29,146 +29,146 @@ root:
             type: string
             description: セクションの名称
           - key: dashboard
-            label: 導出元のダッシュボード
+            label: 生成元のダッシュボード
             type: string
             required: true
           - key: section
-            label: 導出元のセクション
+            label: 生成元のセクション
             type: string
             required: true
           - key: group
             label: セクションのグループ
             type: string
           - key: view
-            label: 導出元のビュー
+            label: 生成元のビュー
             type: string
             required: true
           - key: viewLabel
             label: ビューの名称
             type: string
           - key: kind
-            label: 読み出しの形
+            label: 検索種別
             type: enum
             values:
               - value: grid
-                label: 行の一覧
+                label: 一覧検索
               - value: matrix
-                label: 集計（行 × 列の件数）
-          # 形式的な表現。「対象の各要素のうち、条件と絞り込みを満たすものを、並び順で読む」。項目と選択肢の値は名称で書く
+                label: クロス集計
+          # 形式的な表現。「検索対象のうち、固定条件と入力条件を満たすレコードを、ソート順で取得する」。項目と選択肢の値は名称で書く
           - key: target
-            label: 対象
+            label: 検索対象
             type: string
-            description: 行になる要素（例 各 TODO）
+            description: 検索結果の行になるレコード（例 各 TODO）
           - key: condition
-            label: 条件
+            label: 固定条件
             type: string
             description: >-
-              行の条件のうち受け取る値と比べないものと、セクションの条件を ∧ でつないだもの（例 ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < 今日）。
-              今日は基準日。無ければ、対象のすべての要素
+              抽出条件のうち入力パラメータと比べないものと、セクションの抽出条件を ∧ でつないだもの（例 ステータス ∈ { 未着手, 対応中 } ∧ 期限 ≠ 空 ∧ 期限 < システム日付）。
+              無ければ、検索対象のすべてのレコード
           - key: narrowing
-            label: 絞り込み
+            label: 入力条件
             type: string
             description: >-
-              受け取る値と比べる条件（例 タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ）。:名前 は画面の絞り込みの入力で、入力が空なら、その条件は外す
+              入力パラメータと比べる条件（例 タグ ∩ :タグ ≠ ∅ ∧ カテゴリ = :カテゴリ）。:名前 は画面の検索項目の入力値で、未入力なら、その条件は適用しない
           - key: ordering
-            label: 並び順
+            label: ソート順
             type: string
-            description: 項目の値の順（例 期限 の昇順）か、文書に書いた順（スキーマかファイルのパターン）
+            description: 項目の値の順（例 期限 昇順）か、格納順（文書に書いた順。スキーマかファイルのパターン）
           - key: axisValues
-            label: 列の軸
+            label: 横軸
             type: string
-            description: 集計のとき、列にする項目と値（例 ステータス ∈ { 未着手, 対応中, … }）
+            description: クロス集計のとき、横軸にする項目と値（例 ステータス ∈ { 未着手, 対応中, … }）。縦軸は検索対象
           - key: cellValue
-            label: セルの値
+            label: 集計値
             type: string
-            description: 集計のとき、行と列の組ごとに数える件数（例 |{ t ∈ TODO | t.カテゴリ = 行 ∧ t.ステータス = 列 }|）
+            description: クロス集計のとき、縦軸と横軸の組ごとに数える件数（例 |{ t ∈ TODO | t.カテゴリ = 縦軸 ∧ t.ステータス = 横軸 }|）
           - key: subject
-            label: 導出元のエンティティ型
+            label: 生成元のエンティティ型
             type: string
             required: true
           - key: entity
-            label: 行のエンティティ
+            label: 検索対象エンティティ
             type: ref
             idPatterns:
               - ENT-*
             required: true
           - key: params
-            label: 受け取る値
+            label: 入力パラメータ
             type: array
-            description: 絞り込みの入力のキー（業務モデルのビューの params）
+            description: 画面の検索項目のキー（業務モデルのビューの params）
             item:
               type: string
           - key: match
-            label: 行のつながり
+            label: 結合条件
             type: any
             description: 業務モデルの式のまま
           - key: where
-            label: 行の条件
+            label: 抽出条件
             type: any
-            description: ビューの行の条件。業務モデルの式のまま
+            description: ビューの抽出条件。業務モデルの式のまま
           - key: filter
-            label: セクションの条件
+            label: セクションの抽出条件
             type: any
-            description: そのセクションだけの条件。業務モデルの式のまま
+            description: そのセクションだけの抽出条件。業務モデルの式のまま
           - key: order
-            label: 並び
+            label: ソート条件
             type: any
           - key: counts
-            label: 数える相手（導出元のエンティティ型）
+            label: 集計対象（生成元のエンティティ型）
             type: string
-            description: 集計のとき
+            description: クロス集計のとき
           - key: countsEntity
-            label: 数える相手
+            label: 集計対象エンティティ
             type: ref
             idPatterns:
               - ENT-*
           - key: unclassified
-            label: 未分類の行
+            label: 未分類行
             type: boolean
           - key: axis
-            label: 列の軸
+            label: 横軸の定義
             type: object
-            description: 集計のとき、列にする項目と値
+            description: クロス集計のとき、横軸にする項目と値
             fields:
               - key: path
-                label: 導出元の項目のキー
+                label: 生成元の項目のキー
                 type: string
               - key: values
-                label: 値
+                label: 横軸の値
                 type: any
           - key: columns
-            label: 列
+            label: 表示項目
             type: array
-            description: 行の一覧のとき
+            description: 一覧検索のとき
             item:
               type: object
               fields:
                 - key: id
                   label: 設計項目ID
                   type: id
-                  description: COL-ダッシュボードの ID.セクションの ID.2 桁の番号（列の順）
+                  description: COL-ダッシュボードの ID.セクションの ID.2 桁の番号（表示項目の順）
                 - key: label
-                  label: 見出し
+                  label: 列見出し
                   type: string
                 - key: formula
-                  label: 値
+                  label: 表示値
                   type: string
                   description: >-
-                    列の値の形式的な表現。項目は名称、参照の項目は参照先の表示に使う項目（例 カテゴリ.カテゴリ名・{ x.タグ名 | x ∈ タグ }）、
-                    計算する列は式（例 |{ x ∈ TODO | x.カテゴリ = 行 }|。行は、その行の要素）
+                    表示値の形式的な表現。項目は名称、参照の項目は参照先の表示項目（例 カテゴリ.カテゴリ名・{ x.タグ名 | x ∈ タグ }）、
+                    計算項目は計算式（例 |{ x ∈ TODO | x.カテゴリ = 自レコード }|。自レコードは、その行のレコード）
                 - key: path
-                  label: 導出元の項目のキー
+                  label: 生成元の項目のキー
                   type: string
                 - key: item
-                  label: 項目
+                  label: 参照項目
                   type: ref
                   idPatterns:
                     - FLD-*
                 - key: computed
-                  label: 計算する列
+                  label: 計算項目
                   type: boolean
                 - key: value
-                  label: 計算の式
+                  label: 計算式
                   type: any
                   description: 業務モデルの式のまま
                 - key: reference
@@ -177,7 +177,7 @@ root:
                   description: 参照の項目のとき、参照先と、表示に使う項目
                   fields:
                     - key: subject
-                      label: 導出元のエンティティ型
+                      label: 生成元のエンティティ型
                       type: string
                     - key: entity
                       label: 参照先のエンティティ
@@ -185,7 +185,7 @@ root:
                       idPatterns:
                         - ENT-*
                     - key: title
-                      label: 表示に使う項目のキー
+                      label: 表示項目のキー
                       type: string
                     - key: many
                       label: 複数

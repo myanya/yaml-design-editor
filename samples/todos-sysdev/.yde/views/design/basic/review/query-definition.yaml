@@ -14,17 +14,17 @@ order: { schemaId: basic-query-list }
 columns:
   - label: セクション
     path: label
-  - label: 読み出しの形
+  - label: 検索種別
     path: kind
-  - label: 行のエンティティ
+  - label: 検索対象エンティティ
     path: entity
-  - label: 受け取る値
+  - label: 入力パラメータ
     value:
       path: params[*]
-  - label: 列
+  - label: 表示項目
     value:
       path: columns[*].label
-  - label: 数える相手
+  - label: 集計対象エンティティ
     path: countsEntity
-  - label: 導出元のビュー
+  - label: 生成元のビュー
     path: view

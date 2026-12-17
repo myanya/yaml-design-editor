@@ -1,9 +1,9 @@
-# 検索条件定義書の部品: 集計の行・列・セルの値
+# 検索条件定義書の部品: クロス集計の縦軸・横軸・集計値
 id: query-definition-matrix
-name: "表: 一覧の検索条件の集計"
+name: "表: 一覧の検索条件のクロス集計"
 description: >-
-  一覧の検索条件（集計）を、行・列の軸・セルの値・未分類の行で並べる。行は対象（行の要素）、列の軸は列にする項目と値、
-  セルの値は行と列の組ごとに数える件数の形式的な表現（行・列は、その行の要素と列の値）。未分類の行は、どの行にも入らない要素の行を出すか。
+  一覧の検索条件（クロス集計）を、縦軸・横軸・集計値・未分類行で並べる。縦軸は検索対象、横軸は横軸にする項目と値、
+  集計値は縦軸と横軸の組ごとに数える件数の形式的な表現（縦軸・横軸は、そのセルの縦軸の要素と横軸の値）。未分類行は、どの縦軸にも入らないレコードの行を表示するか。
   検索条件を受け取ると、その行だけにする
 params: [query]
 rows:
@@ -15,8 +15,8 @@ rows:
     - { of: q, path: id, equals: $query }
 order: { schemaId: basic-query-list }
 columns:
-  - { label: 行, path: target }
-  - { label: 列の軸, path: axisValues }
-  - { label: セルの値, path: cellValue }
-  - label: 未分類の行
-    value: { map: { path: unclassified }, using: { "true": 出す, "false": 出さない } }
+  - { label: 縦軸, path: target }
+  - { label: 横軸, path: axisValues }
+  - { label: 集計値, path: cellValue }
+  - label: 未分類行
+    value: { map: { path: unclassified }, using: { "true": 表示する, "false": 表示しない } }
