@@ -36,64 +36,64 @@ build:
         $with:
           k: input
       label: 入力エラー
-      when: 確認へを押したとき（入力バリデーション）
-      shownAt: 入力画面（欄の横と、上のまとめ）
+      when: 入力画面の送信時（入力チェック）
+      shownAt: 入力画面（項目横のエラーメッセージとエラーサマリ）
     - id:
         $format: ERK-{k}
         $with:
           k: input-rule
       label: 入力値が原因の制約違反
-      when: 確認へを押したとき（書く前にチェックする）と、確定のとき
-      shownAt: 入力画面（欄の横と、上のまとめ）と、確認画面のエラーメッセージ
+      when: 入力画面の送信時（入力値でチェック）と確定時
+      shownAt: 入力画面（項目横のエラーメッセージとエラーサマリ）と確認画面のエラーメッセージ
     - id:
         $format: ERK-{k}
         $with:
           k: state
       label: 状態エラー
-      when: 確定のとき
+      when: 確定時
       shownAt: 確認画面のエラーメッセージ
     - id:
         $format: ERK-{k}
         $with:
           k: precondition
       label: 事前条件エラー
-      when: 確定のとき
+      when: 確定時
       shownAt: 確認画面のエラーメッセージ
     - id:
         $format: ERK-{k}
         $with:
           k: rule
       label: 制約違反
-      when: 確定のとき（書いた後の値で）
+      when: 確定時（更新後の値でチェック）
       shownAt: 確認画面のエラーメッセージ
     - id:
         $format: ERK-{k}
         $with:
           k: empty
       label: 検索結果 0 件（正常）
-      when: 一覧画面を出すとき
-      shownAt: 一覧画面の表の代わりの文
+      when: 一覧画面の表示時
+      shownAt: 一覧画面（表の代わりに 0 件のメッセージ）
     - id:
         $format: ERK-{k}
         $with:
           k: not-found
-      label: 対象なし（ID 指定）
-      when: 詳細画面・操作の画面で対象エンティティを読んだとき
-      shownAt: 見つからない画面
+      label: 対象データなし（ID 指定）
+      when: 詳細画面・アクションの画面の表示時（ID で対象データを取得したとき）
+      shownAt: 対象データなし画面
     - id:
         $format: ERK-{k}
         $with:
           k: token
       label: 二重送信・タイムアウト
-      when: 確定のとき（確認画面を経ていない・確定済み・時間切れ）
-      shownAt: 遷移元画面へ戻し、通知で出す
+      when: 確定時（確認画面を経由していない・確定済み・有効期限切れ）
+      shownAt: 遷移元画面に戻り、通知メッセージを表示
     - id:
         $format: ERK-{k}
         $with:
           k: unexpected
       label: 想定外エラー
-      when: いつでも
-      shownAt: エラー画面（受付番号だけ。中身は出さない）
+      when: 随時
+      shownAt: エラー画面（受付番号だけを表示し、詳細は表示しない）
   errors:
     $each: actions
     $bind: a

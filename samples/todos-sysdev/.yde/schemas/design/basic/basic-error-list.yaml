@@ -2,9 +2,9 @@ id: basic-error-list
 name: 基本設計項目一覧（エラー）
 kind: document
 description: >-
-  抽象システムモデルの「エラー」。操作がエラーになるケース 1 件を 1 レコード（ERR-）にし、種類（ERK-）・操作・原因・出すメッセージを ID で参照する。
+  抽象システムモデルの「エラー」。アクションがエラーになるケース 1 件を 1 レコード（ERR-）にし、エラー種別（ERK-）・アクション・原因・メッセージを ID で参照する。
   持つのは「何を拒否するか・表示場所」まで。チェックの実装方式（アプリ側の判定か SQL か）と HTTP ステータスは、詳細設計（処理フロー・エラーハンドリング）が持つ。
-  エラー定義書は、このレコードを読むビュー。生成物（.yde/transforms/design/basic/basic-errors.yaml）で、手で直さない
+  エラー定義一覧は、このレコードを読むビュー。生成物（.yde/transforms/design/basic/basic-errors.yaml）で、手で直さない
 match: design/basic/final/errors.yaml
 entity:
   type: sysdev-error-list
@@ -23,7 +23,7 @@ root:
         type: object
         fields:
           - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^ERK-\S+$' }
-          - { key: label, label: 名称, type: string, required: true, role: title }
+          - { key: label, label: エラー種別名, type: string, required: true, role: title }
           - { key: when, label: 発生タイミング, type: string }
           - { key: shownAt, label: 表示場所, type: string }
         unknownFields: error
@@ -34,14 +34,14 @@ root:
       item:
         type: object
         fields:
-          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^ERR-\S+$', description: ERR-操作.名前 }
+          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^ERR-\S+$', description: ERR-アクション.名前 }
           - key: kind
-            label: 種類
+            label: エラー種別
             type: ref
             required: true
             idPatterns: [ERK-*]
           - key: operation
-            label: 操作
+            label: アクション
             type: ref
             required: true
             idPatterns: [ACT-*]
@@ -49,16 +49,16 @@ root:
             label: 原因
             type: ref
             idPatterns: [ENT-*, FLD-*, TRN-*, PRE-*, RUL-*, SCR-*]
-            description: 見つからない＝対象エンティティか配列の項目・状態＝状態の遷移・前提＝操作の前提・制約＝データ制約・二重の確定＝操作の画面
+            description: 対象データなし＝対象エンティティか配列項目・状態エラー＝状態遷移・事前条件エラー＝アクションの前提条件・制約違反＝データ制約・二重送信＝アクションの画面
           - key: inputs
             label: エラー表示項目
             type: array
             item:
               type: ref
               idPatterns: [PRM-*]
-            description: 受け取る値が原因の制約の違反は、その入力の欄の横にも出す
+            description: 入力値が原因の制約違反は、その入力パラメータの項目横にも表示する
           - key: message
-            label: 出すメッセージ
+            label: メッセージ
             type: ref
             required: true
             idPatterns: [MSG-*]

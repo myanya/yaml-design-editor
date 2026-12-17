@@ -44,8 +44,8 @@
 
 | ID | エラー種別 | 発生タイミング | 表示場所 | メッセージ |
 |---|---|---|---|---|
-| ERR-todo-task.finish.check.closed-has-no-open-task | 制約違反 | 確定のとき（書いた後の値で） | 確認画面のエラーメッセージ | 完了したTODO「{id}」に、済んでいない作業項目があります |
-| ERR-todo-task.finish.check.updated-not-before-created | 制約違反 | 確定のとき（書いた後の値で） | 確認画面のエラーメッセージ | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
-| ERR-todo-task.finish.not-found | 対象なし（ID 指定） | 詳細画面・操作の画面で対象エンティティを読んだとき | 見つからない画面 | 作業項目「{id}」は見つかりません |
-| ERR-todo-task.finish.token | 二重送信・タイムアウト | 確定のとき（確認画面を経ていない・確定済み・時間切れ） | 遷移元画面へ戻し、通知で出す | この操作は確定済みか、時間が経って無効になりました。もう一度やり直してください |
-| ERR-todo-task.finish.version-unchanged | 事前条件エラー | 確定のとき | 確認画面のエラーメッセージ | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| ERR-todo-task.finish.check.closed-has-no-open-task | 制約違反 | 確定時（更新後の値でチェック） | 確認画面のエラーメッセージ | 完了したTODO「{id}」に、済んでいない作業項目があります |
+| ERR-todo-task.finish.check.updated-not-before-created | 制約違反 | 確定時（更新後の値でチェック） | 確認画面のエラーメッセージ | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| ERR-todo-task.finish.not-found | 対象データなし（ID 指定） | 詳細画面・アクションの画面の表示時（ID で対象データを取得したとき） | 対象データなし画面 | 作業項目「{id}」は見つかりません |
+| ERR-todo-task.finish.token | 二重送信・タイムアウト | 確定時（確認画面を経由していない・確定済み・有効期限切れ） | 遷移元画面に戻り、通知メッセージを表示 | この操作は確定済みか、時間が経って無効になりました。もう一度やり直してください |
+| ERR-todo-task.finish.version-unchanged | 事前条件エラー | 確定時 | 確認画面のエラーメッセージ | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |

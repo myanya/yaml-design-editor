@@ -55,13 +55,13 @@
 
 | ID | エラー種別 | 発生タイミング | 表示場所 | メッセージ |
 |---|---|---|---|---|
-| ERR-complete-todo.check.closed-has-completed-on | 入力値が原因の制約違反 | 確認へを押したとき（書く前にチェックする）と、確定のとき | 入力画面（欄の横と、上のまとめ）と、確認画面のエラーメッセージ | 完了した TODO「{id}」に完了日がありません |
-| ERR-complete-todo.check.closed-has-no-open-task | 制約違反 | 確定のとき（書いた後の値で） | 確認画面のエラーメッセージ | 完了したTODO「{id}」に、済んでいない作業項目があります |
-| ERR-complete-todo.check.closed-has-result | 入力値が原因の制約違反 | 確認へを押したとき（書く前にチェックする）と、確定のとき | 入力画面（欄の横と、上のまとめ）と、確認画面のエラーメッセージ | 完了した TODO「{id}」に結果がありません |
-| ERR-complete-todo.check.completed-not-before-created | 入力値が原因の制約違反 | 確認へを押したとき（書く前にチェックする）と、確定のとき | 入力画面（欄の横と、上のまとめ）と、確認画面のエラーメッセージ | TODO「{id}」の完了日（{left}）が、作成日（{right}）より前です |
-| ERR-complete-todo.check.updated-not-before-created | 制約違反 | 確定のとき（書いた後の値で） | 確認画面のエラーメッセージ | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
-| ERR-complete-todo.no-open-task | 事前条件エラー | 確定のとき | 確認画面のエラーメッセージ | {id} には済んでいない作業項目があります（済にしてから完了します） |
-| ERR-complete-todo.not-found | 対象なし（ID 指定） | 詳細画面・操作の画面で対象エンティティを読んだとき | 見つからない画面 | TODO「{id}」は見つかりません |
-| ERR-complete-todo.state | 状態エラー | 確定のとき | 確認画面のエラーメッセージ | 「{id}」は「{state}」なので、「TODOを完了する」はできません（できるのは「対応中」のとき） |
-| ERR-complete-todo.token | 二重送信・タイムアウト | 確定のとき（確認画面を経ていない・確定済み・時間切れ） | 遷移元画面へ戻し、通知で出す | この操作は確定済みか、時間が経って無効になりました。もう一度やり直してください |
-| ERR-complete-todo.version-unchanged | 事前条件エラー | 確定のとき | 確認画面のエラーメッセージ | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| ERR-complete-todo.check.closed-has-completed-on | 入力値が原因の制約違反 | 入力画面の送信時（入力値でチェック）と確定時 | 入力画面（項目横のエラーメッセージとエラーサマリ）と確認画面のエラーメッセージ | 完了した TODO「{id}」に完了日がありません |
+| ERR-complete-todo.check.closed-has-no-open-task | 制約違反 | 確定時（更新後の値でチェック） | 確認画面のエラーメッセージ | 完了したTODO「{id}」に、済んでいない作業項目があります |
+| ERR-complete-todo.check.closed-has-result | 入力値が原因の制約違反 | 入力画面の送信時（入力値でチェック）と確定時 | 入力画面（項目横のエラーメッセージとエラーサマリ）と確認画面のエラーメッセージ | 完了した TODO「{id}」に結果がありません |
+| ERR-complete-todo.check.completed-not-before-created | 入力値が原因の制約違反 | 入力画面の送信時（入力値でチェック）と確定時 | 入力画面（項目横のエラーメッセージとエラーサマリ）と確認画面のエラーメッセージ | TODO「{id}」の完了日（{left}）が、作成日（{right}）より前です |
+| ERR-complete-todo.check.updated-not-before-created | 制約違反 | 確定時（更新後の値でチェック） | 確認画面のエラーメッセージ | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| ERR-complete-todo.no-open-task | 事前条件エラー | 確定時 | 確認画面のエラーメッセージ | {id} には済んでいない作業項目があります（済にしてから完了します） |
+| ERR-complete-todo.not-found | 対象データなし（ID 指定） | 詳細画面・アクションの画面の表示時（ID で対象データを取得したとき） | 対象データなし画面 | TODO「{id}」は見つかりません |
+| ERR-complete-todo.state | 状態エラー | 確定時 | 確認画面のエラーメッセージ | 「{id}」は「{state}」なので、「TODOを完了する」はできません（できるのは「対応中」のとき） |
+| ERR-complete-todo.token | 二重送信・タイムアウト | 確定時（確認画面を経由していない・確定済み・有効期限切れ） | 遷移元画面に戻り、通知メッセージを表示 | この操作は確定済みか、時間が経って無効になりました。もう一度やり直してください |
+| ERR-complete-todo.version-unchanged | 事前条件エラー | 確定時 | 確認画面のエラーメッセージ | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |

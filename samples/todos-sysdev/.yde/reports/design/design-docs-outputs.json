@@ -13,6 +13,7 @@
 {#each lifecycles}  {{"report":"basic-state-sheet-md","params":{{"lifecycle":"{id}"}}}},
 {/each}  {{"report":"basic-rule-list-md"}},
 {#each rules}  {{"report":"basic-rule-sheet-md","params":{{"rule":"{id}"}}}},
-{/each}  {{"report":"basic-query-list-md"}}{#if queries},{/if}
-{#each queries}  {{"report":"basic-query-sheet-md","params":{{"query":"{id}"}}}}{#if more},{/if}
-{/each}]}}
+{/each}  {{"report":"basic-query-list-md"}},
+{#each queries}  {{"report":"basic-query-sheet-md","params":{{"query":"{id}"}}}},
+{/each}  {{"report":"basic-error-list-md"}}
+]}}

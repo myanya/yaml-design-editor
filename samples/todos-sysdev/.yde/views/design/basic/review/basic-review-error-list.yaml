@@ -1,9 +1,12 @@
+# 一覧: エラー種別とエラーケースの全件（エラーは定義書を持たない。1 つのアクションのエラーケースはアクション定義書で読む）
 id: basic-review-error-list
 name: 【基本設計】エラー定義一覧
 kind: dashboard
 description: >-
-  基本設計のエラーケース（アクションがエラーになるケース 1 件を 1 行）と、エラー種別（発生タイミングと表示場所）を全件で並べる。
+  基本設計のエラー種別（発生タイミングと表示場所）と、エラーケース（アクションがエラーになるケース 1 件を 1 行）を全件で並べる。
+  エラーケースは、アクション・エラー種別・原因・エラー表示項目・メッセージを名称とテキストで読む。参照先の ID のままの表は確認用の章にある。
   1 つのアクションのエラーケースは、アクション定義書で読む
 sections:
-  - { id: errors, label: エラーケース, view: error-definition }
   - { id: kinds, label: エラー種別, view: error-definition-kinds }
+  - { id: errors, label: エラーケース, view: error-definition-cases }
+  - { id: errors-check, label: "確認用: エラーケース", view: error-definition }

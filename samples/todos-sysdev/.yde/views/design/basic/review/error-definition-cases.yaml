@@ -1,0 +1,32 @@
+# エラー定義一覧の部品: エラーケースを、人が中身を読むための列（名称とメッセージ）で並べる
+# 参照先の ID のままの列は error-definition（確認用）にある
+id: error-definition-cases
+name: "表: エラーケース（読む列）"
+description: >-
+  基本設計のエラー定義のレコード（アクションがエラーになるケース 1 件を 1 行）を、アクション・エラー種別・原因の種類・原因・エラー表示項目・メッセージの名称とテキストで並べる。
+  原因は、参照先のレコードの名称（データ制約・エンティティ・項目・画面）か、前提条件のキーか、状態エラーなら遷移元状態（このアクションができる状態）
+rows:
+  match:
+    - node: { id: "ERR-*", schema: basic-error-list, bind: r }
+columns:
+  - label: アクション
+    value: { via: operation, path: label }
+  - label: エラー種別
+    value: { via: kind, path: label }
+  - label: 原因の種類
+    value:
+      map: { extract: [ { path: cause }, "^([A-Z]+)-" ] }
+      using: { ENT: エンティティ, FLD: 項目, TRN: 遷移元状態, PRE: 前提条件, RUL: データ制約, SCR: 画面 }
+  - label: 原因
+    value:
+      first:
+        # データ制約・エンティティ・項目・画面は名称
+        - { via: cause, path: label }
+        # 前提条件はキー（アクション定義書の前提条件の表と同じ）
+        - { via: cause, path: source }
+        # 状態遷移は遷移元状態（複数のことがある）
+        - { each: { via: cause, path: from }, value: { path: label } }
+  - label: エラー表示項目
+    value: { each: { path: inputs }, value: { path: label } }
+  - label: メッセージ
+    value: { via: message, path: text }

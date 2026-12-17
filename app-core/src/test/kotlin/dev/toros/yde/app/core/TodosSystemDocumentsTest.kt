@@ -777,6 +777,47 @@ class TodosSystemDocumentsTest {
         assertTrue("\\|{ t ∈ TODO \\| 縦軸 ∈ t.タグ ∧ t.ステータス = 横軸 }\\|" in tags, "式の「|」は「\\|」で書く")
     }
 
+    /**
+     * エラー定義一覧のマークダウン（docs/design/basic/errors.md。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと同じ部品のビューの行から作る。
+     * エラーは定義書を持たないので、ファイルは一覧の 1 つだけで、ID はリンクにしない。確認用の章（参照先の ID のままの表）は出さない。
+     * エラーケースの原因は ID でなく名称で、原因の種類ごとに、データ制約・エンティティ・項目・画面は名称、前提条件はキー、状態エラーは遷移元状態。
+     */
+    @Test
+    fun `エラー定義一覧のマークダウンは ダッシュボードと同じ列と行で 確認用の章を除いて作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-error-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/basic/errors.md"), current.keys.toList())
+
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-error-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        assertEquals(listOf("エラー種別", "エラーケース", "確認用: エラーケース"), dashboard.sections.map { it.definition.label })
+        val text = current.getValue("docs/design/basic/errors.md")
+        val list = markdownTables(text)
+        val sections = dashboard.sections.filter { !it.definition.label.startsWith("確認用") }
+        assertEquals(sections.map { it.definition.label }, list.keys.toList())
+        sections.forEach { section ->
+            val table = list.getValue(section.definition.label)
+            assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, table.first, section.definition.label)
+            assertEquals(section.rows.map { it.id }, table.second, section.definition.label)
+        }
+        assertTrue("確認用" !in text, "確認用の章は出さない")
+        assertEquals(listOf("エラー種別", "発生タイミング", "表示場所"), list.getValue("エラー種別").first.drop(1))
+        assertEquals(listOf("アクション", "エラー種別", "原因の種類", "原因", "エラー表示項目", "メッセージ"), list.getValue("エラーケース").first.drop(1))
+        // エラー種別は、生成定義に書いた順（入力エラーが先頭）。エラーケースは ID の順（アクション定義書のエラーケースと同じ）
+        assertEquals("ERK-input", list.getValue("エラー種別").second.first())
+        assertTrue("| ERK-input-rule | 入力値が原因の制約違反 | 入力画面の送信時（入力値でチェック）と確定時 | 入力画面（項目横のエラーメッセージとエラーサマリ）と確認画面のエラーメッセージ |" in text, "発生タイミングは画面のボタン（送信・確定）で書く")
+        // 原因: データ制約は名称で、入力値が原因ならエラー表示項目（入力パラメータの名称）も出す
+        assertTrue("| ERR-register-todo.check.due-not-before-created | TODOを登録する | 入力値が原因の制約違反 | データ制約 | 期限は作成日以降であること | 期限 |" in text, "データ制約は名称")
+        // 状態エラーは遷移元状態（そのアクションを実行できる状態。複数のことがある）
+        assertTrue("| ERR-complete-todo.state | TODOを完了する | 状態エラー | 遷移元状態 | 対応中 |" in text, "状態エラーは遷移元状態")
+        assertTrue("| ERR-cancel-todo.state | TODOを中止する | 状態エラー | 遷移元状態 | 未着手, 対応中, 中断 |" in text, "遷移元状態が複数")
+        assertTrue("| ERR-complete-todo.not-found | TODOを完了する | 対象データなし（ID 指定） | エンティティ | TODO |" in text, "対象データなしはエンティティの名称")
+        assertTrue("| ERR-complete-todo.no-open-task | TODOを完了する | 事前条件エラー | 前提条件 | no-open-task |" in text, "前提条件はキー")
+        assertTrue("| ERR-complete-todo.token | TODOを完了する | 二重送信・タイムアウト | 画面 | TODOを完了する |" in text, "二重送信は画面の名称")
+        assertTrue(Regex("""\| (ENT|FLD|TRN|PRE|RUL|SCR|PRM)-""").find(text) == null, "原因とエラー表示項目は ID で出さない")
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
