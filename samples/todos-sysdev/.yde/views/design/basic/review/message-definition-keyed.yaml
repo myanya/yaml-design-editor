@@ -1,0 +1,34 @@
+# メッセージ定義一覧の部品: キーを持つメッセージ（エラーと通知）を、人が中身を読むための列（名称とテキスト）で並べる
+# 参照先の ID のままの列は message-definition（確認用）にある
+id: message-definition-keyed
+name: "表: メッセージ（エラーと通知。読む列）"
+description: >-
+  基本設計のメッセージ定義のうち、キーを持つメッセージ（状態エラー・事前条件エラー・制約違反・完了通知・検索結果 0 件・対象データなし・二重送信・想定外エラー）を、
+  メッセージ種別・メッセージキー・メッセージ・生成元の種類・生成元で並べる。
+  生成元は、参照先のレコードの名称（データ制約・アクション・エンティティ・項目）か、前提条件のキーか、状態遷移なら遷移元状態
+rows:
+  match:
+    - node: { id: "MSG-*", schema: basic-message-list, bind: m }
+  where:
+    - { of: m, path: key, exists: true }
+order: { of: m, schemaId: basic-message-list }
+columns:
+  - label: メッセージ種別
+    path: kind
+  - label: メッセージキー
+    path: key
+  - label: メッセージ
+    path: text
+  - label: 生成元の種類
+    value:
+      map: { extract: [ { path: source }, "^([A-Z]+)-" ] }
+      using: { ENT: エンティティ, FLD: 項目, TRN: 遷移元状態, PRE: 前提条件, RUL: データ制約, ACT: アクション }
+  - label: 生成元
+    value:
+      first:
+        # データ制約・アクション・エンティティ・項目は名称
+        - { via: source, path: label }
+        # 前提条件はキー（アクション定義書の前提条件の表と同じ）
+        - { via: source, path: source }
+        # 状態遷移は遷移元状態（複数のことがある）
+        - { each: { via: source, path: from }, value: { path: label } }

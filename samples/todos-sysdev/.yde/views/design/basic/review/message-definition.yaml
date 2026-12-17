@@ -1,21 +1,22 @@
+# 確認用の表: メッセージの全部の列（生成元は参照先の ID、チェック種別はコードのまま）。読む列は message-definition-keyed・message-definition-validations
 id: message-definition
 name: "表: メッセージ"
-description: 基本設計のメッセージ定義のレコード（メッセージ 1 件を 1 行）を一覧する。ダッシュボード「【基本設計】メッセージ定義一覧」が並べる表。バリデーションメッセージは、キーの代わりに、アクション・入力パラメータ・チェックの種類を持つ
+description: 基本設計のメッセージ定義のレコード（メッセージ 1 件を 1 行）を、生成元・チェック種別・設計項目 ID まで全部の列で一覧する。ダッシュボード「【基本設計】メッセージ定義一覧」の確認用の章が並べる表。バリデーションメッセージは、メッセージキーの代わりに、アクション・入力パラメータ・チェック種別を持つ
 rows: { idPattern: "MSG-*", schemaIds: [basic-message-list] }
 columns:
-  - label: 種類
+  - label: メッセージ種別
     path: kind
-  - label: キー
+  - label: メッセージキー
     path: key
-  - label: テキスト
+  - label: メッセージ
     path: text
-  - label: テキストの生成元
+  - label: 生成元
     path: source
   - label: アクション（入力バリデーション）
     value: { via: operation, path: label }
   - label: 入力パラメータ（入力バリデーション）
     value: { via: input, path: label }
-  - label: チェック（入力バリデーション）
+  - label: チェック種別（入力バリデーション）
     path: check
   - label: 設計項目ID
     path: id

@@ -818,6 +818,51 @@ class TodosSystemDocumentsTest {
         assertTrue(Regex("""\| (ENT|FLD|TRN|PRE|RUL|SCR|PRM)-""").find(text) == null, "原因とエラー表示項目は ID で出さない")
     }
 
+    /**
+     * メッセージ定義一覧のマークダウン（docs/design/basic/messages.md。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと同じ部品のビューの行から作る。
+     * メッセージは定義書を持たないので、ファイルは一覧の 1 つだけで、ID はリンクにしない。確認用の章（参照先の ID とコードのままの表）は出さない。
+     * プレースホルダ（ID を持たない）は箇条書き。エラーと通知のメッセージ（メッセージキーを持つ）と、バリデーションメッセージ（チェック種別を持つ）は、表を分けて、合わせて全件。
+     */
+    @Test
+    fun `メッセージ定義一覧のマークダウンは ダッシュボードと同じ列と行で 確認用の章を除いて作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-message-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/basic/messages.md"), current.keys.toList())
+
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-message-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        assertEquals(listOf("プレースホルダ", "エラーと通知のメッセージ", "バリデーションメッセージ", "確認用: メッセージ"), dashboard.sections.map { it.definition.label })
+        val text = current.getValue("docs/design/basic/messages.md")
+        val list = markdownTables(text)
+        val tables = dashboard.sections.filter { it.definition.label in setOf("エラーと通知のメッセージ", "バリデーションメッセージ") }
+        assertEquals(tables.map { it.definition.label }, list.keys.toList())
+        tables.forEach { section ->
+            val table = list.getValue(section.definition.label)
+            assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, table.first, section.definition.label)
+            assertEquals(section.rows.map { it.id }, table.second, section.definition.label)
+        }
+        // 2 つの表で、確認用の表（全件）と同じ行
+        assertEquals(dashboard.sections.last().rows.map { it.id }.toSet(), tables.flatMap { it.rows.map { r -> r.id } }.toSet())
+        assertEquals(dashboard.sections.last().rows.size, tables.sumOf { it.rows.size })
+        assertTrue("確認用" !in text, "確認用の章は出さない")
+        assertEquals(listOf("メッセージ種別", "メッセージキー", "メッセージ", "生成元の種類", "生成元"), list.getValue("エラーと通知のメッセージ").first.drop(1))
+        assertEquals(listOf("アクション", "入力パラメータ", "チェック種別", "メッセージ"), list.getValue("バリデーションメッセージ").first.drop(1))
+        // プレースホルダは、テキストに書く形と意味の箇条書き
+        assertTrue("## プレースホルダ\n\n- {id}: 対象エンティティの ID" in text, text.substringAfter("## プレースホルダ").take(200))
+        assertTrue("- {no}: 受付番号（ログとの照合用）\n" in text)
+        // 生成元は名称（前提条件はキー、状態遷移は遷移元状態）
+        assertTrue("| MSG-cancel-todo.state | 状態エラー | cancel-todo.state |" in text && "| 遷移元状態 | 未着手, 対応中, 中断 |" in text, "状態遷移は遷移元状態")
+        assertTrue("| 前提条件 | no-open-task |" in text, "前提条件はキー")
+        assertTrue("| MSG-check.due-not-before-created | 制約違反 | check.due-not-before-created | TODO「{id}」の期限（{left}）が、作成日（{right}）より前です | データ制約 | 期限は作成日以降であること |" in text)
+        assertTrue("| MSG-register-todo.done | 完了通知 | register-todo.done | TODOを登録しました（{id}） | アクション | TODOを登録する |" in text)
+        assertTrue("| 対象データなし |" in text, "エラー種別と同じ名前（対象データなし）")
+        // バリデーションメッセージは、アクション・入力パラメータの名称と、チェック種別の名前
+        assertTrue("| MSG-input.add-category.name.required | カテゴリを追加する | カテゴリ名 | 必須チェック | カテゴリ名を入力してください |" in text)
+        assertTrue("| 重複チェック |" in text && "| 日付形式チェック |" in text && "| 桁数チェック |" in text && "| 形式チェック |" in text)
+        assertTrue(Regex("""\| (ENT|FLD|TRN|PRE|RUL|ACT|PRM)-""").find(text) == null, "生成元・アクション・入力パラメータは ID で出さない")
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

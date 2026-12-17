@@ -1,0 +1,23 @@
+# メッセージ定義一覧の部品: 入力エラー（バリデーションメッセージ）を、アクション・入力パラメータ・チェック種別の名称とテキストで並べる
+# バリデーションメッセージはキーを持たない（画面コンポーネントの名前を含むキーは、Form のプログラム設計が組み立てる）
+id: message-definition-validations
+name: "表: バリデーションメッセージ（読む列）"
+description: >-
+  基本設計のメッセージ定義のうち、入力エラー（バリデーションメッセージ）を、アクション・入力パラメータ・チェック種別・メッセージで並べる
+rows:
+  match:
+    - node: { id: "MSG-*", schema: basic-message-list, bind: m }
+  where:
+    - { of: m, path: check, exists: true }
+order: { of: m, schemaId: basic-message-list }
+columns:
+  - label: アクション
+    value: { via: operation, path: label }
+  - label: 入力パラメータ
+    value: { via: input, path: label }
+  - label: チェック種別
+    value:
+      map: { path: check }
+      using: { required: 必須チェック, length: 桁数チェック, pattern: 形式チェック, date: 日付形式チェック, unique: 重複チェック }
+  - label: メッセージ
+    path: text

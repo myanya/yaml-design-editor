@@ -1,0 +1,60 @@
+id: basic-message-list-md
+name: メッセージ定義一覧（マークダウン）
+description: >-
+  ダッシュボード「【基本設計】メッセージ定義一覧」（basic-review-message-list）のプレースホルダと、エラーと通知のメッセージ・バリデーションメッセージの表を、マークダウンにする（確認用の章は入れない）。
+  表の値は、ダッシュボードと同じ部品のビュー（message-definition-holes・message-definition-keyed・message-definition-validations）の行を読む。
+  プレースホルダは、ビューの 1 行（メッセージ定義の文書）の並びを、箇条書きにする。
+  メッセージは定義書を持たないので、ID はリンクにしない。
+  列は部品のビューの列のままで、見出しも行のセルの列から読む（画面定義書と同じ規則 grid）。
+  作り直しは scripts/design-docs.py
+build:
+  $let:
+    holes: { $view: message-definition-holes, $one: true }
+  $build:
+    holes:
+      $each: values.プレースホルダ
+      $of: holes
+      $build: { v: { $copy: . } }
+    keyed:
+      $apply: grid
+      $with:
+        rows: { $view: message-definition-keyed }
+    validations:
+      $apply: grid
+      $with:
+        rows: { $view: message-definition-validations }
+rules:
+  # 表: 列の見出しは、先頭の行のセルの列（部品のビューの列の順）。行ごとに、セルの値（値の並びは「, 」でつなぐ）を列の順に並べる。0 行なら none
+  - id: grid
+    with: [rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build:
+      columns:
+        $each: "[0].cells"
+        $of: rows
+        $build: { label: { $copy: column } }
+      rows:
+        $each: .
+        $of: rows
+        $build:
+          id: { $copy: id }
+          cells:
+            $each: cells
+            $build: { vs: { $apply: texts, $with: { value: { $copy: value } } } }
+  - id: grid
+    with: [rows]
+    build: { none: true }
+  # 値の並びは要素を { v } にして、ひな形で「, 」でつなぐ（0 件は空のセル）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: message-list.md
+output: docs/design/basic/messages.md

@@ -2,15 +2,15 @@
 documentId: SYS-detail-messages
 holes:
   - name: id
-    means: 対象エンティティの ID（作る操作は作った要素の ID。データ制約は、制約の起点の要素の ID）
+    means: 対象エンティティの ID（登録するアクションは登録したレコードの ID。データ制約は、チェック対象のレコードの ID）
   - name: state
-    means: 対象エンティティの今の状態の名前
+    means: 対象エンティティの現在の状態名
   - name: left
-    means: データ制約の check の左の値（画面の表示の形）
+    means: データ制約の比較の左辺の値（画面の表示形式）
   - name: right
-    means: データ制約の check の右の値（画面の表示の形）
+    means: データ制約の比較の右辺の値（画面の表示形式）
   - name: 'no'
-    means: 受付番号（ログと突き合わせる）
+    means: 受付番号（ログとの照合用）
 messages:
   - id: DMSG-start-todo.state
     source: MSG-start-todo.state
@@ -255,32 +255,32 @@ messages:
   - id: DMSG-error.notFound.todo
     source: MSG-error.notFound.todo
     key: error.notFound.todo
-    kind: 対象なし
+    kind: 対象データなし
     text: TODO「{id}」は見つかりません
   - id: DMSG-error.notFound.category
     source: MSG-error.notFound.category
     key: error.notFound.category
-    kind: 対象なし
+    kind: 対象データなし
     text: カテゴリ「{id}」は見つかりません
   - id: DMSG-error.notFound.tag
     source: MSG-error.notFound.tag
     key: error.notFound.tag
-    kind: 対象なし
+    kind: 対象データなし
     text: タグ「{id}」は見つかりません
   - id: DMSG-error.notFound.todo-task
     source: MSG-error.notFound.todo-task
     key: error.notFound.todo-task
-    kind: 対象なし
+    kind: 対象データなし
     text: 作業項目「{id}」は見つかりません
   - id: DMSG-error.notFound.todo.comments
     source: MSG-error.notFound.todo.comments
     key: error.notFound.todo.comments
-    kind: 対象なし
+    kind: 対象データなし
     text: TODO「{id}」のコメント一覧に、指定した行はありません
   - id: DMSG-error.notFound.todo.tasks
     source: MSG-error.notFound.todo.tasks
     key: error.notFound.todo.tasks
-    kind: 対象なし
+    kind: 対象データなし
     text: TODO「{id}」の作業項目に、指定した行はありません
   - id: DMSG-error.token
     source: MSG-error.token

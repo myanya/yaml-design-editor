@@ -1,0 +1,14 @@
+# メッセージ定義一覧の部品: メッセージのテキストに書くプレースホルダ（{id} など）と、その意味
+# プレースホルダは ID を持たないので、メッセージ定義の文書（SYS-basic-messages）1 行に、プレースホルダの並びを出す
+id: message-definition-holes
+name: "表: メッセージのプレースホルダ"
+description: >-
+  基本設計のメッセージのテキストに書くプレースホルダ（{id}・{state} など）と、画面に表示するときに入る値の意味を並べる
+rows: { idPattern: "SYS-basic-messages", schemaIds: [basic-message-list] }
+columns:
+  - label: プレースホルダ
+    value:
+      each: { path: holes }
+      value:
+        format: "{lb}{name}{rb}: {means}"
+        with: { lb: "{", rb: "}" }
