@@ -97,7 +97,7 @@
 | 処理フロー（詳細設計。処理設計書はビュー） | 操作ごと | 処理 `PRC-complete-todo`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルアクセス・状態の型のレコードだけ） | Service |
 | 状態の型（詳細設計） | Lifecycle ごと | 詳細設計の設計項目（`ENM-todo-lifecycle`・`ENC-todo-OPEN`・`ENG-todo-ACTIVE`） | 生成（ID 付きレコード。基本設計の「状態と遷移」の項目だけを読む。状態チェックはビュー） | 状態の enum と遷移の判定 |
 | テーブル設計書（詳細設計） | テーブルごと（一覧はダッシュボード `detail-review-table-list`、設計書は文書ビュー `detail-review-table-sheet`） | 詳細設計の設計項目（`TBL-todo`・`COL-todo.title`・`IDX-ix_todo_category`・`FK-fk_todo_category`） | ビュー（詳細のオーバーライドを重ね、確定した基本設計項目・区分と型対応表を読む） | schema.sql（DDL のレポート） |
-| テーブルアクセス（詳細設計。テーブルアクセス設計書はビュー） | エンティティ型ごと | 詳細設計の設計項目（`ACC-todo`・`MTH-todo.findById`） | 生成（ID 付きレコード。基本設計のレコードとテーブルの項目だけから） | Repository（MyBatis の Mapper） |
+| テーブルアクセス（詳細設計。テーブルアクセス設計書はビュー） | エンティティ型ごと（一覧はダッシュボード `detail-review-access-list`、設計書は文書ビュー `detail-review-access-sheet`） | 詳細設計の設計項目（`ACC-todo`・`MTH-todo.findById`） | 生成（ID 付きレコード。基本設計のレコードとテーブルの項目だけから） | Repository（MyBatis の Mapper） |
 | エラー定義（基本設計。エラー定義書はビュー） | 1 本 | エラーケース `ERR-complete-todo.state`・エラー種別 `ERK-state` | 生成（ID 付きレコードのリスト。入力は操作・制約・画面のレコードだけ） | ― |
 | メッセージ定義（基本設計。メッセージ定義書はビュー） | 1 本 | `MSG-complete-todo.state`（バリデーションメッセージは `MSG-input.操作.入力.チェック`） | 生成（ID 付きレコードのリスト。入力は操作・制約・一覧の検索条件・エンティティ・画面のレコードだけ） | ―（詳細設計のメッセージを通る） |
 | メッセージ（詳細設計。メッセージ設計はビュー） | 1 本 | `DMSG-complete-todo.state`（導出元 `MSG-complete-todo.state` を ID で参照） | 生成（ID 付きレコードのリスト。入力は基本設計のメッセージのレコードだけ。1 件を 1 件にする） | アプリのメッセージカタログ（キーとテキスト）・バリデーションメッセージ |
@@ -158,6 +158,8 @@
 - DDL は、レポート `ddl`（`.yde/reports/design/`）がテーブル設計書のビューの行から作ります（`report samples/todos-sysdev ddl` で `design/detail/reports/ddl/schema.sql` に書く）。主キーは主キーの順と制約名で、索引は CREATE INDEX（降順は DESC）です。外部キーは、すべてのテーブルを作った後に ALTER TABLE で追加します（テーブルの順に左右されない）。テストで H2 に流してチェックしています。
 - 初期値の出力方法は型対応表の `literal` で指定します。`string` は `'OPEN'`、`number` は `1`、`boolean` は `FALSE`、`date` は `DATE '2026-11-16'` の形です。文字列の引用符は二重にし、空文字は `''` にします。値の見た目では型を決めません。未設定と `false`・`0`・空文字・文字そのものの「設定なし」を区別します。
   `auto: created` などの自動値は Service が設定するもので、SQL の DEFAULT にはしません。
+- ダッシュボード「【詳細設計】テーブルアクセス設計一覧」（`detail-review-access-list`）は、Mapper 一覧の表 1 つ（Mapper 名・名前・生成元・テーブル・メソッド数）です。ID を押すと「【詳細設計】テーブルアクセス設計書」（`detail-review-access-sheet`。`idPattern: "ACC-*"`）が開き（確認用の章を除いた同じ内容のマークダウンが [docs/design/detail/table-access.md](docs/design/detail/table-access.md) と `docs/design/detail/table-access/<名前>.md` にあります）、概要と、メソッド一覧（処理種別・テーブル・呼び出し元）・検索系メソッド（取得カラム・結合するテーブル・検索条件・ソート順・同時に取得する明細・名称を取得する参照・補足）・更新系メソッド（更新カラム・更新条件）を並べます。
+  検索条件と更新カラムは `id = :id`・`status = 'CLOSED'`・`version = 現在の version + 1` のように SQL に近い書き方で、`:名前` はメソッドが受け取るパラメータです。条件は、すべて AND でつなぎます。呼び出し元・生成元・データ制約は基本設計の名称で、前提条件は名称を持たないのでキーで書きます。処理種別のコードと、テーブル・生成元・前提条件・データ制約の ID は、確認用の章にあります。
   Form と行モデルの Java 型は共通の対応表を使います。Service の初期化式の対応範囲は[アプリの生成](docs/application-generation.md)にまとめています。
 テーブルは、基本設計のレコード（エンティティ・項目・論理型）から変換定義 `detail-tables` の 1 本で作ります（オーバーライド・索引の追加・型対応もこの中で適用し、オーバーライド前のファイルは作りません）。`detail-tables` の `dependsOn` により、基本設計も同じ生成計画で先に作り直します。
 
@@ -286,10 +288,13 @@
     DDL は `./gradlew runCli -q --args="report samples/todos-sysdev ddl --print"` で見られます。
     作業用コピーの `design/detail/inputs/decisions.yaml` にオーバーライド（例 `{id: DDEC-101, target: COL-todo.title, set: {name: subject}, reason: カラム名を既存のデータベースに合わせる}`）を加え、`generate <コピー> --apply` で再生成すると、カラム一覧と DDL のカラム名が `subject` になります（カラムの ID `COL-todo.title` は変わりません）。カラム一覧のその行の列「オーバーライド」に、`DDEC-101` が出ます（ほかの行は空です）。置き換えられない属性（例 `set: {maxLength: 5}`）と、古い ID（`DCOR-001`）は、入力バリデーションで生成が止まります。
     型対応表（論理型 → SQL）で `SQL-boolean` の出力方法が `boolean` であることを見ます。テーブルを todo_task にし、done の初期値が false・設定あり、DDL が `BOOLEAN DEFAULT FALSE` になっていることを確認します。todo の status は文字列として `DEFAULT 'OPEN'`、初期値の無いカラムは「設定なし」です。
+13. テーブルアクセス設計書を見ます。YDE でダッシュボード「【詳細設計】テーブルアクセス設計一覧」を開き、`ACC-todo` を押して「【詳細設計】テーブルアクセス設計書」を開きます。
+    メソッド一覧で、メソッドごとの処理種別と呼び出し元（アクション・検索条件・画面の名称）を見ます。検索系メソッドの `selectTodoDashboardOverdue` の検索条件が、ダッシュボードの「期限超過」の条件（status が OPEN か IN_PROGRESS・期限がある・期限が今日より前）と、タグとカテゴリの絞り込み（空なら条件にしない）になっていることをチェックします。
+    更新系メソッドの `editTodo` で、指定のあるカラムだけを書き換えることと、「消す」を選んだカラムを NULL にすることを見ます。`ACC-todo-task` の設計書では、論理削除（`deleteTodoTaskTasksRow`）と、データ制約のチェックで todo を結合する件数取得（`countClosedHasNoOpenTask`）が見られます。
 
 ## 定義書のマークダウン
 
-オーナーのレビューが済んだ定義書は、YDE のビューとして見るほかに、`docs/design/` の下にマークダウンでも作ります（生成物で、Git に入れています）。いまは、基本設計のドメイン・エンティティ・アクション・画面・画面遷移・状態遷移・データ制約・検索条件の一覧と定義書（16 種類）と、エラー・メッセージ・型の一覧（3 種類）、詳細設計のテーブルの設計一覧と設計書（2 種類）の 21 種類です。ほかの設計書も、レビューが済んだものから同じ形で追加します。
+オーナーのレビューが済んだ定義書は、YDE のビューとして見るほかに、`docs/design/` の下にマークダウンでも作ります（生成物で、Git に入れています）。いまは、基本設計のドメイン・エンティティ・アクション・画面・画面遷移・状態遷移・データ制約・検索条件の一覧と定義書（16 種類）と、エラー・メッセージ・型の一覧（3 種類）、詳細設計のテーブル・テーブルアクセスの設計一覧と設計書（4 種類）の 23 種類です。ほかの設計書も、レビューが済んだものから同じ形で追加します。
 
 | ファイル | 中身 | レポート |
 |---|---|---|
@@ -314,6 +319,8 @@
 | [docs/design/basic/types.md](docs/design/basic/types.md) | 型定義一覧（ダッシュボード「【基本設計】型定義一覧」の論理型の表。型は定義書を持たないので、ID はリンクにしません。確認用の章は出しません） | `basic-type-list-md` |
 | [docs/design/detail/tables.md](docs/design/detail/tables.md) | テーブル設計一覧（ダッシュボード「【詳細設計】テーブル設計一覧」の表。テーブルの ID から、そのテーブル設計書へリンク） | `detail-table-list-md` |
 | `docs/design/detail/tables/<名前>.md`（例 [todo.md](docs/design/detail/tables/todo.md)） | テーブル設計書（文書ビュー「【詳細設計】テーブル設計書」と同じセクションと列。確認用の章は出しません）。テーブルごとに 1 ファイルで、見出しはテーブル名。`<名前>` は `TBL-` の後ろ | `detail-table-sheet-md`（受け取る値 `table`） |
+| [docs/design/detail/table-access.md](docs/design/detail/table-access.md) | テーブルアクセス設計一覧（ダッシュボード「【詳細設計】テーブルアクセス設計一覧」の表。Mapper の ID から、そのテーブルアクセス設計書へリンク） | `detail-access-list-md` |
+| `docs/design/detail/table-access/<名前>.md`（例 [todo.md](docs/design/detail/table-access/todo.md)） | テーブルアクセス設計書（文書ビュー「【詳細設計】テーブルアクセス設計書」と同じセクションと列。確認用の章は出しません）。Mapper ごとに 1 ファイルで、見出しは Mapper 名。`<名前>` は `ACC-` の後ろ | `detail-access-sheet-md`（受け取る値 `mapper`） |
 
 ```bash
 python3 samples/todos-sysdev/scripts/design-docs.py            # 作成・更新・削除の予定を表示する（書かない）

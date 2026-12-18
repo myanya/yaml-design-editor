@@ -1,0 +1,17 @@
+id: UX-456
+title: 値の式に、配列を区切りの文字でつないで 1 つの文字にする語が無く、format の穴に配列（値の一覧・each の結果）を入れられない
+status: todo
+origin_on: 2026-12-18
+kind: feature
+origin: 2026-12-18 samples/todos-sysdev の詳細設計のテーブルアクセス設計書のビューで、検索条件を「status IN ('OPEN', 'IN_PROGRESS')」の形で書いたとき
+body: >-
+  format の穴に、配列になる値（path で読んだ配列・each の結果）を入れると「埋まらない穴」になる。IN の値の一覧を 1 つのセルの中の文にするために、
+  ビュー access-design-queries では、values[0]〜values[8] を 1 つずつ書いた候補を、長い順に first で並べた（10 個以上は個数だけ）。
+  ほかにも、索引のカラム「a 昇順, b 昇順」や遷移元状態のように、配列を文の一部にしたい列がある（いまは列を分けるか、セル全体を each にしている）。
+  値の式に、配列を区切りの文字でつなぐ語（例 join: 配列の式, separator: ", "）があれば、format の穴に入れられ、候補を長さごとに並べなくてよい。
+memo: >-
+  値の式の評価は semantic-core/schema/Values.kt（ValueExpr.kt の parse）。セルの表示の「, 」つなぎ（VirtualViews.cellText）とは別に、式の中で使える語が要る。
+  関連して、format の with に書いた値は、穴に使われないと評価されない（その値が得られないときに、その候補を飛ばす用途には使えない）。
+  候補を飛ばす条件にしたいときは、いまは穴に入れて文に出している（「（:x が空なら条件にしない）」の先頭の文字を map で作るなど）。
+features:
+  - X-09

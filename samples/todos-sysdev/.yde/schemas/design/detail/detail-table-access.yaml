@@ -3,8 +3,8 @@ name: 詳細設計項目一覧（テーブルアクセス）
 kind: document
 description: >-
   具体システムモデルの「テーブルアクセス」。エンティティ型ごとに 1 ファイルで、Mapper 1 つ（テーブルアクセスのグループ ACC-）と、
-  そのテーブル（主のテーブルと明細テーブル）を読み書きするメソッド（MTH-）。メソッドは操作をまたいで 1 つにまとめる。
-  メソッドは作る元（sources。操作 ACT-・一覧の検索条件 QRY-・詳細画面 SCR-・エンティティ ENT-）を参照し、テーブルとカラムは ID（TBL-・COL-）で参照する（名前をコピーしない）。
+  そのテーブル（主のテーブルと明細テーブル）を読み書きするメソッド（MTH-）。メソッドはアクションをまたいで 1 つにまとめる。
+  メソッドは生成元（sources。アクション ACT-・一覧の検索条件 QRY-・詳細画面 SCR-・エンティティ ENT-）を参照し、テーブルとカラムは ID（TBL-・COL-）で参照する（名前をコピーしない）。
   個別のオーバーライドで置き換えられるのは、Mapper の名前（mapper）とメソッドの名前（name）。メソッドの ID は、オーバーライドで名前を替えても変わらない。
   生成物（.yde/transforms/design/detail/detail-table-access.yaml）で、手で直さない
 match: design/detail/final/table-access/*.yaml
@@ -21,7 +21,7 @@ root:
       pattern: ^ACC-\S+$
       description: ACC-エンティティ型
     - key: source
-      label: 作る元
+      label: 生成元
       type: ref
       required: true
       idPatterns:
@@ -36,7 +36,7 @@ root:
       type: string
       role: title
     - key: mapper
-      label: Mapper
+      label: Mapper 名
       type: string
       required: true
       description: Mapper の名前（既定はエンティティ型の名前 + Mapper）
@@ -61,26 +61,26 @@ root:
             pattern: ^MTH-\S+$
             description: MTH-エンティティ型.既定のメソッド名
           - key: name
-            label: メソッド
+            label: メソッド名
             type: string
             required: true
             role: title
           - key: kind
-            label: 種類
+            label: 処理種別
             type: enum
             values:
               - value: select
-                label: 読む
+                label: 検索
               - value: insert
-                label: 追加する
+                label: 登録
               - value: update
-                label: 書き換える
+                label: 更新
               - value: delete
-                label: 削除する
+                label: 削除
               - value: max
-                label: 最大の値
+                label: 最大値取得
               - value: count
-                label: 件数
+                label: 件数取得
               - value: aggregate
                 label: 集計
           - key: table
@@ -90,36 +90,37 @@ root:
             idPatterns:
               - TBL-*
           - key: columns
-            label: 列
+            label: カラム
             type: any
+            description: 検索の取得カラムと、登録のカラム（mode が all なら全カラム）
           - key: item
-            label: 読む項目
+            label: 対象項目
             type: string
           - key: column
-            label: 読むカラム
+            label: 対象カラム
             type: ref
             idPatterns:
               - COL-*
           - key: set
-            label: 書く項目
+            label: 更新カラム
             type: array
             display: table
             item:
               type: any
           - key: join
-            label: つなぐテーブル
+            label: 結合するテーブル
             type: array
             display: table
             item:
               type: any
           - key: where
-            label: 条件
+            label: 検索条件
             type: any
           - key: numbering
             label: 採番ルール
             type: any
           - key: precondition
-            label: 操作の前提
+            label: 前提条件
             type: ref
             idPatterns:
               - PRE-*
@@ -129,7 +130,7 @@ root:
             idPatterns:
               - RUL-*
           - key: expect
-            label: 通す件数
+            label: 期待する件数
             type: enum
             values:
               - value: absent
@@ -137,42 +138,42 @@ root:
               - value: exists
                 label: 1 件以上
           - key: includes
-            label: 一緒に読む明細
+            label: 同時に取得する明細
             type: array
             display: table
             item:
               type: any
           - key: names
-            label: 一緒に読む参照先の名前
+            label: 名称を取得する参照
             type: array
             display: table
             item:
               type: any
           - key: order
-            label: 並び
+            label: ソート順
             type: array
             item:
               type: any
           - key: groupBy
-            label: まとめる単位
+            label: グループ化の単位
             type: array
             item:
               type: any
           - key: counts
-            label: 数える要素のテーブル
+            label: 件数を数えるテーブル
             type: ref
             idPatterns:
               - TBL-*
           - key: via
-            label: 数える要素への線
+            label: 件数を数えるテーブルへの関連
             type: any
           - key: params
-            label: 受け取る値
+            label: パラメータ
             type: array
             item:
               type: string
           - key: sources
-            label: 作る元
+            label: 生成元
             type: array
             item:
               type: ref
@@ -181,17 +182,17 @@ root:
                 - QRY-*
                 - SCR-*
                 - ENT-*
-            description: このメソッドが要る理由（使う操作・一覧の検索条件・詳細画面・参照の候補にするエンティティ）
+            description: このメソッドが要る理由（呼び出すアクション・一覧の検索条件・詳細画面・参照の候補にするエンティティ）
           - key: softDelete
             label: 論理削除
             type: boolean
-            description: 操作の効果は「削除する」だが、テーブルに削除の印のカラムがあるので、印を立てる update にしたメソッド
+            description: アクションの効果は削除だが、テーブルに削除フラグのカラムがあるので、削除フラグを立てる update にしたメソッド
           - key: whereFrom
-            label: 同じ条件を読むメソッド
+            label: 検索条件の参照元メソッド
             type: ref
             idPatterns:
               - MTH-*
-            description: 件数を数えるメソッドが、条件を持つメソッドを参照する
+            description: 件数取得のメソッドが、同じ検索条件を持つメソッドを参照する
         unknownFields: error
     - key: decisions
       label: 適用したオーバーライド

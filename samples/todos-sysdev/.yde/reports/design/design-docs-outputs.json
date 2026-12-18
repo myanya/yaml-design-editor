@@ -18,6 +18,8 @@
 {/each}  {{"report":"basic-error-list-md"}},
   {{"report":"basic-message-list-md"}},
   {{"report":"basic-type-list-md"}},
-  {{"report":"detail-table-list-md"}}{#if tables},{/if}
-{#each tables}  {{"report":"detail-table-sheet-md","params":{{"table":"{id}"}}}}{#if more},{/if}
+  {{"report":"detail-table-list-md"}},
+{#each tables}  {{"report":"detail-table-sheet-md","params":{{"table":"{id}"}}}},
+{/each}  {{"report":"detail-access-list-md"}}{#if mappers},{/if}
+{#each mappers}  {{"report":"detail-access-sheet-md","params":{{"mapper":"{id}"}}}}{#if more},{/if}
 {/each}]}}

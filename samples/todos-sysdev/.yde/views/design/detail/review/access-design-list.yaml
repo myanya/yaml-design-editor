@@ -1,0 +1,39 @@
+# テーブルアクセス設計一覧・テーブルアクセス設計書の部品: Mapper を、人が中身を読むための列（名前と生成元の名称）で並べる
+# 生成元・テーブルの ID は access-definition-mappers（確認用）にある
+id: access-design-list
+name: "表: Mapper（読む列）"
+description: >-
+  詳細設計のテーブルアクセスのグループ（Mapper 1 つ）を、Mapper 名・名前・生成元・テーブル・メソッド数で並べる。
+  生成元とテーブルは、参照先のレコード（基本設計のエンティティ・詳細設計のテーブル）の名称を読む。
+  Mapper を受け取ると、その Mapper の 1 行だけにする
+params: [mapper]
+rows:
+  match:
+    - node: { id: "ACC-*", schema: detail-table-access, bind: a }
+  where:
+    - { of: a, path: id, equals: $mapper }
+order: { of: a, schemaId: detail-table-access }
+columns:
+  - label: Mapper 名
+    path: mapper
+  - label: 名前
+    path: label
+  - label: 生成元
+    value:
+      format: "エンティティ「{n}」"
+      with:
+        n: { via: source, path: label }
+  - label: テーブル
+    value:
+      each: { path: tables }
+      value: { path: name }
+  - label: メソッド数
+    value:
+      count:
+        all:
+          from: a
+          match:
+            - node: { id: "ACC-*", bind: a }
+            - edge: { contains: true }
+            - node: { id: "MTH-*", bind: m }
+          of: m

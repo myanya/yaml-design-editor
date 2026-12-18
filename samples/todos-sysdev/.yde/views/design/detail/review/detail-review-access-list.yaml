@@ -1,0 +1,9 @@
+# 一覧: テーブルアクセスの Mapper の全件。Mapper 一覧の ID を押すと、その Mapper のテーブルアクセス設計書（文書ビュー detail-review-access-sheet）が開く
+id: detail-review-access-list
+name: 【詳細設計】テーブルアクセス設計一覧
+kind: dashboard
+description: >-
+  詳細設計のテーブルアクセスの Mapper の全件を、読むための列（Mapper 名・名前・生成元・テーブル・メソッド数）の表で並べる。
+  Mapper 一覧の ID から、1 つの Mapper を 1 枚で読むテーブルアクセス設計書（メソッド一覧・検索系メソッド・更新系メソッドと、確認用の表）へ進む
+sections:
+  - { id: mappers, label: Mapper 一覧, view: access-design-list }

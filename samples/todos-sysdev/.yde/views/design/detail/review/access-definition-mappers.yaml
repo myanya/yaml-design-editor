@@ -1,13 +1,25 @@
+# 確認用: Mapper の ID・生成元とテーブルの ID まで出す表（テーブルアクセス設計書の「確認用」の章が読む）
+# 人が中身を読むための表は access-design-list
 id: access-definition-mappers
-name: テーブルアクセス設計書（Mapper）
-description: 詳細設計の「テーブルアクセス」を、エンティティ型ごとのグループ（Mapper 1 つ）で並べる。適用した個別のオーバーライドは、項目の decisions に残る
-rows: { idPattern: "ACC-*", schemaIds: [detail-table-access] }
+name: "確認用: テーブルアクセス（Mapper）"
+description: >-
+  詳細設計の「テーブルアクセス」を、エンティティ型ごとのグループ（Mapper 1 つ）で、ID のまま並べる。
+  適用した個別のオーバーライドは、レコードの decisions に残る。Mapper を受け取ると、その Mapper の 1 行だけにする
+params: [mapper]
+rows:
+  match:
+    - node: { id: "ACC-*", schema: detail-table-access, bind: a }
+  where:
+    - { of: a, path: id, equals: $mapper }
+order: { of: a, schemaId: detail-table-access }
 columns:
-  - label: Mapper
+  - label: Mapper 名
     path: mapper
   - label: 名前
     path: label
-  - label: 作る元（基本設計のエンティティ）
+  - label: エンティティ型
+    path: entity
+  - label: 生成元
     path: source
   - label: テーブル
     path: tables

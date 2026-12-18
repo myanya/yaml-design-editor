@@ -1,0 +1,171 @@
+# テーブルアクセス設計書の部品: Mapper 1 つの検索系のメソッド（検索・件数取得・最大値取得・集計）を、SQL に近い書き方で並べる
+# 条件・並びのレコードの形（item・column・param など）は、確認用の表と、レコードのファイルにある
+id: access-design-queries
+name: "表: 検索系メソッド（読む列）"
+description: >-
+  詳細設計のテーブルアクセスのメソッドのうち、検索・件数取得・最大値取得・集計を、
+  メソッド名・処理種別・取得カラム・結合するテーブル・検索条件（すべて AND でつなぐ）・ソート順・同時に取得する明細・名称を取得する参照・補足で並べる。
+  検索条件は「カラム = :パラメータ」「カラム = '値'」のように、SQL に近い形で書く（:名前 は、メソッドが受け取るパラメータ）。
+  Mapper を受け取ると、その Mapper のメソッドだけにする
+params: [mapper]
+rows:
+  match:
+    - node: { id: "ACC-*", bind: a }
+    - edge: { contains: true }
+    - node: { id: "MTH-*", bind: m }
+  rowKey: m
+  where:
+    - { of: a, path: id, equals: $mapper }
+    - { of: m, path: kind, oneOf: [select, count, max, aggregate] }
+order: { schemaId: detail-table-access }
+columns:
+  - label: メソッド名
+    path: name
+  - label: 処理種別
+    value:
+      map: { path: kind }
+      using: { select: 検索, count: 件数取得, max: 最大値取得, aggregate: 集計 }
+  # 取得カラム: 列の指定（カラム名・計算値・参照先の名称）。無ければ、最大値はそのカラム、集計はまとめる単位、検索は全カラム
+  - label: 取得カラム
+    value:
+      first:
+        - each: { path: columns }
+          value:
+            first:
+              # 参照先の名称も取得するカラム（複数の参照は、名称の一覧）
+              - format: "{item}（{t}.{n}{m}）"
+                with:
+                  t: { extract: [ { path: names.table }, "^TBL-(.+)$" ] }
+                  n: { path: names.name }
+                  m: { map: { path: names.many }, using: { "true": " の一覧" } }
+              - format: "{item}（{t}.{n}）"
+                with:
+                  t: { extract: [ { path: names.table }, "^TBL-(.+)$" ] }
+                  n: { path: names.name }
+              - { path: item }
+              # カラムに無い計算値（件数・進み具合など）は、見出しで書く
+              - "{label}（計算値）"
+              # カラム名だけを並べた指定
+              - { path: "." }
+        - "{item} の最大値"
+        # 集計: 数える要素のテーブルの件数を、まとめる単位ごとに（2 つ目の単位は、数える要素のカラム）
+        - format: "{t} の件数（{m}.{g0} × {o1}.{g1} ごと）"
+          with:
+            t: { extract: [ { path: counts }, "^TBL-(.+)$" ] }
+            m: { extract: [ { path: table }, "^TBL-(.+)$" ] }
+            g0: { path: "groupBy[0].item" }
+            o1: { path: "groupBy[1].of" }
+            g1: { path: "groupBy[1].item" }
+        - format: "{t} の件数（{m}.{g0} ごと）"
+          with:
+            t: { extract: [ { path: counts }, "^TBL-(.+)$" ] }
+            m: { extract: [ { path: table }, "^TBL-(.+)$" ] }
+            g0: { path: "groupBy[0].item" }
+        - map: { path: kind }
+          using: { count: 件数, select: 全カラム }
+  # 結合するテーブル: 結合したテーブルのカラムで判定するとき（結合条件は「結合先.カラム = 主テーブルのカラム」）
+  - label: 結合するテーブル
+    value:
+      each: { path: join }
+      value:
+        format: "{t}（{t}.{item} = {m}.{equalsItem}）"
+        with:
+          t: { extract: [ { path: table }, "^TBL-(.+)$" ] }
+          m: { extract: [ { of: m, path: table }, "^TBL-(.+)$" ] }
+  - label: 検索条件（すべて AND）
+    value:
+      first:
+        - format: "{n} と同じ"
+          with: { n: { via: whereFrom, path: name } }
+        - each: { path: where }
+          value:
+            first:
+              # パラメータとの比較
+              - "{item} = :{param}"
+              # 結合したテーブルのカラムと、決まった値の比較
+              - format: "{t}.{item} = {v}"
+                with:
+                  t: { extract: [ { path: table }, "^TBL-(.+)$" ] }
+                  v: { first: [ { extract: [ { path: equals }, "^(true|false)$" ] }, "'{equals}'" ] }
+              - format: "{item} = {v}"
+                with:
+                  v: { first: [ { extract: [ { path: equals }, "^(true|false)$" ] }, "'{equals}'" ] }
+              - "{item} LIKE '{startsWith}%'"
+              # 値の一覧との比較（値の式は並びを 1 つの文字にできないので、要素を 1 つずつ書く。9 個までは全部、10 個以上は 10 個と全体の個数）
+              - format: "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}', '{values[3]}', '{values[4]}', '{values[5]}', '{values[6]}', '{values[7]}', '{values[8]}' ほか（全 {n} 個。10 個目の '{values[9]}' 以降は、テーブルアクセスのレコードを参照）)"
+                with: { n: { count: { path: values } } }
+              - "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}', '{values[3]}', '{values[4]}', '{values[5]}', '{values[6]}', '{values[7]}', '{values[8]}')"
+              - "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}', '{values[3]}', '{values[4]}', '{values[5]}', '{values[6]}', '{values[7]}')"
+              - "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}', '{values[3]}', '{values[4]}', '{values[5]}', '{values[6]}')"
+              - "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}', '{values[3]}', '{values[4]}', '{values[5]}')"
+              - "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}', '{values[3]}', '{values[4]}')"
+              - "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}', '{values[3]}')"
+              - "{item} IN ('{values[0]}', '{values[1]}', '{values[2]}')"
+              - "{item} IN ('{values[0]}', '{values[1]}')"
+              - "{item} IN ('{values[0]}')"
+              # 演算子とパラメータの比較。明細テーブルで判定するもの（タグなど）は、そのテーブルを添える。
+              # 空なら条件にしないもの（一覧の絞り込み）は、その旨を添える（{k} は区切りの文字で、skipIfEmpty が無ければ、この書き方を飛ばす）
+              - format: "{item} IN :{v}（{t} で判定{k}:{v} が空なら条件にしない）"
+                with:
+                  t: { extract: [ { path: via }, "^TBL-(.+)$" ] }
+                  v: { extract: [ { path: value }, "^\\$(.+)$" ] }
+                  k: { map: { path: skipIfEmpty }, using: { "true": "。" } }
+              - format: "{item} IN :{v}（{t} で判定）"
+                with:
+                  t: { extract: [ { path: via }, "^TBL-(.+)$" ] }
+                  v: { extract: [ { path: value }, "^\\$(.+)$" ] }
+              - format: "{item} {o} :{v}{k}:{v} が空なら条件にしない）"
+                with:
+                  o: { map: { path: op }, using: { equals: "=", notEquals: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=", includesAny: "IN" } }
+                  v: { extract: [ { path: value }, "^\\$(.+)$" ] }
+                  k: { map: { path: skipIfEmpty }, using: { "true": "（" } }
+              - format: "{item} {o} :{v}"
+                with:
+                  o: { map: { path: op }, using: { equals: "=", notEquals: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=", includesAny: "IN" } }
+                  v: { extract: [ { path: value }, "^\\$(.+)$" ] }
+              - format: "{item} {o}"
+                with:
+                  o: { map: { path: op }, using: { notNull: IS NOT NULL, "null": IS NULL } }
+  - label: ソート順
+    value:
+      each: { path: order }
+      value:
+        first:
+          - format: "{item}{n}"
+            with: { n: { map: { path: nulls }, using: { last: " NULLS LAST", first: " NULLS FIRST" } } }
+          - { path: item }
+  - label: 同時に取得する明細
+    value:
+      each: { path: includes }
+      value:
+        first:
+          - format: "{t}（{o} 順。{w}）"
+            with:
+              t: { extract: [ { path: table }, "^TBL-(.+)$" ] }
+              o: { path: "order[0].item" }
+              w: { format: "{where[0].item} = {where[0].equals}" }
+          - format: "{t}（{o} 順）"
+            with:
+              t: { extract: [ { path: table }, "^TBL-(.+)$" ] }
+              o: { path: "order[0].item" }
+          - { extract: [ { path: table }, "^TBL-(.+)$" ] }
+  - label: 名称を取得する参照
+    value:
+      each: { path: names }
+      value:
+        format: "{item} → {t}.{name}"
+        with: { t: { extract: [ { path: table }, "^TBL-(.+)$" ] } }
+  - label: 補足
+    value:
+      first:
+        - format: "採番（{p} + {digits} 桁の連番）"
+          with: { p: { first: [ "'{numbering.prefix}'", { format: "親の ID + '{x}'", with: { x: { extract: [ { path: "numbering.prefix.$format" }, "^\\{id\\}(.+)$" ] } } } ] }, digits: { path: numbering.digits } }
+        # 前提条件は名称を持たないので、キー（基本設計のアクション定義書の「前提条件」の表と同じ）で書く
+        - format: "前提条件 {n} のチェック（{e}であること）"
+          with:
+            n: { via: precondition, path: source }
+            e: { map: { path: expect }, using: { absent: 0 件, exists: 1 件以上 } }
+        - format: "データ制約「{n}」のチェック（{e}であること）"
+          with:
+            n: { via: constraint, path: label }
+            e: { map: { path: expect }, using: { absent: 0 件, exists: 1 件以上 } }

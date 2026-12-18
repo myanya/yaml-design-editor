@@ -1,0 +1,39 @@
+# テーブルアクセス設計書の部品: Mapper 1 つのメソッドを、処理種別・テーブル・呼び出し元の名称で並べる
+# 処理種別のコード・テーブルと呼び出し元の ID は access-definition（確認用）にある
+id: access-design-methods
+name: "表: メソッド一覧（読む列）"
+description: >-
+  詳細設計のテーブルアクセスのメソッドを、メソッド名・処理種別・テーブル・呼び出し元で並べる。
+  呼び出し元は、メソッドが要る理由（アクション・一覧の検索条件・詳細画面・参照の候補にするエンティティ）の名称を読む。
+  Mapper を受け取ると、その Mapper のメソッドだけにする
+params: [mapper]
+rows:
+  match:
+    - node: { id: "ACC-*", bind: a }
+    - edge: { contains: true }
+    - node: { id: "MTH-*", bind: m }
+  rowKey: m
+  where:
+    - { of: a, path: id, equals: $mapper }
+order: { schemaId: detail-table-access }
+columns:
+  - label: メソッド名
+    path: name
+  - label: 処理種別
+    value:
+      first:
+        - format: "{k}（論理削除）"
+          with:
+            k: { map: { path: softDelete }, using: { "true": 更新 } }
+        - map: { path: kind }
+          using: { select: 検索, count: 件数取得, max: 最大値取得, aggregate: 集計, insert: 登録, update: 更新, delete: 削除 }
+  - label: テーブル
+    value: { via: table, path: name }
+  - label: 呼び出し元
+    value:
+      each: { path: sources }
+      value:
+        format: "{t}「{n}」"
+        with:
+          t: { map: { extract: [ { path: id }, "^([A-Z]+)-" ] }, using: { ACT: アクション, QRY: 検索条件, SCR: 画面, ENT: エンティティ } }
+          n: { path: label }

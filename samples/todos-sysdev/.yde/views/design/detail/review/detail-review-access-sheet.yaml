@@ -1,0 +1,26 @@
+# テーブルアクセスの個票（ダッシュボード「【詳細設計】テーブルアクセス設計一覧」の Mapper 一覧で ID を押すと出る 1 枚）。Mapper ごとに 1 枚
+# 根は ACC-* の要素。読むための表を並べ、処理種別のコードと、テーブル・生成元・前提条件・データ制約の ID まで出す表は「確認用」の章に置く
+id: detail-review-access-sheet
+name: 【詳細設計】テーブルアクセス設計書
+kind: document
+idPattern: "ACC-*"
+schemaId: detail-table-access
+description: >-
+  Mapper 1 つについて、概要（Mapper 名・名前・生成元・テーブル・メソッド数）と、メソッド一覧（処理種別・テーブル・呼び出し元）と、
+  検索系メソッド（取得カラム・結合するテーブル・検索条件・ソート順・同時に取得する明細・名称を取得する参照・補足）と、
+  更新系メソッド（更新カラム・更新条件）を 1 枚で読む。処理種別のコードと、テーブル・生成元・前提条件・データ制約の ID は、確認用の章に置く。
+  ファイルは持たず、詳細設計のテーブルアクセスのレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  - label: 概要
+    grid: { view: access-design-list, params: { mapper: { path: id } } }
+  - label: メソッド一覧
+    grid: { view: access-design-methods, params: { mapper: { path: id } } }
+  - label: 検索系メソッド
+    grid: { view: access-design-queries, params: { mapper: { path: id } } }
+  - label: 更新系メソッド
+    grid: { view: access-design-updates, params: { mapper: { path: id } } }
+  # 確認用: コードと ID まで出す表（テーブルアクセス設計一覧には並べない）
+  - label: "確認用: Mapper"
+    grid: { view: access-definition-mappers, params: { mapper: { path: id } } }
+  - label: "確認用: メソッド"
+    grid: { view: access-definition, params: { mapper: { path: id } } }

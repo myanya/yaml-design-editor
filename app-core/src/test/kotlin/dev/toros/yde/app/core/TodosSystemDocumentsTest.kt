@@ -959,6 +959,76 @@ class TodosSystemDocumentsTest {
         assertEquals(emptyList(), idCells)
     }
 
+    /**
+     * 詳細設計のテーブルアクセスの入口は、ダッシュボード「【詳細設計】テーブルアクセス設計一覧」（Mapper の全件。入力なし）。Mapper 一覧の行の ID を押すと、
+     * 文書ビュー「【詳細設計】テーブルアクセス設計書」（idPattern: ACC-*）が開く。マークダウン（docs/design/detail/。scripts/design-docs.py が作り直す）は、
+     * レポートが、ダッシュボードと文書ビューと同じ部品のビューに、文書ビューの grid と同じ受け取る値（mapper）を渡して作る。確認用のセクションは出さない。
+     * 読む表は名前と名称で、条件と更新カラムは SQL に近い書き方。処理種別のコードと、テーブル・生成元・前提条件・データ制約の ID は確認用の表に置く。
+     */
+    @Test
+    fun `テーブルアクセス設計一覧の行の ID からテーブルアクセス設計書が開き マークダウンは文書ビューと同じセクションと列と行で Mapper ごとに 1 ファイル作る`() {
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        assertEquals(emptyList(), views.errors)
+        val definition = views.dashboards.single { it.id == "detail-review-access-list" }
+        assertEquals("【詳細設計】テーブルアクセス設計一覧", definition.name)
+        assertTrue(definition.inputs.isEmpty(), "入力を持たない")
+        assertEquals("【詳細設計】テーブルアクセス設計書", assertNotNull(views.docView("detail-review-access-sheet")).name)
+        val dashboard = Dashboards.resolve(definition, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val section = dashboard.sections.single()
+        assertTrue(section.error == null && section.pending.isEmpty())
+        val ids = section.rows.map { it.id }
+        assertEquals(listOf("ACC-category", "ACC-tag", "ACC-todo-task", "ACC-todo"), ids)
+        ids.forEach { id -> assertEquals("detail-review-access-sheet", views.elementViewFor(id, ws.index.occurrences(id), section.definition.opens)?.first?.id, id) }
+
+        val current = designDocs(sample) { it.startsWith("detail-access-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        val names = ids.map { it.removePrefix("ACC-") }
+        assertEquals(listOf("docs/design/detail/table-access.md") + names.map { "docs/design/detail/table-access/$it.md" }, current.keys.toList())
+        // 一覧: ダッシュボードの表と同じ列と行。Mapper の ID からテーブルアクセス設計書へリンクする
+        val listText = current.getValue("docs/design/detail/table-access.md")
+        val list = markdownTables(listText)
+        assertEquals(listOf("Mapper 一覧"), list.keys.toList())
+        assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, list.getValue("Mapper 一覧").first)
+        assertEquals(ids, list.getValue("Mapper 一覧").second)
+        assertTrue("| [ACC-todo](table-access/todo.md) | TodoMapper | TODOのテーブルアクセス | エンティティ「TODO」 | todo, todo_tags, todo_comments, todo_history | 29 |" in listText, "生成元は基本設計の名称、テーブルは名前")
+        // 設計書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行。見出しは Mapper 名
+        for (name in names) {
+            val text = current.getValue("docs/design/detail/table-access/$name.md")
+            val sheet = docViewTables(sample, "ACC-$name", "detail-review-access-sheet")
+            assertEquals(listOf("概要", "メソッド一覧", "検索系メソッド", "更新系メソッド", "確認用: Mapper", "確認用: メソッド"), sheet.keys.toList(), name)
+            assertEquals(sheet.filterKeys { !it.startsWith("確認用") }, markdownTables(text), name)
+            assertTrue("確認用" !in text, "$name: 確認用のセクションは出さない")
+            // メソッドは、検索系と更新系のどちらか一方にだけ出る。確認用の表は、メソッド一覧と同じ行
+            val methods = sheet.getValue("メソッド一覧").second
+            assertEquals(methods.sorted(), (sheet.getValue("検索系メソッド").second + sheet.getValue("更新系メソッド").second).sorted(), name)
+            assertEquals(methods, sheet.getValue("確認用: メソッド").second, name)
+            assertEquals(listOf("ACC-$name"), sheet.getValue("確認用: Mapper").second, name)
+        }
+        val todo = current.getValue("docs/design/detail/table-access/todo.md")
+        assertTrue("# 【詳細設計】テーブルアクセス設計書: TodoMapper\n" in todo, todo.lines().take(3).toString())
+        assertTrue("| MTH-todo.findById | findById | 検索 | todo | アクション「TODOにコメントを追加する」, " in todo, "呼び出し元はアクションの名称")
+        assertTrue("tags IN :tags（todo_tags で判定。:tags が空なら条件にしない）, category = :category（:category が空なら条件にしない）, status IN ('OPEN', 'IN_PROGRESS'), due_on IS NOT NULL, due_on < :today | due_on NULLS LAST |" in todo,
+            "検索条件とソート順は SQL に近い書き方")
+        assertTrue("| countTodoDashboardOverdue | 件数取得 | 件数 |  | selectTodoDashboardOverdue と同じ |" in todo, "件数取得は、同じ検索条件のメソッドを名前で")
+        assertTrue("| todo_tags（seq 順）, todo_comments（seq 順）, todo_history（seq 順）, todo_task（seq 順。deleted = false） | category → category.name, tags → tag.name, follows → todo.title |" in todo,
+            "同時に取得する明細と、名称を取得する参照")
+        assertTrue("| maxId | 最大値取得 | id の最大値 |  | id LIKE 'TODO-%' |  |  |  | 採番（'TODO-' + 3 桁の連番） |" in todo, "採番")
+        assertTrue("title = :title（:title が NULL でないとき）" in todo && "category = NULL（:clear.category = true のとき）" in todo, "条件つきの更新カラム")
+        assertTrue("| completeTodo | 更新 | todo | completed_on = :date, result = :result, status = 'CLOSED', updated_on = システム日付, version = 現在の version + 1 | id = :id |" in todo,
+            "パラメータ・決まった値・自動で入る値")
+        val task = current.getValue("docs/design/detail/table-access/todo-task.md")
+        assertTrue("| deleteTodoTaskTasksRow | 更新（論理削除） | todo_task | deleted = true | todo_id = :id, seq = :row, deleted = false |" in task, "論理削除")
+        assertTrue("| todo（todo.id = todo_task.todo_id） | todo_id = :todoId, todo.status = 'CLOSED', done = false, deleted = false |" in task, "結合するテーブル")
+        assertTrue("前提条件 no-open-task のチェック（0 件であること）" in task && "データ制約「完了したTODOには、済んでいない作業項目が無いこと」のチェック（0 件であること）" in task)
+        assertTrue("採番（親の ID + '-S' + 2 桁の連番）" in task, "親の ID からの採番")
+        assertTrue("| todo の件数（category.id × todo.status ごと） |" in current.getValue("docs/design/detail/table-access/category.md"), "集計")
+        // ID は行の ID の列だけ（ほかの列は、名前と名称）
+        val idCells = current.values.flatMap { text -> text.lines().filter { it.startsWith("| ") }.flatMap { line -> line.split(" | ").drop(1) } }
+            .filter { Regex("""\b(ACC|MTH|TBL|COL|ENT|ACT|QRY|SCR|PRE|RUL)-""").containsMatchIn(it) }
+        assertEquals(emptyList(), idCells)
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

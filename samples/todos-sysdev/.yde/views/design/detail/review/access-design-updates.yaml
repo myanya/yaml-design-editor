@@ -1,0 +1,72 @@
+# テーブルアクセス設計書の部品: Mapper 1 つの更新系のメソッド（登録・更新・削除）を、SQL に近い書き方で並べる
+# 更新カラムのレコードの形（item・column・value・when など）は、レコードのファイルにある
+id: access-design-updates
+name: "表: 更新系メソッド（読む列）"
+description: >-
+  詳細設計のテーブルアクセスのメソッドのうち、登録・更新・削除を、メソッド名・処理種別・テーブル・更新カラム・更新条件（すべて AND でつなぐ）で並べる。
+  更新カラムは「カラム = :パラメータ」「カラム = '値'」のように、SQL に近い形で書く（:名前 は、メソッドが受け取るパラメータ）。
+  Mapper を受け取ると、その Mapper のメソッドだけにする
+params: [mapper]
+rows:
+  match:
+    - node: { id: "ACC-*", bind: a }
+    - edge: { contains: true }
+    - node: { id: "MTH-*", bind: m }
+  rowKey: m
+  where:
+    - { of: a, path: id, equals: $mapper }
+    - { of: m, path: kind, oneOf: [insert, update, delete] }
+order: { schemaId: detail-table-access }
+columns:
+  - label: メソッド名
+    path: name
+  - label: 処理種別
+    value:
+      first:
+        - format: "{k}（論理削除）"
+          with:
+            k: { map: { path: softDelete }, using: { "true": 更新 } }
+        - map: { path: kind }
+          using: { insert: 登録, update: 更新, delete: 削除 }
+  - label: テーブル
+    value: { via: table, path: name }
+  # 更新カラム: 登録は全カラム。更新は SET 句の 1 カラムずつ（条件つきのものは、その条件を添える）
+  - label: 更新カラム
+    value:
+      first:
+        - map: { path: columns.mode }
+          using: { all: 全カラム }
+        - each: { path: set }
+          value:
+            first:
+              # 条件が成り立つときに NULL にする（入力で「消す」を選んだとき）
+              - format: "{item} = NULL（:{w} = {x} のとき）"
+                with:
+                  w: { path: "when[0].path" }
+                  x: { path: "when[0].equals" }
+              # 保存時に自動で入る値（システム日付・楽観ロックの版。作業項目の操作で親の TODO の版を上げるときも、現在の版 + 1）
+              - format: "{item} = {v}"
+                with:
+                  v: { map: { path: "value.$of" }, using: { context: システム日付, next: "現在の version + 1", ownerNext: "現在の version + 1" } }
+              # パラメータの値（パラメータが NULL でないときだけ書き換えるものは、その旨を添える）
+              - format: "{item} = :{p}（:{w} が NULL でないとき）"
+                with:
+                  p: { extract: [ { path: value }, "^\\$(.+)$" ] }
+                  w: { path: "when[0].path" }
+              - format: "{item} = :{p}"
+                with:
+                  p: { extract: [ { path: value }, "^\\$(.+)$" ] }
+              # 決まった値（真偽値はそのまま、文字は引用符で囲む）
+              - format: "{item} = {b}"
+                with:
+                  b: { extract: [ { path: value }, "^(true|false)$" ] }
+              - "{item} = '{value}'"
+  - label: 更新条件（すべて AND）
+    value:
+      each: { path: where }
+      value:
+        first:
+          - "{item} = :{param}"
+          - format: "{item} = {v}"
+            with:
+              v: { first: [ { extract: [ { path: equals }, "^(true|false)$" ] }, "'{equals}'" ] }

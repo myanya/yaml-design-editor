@@ -1,19 +1,30 @@
+# 確認用: メソッドの処理種別のコードと、テーブル・生成元・前提条件・データ制約の ID まで出す表（テーブルアクセス設計書の「確認用」の章が読む）
+# 人が中身を読むための表は access-design-methods・access-design-queries・access-design-updates
 id: access-definition
-name: テーブルアクセス設計書（メソッド）
-description: 詳細設計の「テーブルアクセス」のメソッドを並べる。テーブルアクセス設計書にあたるビューで、値は確定した項目（design/detail/final/table-access/）から読む。テーブルの名前は、メソッドが ID で参照するテーブルの項目から取得する
-rows: { idPattern: "MTH-*", schemaIds: [detail-table-access] }
+name: "確認用: テーブルアクセス（メソッド）"
+description: >-
+  詳細設計の「テーブルアクセス」のメソッドを、ID とコードのまま並べる。値は確定したレコード（design/detail/final/table-access/）から読む。
+  Mapper を受け取ると、その Mapper のメソッドだけにする
+params: [mapper]
+rows:
+  match:
+    - node: { id: "ACC-*", bind: a }
+    - edge: { contains: true }
+    - node: { id: "MTH-*", bind: m }
+  rowKey: m
+  where:
+    - { of: a, path: id, equals: $mapper }
+order: { schemaId: detail-table-access }
 columns:
-  - label: メソッド
+  - label: メソッド名
     path: name
-  - label: 種類
+  - label: 処理種別
     path: kind
   - label: テーブル
-    value:
-      via: table
-      path: name
-  - label: 作る元（操作・検索条件・エンティティ）
+    path: table
+  - label: 生成元
     path: sources
-  - label: 操作の前提
+  - label: 前提条件
     path: precondition
   - label: データ制約
     path: constraint

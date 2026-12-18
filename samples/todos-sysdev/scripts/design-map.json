@@ -1287,10 +1287,13 @@
         "col": 3,
         "kind": "view",
         "label": [
-          "テーブルアクセス設計書"
+          "テーブルアクセス設計書・",
+          "設計一覧"
         ],
         "views": [
-          "detail/review/access-definition*.yaml"
+          "detail/review/access-definition*.yaml",
+          "detail/review/access-design*.yaml",
+          "detail/review/detail-review-access-*.yaml"
         ],
         "reads": [
           "d-acc"
@@ -2237,7 +2240,7 @@
         "reads": [
           "c-acc"
         ],
-        "note": "テーブルアクセスのレコードを読むビューです（メソッドの一覧と、Mapper の一覧）。見え方はオーナーのレビュー待ちです。"
+        "note": "テーブルアクセスのレコードを読むビューです（Mapper の一覧と、Mapper ごとの設計書）。"
       },
       {
         "id": "cv-svc",
