@@ -1,0 +1,39 @@
+# 型定義一覧の部品: 論理型を、人が中身を読むための列（名称と制約）で並べる
+# 最小値・最大値（いまは使う型が無い）・生成元・属性の状態・根拠と、コードのままの列は basic-types（確認用）にある
+id: type-definition-list
+name: "表: 論理型（読む列）"
+description: >-
+  基本設計の論理型を、型名・基本型・桁数・複数行・パターン・表示形式・選択肢・参照先・項目・説明で並べる。
+  型名は業務モデルの型の名前（「common#一行の文」の # の後ろ）で、エンティティ定義書の項目の「型」と同じ。値は確定項目をそのまま読む
+rows: { idPattern: "TYP-*", schemaIds: [basic-type-list] }
+order: { schemaId: basic-type-list }
+columns:
+  - label: 型名
+    value:
+      first:
+        - extract: [ { path: name }, "#(.+)$" ]
+        - { path: name }
+  - label: 基本型
+    value:
+      map: { path: base }
+      using: { id: ID, ref: 参照, string: 文字列, date: 日付, datetime: 日時, time: 時刻, number: 数値, integer: 整数, boolean: 真偽値, enum: 列挙型, object: オブジェクト, array: 配列 }
+  - label: 桁数
+    value:
+      first:
+        - "{minLength}〜{maxLength} 文字"
+        - "{maxLength} 文字まで"
+        - "{minLength} 文字以上"
+  - label: 複数行
+    value: { map: { path: multiline }, using: { "true": "●", "false": "" } }
+  - label: パターン
+    path: pattern
+  - label: 表示形式
+    path: format
+  - label: 選択肢
+    value: { each: { path: values }, value: "{label}（{value}）" }
+  - label: 参照先
+    value: { each: { path: reference.entities }, value: "{label}" }
+  - label: 項目
+    value: { each: { path: fields }, value: "{label}（{key}）" }
+  - label: 説明
+    path: description

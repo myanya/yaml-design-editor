@@ -1,6 +1,10 @@
+# 一覧: 論理型の全件（型は定義書を持たない）。型を使う項目は、エンティティ定義書の項目の「型」で読む
 id: basic-review-type-list
 name: 【基本設計】型定義一覧
 kind: dashboard
-description: 基本設計の論理型を全件で並べる。値は確定項目をそのまま読む
+description: >-
+  基本設計の論理型を全件で並べる。型名・基本型・桁数・複数行・パターン・表示形式・選択肢・参照先・項目・説明で読む。
+  生成元・属性の状態・根拠と、コードのままの表は確認用の章にある。値は確定項目をそのまま読む
 sections:
-  - { id: types, label: 論理型, view: basic-types }
+  - { id: types, label: 論理型, view: type-definition-list }
+  - { id: types-check, label: "確認用: 論理型", view: basic-types }

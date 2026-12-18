@@ -769,7 +769,8 @@
           "basic/review/basic-review-entity*.yaml",
           "basic/review/basic-review-type-list.yaml",
           "basic/review/entity-definition*.yaml",
-          "basic/review/basic-types.yaml"
+          "basic/review/basic-types.yaml",
+          "basic/review/type-definition*.yaml"
         ],
         "reads": [
           "b-ent"

@@ -1,18 +1,19 @@
+# 確認用の表: 論理型の全部の列（基本型・選択肢・項目はコードのまま。属性の状態と根拠も出す）。読む列は type-definition-list
 id: basic-types
-name: "表: 論理型"
-description: 確定項目一覧を読む。オーバーライドや型継承は生成時に解決し、ビューでは再計算しない
+name: "表: 論理型（確認用）"
+description: 基本設計の論理型を、生成元・属性の状態・根拠まで全部の列で、値はコードのまま一覧する。ダッシュボード「【基本設計】型定義一覧」の確認用の章が並べる表。オーバーライドや型の継承は生成時に解決し、ビューでは再計算しない
 rows: { idPattern: "TYP-*" }
 order: { schemaId: basic-type-list }
 columns:
   - label: 項番
     path: seq
-  - label: 型の名前
+  - label: 型名
     path: name
-  - label: 基底の種類
+  - label: 基本型
     path: base
-  - label: 最大文字数
+  - label: 最大桁数
     path: maxLength
-  - label: 最小文字数
+  - label: 最小桁数
     path: minLength
   - label: 最小値
     path: min
@@ -20,21 +21,21 @@ columns:
     path: max
   - label: 複数行
     path: multiline
-  - label: 形
+  - label: パターン
     path: pattern
   - label: 表示形式
     path: format
-  - label: 選択肢
+  - label: 選択肢（値）
     value:
       path: values[*].value
   - label: 参照先
     path: reference.entities
-  - label: 行の項目
+  - label: 項目（キー）
     value:
       path: fields[*].key
   - label: 説明
     path: description
-  - label: 導出元
+  - label: 生成元
     path: source
   - label: 属性の状態
     path: attributeStates

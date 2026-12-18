@@ -863,6 +863,40 @@ class TodosSystemDocumentsTest {
         assertTrue(Regex("""\| (ENT|FLD|TRN|PRE|RUL|ACT|PRM)-""").find(text) == null, "生成元・アクション・入力パラメータは ID で出さない")
     }
 
+    /**
+     * 型定義一覧のマークダウン（docs/design/basic/types.md。scripts/design-docs.py が作り直す）は、レポートが、ダッシュボードと同じ部品のビューの行から作る。
+     * 型は定義書を持たないので、ファイルは一覧の 1 つだけで、ID はリンクにしない。確認用の章（生成元・属性の状態・根拠と、コードのままの表）は出さない。
+     * 型名は業務モデルの型の名前の # の後ろ、基本型は名前、選択肢は「名称（値）」、項目は「名称（キー）」、参照先はエンティティの名称。
+     */
+    @Test
+    fun `型定義一覧のマークダウンは ダッシュボードと同じ列と行で 確認用の章を除いて作る`() {
+        val current = designDocs(sample) { it.startsWith("basic-type-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/basic/types.md"), current.keys.toList())
+
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        val dashboard = Dashboards.resolve(views.dashboards.single { it.id == "basic-review-type-list" }, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        assertEquals(listOf("論理型", "確認用: 論理型"), dashboard.sections.map { it.definition.label })
+        val text = current.getValue("docs/design/basic/types.md")
+        val list = markdownTables(text)
+        val section = dashboard.sections.first()
+        assertEquals(listOf("論理型"), list.keys.toList())
+        val table = list.getValue("論理型")
+        assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, table.first)
+        assertEquals(section.rows.map { it.id }, table.second)
+        assertEquals(dashboard.sections.last().rows.map { it.id }, table.second, "確認用の表と同じ行")
+        assertTrue("確認用" !in text, "確認用の章は出さない")
+        assertEquals(listOf("型名", "基本型", "桁数", "複数行", "パターン", "表示形式", "選択肢", "参照先", "項目", "説明"), table.first.drop(1))
+        assertTrue("| TYP-common.一行の文 | 一行の文 | 文字列 | 100 文字まで |" in text, "型名は # の後ろ。桁数は最大桁数から")
+        assertTrue("| TYP-todo-operations.操作の記録 | 操作の記録 | 文字列 | 1 文字以上 | ● |" in text, "桁数は最小桁数から。複数行は ●")
+        assertTrue("| TYP-common.カテゴリ参照 | カテゴリ参照 | 参照 |" in text && "|  | カテゴリ |  | カテゴリ一覧の ID を 1 件。" in text, "参照先はエンティティの名称")
+        assertTrue("未着手（OPEN）, 対応中（IN_PROGRESS）, 中断（SUSPENDED）, 完了（CLOSED）, 中止（CANCELED）" in text, "選択肢は名称（値）")
+        assertTrue("日付（date）, コメント本文（body）" in text, "項目は名称（キー）")
+        assertTrue("| TYP-boolean | boolean | 真偽値 |" in text, "組込みの型は名前のまま")
+        assertTrue(Regex("""\| (ENT|FLD)-""").find(text) == null, "参照先と項目は ID で出さない")
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

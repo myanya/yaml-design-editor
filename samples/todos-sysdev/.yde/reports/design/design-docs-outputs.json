@@ -16,5 +16,6 @@
 {/each}  {{"report":"basic-query-list-md"}},
 {#each queries}  {{"report":"basic-query-sheet-md","params":{{"query":"{id}"}}}},
 {/each}  {{"report":"basic-error-list-md"}},
-  {{"report":"basic-message-list-md"}}
+  {{"report":"basic-message-list-md"}},
+  {{"report":"basic-type-list-md"}}
 ]}}
