@@ -1,0 +1,30 @@
+# テーブルの個票（ダッシュボード「【詳細設計】テーブル設計一覧」のテーブル一覧で ID を押すと出る 1 枚）。テーブルごとに 1 枚
+# 根は TBL-* の要素。読むための表を並べ、ID・コード・生成元・オーバーライドまで出す表（DDL のレポートも読む表）は「確認用」の章に置く
+id: detail-review-table-sheet
+name: 【詳細設計】テーブル設計書
+kind: document
+idPattern: "TBL-*"
+schemaId: detail-table-list
+description: >-
+  テーブル 1 つについて、概要（テーブル名・論理名・テーブル区分・種別・親テーブル・生成元・カラム数）と、
+  カラム（データ型・NOT NULL・主キー・初期値・自動設定・CHECK 制約・参照先）と、索引と、外部キーを 1 枚で読む。
+  論理型・型対応表の行・初期値の出力方法・生成元とオーバーライドの ID は、確認用の章に置く。
+  ファイルは持たず、詳細設計のテーブルのレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  - label: 概要
+    grid: { view: table-design-list, params: { table: { path: id } } }
+  - label: カラム
+    grid: { view: table-design-columns, params: { table: { path: id } } }
+  - label: 索引
+    grid: { view: table-design-indexes, params: { table: { path: id } } }
+  - label: 外部キー
+    grid: { view: table-design-foreign-keys, params: { table: { path: id } } }
+  # 確認用: ID・コード・生成元・オーバーライドまで出す表（テーブル設計一覧には並べない。DDL のレポートも同じ表を読む）
+  - label: "確認用: 概要"
+    grid: { view: table-definition-summary, params: { table: { path: id } } }
+  - label: "確認用: カラム"
+    grid: { view: table-definition-columns, params: { table: { path: id } } }
+  - label: "確認用: 索引"
+    grid: { view: table-definition-indexes, params: { table: { path: id } } }
+  - label: "確認用: 外部キー"
+    grid: { view: table-definition-foreign-keys, params: { table: { path: id } } }

@@ -1,0 +1,39 @@
+# テーブル設計書の部品: テーブル 1 つの索引を、人が中身を読むための列で並べる
+# カラムの ID・生成元の ID・オーバーライドの ID は table-definition-indexes（確認用）にある
+id: table-design-indexes
+name: "表: 索引（読む列）"
+description: >-
+  詳細設計のテーブルの索引を、索引名・一意・カラム（並び順つき）・作成理由で並べる。主キーの索引は含まない（カラムの表の主キーで読む）。
+  作成理由は、人が追加した索引なら書いた理由、外部キーから作った索引なら外部キーの名前、項目の重複禁止から作った一意索引なら項目の名称。
+  テーブルを受け取ると、そのテーブルの索引だけにする
+params: [table]
+rows:
+  match:
+    - node: { id: "TBL-*", bind: t }
+    - edge: { via: table, dir: in }
+    - node: { id: "IDX-*", bind: x }
+  rowKey: x
+  where:
+    - { of: t, path: id, equals: $table }
+order: { schemaId: detail-table-list }
+columns:
+  - label: 索引名
+    path: name
+  - label: 一意
+    value: { map: { first: [ { path: unique }, "false" ] }, using: { "true": "●", "false": "" } }
+  - label: カラム
+    value:
+      each: { path: columns }
+      value:
+        format: "{n} {o}"
+        with:
+          n: { via: column, path: name }
+          o: { map: { first: [ { path: order }, asc ] }, using: { asc: 昇順, desc: 降順 } }
+  - label: 作成理由
+    value:
+      first:
+        - { path: reason }
+        - format: "外部キー {n} の参照元の検索"
+          with: { n: { via: source, path: name } }
+        - format: "項目「{n}」の重複禁止"
+          with: { n: { via: source, path: label } }

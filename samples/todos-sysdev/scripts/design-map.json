@@ -1006,10 +1006,13 @@
         "col": 4,
         "kind": "view",
         "label": [
-          "テーブル設計書"
+          "テーブル設計書・",
+          "設計一覧"
         ],
         "views": [
-          "detail/review/table-definition*.yaml"
+          "detail/review/table-definition*.yaml",
+          "detail/review/table-design*.yaml",
+          "detail/review/detail-review-table-*.yaml"
         ],
         "reads": [
           "d-tbl"

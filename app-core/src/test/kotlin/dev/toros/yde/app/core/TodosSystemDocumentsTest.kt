@@ -897,6 +897,68 @@ class TodosSystemDocumentsTest {
         assertTrue(Regex("""\| (ENT|FLD)-""").find(text) == null, "参照先と項目は ID で出さない")
     }
 
+    /**
+     * 詳細設計のテーブルの入口は、ダッシュボード「【詳細設計】テーブル設計一覧」（全件。入力なし）。テーブル一覧の行の ID を押すと、
+     * 文書ビュー「【詳細設計】テーブル設計書」（idPattern: TBL-*）が開く。マークダウン（docs/design/detail/。scripts/design-docs.py が作り直す）は、
+     * レポートが、ダッシュボードと文書ビューと同じ部品のビューに、文書ビューの grid と同じ受け取る値（table）を渡して作る。確認用のセクションは出さない。
+     * 読む表は名前と名称で、ID・コード・生成元・オーバーライドは確認用の表（DDL のレポートも読む表）に置く。
+     */
+    @Test
+    fun `テーブル設計一覧の行の ID からテーブル設計書が開き マークダウンは文書ビューと同じセクションと列と行で テーブルごとに 1 ファイル作る`() {
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        assertEquals(emptyList(), views.errors)
+        val definition = views.dashboards.single { it.id == "detail-review-table-list" }
+        assertEquals("【詳細設計】テーブル設計一覧", definition.name)
+        assertTrue(definition.inputs.isEmpty(), "入力を持たない")
+        assertEquals(null, views.dashboards.firstOrNull { it.id == "table-definition" }, "テーブルを入力で選ぶダッシュボードは置き換えた")
+        assertEquals("【詳細設計】テーブル設計書", assertNotNull(views.docView("detail-review-table-sheet")).name)
+        val dashboard = Dashboards.resolve(definition, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val section = dashboard.sections.single()
+        assertTrue(section.error == null && section.pending.isEmpty())
+        val ids = section.rows.map { it.id }
+        assertEquals(listOf("TBL-category", "TBL-tag", "TBL-todo", "TBL-todo_task", "TBL-todo_tags", "TBL-todo_comments", "TBL-todo_history"), ids)
+        ids.forEach { id -> assertEquals("detail-review-table-sheet", views.elementViewFor(id, ws.index.occurrences(id), section.definition.opens)?.first?.id, id) }
+
+        val current = designDocs(sample) { it.startsWith("detail-table-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        val names = ids.map { it.removePrefix("TBL-") }
+        assertEquals(listOf("docs/design/detail/tables.md") + names.map { "docs/design/detail/tables/$it.md" }, current.keys.toList())
+        // 一覧: ダッシュボードの表と同じ列と行。テーブルの ID からテーブル設計書へリンクする
+        val listText = current.getValue("docs/design/detail/tables.md")
+        val list = markdownTables(listText)
+        assertEquals(listOf("テーブル一覧"), list.keys.toList())
+        assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, list.getValue("テーブル一覧").first)
+        assertEquals(ids, list.getValue("テーブル一覧").second)
+        assertTrue("| [TBL-todo_tags](tables/todo_tags.md) | todo_tags | TODOのタグ | トランザクション | 明細テーブル | todo | 項目「タグ」 | 3 |" in listText, "生成元は基本設計の名称")
+        // 設計書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行（行の無い表は「なし」）。見出しはテーブル名
+        for (name in names) {
+            val text = current.getValue("docs/design/detail/tables/$name.md")
+            val sheet = docViewTables(sample, "TBL-$name", "detail-review-table-sheet")
+            assertEquals(listOf("概要", "カラム", "索引", "外部キー", "確認用: 概要", "確認用: カラム", "確認用: 索引", "確認用: 外部キー"), sheet.keys.toList(), name)
+            assertEquals(sheet.filterKeys { !it.startsWith("確認用") }, markdownTables(text), name)
+            assertTrue("確認用" !in text, "$name: 確認用のセクションは出さない")
+            assertTrue("# 【詳細設計】テーブル設計書: $name\n" in text, text.lines().take(3).toString())
+            // 確認用の表は、読む表と同じ行
+            listOf("カラム", "索引", "外部キー").forEach { assertEquals(sheet.getValue(it).second, sheet.getValue("確認用: $it").second, "$name $it") }
+        }
+        val todo = current.getValue("docs/design/detail/tables/todo.md")
+        assertTrue("| COL-todo.title | 02 | title | タイトル | VARCHAR(100) | ● |" in todo, "データ型は型対応表に最大桁数を入れる。NOT NULL は基本設計の必須")
+        assertTrue("| COL-todo.status | 06 | status | ステータス | VARCHAR | ● |  | OPEN |  | OPEN, IN_PROGRESS, SUSPENDED, CLOSED, CANCELED |" in todo, "初期値と CHECK 制約の値")
+        assertTrue("| 登録時のシステム日付 |" in todo && "| 更新ごとに 1 加算（楽観ロックの版） |" in todo, "自動設定は名前で")
+        assertTrue("| category.id |" in todo, "参照先はテーブル名.カラム名")
+        assertTrue("| IDX-ix_todo_status_due_on | ix_todo_status_due_on |  | status 昇順, due_on 昇順 | ダッシュボードの「期限超過」" in todo, "人が追加した索引は書いた理由")
+        assertTrue("| 外部キー fk_todo_category の参照元の検索 |" in todo, "外部キーの索引")
+        val tags = current.getValue("docs/design/detail/tables/todo_tags.md")
+        assertTrue("| IDX-ux_todo_tags_tag_id | ux_todo_tags_tag_id | ● | todo_id 昇順, tag_id 昇順 | 項目「タグ」の重複禁止 |" in tags, "一意索引")
+        assertTrue("| FK-fk_todo_tags_todo | fk_todo_tags_todo | todo_id | todo | id | CASCADE（親の行と一緒に削除） |" in tags)
+        assertTrue("## 索引\n\nなし\n" in current.getValue("docs/design/detail/tables/category.md"), "索引の無いテーブルは「なし」")
+        // ID は行の ID の列だけ（ほかの列は、名前と名称）
+        val idCells = current.values.flatMap { text -> text.lines().filter { it.startsWith("| ") }.flatMap { line -> line.split(" | ").drop(1) } }
+            .filter { Regex("""\b(TBL|COL|IDX|FK|SQL|TYP|ENT|FLD)-""").containsMatchIn(it) }
+        assertEquals(emptyList(), idCells)
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

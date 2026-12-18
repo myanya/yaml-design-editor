@@ -1,0 +1,73 @@
+# テーブル設計書の部品: テーブル 1 つのカラムを、人が中身を読むための列で並べる
+# 論理型・型対応表の行・初期値の出力方法・生成元の ID・オーバーライドの ID は table-definition-columns（確認用）にある
+id: table-design-columns
+name: "表: カラム（読む列）"
+description: >-
+  詳細設計のテーブルのカラムを、カラム名・論理名・データ型・NOT NULL・主キー・初期値・自動設定・CHECK 制約・参照先・説明で並べる。
+  論理名・NOT NULL（基本設計の必須）・自動設定・CHECK 制約の値は、参照先の基本設計の項目を読む。
+  テーブルを受け取ると、そのテーブルのカラムだけにする
+params: [table]
+rows:
+  match:
+    - node: { id: "TBL-*", bind: t }
+    - edge: { contains: true }
+    - node: { id: "COL-*", bind: c }
+  rowKey: c
+  where:
+    - { of: t, path: id, equals: $table }
+order: { schemaId: detail-table-list }
+columns:
+  - label: No.
+    path: seq
+  - label: カラム名
+    path: name
+  - label: 論理名
+    value:
+      first:
+        - { path: label }
+        - { via: source, path: label }
+  # データ型: 型対応表の SQL の型（長さのプレースホルダに、項目の最大桁数を入れる）
+  - label: データ型
+    value:
+      format: { via: sqlType, path: sql }
+      scopes:
+        - via: source
+      with:
+        maxLength:
+          first:
+            - { via: source, path: item.maxLength }
+            - { via: source, path: value.maxLength }
+            - { via: source, path: maxLength }
+  - label: NOT NULL
+    value:
+      map:
+        first:
+          - { path: notNull }
+          - { via: source, path: required }
+          - "false"
+      using: { "true": "●", "false": "" }
+  - label: 主キー
+    path: primaryKey
+  - label: 初期値
+    path: default
+  - label: 自動設定
+    value:
+      map: { via: source, path: auto }
+      using: { created: 登録時のシステム日付, updated: 更新時のシステム日付, revision: 更新ごとに 1 加算（楽観ロックの版） }
+  - label: CHECK 制約
+    value:
+      each:
+        first:
+          - { via: source, path: values }
+          - { via: source, path: item.values }
+          - { via: source, path: value.values }
+      value:
+        path: value
+  - label: 参照先
+    value:
+      format: "{t}.{c}"
+      with:
+        t: { via: referencesTable, path: name }
+        c: { via: referencesColumn, path: name }
+  - label: 説明
+    path: description

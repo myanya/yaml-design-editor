@@ -1,0 +1,59 @@
+# テーブル設計一覧・テーブル設計書の部品: テーブルを、人が中身を読むための列（名前と生成元の名称）で並べる
+# 主キーの制約名・生成元の ID・オーバーライドの ID は table-definition-summary（確認用）にある
+id: table-design-list
+name: "表: テーブル（読む列）"
+description: >-
+  詳細設計のテーブルを、テーブル名・論理名・テーブル区分・種別・親テーブル・生成元・カラム数で並べる。
+  論理名・テーブル区分・生成元は、参照先の基本設計のレコード（エンティティ・項目）の名称を読む。
+  テーブルを受け取ると、そのテーブルの 1 行だけにする
+params: [table]
+rows:
+  match:
+    - node: { id: "TBL-*", schema: detail-table-list, bind: t }
+  where:
+    - { of: t, path: id, equals: $table }
+order: { of: t, schemaId: detail-table-list }
+columns:
+  - label: テーブル名
+    path: name
+  - label: 論理名
+    value:
+      first:
+        - { path: label }
+        - { via: source, path: label }
+  # テーブル区分: 生成元のエンティティ（明細テーブルは、項目を持つエンティティ）の区分
+  - label: テーブル区分
+    value:
+      all:
+        match:
+          - node: { id: "TBL-*", bind: t }
+          - edge: { via: source }
+          - node: { bind: s }
+          - edge: { contains: true, dir: in, repeat: { min: 0 } }
+          - node: { id: "ENT-*", bind: e }
+          - edge: { via: entityClass }
+          - node: { id: "CLS-*", bind: c }
+        of: c
+        path: label
+  - label: 種別
+    value:
+      map: { path: kind }
+      using: { main: 主テーブル, detail: 明細テーブル }
+  - label: 親テーブル
+    value: { via: parent, path: name }
+  - label: 生成元
+    value:
+      format: "{t}「{n}」"
+      with:
+        t: { map: { extract: [ { path: source }, "^([A-Z]+)-" ] }, using: { ENT: エンティティ, FLD: 項目 } }
+        n: { via: source, path: label }
+  - label: カラム数
+    value:
+      count:
+        all:
+          from: t
+          match:
+            - node: { id: "TBL-*", bind: t }
+            - edge: { contains: true }
+            - node: { id: "COL-*", bind: c }
+          of: c

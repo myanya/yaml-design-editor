@@ -1,0 +1,9 @@
+# 一覧: テーブルの全件。テーブル一覧の ID を押すと、そのテーブルのテーブル設計書（文書ビュー detail-review-table-sheet）が開く
+id: detail-review-table-list
+name: 【詳細設計】テーブル設計一覧
+kind: dashboard
+description: >-
+  詳細設計のテーブルの全件を、読むための列（テーブル名・論理名・テーブル区分・種別・親テーブル・生成元・カラム数）の表で並べる。
+  テーブル一覧の ID から、1 つのテーブルを 1 枚で読むテーブル設計書（概要・カラム・索引・外部キーと、確認用の表）へ進む
+sections:
+  - { id: tables, label: テーブル一覧, view: table-design-list }

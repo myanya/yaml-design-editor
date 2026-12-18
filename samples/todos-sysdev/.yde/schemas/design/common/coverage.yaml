@@ -311,9 +311,6 @@ constraints:
         equals: dashboard
       - of: v
         path: id
-        notEquals: table-definition
-      - of: v
-        path: id
         notEquals: system-review
       - of: v
         path: id
@@ -327,6 +324,11 @@ constraints:
           of: v
           path: id
           startsWith: basic-review-
+      # 詳細設計の設計書・設計一覧のダッシュボード（detail-review-*）も、設計書を読む入口
+      - not:
+          of: v
+          path: id
+          startsWith: detail-review-
     check:
       - gte:
           - count:
