@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 55機能行の本文・備考から抽出した130条件を、末端仕様対応122・将来案4・背景4へ整理し、分解待ちを0件にした。追加12仕様に受入条件・評価・未実施計画を接続した。
-nextAction: L3説明の初回照合はWP-20-08で実施。WP-20-06で全資料の取り込み監査と残る意味の照合を続け、未指定条件はDEC-27/28で追跡する。
+nextAction: 公開8資料の照合結果はDEC-40に集約した。WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
 evidence:
 - catalog/specifications/SPEC-R47.yaml
 - catalog/specifications/SPEC-R48.yaml

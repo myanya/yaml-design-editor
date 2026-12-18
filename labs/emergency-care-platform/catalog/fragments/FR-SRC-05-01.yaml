@@ -2,8 +2,9 @@ id: FR-SRC-05-01
 title: SRC-05 PDF 1ページ
 source: SRC-05
 pdfPage: 1
-printedPage: 未確認（PDFページで特定）
+printedPage: '1'
 location: SRC-05 PDF 1ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: 構成図の利用者・端末・処理線・簡略化の注と更新禁止を図3-1およびDEC-21と照合。認証経路はSPEC-R21・65・136、救急隊入力の変更禁止はSPEC-R135へ。
+notes: 画面・機能の対応は別紙1の識別子を基準にする。閲覧権限や操作の実行結果を図から推定しない。

@@ -1,0 +1,10 @@
+id: FR-DRAFT-P06-05
+title: 一意な採番と初期状態
+source: SRC-02
+pdfPage: 6
+printedPage: '4'
+location: 表3-1 1-1-2 登録処理
+disposition: adopt
+review: reviewed
+reason: 患者番号と基盤内部のIDを区別する。
+excerpt: 「患者番号」をPF上で自動的に採番する／「搬送先調整中」に設定する

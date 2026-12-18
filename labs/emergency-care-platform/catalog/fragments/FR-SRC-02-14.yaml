@@ -6,4 +6,5 @@ printedPage: '12'
 location: SRC-02 PDF 14ページ
 disposition: adopt
 review: reviewed
-reason: 表4-1と前文を本文・ページ描画で照合し、FR-UX-78〜92及びSPEC-R78〜92へ分解した。DEC-14。
+reason: DEC-40でDA-P14-01からDA-P14-01までの1項目を照合。実演・動画・同席訓練。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

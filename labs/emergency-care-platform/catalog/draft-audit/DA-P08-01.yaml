@@ -1,0 +1,15 @@
+id: DA-P08-01
+title: 救急隊への回答通知
+source: FR-DRAFT-P08-01
+pdfPage: 8
+location: 表3-1 1-2-8
+excerpt: 受入可否の回答を知らせる通知をSMSで送信する
+disposition: mapped
+specifications:
+- SPEC-R06
+- SPEC-R12
+- SPEC-R13
+- SPEC-R143
+decisions: []
+interpretation: 救急隊の入力番号への回答通知。通知省略条件と同一回答の扱いは別紙1を併読する。
+review: DEC-40

@@ -5,5 +5,6 @@ pdfPage: 17
 printedPage: '15'
 location: SRC-02 PDF 17ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。 WP-40-05で表4-3の続きをFR-NF-66〜70へ分解した。
+review: reviewed
+reason: DEC-40でDA-P17-01からDA-P17-04までの4項目を照合。保管場所と端末管理、データ保全と地域冗長化、個人情報の登録と受入後利用、管理者の例外参照。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

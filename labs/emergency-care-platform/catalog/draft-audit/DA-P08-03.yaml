@@ -1,0 +1,16 @@
+id: DA-P08-03
+title: 確定後の他院非表示
+source: FR-DRAFT-P08-03
+pdfPage: 8
+location: 表3-1 1-3-1 可視範囲
+excerpt: 受入確定を登録した医療機関のみに表示し、他医療機関には非表示とする
+disposition: mapped
+specifications:
+- SPEC-R14
+- SPEC-R144
+- SPEC-R146
+- SPEC-R15
+decisions:
+- DEC-24
+interpretation: 他院の直接参照とエラーも確認。取り下げ後の再表示と48時間の関係は別途判断する。
+review: DEC-40

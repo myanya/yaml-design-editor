@@ -1,0 +1,13 @@
+id: DA-P13-05
+title: ガイドと実証前の練習
+source: FR-DRAFT-P13-05
+pdfPage: 13
+location: 4(1) 本文・表4-1 No.4
+excerpt: 表裏1枚紙のラミネート加工した簡易ガイド／練習環境の提供
+disposition: mapped
+specifications:
+- SPEC-R88
+- SPEC-R89
+decisions: []
+interpretation: 簡易ガイド・説明書の参照と事前の練習環境を照合。No.4は次ページへ続く。
+review: DEC-40

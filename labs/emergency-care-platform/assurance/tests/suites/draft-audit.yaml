@@ -1,0 +1,1692 @@
+id: TEST-DRAFT-AUDIT
+title: 仕様書案と公開8資料の取り込み監査
+description: 資料とページ、抜粋と処置、末端仕様・評価の組、受入条件の欠落と判断待ち、ダッシュボードと一覧の再生成を確認。意味の照合はDEC-40。実端末での閲覧・位置取得は未実施。
+projection: assurance/projections/draft-audit-result.yaml
+steps:
+- id: CHECK-DA-001
+  title: 仕様書案・出典・末端仕様・判定の整合
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+- id: CHECK-DA-002
+  title: 8資料87ページに欠番・重複・資料の取り違え・所在確認のみのページがない
+  source: assurance/tests/suites/draft-audit.yaml
+  command: view
+  args:
+  - published-pages
+  checks:
+  - title: projected/pages
+    path:
+    - projected
+    - pages
+    operator: unordered-equals
+    expected:
+    - id: FR-SRC-01-01
+      doc: SRC-01
+      page: 1
+    - id: FR-SRC-01-02
+      doc: SRC-01
+      page: 2
+    - id: FR-SRC-01-03
+      doc: SRC-01
+      page: 3
+    - id: FR-SRC-01-04
+      doc: SRC-01
+      page: 4
+    - id: FR-SRC-01-05
+      doc: SRC-01
+      page: 5
+    - id: FR-SRC-01-06
+      doc: SRC-01
+      page: 6
+    - id: FR-SRC-01-07
+      doc: SRC-01
+      page: 7
+    - id: FR-SRC-01-08
+      doc: SRC-01
+      page: 8
+    - id: FR-SRC-01-09
+      doc: SRC-01
+      page: 9
+    - id: FR-SRC-01-10
+      doc: SRC-01
+      page: 10
+    - id: FR-SRC-01-11
+      doc: SRC-01
+      page: 11
+    - id: FR-SRC-01-12
+      doc: SRC-01
+      page: 12
+    - id: FR-SRC-01-13
+      doc: SRC-01
+      page: 13
+    - id: FR-SRC-01-14
+      doc: SRC-01
+      page: 14
+    - id: FR-SRC-01-15
+      doc: SRC-01
+      page: 15
+    - id: FR-SRC-01-16
+      doc: SRC-01
+      page: 16
+    - id: FR-SRC-01-17
+      doc: SRC-01
+      page: 17
+    - id: FR-SRC-01-18
+      doc: SRC-01
+      page: 18
+    - id: FR-SRC-01-19
+      doc: SRC-01
+      page: 19
+    - id: FR-SRC-01-20
+      doc: SRC-01
+      page: 20
+    - id: FR-SRC-01-21
+      doc: SRC-01
+      page: 21
+    - id: FR-SRC-01-22
+      doc: SRC-01
+      page: 22
+    - id: FR-SRC-01-23
+      doc: SRC-01
+      page: 23
+    - id: FR-SRC-01-24
+      doc: SRC-01
+      page: 24
+    - id: FR-SRC-01-25
+      doc: SRC-01
+      page: 25
+    - id: FR-SRC-01-26
+      doc: SRC-01
+      page: 26
+    - id: FR-SRC-01-27
+      doc: SRC-01
+      page: 27
+    - id: FR-SRC-01-28
+      doc: SRC-01
+      page: 28
+    - id: FR-SRC-01-29
+      doc: SRC-01
+      page: 29
+    - id: FR-SRC-01-30
+      doc: SRC-01
+      page: 30
+    - id: FR-SRC-01-31
+      doc: SRC-01
+      page: 31
+    - id: FR-SRC-01-32
+      doc: SRC-01
+      page: 32
+    - id: FR-SRC-01-33
+      doc: SRC-01
+      page: 33
+    - id: FR-SRC-01-34
+      doc: SRC-01
+      page: 34
+    - id: FR-SRC-01-35
+      doc: SRC-01
+      page: 35
+    - id: FR-SRC-01-36
+      doc: SRC-01
+      page: 36
+    - id: FR-SRC-01-37
+      doc: SRC-01
+      page: 37
+    - id: FR-SRC-01-38
+      doc: SRC-01
+      page: 38
+    - id: FR-SRC-01-39
+      doc: SRC-01
+      page: 39
+    - id: FR-SRC-01-40
+      doc: SRC-01
+      page: 40
+    - id: FR-SRC-01-41
+      doc: SRC-01
+      page: 41
+    - id: FR-SRC-01-42
+      doc: SRC-01
+      page: 42
+    - id: FR-SRC-01-43
+      doc: SRC-01
+      page: 43
+    - id: FR-SRC-01-44
+      doc: SRC-01
+      page: 44
+    - id: FR-SRC-01-45
+      doc: SRC-01
+      page: 45
+    - id: FR-SRC-01-46
+      doc: SRC-01
+      page: 46
+    - id: FR-SRC-01-47
+      doc: SRC-01
+      page: 47
+    - id: FR-SRC-01-48
+      doc: SRC-01
+      page: 48
+    - id: FR-SRC-01-49
+      doc: SRC-01
+      page: 49
+    - id: FR-SRC-02-01
+      doc: SRC-02
+      page: 1
+    - id: FR-SRC-02-02
+      doc: SRC-02
+      page: 2
+    - id: FR-SRC-02-03
+      doc: SRC-02
+      page: 3
+    - id: FR-SRC-02-04
+      doc: SRC-02
+      page: 4
+    - id: FR-SRC-02-05
+      doc: SRC-02
+      page: 5
+    - id: FR-SRC-02-06
+      doc: SRC-02
+      page: 6
+    - id: FR-SRC-02-07
+      doc: SRC-02
+      page: 7
+    - id: FR-SRC-02-08
+      doc: SRC-02
+      page: 8
+    - id: FR-SRC-02-09
+      doc: SRC-02
+      page: 9
+    - id: FR-SRC-02-10
+      doc: SRC-02
+      page: 10
+    - id: FR-SRC-02-11
+      doc: SRC-02
+      page: 11
+    - id: FR-SRC-02-12
+      doc: SRC-02
+      page: 12
+    - id: FR-SRC-02-13
+      doc: SRC-02
+      page: 13
+    - id: FR-SRC-02-14
+      doc: SRC-02
+      page: 14
+    - id: FR-SRC-02-15
+      doc: SRC-02
+      page: 15
+    - id: FR-SRC-02-16
+      doc: SRC-02
+      page: 16
+    - id: FR-SRC-02-17
+      doc: SRC-02
+      page: 17
+    - id: FR-SRC-02-18
+      doc: SRC-02
+      page: 18
+    - id: FR-SRC-03-01
+      doc: SRC-03
+      page: 1
+    - id: FR-SRC-03-02
+      doc: SRC-03
+      page: 2
+    - id: FR-SRC-03-03
+      doc: SRC-03
+      page: 3
+    - id: FR-SRC-03-04
+      doc: SRC-03
+      page: 4
+    - id: FR-SRC-03-05
+      doc: SRC-03
+      page: 5
+    - id: FR-SRC-03-06
+      doc: SRC-03
+      page: 6
+    - id: FR-SRC-04-01
+      doc: SRC-04
+      page: 1
+    - id: FR-SRC-04-02
+      doc: SRC-04
+      page: 2
+    - id: FR-SRC-04-03
+      doc: SRC-04
+      page: 3
+    - id: FR-SRC-05-01
+      doc: SRC-05
+      page: 1
+    - id: FR-SRC-05-02
+      doc: SRC-05
+      page: 2
+    - id: FR-SRC-06-01
+      doc: SRC-06
+      page: 1
+    - id: FR-SRC-06-02
+      doc: SRC-06
+      page: 2
+    - id: FR-SRC-07-01
+      doc: SRC-07
+      page: 1
+    - id: FR-SRC-07-02
+      doc: SRC-07
+      page: 2
+    - id: FR-SRC-07-03
+      doc: SRC-07
+      page: 3
+    - id: FR-SRC-07-04
+      doc: SRC-07
+      page: 4
+    - id: FR-SRC-08-01
+      doc: SRC-08
+      page: 1
+    - id: FR-SRC-08-02
+      doc: SRC-08
+      page: 2
+    - id: FR-SRC-08-03
+      doc: SRC-08
+      page: 3
+  - title: projected/review
+    path:
+    - projected
+    - review
+    operator: each-equals
+    expected: reviewed
+  project:
+    pages:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        doc:
+          $copy: values.資料
+        page:
+          $copy: values.PDFページ
+    review:
+      $each: current.rows
+      $build:
+        $copy: values.確認状態
+- id: CHECK-DA-003
+  title: 表紙・目次の紙面番号なしと本文の2ページ差、全72項目の処置を保存
+  source: assurance/tests/suites/draft-audit.yaml
+  command: view
+  args:
+  - draft-audits
+  checks:
+  - title: projected/position
+    path:
+    - projected
+    - position
+    operator: unordered-equals
+    expected:
+    - id: DA-P01-01
+      source: FR-DRAFT-P01-01
+      page: 1
+      printed: 記載なし
+      disposition: context
+    - id: DA-P02-01
+      source: FR-DRAFT-P02-01
+      page: 2
+      printed: 記載なし
+      disposition: context
+    - id: DA-P03-01
+      source: FR-DRAFT-P03-01
+      page: 3
+      printed: '1'
+      disposition: context
+    - id: DA-P03-02
+      source: FR-DRAFT-P03-02
+      page: 3
+      printed: '1'
+      disposition: context
+    - id: DA-P03-03
+      source: FR-DRAFT-P03-03
+      page: 3
+      printed: '1'
+      disposition: mapped
+    - id: DA-P03-04
+      source: FR-DRAFT-P03-04
+      page: 3
+      printed: '1'
+      disposition: mapped
+    - id: DA-P04-01
+      source: FR-DRAFT-P04-01
+      page: 4
+      printed: '2'
+      disposition: context
+    - id: DA-P04-02
+      source: FR-DRAFT-P04-02
+      page: 4
+      printed: '2'
+      disposition: mapped
+    - id: DA-P04-03
+      source: FR-DRAFT-P04-03
+      page: 4
+      printed: '2'
+      disposition: mapped
+    - id: DA-P04-04
+      source: FR-DRAFT-P04-04
+      page: 4
+      printed: '2'
+      disposition: mapped
+    - id: DA-P04-05
+      source: FR-DRAFT-P04-05
+      page: 4
+      printed: '2'
+      disposition: mapped
+    - id: DA-P04-06
+      source: FR-DRAFT-P04-06
+      page: 4
+      printed: '2'
+      disposition: mapped
+    - id: DA-P05-01
+      source: FR-DRAFT-P05-01
+      page: 5
+      printed: '3'
+      disposition: record
+    - id: DA-P05-02
+      source: FR-DRAFT-P05-02
+      page: 5
+      printed: '3'
+      disposition: context
+    - id: DA-P05-03
+      source: FR-DRAFT-P05-03
+      page: 5
+      printed: '3'
+      disposition: mapped
+    - id: DA-P05-04
+      source: FR-DRAFT-P05-04
+      page: 5
+      printed: '3'
+      disposition: mapped
+    - id: DA-P05-05
+      source: FR-DRAFT-P05-05
+      page: 5
+      printed: '3'
+      disposition: mapped
+    - id: DA-P06-01
+      source: FR-DRAFT-P06-01
+      page: 6
+      printed: '4'
+      disposition: context
+    - id: DA-P06-02
+      source: FR-DRAFT-P06-02
+      page: 6
+      printed: '4'
+      disposition: mapped
+    - id: DA-P06-03
+      source: FR-DRAFT-P06-03
+      page: 6
+      printed: '4'
+      disposition: mapped
+    - id: DA-P06-04
+      source: FR-DRAFT-P06-04
+      page: 6
+      printed: '4'
+      disposition: mapped
+    - id: DA-P06-05
+      source: FR-DRAFT-P06-05
+      page: 6
+      printed: '4'
+      disposition: mapped
+    - id: DA-P06-06
+      source: FR-DRAFT-P06-06
+      page: 6
+      printed: '4'
+      disposition: mapped
+    - id: DA-P06-07
+      source: FR-DRAFT-P06-07
+      page: 6
+      printed: '4'
+      disposition: external
+    - id: DA-P06-08
+      source: FR-DRAFT-P06-08
+      page: 6
+      printed: '4'
+      disposition: mapped
+    - id: DA-P06-09
+      source: FR-DRAFT-P06-09
+      page: 6
+      printed: '4'
+      disposition: mapped
+    - id: DA-P07-01
+      source: FR-DRAFT-P07-01
+      page: 7
+      printed: '5'
+      disposition: mapped
+    - id: DA-P07-02
+      source: FR-DRAFT-P07-02
+      page: 7
+      printed: '5'
+      disposition: mapped
+    - id: DA-P07-03
+      source: FR-DRAFT-P07-03
+      page: 7
+      printed: '5'
+      disposition: mapped
+    - id: DA-P07-04
+      source: FR-DRAFT-P07-04
+      page: 7
+      printed: '5'
+      disposition: mapped
+    - id: DA-P07-05
+      source: FR-DRAFT-P07-05
+      page: 7
+      printed: '5'
+      disposition: mapped
+    - id: DA-P08-01
+      source: FR-DRAFT-P08-01
+      page: 8
+      printed: '6'
+      disposition: mapped
+    - id: DA-P08-02
+      source: FR-DRAFT-P08-02
+      page: 8
+      printed: '6'
+      disposition: mapped
+    - id: DA-P08-03
+      source: FR-DRAFT-P08-03
+      page: 8
+      printed: '6'
+      disposition: mapped
+    - id: DA-P08-04
+      source: FR-DRAFT-P08-04
+      page: 8
+      printed: '6'
+      disposition: mapped
+    - id: DA-P09-01
+      source: FR-DRAFT-P09-01
+      page: 9
+      printed: '7'
+      disposition: mapped
+    - id: DA-P09-02
+      source: FR-DRAFT-P09-02
+      page: 9
+      printed: '7'
+      disposition: mapped
+    - id: DA-P09-03
+      source: FR-DRAFT-P09-03
+      page: 9
+      printed: '7'
+      disposition: mapped
+    - id: DA-P10-01
+      source: FR-DRAFT-P10-01
+      page: 10
+      printed: '8'
+      disposition: mapped
+    - id: DA-P11-01
+      source: FR-DRAFT-P11-01
+      page: 11
+      printed: '9'
+      disposition: mapped
+    - id: DA-P11-02
+      source: FR-DRAFT-P11-02
+      page: 11
+      printed: '9'
+      disposition: mapped
+    - id: DA-P12-01
+      source: FR-DRAFT-P12-01
+      page: 12
+      printed: '10'
+      disposition: record
+    - id: DA-P12-02
+      source: FR-DRAFT-P12-02
+      page: 12
+      printed: '10'
+      disposition: mapped
+    - id: DA-P12-03
+      source: FR-DRAFT-P12-03
+      page: 12
+      printed: '10'
+      disposition: mapped
+    - id: DA-P12-04
+      source: FR-DRAFT-P12-04
+      page: 12
+      printed: '10'
+      disposition: mapped
+    - id: DA-P13-01
+      source: FR-DRAFT-P13-01
+      page: 13
+      printed: '11'
+      disposition: mapped
+    - id: DA-P13-02
+      source: FR-DRAFT-P13-02
+      page: 13
+      printed: '11'
+      disposition: mapped
+    - id: DA-P13-03
+      source: FR-DRAFT-P13-03
+      page: 13
+      printed: '11'
+      disposition: mapped
+    - id: DA-P13-04
+      source: FR-DRAFT-P13-04
+      page: 13
+      printed: '11'
+      disposition: mapped
+    - id: DA-P13-05
+      source: FR-DRAFT-P13-05
+      page: 13
+      printed: '11'
+      disposition: mapped
+    - id: DA-P14-01
+      source: FR-DRAFT-P14-01
+      page: 14
+      printed: '12'
+      disposition: mapped
+    - id: DA-P15-01
+      source: FR-DRAFT-P15-01
+      page: 15
+      printed: '13'
+      disposition: mapped
+    - id: DA-P15-02
+      source: FR-DRAFT-P15-02
+      page: 15
+      printed: '13'
+      disposition: mapped
+    - id: DA-P15-03
+      source: FR-DRAFT-P15-03
+      page: 15
+      printed: '13'
+      disposition: mapped
+    - id: DA-P15-04
+      source: FR-DRAFT-P15-04
+      page: 15
+      printed: '13'
+      disposition: mapped
+    - id: DA-P16-01
+      source: FR-DRAFT-P16-01
+      page: 16
+      printed: '14'
+      disposition: mapped
+    - id: DA-P16-02
+      source: FR-DRAFT-P16-02
+      page: 16
+      printed: '14'
+      disposition: mapped
+    - id: DA-P16-03
+      source: FR-DRAFT-P16-03
+      page: 16
+      printed: '14'
+      disposition: mapped
+    - id: DA-P16-04
+      source: FR-DRAFT-P16-04
+      page: 16
+      printed: '14'
+      disposition: mapped
+    - id: DA-P16-05
+      source: FR-DRAFT-P16-05
+      page: 16
+      printed: '14'
+      disposition: mapped
+    - id: DA-P16-06
+      source: FR-DRAFT-P16-06
+      page: 16
+      printed: '14'
+      disposition: mapped
+    - id: DA-P17-01
+      source: FR-DRAFT-P17-01
+      page: 17
+      printed: '15'
+      disposition: mapped
+    - id: DA-P17-02
+      source: FR-DRAFT-P17-02
+      page: 17
+      printed: '15'
+      disposition: mapped
+    - id: DA-P17-03
+      source: FR-DRAFT-P17-03
+      page: 17
+      printed: '15'
+      disposition: mapped
+    - id: DA-P17-04
+      source: FR-DRAFT-P17-04
+      page: 17
+      printed: '15'
+      disposition: mapped
+    - id: DA-P18-01
+      source: FR-DRAFT-P18-01
+      page: 18
+      printed: '16'
+      disposition: record
+    - id: DA-P18-02
+      source: FR-DRAFT-P18-02
+      page: 18
+      printed: '16'
+      disposition: record
+    - id: DA-P18-03
+      source: FR-DRAFT-P18-03
+      page: 18
+      printed: '16'
+      disposition: mapped
+    - id: DA-P18-04
+      source: FR-DRAFT-P18-04
+      page: 18
+      printed: '16'
+      disposition: mapped
+    - id: DA-P18-05
+      source: FR-DRAFT-P18-05
+      page: 18
+      printed: '16'
+      disposition: mapped
+    - id: DA-P18-06
+      source: FR-DRAFT-P18-06
+      page: 18
+      printed: '16'
+      disposition: mapped
+    - id: DA-P18-07
+      source: FR-DRAFT-P18-07
+      page: 18
+      printed: '16'
+      disposition: record
+  project:
+    position:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        source:
+          $copy: values.出典箇所
+        page:
+          $copy: values.PDFページ
+        printed:
+          $copy: values.紙面ページ
+        disposition:
+          $copy: values.取り込みの処置
+- id: CHECK-DA-004
+  title: 全192対応を末端仕様と評価の組で照合し、補足した2仕様は未充足・未実行を維持
+  source: assurance/tests/suites/draft-audit.yaml
+  command: view
+  args:
+  - draft-matches
+  checks:
+  - title: projected/links
+    path:
+    - projected
+    - links
+    operator: unordered-equals
+    expected:
+    - item: DA-P03-03
+      spec: SPEC-R78
+      assessment: AS-R78
+    - item: DA-P03-03
+      spec: SPEC-R79
+      assessment: AS-R79
+    - item: DA-P03-03
+      spec: SPEC-R81
+      assessment: AS-R81
+    - item: DA-P03-03
+      spec: SPEC-R82
+      assessment: AS-R82
+    - item: DA-P03-04
+      spec: SPEC-R78
+      assessment: AS-R78
+    - item: DA-P03-04
+      spec: SPEC-R79
+      assessment: AS-R79
+    - item: DA-P03-04
+      spec: SPEC-R81
+      assessment: AS-R81
+    - item: DA-P03-04
+      spec: SPEC-R109
+      assessment: AS-R109
+    - item: DA-P04-02
+      spec: SPEC-R137
+      assessment: AS-R137
+    - item: DA-P04-02
+      spec: SPEC-R148
+      assessment: AS-R148
+    - item: DA-P04-02
+      spec: SPEC-R40
+      assessment: AS-R40
+    - item: DA-P04-02
+      spec: SPEC-R136
+      assessment: AS-R136
+    - item: DA-P04-03
+      spec: SPEC-R33
+      assessment: AS-R33
+    - item: DA-P04-03
+      spec: SPEC-R93
+      assessment: AS-R93
+    - item: DA-P04-03
+      spec: SPEC-R94
+      assessment: AS-R94
+    - item: DA-P04-03
+      spec: SPEC-R96
+      assessment: AS-R96
+    - item: DA-P04-03
+      spec: SPEC-R39
+      assessment: AS-R39
+    - item: DA-P04-03
+      spec: SPEC-R46
+      assessment: AS-R46
+    - item: DA-P04-03
+      spec: SPEC-R157
+      assessment: AS-R157
+    - item: DA-P04-04
+      spec: SPEC-R07
+      assessment: AS-R07
+    - item: DA-P04-04
+      spec: SPEC-R104
+      assessment: AS-R104
+    - item: DA-P04-04
+      spec: SPEC-R150
+      assessment: AS-R150
+    - item: DA-P04-05
+      spec: SPEC-R04
+      assessment: AS-R04
+    - item: DA-P04-05
+      spec: SPEC-R08
+      assessment: AS-R08
+    - item: DA-P04-05
+      spec: SPEC-R13
+      assessment: AS-R13
+    - item: DA-P04-05
+      spec: SPEC-R154
+      assessment: AS-R154
+    - item: DA-P04-06
+      spec: SPEC-R07
+      assessment: AS-R07
+    - item: DA-P04-06
+      spec: SPEC-R09
+      assessment: AS-R09
+    - item: DA-P04-06
+      spec: SPEC-R151
+      assessment: AS-R151
+    - item: DA-P05-03
+      spec: SPEC-R136
+      assessment: AS-R136
+    - item: DA-P05-03
+      spec: SPEC-R21
+      assessment: AS-R21
+    - item: DA-P05-03
+      spec: SPEC-R65
+      assessment: AS-R65
+    - item: DA-P05-04
+      spec: SPEC-R04
+      assessment: AS-R04
+    - item: DA-P05-04
+      spec: SPEC-R05
+      assessment: AS-R05
+    - item: DA-P05-04
+      spec: SPEC-R09
+      assessment: AS-R09
+    - item: DA-P05-04
+      spec: SPEC-R10
+      assessment: AS-R10
+    - item: DA-P05-04
+      spec: SPEC-R135
+      assessment: AS-R135
+    - item: DA-P05-05
+      spec: SPEC-R17
+      assessment: AS-R17
+    - item: DA-P05-05
+      spec: SPEC-R13
+      assessment: AS-R13
+    - item: DA-P05-05
+      spec: SPEC-R29
+      assessment: AS-R29
+    - item: DA-P06-02
+      spec: SPEC-R136
+      assessment: AS-R136
+    - item: DA-P06-03
+      spec: SPEC-R33
+      assessment: AS-R33
+    - item: DA-P06-03
+      spec: SPEC-R34
+      assessment: AS-R34
+    - item: DA-P06-03
+      spec: SPEC-R35
+      assessment: AS-R35
+    - item: DA-P06-03
+      spec: SPEC-R36
+      assessment: AS-R36
+    - item: DA-P06-03
+      spec: SPEC-R37
+      assessment: AS-R37
+    - item: DA-P06-03
+      spec: SPEC-R38
+      assessment: AS-R38
+    - item: DA-P06-03
+      spec: SPEC-R93
+      assessment: AS-R93
+    - item: DA-P06-03
+      spec: SPEC-R94
+      assessment: AS-R94
+    - item: DA-P06-03
+      spec: SPEC-R95
+      assessment: AS-R95
+    - item: DA-P06-03
+      spec: SPEC-R96
+      assessment: AS-R96
+    - item: DA-P06-04
+      spec: SPEC-R40
+      assessment: AS-R40
+    - item: DA-P06-04
+      spec: SPEC-R22
+      assessment: AS-R22
+    - item: DA-P06-04
+      spec: SPEC-R138
+      assessment: AS-R138
+    - item: DA-P06-04
+      spec: SPEC-R39
+      assessment: AS-R39
+    - item: DA-P06-04
+      spec: SPEC-R46
+      assessment: AS-R46
+    - item: DA-P06-05
+      spec: SPEC-R01
+      assessment: AS-R01
+    - item: DA-P06-05
+      spec: SPEC-R02
+      assessment: AS-R02
+    - item: DA-P06-06
+      spec: SPEC-R12
+      assessment: AS-R12
+    - item: DA-P06-06
+      spec: SPEC-R13
+      assessment: AS-R13
+    - item: DA-P06-06
+      spec: SPEC-R142
+      assessment: AS-R142
+    - item: DA-P06-08
+      spec: SPEC-R27
+      assessment: AS-R27
+    - item: DA-P06-08
+      spec: SPEC-R28
+      assessment: AS-R28
+    - item: DA-P06-08
+      spec: SPEC-R29
+      assessment: AS-R29
+    - item: DA-P06-08
+      spec: SPEC-R43
+      assessment: AS-R43
+    - item: DA-P06-08
+      spec: SPEC-R44
+      assessment: AS-R44
+    - item: DA-P06-09
+      spec: SPEC-R21
+      assessment: AS-R21
+    - item: DA-P06-09
+      spec: SPEC-R128
+      assessment: AS-R128
+    - item: DA-P07-01
+      spec: SPEC-R109
+      assessment: AS-R109
+    - item: DA-P07-01
+      spec: SPEC-R110
+      assessment: AS-R110
+    - item: DA-P07-02
+      spec: SPEC-R104
+      assessment: AS-R104
+    - item: DA-P07-02
+      spec: SPEC-R105
+      assessment: AS-R105
+    - item: DA-P07-02
+      spec: SPEC-R14
+      assessment: AS-R14
+    - item: DA-P07-03
+      spec: SPEC-R51
+      assessment: AS-R51
+    - item: DA-P07-03
+      spec: SPEC-R107
+      assessment: AS-R107
+    - item: DA-P07-03
+      spec: SPEC-R117
+      assessment: AS-R117
+    - item: DA-P07-03
+      spec: SPEC-R118
+      assessment: AS-R118
+    - item: DA-P07-04
+      spec: SPEC-R04
+      assessment: AS-R04
+    - item: DA-P07-04
+      spec: SPEC-R121
+      assessment: AS-R121
+    - item: DA-P07-04
+      spec: SPEC-R122
+      assessment: AS-R122
+    - item: DA-P07-05
+      spec: SPEC-R04
+      assessment: AS-R04
+    - item: DA-P07-05
+      spec: SPEC-R121
+      assessment: AS-R121
+    - item: DA-P07-05
+      spec: SPEC-R122
+      assessment: AS-R122
+    - item: DA-P08-01
+      spec: SPEC-R06
+      assessment: AS-R06
+    - item: DA-P08-01
+      spec: SPEC-R12
+      assessment: AS-R12
+    - item: DA-P08-01
+      spec: SPEC-R13
+      assessment: AS-R13
+    - item: DA-P08-01
+      spec: SPEC-R143
+      assessment: AS-R143
+    - item: DA-P08-02
+      spec: SPEC-R07
+      assessment: AS-R07
+    - item: DA-P08-02
+      spec: SPEC-R09
+      assessment: AS-R09
+    - item: DA-P08-02
+      spec: SPEC-R123
+      assessment: AS-R123
+    - item: DA-P08-02
+      spec: SPEC-R124
+      assessment: AS-R124
+    - item: DA-P08-03
+      spec: SPEC-R14
+      assessment: AS-R14
+    - item: DA-P08-03
+      spec: SPEC-R144
+      assessment: AS-R144
+    - item: DA-P08-03
+      spec: SPEC-R146
+      assessment: AS-R146
+    - item: DA-P08-03
+      spec: SPEC-R15
+      assessment: AS-R15
+    - item: DA-P08-04
+      spec: SPEC-R12
+      assessment: AS-R12
+    - item: DA-P08-04
+      spec: SPEC-R13
+      assessment: AS-R13
+    - item: DA-P08-04
+      spec: SPEC-R145
+      assessment: AS-R145
+    - item: DA-P09-01
+      spec: SPEC-R78
+      assessment: AS-R78
+    - item: DA-P09-01
+      spec: SPEC-R79
+      assessment: AS-R79
+    - item: DA-P09-01
+      spec: SPEC-R81
+      assessment: AS-R81
+    - item: DA-P09-01
+      spec: SPEC-R82
+      assessment: AS-R82
+    - item: DA-P09-02
+      spec: SPEC-R34
+      assessment: AS-R34
+    - item: DA-P09-02
+      spec: SPEC-R38
+      assessment: AS-R38
+    - item: DA-P09-02
+      spec: SPEC-R40
+      assessment: AS-R40
+    - item: DA-P09-02
+      spec: SPEC-R93
+      assessment: AS-R93
+    - item: DA-P09-02
+      spec: SPEC-R95
+      assessment: AS-R95
+    - item: DA-P09-02
+      spec: SPEC-R97
+      assessment: AS-R97
+    - item: DA-P09-02
+      spec: SPEC-R138
+      assessment: AS-R138
+    - item: DA-P09-03
+      spec: SPEC-R27
+      assessment: AS-R27
+    - item: DA-P09-03
+      spec: SPEC-R109
+      assessment: AS-R109
+    - item: DA-P09-03
+      spec: SPEC-R14
+      assessment: AS-R14
+    - item: DA-P09-03
+      spec: SPEC-R15
+      assessment: AS-R15
+    - item: DA-P09-03
+      spec: SPEC-R21
+      assessment: AS-R21
+    - item: DA-P10-01
+      spec: SPEC-R109
+      assessment: AS-R109
+    - item: DA-P10-01
+      spec: SPEC-R110
+      assessment: AS-R110
+    - item: DA-P10-01
+      spec: SPEC-R112
+      assessment: AS-R112
+    - item: DA-P10-01
+      spec: SPEC-R114
+      assessment: AS-R114
+    - item: DA-P10-01
+      spec: SPEC-R116
+      assessment: AS-R116
+    - item: DA-P11-01
+      spec: SPEC-R104
+      assessment: AS-R104
+    - item: DA-P11-01
+      spec: SPEC-R105
+      assessment: AS-R105
+    - item: DA-P11-01
+      spec: SPEC-R106
+      assessment: AS-R106
+    - item: DA-P11-02
+      spec: SPEC-R119
+      assessment: AS-R119
+    - item: DA-P11-02
+      spec: SPEC-R120
+      assessment: AS-R120
+    - item: DA-P11-02
+      spec: SPEC-R121
+      assessment: AS-R121
+    - item: DA-P11-02
+      spec: SPEC-R123
+      assessment: AS-R123
+    - item: DA-P11-02
+      spec: SPEC-R124
+      assessment: AS-R124
+    - item: DA-P11-02
+      spec: SPEC-R107
+      assessment: AS-R107
+    - item: DA-P11-02
+      spec: SPEC-R117
+      assessment: AS-R117
+    - item: DA-P11-02
+      spec: SPEC-R118
+      assessment: AS-R118
+    - item: DA-P12-02
+      spec: SPEC-R13
+      assessment: AS-R13
+    - item: DA-P12-02
+      spec: SPEC-R28
+      assessment: AS-R28
+    - item: DA-P12-02
+      spec: SPEC-R29
+      assessment: AS-R29
+    - item: DA-P12-02
+      spec: SPEC-R31
+      assessment: AS-R31
+    - item: DA-P12-02
+      spec: SPEC-R32
+      assessment: AS-R32
+    - item: DA-P12-02
+      spec: SPEC-R142
+      assessment: AS-R142
+    - item: DA-P12-02
+      spec: SPEC-R143
+      assessment: AS-R143
+    - item: DA-P12-02
+      spec: SPEC-R145
+      assessment: AS-R145
+    - item: DA-P12-02
+      spec: SPEC-R147
+      assessment: AS-R147
+    - item: DA-P12-03
+      spec: SPEC-R141
+      assessment: AS-R141
+    - item: DA-P12-03
+      spec: SPEC-R17
+      assessment: AS-R17
+    - item: DA-P12-04
+      spec: SPEC-R17
+      assessment: AS-R17
+    - item: DA-P12-04
+      spec: SPEC-R141
+      assessment: AS-R141
+    - item: DA-P13-01
+      spec: SPEC-R78
+      assessment: AS-R78
+    - item: DA-P13-01
+      spec: SPEC-R79
+      assessment: AS-R79
+    - item: DA-P13-01
+      spec: SPEC-R80
+      assessment: AS-R80
+    - item: DA-P13-02
+      spec: SPEC-R81
+      assessment: AS-R81
+    - item: DA-P13-02
+      spec: SPEC-R82
+      assessment: AS-R82
+    - item: DA-P13-02
+      spec: SPEC-R83
+      assessment: AS-R83
+    - item: DA-P13-03
+      spec: SPEC-R84
+      assessment: AS-R84
+    - item: DA-P13-03
+      spec: SPEC-R85
+      assessment: AS-R85
+    - item: DA-P13-04
+      spec: SPEC-R86
+      assessment: AS-R86
+    - item: DA-P13-04
+      spec: SPEC-R87
+      assessment: AS-R87
+    - item: DA-P13-05
+      spec: SPEC-R88
+      assessment: AS-R88
+    - item: DA-P13-05
+      spec: SPEC-R89
+      assessment: AS-R89
+    - item: DA-P14-01
+      spec: SPEC-R90
+      assessment: AS-R90
+    - item: DA-P14-01
+      spec: SPEC-R91
+      assessment: AS-R91
+    - item: DA-P14-01
+      spec: SPEC-R92
+      assessment: AS-R92
+    - item: DA-P15-01
+      spec: SPEC-R52
+      assessment: AS-R52
+    - item: DA-P15-02
+      spec: SPEC-R52
+      assessment: AS-R52
+    - item: DA-P15-03
+      spec: SPEC-R53
+      assessment: AS-R53
+    - item: DA-P15-04
+      spec: SPEC-R52
+      assessment: AS-R52
+    - item: DA-P16-01
+      spec: SPEC-R64
+      assessment: AS-R64
+    - item: DA-P16-02
+      spec: SPEC-R54
+      assessment: AS-R54
+    - item: DA-P16-02
+      spec: SPEC-R55
+      assessment: AS-R55
+    - item: DA-P16-03
+      spec: SPEC-R56
+      assessment: AS-R56
+    - item: DA-P16-04
+      spec: SPEC-R57
+      assessment: AS-R57
+    - item: DA-P16-04
+      spec: SPEC-R58
+      assessment: AS-R58
+    - item: DA-P16-04
+      spec: SPEC-R59
+      assessment: AS-R59
+    - item: DA-P16-05
+      spec: SPEC-R21
+      assessment: AS-R21
+    - item: DA-P16-05
+      spec: SPEC-R65
+      assessment: AS-R65
+    - item: DA-P16-05
+      spec: SPEC-R14
+      assessment: AS-R14
+    - item: DA-P16-05
+      spec: SPEC-R25
+      assessment: AS-R25
+    - item: DA-P16-05
+      spec: SPEC-R71
+      assessment: AS-R71
+    - item: DA-P16-06
+      spec: SPEC-R60
+      assessment: AS-R60
+    - item: DA-P16-06
+      spec: SPEC-R61
+      assessment: AS-R61
+    - item: DA-P17-01
+      spec: SPEC-R66
+      assessment: AS-R66
+    - item: DA-P17-01
+      spec: SPEC-R67
+      assessment: AS-R67
+    - item: DA-P17-01
+      spec: SPEC-R68
+      assessment: AS-R68
+    - item: DA-P17-02
+      spec: SPEC-R69
+      assessment: AS-R69
+    - item: DA-P17-02
+      spec: SPEC-R70
+      assessment: AS-R70
+    - item: DA-P17-03
+      spec: SPEC-R71
+      assessment: AS-R71
+    - item: DA-P17-03
+      spec: SPEC-R104
+      assessment: AS-R104
+    - item: DA-P17-03
+      spec: SPEC-R105
+      assessment: AS-R105
+    - item: DA-P17-03
+      spec: SPEC-R14
+      assessment: AS-R14
+    - item: DA-P17-04
+      spec: SPEC-R25
+      assessment: AS-R25
+    - item: DA-P18-03
+      spec: SPEC-R62
+      assessment: AS-R62
+    - item: DA-P18-04
+      spec: SPEC-R62
+      assessment: AS-R62
+    - item: DA-P18-05
+      spec: SPEC-R62
+      assessment: AS-R62
+    - item: DA-P18-05
+      spec: SPEC-R155
+      assessment: AS-R155
+    - item: DA-P18-06
+      spec: SPEC-R63
+      assessment: AS-R63
+    - item: DA-P18-06
+      spec: SPEC-R155
+      assessment: AS-R155
+  - title: 補足したSPEC-R17を実行済みにしない
+    path:
+    - projected
+    - results
+    operator: contains
+    expected:
+      spec: SPEC-R17
+      result: unfulfilled
+      executed: false
+  - title: 補足したSPEC-R109を実行済みにしない
+    path:
+    - projected
+    - results
+    operator: contains
+    expected:
+      spec: SPEC-R109
+      result: unfulfilled
+      executed: false
+  project:
+    links:
+      $each: current.rows
+      $build:
+        item:
+          $copy: values.照合項目
+        spec:
+          $copy: values.仕様
+        assessment:
+          $copy: values.評価
+    results:
+      $each: current.rows
+      $build:
+        spec:
+          $copy: values.仕様
+        result:
+          $copy: values.判定
+        executed:
+          $copy: values.実行済み
+- id: CHECK-DA-005
+  title: 解釈待ちの検索条件・再起動・実搬送・復旧の判断へ辿れる
+  source: assurance/tests/suites/draft-audit.yaml
+  command: view
+  args:
+  - draft-decisions
+  checks:
+  - title: DEC-27
+    path:
+    - current
+    - ids
+    operator: contains
+    expected: DEC-27
+  - title: DEC-28
+    path:
+    - current
+    - ids
+    operator: contains
+    expected: DEC-28
+  - title: DEC-30
+    path:
+    - current
+    - ids
+    operator: contains
+    expected: DEC-30
+  - title: DEC-32
+    path:
+    - current
+    - ids
+    operator: contains
+    expected: DEC-32
+- id: CHECK-DA-006
+  title: 全資料のダッシュボードから判断・原文・判定・ページへ進める
+  source: assurance/tests/suites/draft-audit.yaml
+  command: view
+  args:
+  - draft-dashboard
+  checks:
+  - title: projected/views
+    path:
+    - projected
+    - views
+    operator: equals
+    expected:
+    - draft-decisions
+    - draft-audits
+    - draft-matches
+    - published-pages
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-DA-007
+  title: 同じ一覧を再生成し、旧表記・補足条件・報告と計画の区別を照合
+  source: assurance/tests/suites/draft-audit.yaml
+  command: report
+  args:
+  - draft-audit-report
+  checks:
+  - title: 年代／性別
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 年代／性別
+  - title: 消防本部/消防署
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 消防本部/消防署
+  - title: 通知先・通知先外
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 通知先・通知先外
+  - title: 出動場所の手入力や修正を求められず
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 出動場所の手入力や修正を求められず
+  - title: 年3回の大規模バージョンアップ
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 年3回の大規模バージョンアップ
+  - title: 3時間の計画枠
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 3時間の計画枠
+  - title: PF画面・メール等で5日前までを予定
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: PF画面・メール等で5日前までを予定
+  - title: 約175名
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 約175名
+  - title: 約80名
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 約80名
+  - title: 患者番号等
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: text-contains
+    expected: 患者番号等
+  - title: 項目・対応・ページの各行数
+    path:
+    - texts
+    - output/draft-audit.md
+    operator: occurrences
+    expected:
+    - text: '| [DA-P'
+      count: 72
+    - text: '| DA-P'
+      count: 192
+    - text: '| [SRC-'
+      count: 87
+  sameFiles:
+  - output/draft-audit.md
+  texts:
+  - output/draft-audit.md
+- id: CHECK-DA-008
+  title: 本文への対応を外す誤りを検出
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 対応ありには末端仕様
+  restore: &id001
+  - catalog/draft-audit/DA-P09-03.yaml
+  - catalog/draft-audit/DA-P18-07.yaml
+  - catalog/fragments/FR-DRAFT-P09-03.yaml
+  - catalog/specifications/SPEC-R109.yaml
+  - catalog/specifications/SPEC-R17.yaml
+  prepare:
+  - file: catalog/draft-audit/DA-P09-03.yaml
+    ops:
+    - op: set
+      path: specifications
+      value: []
+- id: CHECK-DA-009
+  title: 実証記録に現在の仕様を混ぜる誤りを検出
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 実証記録・システム外
+  restore: *id001
+  prepare:
+  - file: catalog/draft-audit/DA-P18-07.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-R63
+- id: CHECK-DA-010
+  title: 分解済みの親で末端仕様を代用する誤りを検出
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 実証時または変更後の末端仕様
+  restore: *id001
+  prepare:
+  - file: catalog/draft-audit/DA-P09-03.yaml
+    ops:
+    - op: set
+      path: specifications
+      value:
+      - SPEC-R20
+- id: CHECK-DA-011
+  title: 同一ページ内の別の図注に差し替える誤りを検出
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 位置・抜粋と確認状態
+  restore: *id001
+  prepare:
+  - file: catalog/draft-audit/DA-P09-03.yaml
+    ops:
+    - op: set
+      path: source
+      value: FR-DRAFT-P09-02
+- id: CHECK-DA-012
+  title: 出典を別資料の同じページに取り違える誤りを検出
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 位置・抜粋と確認状態
+  restore: *id001
+  prepare:
+  - file: catalog/fragments/FR-DRAFT-P09-03.yaml
+    ops:
+    - op: set
+      path: source
+      value: SRC-01
+- id: CHECK-DA-013
+  title: 評価単位から受入条件を落とす誤りを検出
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 末端仕様の受入条件
+  restore: *id001
+  prepare:
+  - file: catalog/specifications/SPEC-R109.yaml
+    ops:
+    - op: set
+      path: acceptance
+      value: ''
+- id: CHECK-DA-014
+  title: 評価単位から出典を全て外す誤りを検出
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 末端仕様の出典
+  restore: *id001
+  prepare:
+  - file: catalog/specifications/SPEC-R17.yaml
+    ops:
+    - op: set
+      path: sources
+      value: []
+- id: CHECK-DA-015
+  title: 負例を復元して台帳と出典を再検証
+  source: assurance/tests/suites/draft-audit.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+  restore: *id001

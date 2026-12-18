@@ -1,0 +1,10 @@
+id: FR-DRAFT-P04-01
+title: 基本業務の三段階
+source: SRC-02
+pdfPage: 4
+printedPage: '2'
+location: 2(2) 冒頭
+disposition: reference
+review: reviewed
+reason: 別紙2の更新・取り下げを含む各経路と照合。業務の段階とシステムの状態値を区別する。
+excerpt: ①患者情報登録／②搬送先調整／③搬送

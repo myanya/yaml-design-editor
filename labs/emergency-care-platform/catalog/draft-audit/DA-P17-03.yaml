@@ -1,0 +1,15 @@
+id: DA-P17-03
+title: 個人情報の登録と受入後利用
+source: FR-DRAFT-P17-03
+pdfPage: 17
+location: 4(3) 表下段 個人情報
+excerpt: 患者の氏名・生年月日／搬送先として決定した医療機関のユーザーのみに付与する
+disposition: mapped
+specifications:
+- SPEC-R71
+- SPEC-R104
+- SPEC-R105
+- SPEC-R14
+decisions: []
+interpretation: 別紙6の項目別利用目的と照合。救急隊が登録し、受入後の業務で利用する。
+review: DEC-40

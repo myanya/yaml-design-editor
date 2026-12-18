@@ -1,0 +1,10 @@
+id: FR-DRAFT-P15-02
+title: 医療機関の想定負荷
+source: SRC-02
+pdfPage: 15
+printedPage: '13'
+location: 表4-2 No.2・脚注
+disposition: adopt
+review: reviewed
+reason: 1機関に端末1台、医師・看護師計10名が利用する想定。終日利用と同時利用人数を分ける。
+excerpt: 医療機関／8機関／最大同時PF利用者数：8名／約80名

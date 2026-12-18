@@ -1,0 +1,10 @@
+id: FR-DRAFT-P07-01
+title: 患者一覧の7項目
+source: SRC-02
+pdfPage: 7
+printedPage: '5'
+location: 表3-1 1-2-5 一覧
+disposition: adopt
+review: reviewed
+reason: 調整中の一覧に対応。自院確定一覧・検索結果の列は別紙1の定義に従い一括適用しない。
+excerpt: 患者番号／登録日時／年代／性別／主訴・その他既往歴等／消防本部/消防署／自院の受入可否回答

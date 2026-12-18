@@ -1,0 +1,10 @@
+id: FR-DRAFT-P04-04
+title: 電話照会と患者情報の確認
+source: SRC-02
+pdfPage: 4
+printedPage: '2'
+location: 2(2) 手順② 基本経路
+disposition: adopt
+review: reviewed
+reason: 医療機関がサイトで患者情報を確認し判断する。YDEの電話確認済み申告では通話を証明できない。
+excerpt: 収容依頼の電話照会／対象患者の受入を判断する

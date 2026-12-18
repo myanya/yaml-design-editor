@@ -1,0 +1,14 @@
+id: DA-P05-05
+title: 外部サービス・関係の省略
+source: FR-DRAFT-P05-05
+pdfPage: 5
+location: 図3-1 ※1・※2・下端
+excerpt: Google Maps Platform／KDDI Message Cast for Salesforce／可読性のため最小限の内容を記載
+disposition: mapped
+specifications:
+- SPEC-R17
+- SPEC-R13
+- SPEC-R29
+decisions: []
+interpretation: 位置・SMSの処理線は3(3)へ、論理関係の詳細は別紙3へ。例示行数や省略された列を制約にしない。
+review: DEC-40

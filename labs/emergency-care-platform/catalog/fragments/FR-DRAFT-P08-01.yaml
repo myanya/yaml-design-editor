@@ -1,0 +1,10 @@
+id: FR-DRAFT-P08-01
+title: 救急隊への回答通知
+source: SRC-02
+pdfPage: 8
+printedPage: '6'
+location: 表3-1 1-2-8
+disposition: adopt
+review: reviewed
+reason: 救急隊の入力番号への回答通知。通知省略条件と同一回答の扱いは別紙1を併読する。
+excerpt: 受入可否の回答を知らせる通知をSMSで送信する

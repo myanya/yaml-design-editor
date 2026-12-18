@@ -5,5 +5,6 @@ pdfPage: 4
 printedPage: '2'
 location: SRC-02 PDF 4ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: DEC-40でDA-P04-01からDA-P04-06までの6項目を照合。基本業務の三段階、QR読取と初期表示、患者・画像・医療圏、電話照会と患者情報の確認、自主回答の位置づけ、実搬送と確定登録。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

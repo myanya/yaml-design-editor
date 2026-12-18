@@ -1,0 +1,14 @@
+id: DA-P17-01
+title: 保管場所と端末管理
+source: FR-DRAFT-P17-01
+pdfPage: 17
+location: 表4-3 No.5 物理対策
+excerpt: 国内大手IT企業二社の国内データセンター／パスコード必須設定や自動スクリーンロック／遠隔でのデータ削除
+disposition: mapped
+specifications:
+- SPEC-R66
+- SPEC-R67
+- SPEC-R68
+decisions: []
+interpretation: 国内保管、離席対策、盗難・紛失時の遠隔削除を区別する。
+review: DEC-40

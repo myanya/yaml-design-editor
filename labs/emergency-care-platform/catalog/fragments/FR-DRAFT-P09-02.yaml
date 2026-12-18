@@ -1,0 +1,10 @@
+id: FR-DRAFT-P09-02
+title: 入力項目と省略部分
+source: SRC-02
+pdfPage: 9
+printedPage: '7'
+location: 図3-2 左・右の入力例
+disposition: adopt
+review: reviewed
+reason: 画像追加の反復、QR由来の表示、必須印と次への遷移を照合。性別の初期表示を全選択肢と解釈しない。
+excerpt: 生年月日（和暦/西暦）／画像候補をアップロードする／画像を追加するには①を再実行／消防本部/消防署／救急車車両番号／SMS受信用の実証端末電話番号／次へ

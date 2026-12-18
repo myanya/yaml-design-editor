@@ -1,0 +1,10 @@
+id: FR-DRAFT-P06-03
+title: 患者属性と複数画像
+source: SRC-02
+pdfPage: 6
+printedPage: '4'
+location: 表3-1 1-1-2 入力欄 前半
+disposition: adopt
+review: reviewed
+reason: 入力・選択・保持を別紙1の詳細条件と照合する。複数登録と容量試算の平均1枚を区別する。
+excerpt: 氏名／性別／生年月日／主訴・その他既往歴／画像（※複数登録可）／バイタルサイン

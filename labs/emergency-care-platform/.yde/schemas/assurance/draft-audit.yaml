@@ -1,0 +1,244 @@
+id: draft-audit
+name: 仕様書案の記載と取り込み先
+kind: document
+match: catalog/draft-audit/*.yaml
+filePattern: catalog/draft-audit/{id}.yaml
+root:
+  type: object
+  unknownFields: error
+  entity:
+    type: draft-audit
+    defines: true
+  fields:
+  - key: id
+    label: ID
+    type: id
+    required: true
+    pattern: DA-P(0[1-9]|1[0-8])-[0-9]{2}
+  - key: title
+    label: 名称
+    type: line
+    required: true
+    role: title
+  - key: pdfPage
+    label: PDFページ
+    type: int
+    required: true
+  - key: source
+    label: 出典箇所
+    type: ref
+    required: true
+    idPatterns:
+    - FR-DRAFT-*
+    relation: draft-fragment
+  - key: location
+    label: 章・表・図・注記
+    type: text
+    required: true
+  - key: excerpt
+    label: 原文・図の抜粋
+    type: text
+    required: true
+  - key: disposition
+    label: 取り込みの処置
+    type: enum
+    required: true
+    values:
+    - value: mapped
+      label: 対応あり
+    - value: context
+      label: 文脈・索引
+    - value: external
+      label: システム外
+    - value: record
+      label: 実証時の記録
+  - key: specifications
+    label: 対応する末端仕様
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+      relation: draft-specification
+  - key: decisions
+    label: 関連判断
+    type: array
+    required: true
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - DEC-*
+  - key: interpretation
+    label: 照合理由と留意点
+    type: text
+    required: true
+  - key: review
+    label: 照合記録
+    type: ref
+    required: true
+    idPatterns:
+    - DEC-40
+constraints:
+- id: draft-mapped
+  match:
+  - node:
+      entity: draft-audit
+      bind: x
+  level: error
+  message: 仕様書案の対応ありには末端仕様を指定してください。
+  where:
+  - of: x
+    path: disposition
+    equals: mapped
+  - of: x
+    path: specifications
+    empty: true
+  expect: absent
+- id: draft-context
+  match:
+  - node:
+      entity: draft-audit
+      bind: x
+  level: error
+  message: 文脈・実証記録・システム外に仕様対応を付けないでください。
+  where:
+  - of: x
+    path: disposition
+    notEquals: mapped
+  - of: x
+    path: specifications
+    empty: false
+  expect: absent
+- id: draft-leaf
+  match:
+  - node:
+      entity: draft-audit
+      bind: x
+  - edge:
+      relation: draft-specification
+  - node:
+      entity: specification
+      bind: s
+  level: error
+  message: 仕様書案の対応先は実証時または変更後の末端仕様にしてください。
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+  - oneOf:
+    - of: s
+      path: baselineClass
+    - - current
+      - changed
+- id: draft-source
+  match:
+  - node:
+      entity: draft-audit
+      bind: x
+  - edge:
+      relation: draft-fragment
+  - node:
+      entity: source-fragment
+      bind: f
+  level: error
+  message: 仕様書案の資料・ページ・位置・抜粋と確認状態を出典に合わせてください。
+  check:
+  - eq:
+    - of: f
+      path: source
+    - SRC-02
+  - eq:
+    - of: f
+      path: review
+    - reviewed
+  - eq:
+    - of: x
+      path: pdfPage
+    - of: f
+      path: pdfPage
+  - eq:
+    - of: x
+      path: location
+    - of: f
+      path: location
+  - eq:
+    - of: x
+      path: excerpt
+    - of: f
+      path: excerpt
+- id: draft-disposition-mapped
+  match:
+  - node:
+      entity: draft-audit
+      bind: x
+  - edge:
+      relation: draft-fragment
+  - node:
+      entity: source-fragment
+      bind: f
+  level: error
+  message: 処置と出典の取り込み方針を合わせてください。
+  where:
+  - of: x
+    path: disposition
+    equals: mapped
+  check:
+  - eq:
+    - of: f
+      path: disposition
+    - adopt
+- id: draft-disposition-other
+  match:
+  - node:
+      entity: draft-audit
+      bind: x
+  - edge:
+      relation: draft-fragment
+  - node:
+      entity: source-fragment
+      bind: f
+  level: error
+  message: 処置と出典の取り込み方針を合わせてください。
+  where:
+  - of: x
+    path: disposition
+    notEquals: mapped
+  check:
+  - eq:
+    - of: f
+      path: disposition
+    - reference
+- id: draft-require-sources
+  match:
+  - node:
+      entity: specification
+      bind: s
+  level: error
+  message: 末端仕様の出典を空にしないでください。
+  where:
+  - of: s
+    path: evaluationUnit
+    equals: true
+  - of: s
+    path: sources
+    empty: true
+  expect: absent
+- id: draft-require-acceptance
+  match:
+  - node:
+      entity: specification
+      bind: s
+  level: error
+  message: 末端仕様の受入条件を空にしないでください。
+  where:
+  - of: s
+    path: evaluationUnit
+    equals: true
+  - of: s
+    path: acceptance
+    empty: true
+  expect: absent

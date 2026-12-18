@@ -1,0 +1,13 @@
+id: DA-P16-06
+title: 保存と通信の暗号化
+source: FR-DRAFT-P16-06
+pdfPage: 16
+location: 表4-3 No.4 データ保護
+excerpt: ストレージ上で暗号化／TLS1.2 AES256
+disposition: mapped
+specifications:
+- SPEC-R60
+- SPEC-R61
+decisions: []
+interpretation: 実証時の方式を記録し、将来の採用構成・設定証跡と区別する。
+review: DEC-40

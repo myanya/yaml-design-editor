@@ -5,5 +5,6 @@ pdfPage: 15
 printedPage: '13'
 location: SRC-02 PDF 15ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。 WP-40-05で関連箇所を照合し、FR-NF-52〜64に個別の根拠位置を追加した。ページ全体の全条件を分解済みとはしない。
+review: reviewed
+reason: DEC-40でDA-P15-01からDA-P15-04までの4項目を照合。救急隊の想定負荷、医療機関の想定負荷、容量の試算、同時アクセスと操作数の目安。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

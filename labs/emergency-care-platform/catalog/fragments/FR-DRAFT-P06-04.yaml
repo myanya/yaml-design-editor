@@ -1,0 +1,10 @@
+id: FR-DRAFT-P06-04
+title: 隊・車両・通知先
+source: SRC-02
+pdfPage: 6
+printedPage: '4'
+location: 表3-1 1-1-2 入力欄 後半
+disposition: adopt
+review: reviewed
+reason: 両項目のQRプリセットと変更前の原語を保存。番号照合・例外入力・複数圏選択は別紙1で具体化する。
+excerpt: 消防本部/消防署（※QRコードからプリセット）／救急車車両番号／SMS通知受信用の電話番号／通知先の二次医療圏

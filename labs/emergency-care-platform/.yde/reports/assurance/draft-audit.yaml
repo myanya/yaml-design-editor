@@ -1,0 +1,97 @@
+id: draft-audit-report
+name: 仕様書案と全資料の取り込み点検
+build:
+  items:
+    $each:
+      $view: draft-audits
+    $build:
+      id:
+        $copy: id
+      page:
+        $copy: values.PDFページ
+      printed:
+        $copy: values.紙面ページ
+      loc:
+        $copy: values.章・表・図・注記
+      quote:
+        $copy: values.原文・図の抜粋
+      source:
+        $copy: values.出典箇所
+      text:
+        $copy: values.照合理由と留意点
+      title:
+        $copy: title
+      choice:
+        $map:
+          $copy: values.取り込みの処置
+        $using:
+          mapped: 対応あり
+          context: 文脈・索引
+          external: システム外
+          record: 実証時の記録
+      specs:
+        $each: values.対応する末端仕様
+        $build:
+          $copy: .
+      decisions:
+        $each: values.関連判断
+        $build:
+          $copy: .
+  matches:
+    $each:
+      $view: draft-matches
+    $build:
+      context:
+        $copy: values.照合項目
+      spec:
+        $copy: values.仕様
+      acceptance:
+        $copy: values.受入条件
+      assessment:
+        $copy: values.評価
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+          out-of-scope: 対象外
+      executed:
+        $copy: values.実行済み
+  pending:
+    $each:
+      $view: draft-decisions
+    $build:
+      id:
+        $copy: id
+      q:
+        $copy: values.確認事項
+      owner:
+        $copy: values.判断者
+      plan:
+        $copy: values.現在の案
+      why:
+        $copy: values.理由
+  pages:
+    $each:
+      $view: published-pages
+    $build:
+      id:
+        $copy: id
+      src:
+        $copy: values.資料
+      page:
+        $copy: values.PDFページ
+      reason:
+        $copy: values.理由
+      status:
+        $map:
+          $copy: values.確認状態
+        $using:
+          reviewed: 確認済み
+          inventory: 所在のみ
+template: draft-audit.md
+output: output/draft-audit.md

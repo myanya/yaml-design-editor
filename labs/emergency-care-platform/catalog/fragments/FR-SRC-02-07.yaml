@@ -5,5 +5,6 @@ pdfPage: 7
 printedPage: '5'
 location: SRC-02 PDF 7ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: DEC-40でDA-P07-01からDA-P07-05までの5項目を照合。患者一覧の7項目、患者詳細と確定時の追加項目、患者別の画像・回答、受入可能登録、受入不可登録。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

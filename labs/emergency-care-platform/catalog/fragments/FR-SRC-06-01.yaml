@@ -2,9 +2,9 @@ id: FR-SRC-06-01
 title: SRC-06 PDF 1ページ
 source: SRC-06
 pdfPage: 1
-printedPage: 未確認（PDFページで特定）
+printedPage: '1'
 location: SRC-06 PDF 1ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
-notes: DEC-08の入力規則の観点で描画と本文を確認した。画面例と全選択肢を区別した。ページ全体の図注・機能条件の分解完了を意味しない。
+review: reviewed
+reason: QR起動、次へ・前へ・登録・完了・通知先一覧、画像10分経過後の2経路、ポリシーの線と画面IDの凡例をDEC-17・20・28と照合。
+notes: 画面・機能の対応は別紙1の識別子を基準にする。閲覧権限や操作の実行結果を図から推定しない。

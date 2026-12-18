@@ -1,0 +1,16 @@
+id: DA-P16-05
+title: 参照時の認証と制御
+source: FR-DRAFT-P16-05
+pdfPage: 16
+location: 表4-3 No.3 アクセス・利用制限
+excerpt: 知識認証と端末による所有認証／権限ごとにアクセスできるデータが制御される
+disposition: mapped
+specifications:
+- SPEC-R21
+- SPEC-R65
+- SPEC-R14
+- SPEC-R25
+- SPEC-R71
+decisions: []
+interpretation: 登録用のゲスト経路と参照の認証を区別。実行例の画面絞り込みだけでアクセス制御を満たさない。
+review: DEC-40

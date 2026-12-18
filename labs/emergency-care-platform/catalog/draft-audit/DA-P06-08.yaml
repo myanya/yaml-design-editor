@@ -1,0 +1,16 @@
+id: DA-P06-08
+title: 患者の新規登録通知
+source: FR-DRAFT-P06-08
+pdfPage: 6
+location: 表3-1 1-2-3 医療機関
+excerpt: 各医療機関が予め指定するSMS通知受信用の電話番号
+disposition: mapped
+specifications:
+- SPEC-R27
+- SPEC-R28
+- SPEC-R29
+- SPEC-R43
+- SPEC-R44
+decisions: []
+interpretation: 通知対象の圏に属する医療機関の事前登録番号へ送る。
+review: DEC-40

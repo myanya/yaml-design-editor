@@ -1,0 +1,10 @@
+id: FR-DRAFT-P16-05
+title: 参照時の認証と制御
+source: SRC-02
+pdfPage: 16
+printedPage: '14'
+location: 表4-3 No.3 アクセス・利用制限
+disposition: adopt
+review: reviewed
+reason: 登録用のゲスト経路と参照の認証を区別。実行例の画面絞り込みだけでアクセス制御を満たさない。
+excerpt: 知識認証と端末による所有認証／権限ごとにアクセスできるデータが制御される

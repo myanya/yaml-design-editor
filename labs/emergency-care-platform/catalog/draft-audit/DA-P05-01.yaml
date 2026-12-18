@@ -1,0 +1,11 @@
+id: DA-P05-01
+title: 構築基盤と採用理由
+source: FR-DRAFT-P05-01
+pdfPage: 5
+location: 3(1) 第1・2段落
+excerpt: Salesforce／スクラッチ開発を極力排除／プロトタイプ
+disposition: record
+specifications: []
+decisions: []
+interpretation: 全国展開への拡張性・標準機能・試作と意見反映、政府機関での利用実績は当時の選定理由。将来の生成基盤を指定しない。
+review: DEC-40

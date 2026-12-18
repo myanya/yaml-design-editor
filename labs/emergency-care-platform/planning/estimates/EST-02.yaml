@@ -5,11 +5,11 @@ workPackage: WP-20-06
 covers:
 - WP-10-02
 scope: current
-asOf: '2026-12-14'
+asOf: '2026-12-18'
 initialLow: 10
 initialHigh: 18
-remainingLow: 10
-remainingHigh: 18
-basis: 既に分解した要求との照合を再利用し、章・表・図注・非機能の残条件と重複/欠落を点検。18ページ全部を未読とは数えない。
-uncertainty: 追加の末端仕様や資料間の矛盾が増える場合は上限側。
+remainingLow: 0
+remainingHigh: 0
+basis: 仕様書案18ページの72項目と全8資料87ページの初回照合を完了。WP-10-02の共有作業も含む。根拠はDEC-40。
+uncertainty: 新たに採用する資料の条項点検は別途見積もる。
 baseline: EST-BASE

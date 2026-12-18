@@ -1,0 +1,15 @@
+id: DA-P11-01
+title: 調整中の患者詳細例
+source: FR-DRAFT-P11-01
+pdfPage: 11
+location: 図3-4 左側
+excerpt: 搬送先調整中／出動場所／患者情報／救急隊情報
+disposition: mapped
+specifications:
+- SPEC-R104
+- SPEC-R105
+- SPEC-R106
+decisions:
+- DEC-01
+interpretation: 地図へのリンク・意識レベル・バイタル・所属・車両を表示。氏名と生年月日の条件は表3-1と照合する。
+review: DEC-40

@@ -1,0 +1,12 @@
+id: DA-P17-04
+title: 管理者の例外参照
+source: FR-DRAFT-P17-04
+pdfPage: 17
+location: 4(3) 最終文
+excerpt: システム管理者についても／システム不具合対応等のために必要不可欠な場合を除く
+disposition: mapped
+specifications:
+- SPEC-R25
+decisions: []
+interpretation: 通常は患者の個人情報を参照不可。例外の承認者・範囲・記録を別に確認する。
+review: DEC-40

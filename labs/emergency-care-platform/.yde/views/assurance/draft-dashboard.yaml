@@ -1,0 +1,17 @@
+id: draft-dashboard
+name: 仕様書案と全資料の取り込み点検
+kind: dashboard
+description: 章・表・図注と末端仕様の対応、資料間の未決事項を確認する。
+sections:
+- id: pending
+  label: 判断待ちと確認先
+  view: draft-decisions
+- id: draft
+  label: 仕様書案の原文と処置
+  view: draft-audits
+- id: matches
+  label: 受入条件・判定・差異
+  view: draft-matches
+- id: pages
+  label: 公開8資料のページ点検
+  view: published-pages

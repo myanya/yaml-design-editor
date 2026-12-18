@@ -1,0 +1,28 @@
+id: draft-decisions
+name: 資料照合後の判断待ちと確認先
+rows:
+  match:
+  - node:
+      entity: decision
+      bind: d
+  where:
+  - of: d
+    path: status
+    equals: proposed
+columns:
+- label: 確認事項
+  of: d
+  path: question
+- label: 現在の案
+  of: d
+  path: proposal
+- label: 理由
+  of: d
+  path: reason
+- label: 判断者
+  of: d
+  path: owner
+- label: 根拠
+  of: d
+  path: sources
+description: 案件内の未決の判断を一覧にする。外部基準4件の採用版は外部基準台帳で確認する。

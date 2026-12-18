@@ -1,0 +1,10 @@
+id: FR-DRAFT-P09-03
+title: 通知がなくても患者情報を確認
+source: SRC-02
+pdfPage: 9
+printedPage: '7'
+location: 図3-2 右下「搬送情報」注記
+disposition: adopt
+review: reviewed
+reason: 通知先の選定と調整中の閲覧対象を分ける。認証済みの参加機関で比較し、他院確定後・公開期限後の非表示を優先する。
+excerpt: 選択地域の実証参加医療機関に患者登録を予め通知します／実証参加医療機関は通知なしでも本システムから患者情報を確認できます

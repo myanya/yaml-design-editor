@@ -1,0 +1,13 @@
+id: DA-P16-02
+title: 監視・診断・修正
+source: FR-DRAFT-P16-02
+pdfPage: 16
+location: 表4-3 No.1 侵害対策
+excerpt: ネットワークオペレーションセンターとCSIRT／第三者からの脆弱性診断／セキュリティパッチ
+disposition: mapped
+specifications:
+- SPEC-R54
+- SPEC-R55
+decisions: []
+interpretation: 24時間365日の体制、定期診断、必要時の迅速な適用を別々に確認する。
+review: DEC-40

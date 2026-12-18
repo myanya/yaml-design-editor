@@ -1,0 +1,12 @@
+id: DA-P15-03
+title: 容量の試算
+source: FR-DRAFT-P15-03
+pdfPage: 15
+location: 4(2)(イ) データ量・脚注
+excerpt: 約9GB／約3MB／約3,000件
+disposition: mapped
+specifications:
+- SPEC-R53
+decisions: []
+interpretation: テキストと平均画像1枚で患者1件約3MB。2025年2月3日9時〜28日23時59分の想定搬送件数。実績や上限に置き換えない。
+review: DEC-40

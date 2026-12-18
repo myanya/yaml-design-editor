@@ -1,0 +1,16 @@
+id: DA-P09-03
+title: 通知がなくても患者情報を確認
+source: FR-DRAFT-P09-03
+pdfPage: 9
+location: 図3-2 右下「搬送情報」注記
+excerpt: 選択地域の実証参加医療機関に患者登録を予め通知します／実証参加医療機関は通知なしでも本システムから患者情報を確認できます
+disposition: mapped
+specifications:
+- SPEC-R27
+- SPEC-R109
+- SPEC-R14
+- SPEC-R15
+- SPEC-R21
+decisions: []
+interpretation: 通知先の選定と調整中の閲覧対象を分ける。認証済みの参加機関で比較し、他院確定後・公開期限後の非表示を優先する。
+review: DEC-40

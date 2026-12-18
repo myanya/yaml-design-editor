@@ -1,0 +1,54 @@
+id: draft-audit-result
+description: 資料照合の識別子・位置・対応・判定を取り出す。ダッシュボードの行を各検証の履歴に重複して保持しない。
+build:
+  raw:
+    errors:
+      $copy: errors
+    warnings:
+      $copy: warnings
+    schemaErrors:
+      $copy: schemaErrors
+    files:
+      $copy: files
+    missing:
+      $copy: missing
+    sections:
+      $each: sections
+      $build:
+        view:
+          $copy: view
+        label:
+          $copy: label
+  rows:
+    $each: rows
+    $build:
+      id:
+        $copy: id
+      values:
+        $entries:
+          $each: cells
+          $build:
+            $when:
+              path: column
+              oneOf:
+              - PDFページ
+              - 紙面ページ
+              - 出典箇所
+              - 取り込みの処置
+              - 照合項目
+              - 仕様
+              - 評価
+              - 判定
+              - 実行済み
+              - 確認状態
+              - 資料
+              - 判断者
+            $then:
+              key:
+                $copy: column
+              value:
+                $copy: value
+  ids:
+    $each: rows
+    $build:
+      $copy: id

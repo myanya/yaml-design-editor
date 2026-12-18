@@ -1,0 +1,10 @@
+id: FR-DRAFT-P16-06
+title: 保存と通信の暗号化
+source: SRC-02
+pdfPage: 16
+printedPage: '14'
+location: 表4-3 No.4 データ保護
+disposition: adopt
+review: reviewed
+reason: 実証時の方式を記録し、将来の採用構成・設定証跡と区別する。
+excerpt: ストレージ上で暗号化／TLS1.2 AES256

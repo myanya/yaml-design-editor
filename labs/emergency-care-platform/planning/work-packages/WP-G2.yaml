@@ -5,8 +5,8 @@ order: 2
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、25差異を管理。簡易ガイドの登録後訂正・回答の参照・利用不能時の運用など6仕様は未実行。専用画面・実端末・認証・SMS等の未接続と、運用や時間条件の判断待ちを分けている。 無操作24時間後の再認証（SPEC-R158）と救急隊の確定禁止（SPEC-R159）は未接続・未実行としてGAP-11/01へ追加した。
-nextAction: WP-40-06で新しい受入条件と既存モデルを再点検し、専用UI・外部接続・運用の未実現を差異で管理する。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行し、25差異を管理。簡易ガイドの登録後訂正・回答の参照・利用不能時の運用など6仕様は未実行。専用画面・実端末・認証・SMS等の未接続と、運用や時間条件の判断待ちを分けている。 無操作24時間後の再認証（SPEC-R158）と救急隊の確定禁止（SPEC-R159）は未接続・未実行としてGAP-11/01へ追加した。 出動場所の自動取得・通知先外からの閲覧の補足は未実行。
+nextAction: WP-40-06でSPEC-R17の手入力不要とSPEC-R109の通知先外閲覧を含め、未接続と代替の範囲をGAP-05・03に照合する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -15,6 +15,8 @@ evidence:
 - output/function-coverage.md
 - assurance/decisions/DEC-31.yaml
 - output/guide-audit.md
+- assurance/decisions/DEC-40.yaml
+- output/draft-audit.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

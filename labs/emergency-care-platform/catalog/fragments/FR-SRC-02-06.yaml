@@ -5,5 +5,6 @@ pdfPage: 6
 printedPage: '4'
 location: SRC-02 PDF 6ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: DEC-40でDA-P06-01からDA-P06-09までの9項目を照合。機能概要の番号体系、Webフォーム起動、患者属性と複数画像、隊・車両・通知先、一意な採番と初期状態、救急隊への登録完了通知、電話をかける・受ける、患者の新規登録通知、医療機関向けサイト起動。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

@@ -1,0 +1,10 @@
+id: FR-DRAFT-P06-09
+title: 医療機関向けサイト起動
+source: SRC-02
+pdfPage: 6
+printedPage: '4'
+location: 表3-1 1-2-4 医療機関
+disposition: adopt
+review: reviewed
+reason: 認証済みと未認証の入口を別紙4に照合する。
+excerpt: 二要素認証のログインを経たことでアクセスする

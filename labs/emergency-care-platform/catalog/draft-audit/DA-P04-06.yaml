@@ -1,0 +1,15 @@
+id: DA-P04-06
+title: 実搬送と確定登録
+source: FR-DRAFT-P04-06
+pdfPage: 4
+location: 2(2) 手順③
+excerpt: 患者を搬送する／対象患者の受入確定を登録する
+disposition: mapped
+specifications:
+- SPEC-R07
+- SPEC-R09
+- SPEC-R151
+decisions:
+- DEC-30
+interpretation: 本文の記載順のみで搬送開始の操作や厳密な順序を補わない。別紙2との引き継ぎ条件を確認する。
+review: DEC-40

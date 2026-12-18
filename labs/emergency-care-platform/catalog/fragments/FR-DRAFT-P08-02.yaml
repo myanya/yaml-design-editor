@@ -1,0 +1,10 @@
+id: FR-DRAFT-P08-02
+title: 確定時の更新
+source: SRC-02
+pdfPage: 8
+printedPage: '6'
+location: 表3-1 1-3-1 状態・搬送先
+disposition: adopt
+review: reviewed
+reason: 電話合意とサイト上の確定登録を区別し、状態と搬送先を同時に確認する。
+excerpt: 「搬送先確定」に更新する／受入確定を登録した医療機関を設定する

@@ -1,0 +1,21 @@
+id: DA-P12-02
+title: SMSの契機と概要の本文項目
+source: FR-DRAFT-P12-02
+pdfPage: 12
+location: 3(3) SMSの契機・本文
+excerpt: 患者情報レコードの登録や受入可否レコードの登録等をトリガー／患者番号・年代・性別・主訴等
+disposition: mapped
+specifications:
+- SPEC-R13
+- SPEC-R28
+- SPEC-R29
+- SPEC-R31
+- SPEC-R32
+- SPEC-R142
+- SPEC-R143
+- SPEC-R145
+- SPEC-R147
+decisions:
+- DEC-01
+interpretation: 概要の項目例を全イベントに共通化しない。別紙1の登録・回答・確定・取り下げごとの本文と宛先を照合する。
+review: DEC-40

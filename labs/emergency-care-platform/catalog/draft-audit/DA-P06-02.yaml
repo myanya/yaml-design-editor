@@ -1,0 +1,12 @@
+id: DA-P06-02
+title: Webフォーム起動
+source: FR-DRAFT-P06-02
+pdfPage: 6
+location: 表3-1 1-1-1 救急隊
+excerpt: 患者情報登録Webフォームにログイン無しでアクセスする
+disposition: mapped
+specifications:
+- SPEC-R136
+decisions: []
+interpretation: 登録用の入口に限定する。
+review: DEC-40

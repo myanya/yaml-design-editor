@@ -1,0 +1,12 @@
+id: DA-P16-03
+title: 統制環境に関する監査
+source: FR-DRAFT-P16-03
+pdfPage: 16
+location: 表4-3 No.1 監査
+excerpt: SOC／年二回公表される
+disposition: mapped
+specifications:
+- SPEC-R56
+decisions: []
+interpretation: 取得・保管・処理・転送、IT全般の統制、顧客データの可用性・機密保持・セキュリティの範囲を確認する。
+review: DEC-40

@@ -1,0 +1,10 @@
+id: FR-DRAFT-P05-03
+title: 入口別の認証
+source: SRC-02
+pdfPage: 5
+printedPage: '3'
+location: 図3-1 上部・左右の入口
+disposition: adopt
+review: reviewed
+reason: 別紙3と照合。救急隊登録、医療機関参照、管理者向けサイトの認証条件を個別に扱う。
+excerpt: ゲストユーザー／アカウント無し／ログイン無し／二要素認証ログイン

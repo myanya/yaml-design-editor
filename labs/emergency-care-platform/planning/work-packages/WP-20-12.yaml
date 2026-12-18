@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 冒頭・第1/2章1〜11ページの55項目を現行5・将来6・目的12・事業記録15・観察8・参考9へ整理。現行5項目を既存7仕様へ結び、期待効果・過去の日程・支援体制を充足・現在の期限・認可へ混ぜない一覧と検査を追加した。
-nextAction: WP-20-06で仕様書案の残る章・表・図注と取り込み漏れを点検する。未指定条件と外部基準の採用合意、評価の残課題も継続する。
+nextAction: 公開8資料の照合結果はDEC-40に集約した。WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
 evidence:
 - assurance/decisions/DEC-35.yaml
 - output/report-foundation.md

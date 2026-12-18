@@ -1,0 +1,14 @@
+id: DA-P07-04
+title: 受入可能登録
+source: FR-DRAFT-P07-04
+pdfPage: 7
+location: 表3-1 1-2-6
+excerpt: 「受入可」ボタン／“受入可”の受入可否レコードを登録する
+disposition: mapped
+specifications:
+- SPEC-R04
+- SPEC-R121
+- SPEC-R122
+decisions: []
+interpretation: 調整中の患者に可の回答を関連付ける。搬送先確定とは別。
+review: DEC-40

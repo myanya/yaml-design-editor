@@ -1,0 +1,62 @@
+id: draft-matches
+name: 仕様書案から受入条件・評価・差異を辿る
+rows:
+  match:
+  - node:
+      entity: draft-audit
+      bind: c
+  - edge:
+      relation: draft-specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  rowKey: s
+columns:
+- label: 照合項目
+  of: c
+  path: id
+- label: PDFページ
+  of: c
+  path: pdfPage
+- label: 原文・図の抜粋
+  of: c
+  path: excerpt
+- label: 処置
+  of: c
+  path: disposition
+- label: 出典箇所
+  of: c
+  path: source
+- label: 対応理由
+  of: c
+  path: interpretation
+- label: 関連判断
+  of: c
+  path: decisions
+- label: 仕様
+  of: s
+  path: id
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 出典
+  of: s
+  path: sources
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps

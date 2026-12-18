@@ -1,0 +1,10 @@
+id: FR-DRAFT-P15-04
+title: 同時アクセスと操作数の目安
+source: SRC-02
+pdfPage: 15
+printedPage: '13'
+location: 4(2)(ウ) 処理件数・脚注
+disposition: adopt
+review: reviewed
+reason: 35名と8名が同時に各10操作。時間幅・応答性能の保証値は示されていない。
+excerpt: 同時アクセス数は、最大43件／操作件数は、最大430件

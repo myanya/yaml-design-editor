@@ -1,0 +1,11 @@
+id: DA-P04-01
+title: 基本業務の三段階
+source: FR-DRAFT-P04-01
+pdfPage: 4
+location: 2(2) 冒頭
+excerpt: ①患者情報登録／②搬送先調整／③搬送
+disposition: context
+specifications: []
+decisions: []
+interpretation: 別紙2の更新・取り下げを含む各経路と照合。業務の段階とシステムの状態値を区別する。
+review: DEC-40

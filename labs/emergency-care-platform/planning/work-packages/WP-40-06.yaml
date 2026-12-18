@@ -6,8 +6,8 @@ order: 4006
 breakdown: defined
 status: in-progress
 owner: Codex
-summary: ER図の7つの管理データ単位を既存エンティティ、添付をファイル配列へ対応づけた。レコードタイプ・応対者・内部IDの代替と差異を明示。患者入力変更禁止は全編集経路の認可が未接続である。 無操作24時間後の再認証（SPEC-R158）と救急隊の確定禁止（SPEC-R159）は未接続・未実行としてGAP-11/01へ追加した。
-nextAction: 機能行の残条件と資料間の不一致を整理し、既存モデル・外部基盤・判断待ちを再点検する。
+summary: ER図の7つの管理データ単位を既存エンティティ、添付をファイル配列へ対応づけた。レコードタイプ・応対者・内部IDの代替と差異を明示。患者入力変更禁止は全編集経路の認可が未接続である。 無操作24時間後の再認証（SPEC-R158）と救急隊の確定禁止（SPEC-R159）は未接続・未実行としてGAP-11/01へ追加した。 出動場所の自動取得・通知先外からの閲覧の補足は未実行。
+nextAction: WP-40-06でSPEC-R17の手入力不要とSPEC-R109の通知先外閲覧を含め、未接続と代替の範囲をGAP-05・03に照合する。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
@@ -25,6 +25,8 @@ evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
 - output/er-mapping.md
+- assurance/decisions/DEC-40.yaml
+- output/draft-audit.md
 references:
 - GAP-03
 - GAP-06

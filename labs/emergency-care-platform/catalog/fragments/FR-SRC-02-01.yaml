@@ -2,8 +2,9 @@ id: FR-SRC-02-01
 title: SRC-02 PDF 1ページ
 source: SRC-02
 pdfPage: 1
-printedPage: '1'
+printedPage: 記載なし
 location: SRC-02 PDF 1ページ
 disposition: index
 review: reviewed
-reason: 表紙・目次。仕様書の版と章構成の確認。
+reason: DEC-40でDA-P01-01からDA-P01-01までの1項目を照合。資料の名称と版。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

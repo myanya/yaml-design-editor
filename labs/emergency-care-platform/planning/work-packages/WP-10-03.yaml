@@ -6,14 +6,24 @@ order: 1003
 breakdown: defined
 status: review
 owner: 依頼者・Codex
-summary: 基準版案と判断待ちを記録した。
-nextAction: DEC-01を含む採用基準と曖昧な条件をレビューする。
-evidence: []
+summary: 判断待ちの論点・提案・理由・確認先を案件全体から抽出し、図表の旧表記を変更記録と対応づけた。
+nextAction: 判断待ち一覧でDEC-01（年齢・救急隊）と未指定条件を確認し、合意した範囲と保留理由を記録する。
+evidence:
+- assurance/decisions/DEC-40.yaml
+- output/draft-audit.md
 references:
 - DEC-01
 - DEC-02
 - DEC-04
 - DEC-05
+- DEC-03
+- DEC-06
+- DEC-24
+- DEC-27
+- DEC-28
+- DEC-30
+- DEC-32
+- DEC-34
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 基準版と資料の不一致を確認する

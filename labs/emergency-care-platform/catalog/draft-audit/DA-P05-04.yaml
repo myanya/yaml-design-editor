@@ -1,0 +1,16 @@
+id: DA-P05-04
+title: 患者レコードの更新境界
+source: FR-DRAFT-P05-04
+pdfPage: 5
+location: 図3-1 中央・更新の注記
+excerpt: 更新は「受入確定」時のレコードのステータス変更を指し、救急隊が入力した情報の変更は行わない
+disposition: mapped
+specifications:
+- SPEC-R04
+- SPEC-R05
+- SPEC-R09
+- SPEC-R10
+- SPEC-R135
+decisions: []
+interpretation: 可否の参照・登録・更新とは別。別紙1・2に記載の取り下げを消さず、医療機関側の患者入力変更を認めない。
+review: DEC-40

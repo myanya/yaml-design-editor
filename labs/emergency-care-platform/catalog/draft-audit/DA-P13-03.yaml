@@ -1,0 +1,13 @@
+id: DA-P13-03
+title: 誤操作・入力誤りへの対応
+source: FR-DRAFT-P13-03
+pdfPage: 13
+location: 表4-1 No.3 前半
+excerpt: 「受入可」「受入不可」と「受入確定」／強調表示
+disposition: mapped
+specifications:
+- SPEC-R84
+- SPEC-R85
+decisions: []
+interpretation: 色・配置・タイミングの案内と、未入力欄を特定する表示が例示されている。
+review: DEC-40

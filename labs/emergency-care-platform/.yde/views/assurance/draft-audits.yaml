@@ -1,0 +1,42 @@
+id: draft-audits
+name: 仕様書案の章・表・図注の照合
+rows:
+  match:
+  - node:
+      entity: draft-audit
+      bind: x
+  - edge:
+      relation: draft-fragment
+  - node:
+      entity: source-fragment
+      bind: f
+  rowKey: x
+columns:
+- label: PDFページ
+  of: x
+  path: pdfPage
+- label: 紙面ページ
+  of: f
+  path: printedPage
+- label: 章・表・図・注記
+  of: x
+  path: location
+- label: 出典箇所
+  of: x
+  path: source
+- label: 原文・図の抜粋
+  of: x
+  path: excerpt
+- label: 取り込みの処置
+  of: x
+  path: disposition
+- label: 対応する末端仕様
+  of: x
+  path: specifications
+- label: 関連判断
+  of: x
+  path: decisions
+- label: 照合理由と留意点
+  of: x
+  path: interpretation
+description: 原文は旧表記を含む。対応ありは取り込み先を示し、充足は評価台帳で確認する。

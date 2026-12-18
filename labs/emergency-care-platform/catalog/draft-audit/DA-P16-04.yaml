@@ -1,0 +1,14 @@
+id: DA-P16-04
+title: 3種類の記録
+source: FR-DRAFT-P16-04
+pdfPage: 16
+location: 表4-3 No.2 不正監視・追跡
+excerpt: 過去6カ月間のログイン履歴／どのユーザーがいつ登録したか／操作者ID、操作内容、操作日時
+disposition: mapped
+specifications:
+- SPEC-R57
+- SPEC-R58
+- SPEC-R59
+decisions: []
+interpretation: ログイン履歴、データ登録記録、端末操作ログを区別する。6か月を他の保管期間へ転用しない。
+review: DEC-40

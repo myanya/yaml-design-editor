@@ -1,0 +1,13 @@
+id: DA-P18-05
+title: 参加者の切替と再開
+source: FR-DRAFT-P18-05
+pdfPage: 18
+location: 図4-1 計画停止中 下段・PF稼働再開
+excerpt: 架電のみによる搬送調整業務の実施／計画停止中である旨を知らせる画面／PF使用の有効化
+disposition: mapped
+specifications:
+- SPEC-R62
+- SPEC-R155
+decisions: []
+interpretation: 停止中画面を表示し、救急隊・医療機関は電話だけで調整。有効化後にPFを使う業務を再開する。
+review: DEC-40

@@ -1,0 +1,13 @@
+id: DA-P16-01
+title: 準拠対象と版の確認
+source: FR-DRAFT-P16-01
+pdfPage: 16
+location: 4(3) 冒頭 4文書
+excerpt: 政府機関等のサイバーセキュリティ対策のための統一基準群／厚生労働省情報セキュリティポリシー／医療情報システムの安全管理に関するガイドライン／医療情報を取り扱う情報システム・サービスの提供事業者における安全管理ガイドライン
+disposition: mapped
+specifications:
+- SPEC-R64
+decisions:
+- DEC-15
+interpretation: 実証時と後続環境の版・適用範囲は外部基準台帳へ。取得した候補を採用済みにしない。
+review: DEC-40

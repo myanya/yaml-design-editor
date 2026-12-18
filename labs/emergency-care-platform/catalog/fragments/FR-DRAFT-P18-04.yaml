@@ -1,0 +1,10 @@
+id: FR-DRAFT-P18-04
+title: 停止中の管理者処理
+source: SRC-02
+pdfPage: 18
+printedPage: '16'
+location: 図4-1 計画停止中 上段
+disposition: adopt
+review: reviewed
+reason: 利用を止め、保守・変更と動作確認を経てから有効化する。
+excerpt: PF使用の無効化／システムメンテナンスの完了確認、及び仕様変更／PFの動作確認

@@ -1,0 +1,10 @@
+id: FR-DRAFT-P02-01
+title: 章と別紙の索引
+source: SRC-02
+pdfPage: 2
+printedPage: 記載なし
+location: 目次・仕様書別紙
+disposition: reference
+review: reviewed
+reason: 本文の印刷1〜16ページと別紙1〜6（機能一覧・フロー・構成とER・遷移・ガイド・ポリシー）を区別する。
+excerpt: 本仕様書の位置づけ／業務仕様／機能仕様／非機能仕様

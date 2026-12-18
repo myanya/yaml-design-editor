@@ -1,0 +1,15 @@
+id: DA-P04-05
+title: 自主回答の位置づけ
+source: FR-DRAFT-P04-05
+pdfPage: 4
+location: 2(2) 手順② 他ユースケース・なお書き
+excerpt: 自主的に患者の受入可否を医療機関向けWebサイト上で回答する／参考情報として活用する
+disposition: mapped
+specifications:
+- SPEC-R04
+- SPEC-R08
+- SPEC-R13
+- SPEC-R154
+decisions: []
+interpretation: 全患者への回答は求めない。回答は架電先選定の参考。電話による照会が基本。
+review: DEC-40

@@ -5,5 +5,6 @@ pdfPage: 12
 printedPage: '10'
 location: SRC-02 PDF 12ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。 WP-40-05で関連箇所を照合し、FR-NF-52〜64に個別の根拠位置を追加した。ページ全体の全条件を分解済みとはしない。
+review: reviewed
+reason: DEC-40でDA-P12-01からDA-P12-04までの4項目を照合。実証時のSMS製品、SMSの契機と概要の本文項目、位置の取得と住所変換、出動場所の精度と手入力。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

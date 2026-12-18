@@ -1,0 +1,15 @@
+id: DA-P04-02
+title: QR読取と初期表示
+source: FR-DRAFT-P04-02
+pdfPage: 4
+location: 2(2) 手順① 前段
+excerpt: QRコードをスマートフォンで読み取り／ログイン無しで起動する
+disposition: mapped
+specifications:
+- SPEC-R137
+- SPEC-R148
+- SPEC-R40
+- SPEC-R136
+decisions: []
+interpretation: 車両のQRから救急隊情報を設定し、認証を求めず登録を開始する。
+review: DEC-40

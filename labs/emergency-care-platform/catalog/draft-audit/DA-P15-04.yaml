@@ -1,0 +1,12 @@
+id: DA-P15-04
+title: 同時アクセスと操作数の目安
+source: FR-DRAFT-P15-04
+pdfPage: 15
+location: 4(2)(ウ) 処理件数・脚注
+excerpt: 同時アクセス数は、最大43件／操作件数は、最大430件
+disposition: mapped
+specifications:
+- SPEC-R52
+decisions: []
+interpretation: 35名と8名が同時に各10操作。時間幅・応答性能の保証値は示されていない。
+review: DEC-40

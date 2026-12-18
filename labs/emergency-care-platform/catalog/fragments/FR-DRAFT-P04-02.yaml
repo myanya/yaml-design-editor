@@ -1,0 +1,10 @@
+id: FR-DRAFT-P04-02
+title: QR読取と初期表示
+source: SRC-02
+pdfPage: 4
+printedPage: '2'
+location: 2(2) 手順① 前段
+disposition: adopt
+review: reviewed
+reason: 車両のQRから救急隊情報を設定し、認証を求めず登録を開始する。
+excerpt: QRコードをスマートフォンで読み取り／ログイン無しで起動する

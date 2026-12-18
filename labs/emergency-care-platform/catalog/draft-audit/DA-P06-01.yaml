@@ -1,0 +1,11 @@
+id: DA-P06-01
+title: 機能概要の番号体系
+source: FR-DRAFT-P06-01
+pdfPage: 6
+location: 3(2)(ア) 表3-1 前文
+excerpt: 「No.」列の採番は、「仕様書別紙1 業務仕様・機能仕様一覧」の業務(L3) IDに準拠する
+disposition: context
+specifications: []
+decisions: []
+interpretation: 概要表の業務番号と別紙1の機能IDは粒度が違う。概要にない更新・取り下げや管理機能は別紙側で管理する。
+review: DEC-40

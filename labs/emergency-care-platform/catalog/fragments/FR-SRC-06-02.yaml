@@ -2,8 +2,9 @@ id: FR-SRC-06-02
 title: SRC-06 PDF 2ページ
 source: SRC-06
 pdfPage: 2
-printedPage: 未確認（PDFページで特定）
+printedPage: '2'
 location: SRC-06 PDF 2ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: ログイン状態・二要素・再設定、一覧3種と詳細、画像・回答・確定・取り下げ、共通のN印・ログアウト・検索・戻り・エラーの図注をDEC-17〜20と照合。
+notes: 画面・機能の対応は別紙1の識別子を基準にする。閲覧権限や操作の実行結果を図から推定しない。

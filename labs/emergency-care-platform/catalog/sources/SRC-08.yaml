@@ -8,6 +8,6 @@ sha256: f579149550e7782daa1b290be6297ab437116a7a4205d63896af4136d6b5e9de
 pages: 3
 kind: appendix
 publishedOn: '2025-04-14'
-reviewStatus: reviewing
+reviewStatus: reviewed
 use: 情報の利用目的・取扱い・保存と削除の要求を整理する。
-notes: 2025年1月14日更新の実証時ポリシー。3ページの本文・表と継続条項を照合し、SPEC-R24/R25/R71〜77とFR-PR-CONTEXTへ対応づけた。後続の運用条件と現行の適用基準の確認は残るため、レビュー中を維持する。
+notes: 2025年1月14日更新の実証時ポリシー。3ページの本文・表と継続条項を照合し、SPEC-R24/R25/R71〜77とFR-PR-CONTEXTへ対応づけた。後続の運用条件と現行の適用基準の確認は残る。 本文・表・継続条項をDEC-13で照合。 棚卸し済みは採用合意や運用確認を意味しない。

@@ -1,0 +1,10 @@
+id: FR-DRAFT-P06-07
+title: 電話をかける・受ける
+source: SRC-02
+pdfPage: 6
+printedPage: '4'
+location: 表3-1 1-2-1・1-2-2
+disposition: reference
+review: reviewed
+reason: 救急隊と医療機関の実業務。サイトの登録結果を通話実績にしない。
+excerpt: 架電／受電／PFのシステム処理を含まない業務のため、機能なし

@@ -1,0 +1,15 @@
+id: DA-P07-02
+title: 患者詳細と確定時の追加項目
+source: FR-DRAFT-P07-02
+pdfPage: 7
+location: 表3-1 1-2-5 詳細
+excerpt: 患者番号／ステータス／登録日時／氏名（※受入確定時のみ表示）／生年月日（※受入確定時のみ表示）／年代／性別／出動場所／主訴・その他既往歴等／バイタルサイン／消防本部/消防署／救急車車両番号
+disposition: mapped
+specifications:
+- SPEC-R104
+- SPEC-R105
+- SPEC-R14
+decisions:
+- DEC-01
+interpretation: 調整中は氏名と生年月日を表示せず、自院確定後に追加する。表示列と認可は別に確認する。
+review: DEC-40

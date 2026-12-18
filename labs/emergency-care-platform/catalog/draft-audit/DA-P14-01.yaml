@@ -1,0 +1,14 @@
+id: DA-P14-01
+title: 実演・動画・同席訓練
+source: FR-DRAFT-P14-01
+pdfPage: 14
+location: 表4-1 No.4 続き
+excerpt: デモ操作の実演／動画の公開／トレーニングの開催
+disposition: mapped
+specifications:
+- SPEC-R90
+- SPEC-R91
+- SPEC-R92
+decisions: []
+interpretation: 熟知した管理者による実演、随時参照可能な動画、管理者同席で利用者が操作し不明点を解消する訓練。前ページと同じ分類。
+review: DEC-40

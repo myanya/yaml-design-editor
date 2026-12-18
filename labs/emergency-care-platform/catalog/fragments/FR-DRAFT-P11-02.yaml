@@ -1,0 +1,10 @@
+id: FR-DRAFT-P11-02
+title: 可否・確定と画像・回答の表示例
+source: SRC-02
+pdfPage: 11
+printedPage: '9'
+location: 図3-4 右側
+disposition: adopt
+review: reviewed
+reason: 現在の対応状況と回答一覧の主体を分け、架電前の回答・電話確認後の確定を区別する。例の画像3枚・回答1件を上限にしない。
+excerpt: 受入可否未回答／受入可／受入不可／受入確定／画像（3）／受入可否（1）／すべて表示

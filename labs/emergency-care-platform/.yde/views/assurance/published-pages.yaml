@@ -1,0 +1,26 @@
+id: published-pages
+name: 公開8資料のページ別取り込み状況
+rows:
+  idPattern: FR-SRC-*
+  schemaIds:
+  - source-fragment
+columns:
+- label: 資料
+  schemaId: source-fragment
+  path: source
+- label: PDFページ
+  schemaId: source-fragment
+  path: pdfPage
+- label: 確認状態
+  schemaId: source-fragment
+  path: review
+- label: 資料箇所
+  schemaId: source-fragment
+  path: location
+- label: 方針
+  schemaId: source-fragment
+  path: disposition
+- label: 理由
+  schemaId: source-fragment
+  path: reason
+description: 対象は当初の公開PDFのみ。外部基準の版調査や資料の採用判断と分ける。

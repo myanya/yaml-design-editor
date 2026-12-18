@@ -1,0 +1,10 @@
+id: FR-DRAFT-P12-01
+title: 実証時のSMS製品
+source: SRC-02
+pdfPage: 12
+printedPage: '10'
+location: 3(3) 冒頭・SMSの導入
+disposition: reference
+review: reviewed
+reason: KDDI・Supership提供の製品を連携した記録。開発の容易さ、ISO27001・通信暗号化・約60自治体での導入は当時の評価理由。現在の契約や認証状態を推定しない。
+excerpt: KDDI Message Cast for Salesforce／AppExchange

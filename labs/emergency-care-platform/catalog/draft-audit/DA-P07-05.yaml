@@ -1,0 +1,14 @@
+id: DA-P07-05
+title: 受入不可登録
+source: FR-DRAFT-P07-05
+pdfPage: 7
+location: 表3-1 1-2-7
+excerpt: 「受入不可」ボタン／“受入不可”の受入可否レコードを登録する
+disposition: mapped
+specifications:
+- SPEC-R04
+- SPEC-R121
+- SPEC-R122
+decisions: []
+interpretation: 調整中の患者に不可の回答を関連付ける。
+review: DEC-40

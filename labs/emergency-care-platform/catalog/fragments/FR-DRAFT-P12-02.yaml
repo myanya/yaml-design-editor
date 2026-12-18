@@ -1,0 +1,10 @@
+id: FR-DRAFT-P12-02
+title: SMSの契機と概要の本文項目
+source: SRC-02
+pdfPage: 12
+printedPage: '10'
+location: 3(3) SMSの契機・本文
+disposition: adopt
+review: reviewed
+reason: 概要の項目例を全イベントに共通化しない。別紙1の登録・回答・確定・取り下げごとの本文と宛先を照合する。
+excerpt: 患者情報レコードの登録や受入可否レコードの登録等をトリガー／患者番号・年代・性別・主訴等

@@ -1,0 +1,13 @@
+id: DA-P13-04
+title: 処理前の注意と問題解決
+source: FR-DRAFT-P13-04
+pdfPage: 13
+location: 表4-1 No.3 後半
+excerpt: 重要な処理を行う前に注意喚起／エラーメッセージの表示
+disposition: mapped
+specifications:
+- SPEC-R86
+- SPEC-R87
+decisions: []
+interpretation: 事前確認と処理後のエラー説明を別々に確認する。
+review: DEC-40

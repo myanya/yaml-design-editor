@@ -1,0 +1,20 @@
+id: DA-P09-02
+title: 入力項目と省略部分
+source: FR-DRAFT-P09-02
+pdfPage: 9
+location: 図3-2 左・右の入力例
+excerpt: 生年月日（和暦/西暦）／画像候補をアップロードする／画像を追加するには①を再実行／消防本部/消防署／救急車車両番号／SMS受信用の実証端末電話番号／次へ
+disposition: mapped
+specifications:
+- SPEC-R34
+- SPEC-R38
+- SPEC-R40
+- SPEC-R93
+- SPEC-R95
+- SPEC-R97
+- SPEC-R138
+decisions:
+- DEC-01
+- DEC-05
+interpretation: 画像追加の反復、QR由来の表示、必須印と次への遷移を照合。性別の初期表示を全選択肢と解釈しない。
+review: DEC-40

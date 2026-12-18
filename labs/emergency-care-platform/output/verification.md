@@ -13,6 +13,7 @@
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-BUSINESS-CONTEXT 別紙1の列転記と業務説明の対応・判断待ち | 23 | 57業務行、54説明の受入条件への対応、1説明の一部対応・解釈待ち、電話2行の保持を検査する。新規2仕様は未充足1・保留1の未実行。構造検査は意味的網羅や仕様の充足の証明ではない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
+| TEST-DRAFT-AUDIT 仕様書案と公開8資料の取り込み監査 | 15 | 資料とページ、抜粋と処置、末端仕様・評価の組、受入条件の欠落と判断待ち、ダッシュボードと一覧の再生成を確認。意味の照合はDEC-40。実端末での閲覧・位置取得は未実施。 |
 | TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
 | TEST-FLOW-AUDIT 別紙2の処理・分岐・図注と実業務の接点 | 18 | 41監査項目の出典・位置・処置・末端仕様・判断、未実行の追加2仕様、一覧の再生成、対応の欠落・矛盾を検査する。構造検査は意味的網羅・実通話・実搬送を証明しない。 |
 | TEST-FUNCTION-COVERAGE 原機能行の条件照合と処置の整合 | 25 | 55機能行の130条件を、末端仕様対応122・分解照合待ち0・将来案4・背景4として管理する。追加12仕様の判定は未充足11・保留1、すべて未実行。条件の構造・対応の検査は全原文の網羅や実装の充足の証明ではない。 |
@@ -202,6 +203,21 @@
 | [CHECK-D-019 マスタ削除後も登録入口と他のマスタが残る](../assurance/tests/suites/dashboard.yaml) | view | 4 | — | — |
 | [CHECK-D-020 仕様・差異のダッシュボードも引き続き開ける](../assurance/tests/suites/dashboard.yaml) | view | 1 | — | — |
 | [CHECK-D-021 ダッシュボード経由の対象で操作した結果を検証する](../assurance/tests/suites/dashboard.yaml) | validate | 2 | — | — |
+| [CHECK-DA-001 仕様書案・出典・末端仕様・判定の整合](../assurance/tests/suites/draft-audit.yaml) | validate | 3 | — | — |
+| [CHECK-DA-002 8資料87ページに欠番・重複・資料の取り違え・所在確認のみのページがない](../assurance/tests/suites/draft-audit.yaml) | view | 2 | — | — |
+| [CHECK-DA-003 表紙・目次の紙面番号なしと本文の2ページ差、全72項目の処置を保存](../assurance/tests/suites/draft-audit.yaml) | view | 1 | — | — |
+| [CHECK-DA-004 全192対応を末端仕様と評価の組で照合し、補足した2仕様は未充足・未実行を維持](../assurance/tests/suites/draft-audit.yaml) | view | 3 | — | — |
+| [CHECK-DA-005 解釈待ちの検索条件・再起動・実搬送・復旧の判断へ辿れる](../assurance/tests/suites/draft-audit.yaml) | view | 4 | — | — |
+| [CHECK-DA-006 全資料のダッシュボードから判断・原文・判定・ページへ進める](../assurance/tests/suites/draft-audit.yaml) | view | 1 | — | — |
+| [CHECK-DA-007 同じ一覧を再生成し、旧表記・補足条件・報告と計画の区別を照合](../assurance/tests/suites/draft-audit.yaml) | report | 11 | — | — |
+| [CHECK-DA-008 本文への対応を外す誤りを検出](../assurance/tests/suites/draft-audit.yaml) | validate | 2 | — | — |
+| [CHECK-DA-009 実証記録に現在の仕様を混ぜる誤りを検出](../assurance/tests/suites/draft-audit.yaml) | validate | 2 | — | — |
+| [CHECK-DA-010 分解済みの親で末端仕様を代用する誤りを検出](../assurance/tests/suites/draft-audit.yaml) | validate | 2 | — | — |
+| [CHECK-DA-011 同一ページ内の別の図注に差し替える誤りを検出](../assurance/tests/suites/draft-audit.yaml) | validate | 2 | — | — |
+| [CHECK-DA-012 出典を別資料の同じページに取り違える誤りを検出](../assurance/tests/suites/draft-audit.yaml) | validate | 2 | — | — |
+| [CHECK-DA-013 評価単位から受入条件を落とす誤りを検出](../assurance/tests/suites/draft-audit.yaml) | validate | 2 | — | — |
+| [CHECK-DA-014 評価単位から出典を全て外す誤りを検出](../assurance/tests/suites/draft-audit.yaml) | validate | 2 | — | — |
+| [CHECK-DA-015 負例を復元して台帳と出典を再検証](../assurance/tests/suites/draft-audit.yaml) | validate | 3 | — | — |
 | [CHECK-ER-001 ER対応・原仕様・差異の構造と参照](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-ER-002 8データ単位と2つのレコードタイプ・添付の独立性](../assurance/tests/suites/er-mapping.yaml) | view | 4 | — | — |
 | [CHECK-ER-003 28代表項目の転記と7個の自動設定IDを保持](../assurance/tests/suites/er-mapping.yaml) | view | 2 | — | — |
@@ -565,7 +581,7 @@
 | [CHECK-TM-037 負例の復元後の検証](../assurance/tests/suites/time-control.yaml) | validate | 2 | — | — |
 | [CHECK-WE-001 具体作業と見積の参照・境界](../assurance/tests/suites/work-estimates.yaml) | validate | 3 | — | — |
 | [CHECK-WE-002 重複計上しない8行の見積と完了した作業の残量0](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
-| [CHECK-WE-003 当面3目標42〜78時間・次段階3〜5時間・検証待ち12〜20時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
+| [CHECK-WE-003 当面3目標32〜60時間・次段階3〜5時間・検証待ち10〜16時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
 | [CHECK-WE-004 進捗ダッシュボードから見積と前提へ辿れる](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
 | [CHECK-WE-005 見積YAMLから同じMarkdownを再生成](../assurance/tests/suites/work-estimates.yaml) | report | 8 | — | — |
 | [CHECK-WE-006 上限下限の逆転を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |
@@ -715,9 +731,9 @@
 
 - 確認する人: 医療機関利用者・画面設計担当
 - 実施前の合意: 対象端末・OS・ブラウザ・画面版・認証済みの所属医療機関を記録する。架空の患者・病院・回答を使用する。
-- 初期条件: 二患者・二医療機関で、未回答・受入可・受入不可・自院確定・他院確定を区別して準備する。患者番号と閲覧医療機関、登録日時を記録する。
-- 操作・確認手順: 医療機関サイトのホームとナビゲーションから、状態が搬送先調整中の患者一覧を開く。
-- 期待結果: 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。
+- 初期条件: 架空患者と認証済みの参加医療機関2院を準備する。選択した通知圏の内外に各1院を置く。登録時刻、通知記録、閲覧者と所属、回答の有無、確定先を記録する。
+- 操作・確認手順: 両院でホームとナビゲーションから公開期間内の同じ調整中患者を確認する。通知先の病院で確定し、他院の一覧と直接参照を確認する。期限到達後に再確認する。
+- 期待結果: 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。
 - 残す証跡: 選択した患者・閲覧医療機関・検索文字列・回答/確定の変更前後・表示文言・遷移先・更新時刻・画面記録を残す。実施日時と結果は別の実行記録に保存する。
 - 限界: 未実施の確認計画。台帳・参照・レポートの検証は実画面、定期更新、認証・認可、実際の業務操作の確認を意味しない。
 

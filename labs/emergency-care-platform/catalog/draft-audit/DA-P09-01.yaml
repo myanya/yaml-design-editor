@@ -1,0 +1,15 @@
+id: DA-P09-01
+title: スマートフォンの画面設計
+source: FR-DRAFT-P09-01
+pdfPage: 9
+location: 3(2)(イ) 前文・救急隊
+excerpt: 仕様書別紙4 画面遷移図／マニュアル等を参照しなくても直感的に操作が可能
+disposition: mapped
+specifications:
+- SPEC-R78
+- SPEC-R79
+- SPEC-R81
+- SPEC-R82
+decisions: []
+interpretation: スマートフォンでの操作と見やすさを表4-1で確認する。画像は一部を省略した例示。
+review: DEC-40

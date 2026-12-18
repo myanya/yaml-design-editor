@@ -1,0 +1,12 @@
+id: DA-P18-03
+title: 事前周知と認知
+source: FR-DRAFT-P18-03
+pdfPage: 18
+location: 図4-1 計画停止前・システム管理者と参加者
+excerpt: PF画面・メール等で5日前までを予定／計画停止期間・運用方法の認知
+disposition: mapped
+specifications:
+- SPEC-R62
+decisions: []
+interpretation: 管理者が周知し参加者が認知する。5日前は実証時の予定であり、後続運用の期限は別に定める。
+review: DEC-40

@@ -38,6 +38,7 @@ body: |
   | UX-412 | 外側の順序なし比較を入れ子の参照配列にも適用したと思い込む | 配列ごとの順序の意味と比較単位を明示 |
   | UX-413 | 質問・役割・複数回答・未掲載を同一視 | 原値と条件を保持し母数を補完しない |
   | UX-414 | 階層WPの共有作業と待ち時間の二重計上 | 主たる作業の工数だけを集計 |
+  | UX-415 | 再掲と補足の区別、確認計画の更新漏れ | 既存の評価単位へ条件の差分を統合 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -154,6 +155,24 @@ body: |
 
   完了条件の追加: 保存する値と参照する手順を対応づけ、必要な比較値・エラーを残した通常YAMLの射影を出せる。生の出力はハッシュ等の証跡と区別し、比較の期待値を自動で変更しない。
   現物: [効果測定の射影](../labs/emergency-care-platform/assurance/projections/report-effect-result.yaml)、[20手順の定義](../labs/emergency-care-platform/assurance/tests/suites/report-effect.yaml)。SDKは未実装。
+
+  仕様書案を点検した際には、通常の28スイートがすべて成功した後、検証器の負例の途中で待ち時間の上限に達した。負例1件で作業コピーを作り、初期検証、手順の検証、比較用の変換を別々に実行する。各CLIを180秒待てても、外側の240秒には全工程が収まらないことがある。
+
+  検証計画と中間記録の出力例（提案）
+
+  ```yaml
+  suiteStepsPassed: 548
+  probe: PROBE-01
+  expectedFailure: 期待値と一致しません
+  observed: timeout
+  completedProbes: 0
+  pendingProbes: 5
+  result: incomplete
+  ```
+
+  完了条件に追加することは、外側の待ち時間に含む操作とその上限を示し、タイムアウトを意図した負例の検出に数えないこと。原本・生成物・実行器・YDEの版と各手順のID・比較結果が一致した範囲だけ再利用し、残りを実行する。設定や入力が変われば再利用を見送る理由を表示する。全手順と全負例がそろうまで成功証跡を発行しない。
+
+  [検証対象の方針](../labs/emergency-care-platform/assurance/tests/policy.yaml)と[5件の負例](../labs/emergency-care-platform/assurance/tests/runner-probes.yaml)が実例。上のYAMLはSDKへの要望で、現行の証跡形式とは別に示した。
 
   #### 6. 汎用SDKと案件の部品を分ける（UX-390）
 
@@ -897,3 +916,33 @@ body: |
   診断したい例: 同じ具体作業への二重割当、工程への工数割当、上限と下限の逆転、完了後の残量、coversも集計、着手時を残量で上書き、待ち時間を納期の確約へ変換する。
   完了条件: 工数の主たる具体作業・共有先・対象範囲・基準日・根拠を通常YAMLへ出力し、YDEのビューとレポートから同じ合計を得る。実作業・自動検証待ち・確認待ちは別に保持し、関連付けだけで重複加算しない。追加範囲や採用判断に応じた再見積もりの前提も出力する。
   現物: [見積](../labs/emergency-care-platform/planning/estimates/EST-02.yaml)、[前提](../labs/emergency-care-platform/planning/estimate-baselines/EST-BASE.yaml)、[集計](../labs/emergency-care-platform/.yde/views/planning/work-estimate-summary.yaml)。
+
+  #### 30. 再掲と補足を区別して既存の受入条件へ反映する（UX-415）
+
+  別紙1の調整中一覧には対象の状態が書かれ、仕様書案の図3-2に「通知なしでも」閲覧できるという補足がある。図が再掲した一覧の要件をもう1件数えずに、補足した条件を確認計画へ反映したい。
+
+  提案API（未実装）
+
+  ```text
+  supplement(Spec("R109"), source=Fragment("DRAFT-P09-03"),
+             condition="通知の有無を分けて調整中の閲覧を確認",
+             review=Review("109"), cases=["通知先", "通知先外"])
+  ```
+
+  出力する通常YAMLの要部（既存項目と確認計画の他の欄を省略）
+
+  ```yaml
+  id: SPEC-R109
+  sources: [FR-F-1-2-5-1, FR-SCREEN-LISTS, FR-REPORT-P14-07, FR-DRAFT-P09-03]
+  acceptance: 認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。
+  ---
+  id: REVIEW-109
+  specification: SPEC-R109
+  initial: 選択した通知圏の内外に各1院を置く。
+  ```
+
+  診断例は、再実行での出典重複、原機能行への評価追加、受入条件だけ更新して確認計画が旧条件のままのケース。確認計画がないときは確認先と差異を示す。変更前の成功証跡を自動で新条件の充足根拠にしない。
+
+  完了条件は、再掲・補足・独立の要求を作成者が選択でき、旧出典・判定履歴を保持し、受入条件・確認計画・影響する証跡の差分を確認できること。同じ入力の再適用で件数を増やさない。
+
+  現物は[図注](../labs/emergency-care-platform/catalog/fragments/FR-DRAFT-P09-03.yaml)、[仕様](../labs/emergency-care-platform/catalog/specifications/SPEC-R109.yaml)、[確認計画](../labs/emergency-care-platform/assurance/reviews/REVIEW-109.yaml)。

@@ -1,0 +1,13 @@
+id: DA-P12-04
+title: 出動場所の精度と手入力
+source: FR-DRAFT-P12-04
+pdfPage: 12
+location: 3(3) Google Maps Platform 末尾
+excerpt: 手入力・修正することは不要／自動取得による誤差を許容した目安地点
+disposition: mapped
+specifications:
+- SPEC-R17
+- SPEC-R141
+decisions: []
+interpretation: 目安の住所で登録まで進めることを確認する。手修正不要を全ての修正の禁止に読み替えず、許容距離や失敗時処理を補わない。
+review: DEC-40

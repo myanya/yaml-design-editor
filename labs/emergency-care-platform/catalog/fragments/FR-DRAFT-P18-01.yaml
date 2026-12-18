@@ -1,0 +1,10 @@
+id: FR-DRAFT-P18-01
+title: 製品の定期停止
+source: SRC-02
+pdfPage: 18
+printedPage: '16'
+location: 4(4) 冒頭
+disposition: reference
+review: reviewed
+reason: 実証時の製品特性。24時間365日の搬送業務を踏まえ、PF停止期間と停止中の運用を計画・周知する根拠。
+excerpt: 年3回の大規模バージョンアップ／1回あたり最大5分間のサービス中断

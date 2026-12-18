@@ -1,0 +1,10 @@
+id: FR-DRAFT-P17-01
+title: 保管場所と端末管理
+source: SRC-02
+pdfPage: 17
+printedPage: '15'
+location: 表4-3 No.5 物理対策
+disposition: adopt
+review: reviewed
+reason: 国内保管、離席対策、盗難・紛失時の遠隔削除を区別する。
+excerpt: 国内大手IT企業二社の国内データセンター／パスコード必須設定や自動スクリーンロック／遠隔でのデータ削除

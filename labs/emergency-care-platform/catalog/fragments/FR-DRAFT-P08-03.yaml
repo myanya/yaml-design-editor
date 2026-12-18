@@ -1,0 +1,10 @@
+id: FR-DRAFT-P08-03
+title: 確定後の他院非表示
+source: SRC-02
+pdfPage: 8
+printedPage: '6'
+location: 表3-1 1-3-1 可視範囲
+disposition: adopt
+review: reviewed
+reason: 他院の直接参照とエラーも確認。取り下げ後の再表示と48時間の関係は別途判断する。
+excerpt: 受入確定を登録した医療機関のみに表示し、他医療機関には非表示とする

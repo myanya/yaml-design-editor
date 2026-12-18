@@ -1,0 +1,18 @@
+id: DA-P04-03
+title: 患者・画像・医療圏
+source: FR-DRAFT-P04-03
+pdfPage: 4
+location: 2(2) 手順① 後段
+excerpt: 氏名、生年月日、主訴等／必要に応じて写真／照会先の医療圏を選択する
+disposition: mapped
+specifications:
+- SPEC-R33
+- SPEC-R93
+- SPEC-R94
+- SPEC-R96
+- SPEC-R39
+- SPEC-R46
+- SPEC-R157
+decisions: []
+interpretation: 傷病部位・事故現場・心電図モニター・救急搬送票等は例示。画像登録と通知先の選択を分ける。
+review: DEC-40

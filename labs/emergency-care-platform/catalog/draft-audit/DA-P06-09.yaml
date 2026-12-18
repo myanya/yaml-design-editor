@@ -1,0 +1,13 @@
+id: DA-P06-09
+title: 医療機関向けサイト起動
+source: FR-DRAFT-P06-09
+pdfPage: 6
+location: 表3-1 1-2-4 医療機関
+excerpt: 二要素認証のログインを経たことでアクセスする
+disposition: mapped
+specifications:
+- SPEC-R21
+- SPEC-R128
+decisions: []
+interpretation: 認証済みと未認証の入口を別紙4に照合する。
+review: DEC-40

@@ -1,0 +1,15 @@
+id: DA-P03-04
+title: 医療機関の操作環境
+source: FR-DRAFT-P03-04
+pdfPage: 3
+location: 2(1) 医療機関
+excerpt: 情報の一覧表示が容易で持ち運びも可能なタブレット
+disposition: mapped
+specifications:
+- SPEC-R78
+- SPEC-R79
+- SPEC-R81
+- SPEC-R109
+decisions: []
+interpretation: 患者の状態と院内状況を踏まえた受入判断は医療機関が行う。習熟度の異なる利用者を想定する。
+review: DEC-40

@@ -5,5 +5,6 @@ pdfPage: 10
 printedPage: '8'
 location: SRC-02 PDF 10ページ
 disposition: adopt
-review: inventory
-reason: 章・図・注記の所在を確保。細目の受入条件への分解は未完了。
+review: reviewed
+reason: DEC-40でDA-P10-01からDA-P10-01までの1項目を照合。タブレットの一覧と検索。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

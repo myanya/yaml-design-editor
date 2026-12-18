@@ -1,0 +1,10 @@
+id: FR-DRAFT-P06-08
+title: 患者の新規登録通知
+source: SRC-02
+pdfPage: 6
+printedPage: '4'
+location: 表3-1 1-2-3 医療機関
+disposition: adopt
+review: reviewed
+reason: 通知対象の圏に属する医療機関の事前登録番号へ送る。
+excerpt: 各医療機関が予め指定するSMS通知受信用の電話番号

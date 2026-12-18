@@ -1,0 +1,15 @@
+id: DA-P07-03
+title: 患者別の画像・回答
+source: FR-DRAFT-P07-03
+pdfPage: 7
+location: 表3-1 1-2-5 詳細末尾
+excerpt: 患者に紐づく画像一覧／患者に紐づく受入可否回答一覧
+disposition: mapped
+specifications:
+- SPEC-R51
+- SPEC-R107
+- SPEC-R117
+- SPEC-R118
+decisions: []
+interpretation: 画像期限と紐づく回答の一覧を別に扱う。
+review: DEC-40

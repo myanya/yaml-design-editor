@@ -1,0 +1,14 @@
+id: DA-P13-01
+title: 画面構成の3条件
+source: FR-DRAFT-P13-01
+pdfPage: 13
+location: 4(1) 冒頭・表4-1 No.1
+excerpt: 簡潔で分かりやすい画面／十分な視認性／ピンチイン・ピンチアウト
+disposition: mapped
+specifications:
+- SPEC-R78
+- SPEC-R79
+- SPEC-R80
+decisions: []
+interpretation: 情報を絞った画面、文字の視認性、ブラウザ等での拡大縮小を利用者が確認する。
+review: DEC-40

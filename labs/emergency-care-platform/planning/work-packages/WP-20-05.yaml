@@ -7,7 +7,7 @@ breakdown: defined
 status: in-progress
 owner: Codex
 summary: 情報保護・非機能・運用の分解に加え、外部基準4件の版候補・取得範囲・適用判断を台帳化。9ファイルを保存し、全件の採用判断を確認待ちとした。提供事業者向け本文・省ポリシー本文と全条項の照合は残る。
-nextAction: 外部基準は各確認先と採用版・適用範囲を合意して追加取得へ進む。並行して画面・機能・運用の未分解条件を照合する。
+nextAction: 外部基準4件の候補と未取得範囲を確認し、適用版と精査範囲を担当者と決める。版と適用範囲の合意前は確認待ちを維持する。
 evidence:
 - assurance/decisions/DEC-12.yaml
 - catalog/specifications/SPEC-R52.yaml

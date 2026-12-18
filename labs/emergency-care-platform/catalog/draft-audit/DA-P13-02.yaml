@@ -1,0 +1,14 @@
+id: DA-P13-02
+title: 操作・指示の3条件
+source: FR-DRAFT-P13-02
+pdfPage: 13
+location: 表4-1 No.2
+excerpt: 最小限の操作／用語の使用／文字やボタンの色・サイズ
+disposition: mapped
+specifications:
+- SPEC-R81
+- SPEC-R82
+- SPEC-R83
+decisions: []
+interpretation: 手順数、意味の伝達、重要度の認識を区別する。
+review: DEC-40

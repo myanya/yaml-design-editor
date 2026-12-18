@@ -1,0 +1,10 @@
+id: FR-DRAFT-P17-04
+title: 管理者の例外参照
+source: SRC-02
+pdfPage: 17
+printedPage: '15'
+location: 4(3) 最終文
+disposition: adopt
+review: reviewed
+reason: 通常は患者の個人情報を参照不可。例外の承認者・範囲・記録を別に確認する。
+excerpt: システム管理者についても／システム不具合対応等のために必要不可欠な場合を除く

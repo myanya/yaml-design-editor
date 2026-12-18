@@ -8,6 +8,6 @@ sha256: 96720eec9acfd443fb7abff68caac84feaf252e82bfdebefd91e76556ad92cea
 pages: 2
 kind: appendix
 publishedOn: '2025-04-14'
-reviewStatus: reviewing
+reviewStatus: reviewed
 use: 画面と遷移を業務の操作へ対応づける。
-notes: 画面の再現性と業務上の意味の一致を別評価にする。
+notes: 画面の再現性と業務上の意味の一致を別評価にする。 全16画面・17契約と共通の遷移をDEC-17〜20・40で照合。 棚卸し済みは採用合意や運用確認を意味しない。

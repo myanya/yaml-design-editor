@@ -1,0 +1,10 @@
+id: FR-DRAFT-P12-03
+title: 位置の取得と住所変換
+source: SRC-02
+pdfPage: 12
+printedPage: '10'
+location: 3(3) Google Maps Platform
+disposition: adopt
+review: reviewed
+reason: 端末GPSの位置取得（別紙1では確認への遷移時）と登録処理内の住所変換を分ける。製品名は実証時の方式。
+excerpt: JavaScript／緯度経度情報を取得／Geocoding API／テキストの住所情報に変換

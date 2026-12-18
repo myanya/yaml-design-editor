@@ -1,0 +1,18 @@
+id: DA-P10-01
+title: タブレットの一覧と検索
+source: FR-DRAFT-P10-01
+pdfPage: 10
+location: 3(2)(イ) 医療機関・図3-3
+excerpt: 搬送先調整中の患者一覧／自院が受入確定した患者一覧／患者番号を検索
+disposition: mapped
+specifications:
+- SPEC-R109
+- SPEC-R110
+- SPEC-R112
+- SPEC-R114
+- SPEC-R116
+decisions:
+- DEC-01
+- DEC-27
+interpretation: 一覧の自院回答の空欄・受入可と年代・消防本部/消防署の例を別紙1と照合。表示例の行数は上限でない。
+review: DEC-40

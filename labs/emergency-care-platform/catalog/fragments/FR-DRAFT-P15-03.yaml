@@ -1,0 +1,10 @@
+id: FR-DRAFT-P15-03
+title: 容量の試算
+source: SRC-02
+pdfPage: 15
+printedPage: '13'
+location: 4(2)(イ) データ量・脚注
+disposition: adopt
+review: reviewed
+reason: テキストと平均画像1枚で患者1件約3MB。2025年2月3日9時〜28日23時59分の想定搬送件数。実績や上限に置き換えない。
+excerpt: 約9GB／約3MB／約3,000件

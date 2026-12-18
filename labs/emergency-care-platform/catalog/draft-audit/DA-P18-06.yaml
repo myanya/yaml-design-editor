@@ -1,0 +1,14 @@
+id: DA-P18-06
+title: 緊急停止と代替手順
+source: FR-DRAFT-P18-06
+pdfPage: 18
+location: 4(4) 末段 障害・不具合
+excerpt: PFの緊急停止を講じ／架電のみの搬送調整業務に切り替える
+disposition: mapped
+specifications:
+- SPEC-R63
+- SPEC-R155
+decisions:
+- DEC-32
+interpretation: サーバーダウンを含め継続困難な場合の方針。復旧後の照合や再開承認の条件は判断待ち。
+review: DEC-40

@@ -1,0 +1,10 @@
+id: FR-DRAFT-P13-01
+title: 画面構成の3条件
+source: SRC-02
+pdfPage: 13
+printedPage: '11'
+location: 4(1) 冒頭・表4-1 No.1
+disposition: adopt
+review: reviewed
+reason: 情報を絞った画面、文字の視認性、ブラウザ等での拡大縮小を利用者が確認する。
+excerpt: 簡潔で分かりやすい画面／十分な視認性／ピンチイン・ピンチアウト

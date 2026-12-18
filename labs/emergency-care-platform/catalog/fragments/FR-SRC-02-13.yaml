@@ -6,4 +6,5 @@ printedPage: '11'
 location: SRC-02 PDF 13ページ
 disposition: adopt
 review: reviewed
-reason: 表4-1と前文を本文・ページ描画で照合し、FR-UX-78〜92及びSPEC-R78〜92へ分解した。DEC-14。
+reason: DEC-40でDA-P13-01からDA-P13-05までの5項目を照合。画面構成の3条件、操作・指示の3条件、誤操作・入力誤りへの対応、処理前の注意と問題解決、ガイドと実証前の練習。
+notes: 個別の位置・抜粋・処置・対応先は仕様書案の照合台帳に記録。資料照合と採用版の合意・実装判定を区別する。

@@ -1,0 +1,14 @@
+id: DA-P05-03
+title: 入口別の認証
+source: FR-DRAFT-P05-03
+pdfPage: 5
+location: 図3-1 上部・左右の入口
+excerpt: ゲストユーザー／アカウント無し／ログイン無し／二要素認証ログイン
+disposition: mapped
+specifications:
+- SPEC-R136
+- SPEC-R21
+- SPEC-R65
+decisions: []
+interpretation: 別紙3と照合。救急隊登録、医療機関参照、管理者向けサイトの認証条件を個別に扱う。
+review: DEC-40

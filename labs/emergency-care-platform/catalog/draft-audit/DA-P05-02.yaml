@@ -1,0 +1,11 @@
+id: DA-P05-02
+title: ISMAPの注記
+source: FR-DRAFT-P05-02
+pdfPage: 5
+location: 3(1) ※1
+excerpt: 政府情報システムのためのセキュリティ評価制度／ISMAP
+disposition: context
+specifications: []
+decisions: []
+interpretation: 当時の制度説明と採用理由。表4-3の前に列挙された4文書とは別に保持し、現時点の登録状況を推定しない。
+review: DEC-40

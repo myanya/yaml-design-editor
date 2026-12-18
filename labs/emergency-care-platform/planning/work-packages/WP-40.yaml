@@ -21,10 +21,12 @@ kind: phase
 parent: WP-G2
 order: 40
 breakdown: provisional
-summary: 代表業務・ユーザー/QR保守・時間条件を実行できる。ER図の保持先と参照を追跡し、患者入力変更禁止を認可の差異へ追加した。業務モデル本体の変更と実認証の実装は行っていない。
-nextAction: WP-40-06で追加仕様と代替モデル・差異の対応を継続する。
+summary: 代表業務・ユーザー/QR保守・時間条件を実行できる。ER図の保持先と参照を追跡し、患者入力変更禁止を認可の差異へ追加した。業務モデル本体の変更と実認証の実装は行っていない。 出動場所の自動取得・通知先外からの閲覧の補足は未実行。
+nextAction: WP-40-06でSPEC-R17の手入力不要とSPEC-R109の通知先外閲覧を含め、未接続と代替の範囲をGAP-05・03に照合する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
 - output/er-mapping.md
+- assurance/decisions/DEC-40.yaml
+- output/draft-audit.md
 references: []

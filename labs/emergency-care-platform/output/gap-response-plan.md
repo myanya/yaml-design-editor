@@ -682,7 +682,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) | true | 患者詳細の出動場所にGoogleMapのハイパーリンクを設ける。出動場所はGPS由来の目安として扱う。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) | true | 患者詳細に紐づく登録済み画像をサムネイル表示し、押下すると画像拡大表示画面を開く。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R108](../catalog/specifications/SPEC-R108.yaml) | true | 患者に紐づく画像を、同一タブ内でページ遷移して拡大表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
-| [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | true | 医療機関サイトのホームとナビゲーションから、状態が搬送先調整中の患者一覧を開く。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | true | 医療機関サイトのホームとナビゲーションから、状態が搬送先調整中の患者一覧を開く。実証参加医療機関は、登録通知がなくても調整中の患者を確認できる。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | true | 調整中一覧に患者番号・登録日時・年齢・性別・主訴/その他既往歴等・救急隊・自院の受入可否回答を表示する。未回答の場合は一覧の回答欄を空欄とする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) | true | 調整中一覧を継続して開いている間、可能な限り最新の状態を表示するため定期的に自動リロードする。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) | true | ナビゲーションから自院が受入確定した患者一覧を開き、受入確定した医療機関が自院である患者を表示する。 | [GAP-03](../assurance/gaps/GAP-03.yaml) | 依頼者・後続設計担当 |
@@ -740,7 +740,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [SPEC-R16](../catalog/specifications/SPEC-R16.yaml) | true | 最初の画像のアップロードから10分が経過した後の次へ・登録操作ではフォーム再起動を求める。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R51](../catalog/specifications/SPEC-R51.yaml) | true | 画像は最初の画像がアップロードされてから10分間を有効期間とし、10分経過時点で非公開にする。 | [GAP-04](../assurance/gaps/GAP-04.yaml) | 依頼者・後続設計担当 |
 | [SPEC-R141](../catalog/specifications/SPEC-R141.yaml) | true | 患者情報入力画面から入力内容確認画面に遷移するときに端末GPSから位置情報を取得し、目安の出動場所として患者情報に記録する。 | [GAP-05](../assurance/gaps/GAP-05.yaml) | 依頼者・後続設計担当 |
-| [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | true | 位置情報を自動取得し目安の出動場所を記録する。 | [GAP-05](../assurance/gaps/GAP-05.yaml) | 依頼者・後続設計担当 |
+| [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | true | 位置情報を自動取得し目安の出動場所を記録する。救急隊の手入力・修正を必要とせず、自動取得の誤差を許容した目安地点として扱う。 | [GAP-05](../assurance/gaps/GAP-05.yaml) | 依頼者・後続設計担当 |
 | [SPEC-F-2-1-1-1](../catalog/specifications/SPEC-F-2-1-1-1.yaml) | false | 救急医療情報連携プラットフォーム上に医療機関レコードを保持する医療機関レコードは、以下の情報を保持し、システム管理者が登録する・医療機関名・メールアドレス・二次医療圏医療機関レコードに紐づけて、医療機関ユーザーをシステム管理者が登録する | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
 | [SPEC-F-2-1-2-1](../catalog/specifications/SPEC-F-2-1-2-1.yaml) | false | 医療機関レコードと医療機関ユーザーを、システム管理者が参照・更新・削除する | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |
 | [SPEC-F-2-2-1-1](../catalog/specifications/SPEC-F-2-2-1-1.yaml) | false | 救急医療情報連携プラットフォーム上に救急隊QRコードレコードを保持する救急隊QRコードレコードは、以下の情報を保持し、システム管理者が登録する・消防本部/消防署・救急車車両番号・QRコード画像 | [GAP-06](../assurance/gaps/GAP-06.yaml) | 依頼者・後続設計担当 |

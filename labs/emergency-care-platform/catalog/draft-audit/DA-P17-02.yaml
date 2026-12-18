@@ -1,0 +1,13 @@
+id: DA-P17-02
+title: データ保全と地域冗長化
+source: FR-DRAFT-P17-02
+pdfPage: 17
+location: 表4-3 No.6 障害対策（事業継続対応）
+excerpt: ミラーリング及び時間差スナップショット／レプリケーション／関東・関西間で完全に複製された冗長構成
+disposition: mapped
+specifications:
+- SPEC-R69
+- SPEC-R70
+decisions: []
+interpretation: センター内、複数センター間、広域災害時の対策を別に確認する。
+review: DEC-40

@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 報告書12〜19ページの74項目を現行3・目的13・事業記録43・参考15へ整理し、現行3項目を既存5仕様へ対応。地域条件・参考人口・参加実績と、過去の開始判定9行を現在の業務制約・充足・実行済みから分離した。
-nextAction: WP-20-06で仕様書案の残る章・表・図注と取り込み漏れを点検する。未指定条件と外部基準の採用合意、評価の残課題も継続する。
+nextAction: 公開8資料の照合結果はDEC-40に集約した。WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
 evidence:
 - assurance/decisions/DEC-36.yaml
 - output/report-preparation.md

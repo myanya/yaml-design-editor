@@ -1,0 +1,17 @@
+id: draft-relations
+kind: relations
+relations:
+- name: draft-specification
+  label: 仕様書案から末端仕様
+  inverseLabel: 仕様書案の照合
+  source:
+  - draft-audit
+  target:
+  - specification
+- name: draft-fragment
+  label: 仕様書案の根拠箇所
+  inverseLabel: 仕様書案の処置
+  source:
+  - draft-audit
+  target:
+  - source-fragment

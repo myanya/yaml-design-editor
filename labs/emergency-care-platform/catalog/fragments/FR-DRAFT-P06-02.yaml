@@ -1,0 +1,10 @@
+id: FR-DRAFT-P06-02
+title: Webフォーム起動
+source: SRC-02
+pdfPage: 6
+printedPage: '4'
+location: 表3-1 1-1-1 救急隊
+disposition: adopt
+review: reviewed
+reason: 登録用の入口に限定する。
+excerpt: 患者情報登録Webフォームにログイン無しでアクセスする

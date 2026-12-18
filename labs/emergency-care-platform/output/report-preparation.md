@@ -2,7 +2,7 @@
 
 YAML原本とYDEのビューから生成しています。直接編集しません。
 
-対象は第3章の章扉・3-1・3-2・3-3-1（PDF12〜19ページ）。74項目を現行3・目的13・事業記録43・参考15へ整理しました。[照合記録](../assurance/decisions/DEC-36.yaml)と[WP-20-13](../planning/work-packages/WP-20-13.yaml)に範囲を残しています。20〜22ページは[実証業務・端末条件](report-operation.md)として照合済み。23〜30ページは[効果測定・現地意見](report-effect.md)として照合済み。31〜42ページも[アンケート](report-survey.md)として照合済みです。仕様書案の残照合は継続中です。
+対象は第3章の章扉・3-1・3-2・3-3-1（PDF12〜19ページ）。74項目を現行3・目的13・事業記録43・参考15へ整理しました。[照合記録](../assurance/decisions/DEC-36.yaml)と[WP-20-13](../planning/work-packages/WP-20-13.yaml)に範囲を残しています。20〜22ページは[実証業務・端末条件](report-operation.md)として照合済み。23〜30ページは[効果測定・現地意見](report-effect.md)として照合済み。31〜42ページも[アンケート](report-survey.md)として照合済みです。[仕様書案の初回照合](draft-audit.md)も完了しました。
 
 現行3項目は既存5仕様に対応します。156判定（充足18・部分21・未充足90・保留12・未評価15）と39実行状態は変更せず、84件の人による確認計画は未実施のままです。新しい末端仕様は追加していません。
 
@@ -1508,7 +1508,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 |---|---|---|---|---|---|
 | [RA-P14-09](../catalog/report-audit/RA-P14-09.yaml) | [SPEC-R104](../catalog/specifications/SPEC-R104.yaml) | 調整中の詳細画面の各表示項目を原行と照合し、氏名と生年月日が出ないことを確認する。汎用フォームや直接参照の認可はSPEC-R14等と別に扱う。 | [AS-R104](../assurance/assessments/AS-R104.yaml) | 未充足 | false |
 | [RA-P14-09](../catalog/report-audit/RA-P14-09.yaml) | [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) | 自院確定後の詳細項目を照合する。他院による確定後の閲覧不可はSPEC-R14、48時間の条件はSPEC-R15で別評価する。 | [AS-R105](../assurance/assessments/AS-R105.yaml) | 未充足 | false |
-| [RA-P14-07](../catalog/report-audit/RA-P14-07.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 未充足 | false |
+| [RA-P14-07](../catalog/report-audit/RA-P14-07.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 未充足 | false |
 | [RA-P14-06](../catalog/report-audit/RA-P14-06.yaml) | [SPEC-R148](../catalog/specifications/SPEC-R148.yaml) | 試験用QRを実端末で読み取り、読取結果から患者情報登録フォームが開いて入力を開始できることを、QR・遷移先・端末の操作記録で確認する。URLを手入力して開くことやQR台帳の登録だけで代用しない。ログイン不要はSPEC-R136、プリセットはSPEC-R40と併せて確認する。 | [AS-R148](../assurance/assessments/AS-R148.yaml) | 未充足 | false |
 | [RA-P14-06](../catalog/report-audit/RA-P14-06.yaml) | [SPEC-R40](../catalog/specifications/SPEC-R40.yaml) | 選択した隊の車両を登録時に写す。実QR読取・画面の編集禁止まで確認する。 | [AS-R40](../assurance/assessments/AS-R40.yaml) | 部分充足 | true |
 

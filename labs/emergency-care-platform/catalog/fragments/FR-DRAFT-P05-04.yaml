@@ -1,0 +1,10 @@
+id: FR-DRAFT-P05-04
+title: 患者レコードの更新境界
+source: SRC-02
+pdfPage: 5
+printedPage: '3'
+location: 図3-1 中央・更新の注記
+disposition: adopt
+review: reviewed
+reason: 可否の参照・登録・更新とは別。別紙1・2に記載の取り下げを消さず、医療機関側の患者入力変更を認めない。
+excerpt: 更新は「受入確定」時のレコードのステータス変更を指し、救急隊が入力した情報の変更は行わない
