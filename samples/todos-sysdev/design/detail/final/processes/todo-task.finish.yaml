@@ -15,6 +15,13 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-todo-task.finish.id
+    name: id
+    entity: ENT-todo-task
+  - id: ARG-todo-task.finish.version
+    name: version
+    input: PRM-todo-task.finish.version
 service:
   class: TodoTaskService
   method: todoTaskFinish

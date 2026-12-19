@@ -4,7 +4,8 @@ id: process-design-steps
 name: "表: 処理フロー（読む列）"
 description: >-
   詳細設計の処理のステップを、実行する順に、No・処理（検索・親の検索・採番・チェック・登録・更新・削除）・テーブル・呼ぶメソッド・内容・実行する条件・エラー時で並べる。
-  呼ぶメソッドは「Mapper 名.メソッド名」で書き、テーブルは呼ぶメソッドのテーブルを読む。
+  :名前 は Service の引数（処理設計書の「Service の引数」の表の引数名）、t.カラム は最初に検索した行（処理の対象の行）のカラム。
+  Mapper のパラメータ名は書かない（テーブルアクセス設計書にある）。テーブルとメソッドは、呼ぶ Mapper のメソッドのものを読む。
   更新するカラムと値は、テーブルアクセス設計書のメソッドにある。チェックの判定式とメッセージは、チェックの表にある。
   処理を受け取ると、その処理のステップだけにする
 params: [process]
@@ -51,7 +52,7 @@ columns:
           with:
             g: { map: { extract: [ { path: step }, "^(read)$" ] }, using: { read: 主キー } }
             k: { path: key.param }
-        - format: "読んだ行の {k} で{g}"
+        - format: "主キー = t.{k} で{g}"
           with:
             g: { map: { extract: [ { path: step }, "^(read-owner)$" ] }, using: { read-owner: 親の行を 1 行取得する } }
             k: { path: key.self }
@@ -82,19 +83,19 @@ columns:
         - format: "1 行登録する（seq は {m} で取得した最大値 + 1）"
           with:
             m: { extract: [ { path: seq.call }, "^MTH-[^.]+\\.(.+)$" ] }
-        # 更新・削除: 条件のカラム = :パラメータ（すべて AND）
-        - format: "{i0} = :{p0} AND {i1} = :{p1} の行を{k}"
+        # 更新・削除: 条件のカラム = 値の出どころ（:引数 か、読んだ行 t のカラム。すべて AND）
+        - format: "{i0} = {p0} AND {i1} = {p1} の行を{k}"
           with:
             k: { map: { extract: [ { path: kind }, "^(update|delete)$" ] }, using: { update: 更新する, delete: 削除する } }
             i0: { path: "where[0].item" }
-            p0: { path: "where[0].param" }
+            p0: { first: [ { format: ":{x}", with: { x: { path: "where[0].value.param" } } }, { format: "t.{x}", with: { x: { path: "where[0].value.self" } } } ] }
             i1: { path: "where[1].item" }
-            p1: { path: "where[1].param" }
-        - format: "{i0} = :{p0} の行を{k}"
+            p1: { first: [ { format: ":{x}", with: { x: { path: "where[1].value.param" } } }, { format: "t.{x}", with: { x: { path: "where[1].value.self" } } } ] }
+        - format: "{i0} = {p0} の行を{k}"
           with:
             k: { map: { extract: [ { path: kind }, "^(update|delete)$" ] }, using: { update: 更新する, delete: 削除する } }
             i0: { path: "where[0].item" }
-            p0: { path: "where[0].param" }
+            p0: { first: [ { format: ":{x}", with: { x: { path: "where[0].value.param" } } }, { format: "t.{x}", with: { x: { path: "where[0].value.self" } } } ] }
         # 親の行のキーで明細をまとめて削除する（条件は、呼ぶメソッドの条件）
         - format: "{i} = :{p} の行をすべて{k}"
           with:

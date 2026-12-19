@@ -25,6 +25,16 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-add-todo-task.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-add-todo-task.title
+    name: title
+    input: PRM-add-todo-task.title
+  - id: ARG-add-todo-task.version
+    name: version
+    input: PRM-add-todo-task.version
 service:
   class: TodoService
   method: addTodoTask

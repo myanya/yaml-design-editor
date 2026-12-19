@@ -3,8 +3,9 @@
 id: process-design-checks
 name: "表: チェック（読む列）"
 description: >-
-  詳細設計の処理のステップのうちチェックを、実行する順に、No・チェック内容・対象の条件（すべて AND）・判定式・実装方式・タイミング・実行できる状態・確認メソッドでもチェック・メッセージで並べる。
-  判定式は、カラム名と :パラメータ（Service の入力）で SQL に近い形で書く（t・owner は、読んだ行・読んだ親の行）。
+  詳細設計の処理のステップのうちチェックを、実行する順に、No・チェック内容・チェックする行・対象の条件（すべて AND）・判定式・実装方式・タイミング・実行できる状態・確認メソッドでもチェック・メッセージで並べる。
+  判定式は、行の別名.カラムと :引数（Service の引数。処理設計書の「Service の引数」の表の引数名）で SQL に近い形で書く。
+  行の別名は、t が最初に検索した行（処理の対象の行）、owner が親の検索で読んだ親の行、new が書いた後の値の行（登録・更新する行を、書く前に計算したもの）。
   「対象の条件」に当たらない値は、チェックしないで通す。判定式が「対象の条件に当たれば違反」のチェックは、対象の条件そのものが違反になる値。
   確認メソッドでもチェックするものは、エラーを表示する入力のパラメータ名を書く。
   処理を受け取ると、その処理のチェックだけにする
@@ -32,24 +33,38 @@ columns:
           with:
             k: { via: precondition, path: source }
         - "状態チェック"
+  - label: チェックする行
+    value:
+      first:
+        - format: "new（書いた後の値。登録する {a} の要素）"
+          with:
+            a: { extract: [ { path: at }, "^([^\\[.]+)" ] }
+        - map: { path: checkMode }
+          using:
+            prospective: new（書いた後の値）
+            current: t（読んだ行）
+            state: t（読んだ行）
+            owner: owner（読んだ親の行）
+            count: "—（SQL で数える）"
+            cycle: "—（参照の先をたどる）"
   - label: 対象の条件（すべて AND）
     value:
       each: { path: rule.where }
       value:
         first:
-          - format: "{p} IS {g}"
+          - format: "new.{p} IS {g}"
             with:
               p: { path: path }
               g: { map: { path: exists }, using: { "true": NOT NULL, "false": "NULL" } }
-          - format: "{p} が{g}"
+          - format: "new.{p} が{g}"
             with:
               p: { path: path }
               g: { map: { path: empty }, using: { "true": 空 } }
-          - format: "{p} = '{v}'"
+          - format: "new.{p} = '{v}'"
             with:
               p: { path: path }
               v: { path: equals }
-          - format: "{p} <> '{v}'"
+          - format: "new.{p} <> '{v}'"
             with:
               p: { path: not.path }
               v: { path: not.equals }
@@ -60,11 +75,11 @@ columns:
         - each: { path: rule.check }
           value:
             first:
-              - format: "{a} >= {b}"
+              - format: "new.{a} >= new.{b}"
                 with:
                   a: { path: "gte[0].path" }
                   b: { path: "gte[1].path" }
-              - format: "{a} <> {b}"
+              - format: "new.{a} <> new.{b}"
                 with:
                   a: { path: "ne[0].path" }
                   b: { path: "ne[1].path" }

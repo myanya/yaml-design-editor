@@ -28,6 +28,16 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-delete-todo-task.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-delete-todo-task.row
+    name: row
+    input: PRM-delete-todo-task.row
+  - id: ARG-delete-todo-task.version
+    name: version
+    input: PRM-delete-todo-task.version
 service:
   class: TodoService
   method: deleteTodoTask

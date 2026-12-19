@@ -3,7 +3,7 @@ name: 処理設計書（マークダウン）
 description: >-
   文書ビュー「【詳細設計】処理設計書」（detail-review-process-sheet）と同じセクション・列を、処理 1 つにつき 1 ファイルのマークダウンにする。
   確認用のセクション（確認用: …）は出さない（読むための文書。確認はアプリで行う）。
-  表の値は、文書ビューと同じ部品のビュー（process-design-list・process-design-inputs・process-design-steps・process-design-checks）に、
+  表の値は、文書ビューと同じ部品のビュー（process-design-list・process-design-arguments・process-design-steps・process-design-checks）に、
   文書ビューの grid と同じ受け取る値（process）を $view の $params で渡して読む。
   列は部品のビューの列のままで、見出しも行のセルの列から読む（画面定義書と同じ規則 grid）。
   作り直しは scripts/design-docs.py（処理の一覧は、計画のレポート design-docs-outputs が処理のレコードから決める）
@@ -21,7 +21,7 @@ build:
         - $apply: section
           $with: { label: 概要, rows: { $view: process-design-list, $params: { process: $process } } }
         - $apply: section
-          $with: { label: 入力パラメータ, rows: { $view: process-design-inputs, $params: { process: $process } } }
+          $with: { label: Service の引数, rows: { $view: process-design-arguments, $params: { process: $process } } }
         - $apply: section
           $with: { label: 処理フロー, rows: { $view: process-design-steps, $params: { process: $process } } }
         - $apply: section

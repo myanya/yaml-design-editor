@@ -7,15 +7,15 @@ idPattern: "PRC-*"
 schemaId: detail-process
 description: >-
   処理 1 つについて、概要（Service クラス・メソッド・引数・確認メソッド・生成元・トランザクション）と、
-  入力パラメータ（パラメータ名・名称・型）と、処理フロー（1 トランザクションの中のステップを、処理・テーブル・Mapper のメソッド・内容で）と、
-  チェック（判定式・実装方式・タイミング・メッセージ）を 1 枚で読む。
+  Service の引数（引数名・名称・基本設計の入力パラメータ・型）と、処理フロー（1 トランザクションの中のステップを、処理・テーブル・Mapper のメソッド・内容で）と、
+  チェック（チェックする行・判定式・実装方式・タイミング・メッセージ）を 1 枚で読む。処理フローとチェックの :名前 は、Service の引数の引数名。
   ステップの種類のコードと参照先の ID は、確認用の章に置く。
   ファイルは持たず、詳細設計の処理のレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
 sections:
   - label: 概要
     grid: { view: process-design-list, params: { process: { path: id } } }
-  - label: 入力パラメータ
-    grid: { view: process-design-inputs, params: { process: { path: id } } }
+  - label: Service の引数
+    grid: { view: process-design-arguments, params: { process: { path: id } } }
   - label: 処理フロー
     grid: { view: process-design-steps, params: { process: { path: id } } }
   - label: チェック

@@ -23,6 +23,16 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-cancel-todo.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-cancel-todo.reason
+    name: reason
+    input: PRM-cancel-todo.reason
+  - id: ARG-cancel-todo.version
+    name: version
+    input: PRM-cancel-todo.version
 service:
   class: TodoService
   method: cancelTodo

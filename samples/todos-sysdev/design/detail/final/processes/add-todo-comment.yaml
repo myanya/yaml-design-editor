@@ -30,6 +30,19 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-add-todo-comment.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-add-todo-comment.date
+    name: date
+    input: PRM-add-todo-comment.date
+  - id: ARG-add-todo-comment.body
+    name: body
+    input: PRM-add-todo-comment.body
+  - id: ARG-add-todo-comment.version
+    name: version
+    input: PRM-add-todo-comment.version
 service:
   class: TodoService
   method: addTodoComment

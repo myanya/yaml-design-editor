@@ -15,6 +15,13 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-start-todo.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-start-todo.version
+    name: version
+    input: PRM-start-todo.version
 service:
   class: TodoService
   method: startTodo

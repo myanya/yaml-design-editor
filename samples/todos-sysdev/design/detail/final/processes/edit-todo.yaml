@@ -156,6 +156,40 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-edit-todo.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-edit-todo.title
+    name: title
+    input: PRM-edit-todo.title
+  - id: ARG-edit-todo.summary
+    name: summary
+    input: PRM-edit-todo.summary
+  - id: ARG-edit-todo.category
+    name: category
+    input: PRM-edit-todo.category
+  - id: ARG-edit-todo.tags
+    name: tags
+    input: PRM-edit-todo.tags
+  - id: ARG-edit-todo.createdOn
+    name: createdOn
+    input: PRM-edit-todo.created_on
+  - id: ARG-edit-todo.dueOn
+    name: dueOn
+    input: PRM-edit-todo.due_on
+  - id: ARG-edit-todo.details
+    name: details
+    input: PRM-edit-todo.details
+  - id: ARG-edit-todo.result
+    name: result
+    input: PRM-edit-todo.result
+  - id: ARG-edit-todo.clear
+    name: clear
+    input: PRM-edit-todo.clear
+  - id: ARG-edit-todo.version
+    name: version
+    input: PRM-edit-todo.version
 service:
   class: TodoService
   method: editTodo

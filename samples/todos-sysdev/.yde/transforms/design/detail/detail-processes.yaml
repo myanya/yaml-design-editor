@@ -2,7 +2,7 @@ id: detail-processes
 name: 詳細設計項目一覧（処理フロー）
 description: >-
   具体システムモデルの「処理フロー」を、ID 付きレコードで作る（ADR-0042）。操作 1 つを 1 ファイルにし、処理（PRC-。Service のメソッド 1 つ）と
-  ステップ（STP-）に設計 ID を振る。ステップは、呼ぶ Mapper のメソッド（MTH-）・事前条件（PRE-）・制約（RUL-）・メッセージ（MSG-）・
+  Service の引数（ARG-）とステップ（STP-）に設計 ID を振る。ステップは、呼ぶ Mapper のメソッド（MTH-）・事前条件（PRE-）・制約（RUL-）・メッセージ（MSG-）・
   エンティティ（ENT-）・状態の定数（ENC-）を ID で参照する（名前とメッセージのテキストはコピーしない）。
   入力は、基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルアクセス・状態の型）だけで、
   業務モデル・中間ファイル（参照解決済みの操作）・名前のマッピングテーブルは読まない。
@@ -67,6 +67,20 @@ build:
           # Service が受け取る入力パラメータの定義（基本設計の操作の入力を、参照先を解決して渡す。次の段の Service の入力のプログラム設計が読む）
           inputs:
             $copy: params
+          # Service の引数（service.arguments と同じ並び）に ID（ARG-操作.引数名）を振り、何から渡るかを ID で参照する。
+          # 対象の ID（id）は受け手のエンティティ（ENT-）を、ほかは基本設計の入力パラメータ（PRM-）を参照する。処理設計書が読む
+          parameters:
+            $concat:
+              - $when:
+                  - path: target.entity
+                    exists: true
+                $then:
+                  - id:
+                      $format: ARG-{id}.id
+                    name: id
+                    entity:
+                      $copy: receiver
+              - $copy: paramRefs
           service:
             class:
               $format: '{name}Service'
@@ -555,6 +569,28 @@ rules:
       params:
         $each: inputs
         $apply: flat
+      # Service の引数（処理設計書が読む）の材料: 受け手のエンティティ（対象の ID の引数が参照する）と、入力パラメータの ID と引数名
+      receiver:
+        $copy: receiver
+      paramRefs:
+        $each: inputs
+        $build:
+          id:
+            $format: ARG-{op}.{n}
+            $with:
+              op:
+                $copy: source
+                $of: act
+              'n':
+                $case:
+                  $copy: key
+                $as: camel
+          name:
+            $case:
+              $copy: key
+            $as: camel
+          input:
+            $copy: id
       # 人が入れる入力: 配列のインデックス（行が渡す値）と、画面が引き継ぐ入力（carried）を除いたもの
       inputParams:
         $each: inputs

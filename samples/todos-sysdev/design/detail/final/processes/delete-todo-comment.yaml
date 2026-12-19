@@ -28,6 +28,16 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-delete-todo-comment.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-delete-todo-comment.row
+    name: row
+    input: PRM-delete-todo-comment.row
+  - id: ARG-delete-todo-comment.version
+    name: version
+    input: PRM-delete-todo-comment.version
 service:
   class: TodoService
   method: deleteTodoComment

@@ -9,12 +9,13 @@
 |---|---|---|---|---|---|---|---|---|
 | PRC-delete-todo-comment | コメントを削除する | TodoService | deleteTodoComment | id, row, version |  | アクション「コメントを削除する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 5 |
 
-## 入力パラメータ
+## Service の引数
 
-| ID | パラメータ名 | 名称 | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
-|---|---|---|---|---|---|---|---|---|
-| PRM-delete-todo-comment.row | row | コメントの番号 | int | int | 必須 |  |  |  |
-| PRM-delete-todo-comment.version | version | 版 | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+|---|---|---|---|---|---|---|---|---|---|
+| ARG-delete-todo-comment.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
+| ARG-delete-todo-comment.row | row | コメントの番号 | row | int | int | 必須 |  |  |  |
+| ARG-delete-todo-comment.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
 
 ## 処理フロー
 
@@ -28,7 +29,7 @@
 
 ## チェック
 
-| ID | No | チェック内容 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
-|---|---|---|---|---|---|---|---|---|---|
-| STP-delete-todo-comment.02 | 02 | 前提条件「version-unchanged」 |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
-| STP-delete-todo-comment.03 | 03 | 制約「更新日は作成日以降であること」 |  | updated_on >= created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| STP-delete-todo-comment.02 | 02 | 前提条件「version-unchanged」 | t（読んだ行） |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| STP-delete-todo-comment.03 | 03 | 制約「更新日は作成日以降であること」 | new（書いた後の値） |  | new.updated_on >= new.created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |

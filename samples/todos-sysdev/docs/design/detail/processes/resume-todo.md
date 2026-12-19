@@ -9,13 +9,14 @@
 |---|---|---|---|---|---|---|---|---|
 | PRC-resume-todo | TODOを再開する | TodoService | resumeTodo | id, date, note, version |  | アクション「TODOを再開する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 7 |
 
-## 入力パラメータ
+## Service の引数
 
-| ID | パラメータ名 | 名称 | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
-|---|---|---|---|---|---|---|---|---|
-| PRM-resume-todo.date | date | 再開日 | 年月日 | date | 必須 |  |  |  |
-| PRM-resume-todo.note | note | メモ | 文章 | string |  |  |  |  |
-| PRM-resume-todo.version | version | 版 | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+|---|---|---|---|---|---|---|---|---|---|
+| ARG-resume-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
+| ARG-resume-todo.date | date | 再開日 | date | 年月日 | date | 必須 |  |  |  |
+| ARG-resume-todo.note | note | メモ | note | 文章 | string |  |  |  |  |
+| ARG-resume-todo.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
 
 ## 処理フロー
 
@@ -31,9 +32,9 @@
 
 ## チェック
 
-| ID | No | チェック内容 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
-|---|---|---|---|---|---|---|---|---|---|
-| STP-resume-todo.02 | 02 | 状態チェック |  | t.status が実行できる状態のどれか | Java（読んだ行の状態） | 書く前 | 中断 |  | 「{id}」は「{state}」なので、「TODOを再開する」はできません（できるのは「中断」のとき） |
-| STP-resume-todo.03 | 03 | 前提条件「version-unchanged」 |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
-| STP-resume-todo.04 | 04 | 制約「更新日は作成日以降であること」 |  | updated_on >= created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
-| STP-resume-todo.05 | 05 | 制約「完了以外のTODOには完了日を残さないこと」 | status <> 'CLOSED', completed_on IS NOT NULL | 対象の条件に当たれば違反 | Java（書いた後の値） | 書く前 |  |  | 完了していない TODO「{id}」に完了日が残っています |
+| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| STP-resume-todo.02 | 02 | 状態チェック | t（読んだ行） |  | t.status が実行できる状態のどれか | Java（読んだ行の状態） | 書く前 | 中断 |  | 「{id}」は「{state}」なので、「TODOを再開する」はできません（できるのは「中断」のとき） |
+| STP-resume-todo.03 | 03 | 前提条件「version-unchanged」 | t（読んだ行） |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| STP-resume-todo.04 | 04 | 制約「更新日は作成日以降であること」 | new（書いた後の値） |  | new.updated_on >= new.created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| STP-resume-todo.05 | 05 | 制約「完了以外のTODOには完了日を残さないこと」 | new（書いた後の値） | new.status <> 'CLOSED', new.completed_on IS NOT NULL | 対象の条件に当たれば違反 | Java（書いた後の値） | 書く前 |  |  | 完了していない TODO「{id}」に完了日が残っています |

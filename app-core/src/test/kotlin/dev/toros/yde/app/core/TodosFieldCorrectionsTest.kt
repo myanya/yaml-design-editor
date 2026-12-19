@@ -1489,8 +1489,9 @@ class TodosFieldCorrectionsTest {
         val screen = text("design/detail/final/screen-designs/operations/set-pick.yaml")
         assertTrue(Regex("""item: level\n +label: 水準\n +control: select\n +required: true\n +$values""").containsMatchIn(screen), screen)
         assertTrue(Regex("""- item: level\n +label: 水準\n +$labels""").containsMatchIn(screen), screen)
+        // 処理フローの入力パラメータ（inputs の後ろは、Service の引数 parameters）
         val process = text("design/detail/final/processes/set-pick.yaml")
-        assertTrue(Regex("""- key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +${values}service:""").containsMatchIn(process), process)
+        assertTrue(Regex("""- key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +${values}parameters:""").containsMatchIn(process), process)
         val programs = text("design/program/final/application-service-programs.yaml")
         assertTrue(Regex("""key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +$values""").containsMatchIn(programs))
         val web = text("design/program/final/application-web.yaml")

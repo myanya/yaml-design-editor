@@ -9,17 +9,17 @@
 |---|---|---|---|---|---|---|---|---|
 | PRC-register-todo | TODOを登録する | TodoService | registerTodo | title, summary, category, tags, follows, due, details | checkRegisterTodo | アクション「TODOを登録する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 8 |
 
-## 入力パラメータ
+## Service の引数
 
-| ID | パラメータ名 | 名称 | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
-|---|---|---|---|---|---|---|---|---|
-| PRM-register-todo.title | title | タイトル | 一行の文 | string | 必須 | 100 |  |  |
-| PRM-register-todo.summary | summary | 概要 | 一行の文 | string | 必須 | 100 |  |  |
-| PRM-register-todo.category | category | カテゴリ | カテゴリ参照 | ref |  |  | カテゴリ |  |
-| PRM-register-todo.tags | tags | タグ | タグ参照 の配列 | array |  |  | タグ |  |
-| PRM-register-todo.follows | follows | 元のTODO | TODO参照 | ref |  |  | TODO |  |
-| PRM-register-todo.due | due | 期限 | 年月日 | date |  |  |  |  |
-| PRM-register-todo.details | details | 詳細 | 文章 | string |  |  |  |  |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+|---|---|---|---|---|---|---|---|---|---|
+| ARG-register-todo.title | title | タイトル | title | 一行の文 | string | 必須 | 100 |  |  |
+| ARG-register-todo.summary | summary | 概要 | summary | 一行の文 | string | 必須 | 100 |  |  |
+| ARG-register-todo.category | category | カテゴリ | category | カテゴリ参照 | ref |  |  | カテゴリ |  |
+| ARG-register-todo.tags | tags | タグ | tags | タグ参照 の配列 | array |  |  | タグ |  |
+| ARG-register-todo.follows | follows | 元のTODO | follows | TODO参照 | ref |  |  | TODO |  |
+| ARG-register-todo.due | due | 期限 | due | 年月日 | date |  |  |  |  |
+| ARG-register-todo.details | details | 詳細 | details | 文章 | string |  |  |  |  |
 
 ## 処理フロー
 
@@ -36,9 +36,9 @@
 
 ## チェック
 
-| ID | No | チェック内容 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
-|---|---|---|---|---|---|---|---|---|---|
-| STP-register-todo.02 | 02 | 制約「期限は作成日以降であること」 | due_on IS NOT NULL | due_on >= created_on | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: due） | TODO「{id}」の期限（{left}）が、作成日（{right}）より前です |
-| STP-register-todo.03 | 03 | 制約「更新日は作成日以降であること」 |  | updated_on >= created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
-| STP-register-todo.04 | 04 | 制約「元のTODOは自分以外であること」 | follows IS NOT NULL | follows <> id | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: follows） | TODO「{id}」の元のTODOに、自分自身は選べません |
-| STP-register-todo.05 | 05 | 制約「「元のTODO」をたどって、元の要素に戻らないこと（循環しない）」 |  | 書く参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（作る操作は作る要素）に戻れば拒否する | Java（参照の先をたどる） | 書く前 |  | する（エラーを表示する入力: follows） | 「元のTODO」をたどると、自分（{id}）に戻ります（循環はできません） |
+| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| STP-register-todo.02 | 02 | 制約「期限は作成日以降であること」 | new（書いた後の値） | new.due_on IS NOT NULL | new.due_on >= new.created_on | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: due） | TODO「{id}」の期限（{left}）が、作成日（{right}）より前です |
+| STP-register-todo.03 | 03 | 制約「更新日は作成日以降であること」 | new（書いた後の値） |  | new.updated_on >= new.created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| STP-register-todo.04 | 04 | 制約「元のTODOは自分以外であること」 | new（書いた後の値） | new.follows IS NOT NULL | new.follows <> new.id | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: follows） | TODO「{id}」の元のTODOに、自分自身は選べません |
+| STP-register-todo.05 | 05 | 制約「「元のTODO」をたどって、元の要素に戻らないこと（循環しない）」 | —（参照の先をたどる） |  | 書く参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（作る操作は作る要素）に戻れば拒否する | Java（参照の先をたどる） | 書く前 |  | する（エラーを表示する入力: follows） | 「元のTODO」をたどると、自分（{id}）に戻ります（循環はできません） |

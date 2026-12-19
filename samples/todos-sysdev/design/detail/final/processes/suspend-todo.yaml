@@ -36,6 +36,22 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-suspend-todo.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-suspend-todo.date
+    name: date
+    input: PRM-suspend-todo.date
+  - id: ARG-suspend-todo.reason
+    name: reason
+    input: PRM-suspend-todo.reason
+  - id: ARG-suspend-todo.resumeOn
+    name: resumeOn
+    input: PRM-suspend-todo.resume_on
+  - id: ARG-suspend-todo.version
+    name: version
+    input: PRM-suspend-todo.version
 service:
   class: TodoService
   method: suspendTodo

@@ -14,6 +14,10 @@ inputs:
     pattern: ^[^\r\n]*$
     overrides:
       minLength: 1
+parameters:
+  - id: ARG-add-tag.name
+    name: name
+    input: PRM-add-tag.name
 service:
   class: TagService
   method: addTag

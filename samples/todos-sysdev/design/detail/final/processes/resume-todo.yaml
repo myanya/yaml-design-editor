@@ -27,6 +27,19 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-resume-todo.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-resume-todo.date
+    name: date
+    input: PRM-resume-todo.date
+  - id: ARG-resume-todo.note
+    name: note
+    input: PRM-resume-todo.note
+  - id: ARG-resume-todo.version
+    name: version
+    input: PRM-resume-todo.version
 service:
   class: TodoService
   method: resumeTodo

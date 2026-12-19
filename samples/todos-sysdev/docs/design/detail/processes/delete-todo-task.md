@@ -9,12 +9,13 @@
 |---|---|---|---|---|---|---|---|---|
 | PRC-delete-todo-task | 作業項目を削除する | TodoService | deleteTodoTask | id, row, version |  | アクション「作業項目を削除する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 7 |
 
-## 入力パラメータ
+## Service の引数
 
-| ID | パラメータ名 | 名称 | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
-|---|---|---|---|---|---|---|---|---|
-| PRM-delete-todo-task.row | row | 作業項目の番号 | int | int | 必須 |  |  |  |
-| PRM-delete-todo-task.version | version | 版 | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+|---|---|---|---|---|---|---|---|---|---|
+| ARG-delete-todo-task.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
+| ARG-delete-todo-task.row | row | 作業項目の番号 | row | int | int | 必須 |  |  |  |
+| ARG-delete-todo-task.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
 
 ## 処理フロー
 
@@ -30,9 +31,9 @@
 
 ## チェック
 
-| ID | No | チェック内容 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
-|---|---|---|---|---|---|---|---|---|---|
-| STP-delete-todo-task.02 | 02 | 前提条件「active」 |  | t.status IN ('OPEN', 'IN_PROGRESS', 'SUSPENDED') | Java（読んだ行） | 書く前 |  |  | {id} は完了か中止をしているので、作業項目を消せません |
-| STP-delete-todo-task.03 | 03 | 前提条件「version-unchanged」 |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
-| STP-delete-todo-task.04 | 04 | 制約「更新日は作成日以降であること」 |  | updated_on >= created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
-| STP-delete-todo-task.07 | 07 | 制約「完了したTODOには、済んでいない作業項目が無いこと」 |  | countClosedHasNoOpenTask で数え、0 件なら通す | SQL（件数。書いた後） | 書いた後 |  |  | 完了したTODO「{id}」に、済んでいない作業項目があります |
+| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| STP-delete-todo-task.02 | 02 | 前提条件「active」 | t（読んだ行） |  | t.status IN ('OPEN', 'IN_PROGRESS', 'SUSPENDED') | Java（読んだ行） | 書く前 |  |  | {id} は完了か中止をしているので、作業項目を消せません |
+| STP-delete-todo-task.03 | 03 | 前提条件「version-unchanged」 | t（読んだ行） |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| STP-delete-todo-task.04 | 04 | 制約「更新日は作成日以降であること」 | new（書いた後の値） |  | new.updated_on >= new.created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| STP-delete-todo-task.07 | 07 | 制約「完了したTODOには、済んでいない作業項目が無いこと」 | —（SQL で数える） |  | countClosedHasNoOpenTask で数え、0 件なら通す | SQL（件数。書いた後） | 書いた後 |  |  | 完了したTODO「{id}」に、済んでいない作業項目があります |

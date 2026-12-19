@@ -2,7 +2,7 @@ id: detail-process
 name: 詳細設計項目一覧（処理フロー）
 kind: document
 description: >-
-  具体システムモデルの「処理フロー」。操作 1 つを 1 ファイルにし、処理（PRC-。Service のメソッド 1 つ）と、1 トランザクションの中のステップ（STP-）を持つ。
+  具体システムモデルの「処理フロー」。操作 1 つを 1 ファイルにし、処理（PRC-。Service のメソッド 1 つ）と、Service の引数（ARG-）と、1 トランザクションの中のステップ（STP-）を持つ。
   ステップは、呼ぶ Mapper のメソッド（MTH-）・事前条件（PRE-）・状態エラーのエラーケース（ERR-）・制約（RUL-）・メッセージ（MSG-）・
   エンティティ（ENT-）・状態の定数（ENC-）を ID で参照する（名前とメッセージのテキストはコピーしない）。
   オーバーライド（design/detail/inputs/decisions.yaml）で変更できるのは、Service のクラス名（serviceClass）とメソッド名（serviceMethod）。
@@ -29,6 +29,17 @@ root:
       description: Service が受け取る入力パラメータの定義（基本設計の操作の入力 PRM- を、型などの参照先を解決して渡す）。Service の入力のプログラム設計が、基本設計を読まずにここを読む
       item:
         type: any
+    - key: parameters
+      label: Service の引数
+      type: array
+      description: Service のメソッドの引数（service.arguments と同じ並び）。対象の ID（id）は受け手のエンティティを、ほかは基本設計の入力パラメータ（PRM-）を参照する。処理設計書が読む
+      item:
+        type: object
+        fields:
+          - { key: id, label: 設計項目ID, type: id, required: true, pattern: '^ARG-\S+$', description: ARG-操作.引数名 }
+          - { key: name, label: 引数名, type: string, required: true }
+          - { key: entity, label: 対象のエンティティ, type: ref, idPatterns: [ENT-*], description: 対象の ID の引数が参照する }
+          - { key: input, label: 入力パラメータ, type: ref, idPatterns: [PRM-*], description: 基本設計の入力パラメータ }
     - key: service
       label: Service
       type: object

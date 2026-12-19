@@ -99,6 +99,28 @@ inputs:
     type: common#文章
     base: string
     multiline: true
+parameters:
+  - id: ARG-register-todo.title
+    name: title
+    input: PRM-register-todo.title
+  - id: ARG-register-todo.summary
+    name: summary
+    input: PRM-register-todo.summary
+  - id: ARG-register-todo.category
+    name: category
+    input: PRM-register-todo.category
+  - id: ARG-register-todo.tags
+    name: tags
+    input: PRM-register-todo.tags
+  - id: ARG-register-todo.follows
+    name: follows
+    input: PRM-register-todo.follows
+  - id: ARG-register-todo.due
+    name: due
+    input: PRM-register-todo.due
+  - id: ARG-register-todo.details
+    name: details
+    input: PRM-register-todo.details
 service:
   class: TodoService
   method: registerTodo

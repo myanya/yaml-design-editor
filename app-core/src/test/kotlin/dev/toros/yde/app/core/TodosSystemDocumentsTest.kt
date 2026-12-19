@@ -1102,6 +1102,7 @@ class TodosSystemDocumentsTest {
     /**
      * 詳細設計の処理の入口は、ダッシュボード「【詳細設計】処理設計一覧」（全件。入力なし）。一覧の行の ID を押すと、
      * 文書ビュー「【詳細設計】処理設計書」（idPattern: PRC-*）が開く。マークダウンは、レポートが同じ部品のビューに、受け取る値（process）を渡して作る。
+     * Service の引数の行はレコードの parameters で、引数名は service.arguments と同じ並び（処理フローとチェックの :名前 は、この引数名）。
      * 処理フローの行はレコードのステップと同じ順で、チェックの行はその中のチェック。確認メソッドでもチェックする行は、レコードの confirm の制約と同じ。
      */
     @Test
@@ -1132,12 +1133,15 @@ class TodosSystemDocumentsTest {
 
         val text = current.getValue("docs/design/detail/processes/complete-todo.md")
         val sheet = docViewTables(sample, "PRC-complete-todo", "detail-review-process-sheet")
-        assertEquals(listOf("概要", "入力パラメータ", "処理フロー", "チェック", "確認用: 処理", "確認用: ステップ"), sheet.keys.toList())
+        assertEquals(listOf("概要", "Service の引数", "処理フロー", "チェック", "確認用: 処理", "確認用: ステップ"), sheet.keys.toList())
         assertEquals(sheet.filterKeys { !it.startsWith("確認用") }, markdownTables(text))
         assertTrue("確認用" !in text, "確認用のセクションは出さない")
         assertTrue("# 【詳細設計】処理設計書: TODOを完了する\n" in text, text.lines().take(3).toString())
         assertTrue("| STP-complete-todo.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |" in text)
-        assertTrue("| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 |  | t.version = :version | Java（読んだ行） | 書く前 |" in text)
+        assertTrue("| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 | t（読んだ行） |  | t.version = :version | Java（読んだ行） | 書く前 |" in text)
+        assertTrue("| ARG-complete-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |" in text, "対象の ID も引数の 1 行")
+        // Mapper のパラメータ名（todoId）ではなく、値の出どころ（読んだ行 t のカラム）で書く
+        assertTrue("| STP-todo-task.finish.06 | 06 | 更新 | todo | TodoMapper | todoTaskFinish | id = t.todo_id の行を更新する |" in current.getValue("docs/design/detail/processes/todo-task.finish.md"))
 
         // 処理ごとに: 処理フローの行はレコードのステップと同じ順、チェックの行はその中のチェック、確認メソッドでもチェックする行は confirm の制約と同じ
         files.forEach { name ->
@@ -1145,6 +1149,9 @@ class TodosSystemDocumentsTest {
             val steps = (record["steps"] as List<*>).map { it as Map<*, *> }
             val confirm = (record["confirm"] as List<*>).flatMap { c -> ((c as Map<*, *>)["constraints"] as List<*>? ?: emptyList<Any>()).map { (it as Map<*, *>)["constraint"].toString() } }
             val tables = docViewTables(sample, "PRC-$name", "detail-review-process-sheet")
+            val parameters = (record["parameters"] as List<*>).map { it as Map<*, *> }
+            assertEquals(record["service"].let { (it as Map<*, *>)["arguments"] }, parameters.map { it["name"] }, "$name の引数は service.arguments と同じ並び")
+            assertEquals(parameters.map { it["id"].toString() }, tables.getValue("Service の引数").second, name)
             assertEquals(steps.map { it["id"].toString() }, tables.getValue("処理フロー").second, name)
             assertEquals(steps.filter { it["step"] == "check" }.map { it["id"].toString() }, tables.getValue("チェック").second, name)
             val sheetText = current.getValue("docs/design/detail/processes/$name.md")
@@ -1152,7 +1159,7 @@ class TodosSystemDocumentsTest {
             assertEquals(confirm, steps.filter { it["id"] in confirmed }.map { it["constraint"].toString() }, "$name の確認メソッドでもチェックする制約")
         }
         val idCells = current.values.flatMap { t -> t.lines().filter { it.startsWith("| ") }.flatMap { line -> line.split(" | ").drop(1) } }
-            .filter { Regex("""\b(PRC|STP|MTH|ACC|PRE|RUL|ERR|MSG|ENT|ENC|ACT|PRM|TYP|TBL)-""").containsMatchIn(it) }
+            .filter { Regex("""\b(PRC|ARG|STP|MTH|ACC|PRE|RUL|ERR|MSG|ENT|ENC|ACT|PRM|TYP|TBL|FLD)-""").containsMatchIn(it) }
         assertEquals(emptyList(), idCells, "ID は行の ID の列だけ")
     }
 

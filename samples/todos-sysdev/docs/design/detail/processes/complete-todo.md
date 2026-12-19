@@ -9,13 +9,14 @@
 |---|---|---|---|---|---|---|---|---|
 | PRC-complete-todo | TODOを完了する | TodoService | completeTodo | id, date, result, version | checkCompleteTodo | アクション「TODOを完了する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 11 |
 
-## 入力パラメータ
+## Service の引数
 
-| ID | パラメータ名 | 名称 | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
-|---|---|---|---|---|---|---|---|---|
-| PRM-complete-todo.date | date | 完了日 | 年月日 | date | 必須 |  |  |  |
-| PRM-complete-todo.result | result | 完了結果 | 操作の記録 | string | 必須 |  |  |  |
-| PRM-complete-todo.version | version | 版 | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+|---|---|---|---|---|---|---|---|---|---|
+| ARG-complete-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
+| ARG-complete-todo.date | date | 完了日 | date | 年月日 | date | 必須 |  |  |  |
+| ARG-complete-todo.result | result | 完了結果 | result | 操作の記録 | string | 必須 |  |  |  |
+| ARG-complete-todo.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
 
 ## 処理フロー
 
@@ -35,13 +36,13 @@
 
 ## チェック
 
-| ID | No | チェック内容 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
-|---|---|---|---|---|---|---|---|---|---|
-| STP-complete-todo.02 | 02 | 状態チェック |  | t.status が実行できる状態のどれか | Java（読んだ行の状態） | 書く前 | 対応中 |  | 「{id}」は「{state}」なので、「TODOを完了する」はできません（できるのは「対応中」のとき） |
-| STP-complete-todo.03 | 03 | 前提条件「no-open-task」 |  | countCompleteTodoNoOpenTask で数え、0 件なら通す | SQL（件数） | 書く前 |  |  | {id} には済んでいない作業項目があります（済にしてから完了します） |
-| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
-| STP-complete-todo.05 | 05 | 制約「更新日は作成日以降であること」 |  | updated_on >= created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
-| STP-complete-todo.06 | 06 | 制約「完了日は作成日以降であること」 | completed_on IS NOT NULL | completed_on >= created_on | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: date） | TODO「{id}」の完了日（{left}）が、作成日（{right}）より前です |
-| STP-complete-todo.07 | 07 | 制約「完了した TODO には完了日があること」 | status = 'CLOSED', completed_on IS NULL | 対象の条件に当たれば違反 | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: date） | 完了した TODO「{id}」に完了日がありません |
-| STP-complete-todo.08 | 08 | 制約「完了したTODOには結果を記録すること」 | status = 'CLOSED', result が空 | 対象の条件に当たれば違反 | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: result） | 完了した TODO「{id}」に結果がありません |
-| STP-complete-todo.11 | 11 | 制約「完了したTODOには、済んでいない作業項目が無いこと」 |  | countClosedHasNoOpenTask で数え、0 件なら通す | SQL（件数。書いた後） | 書いた後 |  |  | 完了したTODO「{id}」に、済んでいない作業項目があります |
+| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| STP-complete-todo.02 | 02 | 状態チェック | t（読んだ行） |  | t.status が実行できる状態のどれか | Java（読んだ行の状態） | 書く前 | 対応中 |  | 「{id}」は「{state}」なので、「TODOを完了する」はできません（できるのは「対応中」のとき） |
+| STP-complete-todo.03 | 03 | 前提条件「no-open-task」 | —（SQL で数える） |  | countCompleteTodoNoOpenTask で数え、0 件なら通す | SQL（件数） | 書く前 |  |  | {id} には済んでいない作業項目があります（済にしてから完了します） |
+| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 | t（読んだ行） |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| STP-complete-todo.05 | 05 | 制約「更新日は作成日以降であること」 | new（書いた後の値） |  | new.updated_on >= new.created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| STP-complete-todo.06 | 06 | 制約「完了日は作成日以降であること」 | new（書いた後の値） | new.completed_on IS NOT NULL | new.completed_on >= new.created_on | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: date） | TODO「{id}」の完了日（{left}）が、作成日（{right}）より前です |
+| STP-complete-todo.07 | 07 | 制約「完了した TODO には完了日があること」 | new（書いた後の値） | new.status = 'CLOSED', new.completed_on IS NULL | 対象の条件に当たれば違反 | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: date） | 完了した TODO「{id}」に完了日がありません |
+| STP-complete-todo.08 | 08 | 制約「完了したTODOには結果を記録すること」 | new（書いた後の値） | new.status = 'CLOSED', new.result が空 | 対象の条件に当たれば違反 | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: result） | 完了した TODO「{id}」に結果がありません |
+| STP-complete-todo.11 | 11 | 制約「完了したTODOには、済んでいない作業項目が無いこと」 | —（SQL で数える） |  | countClosedHasNoOpenTask で数え、0 件なら通す | SQL（件数。書いた後） | 書いた後 |  |  | 完了したTODO「{id}」に、済んでいない作業項目があります |

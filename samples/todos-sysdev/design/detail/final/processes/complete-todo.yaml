@@ -30,6 +30,19 @@ inputs:
       base: int
       builtin: true
     carried: true
+parameters:
+  - id: ARG-complete-todo.id
+    name: id
+    entity: ENT-todo
+  - id: ARG-complete-todo.date
+    name: date
+    input: PRM-complete-todo.date
+  - id: ARG-complete-todo.result
+    name: result
+    input: PRM-complete-todo.result
+  - id: ARG-complete-todo.version
+    name: version
+    input: PRM-complete-todo.version
 service:
   class: TodoService
   method: completeTodo

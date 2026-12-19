@@ -14,6 +14,10 @@ inputs:
     pattern: ^[^\r\n]*$
     overrides:
       minLength: 1
+parameters:
+  - id: ARG-add-category.name
+    name: name
+    input: PRM-add-category.name
 service:
   class: CategoryService
   method: addCategory

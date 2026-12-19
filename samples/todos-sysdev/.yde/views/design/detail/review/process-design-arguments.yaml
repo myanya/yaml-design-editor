@@ -1,0 +1,89 @@
+# 処理設計書の部品: 処理（Service のメソッド）の引数を、引数名・名称・何から渡るか・型で並べる
+# 引数の ID と参照先の ID は、処理のレコードの parameters にある
+id: process-design-arguments
+name: "表: Service の引数（読む列）"
+description: >-
+  詳細設計の処理（Service のメソッド 1 つ）の引数を、メソッドの引数の並びで、引数名・名称・基本設計の入力パラメータ・型・基本データ型・必須・最大長・参照先・画面が引き継ぐで並べる。
+  対象の ID（id）は、画面の URL などで渡る、処理の対象のエンティティの ID（型は、エンティティの ID の項目の型）。
+  ほかの引数は、基本設計のアクションの入力パラメータ（キーは snake_case。引数名は camelCase）で、名称・型などは入力パラメータのレコードを読む。
+  処理フローとチェックの表の :名前 は、この表の引数名。
+  処理を受け取ると、その処理の引数だけにする
+params: [process]
+rows:
+  match:
+    - node: { id: "PRC-*", schema: detail-process, bind: p }
+    - edge: { contains: true }
+    - node: { id: "ARG-*", bind: g }
+  where:
+    - { of: p, path: id, equals: $process }
+  rowKey: g
+order: { schemaId: detail-process }
+columns:
+  - label: 引数名
+    path: name
+  - label: 名称
+    value:
+      first:
+        - { via: input, path: label }
+        - format: "対象の ID（{e}）"
+          with:
+            e: { via: entity, path: label }
+  - label: 基本設計の入力パラメータ
+    value: { via: input, path: key }
+  - label: 型
+    value:
+      first:
+        - format: "{t} の配列"
+          with:
+            t: { extract: [ { via: [input, item.type], path: name }, "#(.+)$" ] }
+        - { extract: [ { via: [input, type], path: name }, "#(.+)$" ] }
+        - { via: input, path: builtin }
+        # 対象の ID: エンティティの ID の項目の型
+        - each:
+            all:
+              from: g
+              match:
+                - node: { id: "ARG-*", bind: g }
+                - edge: { via: entity }
+                - node: { id: "ENT-*", bind: e }
+                - edge: { contains: true }
+                - node: { id: "FLD-*", bind: f }
+                - edge: { via: type }
+                - node: { id: "TYP-*", bind: y }
+              where:
+                - { of: f, path: key, equals: id }
+              of: y
+              path: name
+          value: { extract: [ { path: "." }, "#(.+)$" ] }
+  - label: 基本データ型
+    value:
+      first:
+        - { via: input, path: base }
+        - all:
+            from: g
+            match:
+              - node: { id: "ARG-*", bind: g }
+              - edge: { via: entity }
+              - node: { id: "ENT-*", bind: e }
+              - edge: { contains: true }
+              - node: { id: "FLD-*", bind: f }
+            where:
+              - { of: f, path: key, equals: id }
+            of: f
+            path: base
+  - label: 必須
+    value:
+      first:
+        - map: { via: input, path: required }
+          using: { "true": 必須 }
+        - map: { extract: [ { via: entity, path: id }, "^(ENT)-" ] }
+          using: { ENT: 必須 }
+  - label: 最大長
+    value: { via: input, path: maxLength }
+  - label: 参照先
+    value:
+      first:
+        - { via: [input, reference.entity], path: label }
+        - { via: [input, item.reference.entity], path: label }
+  - label: 画面が引き継ぐ
+    value: { map: { via: input, path: carried }, using: { "true": 引き継ぐ（人は入力しない） } }
