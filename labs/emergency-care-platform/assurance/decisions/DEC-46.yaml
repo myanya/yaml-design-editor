@@ -1,0 +1,13 @@
+id: DEC-46
+title: 開示・訂正等の受付と回答範囲
+status: proposed
+question: 本人確認、回答期間と全部・一部に応じない判断の手順をどう定めるか。
+proposal: 受付から回答までの記録を残し、全対応・一部対応・不応答の各経路を分ける。
+reason: 原資料の合理的な期間・範囲から日数、本人確認手段、判断者は特定できない。
+owner: 相談窓口・情報管理責任者
+sources:
+- FR-PR-74
+reviewArea: privacy
+targets:
+- SPEC-R74
+nextAction: 3経路の架空の受付例で、確認資料、担当、回答期限、判断理由と記録先を定めて照合する。

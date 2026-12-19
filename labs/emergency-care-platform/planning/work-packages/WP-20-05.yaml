@@ -1,13 +1,13 @@
 id: WP-20-05
-title: 情報保護・非機能・運用要求を分解する
+title: 情報保護・非機能・運用要求を分解し、外部4基準の適用版と適用範囲を確定する
 kind: task
 parent: WP-20
 order: 2005
 breakdown: defined
-status: in-progress
+status: review
 owner: Codex
-summary: 情報保護・非機能・運用の分解に加え、外部基準4件の版候補・取得範囲・適用判断を台帳化。9ファイルを保存し、全件の採用判断を確認待ちとした。提供事業者向け本文・省ポリシー本文と全条項の照合は残る。
-nextAction: 外部基準4件の候補と未取得範囲を確認し、適用版と精査範囲を担当者と決める。版と適用範囲の合意前は確認待ちを維持する。
+summary: 情報保護・非機能・運用は5親仕様を43末端仕様に分解し、受入条件・差異・確認先を対応づけた。2025-02-16の公開版でラボの適用版・範囲を4件中3件確定。厚生労働省情報セキュリティポリシー（STD-02）の公開根拠が不足。
+nextAction: STD-02の基準日版と適用範囲が分かる公開根拠を待つ。取得時にWP-20-05で版・業務・役割を照合し、SPEC-R64とWP-60-02へ引き継ぐ。
 evidence:
 - assurance/decisions/DEC-12.yaml
 - catalog/specifications/SPEC-R52.yaml
@@ -21,6 +21,13 @@ evidence:
 - output/verification.md
 - assurance/decisions/DEC-15.yaml
 - output/external-baselines.md
+- output/baseline-review.md
+- assurance/decisions/DEC-48.yaml
+- assurance/decisions/DEC-49.yaml
+- sources/external-manifest-2026-12-19.json
+- assurance/decisions/DEC-50.yaml
+- assurance/decisions/DEC-51.yaml
+- assurance/decisions/DEC-52.yaml
 references:
 - SPEC-N01
 - SPEC-N02
@@ -32,11 +39,25 @@ references:
 - GAP-20
 - GAP-21
 - GAP-22
+- DEC-01
+- DEC-44
+- DEC-48
+- DEC-49
+- DEC-50
+- DEC-51
+- DEC-52
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
-objective: 情報保護・非機能・運用要求を分解する
+objective: 情報保護・非機能・運用要求を分解し、外部4基準の適用版と適用範囲を確定する
 deliverables:
 - 情報保護・非機能・運用仕様と確認条件・確認先
+- 外部基準4件の版・適用範囲と個別合意を示す台帳
 acceptance:
 - 情報保護・非機能・運用の対象要求に確認条件があり、YDE単独では確認できないものは確認先と理由を記録している。
+- STD-01〜04の4件すべてに適用版・適用範囲・判断根拠・基準日に基づく判断記録がある。未指定・確認待ち・対象外は確定件数に含めない。
 notes: この具体作業の完了と、関連する業務仕様の充足は別の判定。
+standards:
+- STD-01
+- STD-02
+- STD-03
+- STD-04

@@ -39,6 +39,7 @@ body: |
   | UX-413 | 質問・役割・複数回答・未掲載を同一視 | 原値と条件を保持し母数を補完しない |
   | UX-414 | 階層WPの共有作業と待ち時間の二重計上 | 主たる作業の工数だけを集計 |
   | UX-415 | 再掲と補足の区別、確認計画の更新漏れ | 既存の評価単位へ条件の差分を統合 |
+  | UX-416 | 別の基準への合意を流用してしまう | 判断の対象・採否・資料・範囲を照合 |
 
   #### 1. 型と参照を保って文書を作る（UX-384・385）
 
@@ -946,3 +947,20 @@ body: |
   完了条件は、再掲・補足・独立の要求を作成者が選択でき、旧出典・判定履歴を保持し、受入条件・確認計画・影響する証跡の差分を確認できること。同じ入力の再適用で件数を増やさない。
 
   現物は[図注](../labs/emergency-care-platform/catalog/fragments/FR-DRAFT-P09-03.yaml)、[仕様](../labs/emergency-care-platform/catalog/specifications/SPEC-R109.yaml)、[確認計画](../labs/emergency-care-platform/assurance/reviews/REVIEW-109.yaml)。
+
+  #### 31. 合意した対象と範囲を参照先に結び付ける（UX-416）
+
+  [外部基準の台帳](../labs/emergency-care-platform/catalog/standards/STD-01.yaml)では、合意済みという状態だけを検査すると、年齢表記の変更の合意や他の基準の採否を流用できてしまう。公開本文を参照できた段階、取得して版を固定した段階、採否に合意した段階を分けて出力したい。
+
+  作業コピーだけの例。下の2行は同じ採否でも基準が異なる。
+
+  ```yaml
+  ledger: {id: STD-01, selection: confirmed, selectedSources: [SRC-11]}
+  approval: {standard: STD-03, standardChoice: confirmed, agreedSources: [SRC-11]}
+  ```
+
+  期待する診断は「STD-01の採用にSTD-03の合意は使えません」。対象が合っていても、採否や資料が異なる場合、適用範囲が空の場合はそれぞれの編集箇所を示す。未取得のPDFを検索で閲覧しただけでは、ファイルやハッシュを持つ版候補にしない。
+
+  もう一つの例は、台帳の資料が [SRC-11]、合意側が [SRC-12] の場合。両方とも1件でも別の版である。資料IDごとに双方の集合への包含を確認し、「台帳だけにSRC-11、合意だけにSRC-12」と示す。片側だけに資料が多い場合も不足するIDを示し、並び順の違いには反応しない。[検証例](../labs/emergency-care-platform/assurance/tests/suites/external-standards.yaml)のCHECK-STD-016・020・021を参照。
+
+  完了条件は、同一の入力から[判断記録](../labs/emergency-care-platform/.yde/schemas/assurance/decision.yaml)と[基準台帳](../labs/emergency-care-platform/.yde/schemas/assurance/external-baseline.yaml)の参照と照合規則を通常のYAMLで出力できること。再実行で合意を自動生成せず、対象外に合意したときも理由を残す。

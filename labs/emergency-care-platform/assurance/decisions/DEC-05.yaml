@@ -11,3 +11,9 @@ sources:
 - FR-F-1-1-2-8
 - FR-SRC-07-01
 - FR-SRC-07-04
+reviewArea: unspecified
+targets:
+- SPEC-R18
+- SPEC-R34
+- SPEC-R36
+nextAction: 時点・時区・閏日境界の期待年齢と性別・JCSの候補表、GCS各桁の範囲を項目単位で取得して再試験する。

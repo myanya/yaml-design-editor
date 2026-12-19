@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 全6ページの57業務行を描画と照合して転記。55機能行と機能IDなし2行を区別し、35行の画面ID・対象者記号・L1〜L3・位置を保持。L3説明の意味の照合待ちを明示した。
-nextAction: 公開8資料の照合結果はDEC-40に集約した。WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
+nextAction: 公開8資料の照合結果はDEC-40に集約した。基準版と残る判断はoutput/baseline-review.mdで確認し、合意時に影響する仕様を再評価する。
 evidence:
 - assurance/decisions/DEC-25.yaml
 - output/business-context-audit.md

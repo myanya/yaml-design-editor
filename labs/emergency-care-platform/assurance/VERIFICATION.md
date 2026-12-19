@@ -20,7 +20,8 @@
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
 | [gap-management.yaml](tests/suites/gap-management.yaml) | 25差異・要求171組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
-| [external-standards.yaml](tests/suites/external-standards.yaml) | 4基準の確認待ち状態・要求からの逆引き・一覧再生成・採用と対象外の合意条件を検査する13手順 |
+| [baseline-review.yaml](tests/suites/baseline-review.yaml) | 判断18件・影響40組・保留12件・非機能等43件、表示・一覧生成と判断の欠落を検査する12手順 |
+| [external-standards.yaml](tests/suites/external-standards.yaml) | 基準日で版・範囲を確定した3件と確認待ち1件・要求からの逆引き・一覧再生成、採用と対象外の合意条件、別基準・別版の流用と受入条件を検査する27手順 |
 | [input-mapping.yaml](tests/suites/input-mapping.yaml) | 患者入力20項目の構造・参照、業務モデルの入れ子の保持先、原画面と要求からの逆引き、一覧生成、欠落・矛盾の拒否を12手順で確認 |
 | [screen-contracts.yaml](tests/suites/screen-contracts.yaml) | 17画面契約の条件違い・データ段階・逆引き・一覧生成・表示と遷移の矛盾を13手順で検査 |
 | [list-contracts.yaml](tests/suites/list-contracts.yaml) | 一覧・検索・回答状況の逆引き、再生成、回答項目の参照と表示矛盾を検査する8手順 |
@@ -53,7 +54,7 @@
 
 ### 負例の実行が時間切れになったとき
 
-検証器の負例1件にはコピーの準備、初期検証、手順の実行、比較用の変換が含まれます。各CLIが180秒以内で終わっても、呼び出し全体が標準の240秒を超えることがあります。時間切れは負例の検出にも全件成功にも数えません。
+検証器の負例1件にはコピーの準備、初期検証、手順の実行、比較用の変換が含まれます。各CLIは180秒、負例全体は3回のCLIとコピー・版照合の120秒を合わせた660秒が上限です。時間切れは負例の検出にも全件成功にも数えません。
 
 [RUN-YAML-28](runs/RUN-YAML-28.yaml)では、通常のスイートと同じ版の原本から負例ごとに新しいコピーを作り、[負例定義](tests/runner-probes.yaml)の `suite` に当該ケースの `step` だけを `steps` として加え、コピー内の `suiteFile` に書いて実行しました。呼び出し側の待ち時間は600秒です。各ケースでプロセスが非ゼロで終了し、出力の `result` が `failed`、かつ `error` が定義の `message` を含むことを確認します。再実行時は上記の記録で版・集約方法と実測時間を確認してください。
 
@@ -126,7 +127,7 @@ ER図の照合は`assurance/tests/suites/er-mapping.yaml`の19手順で確認し
 ER図は[ER対応表](../output/er-mapping.md)で8データ単位・28代表項目・6関係を追跡します。保持先と参照型はYDE生成入力へ照合しました。代表項目の省略を不要の根拠とせず、1:Nの最小件数・削除連鎖は未指定のままです。レコードタイプと別型・保有配列、応対者と模擬ユーザー、内部IDと業務番号、ファイルと参照配列を区別します。WP-20-04の資料照合の完了は、全仕様の充足や専用UIの受入完了を意味しません。
 
 患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は245組、25差異と要求は171組です。
-外部基準4件の採用判断は全件確認待ちです。元9資料・追加9ファイルを取得記録のSHA-256で照合し、未取得の本文・分冊と全条項の未照合は[基準一覧](../output/external-baselines.md)に保持します。3目標全体の受入は未完了です。
+2025-02-16時点の公開版を基にラボでの適用版と範囲を3件確定し、STD-02は確認待ちです。元9資料・追加12ファイルを取得記録のSHA-256で照合し、未取得の本文・分冊と全条項の未照合は[基準一覧](../output/external-baselines.md)に保持します。3目標全体の受入は未完了です。
 
 別紙1の本文・備考の初回点検は[条件の取り込み点検](../output/function-coverage.md)、対象者列・画面ID・L3説明・機能IDのない業務行は[業務列の照合](../output/business-context-audit.md)、別紙2の処理・分岐・図注は[業務フローの照合](../output/flow-audit.md)へ生成します。取り込み対応と実装・運用の判定は別です。公開8資料の初回照合結果と未指定条件の判断は[階層進捗](../output/progress.md)で追跡します。
 

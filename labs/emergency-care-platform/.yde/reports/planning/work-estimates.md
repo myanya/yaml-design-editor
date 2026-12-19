@@ -5,7 +5,7 @@
 {#each totals}
 基準日: {date}。{confidence}
 
-当面の3目標: **残り {remainingLow}〜{remainingHigh}時間**。見積開始時の {initialLow}〜{initialHigh}時間から、完了した具体作業の見積分を差し引いています。人日への換算は時間を8で割り、予定待ちを含む経過日数とは区別します。次段階の受け渡し準備は別枠で {nextLow}〜{nextHigh}時間です。
+当面の3目標: **残り {remainingLow}〜{remainingHigh}時間**。見積開始時の {initialLow}〜{initialHigh}時間から、完了した作業分を差し引き、追加で合意した範囲の工数を加えています。人日への換算は時間を8で割り、予定待ちを含む経過日数とは区別します。次段階の受け渡し準備は別枠で {nextLow}〜{nextHigh}時間です。
 
 時間の意味: {unit}
 

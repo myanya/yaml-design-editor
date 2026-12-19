@@ -28,7 +28,7 @@ root:
     - value: recorded
       label: 資料に基づく整理
     - value: decided
-      label: 依頼者と合意
+      label: 決定済み（依頼者の指定条件に基づく判断を含む）
     required: true
   - key: question
     label: 論点
@@ -54,3 +54,190 @@ root:
       idPatterns:
       - FR-*
     required: true
+  - key: reviewArea
+    label: 判断の分類
+    type: enum
+    values:
+    - value: baseline
+      label: 基準版
+    - value: conflict
+      label: 記載の不一致
+    - value: unspecified
+      label: 未指定の条件
+    - value: substitute
+      label: 代替モデル
+    - value: operation
+      label: 業務運用
+    - value: capacity
+      label: 性能・容量
+    - value: privacy
+      label: 情報保護
+    - value: standard
+      label: 外部基準
+  - key: targets
+    label: 影響を確認する末端仕様
+    type: array
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SPEC-*
+  - key: nextAction
+    label: 次に確認すること
+    type: text
+  - key: standard
+    label: 合意した外部基準
+    type: ref
+    idPatterns:
+    - STD-*
+  - key: standardChoice
+    label: 外部基準の採否
+    type: enum
+    values:
+    - value: confirmed
+      label: 採用
+    - value: not-applicable
+      label: 対象外
+  - key: agreedSources
+    label: 合意対象の資料
+    type: array
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - SRC-*
+  - key: applicationScope
+    label: 合意した適用範囲・対象外の根拠
+    type: text
+constraints:
+- id: decision-proposed-reviewarea
+  match:
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 提案中の判断には判断の分類が必要です。
+  where:
+  - of: d
+    path: status
+    equals: proposed
+  - of: d
+    path: reviewArea
+    empty: true
+  expect: absent
+- id: decision-proposed-targets
+  match:
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 提案中の判断には影響を確認する末端仕様が必要です。
+  where:
+  - of: d
+    path: status
+    equals: proposed
+  - of: d
+    path: targets
+    empty: true
+  expect: absent
+- id: decision-proposed-nextaction
+  match:
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 提案中の判断には次の確認が必要です。
+  where:
+  - of: d
+    path: status
+    equals: proposed
+  - of: d
+    path: nextAction
+    empty: true
+  expect: absent
+- id: decision-proposed-sources
+  match:
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 提案中の判断には根拠箇所が必要です。
+  where:
+  - of: d
+    path: status
+    equals: proposed
+  - of: d
+    path: sources
+    empty: true
+  expect: absent
+- id: decision-proposed-owner
+  match:
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 提案中の判断には確認先が必要です。
+  where:
+  - of: d
+    path: status
+    equals: proposed
+  - of: d
+    path: owner
+    empty: true
+  expect: absent
+- id: decision-proposed-reason
+  match:
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 提案中の判断には判断理由が必要です。
+  where:
+  - of: d
+    path: status
+    equals: proposed
+  - of: d
+    path: reason
+    empty: true
+  expect: absent
+- id: decision-target-leaf
+  match:
+  - node:
+      entity: decision
+      bind: d
+  - edge:
+      via: targets
+  - node:
+      entity: specification
+      bind: s
+  level: error
+  message: 判断から評価対象の末端仕様を参照してください。
+  check:
+  - eq:
+    - of: s
+      path: evaluationUnit
+    - true
+- id: withheld-review-topic
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: targets
+      dir: in
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 保留の仕様には判断記録の対象仕様からの参照が必要です。
+  where:
+  - of: a
+    path: result
+    equals: withheld
+  count:
+    min: 1

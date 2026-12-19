@@ -1,0 +1,168 @@
+id: baseline-review
+name: 基準版と保留条件の確認
+build:
+  issues:
+    $each:
+      $view: baseline-issues
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      q:
+        $copy: values.論点
+      why:
+        $copy: values.理由
+      current:
+        $copy: values.整理案
+      owner:
+        $copy: values.確認先
+      next:
+        $copy: values.次の確認
+      area:
+        $map:
+          $copy: values.分類
+        $using:
+          baseline: 基準版
+          conflict: 記載の不一致
+          unspecified: 未指定の条件
+          substitute: 代替モデル
+          operation: 業務運用
+          capacity: 性能・容量
+          privacy: 情報保護
+          standard: 外部基準
+      status:
+        $map:
+          $copy: values.状態
+        $using:
+          proposed: 確認待ち
+          recorded: 資料整理
+          decided: 合意済み
+      targets:
+        $each: values.対象仕様
+        $build:
+          $copy: .
+      refs:
+        $each: values.根拠箇所
+        $build:
+          $copy: .
+  holds:
+    $each:
+      $view: baseline-holds
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      decision:
+        $copy: values.判断
+      assessment:
+        $copy: values.評価
+      why:
+        $copy: values.保留理由
+      owner:
+        $copy: values.確認先
+      next:
+        $copy: values.次の確認
+      gaps:
+        $each: values.差異
+        $build:
+          $copy: .
+  standards:
+    $each:
+      $view: external-standards
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      specification:
+        $copy: values.要求仕様
+      originalSource:
+        $copy: values.原仕様の箇所
+      research:
+        $copy: values.調査記録
+      historicalCandidate:
+        $copy: values.実証時の探索候補
+      observedEdition:
+        $copy: values.今回確認できた版
+      acquisition:
+        $copy: values.取得範囲と不足
+      scopeFromSource:
+        $copy: values.資料に記載された適用対象
+      candidateSources:
+        $each: values.取得済みの版候補
+        $build:
+          value:
+            $copy: .
+      scopeEvidence:
+        $each: values.範囲・版の照合箇所
+        $build:
+          value:
+            $copy: .
+      selection:
+        $map:
+          $copy: values.採用判断
+        $using:
+          pending: 確認待ち
+          confirmed: ラボの適用版を確定
+          not-applicable: 対象外を合意
+      selectedSources:
+        $each: values.合意した資料
+        $build:
+          value:
+            $copy: .
+      decisionRationale:
+        $copy: values.採用判断の理由と未確定条件
+      owner:
+        $copy: values.確認先
+      confirmation:
+        $copy: values.確認すること
+      nextAction:
+        $copy: values.次の作業
+  nf:
+    $each:
+      $view: baseline-nonfunctional
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      parent:
+        $copy: values.親仕様
+      acceptance:
+        $copy: values.受入条件
+      gap:
+        $copy: values.差異
+      assessment:
+        $copy: values.評価
+      reason:
+        $copy: values.残る理由
+      owner:
+        $copy: values.確認先
+      next:
+        $copy: values.次の確認
+      result:
+        $map:
+          $copy: values.判定
+        $using:
+          fulfilled: 充足
+          partial: 部分充足
+          unfulfilled: 未充足
+          withheld: 保留
+          unassessed: 未評価
+          out-of-scope: 対象外
+  applications:
+    $each:
+      $view: standard-applications
+    $build:
+      standard:
+        $copy: values.基準
+      decision:
+        $copy: values.判断
+      edition:
+        $copy: values.適用版
+      scope:
+        $copy: values.対象業務と境界
+template: baseline-review.md
+output: output/baseline-review.md

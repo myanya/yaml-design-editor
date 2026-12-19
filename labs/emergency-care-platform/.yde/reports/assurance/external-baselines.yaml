@@ -39,7 +39,7 @@ build:
           $copy: values.採用判断
         $using:
           pending: 確認待ち
-          confirmed: 採用版を合意
+          confirmed: ラボの適用版を確定
           not-applicable: 対象外を合意
       selectedSources:
         $each: values.合意した資料
@@ -54,5 +54,17 @@ build:
         $copy: values.確認すること
       nextAction:
         $copy: values.次の作業
+  applications:
+    $each:
+      $view: standard-applications
+    $build:
+      standard:
+        $copy: values.基準
+      decision:
+        $copy: values.判断
+      edition:
+        $copy: values.適用版
+      scope:
+        $copy: values.対象業務と境界
 template: external-baselines.md
 output: output/external-baselines.md

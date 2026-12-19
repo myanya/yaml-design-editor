@@ -5,7 +5,7 @@ order: 3
 breakdown: provisional
 status: in-progress
 owner: Codex・依頼者
-summary: 156仕様の評価（39件実行）・245件の操作／閲覧対応・171件の差異対応を管理。SPEC-R17・109の補足は未充足・未実行で、REVIEW-109に通知先外の確認を追加。84件の確認計画はいずれも未実施。
+summary: 156仕様の評価（39件実行）・245件の操作／閲覧対応・171件の差異対応を管理。SPEC-R17・109の補足は未充足・未実行で、REVIEW-109に通知先外の確認を追加。84件の確認計画はいずれも未実施。 保留12件の担当と次の確認を整理した。
 nextAction: WP-50-03で未評価15件の確認先と理由を整理し、WP-50-04で定義変更時の再評価を管理する。
 evidence:
 - assurance/decisions/DEC-20.yaml
@@ -28,6 +28,8 @@ evidence:
 - assurance/decisions/DEC-40.yaml
 - output/draft-audit.md
 - assurance/reviews/REVIEW-109.yaml
+- output/baseline-review.md
+- assurance/decisions/DEC-48.yaml
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

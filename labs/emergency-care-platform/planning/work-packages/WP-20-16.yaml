@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: PDF31〜42ページを49質問・役割記録、掲載76値、82監査項目として初回照合した。代表者の統合回答・複数回答・なしの欄、個別図の未掲載区分・未記載母数と観察/要望を区別する。現行への採用対応と既存156判定は変更しない。
-nextAction: 公開8資料の照合結果はDEC-40に集約した。WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
+nextAction: 公開8資料の照合結果はDEC-40に集約した。基準版と残る判断はoutput/baseline-review.mdで確認し、合意時に影響する仕様を再評価する。
 evidence:
 - assurance/decisions/DEC-39.yaml
 - output/report-survey.md

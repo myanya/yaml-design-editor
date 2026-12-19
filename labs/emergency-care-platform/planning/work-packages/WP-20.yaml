@@ -1,6 +1,6 @@
 id: WP-20
 title: 仕様カタログの構築
-status: in-progress
+status: review
 owner: Codex
 dependsOn:
 - WP-10
@@ -15,13 +15,14 @@ acceptance:
 - 対象の資料箇所を仕様へ対応づけるか、理由付きで別区分に処置している。
 - 仕様に確認可能な受入条件がある。
 - 原資料の識別子と内部IDが区別され、未転記と参照切れを検出できる。
+- WP-20-05で外部4基準の適用版と範囲を確定し、個別判断を参照できる。
 notes: 評価単位156件を管理し、原機能行・広い親仕様と二重集計しない。データ8件を含む目録53件、患者入力20項目・制御、17画面契約、ER図8単位・28代表項目・6関係を管理。公開8資料の照合はDEC-40に記録。未指定条件と外部基準の確認を継続する。
 kind: phase
 parent: WP-G1
 order: 20
-breakdown: provisional
-summary: 公開8資料87ページを初回照合。仕様書案18ページを72項目（対応59・文脈7・実証記録5・システム外1）に分け、109末端仕様へ192組で対応。図3-2の通知外閲覧と出動場所の手入力不要を既存の受入条件に追加。 156件の評価単位を維持し、資料の取り込みと実装の充足を分けた。
-nextAction: WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
+breakdown: defined
+summary: 全55機能行・業務説明・項目・画面・ERを照合し、156末端仕様の出典・受入条件・評価を管理。2025-02-16の公開版でラボの適用版・範囲を4件中3件確定。厚生労働省情報セキュリティポリシー（STD-02）の公開根拠が不足。
+nextAction: STD-02の基準日版と適用範囲が分かる公開根拠を待つ。取得時にWP-20-05で版・業務・役割を照合し、SPEC-R64とWP-60-02へ引き継ぐ。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -47,4 +48,18 @@ evidence:
 - output/report-survey.md
 - assurance/decisions/DEC-40.yaml
 - output/draft-audit.md
-references: []
+- output/baseline-review.md
+- assurance/decisions/DEC-48.yaml
+- output/external-baselines.md
+- assurance/decisions/DEC-49.yaml
+- assurance/decisions/DEC-50.yaml
+- assurance/decisions/DEC-51.yaml
+- assurance/decisions/DEC-52.yaml
+references:
+- DEC-01
+- DEC-44
+- DEC-48
+- DEC-49
+- DEC-50
+- DEC-51
+- DEC-52

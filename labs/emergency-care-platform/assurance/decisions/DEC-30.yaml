@@ -9,3 +9,7 @@ sources:
 - FR-FLOW-P01-19
 - FR-FLOW-P03-10
 - FR-FLOW-P03-11
+reviewArea: operation
+targets:
+- SPEC-R151
+nextAction: 確定後の連絡遅延と取り下げが重なる例で担当・連絡順・記録を合意し、架空事案で引き継ぎを確認する。

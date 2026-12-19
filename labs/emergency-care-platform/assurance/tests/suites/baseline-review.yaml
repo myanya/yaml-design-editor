@@ -1,0 +1,694 @@
+id: TEST-BASELINE-REVIEW
+title: 基準版と保留条件の確認
+description: 提案と判定を分け、保留12件と5親仕様の43件を確認先へつなぐ。適用合意や業務実行の代替にしない。
+projection: assurance/projections/baseline-result.yaml
+steps:
+- id: CHECK-BR-001
+  title: 基準の点検対象18件と原本の判断状態
+  source: assurance/tests/suites/baseline-review.yaml
+  command: view
+  args:
+  - baseline-issues
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - id: DEC-01
+      state: decided
+    - id: DEC-03
+      state: proposed
+    - id: DEC-04
+      state: proposed
+    - id: DEC-05
+      state: proposed
+    - id: DEC-06
+      state: proposed
+    - id: DEC-24
+      state: proposed
+    - id: DEC-27
+      state: proposed
+    - id: DEC-28
+      state: proposed
+    - id: DEC-30
+      state: proposed
+    - id: DEC-32
+      state: proposed
+    - id: DEC-34
+      state: proposed
+    - id: DEC-41
+      state: proposed
+    - id: DEC-42
+      state: proposed
+    - id: DEC-43
+      state: proposed
+    - id: DEC-44
+      state: proposed
+    - id: DEC-45
+      state: proposed
+    - id: DEC-46
+      state: proposed
+    - id: DEC-47
+      state: proposed
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        id:
+          $copy: id
+        state:
+          $copy: values.状態
+- id: CHECK-BR-002
+  title: 保留12件それぞれに判断記録と未実行の評価がある
+  source: assurance/tests/suites/baseline-review.yaml
+  command: view
+  args:
+  - baseline-holds
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - spec: SPEC-R26
+      review: DEC-04
+      assessment: AS-R26
+      result: withheld
+      done: false
+    - spec: SPEC-R146
+      review: DEC-24
+      assessment: AS-R146
+      result: withheld
+      done: false
+    - spec: SPEC-R149
+      review: DEC-28
+      assessment: AS-R149
+      result: withheld
+      done: false
+    - spec: SPEC-R151
+      review: DEC-30
+      assessment: AS-R151
+      result: withheld
+      done: false
+    - spec: SPEC-R155
+      review: DEC-32
+      assessment: AS-R155
+      result: withheld
+      done: false
+    - spec: SPEC-R24
+      review: DEC-41
+      assessment: AS-R24
+      result: withheld
+      done: false
+    - spec: SPEC-R52
+      review: DEC-42
+      assessment: AS-R52
+      result: withheld
+      done: false
+    - spec: SPEC-R53
+      review: DEC-43
+      assessment: AS-R53
+      result: withheld
+      done: false
+    - spec: SPEC-R64
+      review: DEC-44
+      assessment: AS-R64
+      result: withheld
+      done: false
+    - spec: SPEC-R73
+      review: DEC-45
+      assessment: AS-R73
+      result: withheld
+      done: false
+    - spec: SPEC-R74
+      review: DEC-46
+      assessment: AS-R74
+      result: withheld
+      done: false
+    - spec: SPEC-R76
+      review: DEC-47
+      assessment: AS-R76
+      result: withheld
+      done: false
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        spec:
+          $copy: values.仕様
+        review:
+          $copy: values.判断
+        assessment:
+          $copy: values.評価
+        result:
+          $copy: values.判定
+        done:
+          $copy: values.実行済み
+- id: CHECK-BR-003
+  title: 判断と末端仕様の40組を過不足なく保持
+  source: assurance/tests/suites/baseline-review.yaml
+  command: view
+  args:
+  - baseline-impacts
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - review: DEC-01
+      spec: SPEC-R18
+    - review: DEC-01
+      spec: SPEC-R40
+    - review: DEC-03
+      spec: SPEC-R07
+    - review: DEC-03
+      spec: SPEC-R124
+    - review: DEC-03
+      spec: SPEC-R150
+    - review: DEC-04
+      spec: SPEC-R26
+    - review: DEC-04
+      spec: SPEC-R125
+    - review: DEC-04
+      spec: SPEC-R126
+    - review: DEC-05
+      spec: SPEC-R18
+    - review: DEC-05
+      spec: SPEC-R34
+    - review: DEC-05
+      spec: SPEC-R36
+    - review: DEC-06
+      spec: SPEC-R41
+    - review: DEC-06
+      spec: SPEC-R42
+    - review: DEC-06
+      spec: SPEC-R43
+    - review: DEC-06
+      spec: SPEC-R44
+    - review: DEC-06
+      spec: SPEC-R45
+    - review: DEC-06
+      spec: SPEC-R46
+    - review: DEC-06
+      spec: SPEC-R47
+    - review: DEC-06
+      spec: SPEC-R48
+    - review: DEC-06
+      spec: SPEC-R49
+    - review: DEC-06
+      spec: SPEC-R50
+    - review: DEC-24
+      spec: SPEC-R15
+    - review: DEC-24
+      spec: SPEC-R146
+    - review: DEC-27
+      spec: SPEC-R114
+    - review: DEC-27
+      spec: SPEC-R115
+    - review: DEC-28
+      spec: SPEC-R16
+    - review: DEC-28
+      spec: SPEC-R51
+    - review: DEC-28
+      spec: SPEC-R149
+    - review: DEC-30
+      spec: SPEC-R151
+    - review: DEC-32
+      spec: SPEC-R62
+    - review: DEC-32
+      spec: SPEC-R63
+    - review: DEC-32
+      spec: SPEC-R155
+    - review: DEC-34
+      spec: SPEC-R158
+    - review: DEC-41
+      spec: SPEC-R24
+    - review: DEC-42
+      spec: SPEC-R52
+    - review: DEC-43
+      spec: SPEC-R53
+    - review: DEC-44
+      spec: SPEC-R64
+    - review: DEC-45
+      spec: SPEC-R73
+    - review: DEC-46
+      spec: SPEC-R74
+    - review: DEC-47
+      spec: SPEC-R76
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        review:
+          $copy: values.判断
+        spec:
+          $copy: values.仕様
+- id: CHECK-BR-004
+  title: 5親仕様の43件を確認先へ結び、保留・未実施・未評価を区別
+  source: assurance/tests/suites/baseline-review.yaml
+  command: view
+  args:
+  - baseline-nonfunctional
+  checks:
+  - title: projected/rows
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - parent: SPEC-N01
+      spec: SPEC-R78
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R79
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R80
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R81
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R82
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R83
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R84
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R85
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R86
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R87
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R88
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R89
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R90
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R91
+      result: unassessed
+      done: false
+    - parent: SPEC-N01
+      spec: SPEC-R92
+      result: unassessed
+      done: false
+    - parent: SPEC-N02
+      spec: SPEC-R52
+      result: withheld
+      done: false
+    - parent: SPEC-N02
+      spec: SPEC-R53
+      result: withheld
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R54
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R55
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R56
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R57
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R58
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R59
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R60
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R61
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R64
+      result: withheld
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R65
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R66
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R67
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R68
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R69
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N03
+      spec: SPEC-R70
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N04
+      spec: SPEC-R62
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N04
+      spec: SPEC-R63
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R24
+      result: withheld
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R25
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R71
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R72
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R73
+      result: withheld
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R74
+      result: withheld
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R75
+      result: unfulfilled
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R76
+      result: withheld
+      done: false
+    - parent: SPEC-N05
+      spec: SPEC-R77
+      result: unfulfilled
+      done: false
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        parent:
+          $copy: values.親仕様
+        spec:
+          $copy: values.仕様
+        result:
+          $copy: values.判定
+        done:
+          $copy: values.実行済み
+- id: CHECK-BR-005
+  title: 基準版から保留・外部基準・確認先・影響の6区画を解決
+  source: assurance/tests/suites/baseline-review.yaml
+  command: view
+  args:
+  - baseline-dashboard
+  checks:
+  - title: projected/views
+    path:
+    - projected
+    - views
+    operator: equals
+    expected:
+    - baseline-issues
+    - baseline-holds
+    - external-standards
+    - standard-applications
+    - baseline-nonfunctional
+    - baseline-impacts
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-BR-006
+  title: 判断一覧を再生成し、保留・基準・記録と非機能の行数を確認
+  source: assurance/tests/suites/baseline-review.yaml
+  command: report
+  args:
+  - baseline-review
+  checks:
+  - title: 行数と見出し数
+    path:
+    - texts
+    - output/baseline-review.md
+    operator: occurrences
+    expected:
+    - text: '
+
+        | [SPEC-R'
+      count: 12
+    - text: '
+
+        | [STD-'
+      count: 4
+    - text: '### [DEC-'
+      count: 18
+    - text: '| [SPEC-N'
+      count: 43
+    - text: '
+
+        | [DEC-5'
+      count: 3
+  texts:
+  - output/baseline-review.md
+  sameFiles:
+  - output/baseline-review.md
+- id: CHECK-BR-007
+  title: 保管期限と非表示を取り違え、保留中の保管期限が判断から漏れる誤りを検出
+  source: assurance/tests/suites/baseline-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 保留の仕様には判断記録の対象仕様
+  restore:
+  - assurance/decisions/DEC-41.yaml
+  - assurance/decisions/DEC-42.yaml
+  - assurance/decisions/DEC-43.yaml
+  - assurance/decisions/DEC-45.yaml
+  - assurance/decisions/DEC-47.yaml
+  prepare:
+  - file: assurance/decisions/DEC-41.yaml
+    ops:
+    - op: set
+      path: targets
+      value:
+      - SPEC-R15
+- id: CHECK-BR-008
+  title: 評価対象外の親を試験条件の対象にする誤りを検出
+  source: assurance/tests/suites/baseline-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 判断から評価対象の末端仕様
+  restore:
+  - assurance/decisions/DEC-41.yaml
+  - assurance/decisions/DEC-42.yaml
+  - assurance/decisions/DEC-43.yaml
+  - assurance/decisions/DEC-45.yaml
+  - assurance/decisions/DEC-47.yaml
+  prepare:
+  - file: assurance/decisions/DEC-42.yaml
+    ops:
+    - op: set
+      path: targets
+      value:
+      - SPEC-N02
+- id: CHECK-BR-009
+  title: 容量の次の確認を削除する誤りを検出
+  source: assurance/tests/suites/baseline-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 提案中の判断には次の確認
+  restore:
+  - assurance/decisions/DEC-41.yaml
+  - assurance/decisions/DEC-42.yaml
+  - assurance/decisions/DEC-43.yaml
+  - assurance/decisions/DEC-45.yaml
+  - assurance/decisions/DEC-47.yaml
+  prepare:
+  - file: assurance/decisions/DEC-43.yaml
+    ops:
+    - op: set
+      path: nextAction
+      value: ''
+- id: CHECK-BR-010
+  title: 第三者提供の原資料参照を外す誤りを検出
+  source: assurance/tests/suites/baseline-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 提案中の判断には根拠箇所
+  restore:
+  - assurance/decisions/DEC-41.yaml
+  - assurance/decisions/DEC-42.yaml
+  - assurance/decisions/DEC-43.yaml
+  - assurance/decisions/DEC-45.yaml
+  - assurance/decisions/DEC-47.yaml
+  prepare:
+  - file: assurance/decisions/DEC-45.yaml
+    ops:
+    - op: set
+      path: sources
+      value: []
+- id: CHECK-BR-011
+  title: 改定判断の対象を空にする誤りを検出
+  source: assurance/tests/suites/baseline-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 提案中の判断には影響を確認する末端仕様
+  restore:
+  - assurance/decisions/DEC-41.yaml
+  - assurance/decisions/DEC-42.yaml
+  - assurance/decisions/DEC-43.yaml
+  - assurance/decisions/DEC-45.yaml
+  - assurance/decisions/DEC-47.yaml
+  prepare:
+  - file: assurance/decisions/DEC-47.yaml
+    ops:
+    - op: set
+      path: targets
+      value: []
+- id: CHECK-BR-012
+  title: 判断と対象を復元し参照とスキーマを再確認
+  source: assurance/tests/suites/baseline-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: current/raw/warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  - title: current/raw/schemaErrors
+    path:
+    - current
+    - raw
+    - schemaErrors
+    operator: equals
+    expected: []
+  restore:
+  - assurance/decisions/DEC-41.yaml
+  - assurance/decisions/DEC-42.yaml
+  - assurance/decisions/DEC-43.yaml
+  - assurance/decisions/DEC-45.yaml
+  - assurance/decisions/DEC-47.yaml

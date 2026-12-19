@@ -1,0 +1,32 @@
+[
+  {
+    "name": "provider-v1-1",
+    "url": "https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000256257",
+    "resolvedUrl": "https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000256257",
+    "retrievedAt": "2026-12-18T23:14:52+00:00",
+    "bytes": 3780150,
+    "sha256": "abcc3104a48229f41257a6dbaae134ba43db916fcd1505e023cd65e394d6c8aa",
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-19/provider-v1-1.pdf"
+  },
+  {
+    "name": "provider-v2-0",
+    "url": "https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000290006",
+    "resolvedUrl": "https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000290006",
+    "retrievedAt": "2026-12-18T23:15:46+00:00",
+    "bytes": 3669994,
+    "sha256": "6583db9c4743bb7c9a5e90c21c77aaa81c1adc2c5538dbbb98017fafcfd4e304",
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-19/provider-v2-0.pdf"
+  },
+  {
+    "name": "procurement-review",
+    "url": "https://www.mhlw.go.jp/sinsei/chotatu/zuikeisinsa/dl/ippan_kaikei_250403_1.pdf",
+    "resolvedUrl": "https://www.mhlw.go.jp/sinsei/chotatu/zuikeisinsa/dl/ippan_kaikei_250403_1.pdf",
+    "retrievedAt": "2026-12-18T23:27:15+00:00",
+    "bytes": 1566270,
+    "sha256": "798eef4876b9fbd4a653eefb97b9cd944554c6e05e83eeb5be5d0ebc63a33c74",
+    "contentType": "application/pdf",
+    "localPath": "sources/external/2026-12-19/procurement-review.pdf"
+  }
+]

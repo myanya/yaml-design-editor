@@ -5,11 +5,11 @@ workPackage: WP-20-05
 covers:
 - WP-10-03
 scope: current
-asOf: '2026-12-14'
+asOf: '2026-12-19'
 initialLow: 6
 initialHigh: 12
-remainingLow: 6
-remainingHigh: 12
-basis: DEC-01等の争点、4外部基準の採用範囲、確認先・理由付き保留を揃える。採用を代行しない。
-uncertainty: 外部基準の全条項監査を今回の受入に必須とする場合は追加見積もり。判断待ちの経過日数は含めない。
+remainingLow: 2
+remainingHigh: 4
+basis: WP-10-03は完了。DEC-49により4件の版と範囲の確定を追加し、1件あたり2〜4時間を見積もった。DEC-50〜52で3件を確定し、残るSTD-02の公開根拠と版の照合に1〜2時間、適用範囲の確認と判断記録に1〜2時間を見込む。
+uncertainty: 版と範囲が分かる資料を入手できた場合の工数。資料の公表待ちは期限未定のため含めない。確定まではWP-20-05とWP-60-02を完了にできない。
 baseline: EST-BASE

@@ -1,0 +1,37 @@
+id: standard-applications
+name: ラボで適用する版と業務範囲
+description: 2025-02-16時点の公開版を採用した基準を表示する。実証契約の版・準拠判定とは区別する。
+rows:
+  match:
+  - node:
+      entity: external-baseline
+      bind: b
+  - edge:
+      via: decision
+  - node:
+      entity: decision
+      bind: d
+  where:
+  - of: b
+    path: selection
+    equals: confirmed
+  rowKey: b
+columns:
+- label: 基準
+  of: b
+  path: id
+- label: 判断
+  of: d
+  path: id
+- label: 適用版
+  of: d
+  path: proposal
+- label: 対象業務と境界
+  of: d
+  path: applicationScope
+- label: 資料
+  of: d
+  path: agreedSources
+- label: 根拠
+  of: d
+  path: reason

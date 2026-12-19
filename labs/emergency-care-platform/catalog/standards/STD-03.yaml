@@ -4,8 +4,8 @@ specification: SPEC-R64
 originalSource: FR-NF-64
 research: DEC-15
 historicalCandidate: 第6.0版概説編を探索候補として保存。実証時の採用版を特定したものではない。
-observedEdition: 取得時の公式掲載ページは第7.0版（令和8年6月）。保存した概説編表紙も第7.0版。
-acquisition: 第6.0版・第7.0版の概説編と公式掲載ページを取得。経営管理・企画管理・システム運用等の他の編、対応表、全条項は未収集・未照合。
+observedEdition: ラボは第6.0版。第7.0版（2026年6月）は比較用に概説編を取得。
+acquisition: 第6.0版と第7.0版の概説編を取得。第6.0版の各管理・運用編は未保存。適用する役割を概説編から特定し、個別の条項・全編は未照合。
 scopeFromSource: 概説編は医療機関等と医療情報を扱うシステム・関係者を対象として説明する。第6.0版は4編、第7.0版は保守委託機関編を含む5編。救急隊・医療機関・管理運営者・委託先の役割とデータの流れを確定して範囲を照合する。
 candidateSources:
 - SRC-15
@@ -14,8 +14,11 @@ scopeEvidence:
 - FR-STD-05
 - FR-STD-06
 owner: 依頼者・医療機関の情報管理責任者・システム運用担当
-confirmation: 各参加者の役割、患者情報の保存・共有・委託の境界、採用版と経過措置、必要な編を確認する。
-nextAction: 対象版と役割を合意して必要な編を追加取得し、要求・担当・実施証跡を条項別に整理する。
-selection: pending
-selectedSources: []
-decisionRationale: 原仕様には参照版・適用条項の指定がない。取得・探索は調査であり、依頼者との採用合意・対象外合意・準拠判定はまだ行っていない。
+confirmation: 実環境への移行時に確認する事項。実際の医療機関の管理体制、情報の保管・廃棄、運用委託先との契約と役割。
+nextAction: ラボの版・範囲は確定。条項別の評価時は対象箇所と証跡を追加確認する。後続環境の適用はその時点の条件で別途決める。
+selection: confirmed
+selectedSources: &id001
+- SRC-15
+decisionRationale: 医療情報システムの安全管理に関するガイドライン 第6.0版。概説編の表紙（2023年5月）と2・3節で対象と4編の構成を照合した。第7.0版は基準日後の比較資料。
+decision: DEC-51
+baselineSources: *id001

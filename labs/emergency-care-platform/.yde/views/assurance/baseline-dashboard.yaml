@@ -1,0 +1,23 @@
+id: baseline-dashboard
+name: 基準版と保留条件の確認
+kind: dashboard
+description: 基準版の提案、採用版の合意、業務の判定は別々に管理する。
+sections:
+- id: issues
+  label: 基準版と判断の一覧
+  view: baseline-issues
+- id: holds
+  label: 保留理由と次の確認
+  view: baseline-holds
+- id: std
+  label: 外部基準の採用判断
+  view: external-standards
+- id: applied
+  label: ラボで適用する版と業務範囲
+  view: standard-applications
+- id: nf
+  label: 情報保護・非機能・運用の確認先
+  view: baseline-nonfunctional
+- id: impact
+  label: 判断の影響を受ける仕様
+  view: baseline-impacts

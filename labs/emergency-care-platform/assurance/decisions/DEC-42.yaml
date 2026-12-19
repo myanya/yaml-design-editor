@@ -1,0 +1,13 @@
+id: DEC-42
+title: 同時利用と操作負荷の合否
+status: proposed
+question: 43同時利用と430操作をどの時間幅・操作構成で、何をもって合格とするか。
+proposal: 原資料の規模を試験入力の候補とする。430件を毎秒の要求に変換しない。
+reason: 操作構成・計測時間・応答時間・許容失敗率を特定できない。
+owner: 性能試験担当・業務設計担当
+sources:
+- FR-NF-52
+reviewArea: capacity
+targets:
+- SPEC-R52
+nextAction: 代表操作の混在比、試験時間、対象環境、応答時間と失敗率の合格線を承認した試験表を用意する。

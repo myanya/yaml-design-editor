@@ -15,6 +15,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
+CLI_TIMEOUT_SECONDS = 180
+# 負例1件に初期検証・対象の命令・結果の変換がある。コピーと版照合の時間も別に取る。
+PROBE_TIMEOUT_SECONDS = 3 * CLI_TIMEOUT_SECONDS + 120
 
 
 class Loader(yaml.SafeLoader):
@@ -146,7 +149,7 @@ class Runner:
         # 次のスイートでは番号を再利用する。出力を伴わない拒否で以前の結果を読まない。
         output.unlink(missing_ok=True)
         proc = subprocess.run(self.cli + [command, str(self.root), *args, '--format', 'json', '--output-file', str(output)],
-                              cwd=REPO, capture_output=True, encoding='utf-8', timeout=180)
+                              cwd=REPO, capture_output=True, encoding='utf-8', timeout=CLI_TIMEOUT_SECONDS)
         result = (read(output) if text else json.loads(output.read_text(encoding='utf-8-sig'))) if output.exists() else None
         return proc.returncode, result, proc.stdout + proc.stderr
 
@@ -246,7 +249,7 @@ def probes(root, definition, temp, record):
         output = temp / f'probe-{index}.json'
         proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--workspace', str(ws),
                                '--suite', suite, '--output', str(output)], cwd=REPO,
-                              capture_output=True, encoding='utf-8', timeout=240)
+                              capture_output=True, encoding='utf-8', timeout=PROBE_TIMEOUT_SECONDS)
         result = read(output) if output.exists() else {}
         detected = proc.returncode != 0 and result.get('result') == 'failed' and case['message'] in result.get('error', '')
         record['probes'].append({'title': case['title'], 'result': 'passed' if detected else 'failed',

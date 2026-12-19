@@ -1,6 +1,6 @@
 id: TEST-STANDARDS
 title: 外部基準の版・取得状況・採用判断
-description: 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。
+description: 2025-02-16のラボ基準で確定した3件と未完了1件、逆引き、一覧再生成、採用・対象外の記録と全体受入の条件を27手順で確認。適用日の異なる版・別の基準・別資料・対象業務の欠落を検出する。台帳検証を準拠実績にしない。
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-STD-001
@@ -24,7 +24,7 @@ steps:
     operator: equals
     expected: 0
 - id: CHECK-STD-002
-  title: 4基準を確認待ちとして一覧化
+  title: ラボの適用版・範囲を確定した3件と公開根拠待ち1件を区別
   source: assurance/tests/suites/external-standards.yaml
   command: view
   args:
@@ -40,20 +40,20 @@ steps:
     - STD-02
     - STD-03
     - STD-04
-  - title: 全件採用前（合意資料との整合は台帳制約で検査）
+  - title: 版を決めた対象と確認待ちの識別
     path:
     - projected
     - states
     operator: unordered-equals
     expected:
     - id: STD-01
-      state: pending
+      state: confirmed
     - id: STD-02
       state: pending
     - id: STD-03
-      state: pending
+      state: confirmed
     - id: STD-04
-      state: pending
+      state: confirmed
   project:
     states:
       $each: current.rows
@@ -96,7 +96,87 @@ steps:
     - missing
     operator: equals
     expected: []
+  - title: 調査資料と判断条件の表示 [SRC-18]
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[SRC-18]'
+  - title: 調査資料と判断条件の表示 [SRC-19]
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[SRC-19]'
+  - title: 調査資料と判断条件の表示 [FR-STD-10]
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[FR-STD-10]'
+  - title: 調査資料と判断条件の表示 2025-03-28
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '2025-03-28'
+  - title: 調査資料と判断条件の表示 [今回の受入条件]
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[今回の受入条件]'
+  - title: 本件の調達記録も表示
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[FR-STD-11]'
+  - title: ラボの適用根拠と版 [DEC-50]
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[DEC-50]'
+  - title: ラボの適用根拠と版 [DEC-51]
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[DEC-51]'
+  - title: ラボの適用根拠と版 [DEC-52]
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '[DEC-52]'
+  - title: ラボの適用根拠と版 政府統一基準群 令和5年度版
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: 政府統一基準群 令和5年度版
+  - title: ラボの適用根拠と版 医療情報システムの安全管理に関するガイドライン 第6.0版
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: 医療情報システムの安全管理に関するガイドライン 第6.0版
+  - title: ラボの適用根拠と版 提供事業者向けガイドライン 第1.1版
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: 提供事業者向けガイドライン 第1.1版
+  - title: ラボの適用根拠と版 2025-02-16
+    path:
+    - texts
+    - output/external-baselines.md
+    operator: text-contains
+    expected: '2025-02-16'
   sameFiles:
+  - output/external-baselines.md
+  texts:
   - output/external-baselines.md
 - id: CHECK-STD-005
   title: 未合意のまま採用資料を指定する矛盾を拒否
@@ -120,11 +200,20 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
-  - file: catalog/standards/STD-01.yaml
+  - file: catalog/standards/STD-02.yaml
     ops:
     - op: set
       path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: candidateSources
+      value:
+      - SRC-11
+    - op: set
+      path: baselineSources
       value:
       - SRC-11
 - id: CHECK-STD-006
@@ -149,12 +238,16 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
   - file: catalog/standards/STD-01.yaml
     ops:
     - op: set
       path: selection
       value: confirmed
+    - op: set
+      path: selectedSources
+      value: []
 - id: CHECK-STD-007
   title: 採用判断の合意記録漏れを拒否
   source: assurance/tests/suites/external-standards.yaml
@@ -177,14 +270,23 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
-  - file: catalog/standards/STD-01.yaml
+  - file: catalog/standards/STD-02.yaml
     ops:
     - op: set
       path: selection
       value: confirmed
     - op: set
       path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: candidateSources
+      value:
+      - SRC-11
+    - op: set
+      path: baselineSources
       value:
       - SRC-11
 - id: CHECK-STD-008
@@ -209,6 +311,7 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
   - file: catalog/standards/STD-01.yaml
     ops:
@@ -244,6 +347,7 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
   - file: catalog/standards/STD-01.yaml
     ops:
@@ -262,6 +366,19 @@ steps:
     - op: set
       path: status
       value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-02
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
 - id: CHECK-STD-010
   title: コピー内で合意済み判断と候補資料を揃えれば採用状態を記録可能
   source: assurance/tests/suites/external-standards.yaml
@@ -271,6 +388,7 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
   - file: catalog/standards/STD-01.yaml
     ops:
@@ -286,12 +404,25 @@ steps:
       value: DEC-15
     - op: set
       path: decisionRationale
-      value: テスト用コピーだけで採用合意を模擬する。原本は確認待ちのまま。
+      value: テスト用コピーだけで採用合意を模擬する。原本を変更しない。
   - file: assurance/decisions/DEC-15.yaml
     ops:
     - op: set
       path: status
       value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-11
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
 - id: CHECK-STD-011
   title: 対象外にも合意記録を必須とする
   source: assurance/tests/suites/external-standards.yaml
@@ -314,8 +445,9 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
-  - file: catalog/standards/STD-01.yaml
+  - file: catalog/standards/STD-02.yaml
     ops:
     - op: set
       path: selection
@@ -329,6 +461,7 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
   prepare:
   - file: catalog/standards/STD-01.yaml
     ops:
@@ -341,13 +474,28 @@ steps:
     - op: set
       path: decisionRationale
       value: テスト用コピーだけで対象外合意を模擬する。実適用の判断ではない。
+    - op: set
+      path: selectedSources
+      value: []
   - file: assurance/decisions/DEC-15.yaml
     ops:
     - op: set
       path: status
       value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: not-applicable
+    - op: set
+      path: agreedSources
+      value: []
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
 - id: CHECK-STD-013
-  title: 採用模擬と負例を復元し原本の確認待ち状態で整合
+  title: 採用模擬と負例を復元し原本で整合を確認
   source: assurance/tests/suites/external-standards.yaml
   command: validate
   args: []
@@ -355,3 +503,646 @@ steps:
   restore:
   - catalog/standards/STD-01.yaml
   - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+- id: CHECK-STD-014
+  title: 別の基準に対する採用合意を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 合意記録の対象基準・採否・資料
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで採用合意を模擬する。原本を変更しない。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-03
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-11
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
+- id: CHECK-STD-015
+  title: 対象外の判断を採用に使う誤りを拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 合意記録の対象基準・採否・資料
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで採用合意を模擬する。原本を変更しない。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: not-applicable
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-11
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
+- id: CHECK-STD-016
+  title: 同じ基準の別の版への合意を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 合意記録の対象基準・採否・資料
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで採用合意を模擬する。原本を変更しない。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-12
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
+- id: CHECK-STD-017
+  title: 適用範囲の欠落を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 適用範囲または対象外の根拠
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで採用合意を模擬する。原本を変更しない。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-11
+    - op: set
+      path: applicationScope
+      value: ''
+- id: CHECK-STD-018
+  title: 確認待ちに合意への参照を置く矛盾を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 確認待ちの基準に採用・対象外の合意
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: selectedSources
+      value: []
+    - op: set
+      path: selection
+      value: pending
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-11
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
+- id: CHECK-STD-019
+  title: 合意の誤用を復元しラボの版と確認待ちを維持
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+- id: CHECK-STD-020
+  title: 合意記録だけに資料が多い場合を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 合意記録の対象基準・採否・資料
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで採用合意を模擬する。原本を変更しない。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-11
+      - SRC-12
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
+- id: CHECK-STD-021
+  title: 台帳だけに資料が多い場合を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 合意記録の対象基準・採否・資料
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-11
+      - SRC-12
+    - op: set
+      path: decision
+      value: DEC-15
+    - op: set
+      path: decisionRationale
+      value: テスト用コピーだけで採用合意を模擬する。原本を変更しない。
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-11
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
+- id: CHECK-STD-022
+  title: 4基準の確認前にWP-20-05の完了を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 4基準すべての適用版と範囲を確定
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - planning/work-packages/WP-20-05.yaml
+  - planning/work-packages/WP-60-02.yaml
+  - planning/estimates/EST-03.yaml
+  - planning/estimates/EST-07.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: planning/work-packages/WP-20-05.yaml
+    ops:
+    - op: set
+      path: status
+      value: done
+  - file: planning/estimates/EST-03.yaml
+    ops:
+    - op: set
+      path: remainingLow
+      value: 0
+    - op: set
+      path: remainingHigh
+      value: 0
+- id: CHECK-STD-023
+  title: 4基準の確認前にWP-60-02の完了を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 4基準すべての適用版と範囲を確定
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - planning/work-packages/WP-20-05.yaml
+  - planning/work-packages/WP-60-02.yaml
+  - planning/estimates/EST-03.yaml
+  - planning/estimates/EST-07.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: planning/work-packages/WP-60-02.yaml
+    ops:
+    - op: set
+      path: status
+      value: done
+  - file: planning/estimates/EST-07.yaml
+    ops:
+    - op: set
+      path: remainingLow
+      value: 0
+    - op: set
+      path: remainingHigh
+      value: 0
+- id: CHECK-STD-024
+  title: 全体受入から1基準を外す変更を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: current/raw/errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: current/raw
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 4基準をすべて指定
+  restore: &id002
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - planning/work-packages/WP-20-05.yaml
+  - planning/work-packages/WP-60-02.yaml
+  - planning/estimates/EST-03.yaml
+  - planning/estimates/EST-07.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: planning/work-packages/WP-60-02.yaml
+    ops:
+    - op: set
+      path: standards
+      value:
+      - STD-01
+      - STD-03
+      - STD-04
+- id: CHECK-STD-025
+  title: 全件を復元して受入条件と調査記録を検証
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore: *id002
+- id: CHECK-STD-026
+  title: 判断と台帳が一致しても基準日後の令和7年度版の採用を拒否
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を表示
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 2025-02-16時点の版として確認した資料
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - catalog/standards/STD-02.yaml
+  prepare:
+  - file: catalog/standards/STD-01.yaml
+    ops:
+    - op: set
+      path: selection
+      value: confirmed
+    - op: set
+      path: selectedSources
+      value:
+      - SRC-13
+    - op: set
+      path: decision
+      value: DEC-15
+  - file: assurance/decisions/DEC-15.yaml
+    ops:
+    - op: set
+      path: status
+      value: decided
+    - op: set
+      path: standard
+      value: STD-01
+    - op: set
+      path: standardChoice
+      value: confirmed
+    - op: set
+      path: agreedSources
+      value:
+      - SRC-13
+    - op: set
+      path: applicationScope
+      value: 作業コピーの架空の設置主体と適用範囲。
+- id: CHECK-STD-027
+  title: 版の取り違えを復元して全件の整合を確認
+  source: assurance/tests/suites/external-standards.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - catalog/standards/STD-01.yaml
+  - assurance/decisions/DEC-15.yaml
+  - planning/work-packages/WP-20-05.yaml
+  - planning/work-packages/WP-60-02.yaml
+  - planning/estimates/EST-03.yaml
+  - planning/estimates/EST-07.yaml
+  - catalog/standards/STD-02.yaml

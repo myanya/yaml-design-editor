@@ -1,0 +1,51 @@
+id: baseline-result
+description: 判断の対象・判定・状態と区画IDだけを検証に利用する。
+build:
+  raw:
+    errors:
+      $copy: errors
+    warnings:
+      $copy: warnings
+    schemaErrors:
+      $copy: schemaErrors
+    files:
+      $copy: files
+    missing:
+      $copy: missing
+    sections:
+      $each: sections
+      $build:
+        view:
+          $copy: view
+        label:
+          $copy: label
+  rows:
+    $each: rows
+    $build:
+      id:
+        $copy: id
+      values:
+        $entries:
+          $each: cells
+          $build:
+            $when:
+              path: column
+              oneOf:
+              - 分類
+              - 状態
+              - 判断
+              - 仕様
+              - 判定
+              - 親仕様
+              - 評価
+              - 実行済み
+              - 差異
+            $then:
+              key:
+                $copy: column
+              value:
+                $copy: value
+  ids:
+    $each: rows
+    $build:
+      $copy: id

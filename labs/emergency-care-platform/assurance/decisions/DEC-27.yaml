@@ -8,3 +8,8 @@ owner: Codex（照合記録）。依頼者・業務/画面/接続の設計担当
 sources:
 - FR-L3-1-2-5-3
 - FR-F-1-2-5-3
+reviewArea: unspecified
+targets:
+- SPEC-R114
+- SPEC-R115
+nextAction: 検索項目と照合方法を画面担当に確認し、患者番号以外を追加する場合は項目別の結果と可視範囲を定める。

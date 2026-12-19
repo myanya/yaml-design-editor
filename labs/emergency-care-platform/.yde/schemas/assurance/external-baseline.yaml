@@ -73,6 +73,15 @@ root:
       type: ref
       idPatterns:
       - FR-*
+  - key: baselineSources
+    label: 基準日に選べる資料
+    type: array
+    unique: true
+    required: true
+    item:
+      type: ref
+      idPatterns:
+      - SRC-*
   - key: selection
     label: 採用判断
     type: enum
@@ -80,7 +89,7 @@ root:
     - value: pending
       label: 確認待ち
     - value: confirmed
-      label: 採用版を合意
+      label: ラボの適用版を確定
     - value: not-applicable
       label: 対象外を合意
     required: true
@@ -210,3 +219,123 @@ constraints:
       path: id
   level: error
   message: 合意した資料は取得済みの版候補から選んでください。
+- id: standard-pending-no-decision
+  match:
+  - node:
+      entity: external-baseline
+      bind: b
+  level: error
+  message: 確認待ちの基準に採用・対象外の合意を指定できません。
+  where:
+  - of: b
+    path: selection
+    equals: pending
+  - of: b
+    path: decision
+    empty: false
+  expect: absent
+- id: standard-decision-scope
+  match:
+  - node:
+      entity: external-baseline
+      bind: b
+  - edge:
+      via: decision
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 合意記録に適用範囲または対象外の根拠が必要です。
+  where:
+  - of: d
+    path: applicationScope
+    empty: true
+  expect: absent
+- id: standard-decision-choice
+  match:
+  - node:
+      entity: external-baseline
+      bind: b
+  - edge:
+      via: decision
+  - node:
+      entity: decision
+      bind: d
+  level: error
+  message: 合意記録の対象基準・採否・資料を基準台帳と一致させてください。
+  check:
+  - eq:
+    - of: b
+      path: id
+    - of: d
+      path: standard
+  - eq:
+    - of: b
+      path: selection
+    - of: d
+      path: standardChoice
+- id: standard-match-agreedsources
+  match:
+  - node:
+      entity: external-baseline
+      bind: b
+  - edge:
+      via: decision
+  - node:
+      entity: decision
+      bind: d
+  - edge:
+      via: agreedSources
+  - node:
+      entity: source-document
+      bind: s
+  level: error
+  message: 合意記録の対象基準・採否・資料を基準台帳と一致させてください。
+  check:
+  - includes:
+    - of: b
+      path: selectedSources
+    - of: s
+      path: id
+- id: standard-match-selectedsources
+  match:
+  - node:
+      entity: decision
+      bind: d
+  - edge:
+      via: decision
+      dir: in
+  - node:
+      entity: external-baseline
+      bind: b
+  - edge:
+      via: selectedSources
+  - node:
+      entity: source-document
+      bind: s
+  level: error
+  message: 合意記録の対象基準・採否・資料を基準台帳と一致させてください。
+  check:
+  - includes:
+    - of: d
+      path: agreedSources
+    - of: s
+      path: id
+- id: standard-selected-baseline
+  match:
+  - node:
+      entity: external-baseline
+      bind: b
+  - edge:
+      via: selectedSources
+  - node:
+      entity: source-document
+      bind: s
+  check:
+  - includes:
+    - of: b
+      path: baselineSources
+    - of: s
+      path: id
+  level: error
+  message: ラボの適用版は2025-02-16時点の版として確認した資料から選んでください。

@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 公開8資料87ページを初回照合。仕様書案18ページを72項目（対応59・文脈7・実証記録5・システム外1）に分け、109末端仕様へ192組で対応。図3-2の通知外閲覧と出動場所の手入力不要を既存の受入条件に追加。 156件の評価単位を維持し、資料の取り込みと実装の充足を分けた。
-nextAction: WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
+nextAction: 基準版と残る判断はoutput/baseline-review.mdで確認し、合意時に影響する仕様を再評価する。
 evidence:
 - assurance/decisions/DEC-22.yaml
 - output/function-coverage.md

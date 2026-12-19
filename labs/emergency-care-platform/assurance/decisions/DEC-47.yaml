@@ -1,0 +1,13 @@
+id: DEC-47
+title: ポリシー改定の判断と承認
+status: proposed
+question: どの担当が必要性・相当性と利用目的との整合を評価し、適用日を確定するか。
+proposal: 改定の判断と重要な変更の告知を別に管理する。告知日数から改定の判断規則を推定しない。
+reason: 改定の観点はあるが、決裁担当と判断の記録方法が未指定。
+owner: 情報管理責任者・運用担当
+sources:
+- FR-PR-76
+reviewArea: privacy
+targets:
+- SPEC-R76
+nextAction: 改定前後の条項、目的、判断理由、承認者、適用日の記録例を確認し、重要な変更はSPEC-R77の告知要件へつなぐ。

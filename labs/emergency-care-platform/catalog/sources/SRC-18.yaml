@@ -1,0 +1,12 @@
+id: SRC-18
+title: 医療情報を取り扱う情報システム・サービスの提供事業者における安全管理ガイドライン 第1.1版
+kind: external
+url: https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000256257
+retrievedAt: '2026-12-18T23:14:52+00:00'
+localPath: sources/external/2026-12-19/provider-v1-1.pdf
+sha256: abcc3104a48229f41257a6dbaae134ba43db916fcd1505e023cd65e394d6c8aa
+bytes: 3780150
+pages: 63
+reviewStatus: reviewing
+use: e-Govの公示資料で提供事業者の範囲と版を調査。採用合意・準拠判定は別管理。
+notes: 表紙、PDF12〜13（本文6〜7ページ）第2章2.1と図2-1を照合。公表日はSRC-19の改定履歴（PDF2）による。経済産業省サイトの同名ファイルとの同一性・全条項は未確認。

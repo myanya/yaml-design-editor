@@ -129,6 +129,14 @@ root:
   - key: notes
     label: 補足
     type: text
+  - key: standards
+    label: 完了前に適用版と範囲を確定する外部基準
+    type: array
+    unique: true
+    item:
+      type: ref
+      idPatterns:
+      - STD-*
 constraints:
 - id: work-root-no-parent
   match:
@@ -283,3 +291,54 @@ constraints:
     min: 1
   level: error
   message: 目標・共通作業・工程には具体化した子項目を置いてください。
+- id: wp-standard-set
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: id
+    oneOf:
+    - WP-20-05
+    - WP-60-02
+  check:
+  - includes:
+    - of: w
+      path: standards
+    - STD-01
+  - includes:
+    - of: w
+      path: standards
+    - STD-02
+  - includes:
+    - of: w
+      path: standards
+    - STD-03
+  - includes:
+    - of: w
+      path: standards
+    - STD-04
+  level: error
+  message: 外部基準の適用確認と全体受入に4基準をすべて指定してください。
+- id: wp-standard-ready
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  - edge:
+      via: standards
+  - node:
+      entity: external-baseline
+      bind: b
+  where:
+  - of: w
+    path: status
+    equals: done
+  check:
+  - eq:
+    - of: b
+      path: selection
+    - confirmed
+  level: error
+  message: 4基準すべての適用版と範囲を確定するまで作業は完了にできません。

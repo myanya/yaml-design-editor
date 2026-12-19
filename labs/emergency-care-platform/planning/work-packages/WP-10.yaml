@@ -1,6 +1,6 @@
 id: WP-10
 title: 資料棚卸しと仕様の基準版
-status: in-progress
+status: done
 owner: Codex
 dependsOn:
 - WP-00
@@ -19,9 +19,9 @@ notes: 公開8資料の初回照合は完了。基準の確定と追加の外部
 kind: phase
 parent: WP-G1
 order: 10
-breakdown: provisional
-summary: 公開8資料87ページを初回照合。仕様書案18ページを72項目（対応59・文脈7・実証記録5・システム外1）に分け、109末端仕様へ192組で対応。図3-2の通知外閲覧と出動場所の手入力不要を既存の受入条件に追加。 156件の評価単位を維持し、資料の取り込みと実装の充足を分けた。
-nextAction: WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
+breakdown: defined
+summary: 公開8資料87ページを照合し、実証時の仕様・変更・将来案を区別。18件の論点に対象仕様・確認先・次の作業を記録した。DEC-01は変更後で合意し、個別条件は判断記録に残した。
+nextAction: WP-20-05で外部4基準の版と適用範囲を確定し、新しい根拠を出典台帳へ反映する。
 evidence:
 - assurance/decisions/DEC-29.yaml
 - output/flow-audit.md
@@ -38,4 +38,10 @@ evidence:
 - output/report-survey.md
 - assurance/decisions/DEC-40.yaml
 - output/draft-audit.md
-references: []
+- output/baseline-review.md
+- assurance/decisions/DEC-48.yaml
+- output/external-baselines.md
+references:
+- DEC-01
+- DEC-44
+- DEC-48

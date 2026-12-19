@@ -1,0 +1,66 @@
+id: baseline-nonfunctional
+name: 情報保護・非機能・運用の受入条件
+description: 非機能の5親仕様ごとに、末端仕様と評価から差異の確認先と不足へ辿る。
+rows:
+  match:
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: gaps
+  - node:
+      entity: model-gap
+      bind: g
+  where:
+  - of: s
+    path: parent
+    oneOf:
+    - SPEC-N01
+    - SPEC-N02
+    - SPEC-N03
+    - SPEC-N04
+    - SPEC-N05
+  rowKey: s
+columns:
+- label: 親仕様
+  of: s
+  path: parent
+- label: 仕様
+  of: s
+  path: id
+- label: 要求
+  of: s
+  path: statement
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: g
+  path: id
+- label: 残る理由
+  of: g
+  path: rationale
+- label: 確認先
+  of: g
+  path: owner
+- label: 確認方法
+  of: g
+  path: confirmation
+- label: 次の確認
+  of: g
+  path: nextAction

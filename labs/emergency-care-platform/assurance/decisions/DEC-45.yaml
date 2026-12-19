@@ -1,0 +1,14 @@
+id: DEC-45
+title: 第三者提供の判断と記録
+status: proposed
+question: 原則と5例外ごとに誰がどの根拠で提供の可否と範囲を決めるか。
+proposal: 条件別に承認者・確認資料・提供範囲・記録を区別する。例外の記載だけで操作を許可しない。
+reason: 原資料から個別案件の判断手順や証跡を確定できない。
+owner: 情報管理責任者・運用担当
+sources:
+- FR-PR-73
+- FR-PR-73-CONT
+reviewArea: privacy
+targets:
+- SPEC-R73
+nextAction: 提供しない例と5例外の架空事案で、該当条件・判断担当・承認記録と対象項目を確認する。

@@ -1,0 +1,64 @@
+id: baseline-holds
+name: 保留仕様と次の確認
+description: 保留中の仕様を起点に、差異、確認先、再評価前の作業を確認する。
+rows:
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: targets
+      dir: in
+  - node:
+      entity: decision
+      bind: d
+  where:
+  - of: a
+    path: result
+    equals: withheld
+  rowKey: s
+columns:
+- label: 保留理由
+  of: a
+  path: rationale
+- label: 判断
+  of: d
+  path: id
+- label: 判断の状態
+  of: d
+  path: status
+- label: 論点
+  of: d
+  path: question
+- label: 仕様
+  of: s
+  path: id
+- label: 要求
+  of: s
+  path: statement
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps
+- label: 確認先
+  of: d
+  path: owner
+- label: 次の確認
+  of: d
+  path: nextAction

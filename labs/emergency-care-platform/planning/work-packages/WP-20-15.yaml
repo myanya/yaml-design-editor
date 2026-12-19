@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 報告書23〜30ページの115項目（事業記録18・観察58・将来21・目的1・参考17）と公表値55件を照合。分母・対象集団・期間・単位・未記載条件、役割別の意見を保持。現行への採用対応・仕様追加・判定変更なし。
-nextAction: 公開8資料の照合結果はDEC-40に集約した。WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
+nextAction: 公開8資料の照合結果はDEC-40に集約した。基準版と残る判断はoutput/baseline-review.mdで確認し、合意時に影響する仕様を再評価する。
 evidence:
 - assurance/decisions/DEC-38.yaml
 - output/report-effect.md

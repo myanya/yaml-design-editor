@@ -7,3 +7,7 @@ reason: 報告書48ページは時間と再認証を明記するが、個別の�
 owner: 依頼者・医療機関の運用担当・認証/セッション設計担当
 sources:
 - FR-REPORT-P48-04
+reviewArea: unspecified
+targets:
+- SPEC-R158
+nextAction: タブ・端末・自動更新ごとの最終操作時刻を定義し、無操作24時間の前後と到達時の再認証を確認する。

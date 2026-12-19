@@ -1,0 +1,11 @@
+id: RUN-YAML-29
+title: 基準版の合意・保留条件と外部4基準の受入条件を反映した全件検証
+recordedAt: '2026-12-19T15:36:20'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261218.1-dirty | commit: 14bd0605'
+modelHash: eeff9dffded387600ebcc0454dad6803e595d907b10e29da90a86718f703601b
+sourcesHash: 1b98bd539c71758b7df5a6bf069363e32af0f4d9bb397f0ace40a0a4195200d6
+evidence: assurance/evidence/yaml-tests-29.json
+command: scripts/run_checks.pyのRunner.suiteを一時作業用のfull.pyからスイート別に独立したコピー最大4個で実行。各スイート内でJVMを再利用し、CLIのAppCliKt.runCliへ各命令を渡した。原本5種、生成出力、評価原本、CLI配布物のSHA-256とCLI版を確認。手順ID・比較数・出力ハッシュを検査しpolicy順に集約した。検証器の負例は同じrun_checks.pyのprobesを使用し、コピーごとに別プロセスで実行。各CLIは180秒、親はCLI3回と準備時間を含め660秒が上限。負例のJVMはActiveProcessorCount=4、Xmx1856m。通常の全件実行はREADME参照。
+scope: 全29スイート574手順・975比較、検証器の負例5件。DEC-01で変更後の年齢と救急隊を採用。18件の判断と39末端仕様の40組、保留12件、情報保護・非機能・運用の43仕様、確認用ダッシュボード6区画と一覧の再生成を確認。DEC-49で依頼者が指定した2025-02-16時点の公開版から、ラボの適用版と業務範囲をDEC-50〜52の3件で確定。STD-02は公開根拠不足で未完了。別基準・採否・資料・基準日より後の版の流用、適用範囲の欠落、全件確定前の作業完了を検出。SRC-18〜20を追加。実証契約の採用版・準拠は未確認。WP-10-03完了、具体作業38/44件完了。3目標の残量28〜52時間、別枠の検証待ち18〜24時間、次段階準備3〜5時間。156判定（充足18・部分21・未充足90・保留12・未評価15）と業務モデルを維持し、実行済み39件の証跡を更新。架空データを使用。GUI個別操作、実機・現場確認84件、YDE本体拡張、SDK・機械生成の実装は含めない。SDK要望はUX-416。実測は基準日指定を反映した版の全スイート約169分、負例と集約約25分。

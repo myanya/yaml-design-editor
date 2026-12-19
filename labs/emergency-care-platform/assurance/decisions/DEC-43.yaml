@@ -1,0 +1,13 @@
+id: DEC-43
+title: 想定容量の対象と余裕
+status: proposed
+question: 約9GBの試算に対し何を測り、どの程度の余裕を確保するか。
+proposal: 約3000件、画像平均1枚を含む1件約3MBを原試算として保持する。必要な配備容量は未決とする。
+reason: 保持期間、画像分布、索引・複製・ログの算入、余裕率を特定できない。
+owner: 基盤担当・性能試験担当
+sources:
+- FR-NF-53
+reviewArea: capacity
+targets:
+- SPEC-R53
+nextAction: DEC-41の保管方針に合わせて内訳と余裕率を決め、想定件数の登録・参照と実使用量を記録する。

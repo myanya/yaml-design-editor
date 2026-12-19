@@ -10,3 +10,16 @@ sources:
 - FR-F-2-1-2-1
 - FR-F-2-3-1-1
 - FR-F-2-3-3-1
+reviewArea: substitute
+targets:
+- SPEC-R41
+- SPEC-R42
+- SPEC-R43
+- SPEC-R44
+- SPEC-R45
+- SPEC-R46
+- SPEC-R47
+- SPEC-R48
+- SPEC-R49
+- SPEC-R50
+nextAction: 後続設計担当とマスタ別に一意性・採番・参照中の削除・過去の宛先保持を確認し、PF-01への集約の採否を記録する。

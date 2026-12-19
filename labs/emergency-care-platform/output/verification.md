@@ -10,6 +10,7 @@
 |---|---:|---|
 | TEST-ACCESS-CONTRACTS ログイン・再設定・ポリシーの画面条件 | 12 | 12手順で既存認証仕様・入口/公開画面・未実施計画を逆引きし、段階と参照の矛盾を拒否する。実認証・再設定メール・セッション失効や公開画面の動作を実行した証跡ではない。 |
 | TEST-ACTION-CONTRACTS 回答・確定・取り下げ画面と実行ボタンの対応 | 9 | 9手順で確認画面・実行ボタン・共通の戻り/エラーの逆引きと再生成を確認し、閲覧への誤参照・表記判断の欠落・未知状態を拒否する。実画面やボタン文言の採用判断の証跡ではない。 |
+| TEST-BASELINE-REVIEW 基準版と保留条件の確認 | 12 | 提案と判定を分け、保留12件と5親仕様の43件を確認先へつなぐ。適用合意や業務実行の代替にしない。 |
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-BUSINESS-CONTEXT 別紙1の列転記と業務説明の対応・判断待ち | 23 | 57業務行、54説明の受入条件への対応、1説明の一部対応・解釈待ち、電話2行の保持を検査する。新規2仕様は未充足1・保留1の未実行。構造検査は意味的網羅や仕様の充足の証明ではない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
@@ -31,7 +32,7 @@
 | TEST-REPORT-PREPARATION 報告書の地域選定・開始準備と現在の仕様判定の区別 | 17 | 12〜19ページの74項目、現行3項目と既存5仕様、候補条件/実績/原記号の保持、未実行の維持、逆引き・7区画・一覧生成と誤った転用の拒否を検査する。実証・訓練の実施や全資料の意味的網羅は証明しない。 |
 | TEST-REPORT-SURVEY アンケートの質問・役割・原値・条件と現在判定の分離 | 19 | アンケートの質問・役割・原値・条件と現在判定の分離。作業コピー上でYDEの検証・表示・再生成と負例を確認し、GUI操作の実施は含めない。 |
 | TEST-SCREEN-CONTRACTS 画面の表示・遷移・データ段階の対応 | 13 | 17画面契約の段階と条件違い、要求と原画面からの逆引き、一覧再生成、表示/非表示・遷移条件の矛盾を13手順で検査する。専用画面や実端末操作の実施証跡ではない。 |
-| TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 13 | 版候補と合意を区別し、4件の一覧・原要求からの逆引き・レポート再生成・採用/対象外の合意条件を13手順で検査する。確認待ちの原本や業務の実行状態は変更せず、準拠実績としない。 |
+| TEST-STANDARDS 外部基準の版・取得状況・採用判断 | 27 | 2025-02-16のラボ基準で確定した3件と未完了1件、逆引き、一覧再生成、採用・対象外の記録と全体受入の条件を27手順で確認。適用日の異なる版・別の基準・別資料・対象業務の欠落を検出する。台帳検証を準拠実績にしない。 |
 | TEST-SUPPORT 医療機関ユーザー・救急隊QRの代替モデル | 26 | 氏名・所属とQRレコードのCRUD、参照中削除、参照切れ・画像不備の拒否と無変更を確認する。付属SVGはQRではなく画像参照の検証用。認証ユーザーの発行・失効・管理者権限やQR生成読取の証明にはしない。 |
 | TEST-TIME 画像10分・事案48時間の時間条件 | 37 | 時計を明示して599/600/601秒、48時間境界、月・年・閏日境界を確認する。公開範囲の非表示を認証・データ削除と数えない。 |
 | TEST-TRACEABILITY ダッシュボードから要求仕様への追跡 | 13 | 全業務操作と閲覧区画を実際の定義へ照合する。未実現の条件、実験用追加、参照切れ、逆引き、YDEによる対応表の再生成を確認する。 |
@@ -182,6 +183,18 @@
 | [CHECK-BC-021 解釈待ちの次の確認を削除する誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
 | [CHECK-BC-022 負例を復元して監査ダッシュボードの新しい区画を解決](../assurance/tests/suites/business-context.yaml) | view | 2 | — | — |
 | [CHECK-BC-023 新規仕様からL3説明と未実施計画へ逆引き](../assurance/tests/suites/business-context.yaml) | view | 1 | — | — |
+| [CHECK-BR-001 基準の点検対象18件と原本の判断状態](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-002 保留12件それぞれに判断記録と未実行の評価がある](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-003 判断と末端仕様の40組を過不足なく保持](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-004 5親仕様の43件を確認先へ結び、保留・未実施・未評価を区別](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-005 基準版から保留・外部基準・確認先・影響の6区画を解決](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-006 判断一覧を再生成し、保留・基準・記録と非機能の行数を確認](../assurance/tests/suites/baseline-review.yaml) | report | 1 | — | — |
+| [CHECK-BR-007 保管期限と非表示を取り違え、保留中の保管期限が判断から漏れる誤りを検出](../assurance/tests/suites/baseline-review.yaml) | validate | 2 | — | — |
+| [CHECK-BR-008 評価対象外の親を試験条件の対象にする誤りを検出](../assurance/tests/suites/baseline-review.yaml) | validate | 2 | — | — |
+| [CHECK-BR-009 容量の次の確認を削除する誤りを検出](../assurance/tests/suites/baseline-review.yaml) | validate | 2 | — | — |
+| [CHECK-BR-010 第三者提供の原資料参照を外す誤りを検出](../assurance/tests/suites/baseline-review.yaml) | validate | 2 | — | — |
+| [CHECK-BR-011 改定判断の対象を空にする誤りを検出](../assurance/tests/suites/baseline-review.yaml) | validate | 2 | — | — |
+| [CHECK-BR-012 判断と対象を復元し参照とスキーマを再確認](../assurance/tests/suites/baseline-review.yaml) | validate | 3 | — | — |
 | [CHECK-D-001 登録・事案・回答・各マスタの対象をダッシュボードから選べる](../assurance/tests/suites/dashboard.yaml) | view | 9 | — | — |
 | [CHECK-D-002 各区画の対象が既存操作の受け手と一致する](../assurance/tests/suites/dashboard.yaml) | action | 1 | — | — |
 | [CHECK-D-003 登録入口のPF-01から患者を登録する](../assurance/tests/suites/dashboard.yaml) | action | 2 | — | — |
@@ -517,9 +530,9 @@
 | [CHECK-SC-012 未知のデータ段階を拒否](../assurance/tests/suites/screen-contracts.yaml) | validate | 1 | — | — |
 | [CHECK-SC-013 負例を復元して整合を確認](../assurance/tests/suites/screen-contracts.yaml) | validate | 2 | — | — |
 | [CHECK-STD-001 基準台帳の構造・資料・判断参照を検証](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
-| [CHECK-STD-002 4基準を確認待ちとして一覧化](../assurance/tests/suites/external-standards.yaml) | view | 2 | — | — |
+| [CHECK-STD-002 ラボの適用版・範囲を確定した3件と公開根拠待ち1件を区別](../assurance/tests/suites/external-standards.yaml) | view | 2 | — | — |
 | [CHECK-STD-003 SPEC-R64から4基準へ逆引き](../assurance/tests/suites/external-standards.yaml) | view | 1 | — | — |
-| [CHECK-STD-004 基準一覧をYAMLから同じ内容に再生成](../assurance/tests/suites/external-standards.yaml) | report | 1 | — | — |
+| [CHECK-STD-004 基準一覧をYAMLから同じ内容に再生成](../assurance/tests/suites/external-standards.yaml) | report | 14 | — | — |
 | [CHECK-STD-005 未合意のまま採用資料を指定する矛盾を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-STD-006 採用版の資料指定漏れを拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-STD-007 採用判断の合意記録漏れを拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
@@ -528,7 +541,21 @@
 | [CHECK-STD-010 コピー内で合意済み判断と候補資料を揃えれば採用状態を記録可能](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-STD-011 対象外にも合意記録を必須とする](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-STD-012 コピー内で合意済み判断があれば対象外を記録可能](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
-| [CHECK-STD-013 採用模擬と負例を復元し原本の確認待ち状態で整合](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-013 採用模擬と負例を復元し原本で整合を確認](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-014 別の基準に対する採用合意を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-015 対象外の判断を採用に使う誤りを拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-016 同じ基準の別の版への合意を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-017 適用範囲の欠落を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-018 確認待ちに合意への参照を置く矛盾を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-019 合意の誤用を復元しラボの版と確認待ちを維持](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-020 合意記録だけに資料が多い場合を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-021 台帳だけに資料が多い場合を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-022 4基準の確認前にWP-20-05の完了を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-023 4基準の確認前にWP-60-02の完了を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-024 全体受入から1基準を外す変更を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-025 全件を復元して受入条件と調査記録を検証](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-026 判断と台帳が一致しても基準日後の令和7年度版の採用を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
+| [CHECK-STD-027 版の取り違えを復元して全件の整合を確認](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-T-001 操作26件と閲覧13件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-002 実際の全業務操作と対応台帳のモデル参照が一致する](../assurance/tests/suites/traceability.yaml) | action | 1 | — | — |
 | [CHECK-T-003 業務ダッシュボードの全閲覧区画と対応台帳が一致する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
@@ -581,7 +608,7 @@
 | [CHECK-TM-037 負例の復元後の検証](../assurance/tests/suites/time-control.yaml) | validate | 2 | — | — |
 | [CHECK-WE-001 具体作業と見積の参照・境界](../assurance/tests/suites/work-estimates.yaml) | validate | 3 | — | — |
 | [CHECK-WE-002 重複計上しない8行の見積と完了した作業の残量0](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
-| [CHECK-WE-003 当面3目標32〜60時間・次段階3〜5時間・検証待ち10〜16時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
+| [CHECK-WE-003 当面3目標28〜52時間・次段階3〜5時間・検証待ち18〜24時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
 | [CHECK-WE-004 進捗ダッシュボードから見積と前提へ辿れる](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
 | [CHECK-WE-005 見積YAMLから同じMarkdownを再生成](../assurance/tests/suites/work-estimates.yaml) | report | 8 | — | — |
 | [CHECK-WE-006 上限下限の逆転を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |

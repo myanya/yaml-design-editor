@@ -9,3 +9,9 @@ sources:
 - FR-L3-1-1-2-18
 - FR-F-1-1-2-18
 - FR-GUIDE-P01-04
+reviewArea: unspecified
+targets:
+- SPEC-R16
+- SPEC-R51
+- SPEC-R149
+nextAction: 画像の期限到達後に再起動する例で、QR設定・再入力・旧画像・時刻を分けて比較し、発火方法と失効条件を決める。

@@ -1,0 +1,12 @@
+id: SRC-20
+title: 厚生労働省 公共調達審査会審議対象一覧及び審議結果（物品・役務等）
+kind: external
+url: https://www.mhlw.go.jp/sinsei/chotatu/zuikeisinsa/dl/ippan_kaikei_250403_1.pdf
+retrievedAt: '2026-12-18T23:27:15+00:00'
+localPath: sources/external/2026-12-19/procurement-review.pdf
+sha256: 798eef4876b9fbd4a653eefb97b9cd944554c6e05e83eeb5be5d0ebc63a33c74
+bytes: 1566270
+pages: 33
+reviewStatus: reviewing
+use: 本件での外部基準の指定を確認するため、調達案件・契約日と照会先の部局を特定する。
+notes: PDF7の当該事業の行を照合。契約書・調達仕様書や厚生労働省情報セキュリティポリシー本文の代用にはしない。

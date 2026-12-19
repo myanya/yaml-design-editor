@@ -32,6 +32,9 @@ columns:
 - label: 範囲・版の照合箇所
   path: scopeEvidence
   schemaId: external-baseline
+- label: 基準日に選べる資料
+  path: baselineSources
+  schemaId: external-baseline
 - label: 採用判断
   path: selection
   schemaId: external-baseline

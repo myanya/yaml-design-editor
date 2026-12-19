@@ -2,16 +2,24 @@ id: STD-04
 title: 医療情報を取り扱う情報システム・サービスの提供事業者における安全管理ガイドライン
 specification: SPEC-R64
 originalSource: FR-NF-64
-research: DEC-15
-historicalCandidate: 経済産業省の2023-12-21会議資料一覧に第1.1版の記載を探索。掲載情報だけであり本文未照合、実証時の採用版は未確定。探索元はhttps://www.meti.go.jp/shingikai/mono_info_service/medical_information_system/002.html。
-observedEdition: 公式検索結果では第2.0版・令和7年3月改定を探索候補とした。本文はHTTP 403で取得できず版の本文確認も未完了。
-acquisition: 公式案内ページとPDFの取得はHTTP 403。本文のファイル・ハッシュ・採用候補参照は登録していない。取得失敗はsources/external-retrieval-2026-12-01.yamlに記録。
-scopeFromSource: 原仕様は準拠文書として列挙するが、提供事業者の役割・契約範囲を示さない。関連する医療ガイドライン概説編だけで本ガイドライン本文の適用範囲を代替しない。
-candidateSources: []
-scopeEvidence: []
+research: DEC-48
+historicalCandidate: 2025-02-16時点の公表版候補は第1.1版（2023-07-07公表）。実証契約での採用を示す記載は未確認。
+observedEdition: ラボは第1.1版。第2.0版（2025-03-28公表）は比較用。
+acquisition: e-Govで第1.1版・第2.0版を取得。表紙、第2章2.1、図2-1と第2.0版の改定履歴を照合。FAQ・全条項と本件の契約内容は未照合。
+scopeFromSource: 医療機関等へのシステム等の提供者、必要な資源・役務の提供者、患者等の指示で医療機関等から情報を受け取る者を区別する。医療機関等との運用・管理・保守の契約と売買のみの場合を切り分ける。
+candidateSources:
+- SRC-18
+- SRC-19
+scopeEvidence:
+- FR-STD-08
+- FR-STD-09
+- FR-STD-10
 owner: 依頼者・サービス提供事業者・契約担当・基準照合担当
-confirmation: 公式本文を取得して版と適用対象を確認し、医療機関側の責任分担と委託契約の範囲を照合する。
-nextAction: 公式公開経路からの本文取得を再試行し、取得できたファイルで版を照合後、参照版の合意へ進む。
-selection: pending
-selectedSources: []
-decisionRationale: 原仕様には参照版・適用条項の指定がない。取得・探索は調査であり、依頼者との採用合意・対象外合意・準拠判定はまだ行っていない。
+confirmation: 実環境への移行時に確認する事項。実際の契約関係、再委託先と外部サービスが扱う情報、患者指示による受領の有無。
+nextAction: ラボの版・範囲は確定。条項別の評価時は対象箇所と証跡を追加確認する。後続環境の適用はその時点の条件で別途決める。
+selection: confirmed
+selectedSources: &id001
+- SRC-18
+decisionRationale: 医療情報システム・サービスの提供事業者向けガイドライン 第1.1版。第1.1版の2.1と図2-1で対象を確認。第2.0版の改定履歴により第1.1版は2023-07-07公表、第2.0版は2025-03-28公表のため基準日後。
+decision: DEC-52
+baselineSources: *id001

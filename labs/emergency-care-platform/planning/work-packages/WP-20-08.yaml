@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 55説明を全行照合。54行を末端仕様へ対応づけ、検索範囲の1行は一部対応・解釈待ち。QR起動と期限後再起動を2仕様に追加し、判定・未実施計画・判断記録へ接続した。
-nextAction: 公開8資料の照合結果はDEC-40に集約した。WP-10-03で基準版と資料間の不一致、WP-20-05で外部基準4件の適用範囲・未指定条件を確認する。
+nextAction: 公開8資料の照合結果はDEC-40に集約した。基準版と残る判断はoutput/baseline-review.mdで確認し、合意時に影響する仕様を再評価する。
 evidence:
 - assurance/decisions/DEC-26.yaml
 - output/business-context-audit.md

@@ -1,0 +1,41 @@
+id: baseline-issues
+name: 基準版・未指定条件の判断一覧
+description: 提案中と合意後を区別し、原資料で分かる範囲と未指定条件を分けて扱う。
+rows:
+  match:
+  - node:
+      entity: decision
+      bind: d
+  where:
+  - of: d
+    path: reviewArea
+    empty: false
+  rowKey: d
+columns:
+- label: 分類
+  of: d
+  path: reviewArea
+- label: 状態
+  of: d
+  path: status
+- label: 論点
+  of: d
+  path: question
+- label: 整理案
+  of: d
+  path: proposal
+- label: 理由
+  of: d
+  path: reason
+- label: 確認先
+  of: d
+  path: owner
+- label: 次の確認
+  of: d
+  path: nextAction
+- label: 対象仕様
+  of: d
+  path: targets
+- label: 根拠箇所
+  of: d
+  path: sources

@@ -1,0 +1,61 @@
+id: baseline-impacts
+name: 判断から仕様と評価への対応
+description: 1行は判断と仕様の組。判断の合意で仕様の判定や実行済みを自動更新しない。
+rows:
+  match:
+  - node:
+      entity: decision
+      bind: d
+  - edge:
+      via: targets
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  where:
+  - of: d
+    path: reviewArea
+    empty: false
+  rowKey: s
+columns:
+- label: 判断
+  of: d
+  path: id
+- label: 判断の状態
+  of: d
+  path: status
+- label: 論点
+  of: d
+  path: question
+- label: 仕様
+  of: s
+  path: id
+- label: 要求
+  of: s
+  path: statement
+- label: 受入条件
+  of: s
+  path: acceptance
+- label: 評価
+  of: a
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 実行済み
+  of: a
+  path: executed
+- label: 差異
+  of: a
+  path: gaps
+- label: 確認先
+  of: d
+  path: owner
+- label: 次の確認
+  of: d
+  path: nextAction

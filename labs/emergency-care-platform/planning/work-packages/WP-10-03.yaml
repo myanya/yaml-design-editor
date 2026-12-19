@@ -4,13 +4,16 @@ kind: task
 parent: WP-10
 order: 1003
 breakdown: defined
-status: review
+status: done
 owner: 依頼者・Codex
-summary: 判断待ちの論点・提案・理由・確認先を案件全体から抽出し、図表の旧表記を変更記録と対応づけた。
-nextAction: 判断待ち一覧でDEC-01（年齢・救急隊）と未指定条件を確認し、合意した範囲と保留理由を記録する。
+summary: 実証中の変更、異なる記載、代替、未指定条件の18件を判断記録に整理。判断と対象仕様の40組を確認し、保留12仕様から理由・確認先・次の確認へ辿れる。DEC-01は年齢・救急隊への変更後を採用。旧表記は保持した。
+nextAction: 未決条件は論点ごとに確認する。外部4基準の版・範囲の確定はWP-20-05で継続する。
 evidence:
 - assurance/decisions/DEC-40.yaml
 - output/draft-audit.md
+- output/baseline-review.md
+- assurance/decisions/DEC-48.yaml
+- output/external-baselines.md
 references:
 - DEC-01
 - DEC-02
@@ -24,6 +27,14 @@ references:
 - DEC-30
 - DEC-32
 - DEC-34
+- DEC-44
+- DEC-48
+- DEC-41
+- DEC-42
+- DEC-43
+- DEC-45
+- DEC-46
+- DEC-47
 dependsOn: []
 startCondition: 親工程の開始条件と先行作業を確認する。
 objective: 基準版と資料の不一致を確認する

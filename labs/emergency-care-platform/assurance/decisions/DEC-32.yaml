@@ -8,3 +8,9 @@ owner: 依頼者・救急隊/医療機関の業務運用担当・システム運
 sources:
 - FR-GUIDE-P02-06
 - FR-GUIDE-P04-08
+reviewArea: operation
+targets:
+- SPEC-R62
+- SPEC-R63
+- SPEC-R155
+nextAction: 計画停止・障害・端末故障ごとに代替手段と実施者を確かめ、復旧時の重複防止と回答・確定結果の照合を確認する。
