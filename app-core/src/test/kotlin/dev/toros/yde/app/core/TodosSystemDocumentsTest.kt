@@ -1099,6 +1099,63 @@ class TodosSystemDocumentsTest {
         assertEquals(emptyList(), idCells, "ID は行の ID の列だけ")
     }
 
+    /**
+     * 詳細設計の処理の入口は、ダッシュボード「【詳細設計】処理設計一覧」（全件。入力なし）。一覧の行の ID を押すと、
+     * 文書ビュー「【詳細設計】処理設計書」（idPattern: PRC-*）が開く。マークダウンは、レポートが同じ部品のビューに、受け取る値（process）を渡して作る。
+     * 処理フローの行はレコードのステップと同じ順で、チェックの行はその中のチェック。確認メソッドでもチェックする行は、レコードの confirm の制約と同じ。
+     */
+    @Test
+    fun `処理設計一覧から設計書が開き マークダウンは文書ビューと同じ表で 行はレコードのステップと同じ`() {
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        assertEquals(emptyList(), views.errors)
+        val definition = views.dashboards.single { it.id == "detail-review-process-list" }
+        assertEquals("【詳細設計】処理設計一覧", definition.name)
+        assertTrue(definition.inputs.isEmpty(), "入力を持たない")
+        assertEquals("【詳細設計】処理設計書", assertNotNull(views.docView("detail-review-process-sheet")).name)
+        val dashboard = Dashboards.resolve(definition, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val section = dashboard.sections.single()
+        assertTrue(section.error == null && section.pending.isEmpty())
+        val ids = section.rows.map { it.id }
+        // 並びは文書の順（ファイル名の順。edit-todo-comment.yaml が edit-todo.yaml より先）
+        val files = Files.list(sample.resolve("design/detail/final/processes")).use { s -> s.map { it.fileName.toString() }.sorted().toList() }
+            .map { it.removeSuffix(".yaml") }
+        assertEquals(files.map { "PRC-$it" }, ids, "処理のレコードの全件")
+        ids.forEach { id -> assertEquals("detail-review-process-sheet", views.elementViewFor(id, ws.index.occurrences(id), section.definition.opens)?.first?.id, id) }
+
+        val current = designDocs(sample) { it.startsWith("detail-process-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/detail/processes.md") + files.map { "docs/design/detail/processes/$it.md" }, current.keys.toList())
+        val list = markdownTables(current.getValue("docs/design/detail/processes.md"))
+        assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, list.getValue("処理の一覧").first)
+        assertEquals(ids, list.getValue("処理の一覧").second)
+
+        val text = current.getValue("docs/design/detail/processes/complete-todo.md")
+        val sheet = docViewTables(sample, "PRC-complete-todo", "detail-review-process-sheet")
+        assertEquals(listOf("概要", "入力パラメータ", "処理フロー", "チェック", "確認用: 処理", "確認用: ステップ"), sheet.keys.toList())
+        assertEquals(sheet.filterKeys { !it.startsWith("確認用") }, markdownTables(text))
+        assertTrue("確認用" !in text, "確認用のセクションは出さない")
+        assertTrue("# 【詳細設計】処理設計書: TODOを完了する\n" in text, text.lines().take(3).toString())
+        assertTrue("| STP-complete-todo.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |" in text)
+        assertTrue("| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 |  | t.version = :version | Java（読んだ行） | 書く前 |" in text)
+
+        // 処理ごとに: 処理フローの行はレコードのステップと同じ順、チェックの行はその中のチェック、確認メソッドでもチェックする行は confirm の制約と同じ
+        files.forEach { name ->
+            val record = raw(Files.readString(sample.resolve("design/detail/final/processes/$name.yaml")))
+            val steps = (record["steps"] as List<*>).map { it as Map<*, *> }
+            val confirm = (record["confirm"] as List<*>).flatMap { c -> ((c as Map<*, *>)["constraints"] as List<*>? ?: emptyList<Any>()).map { (it as Map<*, *>)["constraint"].toString() } }
+            val tables = docViewTables(sample, "PRC-$name", "detail-review-process-sheet")
+            assertEquals(steps.map { it["id"].toString() }, tables.getValue("処理フロー").second, name)
+            assertEquals(steps.filter { it["step"] == "check" }.map { it["id"].toString() }, tables.getValue("チェック").second, name)
+            val sheetText = current.getValue("docs/design/detail/processes/$name.md")
+            val confirmed = sheetText.lines().filter { "| する（エラーを表示する入力: " in it }.map { it.split(" | ")[0].removePrefix("| ") }
+            assertEquals(confirm, steps.filter { it["id"] in confirmed }.map { it["constraint"].toString() }, "$name の確認メソッドでもチェックする制約")
+        }
+        val idCells = current.values.flatMap { t -> t.lines().filter { it.startsWith("| ") }.flatMap { line -> line.split(" | ").drop(1) } }
+            .filter { Regex("""\b(PRC|STP|MTH|ACC|PRE|RUL|ERR|MSG|ENT|ENC|ACT|PRM|TYP|TBL)-""").containsMatchIn(it) }
+        assertEquals(emptyList(), idCells, "ID は行の ID の列だけ")
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

@@ -1057,10 +1057,13 @@
         "col": 3,
         "kind": "view",
         "label": [
-          "処理設計書"
+          "処理設計書・",
+          "設計一覧"
         ],
         "views": [
-          "detail/review/process-definition*.yaml"
+          "detail/review/process-definition*.yaml",
+          "detail/review/process-design*.yaml",
+          "detail/review/detail-review-process-*.yaml"
         ],
         "reads": [
           "d-prc"
@@ -2257,7 +2260,8 @@
         "status": "same",
         "reads": [
           "c-svc"
-        ]
+        ],
+        "note": "処理のレコードを読むビューです（処理の一覧と、処理ごとの設計書）。"
       },
       {
         "id": "cv-stt",

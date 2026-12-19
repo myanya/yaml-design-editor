@@ -1,0 +1,133 @@
+# 処理設計書の部品: 処理の中のチェックのステップを、チェック内容・判定式・実装方式・タイミング・メッセージで並べる
+# 制約・前提条件・メッセージの ID は process-definition-steps（確認用）にある
+id: process-design-checks
+name: "表: チェック（読む列）"
+description: >-
+  詳細設計の処理のステップのうちチェックを、実行する順に、No・チェック内容・対象の条件（すべて AND）・判定式・実装方式・タイミング・実行できる状態・確認メソッドでもチェック・メッセージで並べる。
+  判定式は、カラム名と :パラメータ（Service の入力）で SQL に近い形で書く（t・owner は、読んだ行・読んだ親の行）。
+  「対象の条件」に当たらない値は、チェックしないで通す。判定式が「対象の条件に当たれば違反」のチェックは、対象の条件そのものが違反になる値。
+  確認メソッドでもチェックするものは、エラーを表示する入力のパラメータ名を書く。
+  処理を受け取ると、その処理のチェックだけにする
+params: [process]
+rows:
+  match:
+    - node: { id: "PRC-*", schema: detail-process, bind: p }
+    - edge: { contains: true }
+    - node: { id: "STP-*", bind: s }
+  where:
+    - { of: p, path: id, equals: $process }
+    - { of: s, path: step, equals: check }
+  rowKey: s
+order: { schemaId: detail-process }
+columns:
+  - label: "No"
+    value: { extract: [ { path: id }, "\\.(\\d+)$" ] }
+  - label: チェック内容
+    value:
+      first:
+        - format: "制約「{l}」"
+          with:
+            l: { via: constraint, path: label }
+        - format: "前提条件「{k}」"
+          with:
+            k: { via: precondition, path: source }
+        - "状態チェック"
+  - label: 対象の条件（すべて AND）
+    value:
+      each: { path: rule.where }
+      value:
+        first:
+          - format: "{p} IS {g}"
+            with:
+              p: { path: path }
+              g: { map: { path: exists }, using: { "true": NOT NULL, "false": "NULL" } }
+          - format: "{p} が{g}"
+            with:
+              p: { path: path }
+              g: { map: { path: empty }, using: { "true": 空 } }
+          - format: "{p} = '{v}'"
+            with:
+              p: { path: path }
+              v: { path: equals }
+          - format: "{p} <> '{v}'"
+            with:
+              p: { path: not.path }
+              v: { path: not.equals }
+  - label: 判定式
+    value:
+      first:
+        # 書いた後の値の比べ方
+        - each: { path: rule.check }
+          value:
+            first:
+              - format: "{a} >= {b}"
+                with:
+                  a: { path: "gte[0].path" }
+                  b: { path: "gte[1].path" }
+              - format: "{a} <> {b}"
+                with:
+                  a: { path: "ne[0].path" }
+                  b: { path: "ne[1].path" }
+        - format: "対象の条件に当たれば{g}"
+          with:
+            g: { map: { extract: [ { path: rule.expect }, "^(absent)$" ] }, using: { absent: 違反 } }
+        # 件数を数えるチェック
+        - format: "{m} で数え、{e}"
+          with:
+            m: { extract: [ { path: call }, "^MTH-[^.]+\\.(.+)$" ] }
+            e: { path: expect }
+        # 状態チェック
+        - format: "{o}.{f} が実行できる状態のどれか"
+          with:
+            o: { map: { extract: [ { path: checkMode }, "^(state)$" ] }, using: { state: t } }
+            f: { path: stateField }
+        # 参照の循環
+        - { path: how }
+        # 読んだ行・読んだ親の行の値
+        - each: { path: rule }
+          value:
+            first:
+              - format: "{o}.{p} = :{v}"
+                with:
+                  o: { path: of }
+                  p: { path: path }
+                  v: { extract: [ { path: equals }, "^\\$(.+)$" ] }
+              - format: "{o}.{p} IN ('{v0}', '{v1}', '{v2}', '{v3}')"
+                with:
+                  o: { path: of }
+                  p: { path: path }
+                  v0: { path: "oneOf[0]" }
+                  v1: { path: "oneOf[1]" }
+                  v2: { path: "oneOf[2]" }
+                  v3: { path: "oneOf[3]" }
+              - format: "{o}.{p} IN ('{v0}', '{v1}', '{v2}')"
+                with:
+                  o: { path: of }
+                  p: { path: path }
+                  v0: { path: "oneOf[0]" }
+                  v1: { path: "oneOf[1]" }
+                  v2: { path: "oneOf[2]" }
+              - format: "{o}.{p} IN ('{v0}', '{v1}')"
+                with:
+                  o: { path: of }
+                  p: { path: path }
+                  v0: { path: "oneOf[0]" }
+                  v1: { path: "oneOf[1]" }
+              - format: "{o}.{p} = '{v0}'"
+                with:
+                  o: { path: of }
+                  p: { path: path }
+                  v0: { path: "oneOf[0]" }
+  - label: 実装方式
+    path: by
+  - label: タイミング
+    value: { map: { path: phase }, using: { before: 書く前, after: 書いた後 } }
+  - label: 実行できる状態
+    value: { each: { path: allowed }, value: { path: label } }
+  - label: 確認メソッドでもチェック
+    value:
+      format: "する（エラーを表示する入力: {f}）"
+      with:
+        f: { path: field }
+  - label: メッセージ
+    value: { via: message, path: text }

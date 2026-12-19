@@ -11,7 +11,7 @@
 ## レビューと次の作業
 
 **エンティティ定義書・テーブル設計書を含め、設計書全体の内容をレビューする段階**です。生成や検査の成功を、オーナーのレビュー完了とは扱いません。
-設計書はすべて ID 付きレコードで、定義書・設計書は、レコードを読むビューで確認します（処理設計書は `process-definition`、画面設計書は `page-definition` など。基本設計の定義書は、ダッシュボード「【基本設計】○○定義一覧」の 11 本から入ります。ドメイン・エンティティ・アクション・画面は、一覧の ID を押すと文書ビュー「【基本設計】○○定義書」が開きます。操作と画面を基本から詳細まで続けて読むのは、操作のファイルのビュー「操作の設計書（基本から詳細まで）」と、画面のファイルのビュー「画面の設計書（基本から詳細まで）」です）。
+設計書はすべて ID 付きレコードで、定義書・設計書は、レコードを読むビューで確認します（処理設計書はダッシュボード「【詳細設計】処理設計一覧」から、画面設計書は `page-definition` など。基本設計の定義書は、ダッシュボード「【基本設計】○○定義一覧」の 11 本から入ります。ドメイン・エンティティ・アクション・画面は、一覧の ID を押すと文書ビュー「【基本設計】○○定義書」が開きます。操作と画面を基本から詳細まで続けて読むのは、操作のファイルのビュー「操作の設計書（基本から詳細まで）」と、画面のファイルのビュー「画面の設計書（基本から詳細まで）」です）。
 業務モデルの操作・エンティティと、設計のレコードの対応は、ダッシュボード「設計の全体レビュー」（`system-review`）で確認できます。
 ドキュメント形式の設計書を確定していた以前の仕組みが、いまの何に置き換わったかは [設計書の確定と全体レビュー](docs/design-document-migration-plan.md) にあります。
 計画と未決事項は [ロードマップ](../../docs/ROADMAP.md#p53-業務モデルから作る設計書体系とアプリ生成) にあります。
@@ -94,7 +94,7 @@
 | 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 詳細設計の設計項目（テンプレート 1 枚 `PAGE-todo-dashboard`・`PAGE-todo`・`PAGE-complete-todo.input`、Form `FRM-complete-todo`） | 生成。ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルアクセス・処理フローのレコードだけを読む。Form のクラス名のオーバーライドは `design/detail/inputs/decisions.yaml`。ビューは `page-definition`・`page-definition-parts`・`page-definition-forms`） | View（Thymeleaf の手前のコンポーネントツリー）・Form |
 | 画面のクラスの対応表（詳細設計） | 1 本（クラスごとのレコード） | 詳細設計の設計項目（`CSS-table`・`CSS-shell-header`） | 生成（ID 付きレコード。クラスの追加は `design/detail/inputs/policies.yaml` の `additions`、宣言のオーバーライドは `design/detail/inputs/decisions.yaml`）。ビューは `screen-style-definition` | 通常の CSS。配色などは画面デザイン台帳の確定値 |
 | セッション情報設計（詳細設計） | 1 本（セッション属性ごとのレコード） | 詳細設計の設計項目（`SES-token`） | 生成（ID 付きレコード。属性を put／read するハンドラは、ハンドラのレコードから逆引きする）。ビューは `session-definition`・`session-definition-puts`・`session-definition-reads` | Controller が使うセッションのキー |
-| 処理フロー（詳細設計。処理設計書はビュー） | 操作ごと | 処理 `PRC-complete-todo`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルアクセス・状態の型のレコードだけ） | Service |
+| 処理フロー（詳細設計。処理設計書はビュー） | 操作ごと（一覧はダッシュボード `detail-review-process-list`、設計書は文書ビュー `detail-review-process-sheet`） | 処理 `PRC-complete-todo`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルアクセス・状態の型のレコードだけ） | Service |
 | 状態の型（詳細設計。状態チェック設計書はビュー） | ライフサイクルごと（一覧はダッシュボード `detail-review-status-list`、設計書は文書ビュー `detail-review-status-sheet`） | 詳細設計の設計項目（`ENM-todo-lifecycle`・`ENC-todo-OPEN`・`ENG-todo-ACTIVE`） | 生成（ID 付きレコード。基本設計の「状態と遷移」の項目だけを読む） | 状態の enum と遷移の判定 |
 | テーブル設計書（詳細設計） | テーブルごと（一覧はダッシュボード `detail-review-table-list`、設計書は文書ビュー `detail-review-table-sheet`） | 詳細設計の設計項目（`TBL-todo`・`COL-todo.title`・`IDX-ix_todo_category`・`FK-fk_todo_category`） | ビュー（詳細のオーバーライドを重ね、確定した基本設計項目・区分と型対応表を読む） | schema.sql（DDL のレポート） |
 | テーブルアクセス（詳細設計。テーブルアクセス設計書はビュー） | エンティティ型ごと（一覧はダッシュボード `detail-review-access-list`、設計書は文書ビュー `detail-review-access-sheet`） | 詳細設計の設計項目（`ACC-todo`・`MTH-todo.findById`） | 生成（ID 付きレコード。基本設計のレコードとテーブルの項目だけから） | Repository（MyBatis の Mapper） |
@@ -161,6 +161,7 @@
 - ダッシュボード「【詳細設計】テーブルアクセス設計一覧」（`detail-review-access-list`）は、Mapper 一覧の表 1 つ（Mapper 名・名前・生成元・テーブル・メソッド数）です。ID を押すと「【詳細設計】テーブルアクセス設計書」（`detail-review-access-sheet`。`idPattern: "ACC-*"`）が開き（確認用の章を除いた同じ内容のマークダウンが [docs/design/detail/table-access.md](docs/design/detail/table-access.md) と `docs/design/detail/table-access/<名前>.md` にあります）、概要と、メソッド一覧（処理種別・テーブル・呼び出し元）・検索系メソッド（取得カラム・結合するテーブル・検索条件・ソート順・同時に取得する明細・名称を取得する参照・補足）・更新系メソッド（更新カラム・更新条件）を並べます。
   検索条件と更新カラムは `id = :id`・`status = 'CLOSED'`・`version = 現在の version + 1` のように SQL に近い書き方で、`:名前` はメソッドが受け取るパラメータです。条件は、すべて AND でつなぎます。呼び出し元・生成元・データ制約は基本設計の名称で、前提条件は名称を持たないのでキーで書きます。処理種別のコードと、テーブル・生成元・前提条件・データ制約の ID は、確認用の章にあります。
 - ダッシュボード「【詳細設計】状態チェック設計一覧」（`detail-review-status-list`）は、状態の型（ライフサイクル 1 つにつき Java の enum 1 つ）の一覧の表 1 つ（enum 名・エンティティ・状態カラム・初期状態・終了状態・定数の数・判定メソッドの数）です。ID を押すと「【詳細設計】状態チェック設計書」（`detail-review-status-sheet`。`idPattern: "ENM-*"`）が開き（確認用の章を除いた同じ内容のマークダウンが [docs/design/detail/status.md](docs/design/detail/status.md) と `docs/design/detail/status/<名前>.md` にあります）、概要と、定数（定数名・名称・コード値・判定メソッド）・判定メソッド（true を返す定数）・状態チェック（アクションごとの遷移元状態と遷移先状態）を並べます。
+- ダッシュボード「【詳細設計】処理設計一覧」（`detail-review-process-list`）は、処理（アクション 1 つにつき Service のメソッド 1 つ）の一覧の表 1 つ（処理名・Service クラス・メソッド・引数・確認メソッド・生成元・トランザクション・ステップ数）です。ID を押すと「【詳細設計】処理設計書」（`detail-review-process-sheet`。`idPattern: "PRC-*"`）が開き（確認用の章を除いた同じ内容のマークダウンが [docs/design/detail/processes.md](docs/design/detail/processes.md) と `docs/design/detail/processes/<名前>.md` にあります）、概要と、入力パラメータ（パラメータ名・名称・型）・処理フロー（1 トランザクションの中のステップを、処理・テーブル・Mapper・メソッド・内容・実行する条件・エラー時で）・チェック（対象の条件・判定式・実装方式・タイミング・実行できる状態・確認メソッドでもチェック・メッセージ）を並べます。判定式は、カラム名と `:パラメータ` で SQL に近い形で書きます（`t` は読んだ行）。
   状態チェックの行は基本設計の状態遷移（`TRN-`）で、遷移元状態・遷移先状態は、その状態から作った詳細設計の定数名です（レコードの遷移の並びは ID を持たないため。値はレコードの遷移と同じで、テストが比べます）。遷移元状態は集合で、並びは定数の ID の順です。生成元・導出元の ID と、レコードの遷移の並びは、確認用の章にあります。
   Form と行モデルの Java 型は共通の対応表を使います。Service の初期化式の対応範囲は[アプリの生成](docs/application-generation.md)にまとめています。
 テーブルは、基本設計のレコード（エンティティ・項目・論理型）から変換定義 `detail-tables` の 1 本で作ります（オーバーライド・索引の追加・型対応もこの中で適用し、オーバーライド前のファイルは作りません）。`detail-tables` の `dependsOn` により、基本設計も同じ生成計画で先に作り直します。
@@ -295,10 +296,12 @@
     更新系メソッドの `editTodo` で、指定のあるカラムだけを書き換えることと、「消す」を選んだカラムを NULL にすることを見ます。`ACC-todo-task` の設計書では、論理削除（`deleteTodoTaskTasksRow`）と、データ制約のチェックで todo を結合する件数取得（`countClosedHasNoOpenTask`）が見られます。
 14. 状態チェック設計書を見ます。YDE でダッシュボード「【詳細設計】状態チェック設計一覧」を開き、`ENM-todo-lifecycle` を押して「【詳細設計】状態チェック設計書」を開きます。
     定数の表で、定数名（`OPEN` など）と名称・コード値・判定メソッド（未完了の 3 つが `isTodoActive`）を見ます。状態チェックの表で、アクションごとの遷移元状態（実行できる状態）と遷移先状態が、基本設計の状態遷移定義書と同じ流れになっていることをチェックします。
+15. 処理設計書を見ます。YDE でダッシュボード「【詳細設計】処理設計一覧」を開き、`PRC-complete-todo` を押して「【詳細設計】処理設計書」を開きます。
+    処理フローの表で、検索（`TodoMapper.findById`）→ チェック → 更新（`completeTodo`）→ 登録（`insertTodoHistory`。seq は最大値 + 1）→ 書いた後の件数チェックの順になっていることを見ます。チェックの表で、状態チェック（実行できる状態は「対応中」）・済んでいない作業項目の件数・版のチェック（`t.version = :version`）・データ制約の判定式（例 `completed_on >= created_on`）と、確認メソッド `checkCompleteTodo` でもチェックする制約（エラーを表示する入力 `date`・`result`）をチェックします。`PRC-edit-todo` では、タグを消すときと付け直すときの削除・登録が「実行する条件」（`:tags があるとき`・`:clear.tags が true のとき`）付きで並びます。
 
 ## 定義書のマークダウン
 
-オーナーのレビューが済んだ定義書は、YDE のビューとして見るほかに、`docs/design/` の下にマークダウンでも作ります（生成物で、Git に入れています）。いまは、基本設計のドメイン・エンティティ・アクション・画面・画面遷移・状態遷移・データ制約・検索条件の一覧と定義書（16 種類）と、エラー・メッセージ・型の一覧（3 種類）、詳細設計のテーブル・テーブルアクセス・状態チェックの設計一覧と設計書（6 種類）の 25 種類です。ほかの設計書も、レビューが済んだものから同じ形で追加します。
+オーナーのレビューが済んだ定義書は、YDE のビューとして見るほかに、`docs/design/` の下にマークダウンでも作ります（生成物で、Git に入れています）。いまは、基本設計のドメイン・エンティティ・アクション・画面・画面遷移・状態遷移・データ制約・検索条件の一覧と定義書（16 種類）と、エラー・メッセージ・型の一覧（3 種類）、詳細設計のテーブル・テーブルアクセス・状態チェック・処理の設計一覧と設計書（8 種類）の 27 種類です。ほかの設計書も、レビューが済んだものから同じ形で追加します。
 
 | ファイル | 中身 | レポート |
 |---|---|---|
@@ -327,6 +330,8 @@
 | `docs/design/detail/table-access/<名前>.md`（例 [todo.md](docs/design/detail/table-access/todo.md)） | テーブルアクセス設計書（文書ビュー「【詳細設計】テーブルアクセス設計書」と同じセクションと列。確認用の章は出しません）。Mapper ごとに 1 ファイルで、見出しは Mapper 名。`<名前>` は `ACC-` の後ろ | `detail-access-sheet-md`（受け取る値 `mapper`） |
 | [docs/design/detail/status.md](docs/design/detail/status.md) | 状態チェック設計一覧（ダッシュボード「【詳細設計】状態チェック設計一覧」の表。状態の型の ID から、その状態チェック設計書へリンク） | `detail-status-list-md` |
 | `docs/design/detail/status/<名前>.md`（例 [todo-lifecycle.md](docs/design/detail/status/todo-lifecycle.md)） | 状態チェック設計書（文書ビュー「【詳細設計】状態チェック設計書」と同じセクションと列。確認用の章は出しません）。状態の型ごとに 1 ファイルで、見出しは enum 名。`<名前>` は `ENM-` の後ろ | `detail-status-sheet-md`（受け取る値 `status`） |
+| [docs/design/detail/processes.md](docs/design/detail/processes.md) | 処理設計一覧（ダッシュボード「【詳細設計】処理設計一覧」の表。処理の ID から、その処理設計書へリンク） | `detail-process-list-md` |
+| `docs/design/detail/processes/<名前>.md`（例 [complete-todo.md](docs/design/detail/processes/complete-todo.md)） | 処理設計書（文書ビュー「【詳細設計】処理設計書」と同じセクションと列。確認用の章は出しません）。処理ごとに 1 ファイルで、見出しは処理名。`<名前>` は `PRC-` の後ろ | `detail-process-sheet-md`（受け取る値 `process`） |
 
 ```bash
 python3 samples/todos-sysdev/scripts/design-docs.py            # 作成・更新・削除の予定を表示する（書かない）

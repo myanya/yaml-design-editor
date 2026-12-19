@@ -1,0 +1,121 @@
+# 処理設計書の部品: 処理の中のステップ（1 トランザクションの中で実行する順）を、処理・テーブル・呼ぶメソッド・内容で並べる
+# ステップの種類のコード・参照先の ID は process-definition-steps（確認用）にある。チェックの中身は process-design-checks にある
+id: process-design-steps
+name: "表: 処理フロー（読む列）"
+description: >-
+  詳細設計の処理のステップを、実行する順に、No・処理（検索・親の検索・採番・チェック・登録・更新・削除）・テーブル・呼ぶメソッド・内容・実行する条件・エラー時で並べる。
+  呼ぶメソッドは「Mapper 名.メソッド名」で書き、テーブルは呼ぶメソッドのテーブルを読む。
+  更新するカラムと値は、テーブルアクセス設計書のメソッドにある。チェックの判定式とメッセージは、チェックの表にある。
+  処理を受け取ると、その処理のステップだけにする
+params: [process]
+rows:
+  match:
+    - node: { id: "PRC-*", schema: detail-process, bind: p }
+    - edge: { contains: true }
+    - node: { id: "STP-*", bind: s }
+  where:
+    - { of: p, path: id, equals: $process }
+  rowKey: s
+order: { schemaId: detail-process }
+columns:
+  - label: "No"
+    value: { extract: [ { path: id }, "\\.(\\d+)$" ] }
+  - label: 処理
+    value:
+      first:
+        - map: { path: kind }
+          using: { insert: 登録, update: 更新, delete: 削除 }
+        - map: { path: step }
+          using: { read: 検索, read-owner: 親の検索, number: 採番, check: チェック }
+  - label: テーブル
+    value: { via: [call, table], path: name }
+  - label: Mapper
+    value:
+      all:
+        from: s
+        match:
+          - node: { id: "STP-*", bind: s }
+          - edge: { via: call }
+          - node: { id: "MTH-*", bind: x }
+          - edge: { contains: true, dir: in }
+          - node: { id: "ACC-*", bind: a }
+        of: a
+        path: mapper
+  - label: メソッド
+    value: { via: call, path: name }
+  - label: 内容
+    value:
+      first:
+        # 検索: 主キーで 1 行。親の検索: 読んだ行のカラムで親の 1 行（g は種類の確かめ）
+        - format: "{g} = :{k} で 1 行取得する"
+          with:
+            g: { map: { extract: [ { path: step }, "^(read)$" ] }, using: { read: 主キー } }
+            k: { path: key.param }
+        - format: "読んだ行の {k} で{g}"
+          with:
+            g: { map: { extract: [ { path: step }, "^(read-owner)$" ] }, using: { read-owner: 親の行を 1 行取得する } }
+            k: { path: key.self }
+        # 採番: 接頭辞 + 連番（最大値 + 1）
+        - format: "ID を採番する（'{x}' + {d} 桁の連番。最大値 + 1）"
+          with:
+            x: { path: rule.prefix }
+            d: { path: rule.digits }
+        - format: "ID を採番する（親の ID + '{x}' + {d} 桁の連番。最大値 + 1）"
+          with:
+            x: { extract: [ { path: rule.prefix.$format }, "^\\{id\\}(.*)$" ] }
+            d: { path: rule.digits }
+        # チェック: 制約・前提条件・状態の名前
+        - format: "制約「{l}」"
+          with:
+            l: { via: constraint, path: label }
+        - format: "前提条件「{k}」"
+          with:
+            k: { via: precondition, path: source }
+        - format: "状態チェック（{f} が実行できる状態か）"
+          with:
+            f: { path: stateField }
+        # 登録: 配列の要素ごと・seq の決め方
+        - format: ":{e} の要素ごとに 1 行登録する（seq は要素の順番。{n} から）"
+          with:
+            e: { first: [ { extract: [ { path: each }, "^\\$(.+)$" ] }, { path: each.$copy } ] }
+            n: { path: seq.start }
+        - format: "1 行登録する（seq は {m} で取得した最大値 + 1）"
+          with:
+            m: { extract: [ { path: seq.call }, "^MTH-[^.]+\\.(.+)$" ] }
+        # 更新・削除: 条件のカラム = :パラメータ（すべて AND）
+        - format: "{i0} = :{p0} AND {i1} = :{p1} の行を{k}"
+          with:
+            k: { map: { extract: [ { path: kind }, "^(update|delete)$" ] }, using: { update: 更新する, delete: 削除する } }
+            i0: { path: "where[0].item" }
+            p0: { path: "where[0].param" }
+            i1: { path: "where[1].item" }
+            p1: { path: "where[1].param" }
+        - format: "{i0} = :{p0} の行を{k}"
+          with:
+            k: { map: { extract: [ { path: kind }, "^(update|delete)$" ] }, using: { update: 更新する, delete: 削除する } }
+            i0: { path: "where[0].item" }
+            p0: { path: "where[0].param" }
+        # 親の行のキーで明細をまとめて削除する（条件は、呼ぶメソッドの条件）
+        - format: "{i} = :{p} の行をすべて{k}"
+          with:
+            k: { map: { extract: [ { path: kind }, "^(delete)$" ] }, using: { delete: 削除する } }
+            i: { via: call, path: "where[0].item" }
+            p: { path: key.param }
+        - map: { extract: [ { path: kind }, "^(insert)$" ] }
+          using: { insert: 1 行登録する }
+  - label: 実行する条件
+    value:
+      first:
+        - format: ":{p} が{g}とき"
+          with:
+            p: { path: "when[0].path" }
+            g: { map: { path: "when[0].exists" }, using: { "true": ある } }
+        - format: ":{p} が {g} のとき"
+          with:
+            p: { path: "when[0].path" }
+            g: { path: "when[0].equals" }
+  - label: エラー時
+    value:
+      first:
+        - { path: missing }
+        - { path: violation }

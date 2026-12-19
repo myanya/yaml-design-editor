@@ -1,0 +1,36 @@
+<!-- 生成物（レポート detail-process-sheet-md）: 手で直さず、詳細設計のレコードかレポートの定義（.yde/reports/design/detail/）を直して、python3 samples/todos-sysdev/scripts/design-docs.py --apply で作り直します。 -->
+# 【詳細設計】処理設計書: コメントを編集する
+
+[【詳細設計】処理設計一覧](../processes.md) ／ 設計項目ID `PRC-edit-todo-comment`
+
+## 概要
+
+| ID | 処理名 | Service クラス | メソッド | 引数 | 確認メソッド | 生成元 | トランザクション | ステップ数 |
+|---|---|---|---|---|---|---|---|---|
+| PRC-edit-todo-comment | コメントを編集する | TodoService | editTodoComment | id, row, date, body, version |  | アクション「コメントを編集する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 5 |
+
+## 入力パラメータ
+
+| ID | パラメータ名 | 名称 | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+|---|---|---|---|---|---|---|---|---|
+| PRM-edit-todo-comment.row | row | コメントの番号 | int | int | 必須 |  |  |  |
+| PRM-edit-todo-comment.date | date | 記録日 | 年月日 | date |  |  |  |  |
+| PRM-edit-todo-comment.body | body | コメント本文 | 操作の記録 | string |  |  |  |  |
+| PRM-edit-todo-comment.version | version | 版 | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+
+## 処理フロー
+
+| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+|---|---|---|---|---|---|---|---|---|
+| STP-edit-todo-comment.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-edit-todo-comment.02 | 02 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
+| STP-edit-todo-comment.03 | 03 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
+| STP-edit-todo-comment.04 | 04 | 更新 | todo_comments | TodoMapper | editTodoCommentCommentsRow | todo_id = :id AND seq = :row の行を更新する |  | 行が無ければ NotFoundException（error.notFound.todo.comments） |
+| STP-edit-todo-comment.05 | 05 | 更新 | todo | TodoMapper | editTodoComment | id = :id の行を更新する |  |  |
+
+## チェック
+
+| ID | No | チェック内容 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+|---|---|---|---|---|---|---|---|---|---|
+| STP-edit-todo-comment.02 | 02 | 前提条件「version-unchanged」 |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| STP-edit-todo-comment.03 | 03 | 制約「更新日は作成日以降であること」 |  | updated_on >= created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
