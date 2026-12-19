@@ -19,7 +19,7 @@ columns:
     path: source
   - label: 名称
     path: label
-  - label: 保存する値
+  - label: コード値
     path: value
   - label: 状態を持つ項目
     path: field

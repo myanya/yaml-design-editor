@@ -61,7 +61,7 @@ root:
                   required: true
                   description: 業務モデルの状態の ID
                 - key: value
-                  label: 保存する値
+                  label: コード値
                   type: string
                   required: true
                 - key: label

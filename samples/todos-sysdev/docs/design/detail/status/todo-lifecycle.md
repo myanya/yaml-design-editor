@@ -5,13 +5,13 @@
 
 ## 概要
 
-| ID | enum 名 | エンティティ | 状態を保存するカラム | 初期状態 | 終了状態 | 定数の数 | 判定メソッドの数 |
+| ID | enum 名 | エンティティ | 状態カラム | 初期状態 | 終了状態 | 定数の数 | 判定メソッドの数 |
 |---|---|---|---|---|---|---|---|
 | ENM-todo-lifecycle | TodoStatus | TODO | status | OPEN | CLOSED, CANCELED | 5 | 1 |
 
 ## 定数
 
-| ID | 定数名 | 名称 | 保存する値 | 判定メソッド | 生成元 |
+| ID | 定数名 | 名称 | コード値 | 判定メソッド | 生成元 |
 |---|---|---|---|---|---|
 | ENC-todo-OPEN | OPEN | 未着手 | OPEN | isTodoActive | 状態「未着手」 |
 | ENC-todo-IN_PROGRESS | IN_PROGRESS | 対応中 | IN_PROGRESS | isTodoActive | 状態「対応中」 |
@@ -21,7 +21,7 @@
 
 ## 判定メソッド
 
-| ID | メソッド名 | 名称 | 対象の定数 | 生成元 |
+| ID | メソッド名 | 名称 | true を返す定数 | 生成元 |
 |---|---|---|---|---|
 | ENG-todo-ACTIVE | isTodoActive | 未完了 | OPEN, IN_PROGRESS, SUSPENDED | 状態グループ「未完了」 |
 

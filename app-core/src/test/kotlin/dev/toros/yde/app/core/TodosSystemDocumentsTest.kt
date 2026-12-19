@@ -1067,7 +1067,7 @@ class TodosSystemDocumentsTest {
         assertTrue("確認用" !in text, "確認用のセクションは出さない")
         assertTrue("# 【詳細設計】状態チェック設計書: TodoStatus\n" in text, text.lines().take(3).toString())
         assertEquals(sheet.getValue("定数").second, sheet.getValue("確認用: 定数").second, "確認用の定数の表は、読む表と同じ行")
-        assertTrue("| ENC-todo-OPEN | OPEN | 未着手 | OPEN | isTodoActive | 状態「未着手」 |" in text, "定数は定数名・名称・保存する値・判定メソッド")
+        assertTrue("| ENC-todo-OPEN | OPEN | 未着手 | OPEN | isTodoActive | 状態「未着手」 |" in text, "定数は定数名・名称・コード値・判定メソッド")
         assertTrue("| ENG-todo-ACTIVE | isTodoActive | 未完了 | OPEN, IN_PROGRESS, SUSPENDED | 状態グループ「未完了」 |" in text)
 
         // 状態チェックの行（基本設計の状態遷移）と値は、詳細設計のレコードの遷移と同じ（遷移元状態は集合として比べる）

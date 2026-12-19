@@ -1,9 +1,9 @@
-# 状態チェック設計書の部品: 状態の型 1 つの判定メソッド（状態のグループに入っているかを返すメソッド）を、メソッド名・名称・対象の定数・生成元の名称で並べる
+# 状態チェック設計書の部品: 状態の型 1 つの判定メソッド（状態のグループに入っているかを返すメソッド）を、メソッド名・名称・true を返す定数・生成元の名称で並べる
 # 判定と生成元の ID は status-definition-types（確認用）にある
 id: status-design-groups
 name: "表: 判定メソッド（読む列）"
 description: >-
-  詳細設計の状態の型の判定メソッドを、メソッド名・名称・対象の定数・生成元で並べる。
+  詳細設計の状態の型の判定メソッドを、メソッド名・名称・true を返す定数・生成元で並べる。
   メソッドは、状態がグループ（未完了 など）の定数のどれかなら true を返す。状態の型を受け取ると、その型の判定メソッドだけにする
 params: [status]
 rows:
@@ -20,7 +20,7 @@ columns:
     path: method
   - label: 名称
     path: label
-  - label: 対象の定数
+  - label: true を返す定数
     value: { each: { path: constants }, value: { path: constant } }
   - label: 生成元
     value:

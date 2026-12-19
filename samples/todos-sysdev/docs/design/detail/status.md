@@ -5,6 +5,6 @@
 
 ## 状態の型の一覧
 
-| ID | enum 名 | エンティティ | 状態を保存するカラム | 初期状態 | 終了状態 | 定数の数 | 判定メソッドの数 |
+| ID | enum 名 | エンティティ | 状態カラム | 初期状態 | 終了状態 | 定数の数 | 判定メソッドの数 |
 |---|---|---|---|---|---|---|---|
 | [ENM-todo-lifecycle](status/todo-lifecycle.md) | TodoStatus | TODO | status | OPEN | CLOSED, CANCELED | 5 | 1 |

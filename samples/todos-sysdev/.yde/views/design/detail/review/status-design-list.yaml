@@ -3,7 +3,7 @@
 id: status-design-list
 name: "表: 状態の型（読む列）"
 description: >-
-  詳細設計の状態の型（基本設計のライフサイクル 1 つにつき enum 1 つ）を、enum 名・エンティティ・状態を保存するカラム・初期状態・終了状態・定数の数・判定メソッドの数で並べる。
+  詳細設計の状態の型（基本設計のライフサイクル 1 つにつき enum 1 つ）を、enum 名・エンティティ・状態カラム・初期状態・終了状態・定数の数・判定メソッドの数で並べる。
   エンティティは、生成元の基本設計のライフサイクルのエンティティの名称を読む。初期状態と終了状態は、定数名で書く。
   状態の型を受け取ると、その 1 行だけにする
 params: [status]
@@ -29,7 +29,7 @@ columns:
           - node: { id: "ENT-*", bind: e }
         of: e
         path: label
-  - label: 状態を保存するカラム
+  - label: 状態カラム
     path: stateFields
   - label: 初期状態
     value: { each: { path: "entries[*].to" }, value: { path: constant } }

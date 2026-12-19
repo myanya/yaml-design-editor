@@ -11,7 +11,7 @@
 
 ## 状態
 
-| ID | 名称 | 保存する値 | 状態グループ |
+| ID | 名称 | コード値 | 状態グループ |
 |---|---|---|---|
 | STA-todo-OPEN | 未着手 | OPEN | 未完了 |
 | STA-todo-IN_PROGRESS | 対応中 | IN_PROGRESS | 未完了 |

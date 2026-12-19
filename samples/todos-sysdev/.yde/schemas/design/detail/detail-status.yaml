@@ -95,7 +95,7 @@ root:
             label: 名称
             type: string
           - key: constants
-            label: 対象の定数
+            label: true を返す定数
             type: array
             item:
               type: ref
