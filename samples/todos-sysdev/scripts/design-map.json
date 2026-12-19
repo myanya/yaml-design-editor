@@ -1306,10 +1306,13 @@
         "col": 3,
         "kind": "view",
         "label": [
-          "状態チェック"
+          "状態チェック設計書・",
+          "設計一覧"
         ],
         "views": [
-          "detail/review/status-definition*.yaml"
+          "detail/review/status-definition*.yaml",
+          "detail/review/status-design*.yaml",
+          "detail/review/detail-review-status-*.yaml"
         ],
         "reads": [
           "d-stt"
@@ -2269,7 +2272,7 @@
         "reads": [
           "c-stt"
         ],
-        "note": "状態の型のレコードを読むビューです（定数の一覧と、型と遷移の一覧）。見え方はオーナーのレビュー待ちです。"
+        "note": "状態の型のレコードを読むビューです（状態の型の一覧と、状態の型ごとの設計書）。"
       },
       {
         "id": "cv-pg",

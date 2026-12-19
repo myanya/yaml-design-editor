@@ -1,0 +1,26 @@
+# 状態の型の個票（ダッシュボード「【詳細設計】状態チェック設計一覧」の状態の型の一覧で ID を押すと出る 1 枚）。状態の型（ライフサイクル）ごとに 1 枚
+# 根は ENM-* の要素。読むための表を並べ、ID・コードまで出す表は「確認用」の章に置く
+id: detail-review-status-sheet
+name: 【詳細設計】状態チェック設計書
+kind: document
+idPattern: "ENM-*"
+schemaId: detail-status
+description: >-
+  状態の型 1 つについて、概要（enum 名・エンティティ・状態を保存するカラム・初期状態・終了状態）と、
+  定数（定数名・名称・保存する値・判定メソッド）と、判定メソッド（対象の定数）と、状態チェック（アクションごとの遷移元状態と遷移先状態）を 1 枚で読む。
+  生成元と導出元の ID と、レコードの遷移の並びは、確認用の章に置く。
+  ファイルは持たず、詳細設計の状態の型のレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  - label: 概要
+    grid: { view: status-design-list, params: { status: { path: id } } }
+  - label: 定数
+    grid: { view: status-design-constants, params: { status: { path: id } } }
+  - label: 判定メソッド
+    grid: { view: status-design-groups, params: { status: { path: id } } }
+  - label: 状態チェック
+    grid: { view: status-design-transitions, params: { status: { path: id } } }
+  # 確認用: ID・コードまで出す表（状態チェック設計一覧には並べない）
+  - label: "確認用: 型と遷移"
+    grid: { view: status-definition-types, params: { status: { path: id } } }
+  - label: "確認用: 定数"
+    grid: { view: status-definition, params: { status: { path: id } } }

@@ -1029,6 +1029,76 @@ class TodosSystemDocumentsTest {
         assertEquals(emptyList(), idCells)
     }
 
+    /**
+     * 詳細設計の状態の型の入口は、ダッシュボード「【詳細設計】状態チェック設計一覧」（全件。入力なし）。一覧の行の ID を押すと、
+     * 文書ビュー「【詳細設計】状態チェック設計書」（idPattern: ENM-*）が開く。マークダウン（docs/design/detail/。scripts/design-docs.py が作り直す）は、
+     * レポートが、ダッシュボードと文書ビューと同じ部品のビューに、文書ビューの grid と同じ受け取る値（status）を渡して作る。確認用のセクションは出さない。
+     * 状態チェックの行は基本設計の状態遷移で、遷移元状態・遷移先状態は詳細設計の定数名。その値は、詳細設計のレコードの遷移（entries・transitions）と同じ。
+     */
+    @Test
+    fun `状態チェック設計一覧から設計書が開き マークダウンは文書ビューと同じ表で 状態チェックはレコードの遷移と同じ`() {
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        assertEquals(emptyList(), views.errors)
+        val definition = views.dashboards.single { it.id == "detail-review-status-list" }
+        assertEquals("【詳細設計】状態チェック設計一覧", definition.name)
+        assertTrue(definition.inputs.isEmpty(), "入力を持たない")
+        assertEquals("【詳細設計】状態チェック設計書", assertNotNull(views.docView("detail-review-status-sheet")).name)
+        val dashboard = Dashboards.resolve(definition, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val section = dashboard.sections.single()
+        assertTrue(section.error == null && section.pending.isEmpty())
+        val ids = section.rows.map { it.id }
+        assertEquals(listOf("ENM-todo-lifecycle"), ids)
+        ids.forEach { id -> assertEquals("detail-review-status-sheet", views.elementViewFor(id, ws.index.occurrences(id), section.definition.opens)?.first?.id, id) }
+
+        val current = designDocs(sample) { it.startsWith("detail-status-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/detail/status.md", "docs/design/detail/status/todo-lifecycle.md"), current.keys.toList())
+        val listText = current.getValue("docs/design/detail/status.md")
+        val list = markdownTables(listText)
+        assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, list.getValue("状態の型の一覧").first)
+        assertEquals(ids, list.getValue("状態の型の一覧").second)
+        assertTrue("| [ENM-todo-lifecycle](status/todo-lifecycle.md) | TodoStatus | TODO | status | OPEN | CLOSED, CANCELED | 5 | 1 |" in listText, listText)
+
+        val text = current.getValue("docs/design/detail/status/todo-lifecycle.md")
+        val sheet = docViewTables(sample, "ENM-todo-lifecycle", "detail-review-status-sheet")
+        assertEquals(listOf("概要", "定数", "判定メソッド", "状態チェック", "確認用: 型と遷移", "確認用: 定数"), sheet.keys.toList())
+        assertEquals(sheet.filterKeys { !it.startsWith("確認用") }, markdownTables(text))
+        assertTrue("確認用" !in text, "確認用のセクションは出さない")
+        assertTrue("# 【詳細設計】状態チェック設計書: TodoStatus\n" in text, text.lines().take(3).toString())
+        assertEquals(sheet.getValue("定数").second, sheet.getValue("確認用: 定数").second, "確認用の定数の表は、読む表と同じ行")
+        assertTrue("| ENC-todo-OPEN | OPEN | 未着手 | OPEN | isTodoActive | 状態「未着手」 |" in text, "定数は定数名・名称・保存する値・判定メソッド")
+        assertTrue("| ENG-todo-ACTIVE | isTodoActive | 未完了 | OPEN, IN_PROGRESS, SUSPENDED | 状態グループ「未完了」 |" in text)
+
+        // 状態チェックの行（基本設計の状態遷移）と値は、詳細設計のレコードの遷移と同じ（遷移元状態は集合として比べる）
+        val record = raw(Files.readString(sample.resolve("design/detail/final/status/todo-lifecycle.yaml")))
+        val constants = (record["constants"] as List<*>).associate { c -> (c as Map<*, *>).let { it["id"].toString() to it["constant"].toString() } }
+        fun names(value: Any?): Set<String> = when (value) {
+            null -> emptySet()
+            is List<*> -> value.map { constants.getValue(it.toString()) }.toSet()
+            else -> setOf(constants.getValue(value.toString()))
+        }
+        val expected = ((record["entries"] as List<*>) + (record["transitions"] as List<*>)).map { it as Map<*, *> }
+            .associate { it["source"].toString() to (names(it["from"]) to names(it["to"])) }
+        val views2 = Views.load(sample, ws.schemas)
+        val (found, occurrence) = assertNotNull(views2.elementViewFor("ENM-todo-lifecycle", ws.index.occurrences("ENM-todo-lifecycle"), null))
+        val checks = Views.resolveDocument(found, occurrence.document, ws.index, loader = ws::treeOf, schemaFor = ws::schemaFor, catalog = views2, at = occurrence.path)
+            .single { it.section.label == "状態チェック" }
+        val rows = assertNotNull(checks.gridRows)
+        assertEquals(expected.keys.toList(), rows.map { it.id }, "行はレコードの遷移の生成元と同じ順")
+        rows.forEach { row ->
+            fun cell(label: String): Set<String> = when (val v = row.cells.single { it.column.label == label }.value?.let(YamlIO::toAny)) {
+                null -> emptySet()
+                is List<*> -> v.map { it.toString() }.toSet()
+                else -> setOf(v.toString())
+            }
+            assertEquals(expected.getValue(row.id), cell("遷移元状態") to cell("遷移先状態"), row.id)
+        }
+        val idCells = current.values.flatMap { t -> t.lines().filter { it.startsWith("| ") }.flatMap { line -> line.split(" | ").drop(1) } }
+            .filter { Regex("""\b(ENM|ENC|ENG|LCY|STA|STG|TRN|ENT|OPS)-""").containsMatchIn(it) }
+        assertEquals(emptyList(), idCells, "ID は行の ID の列だけ")
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }

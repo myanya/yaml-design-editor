@@ -1,11 +1,26 @@
+# 確認用: 状態の定数の ID・生成元の ID・導出元の状態まで出す表（状態チェック設計書の「確認用」の章が読む）
+# 人が中身を読むための表は status-design-constants
 id: status-definition
-name: 状態チェック（定数）
-description: 詳細設計の「状態の型」の定数を並べる。状態チェック（設計書）にあたるビューで、値は確定項目をそのまま読む
-rows: { idPattern: "ENC-*", schemaIds: [detail-status] }
+name: "確認用: 状態の型（定数）"
+description: >-
+  詳細設計の「状態の型」の定数を、ID のまま並べる。値は確定したレコード（design/detail/final/status/）をそのまま読む。
+  状態の型を受け取ると、その型の定数だけにする
+params: [status]
+rows:
+  match:
+    - node: { id: "ENM-*", bind: m }
+    - edge: { contains: true }
+    - node: { id: "ENC-*", bind: c }
+  rowKey: c
+  where:
+    - { of: m, path: id, equals: $status }
+order: { schemaId: detail-status }
 columns:
-  - label: 定数の名前
+  - label: 定数名
     path: constant
   - label: 名称
     path: label
-  - label: 作る元（基本設計の状態）
+  - label: 生成元
     path: source
+  - label: 導出元の状態
+    path: state

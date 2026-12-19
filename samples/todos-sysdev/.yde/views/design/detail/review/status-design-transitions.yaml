@@ -1,0 +1,49 @@
+# 状態チェック設計書の部品: 状態の型 1 つの状態チェック（アクションごとの、実行できる状態と更新後の状態）を、アクションの名称と定数名で並べる
+# 行は、状態の型が生成元として参照する基本設計の状態遷移（TRN-。詳細設計の遷移の並びは ID を持たないため）。
+# 遷移元状態・遷移先状態は、基本設計の状態から、その状態を生成元にする詳細設計の定数（ENC-）を引いて定数名で書く（詳細設計のレコードの遷移と同じ値。テストが比べる）。
+# 遷移元状態の並びは定数の ID の順（値の式の all は ID の順に並べ、配列から要素を 1 つ取り出す語が無いので、each で並びを保てない。UX-458）
+id: status-design-transitions
+name: "表: 状態チェック（読む列）"
+description: >-
+  詳細設計の状態の型の、アクションごとの状態チェックを、アクション・遷移元状態（実行できる状態）・遷移先状態（更新後の状態）で並べる。
+  遷移元状態が空の行は、要素を登録するアクション（遷移先状態が初期状態）。
+  アクションの実行前に、状態を保存するカラムの値が遷移元状態のどれかであることをチェックし、違えば状態エラーにする。
+  状態の型を受け取ると、その型の状態遷移だけにする
+params: [status]
+rows:
+  match:
+    - node: { id: "ENM-*", schema: detail-status, bind: m }
+    - edge: { via: source }
+    - node: { id: "TRN-*", bind: t }
+  rowKey: t
+  where:
+    - { of: m, path: id, equals: $status }
+order: { schemaId: basic-state-list }
+columns:
+  - label: アクション
+    value: { via: operation, path: label }
+  # 遷移元状態は集合（並びは定数の ID の順。基本設計の並びとは限らない）
+  - label: 遷移元状態
+    value:
+      all:
+        from: t
+        match:
+          - node: { id: "TRN-*", bind: t }
+          - edge: { via: from }
+          - node: { id: "STA-*", bind: s }
+          - edge: { dir: in, via: source }
+          - node: { id: "ENC-*", bind: c }
+        of: c
+        path: constant
+  - label: 遷移先状態
+    value:
+      all:
+        from: t
+        match:
+          - node: { id: "TRN-*", bind: t }
+          - edge: { via: to }
+          - node: { id: "STA-*", bind: s }
+          - edge: { dir: in, via: source }
+          - node: { id: "ENC-*", bind: c }
+        of: c
+        path: constant

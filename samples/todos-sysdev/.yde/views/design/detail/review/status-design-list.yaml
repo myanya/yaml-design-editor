@@ -1,0 +1,41 @@
+# 状態チェック設計一覧・状態チェック設計書の部品: 状態の型（Java の enum 1 つ）を、人が中身を読むための列（名前と定数名）で並べる
+# 生成元・定数・判定の ID は status-definition-types（確認用）にある
+id: status-design-list
+name: "表: 状態の型（読む列）"
+description: >-
+  詳細設計の状態の型（基本設計のライフサイクル 1 つにつき enum 1 つ）を、enum 名・エンティティ・状態を保存するカラム・初期状態・終了状態・定数の数・判定メソッドの数で並べる。
+  エンティティは、生成元の基本設計のライフサイクルのエンティティの名称を読む。初期状態と終了状態は、定数名で書く。
+  状態の型を受け取ると、その 1 行だけにする
+params: [status]
+rows:
+  match:
+    - node: { id: "ENM-*", schema: detail-status, bind: m }
+  where:
+    - { of: m, path: id, equals: $status }
+order: { of: m, schemaId: detail-status }
+columns:
+  - label: enum 名
+    path: enum
+  - label: エンティティ
+    # 生成元のライフサイクル（source）のエンティティ。遷移の並びにも source があるので、via ではなく、ライフサイクル（LCY-）へ着く線をたどる
+    value:
+      all:
+        from: m
+        match:
+          - node: { id: "ENM-*", bind: m }
+          - edge: { via: source }
+          - node: { id: "LCY-*", bind: l }
+          - edge: { via: entity }
+          - node: { id: "ENT-*", bind: e }
+        of: e
+        path: label
+  - label: 状態を保存するカラム
+    path: stateFields
+  - label: 初期状態
+    value: { each: { path: "entries[*].to" }, value: { path: constant } }
+  - label: 終了状態
+    value: { each: { path: terminal }, value: { path: constant } }
+  - label: 定数の数
+    value: { count: { path: "constants[*]" } }
+  - label: 判定メソッドの数
+    value: { count: { path: "groups[*]" } }

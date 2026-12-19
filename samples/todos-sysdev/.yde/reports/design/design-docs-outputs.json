@@ -20,6 +20,8 @@
   {{"report":"basic-type-list-md"}},
   {{"report":"detail-table-list-md"}},
 {#each tables}  {{"report":"detail-table-sheet-md","params":{{"table":"{id}"}}}},
-{/each}  {{"report":"detail-access-list-md"}}{#if mappers},{/if}
-{#each mappers}  {{"report":"detail-access-sheet-md","params":{{"mapper":"{id}"}}}}{#if more},{/if}
+{/each}  {{"report":"detail-access-list-md"}},
+{#each mappers}  {{"report":"detail-access-sheet-md","params":{{"mapper":"{id}"}}}},
+{/each}  {{"report":"detail-status-list-md"}}{#if statuses},{/if}
+{#each statuses}  {{"report":"detail-status-sheet-md","params":{{"status":"{id}"}}}}{#if more},{/if}
 {/each}]}}

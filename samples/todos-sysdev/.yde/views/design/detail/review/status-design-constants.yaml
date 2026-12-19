@@ -1,0 +1,39 @@
+# 状態チェック設計書の部品: 状態の型 1 つの定数（enum の値）を、定数名・名称・保存する値・判定メソッド・生成元の名称で並べる
+# 定数と生成元の ID は status-definition（確認用）にある
+id: status-design-constants
+name: "表: 状態の定数（読む列）"
+description: >-
+  詳細設計の状態の型の定数を、定数名・名称・保存する値・判定メソッド・生成元で並べる。
+  保存する値は、生成元の基本設計の状態の値（カラムに保存する値）。判定メソッドは、その定数を対象にする判定のメソッド名。
+  状態の型を受け取ると、その型の定数だけにする
+params: [status]
+rows:
+  match:
+    - node: { id: "ENM-*", bind: m }
+    - edge: { contains: true }
+    - node: { id: "ENC-*", bind: c }
+  rowKey: c
+  where:
+    - { of: m, path: id, equals: $status }
+order: { schemaId: detail-status }
+columns:
+  - label: 定数名
+    path: constant
+  - label: 名称
+    path: label
+  - label: 保存する値
+    value: { via: source, path: value }
+  - label: 判定メソッド
+    value:
+      all:
+        from: c
+        match:
+          - node: { id: "ENC-*", bind: c }
+          - edge: { dir: in, via: constants }
+          - node: { id: "ENG-*", bind: g }
+        of: g
+        path: method
+  - label: 生成元
+    value:
+      format: "状態「{n}」"
+      with: { n: { via: source, path: label } }

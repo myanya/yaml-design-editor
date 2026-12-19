@@ -1,0 +1,28 @@
+# 状態チェック設計書の部品: 状態の型 1 つの判定メソッド（状態のグループに入っているかを返すメソッド）を、メソッド名・名称・対象の定数・生成元の名称で並べる
+# 判定と生成元の ID は status-definition-types（確認用）にある
+id: status-design-groups
+name: "表: 判定メソッド（読む列）"
+description: >-
+  詳細設計の状態の型の判定メソッドを、メソッド名・名称・対象の定数・生成元で並べる。
+  メソッドは、状態がグループ（未完了 など）の定数のどれかなら true を返す。状態の型を受け取ると、その型の判定メソッドだけにする
+params: [status]
+rows:
+  match:
+    - node: { id: "ENM-*", bind: m }
+    - edge: { contains: true }
+    - node: { id: "ENG-*", bind: g }
+  rowKey: g
+  where:
+    - { of: m, path: id, equals: $status }
+order: { schemaId: detail-status }
+columns:
+  - label: メソッド名
+    path: method
+  - label: 名称
+    path: label
+  - label: 対象の定数
+    value: { each: { path: constants }, value: { path: constant } }
+  - label: 生成元
+    value:
+      format: "状態グループ「{n}」"
+      with: { n: { via: source, path: label } }
