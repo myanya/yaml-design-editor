@@ -4,6 +4,13 @@ kind: dashboard
 default: true
 placement: vertical
 description: 登録入口の行から患者・マスタを登録し、事案や回答の行から業務を進めます。全データは架空で、通知は模擬記録です。
+inputs:
+- key: viewer
+  label: 閲覧する医療機関（参加医療機関別の2区画のみ。空欄で全院比較）
+  type: ref
+  idPatterns:
+  - HOSP-*
+  default: HOSP-01
 sections:
 - id: start
   label: 患者・マスタの新規登録
@@ -29,7 +36,7 @@ sections:
   label: 医療機関への公開範囲（48時間の模擬）
   group: 期限を確認する
   view: time-case-candidates
-  filter:
+  filter: &caseWindow
     match:
     - node:
         entity: care-case
@@ -397,6 +404,16 @@ sections:
                   - '[T ]\d{2}:\d{2}:(\d{2})$'
               - 0
       - 600
+- id: participant-coordinating
+  label: 調整中（登録通知の有無を問わない）
+  group: 参加医療機関別の閲覧（48時間の模擬）
+  view: participant-coordinating
+  filter: *caseWindow
+- id: participant-confirmed
+  label: 自院で受入確定
+  group: 参加医療機関別の閲覧（48時間の模擬）
+  view: participant-confirmed
+  filter: *caseWindow
 - id: hospitals
   label: 医療機関の更新・削除
   group: マスタ保守

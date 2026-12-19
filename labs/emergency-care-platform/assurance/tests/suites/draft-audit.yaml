@@ -712,7 +712,7 @@ steps:
         disposition:
           $copy: values.取り込みの処置
 - id: CHECK-DA-004
-  title: 全192対応を末端仕様と評価の組で照合し、補足した2仕様は未充足・未実行を維持
+  title: 全192対応を末端仕様と評価の組で照合し、補足した2仕様の模擬実行を確認
   source: assurance/tests/suites/draft-audit.yaml
   command: view
   args:
@@ -1300,24 +1300,24 @@ steps:
     - item: DA-P18-06
       spec: SPEC-R155
       assessment: AS-R155
-  - title: 補足したSPEC-R17を実行済みにしない
+  - title: SPEC-R17の代替モデルは部分充足
     path:
     - projected
     - results
     operator: contains
     expected:
       spec: SPEC-R17
-      result: unfulfilled
-      executed: false
-  - title: 補足したSPEC-R109を実行済みにしない
+      result: partial
+      executed: true
+  - title: SPEC-R109の代替モデルは部分充足
     path:
     - projected
     - results
     operator: contains
     expected:
       spec: SPEC-R109
-      result: unfulfilled
-      executed: false
+      result: partial
+      executed: true
   project:
     links:
       $each: current.rows

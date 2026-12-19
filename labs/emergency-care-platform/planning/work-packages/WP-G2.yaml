@@ -2,11 +2,11 @@ id: WP-G2
 title: 目標2：業務モデルを定義して実行する
 kind: goal
 order: 2
-breakdown: provisional
-status: in-progress
+breakdown: defined
+status: done
 owner: Codex・依頼者
-summary: 代表業務・ユーザー/QR保守・時間条件を実行し、25差異を管理。簡易ガイドの登録後訂正・回答の参照・利用不能時の運用など6仕様は未実行。専用画面・実端末・認証・SMS等の未接続と、運用や時間条件の判断待ちを分けている。 無操作24時間後の再認証（SPEC-R158）と救急隊の確定禁止（SPEC-R159）は未接続・未実行としてGAP-11/01へ追加した。 出動場所の自動取得・通知先外からの閲覧の補足は未実行。
-nextAction: WP-40-06でSPEC-R17の手入力不要とSPEC-R109の通知先外閲覧を含め、未接続と代替の範囲をGAP-05・03に照合する。
+summary: 代表業務・例外を架空データで実行。156末端仕様のうち42件を実行し、未実行114件も理由・確認先を差異へ接続。GPS・認証・実配信・現場確認は含まない。STD-02の適用版・範囲は目標1と受入に残る。
+nextAction: WP-50-03で未評価15件の判断と確認先を整理し、基準やモデルの変更時はWP-50-04で再評価する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -17,6 +17,11 @@ evidence:
 - output/guide-audit.md
 - assurance/decisions/DEC-40.yaml
 - output/draft-audit.md
+- assurance/decisions/DEC-53.yaml
+- assurance/decisions/DEC-54.yaml
+- assurance/tests/suites/participant-visibility.yaml
+- assurance/tests/suites/execution-review.yaml
+- output/execution-review.md
 references: []
 dependsOn: []
 startCondition: 配下の工程ごとに開始条件を確認する。

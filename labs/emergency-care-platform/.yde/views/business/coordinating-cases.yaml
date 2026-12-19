@@ -25,3 +25,5 @@ columns:
   path: vitals
 - label: 車両番号
   path: vehicle
+- label: 目安の出動場所（模擬）
+  path: dispatchAddress

@@ -1,0 +1,11 @@
+id: RUN-PARTICIPANT-01
+title: 出動場所と医療機関別の閲覧の個別検証
+recordedAt: '2026-12-19T19:52:18'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261219.2 | commit: d61ad789'
+modelHash: ef513688099f342ac1cd74e3c7e59dd8c61b5c0c3f0e7a9697fb980b2eaa8526
+sourcesHash: 1b98bd539c71758b7df5a6bf069363e32af0f4d9bb397f0ace40a0a4195200d6
+evidence: assurance/evidence/participant-visibility.json
+command: 一時コピー上でscripts/run_checks.pyのRunner.suiteにparticipant-visibility.yamlを渡し、同一JVMでAppCliKt.runCliを手順ごとに呼び出した。
+scope: 架空の救急隊2隊・医療機関2院で18手順。画像有無、模擬住所の保存と未設定、通知先外、確定先と登録後48時間の境界を確認。判定更新前の個別実行。全件の検証は別記録。実端末、GUI、GPS、認証、実配信は対象外。

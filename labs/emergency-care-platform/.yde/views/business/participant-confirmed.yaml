@@ -1,0 +1,50 @@
+id: participant-confirmed
+name: 参加医療機関別の自院受入確定
+description: 運用マスタの病院を参加医療機関と仮定。空欄では全院を比較する。公開期限は搬送調整ダッシュボードで適用し、認証・認可は行わない。
+params:
+- viewer
+rows:
+  match:
+  - node:
+      entity: care-case
+      bind: c
+  - edge:
+      via: destination
+  - node:
+      entity: hospital
+      bind: h
+  rowKey: c
+  where:
+  - of: c
+    state: case-confirmed
+  - of: h
+    path: id
+    equals: $viewer
+columns:
+- label: 閲覧する医療機関
+  of: h
+  path: id
+- label: 患者番号
+  of: c
+  path: id
+- label: 登録日時
+  of: c
+  path: registeredAt
+- label: 状態
+  of: c
+  path: status
+- label: 救急隊
+  of: c
+  path: team
+- label: 車両番号
+  of: c
+  path: vehicle
+- label: 年齢
+  of: c
+  path: age
+- label: 性別
+  of: c
+  path: sex
+- label: 主訴・既往歴
+  of: c
+  path: complaint

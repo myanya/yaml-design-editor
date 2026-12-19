@@ -1,0 +1,49 @@
+id: participant-result
+description: 照合する患者番号と閲覧元の病院を対で保持する。事案の通知先は病院ごとの端末分を省略しない。
+build:
+  visibility:
+    $entries:
+      $each: sections
+      $build:
+        $when:
+          path: id
+          oneOf:
+          - participant-coordinating
+          - participant-confirmed
+        $then:
+          key:
+            $copy: id
+          value:
+            $each: rows
+            $build:
+              id:
+                $copy: id
+              hospital:
+                $each: cells
+                $build:
+                  $when:
+                    path: label
+                    equals: 閲覧する医療機関
+                  $then:
+                    $copy: value
+  created:
+    $each: changes
+    $build:
+      $copy: content
+  fields:
+    $entries:
+      $each: aspects
+      $build:
+        $each: fields
+        $build:
+          key:
+            $copy: key
+          value:
+            $first:
+            - $copy: value
+            - null
+      $flatten: true
+  errors:
+    $copy: errors
+  warnings:
+    $copy: warnings

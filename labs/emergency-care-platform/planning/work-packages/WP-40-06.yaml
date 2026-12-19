@@ -4,10 +4,10 @@ kind: task
 parent: WP-40
 order: 4006
 breakdown: defined
-status: in-progress
+status: done
 owner: Codex
-summary: ER図の7つの管理データ単位を既存エンティティ、添付をファイル配列へ対応づけた。レコードタイプ・応対者・内部IDの代替と差異を明示。患者入力変更禁止は全編集経路の認可が未接続である。 無操作24時間後の再認証（SPEC-R158）と救急隊の確定禁止（SPEC-R159）は未接続・未実行としてGAP-11/01へ追加した。 出動場所の自動取得・通知先外からの閲覧の補足は未実行。
-nextAction: WP-40-06でSPEC-R17の手入力不要とSPEC-R109の通知先外閲覧を含め、未接続と代替の範囲をGAP-05・03に照合する。
+summary: 追加分を含む156末端仕様を点検。登録時の模擬住所と、通知先外を含む医療機関別の一覧を実行。GPS・実認証・原画面は未接続。差異から評価への片方向参照4組を補い、評価のない親仕様5組を分母から除いた。
+nextAction: WP-50-03で未評価15件の判断と確認先を整理し、基準やモデルの変更時はWP-50-04で再評価する。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml
@@ -27,12 +27,21 @@ evidence:
 - output/er-mapping.md
 - assurance/decisions/DEC-40.yaml
 - output/draft-audit.md
+- assurance/decisions/DEC-53.yaml
+- assurance/decisions/DEC-54.yaml
+- assurance/tests/suites/participant-visibility.yaml
+- assurance/tests/suites/execution-review.yaml
+- output/execution-review.md
+- assurance/runs/RUN-PARTICIPANT-01.yaml
 references:
 - GAP-03
 - GAP-06
 - GAP-17
 - GAP-21
 - GAP-22
+- GAP-01
+- GAP-04
+- GAP-05
 dependsOn:
 - WP-20-03
 - WP-20-04
@@ -43,4 +52,4 @@ deliverables:
 - 追加仕様のモデル・検証・差異への対応と上位工程の再評価
 acceptance:
 - 残る対象箇所を処置したうえで、追加仕様が実行定義または理由・確認先付きの差異へ結び付いている。
-notes: 全体の洗い出しが終わる前に、列挙済み作業の完了件数だけで目標2を完了としない。
+notes: 全体の洗い出しが終わる前に、列挙済み作業の完了件数だけで目標2を完了としない。 全資料の初回照合を終え、WP-20-05のうち未確定のSTD-02は実証業務の原仕様を緩和せず、適用先が確定後に再点検する。

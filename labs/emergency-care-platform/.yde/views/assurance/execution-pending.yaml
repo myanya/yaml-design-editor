@@ -1,0 +1,49 @@
+id: execution-pending
+name: 未実行の理由と確認先
+description: 未実行の仕様と差異の組。複数の差異があるため行数は仕様数より多い。
+rows:
+  match:
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: gaps
+  - node:
+      entity: model-gap
+      bind: g
+  where:
+  - of: a
+    path: executed
+    equals: false
+  rowKey: s
+columns:
+- label: 仕様
+  of: s
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 理由
+  of: a
+  path: rationale
+- label: 差異
+  of: g
+  path: id
+- label: 代替
+  of: g
+  path: alternative
+- label: 確認先
+  of: g
+  path: owner
+- label: 次の作業
+  of: g
+  path: nextAction
+- label: 再評価条件
+  of: g
+  path: revisit

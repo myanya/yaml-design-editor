@@ -1,0 +1,184 @@
+id: execution-summary
+name: 資料基準ごとの実行と判定
+description: 同じ評価を1回だけ数える。部分充足を充足には加えない。
+rows:
+  match:
+  - node:
+      entity: decision
+      bind: d
+  where:
+  - of: d
+    path: reviewArea
+    equals: baseline
+  rowKey: d
+columns:
+- label: 基準
+  of: d
+  path: id
+- label: 対象仕様
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+- label: 実行済み
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: executed
+          equals: true
+- label: 未実行
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: executed
+          equals: false
+- label: 充足
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: result
+          equals: fulfilled
+- label: 部分充足
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: result
+          equals: partial
+- label: 未充足
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: result
+          equals: unfulfilled
+- label: 保留
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: result
+          equals: withheld
+- label: 未評価
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: result
+          equals: unassessed
+- label: 対象外
+  value:
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: d
+        - edge:
+            via: baseline
+            dir: in
+        - node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: result
+          equals: out-of-scope

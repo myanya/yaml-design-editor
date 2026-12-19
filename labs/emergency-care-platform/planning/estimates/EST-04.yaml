@@ -4,11 +4,11 @@ order: 4
 workPackage: WP-40-06
 covers: []
 scope: current
-asOf: '2026-12-14'
+asOf: '2026-12-19'
 initialLow: 4
 initialHigh: 8
-remainingLow: 4
-remainingHigh: 8
-basis: 主要業務は実行済み。追加条件を標準定義で扱う範囲と外部/運用/判断待ちへ振り分ける。
+remainingLow: 0
+remainingHigh: 0
+basis: 追加仕様を含む156件を実行定義と差異に照合し、出動場所と閲覧の模擬実行を追加。未評価15件の判断はEST-05、外部基準の残り1件はEST-03で扱う。
 uncertainty: YDE本体や実認証・SMSなどの実接続を追加する場合は別段階。
 baseline: EST-BASE

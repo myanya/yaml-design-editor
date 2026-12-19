@@ -20,8 +20,8 @@ kind: phase
 parent: WP-G3
 order: 50
 breakdown: provisional
-summary: 156仕様の判定と39実行、245操作・閲覧対応、171差異対応を管理。報告書第4章から追加した2仕様は未充足・未実行で、既存154判定を維持した。全84確認計画は未実施。37将来案の比較参照を現行仕様の対応・実装判定へ混ぜずに表示する。
-nextAction: 未指定条件と優先関係を判断へ接続し、確認計画を実施できる環境・担当・証跡の合意を進める。
+summary: 156末端仕様のうち42件を実行。出動場所・通知先外の閲覧・自院確定の表示は部分充足。操作・閲覧と仕様の255組、差異と仕様の174組を管理。保留12件の確認先を整理。未評価15件が残り、人による確認計画84件は未実施。
+nextAction: WP-50-03で未評価15件の確認先と理由を整理し、WP-50-04で定義変更時の再評価を管理する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -32,4 +32,5 @@ evidence:
 - assurance/decisions/DEC-26.yaml
 - assurance/decisions/DEC-31.yaml
 - output/guide-audit.md
+- output/execution-review.md
 references: []

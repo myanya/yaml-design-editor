@@ -2,10 +2,15 @@ id: AS-R17
 title: GPSによる出動場所取得
 specification: SPEC-R17
 baseline: DEC-01
-result: unfulfilled
-executed: false
-model: []
-evidence: []
+result: partial
+executed: true
+model:
+- register-case
+- register-case-with-images
+- emergency-team
+- care-case
+evidence:
+- RUN-YAML-30
 gaps:
 - GAP-05
-rationale: 代表モデルに未実装。YDEでの表現不能とは断定せず、差異の確認先・再評価条件に従って追加する。
+rationale: 画像の有無にかかわらず、住所の手入力なしで救急隊ごとの模擬変換結果を登録時に保存。未設定時の他隊からの流用や登録後の上書きがないことを確認。実GPS・住所変換・取得失敗時の運用は未確認。（DEC-53）

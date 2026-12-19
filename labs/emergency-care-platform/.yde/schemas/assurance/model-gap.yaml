@@ -66,6 +66,7 @@ root:
       idPatterns:
       - SPEC-*
     required: true
+    unique: true
   - key: causes
     label: 残る理由（複数選択）
     type: array

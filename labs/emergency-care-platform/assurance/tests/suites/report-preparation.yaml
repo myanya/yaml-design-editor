@@ -359,7 +359,7 @@ steps:
               number:
                 path: values.現行仕様への対応数
 - id: CHECK-RP-007
-  title: 現行3項目の5対応は既存の部分・未充足を維持
+  title: 現行3項目の5対応に一覧の代替モデルの判定を反映
   source: assurance/tests/suites/report-preparation.yaml
   command: view
   args:
@@ -381,8 +381,8 @@ steps:
       executed: true
     - audit: RA-P14-07
       spec: SPEC-R109
-      result: unfulfilled
-      executed: false
+      result: partial
+      executed: true
     - audit: RA-P14-09
       spec: SPEC-R104
       result: unfulfilled

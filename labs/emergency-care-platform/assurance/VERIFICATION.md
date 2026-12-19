@@ -10,6 +10,8 @@
 | [business.yaml](tests/suites/business.yaml) | 旧業務検証の96回のCLI、各期待値、負例の復元後の検証 |
 | [progress.yaml](tests/suites/progress.yaml) | 旧進捗検証の16確認項目を具体的なCLI手順に分解 |
 | [lifecycle.yaml](tests/suites/lifecycle.yaml)・[care.yaml](behavior/care.yaml) | 確定・取り下げの初期条件、遷移前後と判定の期待値 |
+| [participant-visibility.yaml](tests/suites/participant-visibility.yaml)・[変換](projections/participant-result.yaml) | 模擬住所の記録・未設定と、通知先外・確定先・48時間による表示の18手順 |
+| [execution-review.yaml](tests/suites/execution-review.yaml) | 仕様ごとの実行範囲、未実行の確認先、ダッシュボード、生成物と証跡・差異の欠落を確認する10手順 |
 | [dashboard.yaml](tests/suites/dashboard.yaml) | 業務ダッシュボードの区画と操作対象、適用後の一覧の更新、拒否時の無変更 |
 | [traceability.yaml](tests/suites/traceability.yaml) | 全操作・閲覧から要求仕様への対応、仕様からの逆引き、参照切れ等の負例、対応表の再生成 |
 | [input-rules.yaml](tests/suites/input-rules.yaml) | 入力規則の資料照合に伴う日付・文字形式の境界と、未制限の選択肢・EVM各桁を区別した検証 |
@@ -18,7 +20,7 @@
 | [business-result.yaml](projections/business-result.yaml) | 業務比較の値と生成スキーマの所在を抽出し、定義全文を比較履歴に蓄積しないYDE変換 |
 | [time-result.yaml](projections/time-result.yaml) | 時間区画・画像の参照元・登録履歴を比較するYDE変換 |
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
-| [gap-management.yaml](tests/suites/gap-management.yaml) | 25差異・要求171組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
+| [gap-management.yaml](tests/suites/gap-management.yaml) | 25差異・要求174組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
 | [baseline-review.yaml](tests/suites/baseline-review.yaml) | 判断18件・影響40組・保留12件・非機能等43件、表示・一覧生成と判断の欠落を検査する12手順 |
 | [external-standards.yaml](tests/suites/external-standards.yaml) | 基準日で版・範囲を確定した3件と確認待ち1件・要求からの逆引き・一覧再生成、採用と対象外の合意条件、別基準・別版の流用と受入条件を検査する27手順 |
@@ -126,7 +128,7 @@ ER図の照合は`assurance/tests/suites/er-mapping.yaml`の19手順で確認し
 
 ER図は[ER対応表](../output/er-mapping.md)で8データ単位・28代表項目・6関係を追跡します。保持先と参照型はYDE生成入力へ照合しました。代表項目の省略を不要の根拠とせず、1:Nの最小件数・削除連鎖は未指定のままです。レコードタイプと別型・保有配列、応対者と模擬ユーザー、内部IDと業務番号、ファイルと参照配列を区別します。WP-20-04の資料照合の完了は、全仕様の充足や専用UIの受入完了を意味しません。
 
-患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・13閲覧と要求は245組、25差異と要求は171組です。
+患者入力17項目・3制御と18保持先は[入力対応表](../output/input-field-mapping.md)、全16原画面の17契約・6コマンド対応は[画面対応表](../output/screen-contracts.md)に保持します。26操作・15閲覧と要求は255組、25差異と要求は174組です。
 2025-02-16時点の公開版を基にラボでの適用版と範囲を3件確定し、STD-02は確認待ちです。元9資料・追加12ファイルを取得記録のSHA-256で照合し、未取得の本文・分冊と全条項の未照合は[基準一覧](../output/external-baselines.md)に保持します。3目標全体の受入は未完了です。
 
 別紙1の本文・備考の初回点検は[条件の取り込み点検](../output/function-coverage.md)、対象者列・画面ID・L3説明・機能IDのない業務行は[業務列の照合](../output/business-context-audit.md)、別紙2の処理・分岐・図注は[業務フローの照合](../output/flow-audit.md)へ生成します。取り込み対応と実装・運用の判定は別です。公開8資料の初回照合結果と未指定条件の判断は[階層進捗](../output/progress.md)で追跡します。

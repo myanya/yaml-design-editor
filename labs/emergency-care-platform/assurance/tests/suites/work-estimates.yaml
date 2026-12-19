@@ -78,8 +78,8 @@ steps:
     - wp: WP-40-06
       initialLow: 4
       initialHigh: 8
-      low: 4
-      high: 8
+      low: 0
+      high: 0
       covers: （配列 0 件）
     - wp: WP-50-03
       initialLow: 8
@@ -122,7 +122,7 @@ steps:
         covers:
           $copy: values.重複計上しない関連作業
 - id: CHECK-WE-003
-  title: 当面3目標28〜52時間・次段階3〜5時間・検証待ち18〜24時間を分離
+  title: 当面3目標24〜44時間・次段階3〜5時間・検証待ち12〜18時間を分離
   source: assurance/tests/suites/work-estimates.yaml
   command: view
   args:
@@ -136,12 +136,12 @@ steps:
     expected:
     - initialLow: '54'
       initialHigh: '98'
-      low: '28'
-      high: '52'
+      low: '24'
+      high: '44'
       nextLow: '3'
       nextHigh: '5'
-      waitLow: 18
-      waitHigh: 24
+      waitLow: 12
+      waitHigh: 18
   project:
     rows:
       $each: current.rows
@@ -198,7 +198,7 @@ steps:
     - texts
     - output/work-estimates.md
     operator: text-contains
-    expected: 28〜52時間
+    expected: 24〜44時間
   - title: texts/output/work-estimates.md
     path:
     - texts
@@ -210,7 +210,7 @@ steps:
     - texts
     - output/work-estimates.md
     operator: text-contains
-    expected: 18〜24時間
+    expected: 12〜18時間
   - title: texts/output/work-estimates.md
     path:
     - texts
@@ -269,12 +269,13 @@ steps:
   - planning/estimates/EST-01.yaml
   - planning/estimates/EST-03.yaml
   - planning/estimates/EST-04.yaml
+  - planning/estimates/EST-05.yaml
   prepare:
-  - file: planning/estimates/EST-04.yaml
+  - file: planning/estimates/EST-05.yaml
     ops:
     - op: set
       path: remainingHigh
-      value: 3
+      value: 7
 - id: CHECK-WE-007
   title: 完了した具体作業への残量を検出
   source: assurance/tests/suites/work-estimates.yaml

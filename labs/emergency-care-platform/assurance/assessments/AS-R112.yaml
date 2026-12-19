@@ -2,10 +2,14 @@ id: AS-R112
 title: 自院確定患者一覧の対象条件と入口
 specification: SPEC-R112
 baseline: DEC-01
-result: unfulfilled
-executed: false
-model: []
-evidence: []
+result: partial
+executed: true
+model:
+- participant-confirmed
+- set-simulation-time
+evidence:
+- RUN-YAML-30
 gaps:
+- GAP-01
 - GAP-03
-rationale: 原仕様の一覧・検索・表示連動・遷移を一体としては未実装または未検証。既存の一覧や操作による代替、画面契約の構造検証を、この要求の実行済み・充足の証跡と扱わない。
+rationale: 自院で確定した患者だけが表示され、調整中・他院確定の患者は入らないことを医療機関2院で確認。表示上の所属は入力による模擬であり、認証済みの所属とナビゲーションからの遷移は未確認。（DEC-53）

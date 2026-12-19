@@ -60,6 +60,7 @@ root:
       idPatterns:
       - '*'
     required: true
+    unique: true
   - key: evidence
     label: 実行記録
     type: array
@@ -68,6 +69,7 @@ root:
       idPatterns:
       - RUN-*
     required: true
+    unique: true
   - key: gaps
     label: 残る差異
     type: array
@@ -76,6 +78,7 @@ root:
       idPatterns:
       - GAP-*
     required: true
+    unique: true
   - key: rationale
     label: 判定理由
     type: text
@@ -89,7 +92,9 @@ constraints:
   where:
   - of: a
     path: result
-    equals: fulfilled
+    oneOf:
+    - fulfilled
+    - partial
   check:
   - gt:
     - count:
@@ -110,7 +115,7 @@ constraints:
       path: executed
     - true
   level: error
-  message: 充足にはモデル参照・検証実行・証跡が必要です。
+  message: 充足・部分充足にはモデル参照・検証実行・証跡が必要です。
 - id: one-assessment-per-leaf
   match:
   - node:
@@ -161,14 +166,16 @@ constraints:
   where:
   - of: a
     path: result
-    equals: fulfilled
+    oneOf:
+    - fulfilled
+    - partial
   check:
   - eq:
     - of: r
       path: result
     - passed
   level: error
-  message: 充足の根拠にする実行記録は成功している必要があります。
+  message: 充足・部分充足の根拠にする実行記録は成功している必要があります。
 - id: gaps-required
   match:
   - node:
@@ -181,6 +188,7 @@ constraints:
     - partial
     - unfulfilled
     - withheld
+    - unassessed
   check:
   - gt:
     - count:
@@ -190,7 +198,7 @@ constraints:
         value: 1
     - 0
   level: error
-  message: 部分充足・未充足・保留の理由を差異台帳へつないでください。
+  message: 未評価・部分充足・未充足・保留の理由を差異台帳へつないでください。
 - id: assessment-gap-target
   match:
   - node:
@@ -209,3 +217,31 @@ constraints:
       path: specification
   level: error
   message: 評価から参照した差異の対象仕様に、評価対象の仕様を含めてください。
+- id: missing-reverse-gap
+  match:
+  - node:
+      entity: model-gap
+      bind: g
+  - edge:
+      via: specifications
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  where:
+  - of: s
+    path: evaluationUnit
+    equals: true
+  check:
+  - includes:
+    - of: a
+      path: gaps
+    - of: g
+      path: id
+  level: error
+  message: 差異の対象となる末端仕様は評価からも同じ差異を参照してください。

@@ -1,0 +1,28 @@
+id: CAP-V14
+title: 参加医療機関別の搬送先調整中
+kind: view
+basis: requirement
+model: participant-coordinating
+entryViews:
+- participant-coordinating
+specifications:
+- SPEC-R14
+- SPEC-R15
+- SPEC-R109
+- SPEC-R110
+checks:
+- CHECK-PV-001
+- CHECK-PV-002
+- CHECK-PV-003
+- CHECK-PV-004
+- CHECK-PV-007
+- CHECK-PV-008
+- CHECK-PV-010
+- CHECK-PV-012
+- CHECK-PV-013
+decisions:
+- DEC-11
+- DEC-18
+- DEC-53
+scope: 通知の有無を問わず参加医療機関ごとに調整中の事案を表示する。搬送調整の業務で登録から48時間未満の行を表示。入力が空欄なら全院比較。
+limitations: 閲覧元は入力値であり、ログイン・所属確認・原本の認可は未接続。候補ビュー単体は期限で絞らない。ホーム・メニュー、原画面の全項目や自院の回答欄、定期更新の実現は含まない。

@@ -2,10 +2,16 @@ id: AS-R109
 title: 調整中患者一覧のホーム表示と対象条件
 specification: SPEC-R109
 baseline: DEC-01
-result: unfulfilled
-executed: false
-model: []
-evidence: []
+result: partial
+executed: true
+model:
+- participant-coordinating
+- participant-confirmed
+- set-simulation-time
+evidence:
+- RUN-YAML-30
 gaps:
+- GAP-01
 - GAP-03
-rationale: 原仕様の一覧・検索・表示連動・遷移を一体としては未実装または未検証。既存の一覧や操作による代替、画面契約の構造検証を、この要求の実行済み・充足の証跡と扱わない。
+- GAP-04
+rationale: 調整中は通知先外を含む参加医療機関、確定後は確定先のみに表示し、登録後48時間で一覧から外れることを確認。閲覧元と観測日時は模擬入力。認証済みの所属、原画面のホーム遷移、実時計による公開制御は未確認。（DEC-53）

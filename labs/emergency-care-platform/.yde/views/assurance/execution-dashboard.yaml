@@ -1,0 +1,20 @@
+id: execution-dashboard
+name: 業務モデルの実行範囲
+kind: dashboard
+description: 原仕様の充足と、架空データで実行できた範囲を分けて確認する。
+sections:
+- id: totals
+  label: 全対象の実行と判定
+  view: execution-summary
+- id: cases
+  label: 仕様ごとの実行定義と差異
+  view: execution-specifications
+- id: pending
+  label: 未実行の理由・確認先・次の作業
+  view: execution-pending
+- id: mapping
+  label: ダッシュボードの操作・閲覧から仕様を引く
+  view: capability-specifications
+- id: remaining
+  label: 差異ごとの代替と確認内容
+  view: model-gaps

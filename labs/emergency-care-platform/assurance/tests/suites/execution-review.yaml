@@ -1,0 +1,300 @@
+id: TEST-EXECUTION
+title: 業務モデルの実行範囲と未実行の確認先
+description: 実行済みと原仕様の充足を分け、複数の差異がある場合の集計・参照・再生成を検証する。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-EX-001
+  title: 実行範囲と判定の分母を照合
+  source: assurance/tests/suites/execution-review.yaml
+  command: view
+  args:
+  - execution-summary
+  checks:
+  - title: 基準は1件
+    path:
+    - current
+    - rows
+    operator: count
+    expected: 1
+  - title: 判定は実行済みと区別する
+    path:
+    - current
+    - rows
+    - 0
+    - values
+    operator: equals
+    expected:
+      基準: DEC-01
+      対象仕様: '156'
+      実行済み: '42'
+      未実行: '114'
+      充足: '18'
+      部分充足: '24'
+      未充足: '87'
+      保留: '12'
+      未評価: '15'
+      対象外: '0'
+- id: CHECK-EX-002
+  title: 末端仕様ごとに1行で評価へ辿れる
+  source: assurance/tests/suites/execution-review.yaml
+  command: view
+  args:
+  - execution-specifications
+  checks:
+  - title: 全評価対象
+    path:
+    - current
+    - ids
+    operator: count
+    expected: 156
+  - title: 重複なし
+    path:
+    - current
+    - ids
+    operator: unique
+    expected: true
+  - title: 出動場所
+    path:
+    - current
+    - ids
+    operator: contains
+    expected: SPEC-R17
+  - title: 通知先外の閲覧
+    path:
+    - current
+    - ids
+    operator: contains
+    expected: SPEC-R109
+  - title: 自院で受入確定
+    path:
+    - current
+    - ids
+    operator: contains
+    expected: SPEC-R112
+- id: CHECK-EX-003
+  title: 未実行の全仕様から差異の確認先を引ける
+  source: assurance/tests/suites/execution-review.yaml
+  command: view
+  args:
+  - execution-pending
+  checks:
+  - title: 未実行の仕様と差異の組
+    path:
+    - current
+    - ids
+    operator: count
+    expected: 128
+  - title: 複数差異をまとめた未実行の仕様
+    path:
+    - projected
+    - specs
+    operator: count
+    expected: 114
+  - title: 未実行の端末確認
+    path:
+    - projected
+    - specs
+    operator: contains
+    expected: SPEC-R78
+  - title: 確認先を各行に表示
+    path:
+    - projected
+    - owners
+    operator: count
+    expected: 128
+  project:
+    specs:
+      $group: current.rows
+      $by:
+        $copy: values.仕様
+      $build:
+        $copy: key
+    owners:
+      $each: current.rows
+      $build:
+        $copy: values.確認先
+- id: CHECK-EX-004
+  title: 集計から未実行・操作・差異へ進む5区画
+  source: assurance/tests/suites/execution-review.yaml
+  command: view
+  args:
+  - execution-dashboard
+  checks:
+  - title: ダッシュボードの参照先と順序
+    path:
+    - projected
+    - views
+    operator: equals
+    expected:
+    - execution-summary
+    - execution-specifications
+    - execution-pending
+    - capability-specifications
+    - model-gaps
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-EX-005
+  title: 実行済みと未実行の仕様・根拠・確認先を再生成
+  source: assurance/tests/suites/execution-review.yaml
+  command: report
+  args:
+  - execution-review
+  checks:
+  - title: 全仕様と全差異を表示
+    path:
+    - texts
+    - output/execution-review.md
+    operator: occurrences
+    expected:
+    - text: '| [SPEC-R'
+      count: 156
+    - text: '### [GAP-'
+      count: 25
+    - text: 実行済み **42件**
+      count: 1
+    - text: 未実行 **114件**
+      count: 1
+    - text: '](#GAP-'
+      count: 169
+  - title: 実行判定へのリンク
+    path:
+    - texts
+    - output/execution-review.md
+    operator: text-contains
+    expected: '[部分充足](../assurance/assessments/AS-R109.yaml)'
+  texts:
+  - output/execution-review.md
+  sameFiles:
+  - output/execution-review.md
+- id: CHECK-EX-006
+  title: 部分充足のモデル参照が欠けた場合を検出
+  source: assurance/tests/suites/execution-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 充足・部分充足にはモデル参照・検証実行・証跡
+  prepare:
+  - file: assurance/assessments/AS-R17.yaml
+    ops:
+    - op: set
+      path: model
+      value: []
+- id: CHECK-EX-007
+  title: 部分充足の実行記録が欠けた場合を検出
+  source: assurance/tests/suites/execution-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 充足・部分充足にはモデル参照・検証実行・証跡
+  prepare:
+  - file: assurance/assessments/AS-R109.yaml
+    ops:
+    - op: set
+      path: evidence
+      value: []
+  restore:
+  - assurance/assessments/AS-R17.yaml
+- id: CHECK-EX-008
+  title: 未評価の確認先が欠けた場合を検出
+  source: assurance/tests/suites/execution-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未評価・部分充足・未充足・保留の理由
+  prepare:
+  - file: assurance/assessments/AS-R78.yaml
+    ops:
+    - op: set
+      path: gaps
+      value: []
+  restore:
+  - assurance/assessments/AS-R109.yaml
+- id: CHECK-EX-009
+  title: 差異から仕様にだけ参照が残る場合を検出
+  source: assurance/tests/suites/execution-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 理由を確認
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 評価からも同じ差異を参照
+  prepare:
+  - file: assurance/assessments/AS-R21.yaml
+    ops:
+    - op: set
+      path: gaps
+      value:
+      - GAP-01
+  restore:
+  - assurance/assessments/AS-R78.yaml
+- id: CHECK-EX-010
+  title: 元の評価を復元して再検証
+  source: assurance/tests/suites/execution-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: errors
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: warnings
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - assurance/assessments/AS-R21.yaml

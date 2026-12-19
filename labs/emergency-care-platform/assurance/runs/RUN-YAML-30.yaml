@@ -1,0 +1,11 @@
+id: RUN-YAML-30
+title: 模擬住所と医療機関別の閲覧・全仕様の実行範囲と差異の再点検
+recordedAt: '2026-12-20T01:11:37'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261219.2 | commit: d61ad789'
+modelHash: ef513688099f342ac1cd74e3c7e59dd8c61b5c0c3f0e7a9697fb980b2eaa8526
+sourcesHash: 1b98bd539c71758b7df5a6bf069363e32af0f4d9bb397f0ace40a0a4195200d6
+evidence: assurance/evidence/yaml-tests-30.json
+command: scripts/run_checks.pyのRunner.suiteを一時作業用のfull.pyからスイート別に独立したコピー最大4個で実行。各スイート内でJVMを再利用し、CLIのAppCliKt.runCliへ各命令を渡した。原本5種、生成出力、評価原本、CLI配布物のSHA-256とCLI版を確認。手順ID・比較数・出力ハッシュを検査しpolicy順に集約した。検証器の負例は同じrun_checks.pyのprobesを使用し、コピーごとに別プロセスで実行。各CLIは180秒、親はCLI3回と準備時間を含め660秒が上限。負例のJVMはActiveProcessorCount=4、Xmx1856m。通常の全件実行はREADME参照。
+scope: 全31スイート602手順・1030比較、検証器の負例5件。架空データで画像あり・なしの登録、救急隊別の模擬住所と未設定、通知先外の調整中一覧、自院・他院確定、48時間の境界を確認。SPEC-R17・109・112を部分充足に更新。全156末端仕様（充足18・部分24・未充足87・保留12・未評価15）と42実行・114未実行、操作・閲覧と仕様の255組、差異と仕様の174組を照合。親5組を除き評価と差異を双方向で確認。WP-40-06と目標2を完了、具体作業39/44件。STD-02は公開根拠不足で未完了。現場確認84件、GPS、認証、実配信、GUI個別操作、YDE本体拡張、SDKと機械生成の実装は対象外。SDK要望はUX-418・419。スイートの経過は約291分、負例と集約は約22分。

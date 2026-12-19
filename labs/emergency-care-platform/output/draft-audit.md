@@ -8,6 +8,8 @@
 - 3(3)の出動場所は[自動取得の受入条件](../catalog/specifications/SPEC-R17.yaml)に反映しました。手入力や手修正は不要で、精度の数値は未指定です。
 - 年代・消防本部/消防署の原表記と変更後の扱いは[基準版の判断](../assurance/decisions/DEC-01.yaml)を参照してください。図表に再掲された仕様を重複して評価しません。
 
+出動場所と通知先外の閲覧については、[実行した範囲と残る差異](execution-review.md)を確認できます。
+
 ## 判断待ちと確認先
 
 提案段階の判断を案件全体から抽出します。確認者は根拠を参照し、採否と理由を判断記録に残します。
@@ -241,13 +243,13 @@ DEC-49で2025-02-16時点の公開版を基準にした。政府統一基準群�
 | DA-P11-01 | [SPEC-R106](../catalog/specifications/SPEC-R106.yaml) | 調整中・自院確定後の詳細から該当地点へ遷移することを架空座標で確認する。位置情報の自動取得はSPEC-R17で別評価する。 | [AS-R106](../assurance/assessments/AS-R106.yaml) | 未充足 | false |
 | DA-P07-03 | [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) | 登録済み画像とサムネイルが対応し、選んだ画像の拡大画面へ進むことを確認する。入力中の画像候補表示SPEC-R95と画像公開期限SPEC-R51を区別する。 | [AS-R107](../assurance/assessments/AS-R107.yaml) | 未充足 | false |
 | DA-P11-02 | [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) | 登録済み画像とサムネイルが対応し、選んだ画像の拡大画面へ進むことを確認する。入力中の画像候補表示SPEC-R95と画像公開期限SPEC-R51を区別する。 | [AS-R107](../assurance/assessments/AS-R107.yaml) | 未充足 | false |
-| DA-P03-04 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 未充足 | false |
-| DA-P07-01 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 未充足 | false |
-| DA-P09-03 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 未充足 | false |
-| DA-P10-01 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 未充足 | false |
+| DA-P03-04 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 部分充足 | true |
+| DA-P07-01 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 部分充足 | true |
+| DA-P09-03 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 部分充足 | true |
+| DA-P10-01 | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | 調整中・自院確定・他院確定を用意し、対象条件とホーム/メニューからの入口を確認する。認証済みで閲覧条件を満たす参加医療機関を通知先・通知先外に分け、公開期間内の同じ調整中患者を双方から確認する。確定後は他院からの参照を拒否し、公開期限後は一覧に出さない。 | [AS-R109](../assurance/assessments/AS-R109.yaml) | 部分充足 | true |
 | DA-P07-01 | [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | 二つの医療機関で回答を変え、自院の回答だけが受入可/受入不可として表示され、未回答時は空欄であることを確認する。 | [AS-R110](../assurance/assessments/AS-R110.yaml) | 未充足 | false |
 | DA-P10-01 | [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | 二つの医療機関で回答を変え、自院の回答だけが受入可/受入不可として表示され、未回答時は空欄であることを確認する。 | [AS-R110](../assurance/assessments/AS-R110.yaml) | 未充足 | false |
-| DA-P10-01 | [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) | 自院・他院の確定患者と調整中患者を用意し、対象条件と入口を確認する。認証済みの所属医療機関を基準にし、任意の病院ID指定を認可と扱わない。 | [AS-R112](../assurance/assessments/AS-R112.yaml) | 未充足 | false |
+| DA-P10-01 | [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) | 自院・他院の確定患者と調整中患者を用意し、対象条件と入口を確認する。認証済みの所属医療機関を基準にし、任意の病院ID指定を認可と扱わない。 | [AS-R112](../assurance/assessments/AS-R112.yaml) | 部分充足 | true |
 | DA-P10-01 | [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) | 番号全体と末尾数字で対象患者を検索できるか確認する。最小桁数・空入力・ゼロ件・並び順は記載がなく、勝手に完全一致だけへ限定しない。 | [AS-R114](../assurance/assessments/AS-R114.yaml) | 未充足 | false |
 | DA-P10-01 | [SPEC-R116](../catalog/specifications/SPEC-R116.yaml) | 三つの入口で別の患者を選び、遷移後の患者番号・状態・表示条件が選択した患者と一致することを確認する。 | [AS-R116](../assurance/assessments/AS-R116.yaml) | 未充足 | false |
 | DA-P07-03 | [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) | 二患者・二医療機関の回答を用意し、選択患者の自院・他院の回答が表示され、別患者の回答は混在しないことを確認する。 | [AS-R117](../assurance/assessments/AS-R117.yaml) | 未充足 | false |
@@ -307,9 +309,9 @@ DEC-49で2025-02-16時点の公開版を基準にした。政府統一基準群�
 | DA-P18-05 | [SPEC-R155](../catalog/specifications/SPEC-R155.yaml) | DEC-32で通常の手順・担当・記録と復旧時の照合を合意してから、アクセス不能と端末故障を机上で再現し、両役割が合意した手順へ切り替えられるか確認する。合意前は具体的な代替手順を推定せず、エラー文の表示だけで業務切替を確認済みにしない。 | [AS-R155](../assurance/assessments/AS-R155.yaml) | 保留 | false |
 | DA-P18-06 | [SPEC-R155](../catalog/specifications/SPEC-R155.yaml) | DEC-32で通常の手順・担当・記録と復旧時の照合を合意してから、アクセス不能と端末故障を机上で再現し、両役割が合意した手順へ切り替えられるか確認する。合意前は具体的な代替手順を推定せず、エラー文の表示だけで業務切替を確認済みにしない。 | [AS-R155](../assurance/assessments/AS-R155.yaml) | 保留 | false |
 | DA-P04-03 | [SPEC-R157](../catalog/specifications/SPEC-R157.yaml) | 取得困難とした氏名等の任意項目を省略して確認・登録へ進めることを確認する。入力済みの値は保持し、SMS番号等の必須項目を欠いたケースは別に拒否を確認する。省略可能な範囲は項目の原資料・契約と突き合わせる。 | [AS-R157](../assurance/assessments/AS-R157.yaml) | 未充足 | false |
-| DA-P05-05 | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 端末GPSと位置変換を通じて住所が記録される。位置取得を許可した端末で、出動場所の手入力や修正を求められずに登録できることを確認する。精度の数値基準や修正禁止は仮定しない。 | [AS-R17](../assurance/assessments/AS-R17.yaml) | 未充足 | false |
-| DA-P12-03 | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 端末GPSと位置変換を通じて住所が記録される。位置取得を許可した端末で、出動場所の手入力や修正を求められずに登録できることを確認する。精度の数値基準や修正禁止は仮定しない。 | [AS-R17](../assurance/assessments/AS-R17.yaml) | 未充足 | false |
-| DA-P12-04 | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 端末GPSと位置変換を通じて住所が記録される。位置取得を許可した端末で、出動場所の手入力や修正を求められずに登録できることを確認する。精度の数値基準や修正禁止は仮定しない。 | [AS-R17](../assurance/assessments/AS-R17.yaml) | 未充足 | false |
+| DA-P05-05 | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 端末GPSと位置変換を通じて住所が記録される。位置取得を許可した端末で、出動場所の手入力や修正を求められずに登録できることを確認する。精度の数値基準や修正禁止は仮定しない。 | [AS-R17](../assurance/assessments/AS-R17.yaml) | 部分充足 | true |
+| DA-P12-03 | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 端末GPSと位置変換を通じて住所が記録される。位置取得を許可した端末で、出動場所の手入力や修正を求められずに登録できることを確認する。精度の数値基準や修正禁止は仮定しない。 | [AS-R17](../assurance/assessments/AS-R17.yaml) | 部分充足 | true |
+| DA-P12-04 | [SPEC-R17](../catalog/specifications/SPEC-R17.yaml) | 端末GPSと位置変換を通じて住所が記録される。位置取得を許可した端末で、出動場所の手入力や修正を求められずに登録できることを確認する。精度の数値基準や修正禁止は仮定しない。 | [AS-R17](../assurance/assessments/AS-R17.yaml) | 部分充足 | true |
 | DA-P05-03 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | 両要素の検証が必要であり、未認証者は患者情報へアクセスできない。 | [AS-R21](../assurance/assessments/AS-R21.yaml) | 未充足 | false |
 | DA-P06-09 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | 両要素の検証が必要であり、未認証者は患者情報へアクセスできない。 | [AS-R21](../assurance/assessments/AS-R21.yaml) | 未充足 | false |
 | DA-P09-03 | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | 両要素の検証が必要であり、未認証者は患者情報へアクセスできない。 | [AS-R21](../assurance/assessments/AS-R21.yaml) | 未充足 | false |

@@ -4,7 +4,7 @@ description: 全業務操作と閲覧区画を実際の定義へ照合する。�
 projection: assurance/projections/cli-result.yaml
 steps:
 - id: CHECK-T-001
-  title: 操作26件と閲覧13件を対応台帳で表示する
+  title: 操作26件と閲覧15件を対応台帳で表示する
   source: assurance/tests/suites/traceability.yaml
   command: view
   args:
@@ -15,7 +15,7 @@ steps:
     - current
     - ids
     operator: count
-    expected: 39
+    expected: 41
   - title: 対応IDの重複なし
     path:
     - current
@@ -109,7 +109,7 @@ steps:
     - current
     - rows
     operator: count
-    expected: 245
+    expected: 255
   - title: 画像期限は代替モデルの部分充足
     path:
     - projected

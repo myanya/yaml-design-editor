@@ -138,6 +138,9 @@ definitions:
       label: 車両番号
       type: line
       required: true
+    - key: simulatedDispatchAddress
+      label: 端末から届いた目安の出動場所（架空の住所変換結果）
+      type: line
   医療機関:
     type: object
     entity:

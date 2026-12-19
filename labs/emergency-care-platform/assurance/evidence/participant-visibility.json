@@ -1,0 +1,639 @@
+{
+  "suites": [
+    "assurance/tests/suites/participant-visibility.yaml"
+  ],
+  "steps": [
+    {
+      "id": "CHECK-PV-001",
+      "title": "出動場所を入力せず病院1の医療圏だけに通知する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "事案の採番",
+          "operator": "equals",
+          "actual": "PA-000002",
+          "expected": "PA-000002",
+          "result": "passed"
+        },
+        {
+          "title": "模擬住所を自動で転記",
+          "operator": "equals",
+          "actual": "架空市サンプル町一丁目付近",
+          "expected": "架空市サンプル町一丁目付近",
+          "result": "passed"
+        },
+        {
+          "title": "病院1の2端末だけ",
+          "operator": "count",
+          "actual": [
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T09:00:00",
+              "recipient": "00000000001",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000002",
+              "registeredAt": "2026-11-29T09:00:00",
+              "complaint": "確認用の架空事案",
+              "hospital": "HOSP-01"
+            },
+            {
+              "kind": "hospital-registered",
+              "at": "2026-11-29T09:00:00",
+              "recipient": "00000000002",
+              "mode": "simulation",
+              "audience": "hospital",
+              "channel": "sms",
+              "caseNumber": "PA-000002",
+              "registeredAt": "2026-11-29T09:00:00",
+              "complaint": "確認用の架空事案",
+              "hospital": "HOSP-01"
+            }
+          ],
+          "expected": 2,
+          "result": "passed"
+        },
+        {
+          "title": "1台目の通知先",
+          "operator": "equals",
+          "actual": "HOSP-01",
+          "expected": "HOSP-01",
+          "result": "passed"
+        },
+        {
+          "title": "2台目の通知先",
+          "operator": "equals",
+          "actual": "HOSP-01",
+          "expected": "HOSP-01",
+          "result": "passed"
+        },
+        {
+          "title": "登録通知",
+          "operator": "equals",
+          "actual": "hospital-registered",
+          "expected": "hospital-registered",
+          "result": "passed"
+        },
+        {
+          "title": "登録通知",
+          "operator": "equals",
+          "actual": "hospital-registered",
+          "expected": "hospital-registered",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "81a9fb1db98979190f83a3c8b97b0d5ed691a38afb92fe38ccafb9b78b9a261d"
+    },
+    {
+      "id": "CHECK-PV-002",
+      "title": "通知された病院1に調整中の患者を表示",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "ffb8ec182c60c4cdf188947862e40a211f0aad7f13e09518a111bba84eacce7a"
+    },
+    {
+      "id": "CHECK-PV-003",
+      "title": "通知されない病院2にも同じ調整中患者を表示",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-02"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-02"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-02"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-02"
+              ]
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "9d3ced1e02ffb7f7f09321c1a57b7e1f928a02e05fe2ce1e8cf732fdb1086e6a"
+    },
+    {
+      "id": "CHECK-PV-004",
+      "title": "閲覧元が空欄の実験用比較では各病院の行を保持",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            },
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-02"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-02"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            },
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-02"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            },
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-02"
+              ]
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "a51ad3179078e6b47555a63fcd7d2d8a9455c61d6e760dba31019e4b366b7d0f"
+    },
+    {
+      "id": "CHECK-PV-005",
+      "title": "病院1で電話合意後に受入確定",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "e729b8010335f6a89d54a1cf102fe3e8fe8da62203e7745d11279d9fbe939a5f"
+    },
+    {
+      "id": "CHECK-PV-006",
+      "title": "観測日時を2026-11-29T09:01:00に設定",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "513e28a3b79ad5922cbda9ffc9a91432218945daf208644a9ca09469b2ad8c61"
+    },
+    {
+      "id": "CHECK-PV-007",
+      "title": "確定した患者は病院1の自院確定へ移る",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "e7fe3703801138ab8f96a468fa210400864981408b7edfc6d2c18e5073487be6"
+    },
+    {
+      "id": "CHECK-PV-008",
+      "title": "病院2からは他院確定が両区画から外れ、残る調整中は閲覧可能",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-02"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-02"
+              ]
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "a16de8a29caafa914cf4f7178f24f6b3641c7f0eb3cfd6acb5fe4c872b10bd8e"
+    },
+    {
+      "id": "CHECK-PV-009",
+      "title": "観測日時を2026-12-01T08:59:59に設定",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "68371530a9337cfd83f8fa792b2bdcaa8cd94fa1156ae2f2e88020923716a668"
+    },
+    {
+      "id": "CHECK-PV-010",
+      "title": "48時間の1秒前には調整中・自院確定を表示",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000001",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "id": "PA-000002",
+              "hospital": [
+                "HOSP-01"
+              ]
+            }
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "f9f7856fbe480169b8729baa845aa2eccee9a81d18a33549b407969e1e23795d"
+    },
+    {
+      "id": "CHECK-PV-011",
+      "title": "観測日時を2026-12-01T09:00:00に設定",
+      "result": "passed",
+      "checks": [],
+      "exitCode": 0,
+      "outputHash": "ac55fec99b6451aba6fd744a7af4c01bf23f63bada7e115ecc19f4343217f11c"
+    },
+    {
+      "id": "CHECK-PV-012",
+      "title": "ちょうど48時間で調整中・自院確定をともに除外",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "67b3be143e16ed6eea550c136465fdeb1b1f97011d26c5b007e36c6fa9baeab2"
+    },
+    {
+      "id": "CHECK-PV-013",
+      "title": "48時間で通知先外の病院の調整中も除外",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "調整中の患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        },
+        {
+          "title": "自院で確定した患者と閲覧元",
+          "operator": "unordered-equals",
+          "actual": [],
+          "expected": [],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "83c0d163273501c64327960a233351ad19eb527ac13d30127697bbff9fcc3c11"
+    },
+    {
+      "id": "CHECK-PV-014",
+      "title": "期限を過ぎても登録した目安地点を保持",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存された住所",
+          "operator": "equals",
+          "actual": "架空市サンプル町一丁目付近",
+          "expected": "架空市サンプル町一丁目付近",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "70d93c6944891cae2f47a7ba46190a221a1c4aa17bb4fea655cf0bb0d1d9b3a7"
+    },
+    {
+      "id": "CHECK-PV-015",
+      "title": "模擬応答を変更して画像付き登録にも自動反映",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "画像付き事案の採番",
+          "operator": "equals",
+          "actual": "PA-000003",
+          "expected": "PA-000003",
+          "result": "passed"
+        },
+        {
+          "title": "新しい応答の住所",
+          "operator": "equals",
+          "actual": "架空市サンプル町二丁目付近",
+          "expected": "架空市サンプル町二丁目付近",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "8e22cee5bd8fc85861d6af629d4d4a0006f89db419bd8ed41ea75864070051c3"
+    },
+    {
+      "id": "CHECK-PV-016",
+      "title": "後続の模擬位置が変わっても以前の登録値は変わらない",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "保存された住所",
+          "operator": "equals",
+          "actual": "架空市サンプル町一丁目付近",
+          "expected": "架空市サンプル町一丁目付近",
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "70d93c6944891cae2f47a7ba46190a221a1c4aa17bb4fea655cf0bb0d1d9b3a7"
+    },
+    {
+      "id": "CHECK-PV-017",
+      "title": "模擬結果がない別隊に他隊の位置を流用しない",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "選択した別隊の車両",
+          "operator": "equals",
+          "actual": "架空車両002",
+          "expected": "架空車両002",
+          "result": "passed"
+        },
+        {
+          "title": "住所欄を補完しない",
+          "operator": "absent-keys",
+          "actual": [
+            {
+              "id": "PA-000004",
+              "title": "架空患者の搬送調整",
+              "team": "TEAM-02",
+              "registeredAt": "2026-12-01T09:00:00",
+              "smsPhone": "+",
+              "status": "coordinating",
+              "medicalAreas": [
+                "AREA-01"
+              ],
+              "complaint": "確認用の架空事案",
+              "notifications": [
+                {
+                  "kind": "hospital-registered",
+                  "at": "2026-12-01T09:00:00",
+                  "recipient": "00000000001",
+                  "mode": "simulation",
+                  "audience": "hospital",
+                  "channel": "sms",
+                  "caseNumber": "PA-000004",
+                  "registeredAt": "2026-12-01T09:00:00",
+                  "complaint": "確認用の架空事案",
+                  "hospital": "HOSP-01"
+                },
+                {
+                  "kind": "hospital-registered",
+                  "at": "2026-12-01T09:00:00",
+                  "recipient": "00000000002",
+                  "mode": "simulation",
+                  "audience": "hospital",
+                  "channel": "sms",
+                  "caseNumber": "PA-000004",
+                  "registeredAt": "2026-12-01T09:00:00",
+                  "complaint": "確認用の架空事案",
+                  "hospital": "HOSP-01"
+                }
+              ],
+              "history": [
+                {
+                  "date": "2026-12-01",
+                  "action": "register-case",
+                  "to": "coordinating"
+                }
+              ],
+              "vehicle": "架空車両002"
+            }
+          ],
+          "expected": [
+            "dispatchAddress"
+          ],
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "fbcebebae4a91a50b459852a4633bf3c35c212819df79377ac379aec08f590b6"
+    },
+    {
+      "id": "CHECK-PV-018",
+      "title": "事案・通知・医療機関の参照が整合する",
+      "result": "passed",
+      "checks": [
+        {
+          "title": "エラーなし",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        },
+        {
+          "title": "警告なし",
+          "operator": "equals",
+          "actual": 0,
+          "expected": 0,
+          "result": "passed"
+        }
+      ],
+      "exitCode": 0,
+      "outputHash": "15503118c58bb809dd42493844ec3b17f6f1ab475c73d130e13e6feb096ced58"
+    }
+  ],
+  "hashes": {
+    "model": "ef513688099f342ac1cd74e3c7e59dd8c61b5c0c3f0e7a9697fb980b2eaa8526",
+    "catalog": "a5f7d64291fc4c655f72749439925b05c9d3112f7ea16d5013819788c6e19727",
+    "planning": "1ac2a935b2175c049598dacbe6284d8a2b6a96e3b69aa9f9356bd3efe589baec",
+    "verification": "a05d1b504e4f96f32dd0a5a40ed252f3439c017beda5b4c499feea8948e24da0",
+    "sources": "1b98bd539c71758b7df5a6bf069363e32af0f4d9bb397f0ace40a0a4195200d6"
+  },
+  "guiVerified": false,
+  "ydeVersion": "appVersion: 0.2.3\nbuildVersion: 20261219.2\ncommit: d61ad789",
+  "recordedAt": "2026-12-19T19:52:18+09:00",
+  "result": "passed"
+}

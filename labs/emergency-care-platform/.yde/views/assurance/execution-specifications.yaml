@@ -1,0 +1,50 @@
+id: execution-specifications
+name: 末端仕様ごとの実行定義・判定・差異
+description: 評価対象ごとに1行。実行記録のない関連定義を実行に数えない。
+rows:
+  match:
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  where:
+  - of: s
+    path: evaluationUnit
+    equals: true
+  rowKey: s
+columns:
+- label: 仕様
+  of: s
+  path: id
+- label: 評価
+  of: a
+  path: id
+- label: 種類
+  of: s
+  path: kind
+- label: 根拠箇所
+  of: s
+  path: sources
+- label: 実行済み
+  of: a
+  path: executed
+- label: 判定
+  of: a
+  path: result
+- label: 実行定義
+  of: a
+  path: model
+- label: 差異
+  of: a
+  path: gaps
+- label: 理由
+  of: a
+  path: rationale
+- label: 実行記録
+  of: a
+  path: evidence

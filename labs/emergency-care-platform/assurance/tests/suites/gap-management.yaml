@@ -394,6 +394,8 @@ steps:
       spec: SPEC-R148
     - gap: GAP-04
       spec: SPEC-R149
+    - gap: GAP-04
+      spec: SPEC-R109
     - gap: GAP-03
       spec: SPEC-R149
     - gap: GAP-24
@@ -416,6 +418,10 @@ steps:
       spec: SPEC-R158
     - gap: GAP-01
       spec: SPEC-R159
+    - gap: GAP-01
+      spec: SPEC-R109
+    - gap: GAP-01
+      spec: SPEC-R112
   project:
     pairs:
       $each: current.rows
@@ -437,10 +443,10 @@ steps:
     - counts
     operator: equals
     expected:
-    - 代替モデルあり: '8'
-      確認計画を記録: '12'
+    - 代替モデルあり: '10'
+      確認計画を記録: '11'
       仕様・判断の確認待ち: '4'
-      詳細化未着手: '1'
+      詳細化未着手: '0'
   project:
     counts:
       $each: current.rows
@@ -465,7 +471,7 @@ steps:
   sameFiles:
   - output/gap-response-plan.md
 - id: CHECK-G-006
-  title: 156評価と既存154判定・39実行を区別する
+  title: 156判定と42件の実行を区別する
   source: assurance/tests/suites/gap-management.yaml
   command: view
   args:
@@ -477,13 +483,12 @@ steps:
     - ids
     operator: count
     expected: 156
-  - title: 追加2件も未実行として保持
+  - title: 未実行の114件を照合
     path:
     - projected
     - unexecuted
     operator: unordered-equals
     expected:
-    - AS-R17
     - AS-R21
     - AS-R24
     - AS-R25
@@ -549,10 +554,8 @@ steps:
     - AS-R106
     - AS-R107
     - AS-R108
-    - AS-R109
     - AS-R110
     - AS-R111
-    - AS-R112
     - AS-R113
     - AS-R114
     - AS-R115
@@ -600,7 +603,7 @@ steps:
     - AS-R157
     - AS-R158
     - AS-R159
-  - title: 既存148判定を維持し追加6件は未充足5・保留1
+  - title: 出動場所と参加医療機関別の一覧を部分充足とし、他の判定を維持
     path:
     - projected
     - results
@@ -639,7 +642,7 @@ steps:
     - id: AS-R16
       result: partial
     - id: AS-R17
-      result: unfulfilled
+      result: partial
     - id: AS-R18
       result: partial
     - id: AS-R21
@@ -817,13 +820,13 @@ steps:
     - id: AS-R108
       result: unfulfilled
     - id: AS-R109
-      result: unfulfilled
+      result: partial
     - id: AS-R110
       result: unfulfilled
     - id: AS-R111
       result: unfulfilled
     - id: AS-R112
-      result: unfulfilled
+      result: partial
     - id: AS-R113
       result: unfulfilled
     - id: AS-R114

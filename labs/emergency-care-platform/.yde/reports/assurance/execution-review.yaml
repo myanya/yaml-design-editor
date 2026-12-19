@@ -1,0 +1,114 @@
+id: execution-review
+name: 業務モデルの実行範囲と未実行の確認先
+description: 評価原本から末端仕様を一度ずつ集計し、複数の差異は同じ行から引く。
+build:
+  totals:
+    $each:
+      $view: execution-summary
+    $build:
+      baseline:
+        $copy: values.基準
+      total:
+        $copy: values.対象仕様
+      tested:
+        $copy: values.実行済み
+      untested:
+        $copy: values.未実行
+      passed:
+        $copy: values.充足
+      partial:
+        $copy: values.部分充足
+      missing:
+        $copy: values.未充足
+      held:
+        $copy: values.保留
+      unassessed:
+        $copy: values.未評価
+      outside:
+        $copy: values.対象外
+  executed:
+    $each:
+      $view: execution-specifications
+    $build:
+      $when:
+        path: values.実行済み
+        equals: true
+      $then:
+        title:
+          $copy: title
+        spec:
+          $copy: values.仕様
+        evaluation:
+          $copy: values.評価
+        result:
+          $map:
+            $copy: values.判定
+          $using:
+            fulfilled: 充足
+            partial: 部分充足
+            unfulfilled: 未充足
+            withheld: 保留
+            unassessed: 未評価
+            out-of-scope: 対象外
+        sources:
+          $each: values.根拠箇所
+          $build:
+            $copy: .
+        model:
+          $each: values.実行定義
+          $build:
+            $copy: .
+        gaps:
+          $each: values.差異
+          $build:
+            $copy: .
+  pending:
+    $each:
+      $view: execution-specifications
+    $build:
+      $when:
+        path: values.実行済み
+        equals: false
+      $then:
+        title:
+          $copy: title
+        spec:
+          $copy: values.仕様
+        evaluation:
+          $copy: values.評価
+        result:
+          $map:
+            $copy: values.判定
+          $using:
+            fulfilled: 充足
+            partial: 部分充足
+            unfulfilled: 未充足
+            withheld: 保留
+            unassessed: 未評価
+            out-of-scope: 対象外
+        sources:
+          $each: values.根拠箇所
+          $build:
+            $copy: .
+        model:
+          $each: values.実行定義
+          $build:
+            $copy: .
+        gaps:
+          $each: values.差異
+          $build:
+            $copy: .
+  owners:
+    $each:
+      $view: model-gaps
+    $build:
+      id:
+        $copy: id
+      title:
+        $copy: title
+      owner:
+        $copy: values.確認先
+      next:
+        $copy: values.次の作業
+template: execution-review.md
+output: output/execution-review.md

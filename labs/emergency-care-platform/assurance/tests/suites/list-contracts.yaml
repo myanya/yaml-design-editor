@@ -19,6 +19,7 @@ steps:
     expected:
     - CAP-V02
     - CAP-V04
+    - CAP-V14
     - REVIEW-110
     - SCREEN-09
     - FC-1-2-5-1-02

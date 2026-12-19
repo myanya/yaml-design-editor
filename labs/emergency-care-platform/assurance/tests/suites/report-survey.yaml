@@ -1036,20 +1036,20 @@ steps:
       executed: false
     - question: SQ-P34-01
       spec: SPEC-R109
-      result: unfulfilled
-      executed: false
+      result: partial
+      executed: true
     - question: SQ-P34-01
       spec: SPEC-R112
-      result: unfulfilled
-      executed: false
+      result: partial
+      executed: true
     - question: SQ-P34-02
       spec: SPEC-R105
       result: unfulfilled
       executed: false
     - question: SQ-P35-01
       spec: SPEC-R109
-      result: unfulfilled
-      executed: false
+      result: partial
+      executed: true
     - question: SQ-P35-01
       spec: SPEC-R110
       result: unfulfilled
@@ -1072,8 +1072,8 @@ steps:
       executed: false
     - question: SQ-P42-02
       spec: SPEC-R109
-      result: unfulfilled
-      executed: false
+      result: partial
+      executed: true
     - question: SQ-P42-02
       spec: SPEC-R111
       result: unfulfilled

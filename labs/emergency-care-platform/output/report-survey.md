@@ -570,13 +570,13 @@ PDF 42ページ・individual・hospital・mixed・free。[出典監査](../catal
 | [SQ-P34-01](../catalog/survey-questions/SQ-P34-01.yaml) | [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) | [AS-R105](../assurance/assessments/AS-R105.yaml) | unfulfilled | false |
 | [SQ-P34-02](../catalog/survey-questions/SQ-P34-02.yaml) | [SPEC-R105](../catalog/specifications/SPEC-R105.yaml) | [AS-R105](../assurance/assessments/AS-R105.yaml) | unfulfilled | false |
 | [SQ-P42-04](../catalog/survey-questions/SQ-P42-04.yaml) | [SPEC-R107](../catalog/specifications/SPEC-R107.yaml) | [AS-R107](../assurance/assessments/AS-R107.yaml) | unfulfilled | false |
-| [SQ-P34-01](../catalog/survey-questions/SQ-P34-01.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | [AS-R109](../assurance/assessments/AS-R109.yaml) | unfulfilled | false |
-| [SQ-P35-01](../catalog/survey-questions/SQ-P35-01.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | [AS-R109](../assurance/assessments/AS-R109.yaml) | unfulfilled | false |
-| [SQ-P42-02](../catalog/survey-questions/SQ-P42-02.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | [AS-R109](../assurance/assessments/AS-R109.yaml) | unfulfilled | false |
+| [SQ-P34-01](../catalog/survey-questions/SQ-P34-01.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | [AS-R109](../assurance/assessments/AS-R109.yaml) | partial | true |
+| [SQ-P35-01](../catalog/survey-questions/SQ-P35-01.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | [AS-R109](../assurance/assessments/AS-R109.yaml) | partial | true |
+| [SQ-P42-02](../catalog/survey-questions/SQ-P42-02.yaml) | [SPEC-R109](../catalog/specifications/SPEC-R109.yaml) | [AS-R109](../assurance/assessments/AS-R109.yaml) | partial | true |
 | [SQ-P32-04](../catalog/survey-questions/SQ-P32-04.yaml) | [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | [AS-R110](../assurance/assessments/AS-R110.yaml) | unfulfilled | false |
 | [SQ-P35-01](../catalog/survey-questions/SQ-P35-01.yaml) | [SPEC-R110](../catalog/specifications/SPEC-R110.yaml) | [AS-R110](../assurance/assessments/AS-R110.yaml) | unfulfilled | false |
 | [SQ-P42-02](../catalog/survey-questions/SQ-P42-02.yaml) | [SPEC-R111](../catalog/specifications/SPEC-R111.yaml) | [AS-R111](../assurance/assessments/AS-R111.yaml) | unfulfilled | false |
-| [SQ-P34-01](../catalog/survey-questions/SQ-P34-01.yaml) | [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) | [AS-R112](../assurance/assessments/AS-R112.yaml) | unfulfilled | false |
+| [SQ-P34-01](../catalog/survey-questions/SQ-P34-01.yaml) | [SPEC-R112](../catalog/specifications/SPEC-R112.yaml) | [AS-R112](../assurance/assessments/AS-R112.yaml) | partial | true |
 | [SQ-P32-01](../catalog/survey-questions/SQ-P32-01.yaml) | [SPEC-R114](../catalog/specifications/SPEC-R114.yaml) | [AS-R114](../assurance/assessments/AS-R114.yaml) | unfulfilled | false |
 | [SQ-P42-01](../catalog/survey-questions/SQ-P42-01.yaml) | [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) | [AS-R117](../assurance/assessments/AS-R117.yaml) | unfulfilled | false |
 | [SQ-P42-02](../catalog/survey-questions/SQ-P42-02.yaml) | [SPEC-R117](../catalog/specifications/SPEC-R117.yaml) | [AS-R117](../assurance/assessments/AS-R117.yaml) | unfulfilled | false |

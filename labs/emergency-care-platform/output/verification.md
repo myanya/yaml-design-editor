@@ -16,6 +16,7 @@
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
 | TEST-DRAFT-AUDIT 仕様書案と公開8資料の取り込み監査 | 15 | 資料とページ、抜粋と処置、末端仕様・評価の組、受入条件の欠落と判断待ち、ダッシュボードと一覧の再生成を確認。意味の照合はDEC-40。実端末での閲覧・位置取得は未実施。 |
 | TEST-ER-MAPPING ER図のデータ・項目・関係とモデルの照合 | 19 | 8単位・28代表項目・6関係の保持先と型、逆引き、生成、原図への誤った補完と所有者の混同を19手順で検査する。全物理項目や認可の実効性の確認ではない。 原図にない追加目録を排除しないことも確認する。 |
+| TEST-EXECUTION 業務モデルの実行範囲と未実行の確認先 | 10 | 実行済みと原仕様の充足を分け、複数の差異がある場合の集計・参照・再生成を検証する。 |
 | TEST-FLOW-AUDIT 別紙2の処理・分岐・図注と実業務の接点 | 18 | 41監査項目の出典・位置・処置・末端仕様・判断、未実行の追加2仕様、一覧の再生成、対応の欠落・矛盾を検査する。構造検査は意味的網羅・実通話・実搬送を証明しない。 |
 | TEST-FUNCTION-COVERAGE 原機能行の条件照合と処置の整合 | 25 | 55機能行の130条件を、末端仕様対応122・分解照合待ち0・将来案4・背景4として管理する。追加12仕様の判定は未充足11・保留1、すべて未実行。条件の構造・対応の検査は全原文の網羅や実装の充足の証明ではない。 |
 | TEST-GAPS 差異の理由・代替・再評価計画 | 22 | 対象仕様との逆引き、分類と根拠の必須、評価と差異の一致、Lifecycle結合制約、YDEによる一覧再生成を確認する。台帳の構造検証であり外部連携・認証・非機能要求の実行確認ではない。 人による確認計画84件の証跡欄・仕様と差異の一致・実施結果との分離も検査する。 |
@@ -24,6 +25,7 @@
 | TEST-INPUT-RULES 入力規則の確定範囲と未確定の制約 | 6 | DEC-08の資料照合に基づく日付・GCS文字形式と、DEC-05/GAP-09の未確定条件を確認する。999や未確定の文字列が通る記録は臨床上の妥当性・原仕様の充足を意味しない。 |
 | TEST-LIFECYCLE YDE標準の状態遷移検証 | 1 | 確定と取り下げはYDE behavior-scenariosで独立に計画・照合する。結果を保存しない。入口の登録はPF-01を受け手にするためGAP-08の制約を残し、連続業務検証で明示した初期状態・履歴を確認する。 |
 | TEST-LIST-CONTRACTS 患者一覧・検索・受入可否・現在の対応状況の対応 | 8 | 8手順で逆引き・一覧生成・回答項目の定義参照と矛盾の拒否を検査する。検索・自動リロード・専用画面の実行証跡ではない。 |
+| TEST-PARTICIPANT 出動場所の模擬記録と参加医療機関の閲覧条件 | 18 | 画像有無・応答の変更と未設定、通知先内外、調整中・自他院での確定、48時間の前後を架空データで照合。位置取得・地図・実認証・直接参照の拒否は含まない。 |
 | TEST-PROGRESS 進捗の階層・集計・完了条件 | 26 | 旧verify_progress.pyの16確認項目。親の集計と明細の集計をYDEの異なる経路で比較し、負例を変更セットで作る。 |
 | TEST-REPORT-AUDIT 報告書第4章の現状・将来案・観察と再認証条件 | 16 | 59項目の取り込み区分、左右と出典、比較参照と現行対応、未採用案の隔離、未実行の認証条件、逆引きと一覧生成を検査する。意味的網羅・実認証・報告書全体の受入を証明しない。 |
 | TEST-REPORT-EFFECT 報告書の効果測定・現地意見と現在の判定の区別 | 20 | 115項目・55値、分母参照・未記載・期間/単位・将来21案・判定維持、逆引きと7区画、一覧の再生成と8負例を検証。実証データの再解析・因果効果・GUI操作の確認は含まない。 |
@@ -219,7 +221,7 @@
 | [CHECK-DA-001 仕様書案・出典・末端仕様・判定の整合](../assurance/tests/suites/draft-audit.yaml) | validate | 3 | — | — |
 | [CHECK-DA-002 8資料87ページに欠番・重複・資料の取り違え・所在確認のみのページがない](../assurance/tests/suites/draft-audit.yaml) | view | 2 | — | — |
 | [CHECK-DA-003 表紙・目次の紙面番号なしと本文の2ページ差、全72項目の処置を保存](../assurance/tests/suites/draft-audit.yaml) | view | 1 | — | — |
-| [CHECK-DA-004 全192対応を末端仕様と評価の組で照合し、補足した2仕様は未充足・未実行を維持](../assurance/tests/suites/draft-audit.yaml) | view | 3 | — | — |
+| [CHECK-DA-004 全192対応を末端仕様と評価の組で照合し、補足した2仕様の模擬実行を確認](../assurance/tests/suites/draft-audit.yaml) | view | 3 | — | — |
 | [CHECK-DA-005 解釈待ちの検索条件・再起動・実搬送・復旧の判断へ辿れる](../assurance/tests/suites/draft-audit.yaml) | view | 4 | — | — |
 | [CHECK-DA-006 全資料のダッシュボードから判断・原文・判定・ページへ進める](../assurance/tests/suites/draft-audit.yaml) | view | 1 | — | — |
 | [CHECK-DA-007 同じ一覧を再生成し、旧表記・補足条件・報告と計画の区別を照合](../assurance/tests/suites/draft-audit.yaml) | report | 11 | — | — |
@@ -250,6 +252,16 @@
 | [CHECK-ER-017 保持先なしと定義参照の同時指定を拒否](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-ER-018 原図にない追加データ目録へ架空のER対応を強制しない](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
 | [CHECK-ER-019 負例を復元してER対応を再検証](../assurance/tests/suites/er-mapping.yaml) | validate | 2 | — | — |
+| [CHECK-EX-001 実行範囲と判定の分母を照合](../assurance/tests/suites/execution-review.yaml) | view | 2 | — | — |
+| [CHECK-EX-002 末端仕様ごとに1行で評価へ辿れる](../assurance/tests/suites/execution-review.yaml) | view | 5 | — | — |
+| [CHECK-EX-003 未実行の全仕様から差異の確認先を引ける](../assurance/tests/suites/execution-review.yaml) | view | 4 | — | — |
+| [CHECK-EX-004 集計から未実行・操作・差異へ進む5区画](../assurance/tests/suites/execution-review.yaml) | view | 1 | — | — |
+| [CHECK-EX-005 実行済みと未実行の仕様・根拠・確認先を再生成](../assurance/tests/suites/execution-review.yaml) | report | 2 | — | — |
+| [CHECK-EX-006 部分充足のモデル参照が欠けた場合を検出](../assurance/tests/suites/execution-review.yaml) | validate | 2 | — | — |
+| [CHECK-EX-007 部分充足の実行記録が欠けた場合を検出](../assurance/tests/suites/execution-review.yaml) | validate | 2 | — | — |
+| [CHECK-EX-008 未評価の確認先が欠けた場合を検出](../assurance/tests/suites/execution-review.yaml) | validate | 2 | — | — |
+| [CHECK-EX-009 差異から仕様にだけ参照が残る場合を検出](../assurance/tests/suites/execution-review.yaml) | validate | 2 | — | — |
+| [CHECK-EX-010 元の評価を復元して再検証](../assurance/tests/suites/execution-review.yaml) | validate | 2 | — | — |
 | [CHECK-FA-001 図の照合台帳・出典・仕様・判断の整合](../assurance/tests/suites/flow-audit.yaml) | validate | 2 | — | — |
 | [CHECK-FA-002 41監査項目をページごとの出現として保持](../assurance/tests/suites/flow-audit.yaml) | view | 2 | — | — |
 | [CHECK-FA-003 実搬送との接点を対応完了にせず判断待ちへ残す](../assurance/tests/suites/flow-audit.yaml) | view | 2 | — | — |
@@ -310,7 +322,7 @@
 | [CHECK-G-003 未分解の親仕様も含めて要求から差異を逆引き](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-004 対応方針ごとの件数を日本語の見出しで集計](../assurance/tests/suites/gap-management.yaml) | view | 1 | — | — |
 | [CHECK-G-005 差異の確認計画をYAMLから生成](../assurance/tests/suites/gap-management.yaml) | report | 1 | — | — |
-| [CHECK-G-006 156評価と既存154判定・39実行を区別する](../assurance/tests/suites/gap-management.yaml) | view | 3 | — | — |
+| [CHECK-G-006 156判定と42件の実行を区別する](../assurance/tests/suites/gap-management.yaml) | view | 3 | — | — |
 | [CHECK-G-007 残る理由が空の差異を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
 | [CHECK-G-008 未知の理由区分を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 1 | — | — |
 | [CHECK-G-009 根拠が空の制約判定を拒否](../assurance/tests/suites/gap-management.yaml) | validate | 2 | — | — |
@@ -386,6 +398,24 @@
 | [CHECK-P-024 負例の復元後の検証](../assurance/tests/suites/progress.yaml) | validate | 2 | — | verify_progress.py / 16 |
 | [CHECK-P-025 検証管理の一覧・状態遷移・負例を解決](../assurance/tests/suites/progress.yaml) | view | 1 | — | — |
 | [CHECK-P-026 検証一覧をYAML原本から再生成](../assurance/tests/suites/progress.yaml) | report | 0 | — | — |
+| [CHECK-PV-001 出動場所を入力せず病院1の医療圏だけに通知する](../assurance/tests/suites/participant-visibility.yaml) | action | 7 | — | — |
+| [CHECK-PV-002 通知された病院1に調整中の患者を表示](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-003 通知されない病院2にも同じ調整中患者を表示](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-004 閲覧元が空欄の実験用比較では各病院の行を保持](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-005 病院1で電話合意後に受入確定](../assurance/tests/suites/participant-visibility.yaml) | action | 0 | — | — |
+| [CHECK-PV-006 観測日時を2026-11-29T09:01:00に設定](../assurance/tests/suites/participant-visibility.yaml) | action | 0 | — | — |
+| [CHECK-PV-007 確定した患者は病院1の自院確定へ移る](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-008 病院2からは他院確定が両区画から外れ、残る調整中は閲覧可能](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-009 観測日時を2026-12-01T08:59:59に設定](../assurance/tests/suites/participant-visibility.yaml) | action | 0 | — | — |
+| [CHECK-PV-010 48時間の1秒前には調整中・自院確定を表示](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-011 観測日時を2026-12-01T09:00:00に設定](../assurance/tests/suites/participant-visibility.yaml) | action | 0 | — | — |
+| [CHECK-PV-012 ちょうど48時間で調整中・自院確定をともに除外](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-013 48時間で通知先外の病院の調整中も除外](../assurance/tests/suites/participant-visibility.yaml) | view | 2 | — | — |
+| [CHECK-PV-014 期限を過ぎても登録した目安地点を保持](../assurance/tests/suites/participant-visibility.yaml) | entity | 1 | — | — |
+| [CHECK-PV-015 模擬応答を変更して画像付き登録にも自動反映](../assurance/tests/suites/participant-visibility.yaml) | action | 2 | — | — |
+| [CHECK-PV-016 後続の模擬位置が変わっても以前の登録値は変わらない](../assurance/tests/suites/participant-visibility.yaml) | entity | 1 | — | — |
+| [CHECK-PV-017 模擬結果がない別隊に他隊の位置を流用しない](../assurance/tests/suites/participant-visibility.yaml) | action | 2 | — | — |
+| [CHECK-PV-018 事案・通知・医療機関の参照が整合する](../assurance/tests/suites/participant-visibility.yaml) | validate | 2 | — | — |
 | [CHECK-RA-001 第4章の台帳・仕様・出典・判断の整合](../assurance/tests/suites/report-audit.yaml) | validate | 2 | — | — |
 | [CHECK-RA-002 59項目と現行3・詳細判断待ち1・将来37・観察参考18](../assurance/tests/suites/report-audit.yaml) | view | 2 | — | — |
 | [CHECK-RA-003 未採用37案を現行条件と別の一覧へ表示する](../assurance/tests/suites/report-audit.yaml) | view | 2 | — | — |
@@ -460,7 +490,7 @@
 | [CHECK-RP-004 地域の条件・参考統計・参加実績23項目を保持](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
 | [CHECK-RP-005 準備工程16項目を現在の実施済みから分ける](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
 | [CHECK-RP-006 過去の開始判定15項目とチェック9行の〇・備考を保持](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
-| [CHECK-RP-007 現行3項目の5対応は既存の部分・未充足を維持](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
+| [CHECK-RP-007 現行3項目の5対応に一覧の代替モデルの判定を反映](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
 | [CHECK-RP-008 原事業の訓練・開始判定の比較先は未評価・未実行](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
 | [CHECK-RP-009 プリセット仕様から異なる章の現行条件と比較を逆引き](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
 | [CHECK-RP-010 新ダッシュボードの7区画を解決](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
@@ -556,7 +586,7 @@
 | [CHECK-STD-025 全件を復元して受入条件と調査記録を検証](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-STD-026 判断と台帳が一致しても基準日後の令和7年度版の採用を拒否](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
 | [CHECK-STD-027 版の取り違えを復元して全件の整合を確認](../assurance/tests/suites/external-standards.yaml) | validate | 2 | — | — |
-| [CHECK-T-001 操作26件と閲覧13件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
+| [CHECK-T-001 操作26件と閲覧15件を対応台帳で表示する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-002 実際の全業務操作と対応台帳のモデル参照が一致する](../assurance/tests/suites/traceability.yaml) | action | 1 | — | — |
 | [CHECK-T-003 業務ダッシュボードの全閲覧区画と対応台帳が一致する](../assurance/tests/suites/traceability.yaml) | view | 2 | — | — |
 | [CHECK-T-004 要求・出典・評価を結合して未実現の条件も残す](../assurance/tests/suites/traceability.yaml) | view | 3 | — | — |
@@ -608,7 +638,7 @@
 | [CHECK-TM-037 負例の復元後の検証](../assurance/tests/suites/time-control.yaml) | validate | 2 | — | — |
 | [CHECK-WE-001 具体作業と見積の参照・境界](../assurance/tests/suites/work-estimates.yaml) | validate | 3 | — | — |
 | [CHECK-WE-002 重複計上しない8行の見積と完了した作業の残量0](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
-| [CHECK-WE-003 当面3目標28〜52時間・次段階3〜5時間・検証待ち18〜24時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
+| [CHECK-WE-003 当面3目標24〜44時間・次段階3〜5時間・検証待ち12〜18時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
 | [CHECK-WE-004 進捗ダッシュボードから見積と前提へ辿れる](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
 | [CHECK-WE-005 見積YAMLから同じMarkdownを再生成](../assurance/tests/suites/work-estimates.yaml) | report | 8 | — | — |
 | [CHECK-WE-006 上限下限の逆転を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |

@@ -1,0 +1,491 @@
+id: TEST-PARTICIPANT
+title: 出動場所の模擬記録と参加医療機関の閲覧条件
+description: 画像有無・応答の変更と未設定、通知先内外、調整中・自他院での確定、48時間の前後を架空データで照合。位置取得・地図・実認証・直接参照の拒否は含まない。
+projection: assurance/projections/participant-result.yaml
+steps:
+- id: CHECK-PV-001
+  title: 出動場所を入力せず病院1の医療圏だけに通知する
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 事案の採番
+    path:
+    - current
+    - created
+    - 0
+    - id
+    operator: equals
+    expected: PA-000002
+  - title: 模擬住所を自動で転記
+    path:
+    - current
+    - created
+    - 0
+    - dispatchAddress
+    operator: equals
+    expected: 架空市サンプル町一丁目付近
+  - title: 病院1の2端末だけ
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    operator: count
+    expected: 2
+  - title: 1台目の通知先
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    - 0
+    - hospital
+    operator: equals
+    expected: HOSP-01
+  - title: 2台目の通知先
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    - 1
+    - hospital
+    operator: equals
+    expected: HOSP-01
+  - title: 登録通知
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    - 0
+    - kind
+    operator: equals
+    expected: hospital-registered
+  - title: 登録通知
+    path:
+    - current
+    - created
+    - 0
+    - notifications
+    - 1
+    - kind
+    operator: equals
+    expected: hospital-registered
+  params:
+    team: TEAM-01
+    at: '2026-11-29T09:00:00'
+    complaint: 確認用の架空事案
+    smsPhone: +
+    medicalAreas: &id002
+    - AREA-01
+- id: CHECK-PV-002
+  title: 通知された病院1に調整中の患者を表示
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected:
+    - id: PA-000001
+      hospital:
+      - HOSP-01
+    - id: PA-000002
+      hospital:
+      - HOSP-01
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected: []
+  params:
+    viewer: HOSP-01
+- id: CHECK-PV-003
+  title: 通知されない病院2にも同じ調整中患者を表示
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected:
+    - id: PA-000001
+      hospital:
+      - HOSP-02
+    - id: PA-000002
+      hospital:
+      - HOSP-02
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected: []
+  params:
+    viewer: HOSP-02
+- id: CHECK-PV-004
+  title: 閲覧元が空欄の実験用比較では各病院の行を保持
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected:
+    - id: PA-000001
+      hospital:
+      - HOSP-01
+    - id: PA-000001
+      hospital:
+      - HOSP-02
+    - id: PA-000002
+      hospital:
+      - HOSP-01
+    - id: PA-000002
+      hospital:
+      - HOSP-02
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected: []
+  params:
+    viewer: ''
+- id: CHECK-PV-005
+  title: 病院1で電話合意後に受入確定
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: action
+  args:
+  - confirm-case
+  - --on
+  - PA-000002
+  - --apply
+  checks: &id001 []
+  params:
+    at: '2026-11-29T09:01:00'
+    hospital: HOSP-01
+    phoneAgreed: true
+- id: CHECK-PV-006
+  title: 観測日時を2026-11-29T09:01:00に設定
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: action
+  args:
+  - set-simulation-time
+  - --on
+  - PF-01
+  - --apply
+  checks: *id001
+  params:
+    at: '2026-11-29T09:01:00'
+- id: CHECK-PV-007
+  title: 確定した患者は病院1の自院確定へ移る
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected:
+    - id: PA-000001
+      hospital:
+      - HOSP-01
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected:
+    - id: PA-000002
+      hospital:
+      - HOSP-01
+  params:
+    viewer: HOSP-01
+- id: CHECK-PV-008
+  title: 病院2からは他院確定が両区画から外れ、残る調整中は閲覧可能
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected:
+    - id: PA-000001
+      hospital:
+      - HOSP-02
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected: []
+  params:
+    viewer: HOSP-02
+- id: CHECK-PV-009
+  title: 観測日時を2026-12-01T08:59:59に設定
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: action
+  args:
+  - set-simulation-time
+  - --on
+  - PF-01
+  - --apply
+  checks: *id001
+  params:
+    at: '2026-12-01T08:59:59'
+- id: CHECK-PV-010
+  title: 48時間の1秒前には調整中・自院確定を表示
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected:
+    - id: PA-000001
+      hospital:
+      - HOSP-01
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected:
+    - id: PA-000002
+      hospital:
+      - HOSP-01
+  params:
+    viewer: HOSP-01
+- id: CHECK-PV-011
+  title: 観測日時を2026-12-01T09:00:00に設定
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: action
+  args:
+  - set-simulation-time
+  - --on
+  - PF-01
+  - --apply
+  checks: *id001
+  params:
+    at: '2026-12-01T09:00:00'
+- id: CHECK-PV-012
+  title: ちょうど48時間で調整中・自院確定をともに除外
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected: []
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected: []
+  params:
+    viewer: HOSP-01
+- id: CHECK-PV-013
+  title: 48時間で通知先外の病院の調整中も除外
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: view
+  args:
+  - care-dashboard
+  checks:
+  - title: 調整中の患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-coordinating
+    operator: unordered-equals
+    expected: []
+  - title: 自院で確定した患者と閲覧元
+    path:
+    - current
+    - visibility
+    - participant-confirmed
+    operator: unordered-equals
+    expected: []
+  params:
+    viewer: HOSP-02
+- id: CHECK-PV-014
+  title: 期限を過ぎても登録した目安地点を保持
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: entity
+  args:
+  - show
+  - PA-000002
+  checks:
+  - title: 保存された住所
+    path:
+    - current
+    - fields
+    - dispatchAddress
+    operator: equals
+    expected: 架空市サンプル町一丁目付近
+- id: CHECK-PV-015
+  title: 模擬応答を変更して画像付き登録にも自動反映
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: action
+  args:
+  - register-case-with-images
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 画像付き事案の採番
+    path:
+    - current
+    - created
+    - 0
+    - id
+    operator: equals
+    expected: PA-000003
+  - title: 新しい応答の住所
+    path:
+    - current
+    - created
+    - 0
+    - dispatchAddress
+    operator: equals
+    expected: 架空市サンプル町二丁目付近
+  params:
+    team: TEAM-01
+    at: '2026-12-01T09:00:00'
+    complaint: 確認用の架空事案
+    smsPhone: +
+    medicalAreas: *id002
+    firstImageUploadedAt: '2026-12-01T08:59:55'
+    firstImage: data/assets/qr-placeholder.svg
+  prepare:
+  - file: data/masters/platform.yaml
+    ops:
+    - op: set
+      path: teams[0].simulatedDispatchAddress
+      value: 架空市サンプル町二丁目付近
+- id: CHECK-PV-016
+  title: 後続の模擬位置が変わっても以前の登録値は変わらない
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: entity
+  args:
+  - show
+  - PA-000002
+  checks:
+  - title: 保存された住所
+    path:
+    - current
+    - fields
+    - dispatchAddress
+    operator: equals
+    expected: 架空市サンプル町一丁目付近
+- id: CHECK-PV-017
+  title: 模擬結果がない別隊に他隊の位置を流用しない
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: action
+  args:
+  - register-case
+  - --on
+  - PF-01
+  - --apply
+  checks:
+  - title: 選択した別隊の車両
+    path:
+    - current
+    - created
+    - 0
+    - vehicle
+    operator: equals
+    expected: 架空車両002
+  - title: 住所欄を補完しない
+    path:
+    - current
+    - created
+    operator: absent-keys
+    expected:
+    - dispatchAddress
+  params:
+    team: TEAM-02
+    at: '2026-12-01T09:00:00'
+    complaint: 確認用の架空事案
+    smsPhone: +
+    medicalAreas: *id002
+  prepare:
+  - file: data/masters/platform.yaml
+    ops:
+    - op: set
+      path: teams
+      value:
+      - id: TEAM-01
+        title: 架空救急隊
+        vehicle: 架空車両001
+        simulatedDispatchAddress: 架空市サンプル町一丁目付近
+      - id: TEAM-02
+        title: 模擬位置のない別隊
+        vehicle: 架空車両002
+- id: CHECK-PV-018
+  title: 事案・通知・医療機関の参照が整合する
+  source: assurance/tests/suites/participant-visibility.yaml
+  command: validate
+  args: []
+  checks:
+  - title: エラーなし
+    path:
+    - current
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - warnings
+    operator: equals
+    expected: 0

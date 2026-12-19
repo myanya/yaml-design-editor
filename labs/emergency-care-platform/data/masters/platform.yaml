@@ -9,6 +9,7 @@ teams:
 - id: TEAM-01
   title: 架空救急隊
   vehicle: 架空車両001
+  simulatedDispatchAddress: 架空市サンプル町一丁目付近
 hospitals:
 - id: HOSP-01
   title: 架空病院1

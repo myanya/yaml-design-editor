@@ -82,6 +82,9 @@ root:
   - key: vehicle
     label: 登録時の車両番号
     type: line
+  - key: dispatchAddress
+    label: 登録時の目安の出動場所（模擬）
+    type: line
   - key: medicalAreas
     label: 通知対象医療圏
     type: array

@@ -118,6 +118,19 @@ actions:
           value:
             $copy: vehicle
             $of: t
+      - when:
+        - of: t
+          path: id
+          equals: $team
+        - of: t
+          path: simulatedDispatchAddress
+          empty: false
+        set:
+          of: c
+          path: dispatchAddress
+          value:
+            $copy: simulatedDispatchAddress
+            $of: t
   - &id011
     when:
       path: birthDate

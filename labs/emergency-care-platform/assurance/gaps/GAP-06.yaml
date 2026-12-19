@@ -1,11 +1,11 @@
 id: GAP-06
-title: 業務モデルの未実装範囲
+title: 運用マスタと実際の利用経路の差異
 kind: unimplemented
-impact: 運用支援の親機能行に未分解の条件が残る。
+impact: 医療機関・利用者・救急隊QRの登録保守と、端末や認証基盤からの実利用をつなぐ。
 alternative: ユーザー台帳とQRレコードを追加し、YDEの登録・更新・削除で保守する。QRの生成読取はGAP-10、認証ユーザーの発行失効はGAP-11へ分離した。
-remaining: 運用支援の未分解条件はWP-20へ残す。QR・ユーザーの残差はGAP-10/11、管理者権限はGAP-01へ分離した。情報保護の7仕様はGAP-20、表4-1のユーザビリティ・導入支援15仕様はGAP-21/22へ分離した。
+remaining: 救急隊と車両はマスタから設定する。QRの生成・読取・入力時の編集禁止はGAP-10、利用者の発行失効はGAP-11、管理権限はGAP-01に残る。
 owner: 依頼者・後続設計担当
-revisit: 代表モデルのレビュー後に詳細仕様を追加するとき
+revisit: QR読取・認証連携・管理者権限の接続条件が決まったとき
 specifications:
 - SPEC-R40
 - SPEC-F-2-2-1-1
@@ -14,10 +14,19 @@ specifications:
 - SPEC-F-2-1-2-1
 causes:
 - not-started
-handling: not-started
-rationale: 親機能行に未分解条件が残るため、実現可否そのものが未判定。
-models: []
+- external-platform
+handling: alternative-model
+rationale: 運用支援の4原機能行とSPEC-R40を再点検した。登録と更新・削除は架空マスタで検証し、実機や認証基盤での利用まで実現したとは扱わない。
+models:
+- register-emergency-qr
+- update-emergency-qr
+- delete-emergency-qr
+- register-hospital-user
+- update-hospital-user
+- delete-hospital-user
+- register-case
 basis:
 - planning/work-packages/WP-20-03.yaml
-confirmation: 原機能行の残条件を末端仕様へ分解し、既存モデル・差異・未着手のいずれかへ対応づける。
-nextAction: WP-20-03の追加分をWP-40-06で再点検する。
+- assurance/decisions/DEC-54.yaml
+confirmation: QRの内容から事案へ設定された隊・車両、ユーザーの所属と有効な利用権限が実運用の記録に合うか確認する。
+nextAction: 実機・認証基盤の導入時にGAP-01・10・11の証跡と照らし、マスタ更新の反映範囲を確認する。

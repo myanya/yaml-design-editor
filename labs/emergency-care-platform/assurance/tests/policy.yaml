@@ -1,4 +1,6 @@
 suites:
+- assurance/tests/suites/participant-visibility.yaml
+- assurance/tests/suites/execution-review.yaml
 - assurance/tests/suites/baseline-review.yaml
 - assurance/tests/suites/draft-audit.yaml
 - assurance/tests/suites/report-survey.yaml
