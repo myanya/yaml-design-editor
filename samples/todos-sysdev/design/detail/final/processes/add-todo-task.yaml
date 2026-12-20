@@ -43,7 +43,7 @@ service:
     - title
     - version
 confirm: []
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-add-todo-task.01
     step: read
@@ -55,7 +55,7 @@ steps:
   - id: STP-add-todo-task.02
     step: check
     precondition: PRE-add-todo-task.active
-    by: Java（読んだ行）
+    by: Java（取得したレコード）
     rule:
       - of: t
         path: status
@@ -71,7 +71,7 @@ steps:
   - id: STP-add-todo-task.03
     step: check
     precondition: PRE-add-todo-task.version-unchanged
-    by: Java（読んだ行）
+    by: Java（取得したレコード）
     rule:
       - of: t
         path: version
@@ -94,7 +94,7 @@ steps:
   - id: STP-add-todo-task.05
     step: check
     constraint: RUL-updated-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       check:
         - gte:
@@ -140,12 +140,12 @@ steps:
   - id: STP-add-todo-task.08
     step: check
     constraint: RUL-closed-has-no-open-task
-    by: SQL（件数。書いた後）
+    by: SQL（件数。DB 更新後）
     call: MTH-todo-task.countClosedHasNoOpenTask
     key:
       param: id
-    expect: 0 件なら通す
-    violation: 例外（RefusedException）を投げ、書いたものをトランザクションごと取り消す
+    expect: 0 件であること
+    violation: RefusedException を投げ、トランザクションをロールバックする
     message: MSG-check.closed-has-no-open-task
     checkMode: count
     phase: after

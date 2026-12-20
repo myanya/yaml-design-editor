@@ -238,7 +238,7 @@ class TodosSystemDocumentsTest {
         assertEquals(rule["エラー"], rule["確認用: エラー"])
         val relationRule = sheet("RUL-in-category.outMax")
         assertEquals(emptyList(), relationRule["エラー"], "警告の関連の制約は、エラーにならない")
-        assertTrue(relationRule.getValue("チェックするアクション").isNotEmpty(), "関連の制約も、書く前にチェックする")
+        assertTrue(relationRule.getValue("チェックするアクション").isNotEmpty(), "関連の制約も、DB 更新前にチェックする")
         // データ制約定義一覧: 対象・前提・条件（「対象の各要素について、前提 ⇒ 条件」）は、生成定義 basic-rules が業務モデルの式から名称で組み立てる。
         // 単体のレコードは項目どうしの比較、「無いこと」（expect: absent）は最後の条件を否定して条件にし、集合は |…|・{ … | … }・∅・⊆・⁺ で書く
         val formulas = resolved.getValue("basic-review-rule-list").sections.single().rows.associate { row ->
@@ -1103,7 +1103,7 @@ class TodosSystemDocumentsTest {
      * 詳細設計の処理の入口は、ダッシュボード「【詳細設計】処理設計一覧」（全件。入力なし）。一覧の行の ID を押すと、
      * 文書ビュー「【詳細設計】処理設計書」（idPattern: PRC-*）が開く。マークダウンは、レポートが同じ部品のビューに、受け取る値（process）を渡して作る。
      * Service の引数の行はレコードの parameters で、引数名は service.arguments と同じ並び（処理フローとチェックの :名前 は、この引数名）。
-     * 処理フローの行はレコードのステップと同じ順で、チェックの行はその中のチェック。確認メソッドでもチェックする行は、レコードの confirm の制約と同じ。
+     * 処理フローの行はレコードのステップと同じ順で、チェックの行はその中のチェック。列「確認メソッドのエラー表示先」が空でない行は、レコードの confirm の制約と同じ。
      */
     @Test
     fun `処理設計一覧から設計書が開き マークダウンは文書ビューと同じ表で 行はレコードのステップと同じ`() {
@@ -1138,12 +1138,12 @@ class TodosSystemDocumentsTest {
         assertTrue("確認用" !in text, "確認用のセクションは出さない")
         assertTrue("# 【詳細設計】処理設計書: TODOを完了する\n" in text, text.lines().take(3).toString())
         assertTrue("| STP-complete-todo.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |" in text)
-        assertTrue("| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 | t（読んだ行） |  | t.version = :version | Java（読んだ行） | 書く前 |" in text)
+        assertTrue("| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 | t（取得したレコード） |  | t.version = :version | Java（取得したレコード） | DB 更新前 |" in text)
         assertTrue("| ARG-complete-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |" in text, "対象の ID も引数の 1 行")
-        // Mapper のパラメータ名（todoId）ではなく、値の出どころ（読んだ行 t のカラム）で書く
+        // Mapper のパラメータ名（todoId）ではなく、値の出どころ（取得したレコード t のカラム）で書く
         assertTrue("| STP-todo-task.finish.06 | 06 | 更新 | todo | TodoMapper | todoTaskFinish | id = t.todo_id の行を更新する |" in current.getValue("docs/design/detail/processes/todo-task.finish.md"))
 
-        // 処理ごとに: 処理フローの行はレコードのステップと同じ順、チェックの行はその中のチェック、確認メソッドでもチェックする行は confirm の制約と同じ
+        // 処理ごとに: 処理フローの行はレコードのステップと同じ順、チェックの行はその中のチェック、確認メソッドのエラー表示先がある行は confirm の制約と同じ
         files.forEach { name ->
             val record = raw(Files.readString(sample.resolve("design/detail/final/processes/$name.yaml")))
             val steps = (record["steps"] as List<*>).map { it as Map<*, *> }
@@ -1155,7 +1155,11 @@ class TodosSystemDocumentsTest {
             assertEquals(steps.map { it["id"].toString() }, tables.getValue("処理フロー").second, name)
             assertEquals(steps.filter { it["step"] == "check" }.map { it["id"].toString() }, tables.getValue("チェック").second, name)
             val sheetText = current.getValue("docs/design/detail/processes/$name.md")
-            val confirmed = sheetText.lines().filter { "| する（エラーを表示する入力: " in it }.map { it.split(" | ")[0].removePrefix("| ") }
+            val checkLines = sheetText.substringAfter("## チェック\n").substringBefore("\n\n").lines().filter { it.startsWith("| ") }
+            // チェックが無い処理は「なし」（表が無い）
+            val column = checkLines.firstOrNull()?.split(" | ")?.indexOf("確認メソッドのエラー表示先")
+            assertTrue(checkLines.isEmpty() || column!! > 0, "$name のチェックに列「確認メソッドのエラー表示先」がある")
+            val confirmed = checkLines.drop(1).map { it.split(" | ") }.filter { it[column!!].isNotBlank() }.map { it[0].removePrefix("| ") }
             assertEquals(confirm, steps.filter { it["id"] in confirmed }.map { it["constraint"].toString() }, "$name の確認メソッドでもチェックする制約")
         }
         val idCells = current.values.flatMap { t -> t.lines().filter { it.startsWith("| ") }.flatMap { line -> line.split(" | ").drop(1) } }

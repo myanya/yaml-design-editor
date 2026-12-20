@@ -69,12 +69,12 @@ confirm:
       - reason
       - resumeOn
       - version
-    does: 対象エンティティを読み（あれば）、入力の値で書いた後の値を計算し、次の制約をチェックする（書かない）。違反は欄の名前とメッセージのキーの並びで返す
+    does: 対象エンティティを取得し（あれば）、入力の値から更新後の値を計算して、次の制約をチェックする（DB は更新しない）。違反は、エラー表示先の引数名とメッセージキーの組の一覧で返す
     constraints:
       - constraint: RUL-resume-not-before-suspend
         field: resumeOn
         message: MSG-check.resume-not-before-suspend
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-suspend-todo.01
     step: read
@@ -86,7 +86,7 @@ steps:
   - id: STP-suspend-todo.02
     step: check
     error: ERR-suspend-todo.state
-    by: Java（読んだ行の状態）
+    by: Java（取得したレコードの状態）
     allowed:
       - ENC-todo-IN_PROGRESS
     message: MSG-suspend-todo.state
@@ -97,7 +97,7 @@ steps:
   - id: STP-suspend-todo.03
     step: check
     precondition: PRE-suspend-todo.version-unchanged
-    by: Java（読んだ行）
+    by: Java（取得したレコード）
     rule:
       - of: t
         path: version
@@ -110,7 +110,7 @@ steps:
   - id: STP-suspend-todo.04
     step: check
     constraint: RUL-updated-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       check:
         - gte:
@@ -123,7 +123,7 @@ steps:
   - id: STP-suspend-todo.05
     step: check
     constraint: RUL-unfinished-has-no-completed-on
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       where:
         - not:
@@ -139,7 +139,7 @@ steps:
   - id: STP-suspend-todo.06
     step: check
     constraint: RUL-resume-not-before-suspend
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     at: history[*]
     rule:
       where:

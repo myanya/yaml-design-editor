@@ -7,7 +7,7 @@
 
 | ID | 処理名 | Service クラス | メソッド | 引数 | 確認メソッド | 生成元 | トランザクション | ステップ数 |
 |---|---|---|---|---|---|---|---|---|
-| PRC-add-category | カテゴリを追加する | CategoryService | addCategory | name |  | アクション「カテゴリを追加する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 2 |
+| PRC-add-category | カテゴリを追加する | CategoryService | addCategory | name |  | アクション「カテゴリを追加する」 | 1 操作 1 トランザクション（すべて成功したときだけコミットする） | 2 |
 
 ## Service の引数
 

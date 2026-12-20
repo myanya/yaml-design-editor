@@ -7,7 +7,7 @@
 
 | ID | 処理名 | Service クラス | メソッド | 引数 | 確認メソッド | 生成元 | トランザクション | ステップ数 |
 |---|---|---|---|---|---|---|---|---|
-| PRC-edit-todo-comment | コメントを編集する | TodoService | editTodoComment | id, row, date, body, version |  | アクション「コメントを編集する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 5 |
+| PRC-edit-todo-comment | コメントを編集する | TodoService | editTodoComment | id, row, date, body, version |  | アクション「コメントを編集する」 | 1 操作 1 トランザクション（すべて成功したときだけコミットする） | 5 |
 
 ## Service の引数
 
@@ -31,7 +31,7 @@
 
 ## チェック
 
-| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドのエラー表示先 | メッセージ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| STP-edit-todo-comment.02 | 02 | 前提条件「version-unchanged」 | t（読んだ行） |  | t.version = :version | Java（読んだ行） | 書く前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
-| STP-edit-todo-comment.03 | 03 | 制約「更新日は作成日以降であること」 | new（書いた後の値） |  | new.updated_on >= new.created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| STP-edit-todo-comment.02 | 02 | 前提条件「version-unchanged」 | t（取得したレコード） |  | t.version = :version | Java（取得したレコード） | DB 更新前 |  |  | {id} は、ほかの人が先に更新しました（画面を開き直してから、もう一度操作します） |
+| STP-edit-todo-comment.03 | 03 | 制約「更新日は作成日以降であること」 | new（更新後の値） |  | new.updated_on >= new.created_on | Java（更新後の値） | DB 更新前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |

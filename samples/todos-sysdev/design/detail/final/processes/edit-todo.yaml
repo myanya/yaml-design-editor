@@ -219,7 +219,7 @@ confirm:
       - result
       - clear
       - version
-    does: 対象エンティティを読み（あれば）、入力の値で書いた後の値を計算し、次の制約をチェックする（書かない）。違反は欄の名前とメッセージのキーの並びで返す
+    does: 対象エンティティを取得し（あれば）、入力の値から更新後の値を計算して、次の制約をチェックする（DB は更新しない）。違反は、エラー表示先の引数名とメッセージキーの組の一覧で返す
     constraints:
       - constraint: RUL-due-not-before-created
         field: dueOn
@@ -233,7 +233,7 @@ confirm:
       - constraint: RUL-closed-has-result
         field: result
         message: MSG-check.closed-has-result
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-edit-todo.01
     step: read
@@ -245,7 +245,7 @@ steps:
   - id: STP-edit-todo.02
     step: check
     precondition: PRE-edit-todo.version-unchanged
-    by: Java（読んだ行）
+    by: Java（取得したレコード）
     rule:
       - of: t
         path: version
@@ -258,7 +258,7 @@ steps:
   - id: STP-edit-todo.03
     step: check
     constraint: RUL-due-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       where:
         - path: due_on
@@ -275,7 +275,7 @@ steps:
   - id: STP-edit-todo.04
     step: check
     constraint: RUL-updated-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       check:
         - gte:
@@ -289,7 +289,7 @@ steps:
   - id: STP-edit-todo.05
     step: check
     constraint: RUL-completed-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       where:
         - path: completed_on
@@ -306,7 +306,7 @@ steps:
   - id: STP-edit-todo.06
     step: check
     constraint: RUL-closed-has-result
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       where:
         - path: status

@@ -49,7 +49,7 @@ service:
     - note
     - version
 confirm: []
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-resume-todo.01
     step: read
@@ -61,7 +61,7 @@ steps:
   - id: STP-resume-todo.02
     step: check
     error: ERR-resume-todo.state
-    by: Java（読んだ行の状態）
+    by: Java（取得したレコードの状態）
     allowed:
       - ENC-todo-SUSPENDED
     message: MSG-resume-todo.state
@@ -72,7 +72,7 @@ steps:
   - id: STP-resume-todo.03
     step: check
     precondition: PRE-resume-todo.version-unchanged
-    by: Java（読んだ行）
+    by: Java（取得したレコード）
     rule:
       - of: t
         path: version
@@ -85,7 +85,7 @@ steps:
   - id: STP-resume-todo.04
     step: check
     constraint: RUL-updated-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       check:
         - gte:
@@ -98,7 +98,7 @@ steps:
   - id: STP-resume-todo.05
     step: check
     constraint: RUL-unfinished-has-no-completed-on
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       where:
         - not:

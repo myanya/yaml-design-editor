@@ -11,6 +11,7 @@
   python3 samples/todos-sysdev/scripts/design-docs.py --check    # 差分があれば失敗する（終了コード 1）
 
 docs/design/ の下は、すべてこのスクリプトの生成物として扱う（計画に無いファイルは、削除の予定になる）。
+作り直した内容に、避ける言い換えた表現（scripts/design-terms.json）があれば、場所と使う用語を表示する。--check はそれでも失敗する。
 GitHub Actions の todos-application（ジョブ design-maps）が、--check を push ごとに実行する。
 設計を変更したときは、先に `generate samples/todos-sysdev --apply` で確定項目を更新してから実行する。
 Windows では `py -3 samples/todos-sysdev/scripts/design-docs.py`。標準ライブラリだけで動く。
@@ -28,6 +29,7 @@ SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 REPOSITORY = os.path.abspath(os.path.join(SCRIPTS, "..", "..", ".."))
 OUTPUT_ROOT = "docs/design"
 PLAN_REPORT = "design-docs-outputs"
+TERMS = os.path.join(SCRIPTS, "design-terms.json")
 ZONES = ("schemas", "views", "transforms", "reports", "stages")
 
 
@@ -152,6 +154,19 @@ def file_plan(workspace, files):
     return operations
 
 
+def term_hits(files):
+    """作り直した内容から、避ける言い換えた表現（design-terms.json）を探す。"""
+    with open(TERMS, encoding="utf-8") as stream:
+        terms = [(re.compile(term["avoid"]), term["avoid"], term["use"]) for term in json.load(stream)["terms"]]
+    hits = []
+    for relative in sorted(files):
+        for number, line in enumerate(files[relative].decode("utf-8").splitlines(), start=1):
+            for pattern, avoid, use in terms:
+                if pattern.search(line):
+                    hits.append({"path": f"{relative}:{number}", "avoid": avoid, "use": use})
+    return hits
+
+
 def write_bytes(target, data):
     if data is None:
         os.remove(target)
@@ -183,11 +198,15 @@ def main():
         os.makedirs(os.path.join(work, "workspace"))
         files = render(workspace, work)
         operations = file_plan(workspace, files)
+        hits = term_hits(files)
         print(json.dumps({"files": len(files),
                           "operations": [{"kind": operation["kind"], "path": operation["path"]} for operation in operations],
+                          "terms": hits,
                           "apply": options.apply}, indent=2, ensure_ascii=False))
         if options.check and operations:
             raise Stop("定義書のマークダウンが最新ではありません。予定を確認して --apply で作り直してください")
+        if options.check and hits:
+            raise Stop("定義書のマークダウンに、避ける言い換えた表現があります（terms）。元のレコード・ビュー・レポートの文言を、使う用語に直してください")
         if options.apply:
             for operation in operations:
                 write_bytes(operation["target"], operation["after"])

@@ -6,9 +6,9 @@ description: >-
   エンティティ（ENT-）・状態の定数（ENC-）を ID で参照する（名前とメッセージのテキストはコピーしない）。
   入力は、基本設計のレコード（操作・エンティティ・型・状態と遷移・制約）と、同じ詳細設計のレコード（テーブルアクセス・状態の型）だけで、
   業務モデル・中間ファイル（参照解決済みの操作）・名前のマッピングテーブルは読まない。
-  ステップのルール: 1 操作 1 トランザクション・対象エンティティを先に読む（findById）・状態の事前条件は読んだ行の状態で判定・
-  対象エンティティの中の要素の条件は件数（count）で、対象エンティティの値の条件は読んだ行で判定・採番は使われている番号の次（maxId）・
-  制約は、要素ごとの制約と循環は書く前に、子エンティティの制約は書いた後に同じトランザクションで件数を数えて判定する。
+  ステップのルール: 1 操作 1 トランザクション・対象エンティティを先に取得する（findById）・状態の事前条件は取得したレコードの状態でチェック・
+  対象エンティティの中の要素の条件は件数（count）で、対象エンティティの値の条件は取得したレコードでチェック・採番は使われている番号の次（maxId）・
+  制約は、要素ごとの制約と循環は DB 更新前に、子エンティティの制約は DB 更新後（同じトランザクションの中で、コミットの前）に件数を数えてチェックする。
   型・桁・形式の入力バリデーションは Controller で行い、ここには書かない。
   詳細設計のオーバーライド（design/detail/inputs/decisions.yaml）は、レコードの ID を対象にして、ここで直接適用する（Service のクラス名とメソッド名）。
   オーバーライド前のファイルは作らない
@@ -145,7 +145,7 @@ build:
                       $case:
                         $copy: key
                       $as: camel
-              does: 対象エンティティを読み（あれば）、入力の値で書いた後の値を計算し、次の制約をチェックする（書かない）。違反は欄の名前とメッセージのキーの並びで返す
+              does: 対象エンティティを取得し（あれば）、入力の値から更新後の値を計算して、次の制約をチェックする（DB は更新しない）。違反は、エラー表示先の引数名とメッセージキーの組の一覧で返す
               constraints:
                 $each: items
                 $build:
@@ -160,7 +160,7 @@ build:
                     $with:
                       c:
                         $copy: constraint
-          transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+          transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
           steps:
             $concat:
               - $when:
@@ -228,7 +228,7 @@ build:
                   - step: check
                     precondition:
                       $format: '{id}.state'
-                    by: Java（読んだ行の状態）
+                    by: Java（取得したレコードの状態）
                     allowed:
                       $apply: state-allowed
                       $with:
@@ -318,7 +318,7 @@ build:
                             step: check
                             constraint:
                               $copy: id
-                            by: Java（参照の先をたどる）
+                            by: Java（参照をたどる）
                             follow:
                               $copy: fields[0].key
                             call:
@@ -328,7 +328,7 @@ build:
                                   $case:
                                     $copy: entity
                                   $as: pascal
-                            how: 書く参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（作る操作は作る要素）に戻れば拒否する
+                            how: 更新する参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（登録の操作では、登録するレコード）に戻ればエラーにする
                             field:
                               $case:
                                 $copy: params[0]
@@ -343,7 +343,7 @@ build:
                         - step: check
                           constraint:
                             $copy: id
-                          by: Java（書いた後の値）
+                          by: Java（更新後の値）
                           at:
                             $copy: at
                           rule:
@@ -448,7 +448,7 @@ build:
                     step: check
                     constraint:
                       $copy: id
-                    by: SQL（件数。書いた後）
+                    by: SQL（件数。DB 更新後）
                     call:
                       $format: '{m}Mapper.count{n}'
                       $with:
@@ -487,9 +487,9 @@ build:
                       $map:
                         $copy: rule.expect
                       $using:
-                        absent: 0 件なら通す
-                        exists: 1 件以上なら通す
-                    violation: 例外（RefusedException）を投げ、書いたものをトランザクションごと取り消す
+                        absent: 0 件であること
+                        exists: 1 件以上あること
+                    violation: RefusedException を投げ、トランザクションをロールバックする
                     message:
                       $format: check.{id}
                     checkMode: count
@@ -1337,7 +1337,7 @@ rules:
             $of: element
           r:
             $copy: id
-      by: Java（読んだ親の行）
+      by: Java（親レコード）
       rule:
         $copy: rule.where
       message:
@@ -1392,8 +1392,8 @@ rules:
         $map:
           $copy: rule.expect
         $using:
-          absent: 0 件なら通す
-          exists: 1 件以上なら通す
+          absent: 0 件であること
+          exists: 1 件以上あること
       message:
         $format: '{a}.{r}'
         $with:
@@ -1431,7 +1431,7 @@ rules:
             $of: element
           r:
             $copy: id
-      by: Java（読んだ行）
+      by: Java（取得したレコード）
       rule:
         $copy: rule.where
       message:

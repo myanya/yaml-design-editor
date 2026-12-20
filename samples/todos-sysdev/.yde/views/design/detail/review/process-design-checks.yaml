@@ -3,11 +3,11 @@
 id: process-design-checks
 name: "表: チェック（読む列）"
 description: >-
-  詳細設計の処理のステップのうちチェックを、実行する順に、No・チェック内容・チェックする行・対象の条件（すべて AND）・判定式・実装方式・タイミング・実行できる状態・確認メソッドでもチェック・メッセージで並べる。
+  詳細設計の処理のステップのうちチェックを、実行する順に、No・チェック内容・チェックする行・対象の条件（すべて AND）・判定式・実装方式・タイミング・実行できる状態・確認メソッドのエラー表示先・メッセージで並べる。
   判定式は、行の別名.カラムと :引数（Service の引数。処理設計書の「Service の引数」の表の引数名）で SQL に近い形で書く。
-  行の別名は、t が最初に検索した行（処理の対象の行）、owner が親の検索で読んだ親の行、new が書いた後の値の行（登録・更新する行を、書く前に計算したもの）。
-  「対象の条件」に当たらない値は、チェックしないで通す。判定式が「対象の条件に当たれば違反」のチェックは、対象の条件そのものが違反になる値。
-  確認メソッドでもチェックするものは、エラーを表示する入力のパラメータ名を書く。
+  行の別名は、t が取得したレコード（処理の対象のレコード）、owner が親レコード、new が更新後の値（登録・更新するレコードを、DB 更新前に計算したもの）。
+  「対象の条件」に当たらないレコードは、チェックしない。判定式が「対象の条件に当たれば違反」のチェックは、対象の条件そのものが違反になる値。
+  確認メソッドのエラー表示先は、確認メソッド（DB を更新せずに入力をチェックするメソッド）でもチェックするときの、エラーを表示する引数名（空なら、確認メソッドではチェックしない）。
   処理を受け取ると、その処理のチェックだけにする
 params: [process]
 rows:
@@ -36,16 +36,16 @@ columns:
   - label: チェックする行
     value:
       first:
-        - format: "new（書いた後の値。登録する {a} の要素）"
+        - format: "new（更新後の値。登録する {a} のレコード）"
           with:
             a: { extract: [ { path: at }, "^([^\\[.]+)" ] }
         - map: { path: checkMode }
           using:
-            prospective: new（書いた後の値）
-            current: t（読んだ行）
-            state: t（読んだ行）
-            owner: owner（読んだ親の行）
-            count: "—（SQL で数える）"
+            prospective: new（更新後の値）
+            current: t（取得したレコード）
+            state: t（取得したレコード）
+            owner: owner（親レコード）
+            count: "—（SQL で件数を数える）"
             cycle: "—（参照の先をたどる）"
   - label: 対象の条件（すべて AND）
     value:
@@ -71,7 +71,7 @@ columns:
   - label: 判定式
     value:
       first:
-        # 書いた後の値の比べ方
+        # 更新後の値の比べ方
         - each: { path: rule.check }
           value:
             first:
@@ -87,7 +87,7 @@ columns:
           with:
             g: { map: { extract: [ { path: rule.expect }, "^(absent)$" ] }, using: { absent: 違反 } }
         # 件数を数えるチェック
-        - format: "{m} で数え、{e}"
+        - format: "{m} の件数が {e}"
           with:
             m: { extract: [ { path: call }, "^MTH-[^.]+\\.(.+)$" ] }
             e: { path: expect }
@@ -98,7 +98,7 @@ columns:
             f: { path: stateField }
         # 参照の循環
         - { path: how }
-        # 読んだ行・読んだ親の行の値
+        # 取得したレコード・親レコードの値
         - each: { path: rule }
           value:
             first:
@@ -136,13 +136,10 @@ columns:
   - label: 実装方式
     path: by
   - label: タイミング
-    value: { map: { path: phase }, using: { before: 書く前, after: 書いた後 } }
+    value: { map: { path: phase }, using: { before: DB 更新前, after: DB 更新後（コミット前） } }
   - label: 実行できる状態
     value: { each: { path: allowed }, value: { path: label } }
-  - label: 確認メソッドでもチェック
-    value:
-      format: "する（エラーを表示する入力: {f}）"
-      with:
-        f: { path: field }
+  - label: 確認メソッドのエラー表示先
+    path: field
   - label: メッセージ
     value: { via: message, path: text }

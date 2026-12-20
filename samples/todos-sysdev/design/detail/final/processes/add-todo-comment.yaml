@@ -52,7 +52,7 @@ service:
     - body
     - version
 confirm: []
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-add-todo-comment.01
     step: read
@@ -64,7 +64,7 @@ steps:
   - id: STP-add-todo-comment.02
     step: check
     precondition: PRE-add-todo-comment.version-unchanged
-    by: Java（読んだ行）
+    by: Java（取得したレコード）
     rule:
       - of: t
         path: version
@@ -77,7 +77,7 @@ steps:
   - id: STP-add-todo-comment.03
     step: check
     constraint: RUL-updated-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       check:
         - gte:

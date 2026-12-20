@@ -142,7 +142,7 @@ confirm:
       - follows
       - due
       - details
-    does: 対象エンティティを読み（あれば）、入力の値で書いた後の値を計算し、次の制約をチェックする（書かない）。違反は欄の名前とメッセージのキーの並びで返す
+    does: 対象エンティティを取得し（あれば）、入力の値から更新後の値を計算して、次の制約をチェックする（DB は更新しない）。違反は、エラー表示先の引数名とメッセージキーの組の一覧で返す
     constraints:
       - constraint: RUL-due-not-before-created
         field: due
@@ -153,7 +153,7 @@ confirm:
       - constraint: RUL-follow-up-of.acyclic
         field: follows
         message: MSG-check.follow-up-of.acyclic
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-register-todo.01
     step: number
@@ -166,7 +166,7 @@ steps:
   - id: STP-register-todo.02
     step: check
     constraint: RUL-due-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       where:
         - path: due_on
@@ -183,7 +183,7 @@ steps:
   - id: STP-register-todo.03
     step: check
     constraint: RUL-updated-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       check:
         - gte:
@@ -196,7 +196,7 @@ steps:
   - id: STP-register-todo.04
     step: check
     constraint: RUL-follows-not-self
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       where:
         - path: follows
@@ -213,10 +213,10 @@ steps:
   - id: STP-register-todo.05
     step: check
     constraint: RUL-follow-up-of.acyclic
-    by: Java（参照の先をたどる）
+    by: Java（参照をたどる）
     follow: follows
     call: MTH-todo.findById
-    how: 書く参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（作る操作は作る要素）に戻れば拒否する
+    how: 更新する参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（登録の操作では、登録するレコード）に戻ればエラーにする
     field: follows
     message: MSG-check.follow-up-of.acyclic
     checkMode: cycle

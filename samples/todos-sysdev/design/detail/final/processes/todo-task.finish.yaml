@@ -29,7 +29,7 @@ service:
     - id
     - version
 confirm: []
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-todo-task.finish.01
     step: read
@@ -48,7 +48,7 @@ steps:
   - id: STP-todo-task.finish.03
     step: check
     precondition: PRE-todo-task.finish.version-unchanged
-    by: Java（読んだ親の行）
+    by: Java（親レコード）
     rule:
       - of: owner
         path: version
@@ -61,7 +61,7 @@ steps:
   - id: STP-todo-task.finish.04
     step: check
     constraint: RUL-updated-not-before-created
-    by: Java（書いた後の値）
+    by: Java（更新後の値）
     rule:
       check:
         - gte:
@@ -104,12 +104,12 @@ steps:
   - id: STP-todo-task.finish.07
     step: check
     constraint: RUL-closed-has-no-open-task
-    by: SQL（件数。書いた後）
+    by: SQL（件数。DB 更新後）
     call: MTH-todo-task.countClosedHasNoOpenTask
     key:
       self: todo_id
-    expect: 0 件なら通す
-    violation: 例外（RefusedException）を投げ、書いたものをトランザクションごと取り消す
+    expect: 0 件であること
+    violation: RefusedException を投げ、トランザクションをロールバックする
     message: MSG-check.closed-has-no-open-task
     checkMode: count
     phase: after

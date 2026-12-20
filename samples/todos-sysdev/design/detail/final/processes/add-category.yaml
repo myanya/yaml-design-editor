@@ -24,7 +24,7 @@ service:
   arguments:
     - name
 confirm: []
-transaction: 1 操作 1 トランザクション（全部書けたときだけ確定する）
+transaction: 1 操作 1 トランザクション（すべて成功したときだけコミットする）
 steps:
   - id: STP-add-category.01
     step: number

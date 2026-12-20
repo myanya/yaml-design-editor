@@ -7,7 +7,7 @@
 
 | ID | 処理名 | Service クラス | メソッド | 引数 | 確認メソッド | 生成元 | トランザクション | ステップ数 |
 |---|---|---|---|---|---|---|---|---|
-| PRC-register-todo | TODOを登録する | TodoService | registerTodo | title, summary, category, tags, follows, due, details | checkRegisterTodo | アクション「TODOを登録する」 | 1 操作 1 トランザクション（全部書けたときだけ確定する） | 8 |
+| PRC-register-todo | TODOを登録する | TodoService | registerTodo | title, summary, category, tags, follows, due, details | checkRegisterTodo | アクション「TODOを登録する」 | 1 操作 1 トランザクション（すべて成功したときだけコミットする） | 8 |
 
 ## Service の引数
 
@@ -36,9 +36,9 @@
 
 ## チェック
 
-| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドでもチェック | メッセージ |
+| ID | No | チェック内容 | チェックする行 | 対象の条件（すべて AND） | 判定式 | 実装方式 | タイミング | 実行できる状態 | 確認メソッドのエラー表示先 | メッセージ |
 |---|---|---|---|---|---|---|---|---|---|---|
-| STP-register-todo.02 | 02 | 制約「期限は作成日以降であること」 | new（書いた後の値） | new.due_on IS NOT NULL | new.due_on >= new.created_on | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: due） | TODO「{id}」の期限（{left}）が、作成日（{right}）より前です |
-| STP-register-todo.03 | 03 | 制約「更新日は作成日以降であること」 | new（書いた後の値） |  | new.updated_on >= new.created_on | Java（書いた後の値） | 書く前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
-| STP-register-todo.04 | 04 | 制約「元のTODOは自分以外であること」 | new（書いた後の値） | new.follows IS NOT NULL | new.follows <> new.id | Java（書いた後の値） | 書く前 |  | する（エラーを表示する入力: follows） | TODO「{id}」の元のTODOに、自分自身は選べません |
-| STP-register-todo.05 | 05 | 制約「「元のTODO」をたどって、元の要素に戻らないこと（循環しない）」 | —（参照の先をたどる） |  | 書く参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（作る操作は作る要素）に戻れば拒否する | Java（参照の先をたどる） | 書く前 |  | する（エラーを表示する入力: follows） | 「元のTODO」をたどると、自分（{id}）に戻ります（循環はできません） |
+| STP-register-todo.02 | 02 | 制約「期限は作成日以降であること」 | new（更新後の値） | new.due_on IS NOT NULL | new.due_on >= new.created_on | Java（更新後の値） | DB 更新前 |  | due | TODO「{id}」の期限（{left}）が、作成日（{right}）より前です |
+| STP-register-todo.03 | 03 | 制約「更新日は作成日以降であること」 | new（更新後の値） |  | new.updated_on >= new.created_on | Java（更新後の値） | DB 更新前 |  |  | TODO「{id}」の更新日（{left}）が、作成日（{right}）より前です |
+| STP-register-todo.04 | 04 | 制約「元のTODOは自分以外であること」 | new（更新後の値） | new.follows IS NOT NULL | new.follows <> new.id | Java（更新後の値） | DB 更新前 |  | follows | TODO「{id}」の元のTODOに、自分自身は選べません |
+| STP-register-todo.05 | 05 | 制約「「元のTODO」をたどって、元の要素に戻らないこと（循環しない）」 | —（参照の先をたどる） |  | 更新する参照の先から、同じ項目の参照を findById でたどり、対象エンティティ（登録の操作では、登録するレコード）に戻ればエラーにする | Java（参照をたどる） | DB 更新前 |  | follows | 「元のTODO」をたどると、自分（{id}）に戻ります（循環はできません） |

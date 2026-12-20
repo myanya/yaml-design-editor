@@ -3,8 +3,8 @@
 id: process-design-steps
 name: "表: 処理フロー（読む列）"
 description: >-
-  詳細設計の処理のステップを、実行する順に、No・処理（検索・親の検索・採番・チェック・登録・更新・削除）・テーブル・呼ぶメソッド・内容・実行する条件・エラー時で並べる。
-  :名前 は Service の引数（処理設計書の「Service の引数」の表の引数名）、t.カラム は最初に検索した行（処理の対象の行）のカラム。
+  詳細設計の処理のステップを、実行する順に、No・処理（検索・親レコードの検索・採番・チェック・登録・更新・削除）・テーブル・呼ぶメソッド・内容・実行する条件・エラー時で並べる。
+  :名前 は Service の引数（処理設計書の「Service の引数」の表の引数名）、t.カラム は取得したレコード（処理の対象のレコード）のカラム。
   Mapper のパラメータ名は書かない（テーブルアクセス設計書にある）。テーブルとメソッドは、呼ぶ Mapper のメソッドのものを読む。
   更新するカラムと値は、テーブルアクセス設計書のメソッドにある。チェックの判定式とメッセージは、チェックの表にある。
   処理を受け取ると、その処理のステップだけにする
@@ -27,7 +27,7 @@ columns:
         - map: { path: kind }
           using: { insert: 登録, update: 更新, delete: 削除 }
         - map: { path: step }
-          using: { read: 検索, read-owner: 親の検索, number: 採番, check: チェック }
+          using: { read: 検索, read-owner: 親レコードの検索, number: 採番, check: チェック }
   - label: テーブル
     value: { via: [call, table], path: name }
   - label: Mapper
@@ -47,14 +47,14 @@ columns:
   - label: 内容
     value:
       first:
-        # 検索: 主キーで 1 行。親の検索: 読んだ行のカラムで親の 1 行（g は種類の確かめ）
+        # 検索: 主キーで 1 行。親の検索: 取得したレコードのカラムで親レコード（g は種類のチェック）
         - format: "{g} = :{k} で 1 行取得する"
           with:
             g: { map: { extract: [ { path: step }, "^(read)$" ] }, using: { read: 主キー } }
             k: { path: key.param }
         - format: "主キー = t.{k} で{g}"
           with:
-            g: { map: { extract: [ { path: step }, "^(read-owner)$" ] }, using: { read-owner: 親の行を 1 行取得する } }
+            g: { map: { extract: [ { path: step }, "^(read-owner)$" ] }, using: { read-owner: 親レコードを取得する } }
             k: { path: key.self }
         # 採番: 接頭辞 + 連番（最大値 + 1）
         - format: "ID を採番する（'{x}' + {d} 桁の連番。最大値 + 1）"
@@ -83,7 +83,7 @@ columns:
         - format: "1 行登録する（seq は {m} で取得した最大値 + 1）"
           with:
             m: { extract: [ { path: seq.call }, "^MTH-[^.]+\\.(.+)$" ] }
-        # 更新・削除: 条件のカラム = 値の出どころ（:引数 か、読んだ行 t のカラム。すべて AND）
+        # 更新・削除: 条件のカラム = 値の出どころ（:引数 か、取得したレコード t のカラム。すべて AND）
         - format: "{i0} = {p0} AND {i1} = {p1} の行を{k}"
           with:
             k: { map: { extract: [ { path: kind }, "^(update|delete)$" ] }, using: { update: 更新する, delete: 削除する } }
@@ -96,7 +96,7 @@ columns:
             k: { map: { extract: [ { path: kind }, "^(update|delete)$" ] }, using: { update: 更新する, delete: 削除する } }
             i0: { path: "where[0].item" }
             p0: { first: [ { format: ":{x}", with: { x: { path: "where[0].value.param" } } }, { format: "t.{x}", with: { x: { path: "where[0].value.self" } } } ] }
-        # 親の行のキーで明細をまとめて削除する（条件は、呼ぶメソッドの条件）
+        # 親レコードのキーで明細をまとめて削除する（条件は、呼ぶメソッドの条件）
         - format: "{i} = :{p} の行をすべて{k}"
           with:
             k: { map: { extract: [ { path: kind }, "^(delete)$" ] }, using: { delete: 削除する } }

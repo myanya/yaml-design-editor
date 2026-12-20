@@ -82,7 +82,7 @@ root:
             required: true
             values:
               - { value: read, label: 検索 }
-              - { value: read-owner, label: 親の検索 }
+              - { value: read-owner, label: 親レコードの検索 }
               - { value: number, label: 採番 }
               - { value: check, label: チェック }
               - { value: write, label: 登録・更新・削除 }
