@@ -25,3 +25,6 @@ devtrack/.yde/state/
 _runs/
 **/.yde/runs/
 .claude/settings.local.json
+
+# Python のキャッシュ（スクリプトを取り込んで試したときにできる）
+__pycache__/
