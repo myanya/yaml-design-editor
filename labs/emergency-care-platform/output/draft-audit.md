@@ -133,6 +133,41 @@ DEC-49で2025-02-16時点の公開版を基準にした。政府統一基準群�
 改定の観点はあるが、決裁担当と判断の記録方法が未指定。
 
 確認先　情報管理責任者・運用担当
+### [DEC-56](../assurance/decisions/DEC-56.yaml) どこからどこまでを一つの課題とし、表示・操作・用語の迷いをどう判断するか。
+
+登録、回答、電話合意後の確定を分ける。操作回数に加え、不要な反復と業務上必要な確認を記録する。
+
+役割や課題の区切りにより手順数と用語の受け止め方が変わる。
+
+確認先　救急隊・医療機関の代表利用者と業務設計担当
+### [DEC-57](../assurance/decisions/DEC-57.yaml) どの端末と表示条件で、識別・拡大・強調の効果を確かめるか。
+
+標準表示と利用者が選んだ拡大表示で同じ課題を試す。重要な情報や操作に到達できたか記録する。
+
+端末、倍率、利用者群や強調すべき箇所が固定されていない。
+
+確認先　代表利用者と画面設計担当
+### [DEC-58](../assurance/decisions/DEC-58.yaml) どの状態でどの案内が必要か。誤操作、入力不備、画面遷移の失敗から復帰できるか。
+
+確定前の案内、処理の拒否、修正後の再開、代替手段の選択を別に観察する。
+
+操作が制約で拒否された事実から、誤りに気付くか、修正方法が伝わるかは判断できない。
+
+確認先　医療機関・救急隊の代表利用者と画面設計担当
+### [DEC-59](../assurance/decisions/DEC-59.yaml) 対象版と整合する教材・環境をいつどこで利用できるか。
+
+版と利用開始日を明記し、説明を探す課題と架空データによる練習を行う。
+
+紙面の提供実績やラボの存在からは、対象者に必要な時期に利用できたか分からない。
+
+確認先　導入担当と役割別の利用者代表
+### [DEC-60](../assurance/decisions/DEC-60.yaml) 開始前の実演、動画公開、本人による同席訓練を何で確認するか。
+
+実施日、教材の版、対象者の役割と利用開始日を照合する。実演、再生確認、本人操作の結果を個別に残す。
+
+原事業の実績や管理者の実演だけでは、対象版の動画への到達と本人の訓練を証明できない。
+
+確認先　導入担当・操作を熟知した管理者と対象利用者
 
 ## 仕様書案の照合
 
@@ -373,32 +408,32 @@ DEC-49で2025-02-16時点の公開版を基準にした。政府統一基準群�
 | DA-P17-02 | [SPEC-R70](../catalog/specifications/SPEC-R70.yaml) | 構成と複製範囲を確認し、障害・切替・復旧を試験して結果を残す。復旧時間とデータ損失の受入条件は別途合意する。 | [AS-R70](../assurance/assessments/AS-R70.yaml) | 未充足 | false |
 | DA-P16-05 | [SPEC-R71](../catalog/specifications/SPEC-R71.yaml) | 項目ごとの目的、登録主体、利用者、利用経路を対応づけ、目的外利用がないことを運用・認可・記録で確認する。 | [AS-R71](../assurance/assessments/AS-R71.yaml) | 未充足 | false |
 | DA-P17-03 | [SPEC-R71](../catalog/specifications/SPEC-R71.yaml) | 項目ごとの目的、登録主体、利用者、利用経路を対応づけ、目的外利用がないことを運用・認可・記録で確認する。 | [AS-R71](../assurance/assessments/AS-R71.yaml) | 未充足 | false |
-| DA-P03-03 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 未評価 | false |
-| DA-P03-04 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 未評価 | false |
-| DA-P09-01 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 未評価 | false |
-| DA-P13-01 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 未評価 | false |
-| DA-P03-03 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 未評価 | false |
-| DA-P03-04 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 未評価 | false |
-| DA-P09-01 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 未評価 | false |
-| DA-P13-01 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 未評価 | false |
-| DA-P13-01 | [SPEC-R80](../catalog/specifications/SPEC-R80.yaml) | 対象端末の利用可能な拡大方法を明示し、利用者が変更でき、変更後も必要な情報・操作へ到達できるか確認する。 | [AS-R80](../assurance/assessments/AS-R80.yaml) | 未評価 | false |
-| DA-P03-03 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| DA-P03-04 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| DA-P09-01 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| DA-P13-02 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| DA-P03-03 | [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [AS-R82](../assurance/assessments/AS-R82.yaml) | 未評価 | false |
-| DA-P09-01 | [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [AS-R82](../assurance/assessments/AS-R82.yaml) | 未評価 | false |
-| DA-P13-02 | [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [AS-R82](../assurance/assessments/AS-R82.yaml) | 未評価 | false |
-| DA-P13-02 | [SPEC-R83](../catalog/specifications/SPEC-R83.yaml) | 留意点・重要操作を先に列挙し、対象画面の文字・ボタンの色とサイズが利用者の認識に結び付くか確認する。 | [AS-R83](../assurance/assessments/AS-R83.yaml) | 未評価 | false |
-| DA-P13-03 | [SPEC-R84](../catalog/specifications/SPEC-R84.yaml) | 回答と確定の違いを利用者が見分け、電話合意の前後で意図した操作を選べるか確認する。 | [AS-R84](../assurance/assessments/AS-R84.yaml) | 未評価 | false |
-| DA-P13-03 | [SPEC-R85](../catalog/specifications/SPEC-R85.yaml) | 必須未入力と形式不正の入力で、問題項目・修正方法を特定でき、修正後に処理を再開できるか確認する。 | [AS-R85](../assurance/assessments/AS-R85.yaml) | 未評価 | false |
-| DA-P13-04 | [SPEC-R86](../catalog/specifications/SPEC-R86.yaml) | 重要な処理の対象を合意し、処理が確定する前に注意喚起へ到達し、内容を理解できるか確認する。 | [AS-R86](../assurance/assessments/AS-R86.yaml) | 未評価 | false |
-| DA-P13-04 | [SPEC-R87](../catalog/specifications/SPEC-R87.yaml) | 入力不備・画面遷移失敗等の想定条件を決め、メッセージから次の対応を選び、復帰又は代替手段へ移れるか確認する。 | [AS-R87](../assurance/assessments/AS-R87.yaml) | 未評価 | false |
-| DA-P13-05 | [SPEC-R88](../catalog/specifications/SPEC-R88.yaml) | 役割別に必要な手順・注意・困ったときの対応へ到達でき、対象版の操作と説明が一致するか確認する。実証時の紙面形態も出典として保持する。 | [AS-R88](../assurance/assessments/AS-R88.yaml) | 未評価 | false |
-| DA-P13-05 | [SPEC-R89](../catalog/specifications/SPEC-R89.yaml) | 対象利用者が開始前に練習環境へ到達でき、架空データで役割別の操作を体験できるか確認する。 | [AS-R89](../assurance/assessments/AS-R89.yaml) | 未評価 | false |
-| DA-P14-01 | [SPEC-R90](../catalog/specifications/SPEC-R90.yaml) | 役割別の操作を説明できる管理者、実演内容、対象者、開始前の実施記録を確認する。 | [AS-R90](../assurance/assessments/AS-R90.yaml) | 未評価 | false |
-| DA-P14-01 | [SPEC-R91](../catalog/specifications/SPEC-R91.yaml) | 対象利用者が必要な時に対象版の実演動画へ到達・再生でき、開始前に公開されているか確認する。 | [AS-R91](../assurance/assessments/AS-R91.yaml) | 未評価 | false |
-| DA-P14-01 | [SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [AS-R92](../assurance/assessments/AS-R92.yaml) | 未評価 | false |
+| DA-P03-03 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 保留 | false |
+| DA-P03-04 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 保留 | false |
+| DA-P09-01 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 保留 | false |
+| DA-P13-01 | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 保留 | false |
+| DA-P03-03 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 保留 | false |
+| DA-P03-04 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 保留 | false |
+| DA-P09-01 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 保留 | false |
+| DA-P13-01 | [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [AS-R79](../assurance/assessments/AS-R79.yaml) | 保留 | false |
+| DA-P13-01 | [SPEC-R80](../catalog/specifications/SPEC-R80.yaml) | 対象端末の利用可能な拡大方法を明示し、利用者が変更でき、変更後も必要な情報・操作へ到達できるか確認する。 | [AS-R80](../assurance/assessments/AS-R80.yaml) | 保留 | false |
+| DA-P03-03 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| DA-P03-04 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| DA-P09-01 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| DA-P13-02 | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| DA-P03-03 | [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [AS-R82](../assurance/assessments/AS-R82.yaml) | 保留 | false |
+| DA-P09-01 | [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [AS-R82](../assurance/assessments/AS-R82.yaml) | 保留 | false |
+| DA-P13-02 | [SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [AS-R82](../assurance/assessments/AS-R82.yaml) | 保留 | false |
+| DA-P13-02 | [SPEC-R83](../catalog/specifications/SPEC-R83.yaml) | 留意点・重要操作を先に列挙し、対象画面の文字・ボタンの色とサイズが利用者の認識に結び付くか確認する。 | [AS-R83](../assurance/assessments/AS-R83.yaml) | 保留 | false |
+| DA-P13-03 | [SPEC-R84](../catalog/specifications/SPEC-R84.yaml) | 回答と確定の違いを利用者が見分け、電話合意の前後で意図した操作を選べるか確認する。 | [AS-R84](../assurance/assessments/AS-R84.yaml) | 保留 | false |
+| DA-P13-03 | [SPEC-R85](../catalog/specifications/SPEC-R85.yaml) | 必須未入力と形式不正の入力で、問題項目・修正方法を特定でき、修正後に処理を再開できるか確認する。 | [AS-R85](../assurance/assessments/AS-R85.yaml) | 保留 | false |
+| DA-P13-04 | [SPEC-R86](../catalog/specifications/SPEC-R86.yaml) | 重要な処理の対象を合意し、処理が確定する前に注意喚起へ到達し、内容を理解できるか確認する。 | [AS-R86](../assurance/assessments/AS-R86.yaml) | 保留 | false |
+| DA-P13-04 | [SPEC-R87](../catalog/specifications/SPEC-R87.yaml) | 入力不備・画面遷移失敗等の想定条件を決め、メッセージから次の対応を選び、復帰又は代替手段へ移れるか確認する。 | [AS-R87](../assurance/assessments/AS-R87.yaml) | 保留 | false |
+| DA-P13-05 | [SPEC-R88](../catalog/specifications/SPEC-R88.yaml) | 役割別に必要な手順・注意・困ったときの対応へ到達でき、対象版の操作と説明が一致するか確認する。実証時の紙面形態も出典として保持する。 | [AS-R88](../assurance/assessments/AS-R88.yaml) | 保留 | false |
+| DA-P13-05 | [SPEC-R89](../catalog/specifications/SPEC-R89.yaml) | 対象利用者が開始前に練習環境へ到達でき、架空データで役割別の操作を体験できるか確認する。 | [AS-R89](../assurance/assessments/AS-R89.yaml) | 保留 | false |
+| DA-P14-01 | [SPEC-R90](../catalog/specifications/SPEC-R90.yaml) | 役割別の操作を説明できる管理者、実演内容、対象者、開始前の実施記録を確認する。 | [AS-R90](../assurance/assessments/AS-R90.yaml) | 保留 | false |
+| DA-P14-01 | [SPEC-R91](../catalog/specifications/SPEC-R91.yaml) | 対象利用者が必要な時に対象版の実演動画へ到達・再生でき、開始前に公開されているか確認する。 | [AS-R91](../assurance/assessments/AS-R91.yaml) | 保留 | false |
+| DA-P14-01 | [SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [AS-R92](../assurance/assessments/AS-R92.yaml) | 保留 | false |
 | DA-P04-03 | [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) | 1枚と複数枚の選択を実端末で試し、選択画像が候補として登録されることを確認する。 | [AS-R93](../assurance/assessments/AS-R93.yaml) | 未充足 | false |
 | DA-P06-03 | [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) | 1枚と複数枚の選択を実端末で試し、選択画像が候補として登録されることを確認する。 | [AS-R93](../assurance/assessments/AS-R93.yaml) | 未充足 | false |
 | DA-P09-02 | [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) | 1枚と複数枚の選択を実端末で試し、選択画像が候補として登録されることを確認する。 | [AS-R93](../assurance/assessments/AS-R93.yaml) | 未充足 | false |

@@ -1713,7 +1713,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 ## 比較先の現在の判定
 
-参照は採用・充足の根拠ではありません。この表は判定のある末端仕様だけを表示し、入力項目の親仕様SPEC-R19への比較参照は上の個票に保持します。過去の利用実績や参加者の意見から現在の未実施・未評価を変更しません。
+参照は採用・充足の根拠ではありません。この表は判定のある末端仕様だけを表示し、入力項目の親仕様SPEC-R19への比較参照は上の個票に保持します。過去の利用実績や参加者の意見は、今回の確認結果には含めません。
 
 | 監査項目 | 比較する仕様 | 受入条件 | 評価 | 判定 | 実行済み |
 |---|---|---|---|---|---|
@@ -1774,14 +1774,14 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [RA-P25-05](../catalog/report-audit/RA-P25-05.yaml) | [SPEC-R73](../catalog/specifications/SPEC-R73.yaml) | 原則と5例外、目的、同意困難の条件を欠落なく保持し、各例外の判断者・確認資料・承認・提供範囲・記録を情報管理責任者と確認する。 | [AS-R73](../assurance/assessments/AS-R73.yaml) | 保留 | false |
 | [RA-P25-20](../catalog/report-audit/RA-P25-20.yaml) | [SPEC-R73](../catalog/specifications/SPEC-R73.yaml) | 原則と5例外、目的、同意困難の条件を欠落なく保持し、各例外の判断者・確認資料・承認・提供範囲・記録を情報管理責任者と確認する。 | [AS-R73](../assurance/assessments/AS-R73.yaml) | 保留 | false |
 | [RA-P30-22](../catalog/report-audit/RA-P30-22.yaml) | [SPEC-R73](../catalog/specifications/SPEC-R73.yaml) | 原則と5例外、目的、同意困難の条件を欠落なく保持し、各例外の判断者・確認資料・承認・提供範囲・記録を情報管理責任者と確認する。 | [AS-R73](../assurance/assessments/AS-R73.yaml) | 保留 | false |
-| [RA-P25-22](../catalog/report-audit/RA-P25-22.yaml) | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 未評価 | false |
-| [RA-P30-08](../catalog/report-audit/RA-P30-08.yaml) | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 未評価 | false |
-| [RA-P30-15](../catalog/report-audit/RA-P30-15.yaml) | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 未評価 | false |
-| [RA-P24-05](../catalog/report-audit/RA-P24-05.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| [RA-P25-22](../catalog/report-audit/RA-P25-22.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| [RA-P30-17](../catalog/report-audit/RA-P30-17.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| [RA-P25-15](../catalog/report-audit/RA-P25-15.yaml) | [SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [AS-R92](../assurance/assessments/AS-R92.yaml) | 未評価 | false |
-| [RA-P30-15](../catalog/report-audit/RA-P30-15.yaml) | [SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [AS-R92](../assurance/assessments/AS-R92.yaml) | 未評価 | false |
+| [RA-P25-22](../catalog/report-audit/RA-P25-22.yaml) | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 保留 | false |
+| [RA-P30-08](../catalog/report-audit/RA-P30-08.yaml) | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 保留 | false |
+| [RA-P30-15](../catalog/report-audit/RA-P30-15.yaml) | [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [AS-R78](../assurance/assessments/AS-R78.yaml) | 保留 | false |
+| [RA-P24-05](../catalog/report-audit/RA-P24-05.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| [RA-P25-22](../catalog/report-audit/RA-P25-22.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| [RA-P30-17](../catalog/report-audit/RA-P30-17.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| [RA-P25-15](../catalog/report-audit/RA-P25-15.yaml) | [SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [AS-R92](../assurance/assessments/AS-R92.yaml) | 保留 | false |
+| [RA-P30-15](../catalog/report-audit/RA-P30-15.yaml) | [SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [AS-R92](../assurance/assessments/AS-R92.yaml) | 保留 | false |
 
 ## 測定条件の詳細
 

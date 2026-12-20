@@ -530,7 +530,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 残る差異: 対象端末・利用者群・合否基準・重要操作の範囲が未確定で、実端末と利用者による確認は未実施。
 
-根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [assurance/decisions/DEC-14.yaml](../assurance/decisions/DEC-14.yaml)
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [assurance/decisions/DEC-14.yaml](../assurance/decisions/DEC-14.yaml) [assurance/decisions/DEC-55.yaml](../assurance/decisions/DEC-55.yaml)
 
 確認先: 依頼者・代表利用者・画面設計担当
 
@@ -554,7 +554,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 残る差異: 対象版の教材・練習環境の提供、実演・動画公開・利用者訓練の実施証跡が未取得。実施者・対象者・開始日・公開先は未確定。
 
-根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [assurance/decisions/DEC-14.yaml](../assurance/decisions/DEC-14.yaml)
+根拠・再現手順: [sources/originals/02-platform-specification.pdf](../sources/originals/02-platform-specification.pdf) [assurance/decisions/DEC-14.yaml](../assurance/decisions/DEC-14.yaml) [assurance/decisions/DEC-55.yaml](../assurance/decisions/DEC-55.yaml)
 
 確認先: 依頼者・導入担当・操作を熟知した管理者
 

@@ -2,10 +2,10 @@ id: AS-R81
 title: 不要な手順の排除と少ない操作
 specification: SPEC-R81
 baseline: DEC-01
-result: unassessed
+result: withheld
 executed: false
 model: []
 evidence: []
 gaps:
 - GAP-21
-rationale: 確認計画REVIEW-81を作成したが、利用者・端末での確認又は導入施策の実施証跡は未取得。台帳の構造検証と原資料の読解を、この要求の評価・実行済みとは扱わない。
+rationale: 登録・回答・確定の開始点と終了点が未合意。必要な確認と不要な反復を分けた測定結果がない。

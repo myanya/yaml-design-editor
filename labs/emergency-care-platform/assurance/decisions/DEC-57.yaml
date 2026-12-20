@@ -1,0 +1,17 @@
+id: DEC-57
+title: 文字の視認性と拡大後の操作
+status: proposed
+question: どの端末と表示条件で、識別・拡大・強調の効果を確かめるか。
+proposal: 標準表示と利用者が選んだ拡大表示で同じ課題を試す。重要な情報や操作に到達できたか記録する。
+reason: 端末、倍率、利用者群や強調すべき箇所が固定されていない。
+owner: 代表利用者と画面設計担当
+sources:
+- FR-UX-79
+- FR-UX-80
+- FR-UX-83
+reviewArea: usability
+targets:
+- SPEC-R79
+- SPEC-R80
+- SPEC-R83
+nextAction: 端末・画面版・倍率・強調する箇所を決め、変更前後の画面と読み誤りを記録する。

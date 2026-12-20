@@ -1,0 +1,17 @@
+id: DEC-60
+title: 実演・動画公開・同席訓練の完了条件
+status: proposed
+question: 開始前の実演、動画公開、本人による同席訓練を何で確認するか。
+proposal: 実施日、教材の版、対象者の役割と利用開始日を照合する。実演、再生確認、本人操作の結果を個別に残す。
+reason: 原事業の実績や管理者の実演だけでは、対象版の動画への到達と本人の訓練を証明できない。
+owner: 導入担当・操作を熟知した管理者と対象利用者
+sources:
+- FR-UX-90
+- FR-UX-91
+- FR-UX-92
+reviewArea: adoption
+targets:
+- SPEC-R90
+- SPEC-R91
+- SPEC-R92
+nextAction: 開始日と対象者を決め、実演記録、動画の公開・再生記録、同席訓練での質問と再試行を別々に照合する。

@@ -110,5 +110,51 @@ build:
         $copy: values.確認先
       next:
         $copy: values.次の作業
+  metrics:
+    $each:
+      $view: pilot-metrics
+    $build:
+      base:
+        $copy: values.対象仕様数
+      mapped:
+        $copy: values.モデル対応件数
+      mappedPct:
+        $copy: values.モデル対応率（%）
+      verified:
+        $copy: values.確認実施件数
+      verifiedPct:
+        $copy: values.確認実施率（%）
+      met:
+        $copy: values.充足件数
+      metPct:
+        $copy: values.適合率（%）
+  kinds:
+    $each:
+      $view: conformance-by-kind
+    $build:
+      kind:
+        $copy: id
+      passed:
+        $copy: values.充足
+      partial:
+        $copy: values.部分充足
+      missing:
+        $copy: values.未充足
+      held:
+        $copy: values.保留
+      unassessed:
+        $copy: values.未評価
+      outside:
+        $copy: values.対象外
+  linked:
+    $each:
+      $view: models-awaiting-verification
+    $build:
+      id:
+        $copy: values.仕様
+      evaluation:
+        $copy: values.評価
+      why:
+        $copy: values.理由
 template: execution-review.md
 output: output/execution-review.md

@@ -7,7 +7,7 @@ breakdown: defined
 status: done
 owner: Codex
 summary: 追加分を含む156末端仕様を点検。登録時の模擬住所と、通知先外を含む医療機関別の一覧を実行。GPS・実認証・原画面は未接続。差異から評価への片方向参照4組を補い、評価のない親仕様5組を分母から除いた。
-nextAction: WP-50-03で未評価15件の判断と確認先を整理し、基準やモデルの変更時はWP-50-04で再評価する。
+nextAction: 基準やモデルの変更時はWP-50-04で再評価し、影響する判定と証跡を更新する。
 evidence:
 - assurance/decisions/DEC-13.yaml
 - assurance/gaps/GAP-20.yaml

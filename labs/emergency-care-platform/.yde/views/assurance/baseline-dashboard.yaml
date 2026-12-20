@@ -9,6 +9,9 @@ sections:
 - id: holds
   label: 保留理由と次の確認
   view: baseline-holds
+- id: manual-holds
+  label: 画面・導入支援の保留と確認計画
+  view: manual-assessment-holds
 - id: std
   label: 外部基準の採用判断
   view: external-standards

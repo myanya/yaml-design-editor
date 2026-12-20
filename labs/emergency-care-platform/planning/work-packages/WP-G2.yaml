@@ -6,7 +6,7 @@ breakdown: defined
 status: done
 owner: Codex・依頼者
 summary: 代表業務・例外を架空データで実行。156末端仕様のうち42件を実行し、未実行114件も理由・確認先を差異へ接続。GPS・認証・実配信・現場確認は含まない。STD-02の適用版・範囲は目標1と受入に残る。
-nextAction: WP-50-03で未評価15件の判断と確認先を整理し、基準やモデルの変更時はWP-50-04で再評価する。
+nextAction: 基準やモデルの変更時はWP-50-04で再評価し、影響する判定と証跡を更新する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml

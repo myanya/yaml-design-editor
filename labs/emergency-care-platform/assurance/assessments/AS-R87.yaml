@@ -2,10 +2,10 @@ id: AS-R87
 title: 問題解決に役立つエラーメッセージ
 specification: SPEC-R87
 baseline: DEC-01
-result: unassessed
+result: withheld
 executed: false
 model: []
 evidence: []
 gaps:
 - GAP-21
-rationale: 確認計画REVIEW-87を作成したが、利用者・端末での確認又は導入施策の実施証跡は未取得。台帳の構造検証と原資料の読解を、この要求の評価・実行済みとは扱わない。
+rationale: 入力不備や遷移失敗の案内を受けて、利用者が復帰や代替手段を選べた記録がない。原画面の文言も一部未確定。

@@ -1,0 +1,52 @@
+id: conformance-by-kind
+name: 仕様種別ごとの判定内訳
+kind: matrix
+rows:
+  value:
+    map:
+      via: specification
+      path: kind
+    using:
+      function: 機能
+      business: 業務
+      data: データ
+      screen: 画面
+      external: 外部連携
+      privacy: 情報保護
+      nonfunctional: 非機能
+cells:
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: specification
+  - node:
+      entity: specification
+      bind: s
+  of: a
+  columns:
+    path: result
+    values:
+    - value: unassessed
+      label: 未評価
+    - value: fulfilled
+      label: 充足
+    - value: partial
+      label: 部分充足
+    - value: unfulfilled
+      label: 未充足
+    - value: withheld
+      label: 保留
+    - value: out-of-scope
+      label: 対象外
+  where:
+  - of: a
+    path: baseline
+    equals: DEC-01
+  - of: s
+    path: evaluationUnit
+    equals: true
+description: 親機能行を含まない。1つの評価が複数の判断や差異を持っていても1件として数える。
+unclassified: 未分類
+totals: false

@@ -2,10 +2,10 @@ id: AS-R92
 title: 管理者同席での利用者の操作訓練
 specification: SPEC-R92
 baseline: DEC-01
-result: unassessed
+result: withheld
 executed: false
 model: []
 evidence: []
 gaps:
 - GAP-22
-rationale: 確認計画REVIEW-92を作成したが、利用者・端末での確認又は導入施策の実施証跡は未取得。台帳の構造検証と原資料の読解を、この要求の評価・実行済みとは扱わない。
+rationale: 原事業の開始判定は対象版の訓練記録には使えない。管理者同席で利用者本人が操作し、質問・再試行した記録がない。

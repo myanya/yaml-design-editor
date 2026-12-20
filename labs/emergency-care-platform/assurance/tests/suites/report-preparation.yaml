@@ -404,7 +404,7 @@ steps:
         executed:
           $copy: values.実行済み
 - id: CHECK-RP-008
-  title: 原事業の訓練・開始判定の比較先は未評価・未実行
+  title: 原事業の訓練・開始判定の比較先を保留・未実行とする
   source: assurance/tests/suites/report-preparation.yaml
   command: view
   args:
@@ -418,31 +418,31 @@ steps:
     expected:
     - audit: RA-P17-01
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P17-04
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P17-05
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P17-09
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P18-06
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P19-10
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P19-11
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
   project:
     training:

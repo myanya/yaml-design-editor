@@ -10,7 +10,7 @@ model:
 - emergency-team
 - care-case
 evidence:
-- RUN-YAML-30
+- RUN-YAML-31
 gaps:
 - GAP-05
 rationale: 画像の有無にかかわらず、住所の手入力なしで救急隊ごとの模擬変換結果を登録時に保存。未設定時の他隊からの流用や登録後の上書きがないことを確認。実GPS・住所変換・取得失敗時の運用は未確認。（DEC-53）

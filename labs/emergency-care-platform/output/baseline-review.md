@@ -20,6 +20,43 @@
 | [SPEC-R73 第三者提供の原則と5つの例外](../catalog/specifications/SPEC-R73.yaml) | [AS-R73](../assurance/assessments/AS-R73.yaml) [GAP-20](../assurance/gaps/GAP-20.yaml) | 原則と5例外の運用判断者・承認方法・必要な記録が未確定で、運用の確認も未実施。 | [DEC-45](../assurance/decisions/DEC-45.yaml)　情報管理責任者・運用担当　提供しない例と5例外の架空事案で、該当条件・判断担当・承認記録と対象項目を確認する。 |
 | [SPEC-R74 開示・訂正等の受付と全部・一部の不応答](../catalog/specifications/SPEC-R74.yaml) | [AS-R74](../assurance/assessments/AS-R74.yaml) [GAP-20](../assurance/gaps/GAP-20.yaml) | 開示・訂正等の受付後の期限・本人確認と、全部または一部に応じない場合の担当と根拠が未確定。運用試験は未実施。 | [DEC-46](../assurance/decisions/DEC-46.yaml)　相談窓口・情報管理責任者　3経路の架空の受付例で、確認資料、担当、回答期限、判断理由と記録先を定めて照合する。 |
 | [SPEC-R76 利用目的に反しない合理的なポリシー改定](../catalog/specifications/SPEC-R76.yaml) | [AS-R76](../assurance/assessments/AS-R76.yaml) [GAP-20](../assurance/gaps/GAP-20.yaml) | 変更の必要性・相当性と目的の整合を判断する責任者と記録方法が未確定。重要な変更の事前告知とは別に確認する。 | [DEC-47](../assurance/decisions/DEC-47.yaml)　情報管理責任者・運用担当　改定前後の条項、目的、判断理由、承認者、適用日の記録例を確認し、重要な変更はSPEC-R77の告知要件へつなぐ。 |
+| [SPEC-R78 簡潔で分かりやすい画面](../catalog/specifications/SPEC-R78.yaml) | [AS-R78](../assurance/assessments/AS-R78.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 救急隊の登録と病院の回答・確定で、利用者が迷った箇所や不要と感じた情報の記録がない。 | [DEC-56](../assurance/decisions/DEC-56.yaml)　救急隊・医療機関の代表利用者と業務設計担当　役割と課題の開始・終了点を決め、操作記録と利用者による用語の説明を比較する。 |
+| [SPEC-R79 フォントと文字サイズの視認性](../catalog/specifications/SPEC-R79.yaml) | [AS-R79](../assurance/assessments/AS-R79.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 対象端末・倍率ごとに、入力欄やエラー表示の読み誤りを確認した記録がない。 | [DEC-57](../assurance/decisions/DEC-57.yaml)　代表利用者と画面設計担当　端末・画面版・倍率・強調する箇所を決め、変更前後の画面と読み誤りを記録する。 |
+| [SPEC-R80 利用者による画面と文字の大きさの変更](../catalog/specifications/SPEC-R80.yaml) | [AS-R80](../assurance/assessments/AS-R80.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 利用者が選ぶ拡大方法と、変更後も操作できるかを示す画面記録がない。 | [DEC-57](../assurance/decisions/DEC-57.yaml)　代表利用者と画面設計担当　端末・画面版・倍率・強調する箇所を決め、変更前後の画面と読み誤りを記録する。 |
+| [SPEC-R81 不要な手順の排除と少ない操作](../catalog/specifications/SPEC-R81.yaml) | [AS-R81](../assurance/assessments/AS-R81.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 登録・回答・確定の開始点と終了点が未合意。必要な確認と不要な反復を分けた測定結果がない。 | [DEC-56](../assurance/decisions/DEC-56.yaml)　救急隊・医療機関の代表利用者と業務設計担当　役割と課題の開始・終了点を決め、操作記録と利用者による用語の説明を比較する。 |
+| [SPEC-R82 指示・説明・メニューの正確で分かりやすい用語](../catalog/specifications/SPEC-R82.yaml) | [AS-R82](../assurance/assessments/AS-R82.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 受入可否の回答と電話合意後の確定を、利用者が文言から区別できるか確認していない。 | [DEC-56](../assurance/decisions/DEC-56.yaml)　救急隊・医療機関の代表利用者と業務設計担当　役割と課題の開始・終了点を決め、操作記録と利用者による用語の説明を比較する。 |
+| [SPEC-R83 文字とボタンによる留意点・重要度の伝達](../catalog/specifications/SPEC-R83.yaml) | [AS-R83](../assurance/assessments/AS-R83.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | どの留意点を強調するか未合意。文字やボタンの色・大きさに利用者が気付いた記録がない。 | [DEC-57](../assurance/decisions/DEC-57.yaml)　代表利用者と画面設計担当　端末・画面版・倍率・強調する箇所を決め、変更前後の画面と読み誤りを記録する。 |
+| [SPEC-R84 誤操作を防ぐ配置・デザイン・タイミング案内](../catalog/specifications/SPEC-R84.yaml) | [AS-R84](../assurance/assessments/AS-R84.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 電話合意の前後で、利用者が配置や案内から正しい処理を選べるか未確認。操作の拒否だけでは判断できない。 | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当　重要操作と失敗条件を合意し、架空事案で案内の時点、実際の選択、修正・復帰結果を記録する。 |
+| [SPEC-R85 問題のある入力箇所の強調と修正案内](../catalog/specifications/SPEC-R85.yaml) | [AS-R85](../assurance/assessments/AS-R85.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 必須漏れや形式不正を検出しても、利用者が箇所を特定して修正・再開できた記録がない。 | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当　重要操作と失敗条件を合意し、架空事案で案内の時点、実際の選択、修正・復帰結果を記録する。 |
+| [SPEC-R86 重要な処理の前の注意喚起](../catalog/specifications/SPEC-R86.yaml) | [AS-R86](../assurance/assessments/AS-R86.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 注意喚起が必要な処理と表示の時点が未合意。確定前に内容を理解できたか未確認。 | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当　重要操作と失敗条件を合意し、架空事案で案内の時点、実際の選択、修正・復帰結果を記録する。 |
+| [SPEC-R87 問題解決に役立つエラーメッセージ](../catalog/specifications/SPEC-R87.yaml) | [AS-R87](../assurance/assessments/AS-R87.yaml) [GAP-21](../assurance/gaps/GAP-21.yaml) | 入力不備や遷移失敗の案内を受けて、利用者が復帰や代替手段を選べた記録がない。原画面の文言も一部未確定。 | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当　重要操作と失敗条件を合意し、架空事案で案内の時点、実際の選択、修正・復帰結果を記録する。 |
+| [SPEC-R88 迷ったときに参照できるガイド・操作説明](../catalog/specifications/SPEC-R88.yaml) | [AS-R88](../assurance/assessments/AS-R88.yaml) [GAP-22](../assurance/gaps/GAP-22.yaml) | 実証時の簡易ガイドはあるが、対象版の手順に合い、利用者が必要な情報を探せるか未確認。 | [DEC-59](../assurance/decisions/DEC-59.yaml)　導入担当と役割別の利用者代表　対象版・配布先と練習環境をそろえ、役割別の到達経路と開始前の操作記録を確認する。 |
+| [SPEC-R89 実証開始前の練習環境](../catalog/specifications/SPEC-R89.yaml) | [AS-R89](../assurance/assessments/AS-R89.yaml) [GAP-22](../assurance/gaps/GAP-22.yaml) | 利用開始前に対象者が練習環境へ到達し、役割別の操作を試した記録がない。 | [DEC-59](../assurance/decisions/DEC-59.yaml)　導入担当と役割別の利用者代表　対象版・配布先と練習環境をそろえ、役割別の到達経路と開始前の操作記録を確認する。 |
+| [SPEC-R90 熟知した管理者によるデモ実演](../catalog/specifications/SPEC-R90.yaml) | [AS-R90](../assurance/assessments/AS-R90.yaml) [GAP-22](../assurance/gaps/GAP-22.yaml) | 対象版で管理者が開始前に実演した日時・対象者・質疑の記録がない。 | [DEC-60](../assurance/decisions/DEC-60.yaml)　導入担当・操作を熟知した管理者と対象利用者　開始日と対象者を決め、実演記録、動画の公開・再生記録、同席訓練での質問と再試行を別々に照合する。 |
+| [SPEC-R91 いつでも参照できるデモ動画](../catalog/specifications/SPEC-R91.yaml) | [AS-R91](../assurance/assessments/AS-R91.yaml) [GAP-22](../assurance/gaps/GAP-22.yaml) | 対象版の動画の公開先と公開日、利用者が必要時に再生できた記録がない。実演の記録だけでは判断できない。 | [DEC-60](../assurance/decisions/DEC-60.yaml)　導入担当・操作を熟知した管理者と対象利用者　開始日と対象者を決め、実演記録、動画の公開・再生記録、同席訓練での質問と再試行を別々に照合する。 |
+| [SPEC-R92 管理者同席での利用者の操作訓練](../catalog/specifications/SPEC-R92.yaml) | [AS-R92](../assurance/assessments/AS-R92.yaml) [GAP-22](../assurance/gaps/GAP-22.yaml) | 原事業の開始判定は対象版の訓練記録には使えない。管理者同席で利用者本人が操作し、質問・再試行した記録がない。 | [DEC-60](../assurance/decisions/DEC-60.yaml)　導入担当・操作を熟知した管理者と対象利用者　開始日と対象者を決め、実演記録、動画の公開・再生記録、同席訓練での質問と再試行を別々に照合する。 |
+
+## 画面・導入支援の保留と確認計画
+
+[分解時の判断](../assurance/decisions/DEC-14.yaml)を引き継ぎ、[評価の扱い](../assurance/decisions/DEC-55.yaml)を更新しました。上表の保留のうち表4-1の確認手順を示します。担当は候補の役割です。実施日や結果は未記録です。
+
+| 確認計画と仕様 | 条件を確認する相手 | 試すこと | 残す証跡 |
+|---|---|---|---|
+| [REVIEW-78](../assurance/reviews/REVIEW-78.yaml)・[SPEC-R78](../catalog/specifications/SPEC-R78.yaml) | [DEC-56](../assurance/decisions/DEC-56.yaml)　救急隊・医療機関の代表利用者と業務設計担当 | 役割ごとの登録・回答・確定の課題を、最初はマニュアルを参照せずに実施し、見た情報と迷った箇所を記録する。 | 画面記録、不要と判断した情報・理由、課題の達否、利用者の所感を保存する。 |
+| [REVIEW-79](../assurance/reviews/REVIEW-79.yaml)・[SPEC-R79](../catalog/specifications/SPEC-R79.yaml) | [DEC-57](../assurance/decisions/DEC-57.yaml)　代表利用者と画面設計担当 | 対象端末の標準表示で患者番号・入力項目名・操作案内・エラーを読んでもらい、判読しづらい箇所を記録する。 | 端末・OS・表示倍率・画面寸法、該当画面、読み誤り・読みづらさ、再確認結果を保存する。 |
+| [REVIEW-80](../assurance/reviews/REVIEW-80.yaml)・[SPEC-R80](../catalog/specifications/SPEC-R80.yaml) | [DEC-57](../assurance/decisions/DEC-57.yaml)　代表利用者と画面設計担当 | 対象環境で拡大・縮小し、入力・回答・確定に必要な文字とボタンを確認し、元の表示へ戻す。 | 拡大方法・倍率・変更前後の画面・到達できない項目を保存する。 |
+| [REVIEW-81](../assurance/reviews/REVIEW-81.yaml)・[SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | [DEC-56](../assurance/decisions/DEC-56.yaml)　救急隊・医療機関の代表利用者と業務設計担当 | 各課題の開始点と終了点を決め、入力・画面遷移・戻りを記録する。電話合意や重要操作の確認を不要な手順と混同しない。 | 手順の記録、操作回数、所要時間、不要と判断した手順・削減後の比較を保存する。 |
+| [REVIEW-82](../assurance/reviews/REVIEW-82.yaml)・[SPEC-R82](../catalog/specifications/SPEC-R82.yaml) | [DEC-56](../assurance/decisions/DEC-56.yaml)　救急隊・医療機関の代表利用者と業務設計担当 | 救急隊・医療機関の代表利用者に案内やメニューの意味を説明してもらい、意図した業務との食い違いを記録する。 | 提示文言、利用者の解釈、誤解の箇所、変更案と再確認結果を保存する。 |
+| [REVIEW-83](../assurance/reviews/REVIEW-83.yaml)・[SPEC-R83](../catalog/specifications/SPEC-R83.yaml) | [DEC-57](../assurance/decisions/DEC-57.yaml)　代表利用者と画面設計担当 | 画面を提示し、利用者に重要な操作と注意すべき点を挙げてもらい、定義した一覧と照合する。 | 対象操作・留意点一覧、画面記録、認識できなかった項目と再確認結果を保存する。 |
+| [REVIEW-84](../assurance/reviews/REVIEW-84.yaml)・[SPEC-R84](../catalog/specifications/SPEC-R84.yaml) | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当 | 架空事案で電話前の受入可否回答と電話合意後の確定を依頼し、押すボタン・案内の理解・誤操作を観察する。 | 色・配置・案内文の画面、課題条件、選択結果、誤操作と回復の記録を保存する。 |
+| [REVIEW-85](../assurance/reviews/REVIEW-85.yaml)・[SPEC-R85](../catalog/specifications/SPEC-R85.yaml) | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当 | 架空事案の必須項目を空にする場合と形式を誤る場合を試し、利用者が問題箇所へ到達して修正する過程を観察する。 | 入力値、エラー表示・強調・フォーカス等の画面、修正経路と結果を保存する。 |
+| [REVIEW-86](../assurance/reviews/REVIEW-86.yaml)・[SPEC-R86](../catalog/specifications/SPEC-R86.yaml) | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当 | 合意した重要操作を実施し、注意喚起が現れる時点と実際にデータが変更される時点を記録する。 | 重要操作一覧、変更前後の状態、注意喚起の画面と時系列、利用者の理解を保存する。 |
+| [REVIEW-87](../assurance/reviews/REVIEW-87.yaml)・[SPEC-R87](../catalog/specifications/SPEC-R87.yaml) | [DEC-58](../assurance/decisions/DEC-58.yaml)　医療機関・救急隊の代表利用者と画面設計担当 | 検証環境で合意したエラーを再現し、利用者が表示を読んで復帰・再入力・問合せ等の対応を選ぶ過程を観察する。 医療機関側の画面上の処理エラー、ホームへ戻る等の案内、読込中の更新、利用不能時の通常の搬送調整への切替を、対象条件に応じて確認する。 | エラー条件・表示文・選んだ対応・復帰結果・解決できなかった点を保存する。 画面案内と利用者の復帰操作を残し、固定文言の仕様が未確定な箇所は区別する。 |
+| [REVIEW-88](../assurance/reviews/REVIEW-88.yaml)・[SPEC-R88](../catalog/specifications/SPEC-R88.yaml) | [DEC-59](../assurance/decisions/DEC-59.yaml)　導入担当と役割別の利用者代表 | 登録、回答と確定の区別、障害時の対応をガイドで探し、対象システムの操作と読み合わせる。過去の連絡先へ連絡しない。 | ガイドの版・配布形態・対応するシステム版、探す課題と結果、説明との不一致を保存する。 |
+| [REVIEW-89](../assurance/reviews/REVIEW-89.yaml)・[SPEC-R89](../catalog/specifications/SPEC-R89.yaml) | [DEC-59](../assurance/decisions/DEC-59.yaml)　導入担当と役割別の利用者代表 | 対象者へ環境と手順を案内し、架空データの登録・回答・確定を体験する。外部配信は模擬し、本番データを利用しない。 | 環境の版・対象役割・提供日・利用開始日・体験した手順・案内記録を保存する。 |
+| [REVIEW-90](../assurance/reviews/REVIEW-90.yaml)・[SPEC-R90](../catalog/specifications/SPEC-R90.yaml) | [DEC-60](../assurance/decisions/DEC-60.yaml)　導入担当・操作を熟知した管理者と対象利用者 | 管理者による架空事案の操作実演を行い、対象者に回答と確定の違い等を説明する。理解できなかった点を確認する。 | 実演者の役割・実施日時・対象者・対象版・台本・質問と回答を保存する。 |
+| [REVIEW-91](../assurance/reviews/REVIEW-91.yaml)・[SPEC-R91](../catalog/specifications/SPEC-R91.yaml) | [DEC-60](../assurance/decisions/DEC-60.yaml)　導入担当・操作を熟知した管理者と対象利用者 | 対象者の環境から動画の案内を辿り、任意の操作箇所を再生し、説明と操作版の一致を確認する。 | 動画の版・内容・公開日・到達経路・対象利用者の再生確認・更新担当を保存する。 |
+| [REVIEW-92](../assurance/reviews/REVIEW-92.yaml)・[SPEC-R92](../catalog/specifications/SPEC-R92.yaml) | [DEC-60](../assurance/decisions/DEC-60.yaml)　導入担当・操作を熟知した管理者と対象利用者 | 利用者が架空事案を操作し、同席する管理者へ質問する。説明後の再試行と未解決の疑問を記録する。 | 開催日・対象版・参加者の役割・実施課題・質問回答・再試行結果・残課題を保存する。 |
 
 ## 外部基準ごとの判断
 
@@ -330,9 +367,89 @@ DEC-49で2025-02-16時点の公開版を基準にした。政府統一基準群�
 
 根拠箇所　 [FR-PR-76](../catalog/fragments/FR-PR-76.yaml)
 
+### [DEC-56](../assurance/decisions/DEC-56.yaml) 役割別の課題と用語（画面の使いやすさ・確認待ち）
+
+どこからどこまでを一つの課題とし、表示・操作・用語の迷いをどう判断するか。
+
+登録、回答、電話合意後の確定を分ける。操作回数に加え、不要な反復と業務上必要な確認を記録する。
+
+役割や課題の区切りにより手順数と用語の受け止め方が変わる。
+
+確認先　救急隊・医療機関の代表利用者と業務設計担当
+
+次の確認　役割と課題の開始・終了点を決め、操作記録と利用者による用語の説明を比較する。
+
+関連仕様　 [SPEC-R78](../catalog/specifications/SPEC-R78.yaml) [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) [SPEC-R82](../catalog/specifications/SPEC-R82.yaml)
+
+根拠箇所　 [FR-UX-78](../catalog/fragments/FR-UX-78.yaml) [FR-UX-81](../catalog/fragments/FR-UX-81.yaml) [FR-UX-82](../catalog/fragments/FR-UX-82.yaml)
+
+### [DEC-57](../assurance/decisions/DEC-57.yaml) 文字の視認性と拡大後の操作（画面の使いやすさ・確認待ち）
+
+どの端末と表示条件で、識別・拡大・強調の効果を確かめるか。
+
+標準表示と利用者が選んだ拡大表示で同じ課題を試す。重要な情報や操作に到達できたか記録する。
+
+端末、倍率、利用者群や強調すべき箇所が固定されていない。
+
+確認先　代表利用者と画面設計担当
+
+次の確認　端末・画面版・倍率・強調する箇所を決め、変更前後の画面と読み誤りを記録する。
+
+関連仕様　 [SPEC-R79](../catalog/specifications/SPEC-R79.yaml) [SPEC-R80](../catalog/specifications/SPEC-R80.yaml) [SPEC-R83](../catalog/specifications/SPEC-R83.yaml)
+
+根拠箇所　 [FR-UX-79](../catalog/fragments/FR-UX-79.yaml) [FR-UX-80](../catalog/fragments/FR-UX-80.yaml) [FR-UX-83](../catalog/fragments/FR-UX-83.yaml)
+
+### [DEC-58](../assurance/decisions/DEC-58.yaml) 誤操作の防止と入力・遷移エラーからの復帰（画面の使いやすさ・確認待ち）
+
+どの状態でどの案内が必要か。誤操作、入力不備、画面遷移の失敗から復帰できるか。
+
+確定前の案内、処理の拒否、修正後の再開、代替手段の選択を別に観察する。
+
+操作が制約で拒否された事実から、誤りに気付くか、修正方法が伝わるかは判断できない。
+
+確認先　医療機関・救急隊の代表利用者と画面設計担当
+
+次の確認　重要操作と失敗条件を合意し、架空事案で案内の時点、実際の選択、修正・復帰結果を記録する。
+
+関連仕様　 [SPEC-R84](../catalog/specifications/SPEC-R84.yaml) [SPEC-R85](../catalog/specifications/SPEC-R85.yaml) [SPEC-R86](../catalog/specifications/SPEC-R86.yaml) [SPEC-R87](../catalog/specifications/SPEC-R87.yaml)
+
+根拠箇所　 [FR-UX-84](../catalog/fragments/FR-UX-84.yaml) [FR-UX-85](../catalog/fragments/FR-UX-85.yaml) [FR-UX-86](../catalog/fragments/FR-UX-86.yaml) [FR-UX-87](../catalog/fragments/FR-UX-87.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml)
+
+### [DEC-59](../assurance/decisions/DEC-59.yaml) ガイドと練習環境の提供（導入支援・確認待ち）
+
+対象版と整合する教材・環境をいつどこで利用できるか。
+
+版と利用開始日を明記し、説明を探す課題と架空データによる練習を行う。
+
+紙面の提供実績やラボの存在からは、対象者に必要な時期に利用できたか分からない。
+
+確認先　導入担当と役割別の利用者代表
+
+次の確認　対象版・配布先と練習環境をそろえ、役割別の到達経路と開始前の操作記録を確認する。
+
+関連仕様　 [SPEC-R88](../catalog/specifications/SPEC-R88.yaml) [SPEC-R89](../catalog/specifications/SPEC-R89.yaml)
+
+根拠箇所　 [FR-UX-88](../catalog/fragments/FR-UX-88.yaml) [FR-UX-89](../catalog/fragments/FR-UX-89.yaml)
+
+### [DEC-60](../assurance/decisions/DEC-60.yaml) 実演・動画公開・同席訓練の完了条件（導入支援・確認待ち）
+
+開始前の実演、動画公開、本人による同席訓練を何で確認するか。
+
+実施日、教材の版、対象者の役割と利用開始日を照合する。実演、再生確認、本人操作の結果を個別に残す。
+
+原事業の実績や管理者の実演だけでは、対象版の動画への到達と本人の訓練を証明できない。
+
+確認先　導入担当・操作を熟知した管理者と対象利用者
+
+次の確認　開始日と対象者を決め、実演記録、動画の公開・再生記録、同席訓練での質問と再試行を別々に照合する。
+
+関連仕様　 [SPEC-R90](../catalog/specifications/SPEC-R90.yaml) [SPEC-R91](../catalog/specifications/SPEC-R91.yaml) [SPEC-R92](../catalog/specifications/SPEC-R92.yaml)
+
+根拠箇所　 [FR-UX-90](../catalog/fragments/FR-UX-90.yaml) [FR-UX-91](../catalog/fragments/FR-UX-91.yaml) [FR-UX-92](../catalog/fragments/FR-UX-92.yaml)
+
 ## 情報保護・非機能・運用の確認先
 
-各行は末端仕様と差異の組です。確認先の作業は[差異の対応計画](gap-response-plan.md)にまとめています。未評価の実端末・導入支援の確認計画は[検証一覧](verification.md)で参照できます。
+各行は末端仕様と差異の組です。確認先の作業は[差異の対応計画](gap-response-plan.md)にまとめています。実端末・導入支援を含む未実施の確認計画は[検証一覧](verification.md)で参照できます。
 
 | 分類 | 仕様 | 受入条件 | 判定と差異 | 確認先と次の作業 |
 |---|---|---|---|---|
@@ -364,18 +481,18 @@ DEC-49で2025-02-16時点の公開版を基準にした。政府統一基準群�
 | [SPEC-N05](../catalog/specifications/SPEC-N05.yaml) | [SPEC-R75 患者情報の取扱いに関する問合せ窓口](../catalog/specifications/SPEC-R75.yaml) | 後続システムの窓口組織・連絡方法を決め、利用者が案内を確認して開示訂正・取扱い質問の受付へ到達できることを確認する。 | [未充足](../assurance/assessments/AS-R75.yaml)　[GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当　運用担当と目的・承認・受付・告知の手順を決め、架空データで模擬する範囲と外部で検証する範囲を分ける。 |
 | [SPEC-N05](../catalog/specifications/SPEC-N05.yaml) | [SPEC-R76 利用目的に反しない合理的なポリシー改定](../catalog/specifications/SPEC-R76.yaml) | 改定前後の目的と条項、必要性・相当性の判断根拠、判断者、版と適用日を記録する運用を確認する。 | [保留](../assurance/assessments/AS-R76.yaml)　[GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当　運用担当と目的・承認・受付・告知の手順を決め、架空データで模擬する範囲と外部で検証する範囲を分ける。 |
 | [SPEC-N05](../catalog/specifications/SPEC-N05.yaml) | [SPEC-R77 重要なポリシー変更の1週間前までの告知](../catalog/specifications/SPEC-R77.yaml) | 重要な変更の識別、改定版、変更日、告知日時・方法・公開記録を対応づける。1週間前を満たす境界と満たさない場合を、合意した時刻・日付の数え方で確認する。 | [未充足](../assurance/assessments/AS-R77.yaml)　[GAP-20](../assurance/gaps/GAP-20.yaml) | 依頼者・情報管理責任者・後続の運用/認証担当　運用担当と目的・承認・受付・告知の手順を決め、架空データで模擬する範囲と外部で検証する範囲を分ける。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R78 簡潔で分かりやすい画面](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [未評価](../assurance/assessments/AS-R78.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R79 フォントと文字サイズの視認性](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [未評価](../assurance/assessments/AS-R79.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R80 利用者による画面と文字の大きさの変更](../catalog/specifications/SPEC-R80.yaml) | 対象端末の利用可能な拡大方法を明示し、利用者が変更でき、変更後も必要な情報・操作へ到達できるか確認する。 | [未評価](../assurance/assessments/AS-R80.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R81 不要な手順の排除と少ない操作](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [未評価](../assurance/assessments/AS-R81.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R82 指示・説明・メニューの正確で分かりやすい用語](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [未評価](../assurance/assessments/AS-R82.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R83 文字とボタンによる留意点・重要度の伝達](../catalog/specifications/SPEC-R83.yaml) | 留意点・重要操作を先に列挙し、対象画面の文字・ボタンの色とサイズが利用者の認識に結び付くか確認する。 | [未評価](../assurance/assessments/AS-R83.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R84 誤操作を防ぐ配置・デザイン・タイミング案内](../catalog/specifications/SPEC-R84.yaml) | 回答と確定の違いを利用者が見分け、電話合意の前後で意図した操作を選べるか確認する。 | [未評価](../assurance/assessments/AS-R84.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R85 問題のある入力箇所の強調と修正案内](../catalog/specifications/SPEC-R85.yaml) | 必須未入力と形式不正の入力で、問題項目・修正方法を特定でき、修正後に処理を再開できるか確認する。 | [未評価](../assurance/assessments/AS-R85.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R86 重要な処理の前の注意喚起](../catalog/specifications/SPEC-R86.yaml) | 重要な処理の対象を合意し、処理が確定する前に注意喚起へ到達し、内容を理解できるか確認する。 | [未評価](../assurance/assessments/AS-R86.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R87 問題解決に役立つエラーメッセージ](../catalog/specifications/SPEC-R87.yaml) | 入力不備・画面遷移失敗等の想定条件を決め、メッセージから次の対応を選び、復帰又は代替手段へ移れるか確認する。 | [未評価](../assurance/assessments/AS-R87.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R88 迷ったときに参照できるガイド・操作説明](../catalog/specifications/SPEC-R88.yaml) | 役割別に必要な手順・注意・困ったときの対応へ到達でき、対象版の操作と説明が一致するか確認する。実証時の紙面形態も出典として保持する。 | [未評価](../assurance/assessments/AS-R88.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R89 実証開始前の練習環境](../catalog/specifications/SPEC-R89.yaml) | 対象利用者が開始前に練習環境へ到達でき、架空データで役割別の操作を体験できるか確認する。 | [未評価](../assurance/assessments/AS-R89.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R90 熟知した管理者によるデモ実演](../catalog/specifications/SPEC-R90.yaml) | 役割別の操作を説明できる管理者、実演内容、対象者、開始前の実施記録を確認する。 | [未評価](../assurance/assessments/AS-R90.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R91 いつでも参照できるデモ動画](../catalog/specifications/SPEC-R91.yaml) | 対象利用者が必要な時に対象版の実演動画へ到達・再生でき、開始前に公開されているか確認する。 | [未評価](../assurance/assessments/AS-R91.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
-| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R92 管理者同席での利用者の操作訓練](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [未評価](../assurance/assessments/AS-R92.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R78 簡潔で分かりやすい画面](../catalog/specifications/SPEC-R78.yaml) | 救急隊の登録と医療機関の回答・確定について、目的に不要な表示と迷う箇所を利用者が指摘できる形で確認する。 | [保留](../assurance/assessments/AS-R78.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R79 フォントと文字サイズの視認性](../catalog/specifications/SPEC-R79.yaml) | 対象端末・表示条件・利用者を決め、入力欄・一覧・操作案内・エラーの文字を識別できるか確認する。 | [保留](../assurance/assessments/AS-R79.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R80 利用者による画面と文字の大きさの変更](../catalog/specifications/SPEC-R80.yaml) | 対象端末の利用可能な拡大方法を明示し、利用者が変更でき、変更後も必要な情報・操作へ到達できるか確認する。 | [保留](../assurance/assessments/AS-R80.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R81 不要な手順の排除と少ない操作](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [保留](../assurance/assessments/AS-R81.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R82 指示・説明・メニューの正確で分かりやすい用語](../catalog/specifications/SPEC-R82.yaml) | 利用者が受入可否の回答と電話合意後の確定の意味・タイミングを区別し、表示用語を正しく説明できるか確認する。 | [保留](../assurance/assessments/AS-R82.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R83 文字とボタンによる留意点・重要度の伝達](../catalog/specifications/SPEC-R83.yaml) | 留意点・重要操作を先に列挙し、対象画面の文字・ボタンの色とサイズが利用者の認識に結び付くか確認する。 | [保留](../assurance/assessments/AS-R83.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R84 誤操作を防ぐ配置・デザイン・タイミング案内](../catalog/specifications/SPEC-R84.yaml) | 回答と確定の違いを利用者が見分け、電話合意の前後で意図した操作を選べるか確認する。 | [保留](../assurance/assessments/AS-R84.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R85 問題のある入力箇所の強調と修正案内](../catalog/specifications/SPEC-R85.yaml) | 必須未入力と形式不正の入力で、問題項目・修正方法を特定でき、修正後に処理を再開できるか確認する。 | [保留](../assurance/assessments/AS-R85.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R86 重要な処理の前の注意喚起](../catalog/specifications/SPEC-R86.yaml) | 重要な処理の対象を合意し、処理が確定する前に注意喚起へ到達し、内容を理解できるか確認する。 | [保留](../assurance/assessments/AS-R86.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R87 問題解決に役立つエラーメッセージ](../catalog/specifications/SPEC-R87.yaml) | 入力不備・画面遷移失敗等の想定条件を決め、メッセージから次の対応を選び、復帰又は代替手段へ移れるか確認する。 | [保留](../assurance/assessments/AS-R87.yaml)　[GAP-21](../assurance/gaps/GAP-21.yaml) | 依頼者・代表利用者・画面設計担当　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R88 迷ったときに参照できるガイド・操作説明](../catalog/specifications/SPEC-R88.yaml) | 役割別に必要な手順・注意・困ったときの対応へ到達でき、対象版の操作と説明が一致するか確認する。実証時の紙面形態も出典として保持する。 | [保留](../assurance/assessments/AS-R88.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R89 実証開始前の練習環境](../catalog/specifications/SPEC-R89.yaml) | 対象利用者が開始前に練習環境へ到達でき、架空データで役割別の操作を体験できるか確認する。 | [保留](../assurance/assessments/AS-R89.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R90 熟知した管理者によるデモ実演](../catalog/specifications/SPEC-R90.yaml) | 役割別の操作を説明できる管理者、実演内容、対象者、開始前の実施記録を確認する。 | [保留](../assurance/assessments/AS-R90.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R91 いつでも参照できるデモ動画](../catalog/specifications/SPEC-R91.yaml) | 対象利用者が必要な時に対象版の実演動画へ到達・再生でき、開始前に公開されているか確認する。 | [保留](../assurance/assessments/AS-R91.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |
+| [SPEC-N01](../catalog/specifications/SPEC-N01.yaml) | [SPEC-R92 管理者同席での利用者の操作訓練](../catalog/specifications/SPEC-R92.yaml) | 管理者同席のもと対象利用者自身が操作し、疑問を確認できる訓練を開始前に実施したか確認する。 | [保留](../assurance/assessments/AS-R92.yaml)　[GAP-22](../assurance/gaps/GAP-22.yaml) | 依頼者・導入担当・操作を熟知した管理者　具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。 |

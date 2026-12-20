@@ -245,3 +245,20 @@ constraints:
       path: id
   level: error
   message: 差異の対象となる末端仕様は評価からも同じ差異を参照してください。
+- id: assessment-baseline
+  level: error
+  message: 評価の資料基準は基準版として分類した判断を指定してください。
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: baseline
+  - node:
+      entity: decision
+      bind: d
+  check:
+  - eq:
+    - of: d
+      path: reviewArea
+    - baseline

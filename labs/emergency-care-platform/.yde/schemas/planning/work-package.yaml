@@ -342,3 +342,54 @@ constraints:
     - confirmed
   level: error
   message: 4基準すべての適用版と範囲を確定するまで作業は完了にできません。
+- id: assessment-scope
+  level: error
+  message: 全対象の評価を完了にするときは、関連する判断に基準版DEC-01を含めてください。
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  where:
+  - of: w
+    path: id
+    equals: WP-50-03
+  - of: w
+    path: status
+    equals: done
+  check:
+  - includes:
+    - of: w
+      path: references
+    - DEC-01
+- id: assessment-readiness
+  level: error
+  message: 全対象の評価を完了にする前に、未評価の仕様を判定するか、理由と次の確認を付けて保留にしてください。
+  match:
+  - node:
+      entity: work-package
+      bind: w
+  - edge:
+      via: references
+  - node:
+      entity: decision
+      bind: d
+  - edge:
+      via: baseline
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  where:
+  - of: w
+    path: id
+    equals: WP-50-03
+  - of: w
+    path: status
+    equals: done
+  - of: d
+    path: id
+    equals: DEC-01
+  - of: a
+    path: result
+    equals: unassessed
+  expect: absent

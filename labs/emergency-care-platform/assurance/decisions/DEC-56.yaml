@@ -1,0 +1,17 @@
+id: DEC-56
+title: 役割別の課題と用語
+status: proposed
+question: どこからどこまでを一つの課題とし、表示・操作・用語の迷いをどう判断するか。
+proposal: 登録、回答、電話合意後の確定を分ける。操作回数に加え、不要な反復と業務上必要な確認を記録する。
+reason: 役割や課題の区切りにより手順数と用語の受け止め方が変わる。
+owner: 救急隊・医療機関の代表利用者と業務設計担当
+sources:
+- FR-UX-78
+- FR-UX-81
+- FR-UX-82
+reviewArea: usability
+targets:
+- SPEC-R78
+- SPEC-R81
+- SPEC-R82
+nextAction: 役割と課題の開始・終了点を決め、操作記録と利用者による用語の説明を比較する。

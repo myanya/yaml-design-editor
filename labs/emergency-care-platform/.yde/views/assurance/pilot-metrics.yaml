@@ -1,12 +1,32 @@
 id: pilot-metrics
-name: 評価対象の末端仕様の指標（暫定基準版）
-description: 母数はDEC-01を基準とする代表仕様のみ。未評価・部分充足・保留を分母から除外しない。原行の未分解が残るため全資料の一致率ではない。
+name: 基準版の対応・確認・適合率
+description: 対象外を除く末端仕様が分母。未評価・保留・未充足を含む。モデル参照、実行記録を伴う確認、充足を区別し、率は小数第3位を四捨五入。分母0は未算定。
 rows:
   idPattern: DEC-01
   schemaIds:
   - decision
 columns:
-- label: 評価対象の代表仕様数
+- label: 対象仕様数
+  value: &id003
+    count:
+      all:
+        match:
+        - node:
+            entity: decision
+            bind: b
+        - edge:
+            via: baseline
+            dir: in
+        - &id001
+          node:
+            entity: assessment
+            bind: a
+        of: a
+        where:
+        - of: a
+          path: result
+          notEquals: out-of-scope
+- label: モデル対応件数
   value: &id002
     count:
       all:
@@ -17,53 +37,30 @@ columns:
         - edge:
             via: baseline
             dir: in
-        - node:
-            entity: assessment
-            bind: a
-        of: a
-- label: 対応記載件数
-  value:
-    count:
-      all:
-        match:
-        - node:
-            entity: decision
-            bind: b
-        - edge:
-            via: baseline
-            dir: in
-        - node:
-            entity: assessment
-            bind: a
+        - *id001
         of: a
         where:
-        - &id001
-          of: a
+        - of: a
+          path: result
+          notEquals: out-of-scope
+        - of: a
           path: model[0]
           exists: true
-- label: 対応記載率（%）
+- label: モデル対応率（%）
   value:
-    multiply:
-    - 100
-    - divide:
-      - count:
-          all:
-            match:
-            - node:
-                entity: decision
-                bind: b
-            - edge:
-                via: baseline
-                dir: in
-            - node:
-                entity: assessment
-                bind: a
-            of: a
-            where:
-            - *id001
-      - *id002
-- label: 検証実行件数
-  value:
+    first:
+    - extract:
+      - add:
+        - divide:
+          - multiply:
+            - *id002
+            - 100
+          - *id003
+        - 0.005
+      - ^(\d+(?:\.\d{1,2})?)
+    - 未算定
+- label: 確認実施件数
+  value: &id004
     count:
       all:
         match:
@@ -73,38 +70,33 @@ columns:
         - edge:
             via: baseline
             dir: in
-        - node:
-            entity: assessment
-            bind: a
+        - *id001
         of: a
         where:
-        - &id003
-          of: a
+        - of: a
+          path: result
+          notEquals: out-of-scope
+        - of: a
           path: executed
           equals: true
-- label: 検証実行率（%）
+        - of: a
+          path: evidence[0]
+          exists: true
+- label: 確認実施率（%）
   value:
-    multiply:
-    - 100
-    - divide:
-      - count:
-          all:
-            match:
-            - node:
-                entity: decision
-                bind: b
-            - edge:
-                via: baseline
-                dir: in
-            - node:
-                entity: assessment
-                bind: a
-            of: a
-            where:
-            - *id003
-      - *id002
+    first:
+    - extract:
+      - add:
+        - divide:
+          - multiply:
+            - *id004
+            - 100
+          - *id003
+        - 0.005
+      - ^(\d+(?:\.\d{1,2})?)
+    - 未算定
 - label: 充足件数
-  value:
+  value: &id005
     count:
       all:
         match:
@@ -114,33 +106,31 @@ columns:
         - edge:
             via: baseline
             dir: in
-        - node:
-            entity: assessment
-            bind: a
+        - *id001
         of: a
         where:
-        - &id004
-          of: a
+        - of: a
+          path: result
+          notEquals: out-of-scope
+        - of: a
           path: result
           equals: fulfilled
-- label: 充足率（%）
+        - of: a
+          path: executed
+          equals: true
+        - of: a
+          path: evidence[0]
+          exists: true
+- label: 適合率（%）
   value:
-    multiply:
-    - 100
-    - divide:
-      - count:
-          all:
-            match:
-            - node:
-                entity: decision
-                bind: b
-            - edge:
-                via: baseline
-                dir: in
-            - node:
-                entity: assessment
-                bind: a
-            of: a
-            where:
-            - *id004
-      - *id002
+    first:
+    - extract:
+      - add:
+        - divide:
+          - multiply:
+            - *id005
+            - 100
+          - *id003
+        - 0.005
+      - ^(\d+(?:\.\d{1,2})?)
+    - 未算定

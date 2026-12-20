@@ -1,5 +1,5 @@
 id: conformance-summary
-name: 代表仕様の適合判定内訳（全仕様の一致度ではない）
+name: 基準版ごとの末端仕様の判定内訳
 kind: matrix
 rows:
   value:

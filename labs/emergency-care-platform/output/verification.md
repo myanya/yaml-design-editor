@@ -10,7 +10,8 @@
 |---|---:|---|
 | TEST-ACCESS-CONTRACTS ログイン・再設定・ポリシーの画面条件 | 12 | 12手順で既存認証仕様・入口/公開画面・未実施計画を逆引きし、段階と参照の矛盾を拒否する。実認証・再設定メール・セッション失効や公開画面の動作を実行した証跡ではない。 |
 | TEST-ACTION-CONTRACTS 回答・確定・取り下げ画面と実行ボタンの対応 | 9 | 9手順で確認画面・実行ボタン・共通の戻り/エラーの逆引きと再生成を確認し、閲覧への誤参照・表記判断の欠落・未知状態を拒否する。実画面やボタン文言の採用判断の証跡ではない。 |
-| TEST-BASELINE-REVIEW 基準版と保留条件の確認 | 12 | 提案と判定を分け、保留12件と5親仕様の43件を確認先へつなぐ。適用合意や業務実行の代替にしない。 |
+| TEST-ASSESSMENT 全対象の適合判定と人による確認の保留 | 14 | 評価原本と判断の照合を検証する。利用者の課題や導入施策の実施結果は記録しない。 |
+| TEST-BASELINE-REVIEW 基準版と保留条件の確認 | 12 | 提案と判定を分け、保留27件と5親仕様の43件を確認先へつなぐ。適用合意や業務実行の代替にしない。 |
 | TEST-BUSINESS 業務操作・入力・通知・マスタの検証 | 97 | 旧verify.pyの96回のCLIと期待値を移行。架空データで模擬記録を検証し、実際の通知やアクセス制御は検証しない。 |
 | TEST-BUSINESS-CONTEXT 別紙1の列転記と業務説明の対応・判断待ち | 23 | 57業務行、54説明の受入条件への対応、1説明の一部対応・解釈待ち、電話2行の保持を検査する。新規2仕様は未充足1・保留1の未実行。構造検査は意味的網羅や仕様の充足の証明ではない。 |
 | TEST-DASHBOARD 業務ダッシュボードの操作対象と状態更新 | 21 | ダッシュボードの各区画が既存操作の受け手を返すことと、同じ操作経路を適用した後の対象行を確認する。画面クリックの確認記録は別に残す。 |
@@ -47,12 +48,26 @@
 | [CHECK-AC-001 確定の実行ボタンから代替操作・確認計画・確認画面へ逆引き](../assurance/tests/suites/action-contracts.yaml) | view | 1 | — | — |
 | [CHECK-AC-002 取り下げの表記保留から対応操作と未実施計画を辿る](../assurance/tests/suites/action-contracts.yaml) | view | 1 | — | — |
 | [CHECK-AC-003 共通の前画面への戻りを個別の業務操作と区別して追跡](../assurance/tests/suites/action-contracts.yaml) | view | 1 | — | — |
-| [CHECK-AC-004 共通エラーは既存の未評価仕様と確認計画へ接続する](../assurance/tests/suites/action-contracts.yaml) | view | 1 | — | — |
+| [CHECK-AC-004 共通エラーを保留中の仕様と確認計画へ接続する](../assurance/tests/suites/action-contracts.yaml) | view | 1 | — | — |
 | [CHECK-AC-005 原文・判断待ち・業務操作を混同せずYAMLから一覧を生成](../assurance/tests/suites/action-contracts.yaml) | report | 6 | — | — |
 | [CHECK-AC-006 閲覧を実行ボタンの業務操作として指定する誤りを拒否](../assurance/tests/suites/action-contracts.yaml) | validate | 1 | — | — |
 | [CHECK-AC-007 原文の表記判断への参照漏れを拒否](../assurance/tests/suites/action-contracts.yaml) | validate | 1 | — | — |
 | [CHECK-AC-008 定義していない表記判断状態を拒否](../assurance/tests/suites/action-contracts.yaml) | validate | 1 | — | — |
 | [CHECK-AC-009 負例を復元して画面と業務操作の整合を確認](../assurance/tests/suites/action-contracts.yaml) | validate | 2 | — | — |
+| [CHECK-AR-001 保留を分母に含め、部分充足は適合の分子に含めない](../assurance/tests/suites/assessment-review.yaml) | view | 2 | — | — |
+| [CHECK-AR-002 種別×判定の全セルと対象156件を照合](../assurance/tests/suites/assessment-review.yaml) | view | 1 | — | — |
+| [CHECK-AR-003 保留15件で理由・判断・実施計画と評価が同じ仕様を向く](../assurance/tests/suites/assessment-review.yaml) | view | 4 | — | — |
+| [CHECK-AR-004 仕様・業務モデル・差異から内訳と保留計画へ進める](../assurance/tests/suites/assessment-review.yaml) | view | 7 | — | — |
+| [CHECK-AR-005 判定と種別の集計を同じ原本から再生成](../assurance/tests/suites/assessment-review.yaml) | report | 1 | — | — |
+| [CHECK-AR-006 未評価を残したまま全件点検の完了を維持できない](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-007 点検を再開した状態では未評価を保持できる](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-008 完了判定の基準版参照を消す誤りを検出](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-009 判断を記録済みに変えて次の確認だけ外す誤りを検出](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-010 同じ差異の別の仕様へ計画を付け替える誤りを検出](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-011 基準版の代わりに対象外の判断を参照する誤りを検出](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-012 未実施計画だけで充足に変更する誤りを検出](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-013 対象仕様・計画・判断と作業状態を復元](../assurance/tests/suites/assessment-review.yaml) | validate | 2 | — | — |
+| [CHECK-AR-014 モデル対応と確認実施の差を具体的な受入条件に結ぶ](../assurance/tests/suites/assessment-review.yaml) | view | 1 | — | — |
 | [CHECK-AU-001 既存認証仕様に画面と確認計画を結び、台帳保守と混同しない](../assurance/tests/suites/access-contracts.yaml) | view | 1 | — | — |
 | [CHECK-AU-002 状態別の入口とホームを既存の代替一覧へ対応づける](../assurance/tests/suites/access-contracts.yaml) | view | 1 | — | — |
 | [CHECK-AU-003 再設定メールと新パスワードに架空の実行操作を割り当てない](../assurance/tests/suites/access-contracts.yaml) | view | 1 | — | — |
@@ -185,11 +200,11 @@
 | [CHECK-BC-021 解釈待ちの次の確認を削除する誤りを拒否](../assurance/tests/suites/business-context.yaml) | validate | 2 | — | — |
 | [CHECK-BC-022 負例を復元して監査ダッシュボードの新しい区画を解決](../assurance/tests/suites/business-context.yaml) | view | 2 | — | — |
 | [CHECK-BC-023 新規仕様からL3説明と未実施計画へ逆引き](../assurance/tests/suites/business-context.yaml) | view | 1 | — | — |
-| [CHECK-BR-001 基準の点検対象18件と原本の判断状態](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
-| [CHECK-BR-002 保留12件それぞれに判断記録と未実行の評価がある](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
-| [CHECK-BR-003 判断と末端仕様の40組を過不足なく保持](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
-| [CHECK-BR-004 5親仕様の43件を確認先へ結び、保留・未実施・未評価を区別](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
-| [CHECK-BR-005 基準版から保留・外部基準・確認先・影響の6区画を解決](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-001 判断の対象23件と記録の状態](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-002 保留27件の判断記録と未実行の評価を照合](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-003 判断と末端仕様の55組を過不足なく保持](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-004 非機能などの5親仕様の43件で保留と未充足を区別](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
+| [CHECK-BR-005 基準版から保留・外部基準・確認先・影響の7区画を解決](../assurance/tests/suites/baseline-review.yaml) | view | 1 | — | — |
 | [CHECK-BR-006 判断一覧を再生成し、保留・基準・記録と非機能の行数を確認](../assurance/tests/suites/baseline-review.yaml) | report | 1 | — | — |
 | [CHECK-BR-007 保管期限と非表示を取り違え、保留中の保管期限が判断から漏れる誤りを検出](../assurance/tests/suites/baseline-review.yaml) | validate | 2 | — | — |
 | [CHECK-BR-008 評価対象外の親を試験条件の対象にする誤りを検出](../assurance/tests/suites/baseline-review.yaml) | validate | 2 | — | — |
@@ -491,7 +506,7 @@
 | [CHECK-RP-005 準備工程16項目を現在の実施済みから分ける](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
 | [CHECK-RP-006 過去の開始判定15項目とチェック9行の〇・備考を保持](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
 | [CHECK-RP-007 現行3項目の5対応に一覧の代替モデルの判定を反映](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
-| [CHECK-RP-008 原事業の訓練・開始判定の比較先は未評価・未実行](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
+| [CHECK-RP-008 原事業の訓練・開始判定の比較先を保留・未実行とする](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
 | [CHECK-RP-009 プリセット仕様から異なる章の現行条件と比較を逆引き](../assurance/tests/suites/report-preparation.yaml) | view | 1 | — | — |
 | [CHECK-RP-010 新ダッシュボードの7区画を解決](../assurance/tests/suites/report-preparation.yaml) | view | 2 | — | — |
 | [CHECK-RP-011 YAMLから一覧を再生成して保存済み結果と比較](../assurance/tests/suites/report-preparation.yaml) | report | 1 | — | — |
@@ -638,9 +653,9 @@
 | [CHECK-TM-037 負例の復元後の検証](../assurance/tests/suites/time-control.yaml) | validate | 2 | — | — |
 | [CHECK-WE-001 具体作業と見積の参照・境界](../assurance/tests/suites/work-estimates.yaml) | validate | 3 | — | — |
 | [CHECK-WE-002 重複計上しない8行の見積と完了した作業の残量0](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
-| [CHECK-WE-003 当面3目標24〜44時間・次段階3〜5時間・検証待ち12〜18時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
+| [CHECK-WE-003 当面3目標16〜30時間・次段階3〜5時間・検証待ち12〜18時間を分離](../assurance/tests/suites/work-estimates.yaml) | view | 1 | — | — |
 | [CHECK-WE-004 進捗ダッシュボードから見積と前提へ辿れる](../assurance/tests/suites/work-estimates.yaml) | view | 2 | — | — |
-| [CHECK-WE-005 見積YAMLから同じMarkdownを再生成](../assurance/tests/suites/work-estimates.yaml) | report | 8 | — | — |
+| [CHECK-WE-005 見積YAMLから同じMarkdownを再生成](../assurance/tests/suites/work-estimates.yaml) | report | 9 | — | — |
 | [CHECK-WE-006 上限下限の逆転を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |
 | [CHECK-WE-007 完了した具体作業への残量を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |
 | [CHECK-WE-008 工程への工数割当を検出](../assurance/tests/suites/work-estimates.yaml) | validate | 2 | — | — |

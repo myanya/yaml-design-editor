@@ -2,10 +2,10 @@ id: AS-R78
 title: 簡潔で分かりやすい画面
 specification: SPEC-R78
 baseline: DEC-01
-result: unassessed
+result: withheld
 executed: false
 model: []
 evidence: []
 gaps:
 - GAP-21
-rationale: 確認計画REVIEW-78を作成したが、利用者・端末での確認又は導入施策の実施証跡は未取得。台帳の構造検証と原資料の読解を、この要求の評価・実行済みとは扱わない。
+rationale: 救急隊の登録と病院の回答・確定で、利用者が迷った箇所や不要と感じた情報の記録がない。

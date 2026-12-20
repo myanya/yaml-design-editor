@@ -74,6 +74,10 @@ root:
       label: 情報保護
     - value: standard
       label: 外部基準
+    - value: usability
+      label: 画面の使いやすさ
+    - value: adoption
+      label: 導入支援
   - key: targets
     label: 影響を確認する末端仕様
     type: array
@@ -234,10 +238,22 @@ constraints:
       entity: decision
       bind: d
   level: error
-  message: 保留の仕様には判断記録の対象仕様からの参照が必要です。
+  message: 保留の仕様には判断記録の対象仕様からの参照と分類・根拠・確認先・次の確認が必要です。
   where:
   - of: a
     path: result
     equals: withheld
+  - of: d
+    path: owner
+    empty: false
+  - of: d
+    path: nextAction
+    empty: false
+  - of: d
+    path: reviewArea
+    empty: false
+  - of: d
+    path: sources
+    empty: false
   count:
     min: 1

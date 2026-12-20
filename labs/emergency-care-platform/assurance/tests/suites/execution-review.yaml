@@ -31,8 +31,8 @@ steps:
       充足: '18'
       部分充足: '24'
       未充足: '87'
-      保留: '12'
-      未評価: '15'
+      保留: '27'
+      未評価: '0'
       対象外: '0'
 - id: CHECK-EX-002
   title: 末端仕様ごとに1行で評価へ辿れる
@@ -243,6 +243,9 @@ steps:
   prepare:
   - file: assurance/assessments/AS-R78.yaml
     ops:
+    - op: set
+      path: result
+      value: unassessed
     - op: set
       path: gaps
       value: []

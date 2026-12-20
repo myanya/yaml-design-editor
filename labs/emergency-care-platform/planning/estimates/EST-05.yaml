@@ -4,11 +4,11 @@ order: 5
 workPackage: WP-50-03
 covers: []
 scope: current
-asOf: '2026-12-14'
+asOf: '2026-12-20'
 initialLow: 8
 initialHigh: 14
-remainingLow: 8
-remainingHigh: 14
-basis: 現行156評価と84未実施計画を点検。未評価15件を放置せず確認先・理由・次の担当を決め、追加分を評価台帳へ反映。
+remainingLow: 0
+remainingHigh: 0
+basis: 全156件を点検。15件の保留理由・確認先・手順を整理し、全27保留と判断記録の対応、実行・適合率を確認。版変更時の再評価はEST-06。
 uncertainty: 全84件の実端末・現場・運用確認の実施ではない。実施必須とする対象を増やす場合は再見積もり。
 baseline: EST-BASE

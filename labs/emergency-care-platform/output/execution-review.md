@@ -8,7 +8,37 @@
 
 | 充足 | 部分充足 | 未充足 | 保留 | 未評価 | 対象外 |
 |---:|---:|---:|---:|---:|---:|
-| 18 | 24 | 87 | 12 | 15 | 0 |
+| 18 | 24 | 87 | 27 | 0 | 0 |
+
+## 一致度の読み方
+
+対象外を除く **156件** に対する割合です。保留・未評価も分母に残し、率は小数第3位を四捨五入します。分母が0件の場合は未算定です。
+
+| 指標 | 件数 | 割合（%） | 数える条件 |
+|---|---:|---:|---|
+| モデル対応 | 45 | 28.85 | 評価からモデル定義を参照できる |
+| 確認実施 | 42 | 26.92 | 実行済みで証跡がある |
+| 適合 | 18 | 11.54 | 確認実施のうち原仕様を充足したもの |
+
+部分充足に点数を付けません。未実施の確認計画は確認実施件数に含めません。上の指標は記録された判定の集計です。変更後の原本を評価するときは[版照合と再検証の手順](../assurance/VERIFICATION.md)を確認してください。
+
+### モデル対応のうち未実行の仕様
+
+- [SPEC-R29](../assurance/assessments/AS-R29.yaml)　登録時に送信先と通知内容を模擬記録する。医療機関の端末へのSMS配信と受信は未確認。
+- [SPEC-R32](../assurance/assessments/AS-R32.yaml)　確定・取り下げで他院向けの通知を模擬記録する。実際のSMS受信とサイトのヘッダーからの参照は未確認。
+- [SPEC-R38](../assurance/assessments/AS-R38.yaml)　生年月日を日付で保持する。和暦・西暦の入力を切り替え、同じ日付に変換されることを確認する画面は未実装。
+
+## 仕様種別ごとの判定
+
+| 種別 | 充足 | 部分充足 | 未充足 | 保留 | 未評価 | 対象外 |
+|---|---:|---:|---:|---:|---:|---:|
+| 情報保護 | 0 | 1 | 16 | 6 | 0 | 0 |
+| 業務 | 0 | 0 | 4 | 2 | 0 | 0 |
+| 機能 | 18 | 21 | 11 | 1 | 0 | 0 |
+| 画面 | 0 | 2 | 46 | 1 | 0 | 0 |
+| 非機能 | 0 | 0 | 10 | 17 | 0 | 0 |
+
+保留の理由と次の確認は[基準版と保留条件](baseline-review.md)から、画面と導入支援の手順は[確認計画](baseline-review.md#画面導入支援の保留と確認計画)から辿れます。
 
 ## 登録と病院別の閲覧で確認した範囲
 
@@ -161,21 +191,21 @@
 | [SPEC-R75 患者情報の取扱いに関する問合せ窓口](../catalog/specifications/SPEC-R75.yaml) | [FR-PR-75](../catalog/fragments/FR-PR-75.yaml) | [未充足](../assurance/assessments/AS-R75.yaml) | | [GAP-20](#GAP-20) |
 | [SPEC-R76 利用目的に反しない合理的なポリシー改定](../catalog/specifications/SPEC-R76.yaml) | [FR-PR-76](../catalog/fragments/FR-PR-76.yaml) | [保留](../assurance/assessments/AS-R76.yaml) | | [GAP-20](#GAP-20) |
 | [SPEC-R77 重要なポリシー変更の1週間前までの告知](../catalog/specifications/SPEC-R77.yaml) | [FR-PR-77](../catalog/fragments/FR-PR-77.yaml) | [未充足](../assurance/assessments/AS-R77.yaml) | | [GAP-20](#GAP-20) |
-| [SPEC-R78 簡潔で分かりやすい画面](../catalog/specifications/SPEC-R78.yaml) | [FR-UX-78](../catalog/fragments/FR-UX-78.yaml) | [未評価](../assurance/assessments/AS-R78.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R79 フォントと文字サイズの視認性](../catalog/specifications/SPEC-R79.yaml) | [FR-UX-79](../catalog/fragments/FR-UX-79.yaml) | [未評価](../assurance/assessments/AS-R79.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R80 利用者による画面と文字の大きさの変更](../catalog/specifications/SPEC-R80.yaml) | [FR-UX-80](../catalog/fragments/FR-UX-80.yaml) | [未評価](../assurance/assessments/AS-R80.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R81 不要な手順の排除と少ない操作](../catalog/specifications/SPEC-R81.yaml) | [FR-UX-81](../catalog/fragments/FR-UX-81.yaml) | [未評価](../assurance/assessments/AS-R81.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R82 指示・説明・メニューの正確で分かりやすい用語](../catalog/specifications/SPEC-R82.yaml) | [FR-UX-82](../catalog/fragments/FR-UX-82.yaml) | [未評価](../assurance/assessments/AS-R82.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R83 文字とボタンによる留意点・重要度の伝達](../catalog/specifications/SPEC-R83.yaml) | [FR-UX-83](../catalog/fragments/FR-UX-83.yaml) | [未評価](../assurance/assessments/AS-R83.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R84 誤操作を防ぐ配置・デザイン・タイミング案内](../catalog/specifications/SPEC-R84.yaml) | [FR-UX-84](../catalog/fragments/FR-UX-84.yaml) | [未評価](../assurance/assessments/AS-R84.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R85 問題のある入力箇所の強調と修正案内](../catalog/specifications/SPEC-R85.yaml) | [FR-UX-85](../catalog/fragments/FR-UX-85.yaml) | [未評価](../assurance/assessments/AS-R85.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R86 重要な処理の前の注意喚起](../catalog/specifications/SPEC-R86.yaml) | [FR-UX-86](../catalog/fragments/FR-UX-86.yaml) | [未評価](../assurance/assessments/AS-R86.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R87 問題解決に役立つエラーメッセージ](../catalog/specifications/SPEC-R87.yaml) | [FR-UX-87](../catalog/fragments/FR-UX-87.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) | [未評価](../assurance/assessments/AS-R87.yaml) | | [GAP-21](#GAP-21) |
-| [SPEC-R88 迷ったときに参照できるガイド・操作説明](../catalog/specifications/SPEC-R88.yaml) | [FR-UX-88](../catalog/fragments/FR-UX-88.yaml) | [未評価](../assurance/assessments/AS-R88.yaml) | | [GAP-22](#GAP-22) |
-| [SPEC-R89 実証開始前の練習環境](../catalog/specifications/SPEC-R89.yaml) | [FR-UX-89](../catalog/fragments/FR-UX-89.yaml) | [未評価](../assurance/assessments/AS-R89.yaml) | | [GAP-22](#GAP-22) |
-| [SPEC-R90 熟知した管理者によるデモ実演](../catalog/specifications/SPEC-R90.yaml) | [FR-UX-90](../catalog/fragments/FR-UX-90.yaml) | [未評価](../assurance/assessments/AS-R90.yaml) | | [GAP-22](#GAP-22) |
-| [SPEC-R91 いつでも参照できるデモ動画](../catalog/specifications/SPEC-R91.yaml) | [FR-UX-91](../catalog/fragments/FR-UX-91.yaml) | [未評価](../assurance/assessments/AS-R91.yaml) | | [GAP-22](#GAP-22) |
-| [SPEC-R92 管理者同席での利用者の操作訓練](../catalog/specifications/SPEC-R92.yaml) | [FR-UX-92](../catalog/fragments/FR-UX-92.yaml) | [未評価](../assurance/assessments/AS-R92.yaml) | | [GAP-22](#GAP-22) |
+| [SPEC-R78 簡潔で分かりやすい画面](../catalog/specifications/SPEC-R78.yaml) | [FR-UX-78](../catalog/fragments/FR-UX-78.yaml) | [保留](../assurance/assessments/AS-R78.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R79 フォントと文字サイズの視認性](../catalog/specifications/SPEC-R79.yaml) | [FR-UX-79](../catalog/fragments/FR-UX-79.yaml) | [保留](../assurance/assessments/AS-R79.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R80 利用者による画面と文字の大きさの変更](../catalog/specifications/SPEC-R80.yaml) | [FR-UX-80](../catalog/fragments/FR-UX-80.yaml) | [保留](../assurance/assessments/AS-R80.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R81 不要な手順の排除と少ない操作](../catalog/specifications/SPEC-R81.yaml) | [FR-UX-81](../catalog/fragments/FR-UX-81.yaml) | [保留](../assurance/assessments/AS-R81.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R82 指示・説明・メニューの正確で分かりやすい用語](../catalog/specifications/SPEC-R82.yaml) | [FR-UX-82](../catalog/fragments/FR-UX-82.yaml) | [保留](../assurance/assessments/AS-R82.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R83 文字とボタンによる留意点・重要度の伝達](../catalog/specifications/SPEC-R83.yaml) | [FR-UX-83](../catalog/fragments/FR-UX-83.yaml) | [保留](../assurance/assessments/AS-R83.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R84 誤操作を防ぐ配置・デザイン・タイミング案内](../catalog/specifications/SPEC-R84.yaml) | [FR-UX-84](../catalog/fragments/FR-UX-84.yaml) | [保留](../assurance/assessments/AS-R84.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R85 問題のある入力箇所の強調と修正案内](../catalog/specifications/SPEC-R85.yaml) | [FR-UX-85](../catalog/fragments/FR-UX-85.yaml) | [保留](../assurance/assessments/AS-R85.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R86 重要な処理の前の注意喚起](../catalog/specifications/SPEC-R86.yaml) | [FR-UX-86](../catalog/fragments/FR-UX-86.yaml) | [保留](../assurance/assessments/AS-R86.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R87 問題解決に役立つエラーメッセージ](../catalog/specifications/SPEC-R87.yaml) | [FR-UX-87](../catalog/fragments/FR-UX-87.yaml) [FR-SCREEN-ACTIONS](../catalog/fragments/FR-SCREEN-ACTIONS.yaml) [FR-GUIDE-RECOVERY](../catalog/fragments/FR-GUIDE-RECOVERY.yaml) | [保留](../assurance/assessments/AS-R87.yaml) | | [GAP-21](#GAP-21) |
+| [SPEC-R88 迷ったときに参照できるガイド・操作説明](../catalog/specifications/SPEC-R88.yaml) | [FR-UX-88](../catalog/fragments/FR-UX-88.yaml) | [保留](../assurance/assessments/AS-R88.yaml) | | [GAP-22](#GAP-22) |
+| [SPEC-R89 実証開始前の練習環境](../catalog/specifications/SPEC-R89.yaml) | [FR-UX-89](../catalog/fragments/FR-UX-89.yaml) | [保留](../assurance/assessments/AS-R89.yaml) | | [GAP-22](#GAP-22) |
+| [SPEC-R90 熟知した管理者によるデモ実演](../catalog/specifications/SPEC-R90.yaml) | [FR-UX-90](../catalog/fragments/FR-UX-90.yaml) | [保留](../assurance/assessments/AS-R90.yaml) | | [GAP-22](#GAP-22) |
+| [SPEC-R91 いつでも参照できるデモ動画](../catalog/specifications/SPEC-R91.yaml) | [FR-UX-91](../catalog/fragments/FR-UX-91.yaml) | [保留](../assurance/assessments/AS-R91.yaml) | | [GAP-22](#GAP-22) |
+| [SPEC-R92 管理者同席での利用者の操作訓練](../catalog/specifications/SPEC-R92.yaml) | [FR-UX-92](../catalog/fragments/FR-UX-92.yaml) | [保留](../assurance/assessments/AS-R92.yaml) | | [GAP-22](#GAP-22) |
 | [SPEC-R93 写真アプリからの画像選択](../catalog/specifications/SPEC-R93.yaml) | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml) [FR-FIELD-INPUT](../catalog/fragments/FR-FIELD-INPUT.yaml) [FR-FIELD-GUIDE](../catalog/fragments/FR-FIELD-GUIDE.yaml) | [未充足](../assurance/assessments/AS-R93.yaml) | | [GAP-03](#GAP-03) |
 | [SPEC-R94 入力画面からのカメラ起動と撮影](../catalog/specifications/SPEC-R94.yaml) | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml) [FR-FIELD-INPUT](../catalog/fragments/FR-FIELD-INPUT.yaml) [FR-FIELD-GUIDE](../catalog/fragments/FR-FIELD-GUIDE.yaml) | [未充足](../assurance/assessments/AS-R94.yaml) | | [GAP-03](#GAP-03) |
 | [SPEC-R95 アップロード候補のサムネイル表示](../catalog/specifications/SPEC-R95.yaml) | [FR-F-1-1-2-3](../catalog/fragments/FR-F-1-1-2-3.yaml) [FR-FIELD-INPUT](../catalog/fragments/FR-FIELD-INPUT.yaml) [FR-FIELD-GUIDE](../catalog/fragments/FR-FIELD-GUIDE.yaml) | [未充足](../assurance/assessments/AS-R95.yaml) | | [GAP-03](#GAP-03) |

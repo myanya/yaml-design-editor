@@ -15,13 +15,13 @@ acceptance:
 - 対象仕様を全件評価するか、理由・次の確認・担当がある保留へ処置している。
 - 部分充足・不充足・保留・未評価が分母と内訳に残る。
 - 集計から現在の版に対応した個別証跡へ辿れる。
-notes: 親の原機能行と末端仕様を二重集計しない。実認証・QR生成読取の差異を残す。全仕様への展開とYDE上の証跡鮮度管理は未完了。
+notes: 親の原機能行と末端仕様は区別する。実認証・QR読取などは未接続。全件の判定整理を終え、証跡鮮度と再評価はWP-50-04で扱う。
 kind: phase
 parent: WP-G3
 order: 50
 breakdown: provisional
-summary: 156末端仕様のうち42件を実行。出動場所・通知先外の閲覧・自院確定の表示は部分充足。操作・閲覧と仕様の255組、差異と仕様の174組を管理。保留12件の確認先を整理。未評価15件が残り、人による確認計画84件は未実施。
-nextAction: WP-50-03で未評価15件の確認先と理由を整理し、WP-50-04で定義変更時の再評価を管理する。
+summary: 156末端仕様を充足18・部分充足24・未充足87・保留27に整理。未評価0。画面の使いやすさ10件と導入支援5件の条件・確認先・必要な記録を整理した。実行済み42件、人による確認計画84件は未実施。
+nextAction: WP-50-04で変更前の証跡を現行判定から外し、再評価する手順と実行対象の内訳を確認する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml
@@ -33,4 +33,7 @@ evidence:
 - assurance/decisions/DEC-31.yaml
 - output/guide-audit.md
 - output/execution-review.md
+- assurance/decisions/DEC-55.yaml
+- assurance/tests/suites/assessment-review.yaml
+- output/baseline-review.md
 references: []

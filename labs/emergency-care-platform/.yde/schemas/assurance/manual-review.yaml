@@ -80,3 +80,52 @@ constraints:
       path: specification
   level: error
   message: 確認計画の対象仕様を、参照する差異の対象仕様に含めてください。
+- id: one-review-for-usability
+  level: error
+  message: 表4-1の末端仕様には人による確認計画を1件ずつ指定してください。
+  match:
+  - &id002
+    node:
+      entity: specification
+      bind: s
+  - edge:
+      relation: review-specification
+      dir: in
+  - &id001
+    node:
+      entity: manual-review
+      bind: r
+  where:
+  - of: s
+    path: parent
+    equals: SPEC-N01
+  - of: s
+    path: evaluationUnit
+    equals: true
+  count:
+    min: 1
+    max: 1
+- id: review-hold-gap
+  level: error
+  message: 保留中の確認計画の差異を、同じ仕様の評価にも指定してください。
+  match:
+  - *id001
+  - edge:
+      relation: review-specification
+  - *id002
+  - edge:
+      via: specification
+      dir: in
+  - node:
+      entity: assessment
+      bind: a
+  where:
+  - of: a
+    path: result
+    equals: withheld
+  check:
+  - includes:
+    - of: a
+      path: gaps
+    - of: r
+      path: gap

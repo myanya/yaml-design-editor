@@ -1,10 +1,10 @@
 id: TEST-BASELINE-REVIEW
 title: 基準版と保留条件の確認
-description: 提案と判定を分け、保留12件と5親仕様の43件を確認先へつなぐ。適用合意や業務実行の代替にしない。
+description: 提案と判定を分け、保留27件と5親仕様の43件を確認先へつなぐ。適用合意や業務実行の代替にしない。
 projection: assurance/projections/baseline-result.yaml
 steps:
 - id: CHECK-BR-001
-  title: 基準の点検対象18件と原本の判断状態
+  title: 判断の対象23件と記録の状態
   source: assurance/tests/suites/baseline-review.yaml
   command: view
   args:
@@ -52,6 +52,16 @@ steps:
       state: proposed
     - id: DEC-47
       state: proposed
+    - id: DEC-56
+      state: proposed
+    - id: DEC-57
+      state: proposed
+    - id: DEC-58
+      state: proposed
+    - id: DEC-59
+      state: proposed
+    - id: DEC-60
+      state: proposed
   project:
     rows:
       $each: current.rows
@@ -61,7 +71,7 @@ steps:
         state:
           $copy: values.状態
 - id: CHECK-BR-002
-  title: 保留12件それぞれに判断記録と未実行の評価がある
+  title: 保留27件の判断記録と未実行の評価を照合
   source: assurance/tests/suites/baseline-review.yaml
   command: view
   args:
@@ -133,6 +143,81 @@ steps:
       assessment: AS-R76
       result: withheld
       done: false
+    - spec: SPEC-R78
+      review: DEC-56
+      assessment: AS-R78
+      result: withheld
+      done: false
+    - spec: SPEC-R81
+      review: DEC-56
+      assessment: AS-R81
+      result: withheld
+      done: false
+    - spec: SPEC-R82
+      review: DEC-56
+      assessment: AS-R82
+      result: withheld
+      done: false
+    - spec: SPEC-R79
+      review: DEC-57
+      assessment: AS-R79
+      result: withheld
+      done: false
+    - spec: SPEC-R80
+      review: DEC-57
+      assessment: AS-R80
+      result: withheld
+      done: false
+    - spec: SPEC-R83
+      review: DEC-57
+      assessment: AS-R83
+      result: withheld
+      done: false
+    - spec: SPEC-R84
+      review: DEC-58
+      assessment: AS-R84
+      result: withheld
+      done: false
+    - spec: SPEC-R85
+      review: DEC-58
+      assessment: AS-R85
+      result: withheld
+      done: false
+    - spec: SPEC-R86
+      review: DEC-58
+      assessment: AS-R86
+      result: withheld
+      done: false
+    - spec: SPEC-R87
+      review: DEC-58
+      assessment: AS-R87
+      result: withheld
+      done: false
+    - spec: SPEC-R88
+      review: DEC-59
+      assessment: AS-R88
+      result: withheld
+      done: false
+    - spec: SPEC-R89
+      review: DEC-59
+      assessment: AS-R89
+      result: withheld
+      done: false
+    - spec: SPEC-R90
+      review: DEC-60
+      assessment: AS-R90
+      result: withheld
+      done: false
+    - spec: SPEC-R91
+      review: DEC-60
+      assessment: AS-R91
+      result: withheld
+      done: false
+    - spec: SPEC-R92
+      review: DEC-60
+      assessment: AS-R92
+      result: withheld
+      done: false
   project:
     rows:
       $each: current.rows
@@ -148,7 +233,7 @@ steps:
         done:
           $copy: values.実行済み
 - id: CHECK-BR-003
-  title: 判断と末端仕様の40組を過不足なく保持
+  title: 判断と末端仕様の55組を過不足なく保持
   source: assurance/tests/suites/baseline-review.yaml
   command: view
   args:
@@ -240,6 +325,36 @@ steps:
       spec: SPEC-R74
     - review: DEC-47
       spec: SPEC-R76
+    - review: DEC-56
+      spec: SPEC-R78
+    - review: DEC-56
+      spec: SPEC-R81
+    - review: DEC-56
+      spec: SPEC-R82
+    - review: DEC-57
+      spec: SPEC-R79
+    - review: DEC-57
+      spec: SPEC-R80
+    - review: DEC-57
+      spec: SPEC-R83
+    - review: DEC-58
+      spec: SPEC-R84
+    - review: DEC-58
+      spec: SPEC-R85
+    - review: DEC-58
+      spec: SPEC-R86
+    - review: DEC-58
+      spec: SPEC-R87
+    - review: DEC-59
+      spec: SPEC-R88
+    - review: DEC-59
+      spec: SPEC-R89
+    - review: DEC-60
+      spec: SPEC-R90
+    - review: DEC-60
+      spec: SPEC-R91
+    - review: DEC-60
+      spec: SPEC-R92
   project:
     rows:
       $each: current.rows
@@ -249,7 +364,7 @@ steps:
         spec:
           $copy: values.仕様
 - id: CHECK-BR-004
-  title: 5親仕様の43件を確認先へ結び、保留・未実施・未評価を区別
+  title: 非機能などの5親仕様の43件で保留と未充足を区別
   source: assurance/tests/suites/baseline-review.yaml
   command: view
   args:
@@ -263,63 +378,63 @@ steps:
     expected:
     - parent: SPEC-N01
       spec: SPEC-R78
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R79
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R80
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R81
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R82
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R83
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R84
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R85
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R86
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R87
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R88
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R89
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R90
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R91
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N01
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       done: false
     - parent: SPEC-N02
       spec: SPEC-R52
@@ -446,7 +561,7 @@ steps:
         done:
           $copy: values.実行済み
 - id: CHECK-BR-005
-  title: 基準版から保留・外部基準・確認先・影響の6区画を解決
+  title: 基準版から保留・外部基準・確認先・影響の7区画を解決
   source: assurance/tests/suites/baseline-review.yaml
   command: view
   args:
@@ -460,6 +575,7 @@ steps:
     expected:
     - baseline-issues
     - baseline-holds
+    - manual-assessment-holds
     - external-standards
     - standard-applications
     - baseline-nonfunctional
@@ -485,19 +601,23 @@ steps:
     - text: '
 
         | [SPEC-R'
-      count: 12
+      count: 27
     - text: '
 
         | [STD-'
       count: 4
     - text: '### [DEC-'
-      count: 18
+      count: 23
     - text: '| [SPEC-N'
       count: 43
     - text: '
 
         | [DEC-5'
       count: 3
+    - text: '
+
+        | [REVIEW-'
+      count: 15
   texts:
   - output/baseline-review.md
   sameFiles:

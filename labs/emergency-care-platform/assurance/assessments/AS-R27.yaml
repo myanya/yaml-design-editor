@@ -8,7 +8,7 @@ model:
 - register-case
 - hospital-phone
 evidence:
-- RUN-YAML-30
+- RUN-YAML-31
 gaps:
 - GAP-08
 rationale: SCEN-07〜09の該当操作と保存値・通知記録をRUN-YAML-21で確認した。 登録入口とLifecycleの二重管理は定義上の差異で、選定自体の結果と分ける。

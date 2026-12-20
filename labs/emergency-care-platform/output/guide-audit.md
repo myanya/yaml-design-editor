@@ -752,7 +752,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [GA-P03-02](../catalog/guide-audit/GA-P03-02.yaml) | [SPEC-R21](../catalog/specifications/SPEC-R21.yaml) | 両要素の検証が必要であり、未認証者は患者情報へアクセスできない。 | [AS-R21](../assurance/assessments/AS-R21.yaml) | 未充足 | false |
 | [GA-P01-02](../catalog/guide-audit/GA-P01-02.yaml) | [SPEC-R33](../catalog/specifications/SPEC-R33.yaml) | 登録した値を保持する。生年月日の入力操作と妥当な日付の検証は別仕様で評価する。 | [AS-R33](../assurance/assessments/AS-R33.yaml) | 充足 | true |
 | [GA-P01-02](../catalog/guide-audit/GA-P01-02.yaml) | [SPEC-R34](../catalog/specifications/SPEC-R34.yaml) | 選択肢が原資料と一致し、選択外の値を拒否する。 | [AS-R34](../assurance/assessments/AS-R34.yaml) | 部分充足 | true |
-| [GA-P04-06](../catalog/guide-audit/GA-P04-06.yaml) | [SPEC-R87](../catalog/specifications/SPEC-R87.yaml) | 入力不備・画面遷移失敗等の想定条件を決め、メッセージから次の対応を選び、復帰又は代替手段へ移れるか確認する。 | [AS-R87](../assurance/assessments/AS-R87.yaml) | 未評価 | false |
+| [GA-P04-06](../catalog/guide-audit/GA-P04-06.yaml) | [SPEC-R87](../catalog/specifications/SPEC-R87.yaml) | 入力不備・画面遷移失敗等の想定条件を決め、メッセージから次の対応を選び、復帰又は代替手段へ移れるか確認する。 | [AS-R87](../assurance/assessments/AS-R87.yaml) | 保留 | false |
 | [GA-P01-02](../catalog/guide-audit/GA-P01-02.yaml) | [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) | 1枚と複数枚の選択を実端末で試し、選択画像が候補として登録されることを確認する。 | [AS-R93](../assurance/assessments/AS-R93.yaml) | 未充足 | false |
 | [GA-P01-03](../catalog/guide-audit/GA-P01-03.yaml) | [SPEC-R93](../catalog/specifications/SPEC-R93.yaml) | 1枚と複数枚の選択を実端末で試し、選択画像が候補として登録されることを確認する。 | [AS-R93](../assurance/assessments/AS-R93.yaml) | 未充足 | false |
 | [GA-P01-02](../catalog/guide-audit/GA-P01-02.yaml) | [SPEC-R94](../catalog/specifications/SPEC-R94.yaml) | 対象端末で入力画面から撮影し、撮影した画像が候補へ追加されることを確認する。権限拒否等の仕様は別途確定する。 | [AS-R94](../assurance/assessments/AS-R94.yaml) | 未充足 | false |

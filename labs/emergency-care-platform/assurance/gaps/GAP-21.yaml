@@ -27,5 +27,6 @@ models: []
 basis:
 - sources/originals/02-platform-specification.pdf
 - assurance/decisions/DEC-14.yaml
+- assurance/decisions/DEC-55.yaml
 confirmation: REVIEW-78〜87で対象端末、課題条件、画面と操作記録、誤操作・修正・復帰結果を残す。
 nextAction: 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。

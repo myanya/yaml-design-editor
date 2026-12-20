@@ -981,7 +981,7 @@ steps:
     expected:
     - audit: RA-P24-05
       spec: SPEC-R81
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P24-06
       spec: SPEC-R08
@@ -1045,7 +1045,7 @@ steps:
       executed: false
     - audit: RA-P25-15
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P25-16
       spec: SPEC-R52
@@ -1093,11 +1093,11 @@ steps:
       executed: false
     - audit: RA-P25-22
       spec: SPEC-R78
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P25-22
       spec: SPEC-R81
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P25-23
       spec: SPEC-R152
@@ -1157,7 +1157,7 @@ steps:
       executed: false
     - audit: RA-P30-08
       spec: SPEC-R78
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P30-10
       spec: SPEC-R107
@@ -1201,11 +1201,11 @@ steps:
       executed: false
     - audit: RA-P30-15
       spec: SPEC-R78
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P30-15
       spec: SPEC-R92
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P30-16
       spec: SPEC-R08
@@ -1217,7 +1217,7 @@ steps:
       executed: false
     - audit: RA-P30-17
       spec: SPEC-R81
-      result: unassessed
+      result: withheld
       executed: false
     - audit: RA-P30-22
       spec: SPEC-R14

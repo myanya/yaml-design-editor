@@ -836,7 +836,7 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 
 ## 期待・案・過去記録との比較と現在の判定
 
-この表の参照は採用・充足の根拠ではありません。原事業の設定済み配布やMDM導入が記載されていても、現在の未実施計画・未評価を維持します。
+この表の参照は採用・充足の根拠ではありません。原事業の設定済み配布やMDM導入が記載されていても、今回の対象版で確認を実施した証跡には使いません。
 
 | 監査項目 | 比較する仕様 | 受入条件 | 評価 | 判定 | 実行済み |
 |---|---|---|---|---|---|
@@ -855,8 +855,8 @@ YAML原本とYDEのビューから生成しています。直接編集しませ�
 | [RA-P22-09](../catalog/report-audit/RA-P22-09.yaml) | [SPEC-R67](../catalog/specifications/SPEC-R67.yaml) | 対象端末の設定を確認し、未解除時の操作拒否と離席後の自動ロックを実機で検証する。 | [AS-R67](../assurance/assessments/AS-R67.yaml) | 未充足 | false |
 | [RA-P22-10](../catalog/report-audit/RA-P22-10.yaml) | [SPEC-R68](../catalog/specifications/SPEC-R68.yaml) | 対象データ・端末・実施権限を定め、架空データを使った端末管理基盤の試験で遠隔削除と結果を確認する。 | [AS-R68](../assurance/assessments/AS-R68.yaml) | 未充足 | false |
 | [RA-P22-10](../catalog/report-audit/RA-P22-10.yaml) | [SPEC-R72](../catalog/specifications/SPEC-R72.yaml) | 5種類のリスクについて管理策・責任者・試験または運用証跡を揃え、既存の認証、監査、暗号化、保全、端末の各差異と重ねて確認する。 | [AS-R72](../assurance/assessments/AS-R72.yaml) | 未充足 | false |
-| [RA-P20-04](../catalog/report-audit/RA-P20-04.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| [RA-P20-05](../catalog/report-audit/RA-P20-05.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| [RA-P21-02](../catalog/report-audit/RA-P21-02.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| [RA-P21-09](../catalog/report-audit/RA-P21-09.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
-| [RA-P21-18](../catalog/report-audit/RA-P21-18.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 未評価 | false |
+| [RA-P20-04](../catalog/report-audit/RA-P20-04.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| [RA-P20-05](../catalog/report-audit/RA-P20-05.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| [RA-P21-02](../catalog/report-audit/RA-P21-02.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| [RA-P21-09](../catalog/report-audit/RA-P21-09.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |
+| [RA-P21-18](../catalog/report-audit/RA-P21-18.yaml) | [SPEC-R81](../catalog/specifications/SPEC-R81.yaml) | 登録・回答・確定の課題ごとに手順を測り、業務上必要な確認と不要な反復を区別して削減可否を確認する。 | [AS-R81](../assurance/assessments/AS-R81.yaml) | 保留 | false |

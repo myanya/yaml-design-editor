@@ -22,5 +22,6 @@ models: []
 basis:
 - sources/originals/02-platform-specification.pdf
 - assurance/decisions/DEC-14.yaml
+- assurance/decisions/DEC-55.yaml
 confirmation: REVIEW-88〜92で教材/環境の版、提供日・開始日、対象役割、到達/再生/体験、質問回答と残課題を残す。
 nextAction: 具体的な担当・環境・判定条件を決め、架空データによる確認と記録を実施する。

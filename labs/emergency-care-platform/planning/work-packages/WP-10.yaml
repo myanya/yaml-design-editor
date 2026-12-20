@@ -20,8 +20,8 @@ kind: phase
 parent: WP-G1
 order: 10
 breakdown: defined
-summary: 公開8資料87ページを照合し、実証時の仕様・変更・将来案を区別。18件の論点に対象仕様・確認先・次の作業を記録した。DEC-01は変更後で合意し、個別条件は判断記録に残した。
-nextAction: WP-20-05で外部4基準の版と適用範囲を確定し、新しい根拠を出典台帳へ反映する。
+summary: 公開8資料87ページを照合し、実証時の仕様・変更・将来案を区別。23件の論点に対象仕様・確認先・次の作業を記録した。DEC-01は変更後で合意し、個別条件は判断記録に残した。
+nextAction: WP-20-05で残るSTD-02の公開根拠が得られた時点で版と適用範囲を確認する。
 evidence:
 - assurance/decisions/DEC-29.yaml
 - output/flow-audit.md

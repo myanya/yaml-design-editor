@@ -2,17 +2,26 @@ id: assurance-dashboard
 name: 仕様・業務モデル・差異
 kind: dashboard
 default: false
-description: 原行の棚卸しと代表仕様の評価は別の母数です。原行の未分解分が残る間は全体の一致率を算出しません。
+description: DEC-01を基準に末端仕様を1件ずつ集計します。確認計画の作成や保留への変更で充足件数は増えません。
 sections:
 - id: maturity
   label: 仕様の整理状況
   view: catalog-maturity
 - id: summary
-  label: 代表仕様の判定内訳
+  label: 末端仕様の判定内訳
   view: conformance-summary
 - id: metrics
-  label: 代表仕様内の指標
+  label: 基準版の対応・確認・適合率
   view: pilot-metrics
+- id: by-kind
+  label: 仕様種別ごとの判定内訳
+  view: conformance-by-kind
+- id: unverified
+  label: モデル対応のうち未実行の仕様
+  view: models-awaiting-verification
+- id: manual-holds
+  label: 画面・導入支援の保留と確認計画
+  view: manual-assessment-holds
 - id: trace
   label: 仕様とモデルの対応
   view: conformance

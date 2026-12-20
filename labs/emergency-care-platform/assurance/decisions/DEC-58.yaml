@@ -1,0 +1,21 @@
+id: DEC-58
+title: 誤操作の防止と入力・遷移エラーからの復帰
+status: proposed
+question: どの状態でどの案内が必要か。誤操作、入力不備、画面遷移の失敗から復帰できるか。
+proposal: 確定前の案内、処理の拒否、修正後の再開、代替手段の選択を別に観察する。
+reason: 操作が制約で拒否された事実から、誤りに気付くか、修正方法が伝わるかは判断できない。
+owner: 医療機関・救急隊の代表利用者と画面設計担当
+sources:
+- FR-UX-84
+- FR-UX-85
+- FR-UX-86
+- FR-UX-87
+- FR-SCREEN-ACTIONS
+- FR-GUIDE-RECOVERY
+reviewArea: usability
+targets:
+- SPEC-R84
+- SPEC-R85
+- SPEC-R86
+- SPEC-R87
+nextAction: 重要操作と失敗条件を合意し、架空事案で案内の時点、実際の選択、修正・復帰結果を記録する。

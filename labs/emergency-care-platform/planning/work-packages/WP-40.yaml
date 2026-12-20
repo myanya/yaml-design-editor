@@ -22,7 +22,7 @@ parent: WP-G2
 order: 40
 breakdown: defined
 summary: 回答変更、確定取り下げ・再調整、ユーザー・QR保守、時間条件、出動場所と閲覧元別の表示を模擬。実機・外部基盤と未実装の範囲を25差異に整理。
-nextAction: WP-50-03で未評価15件の判断と確認先を整理し、基準やモデルの変更時はWP-50-04で再評価する。
+nextAction: 基準やモデルの変更時はWP-50-04で再評価し、影響する判定と証跡を更新する。
 evidence:
 - assurance/decisions/DEC-20.yaml
 - assurance/decisions/DEC-21.yaml

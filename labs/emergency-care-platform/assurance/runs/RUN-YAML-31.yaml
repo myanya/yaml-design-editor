@@ -1,0 +1,11 @@
+id: RUN-YAML-31
+title: 全対象の適合判定・保留と確認計画・一致度の集計を検証
+recordedAt: '2026-12-20T09:42:47'
+timeZone: Asia/Tokyo (+09:00)
+result: passed
+ydeVersion: 'appVersion: 0.2.3 | buildVersion: 20261220.1 | commit: 4163ddd1'
+modelHash: ef513688099f342ac1cd74e3c7e59dd8c61b5c0c3f0e7a9697fb980b2eaa8526
+sourcesHash: 1b98bd539c71758b7df5a6bf069363e32af0f4d9bb397f0ace40a0a4195200d6
+evidence: assurance/evidence/yaml-tests-31.json
+command: scripts/run_checks.pyのRunner.suiteを一時作業用のfull.pyからスイート別に独立したコピー最大4個で実行。各スイート内でJVMを再利用し、CLIのAppCliKt.runCliへ各命令を渡した。原本5種、生成出力、評価原本、CLI配布物のSHA-256とCLI版を確認。手順ID・比較数・出力ハッシュを検査しpolicy順に集約した。検証器の負例は同じrun_checks.pyのprobesを使用し、コピーごとに別プロセスで実行。各CLIは180秒、親はCLI3回と準備時間を含め660秒が上限。負例のJVMはActiveProcessorCount=4、Xmx1856m。通常の全件実行はREADME参照。
+scope: 全32スイート616手順・1063比較、検証器の負例5件。全156末端仕様を充足18・部分充足24・未充足87・保留27に整理。表4-1の未評価15件をDEC-55に従い保留へ移し、確認先・次の作業・未実施の計画をDEC-56〜60から追跡できることを確認。モデル参照45件・確認実施42件・充足18件を区別し、5種別の判定と母数を照合。WP-50-03の完了条件、保留の確認先・確認計画・評価の欠落を検査。具体作業40/44件。業務モデルと原資料の版はRUN-YAML-30と同じ。架空データを使用し、人による確認84件、GUI個別操作、実機、実運用は未実施。WP-50-04の再評価運用とSTD-02は未完了。SDK要望はUX-420。スイートの経過は約86分、負例と集約は約6分。

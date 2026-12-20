@@ -10,7 +10,7 @@ model:
 - participant-coordinating
 - participant-confirmed
 evidence:
-- RUN-YAML-30
+- RUN-YAML-31
 gaps:
 - GAP-04
 rationale: RUN-YAML-21のTEST-TIMEで期限境界の操作拒否と公開範囲の除外を確認した。原本・直接参照は残り、実時計・アップロード時刻の保証・専用フォーム・全経路の認可が未実現のため部分充足。 TEST-PARTICIPANTで閲覧元と確定先、48時間の境界を組み合わせた表示を確認。実際のアクセス制御は未接続。

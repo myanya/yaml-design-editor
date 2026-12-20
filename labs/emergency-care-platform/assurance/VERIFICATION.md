@@ -3,6 +3,12 @@
 検証の原本はYAMLです。YDEのスキーマで編集・参照・検証し、一覧は`verification-catalog`レポートから生成します。
 業務ルール、制約、操作、状態遷移の実行は既存のYDEを使います。今回YDE本体は変更していません。
 
+## 評価を保留したとき
+
+[表4-1の扱い](decisions/DEC-55.yaml)では、未実施の15計画をそれぞれの評価・差異と判断待ちの条件に結びます。自動検証で確認するのはこの対応関係です。確認条件の合意だけで利用者の操作や研修を実施済みにしません。
+
+保留には評価の理由、差異、根拠と確認先・次の確認がある判断を残します。未評価へ戻すときはWP-50-03と上位の完了状態も見直します。確認に使った版と実施記録が揃ってから再判定します。率は登録された評価に基づき、古い証跡の自動除外はWP-50-04で扱います。
+
 ## 原本と担当
 
 | 原本 | 担当する内容 |
@@ -22,7 +28,8 @@
 | [time-control.yaml](tests/suites/time-control.yaml) | 画像10分・事案48時間の37手順。秒・月・年・閏日境界、拒否時の無変更と原本保持 |
 | [gap-management.yaml](tests/suites/gap-management.yaml) | 25差異・要求174組の逆引き、分類と根拠の必須、評価との一致、結合制約、確認計画の生成を扱う22手順 |
 | [dashboard-result.yaml](projections/dashboard-result.yaml) | 連続するダッシュボード検証で比較する対象ID・操作・保存値を保持するYDE変換 |
-| [baseline-review.yaml](tests/suites/baseline-review.yaml) | 判断18件・影響40組・保留12件・非機能等43件、表示・一覧生成と判断の欠落を検査する12手順 |
+| [assessment-review.yaml](tests/suites/assessment-review.yaml) | 一致度と種別内訳、保留から判断・確認計画への対応、未評価のままの作業完了や確認先の欠落を検査 |
+| [baseline-review.yaml](tests/suites/baseline-review.yaml) | 判断23件・影響55組・保留27件・非機能等43件、表示・一覧生成と判断の欠落を検査する12手順 |
 | [external-standards.yaml](tests/suites/external-standards.yaml) | 基準日で版・範囲を確定した3件と確認待ち1件・要求からの逆引き・一覧再生成、採用と対象外の合意条件、別基準・別版の流用と受入条件を検査する27手順 |
 | [input-mapping.yaml](tests/suites/input-mapping.yaml) | 患者入力20項目の構造・参照、業務モデルの入れ子の保持先、原画面と要求からの逆引き、一覧生成、欠落・矛盾の拒否を12手順で確認 |
 | [screen-contracts.yaml](tests/suites/screen-contracts.yaml) | 17画面契約の条件違い・データ段階・逆引き・一覧生成・表示と遷移の矛盾を13手順で検査 |

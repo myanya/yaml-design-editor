@@ -31,6 +31,8 @@ build:
           capacity: 性能・容量
           privacy: 情報保護
           standard: 外部基準
+          usability: 画面の使いやすさ
+          adoption: 導入支援
       status:
         $map:
           $copy: values.状態
@@ -164,5 +166,21 @@ build:
         $copy: values.適用版
       scope:
         $copy: values.対象業務と境界
+  manual:
+    $each:
+      $view: manual-assessment-holds
+    $build:
+      spec:
+        $copy: values.仕様
+      decision:
+        $copy: values.判断
+      who:
+        $copy: values.確認先
+      review:
+        $copy: values.確認計画
+      how:
+        $copy: values.手順
+      proof:
+        $copy: values.残す証跡
 template: baseline-review.md
 output: output/baseline-review.md

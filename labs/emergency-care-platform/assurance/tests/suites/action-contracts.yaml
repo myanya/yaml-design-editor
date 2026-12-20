@@ -78,7 +78,7 @@ steps:
     - SCREEN-15
     - SCREEN-16
 - id: CHECK-AC-004
-  title: 共通エラーは既存の未評価仕様と確認計画へ接続する
+  title: 共通エラーを保留中の仕様と確認計画へ接続する
   source: assurance/tests/suites/action-contracts.yaml
   command: view
   args:

@@ -603,7 +603,7 @@ steps:
     - AS-R157
     - AS-R158
     - AS-R159
-  - title: 出動場所と参加医療機関別の一覧を部分充足とし、他の判定を維持
+  - title: 画面・導入支援15件の判定を保留として全件を照合
     path:
     - projected
     - results
@@ -758,35 +758,35 @@ steps:
     - id: AS-R77
       result: unfulfilled
     - id: AS-R78
-      result: unassessed
+      result: withheld
     - id: AS-R79
-      result: unassessed
+      result: withheld
     - id: AS-R80
-      result: unassessed
+      result: withheld
     - id: AS-R81
-      result: unassessed
+      result: withheld
     - id: AS-R82
-      result: unassessed
+      result: withheld
     - id: AS-R83
-      result: unassessed
+      result: withheld
     - id: AS-R84
-      result: unassessed
+      result: withheld
     - id: AS-R85
-      result: unassessed
+      result: withheld
     - id: AS-R86
-      result: unassessed
+      result: withheld
     - id: AS-R87
-      result: unassessed
+      result: withheld
     - id: AS-R88
-      result: unassessed
+      result: withheld
     - id: AS-R89
-      result: unassessed
+      result: withheld
     - id: AS-R90
-      result: unassessed
+      result: withheld
     - id: AS-R91
-      result: unassessed
+      result: withheld
     - id: AS-R92
-      result: unassessed
+      result: withheld
     - id: AS-R93
       result: unfulfilled
     - id: AS-R94

@@ -1,0 +1,15 @@
+id: DEC-59
+title: ガイドと練習環境の提供
+status: proposed
+question: 対象版と整合する教材・環境をいつどこで利用できるか。
+proposal: 版と利用開始日を明記し、説明を探す課題と架空データによる練習を行う。
+reason: 紙面の提供実績やラボの存在からは、対象者に必要な時期に利用できたか分からない。
+owner: 導入担当と役割別の利用者代表
+sources:
+- FR-UX-88
+- FR-UX-89
+reviewArea: adoption
+targets:
+- SPEC-R88
+- SPEC-R89
+nextAction: 対象版・配布先と練習環境をそろえ、役割別の到達経路と開始前の操作記録を確認する。

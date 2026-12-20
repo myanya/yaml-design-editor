@@ -1,0 +1,572 @@
+id: TEST-ASSESSMENT
+title: 全対象の適合判定と人による確認の保留
+description: 評価原本と判断の照合を検証する。利用者の課題や導入施策の実施結果は記録しない。
+projection: assurance/projections/cli-result.yaml
+steps:
+- id: CHECK-AR-001
+  title: 保留を分母に含め、部分充足は適合の分子に含めない
+  source: assurance/tests/suites/assessment-review.yaml
+  command: view
+  args:
+  - pilot-metrics
+  checks:
+  - title: 決定した資料基準だけを集計
+    path:
+    - current
+    - ids
+    operator: equals
+    expected:
+    - DEC-01
+  - title: 対象・モデル参照・確認実施・充足を区別
+    path:
+    - current
+    - rows
+    - 0
+    - values
+    operator: equals
+    expected:
+      対象仕様数: '156'
+      モデル対応件数: '45'
+      モデル対応率（%）: '28.85'
+      確認実施件数: '42'
+      確認実施率（%）: '26.92'
+      充足件数: '18'
+      適合率（%）: '11.54'
+- id: CHECK-AR-002
+  title: 種別×判定の全セルと対象156件を照合
+  source: assurance/tests/suites/assessment-review.yaml
+  command: view
+  args:
+  - conformance-by-kind
+  checks:
+  - title: 種別ごとの判定内訳
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - kind: 機能
+      counts:
+        充足: '18'
+        部分充足: '21'
+        未充足: '11'
+        保留: '1'
+        未評価: '0'
+        対象外: '0'
+        未分類: '0'
+    - kind: 画面
+      counts:
+        充足: '0'
+        部分充足: '2'
+        未充足: '46'
+        保留: '1'
+        未評価: '0'
+        対象外: '0'
+        未分類: '0'
+    - kind: 業務
+      counts:
+        充足: '0'
+        部分充足: '0'
+        未充足: '4'
+        保留: '2'
+        未評価: '0'
+        対象外: '0'
+        未分類: '0'
+    - kind: 非機能
+      counts:
+        充足: '0'
+        部分充足: '0'
+        未充足: '10'
+        保留: '17'
+        未評価: '0'
+        対象外: '0'
+        未分類: '0'
+    - kind: 情報保護
+      counts:
+        充足: '0'
+        部分充足: '1'
+        未充足: '16'
+        保留: '6'
+        未評価: '0'
+        対象外: '0'
+        未分類: '0'
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        kind:
+          $copy: id
+        counts:
+          $copy: values
+- id: CHECK-AR-003
+  title: 保留15件で理由・判断・実施計画と評価が同じ仕様を向く
+  source: assurance/tests/suites/assessment-review.yaml
+  command: view
+  args:
+  - manual-assessment-holds
+  checks:
+  - title: 画面10件・導入支援5件を一度ずつ表示
+    path:
+    - current
+    - ids
+    operator: unique
+    expected: true
+  - title: 対象仕様と全参照を照合
+    path:
+    - projected
+    - rows
+    operator: unordered-equals
+    expected:
+    - spec: SPEC-R78
+      assessment: AS-R78
+      result: withheld
+      executed: false
+      decision: DEC-56
+      review: REVIEW-78
+      gap: GAP-21
+    - spec: SPEC-R81
+      assessment: AS-R81
+      result: withheld
+      executed: false
+      decision: DEC-56
+      review: REVIEW-81
+      gap: GAP-21
+    - spec: SPEC-R82
+      assessment: AS-R82
+      result: withheld
+      executed: false
+      decision: DEC-56
+      review: REVIEW-82
+      gap: GAP-21
+    - spec: SPEC-R79
+      assessment: AS-R79
+      result: withheld
+      executed: false
+      decision: DEC-57
+      review: REVIEW-79
+      gap: GAP-21
+    - spec: SPEC-R80
+      assessment: AS-R80
+      result: withheld
+      executed: false
+      decision: DEC-57
+      review: REVIEW-80
+      gap: GAP-21
+    - spec: SPEC-R83
+      assessment: AS-R83
+      result: withheld
+      executed: false
+      decision: DEC-57
+      review: REVIEW-83
+      gap: GAP-21
+    - spec: SPEC-R84
+      assessment: AS-R84
+      result: withheld
+      executed: false
+      decision: DEC-58
+      review: REVIEW-84
+      gap: GAP-21
+    - spec: SPEC-R85
+      assessment: AS-R85
+      result: withheld
+      executed: false
+      decision: DEC-58
+      review: REVIEW-85
+      gap: GAP-21
+    - spec: SPEC-R86
+      assessment: AS-R86
+      result: withheld
+      executed: false
+      decision: DEC-58
+      review: REVIEW-86
+      gap: GAP-21
+    - spec: SPEC-R87
+      assessment: AS-R87
+      result: withheld
+      executed: false
+      decision: DEC-58
+      review: REVIEW-87
+      gap: GAP-21
+    - spec: SPEC-R88
+      assessment: AS-R88
+      result: withheld
+      executed: false
+      decision: DEC-59
+      review: REVIEW-88
+      gap: GAP-22
+    - spec: SPEC-R89
+      assessment: AS-R89
+      result: withheld
+      executed: false
+      decision: DEC-59
+      review: REVIEW-89
+      gap: GAP-22
+    - spec: SPEC-R90
+      assessment: AS-R90
+      result: withheld
+      executed: false
+      decision: DEC-60
+      review: REVIEW-90
+      gap: GAP-22
+    - spec: SPEC-R91
+      assessment: AS-R91
+      result: withheld
+      executed: false
+      decision: DEC-60
+      review: REVIEW-91
+      gap: GAP-22
+    - spec: SPEC-R92
+      assessment: AS-R92
+      result: withheld
+      executed: false
+      decision: DEC-60
+      review: REVIEW-92
+      gap: GAP-22
+  - title: 実演と本人操作の記録を区別
+    path:
+    - current
+    - rows
+    operator: text-contains
+    expected: 本人が操作
+  - title: 復帰経路の記録
+    path:
+    - current
+    - rows
+    operator: text-contains
+    expected: 復帰結果
+  project:
+    rows:
+      $each: current.rows
+      $build:
+        spec:
+          $copy: values.仕様
+        assessment:
+          $copy: values.評価
+        result:
+          $copy: values.判定
+        executed:
+          $copy: values.実行済み
+        decision:
+          $copy: values.判断
+        review:
+          $copy: values.確認計画
+        gap:
+          $copy: values.差異
+- id: CHECK-AR-004
+  title: 仕様・業務モデル・差異から内訳と保留計画へ進める
+  source: assurance/tests/suites/assessment-review.yaml
+  command: view
+  args:
+  - assurance-dashboard
+  checks:
+  - title: 画面の参照先
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: conformance-summary
+  - title: 画面の参照先
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: pilot-metrics
+  - title: 画面の参照先
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: conformance-by-kind
+  - title: モデル参照だけの仕様に進める
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: models-awaiting-verification
+  - title: 画面の参照先
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: manual-assessment-holds
+  - title: 画面の参照先
+    path:
+    - projected
+    - views
+    operator: contains
+    expected: manual-review-plans
+  - title: 解決エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: []
+  project:
+    views:
+      $each: current.raw.sections
+      $build:
+        $copy: view
+- id: CHECK-AR-005
+  title: 判定と種別の集計を同じ原本から再生成
+  source: assurance/tests/suites/assessment-review.yaml
+  command: report
+  args:
+  - execution-review
+  checks:
+  - title: 表示する数と率
+    path:
+    - texts
+    - output/execution-review.md
+    operator: occurrences
+    expected:
+    - text: '| 18 | 24 | 87 | 27 | 0 | 0 |'
+      count: 1
+    - text: '| モデル対応 | 45 | 28.85 |'
+      count: 1
+    - text: '| 確認実施 | 42 | 26.92 |'
+      count: 1
+    - text: '| 適合 | 18 | 11.54 |'
+      count: 1
+    - text: '| 非機能 | 0 | 0 | 10 | 17 | 0 | 0 |'
+      count: 1
+  texts:
+  - output/execution-review.md
+  sameFiles:
+  - output/execution-review.md
+- id: CHECK-AR-006
+  title: 未評価を残したまま全件点検の完了を維持できない
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 不備の理由
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 未評価の仕様を判定
+  prepare:
+  - file: assurance/assessments/AS-R78.yaml
+    ops:
+    - op: set
+      path: result
+      value: unassessed
+- id: CHECK-AR-007
+  title: 点検を再開した状態では未評価を保持できる
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 検証エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - assurance/assessments/AS-R78.yaml
+  prepare:
+  - file: planning/work-packages/WP-50-03.yaml
+    ops:
+    - op: set
+      path: status
+      value: in-progress
+  - file: assurance/assessments/AS-R78.yaml
+    ops:
+    - op: set
+      path: result
+      value: unassessed
+- id: CHECK-AR-008
+  title: 完了判定の基準版参照を消す誤りを検出
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 不備の理由
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 基準版DEC-01
+  restore:
+  - planning/work-packages/WP-50-03.yaml
+  - assurance/assessments/AS-R78.yaml
+  prepare:
+  - file: planning/work-packages/WP-50-03.yaml
+    ops:
+    - op: set
+      path: references
+      value:
+      - GAP-21
+- id: CHECK-AR-009
+  title: 判断を記録済みに変えて次の確認だけ外す誤りを検出
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 不備の理由
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 保留の仕様には判断記録の対象仕様
+  restore:
+  - planning/work-packages/WP-50-03.yaml
+  prepare:
+  - file: assurance/decisions/DEC-56.yaml
+    ops:
+    - op: set
+      path: status
+      value: recorded
+    - op: set
+      path: nextAction
+      value: ''
+- id: CHECK-AR-010
+  title: 同じ差異の別の仕様へ計画を付け替える誤りを検出
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 不備の理由
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 表4-1の末端仕様には人による確認計画
+  restore:
+  - assurance/decisions/DEC-56.yaml
+  prepare:
+  - file: assurance/reviews/REVIEW-90.yaml
+    ops:
+    - op: set
+      path: specification
+      value: SPEC-R91
+- id: CHECK-AR-011
+  title: 基準版の代わりに対象外の判断を参照する誤りを検出
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 不備の理由
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: 基準版として分類
+  restore:
+  - assurance/reviews/REVIEW-90.yaml
+  prepare:
+  - file: assurance/assessments/AS-R78.yaml
+    ops:
+    - op: set
+      path: baseline
+      value: DEC-56
+- id: CHECK-AR-012
+  title: 未実施計画だけで充足に変更する誤りを検出
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 不備を検出
+    path:
+    - current
+    - raw
+    - errors
+    operator: at-least
+    expected: 1
+  - title: 不備の理由
+    path:
+    - current
+    - raw
+    operator: text-contains
+    expected: モデル参照・検証実行・証跡
+  restore:
+  - assurance/assessments/AS-R78.yaml
+  prepare:
+  - file: assurance/assessments/AS-R78.yaml
+    ops:
+    - op: set
+      path: result
+      value: fulfilled
+- id: CHECK-AR-013
+  title: 対象仕様・計画・判断と作業状態を復元
+  source: assurance/tests/suites/assessment-review.yaml
+  command: validate
+  args: []
+  checks:
+  - title: 検証エラーなし
+    path:
+    - current
+    - raw
+    - errors
+    operator: equals
+    expected: 0
+  - title: 警告なし
+    path:
+    - current
+    - raw
+    - warnings
+    operator: equals
+    expected: 0
+  restore:
+  - assurance/assessments/AS-R78.yaml
+- id: CHECK-AR-014
+  title: モデル対応と確認実施の差を具体的な受入条件に結ぶ
+  source: assurance/tests/suites/assessment-review.yaml
+  command: view
+  args:
+  - models-awaiting-verification
+  checks:
+  - title: 実配信2件と和暦入力は未実行
+    path:
+    - current
+    - ids
+    operator: unordered-equals
+    expected:
+    - SPEC-R29
+    - SPEC-R32
+    - SPEC-R38

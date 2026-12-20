@@ -6,8 +6,8 @@ order: 1003
 breakdown: defined
 status: done
 owner: 依頼者・Codex
-summary: 実証中の変更、異なる記載、代替、未指定条件の18件を判断記録に整理。判断と対象仕様の40組を確認し、保留12仕様から理由・確認先・次の確認へ辿れる。DEC-01は年齢・救急隊への変更後を採用。旧表記は保持した。
-nextAction: 未決条件は論点ごとに確認する。外部4基準の版・範囲の確定はWP-20-05で継続する。
+summary: 実証中の変更や未指定条件を整理。WP-50-03で画面・導入支援を加え、判断23件と対象仕様の55組を確認。保留27仕様に理由・確認先・次の確認を記録。DEC-01は年齢・救急隊への変更後を採用し旧表記も保持。
+nextAction: WP-20-05で残るSTD-02の公開根拠が得られた時点で版と適用範囲を確認する。
 evidence:
 - assurance/decisions/DEC-40.yaml
 - output/draft-audit.md

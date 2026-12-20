@@ -1,0 +1,82 @@
+id: manual-assessment-holds
+name: 画面・導入支援の保留と確認計画
+description: 表4-1の保留を確認先・判断・実施手順・記録項目と照合する。計画段階の担当は役割で示す。
+rows:
+  match:
+  - node:
+      entity: assessment
+      bind: a
+  - edge:
+      via: specification
+  - node:
+      entity: specification
+      bind: s
+  - edge:
+      via: targets
+      dir: in
+  - node:
+      entity: decision
+      bind: d
+  also:
+    from: s
+    steps:
+    - edge:
+        relation: review-specification
+        dir: in
+    - node:
+        entity: manual-review
+        bind: r
+  where:
+  - of: s
+    path: parent
+    equals: SPEC-N01
+  - of: s
+    path: evaluationUnit
+    equals: true
+  - of: a
+    path: result
+    equals: withheld
+  rowKey: s
+columns:
+- label: 仕様
+  of: s
+  path: id
+- label: 判定
+  of: a
+  path: result
+- label: 保留の理由
+  of: a
+  path: rationale
+- label: 判断
+  of: d
+  path: id
+- label: 確認先
+  of: d
+  path: owner
+- label: 次の確認
+  of: d
+  path: nextAction
+- label: 確認計画
+  of: r
+  path: id
+- label: 実施者
+  of: r
+  path: reviewer
+- label: 手順
+  of: r
+  path: steps
+- label: 期待結果
+  of: r
+  path: expected
+- label: 残す証跡
+  of: r
+  path: recording
+- label: 差異
+  of: r
+  path: gap
+- label: 評価
+  of: a
+  path: id
+- label: 実行済み
+  of: a
+  path: executed
