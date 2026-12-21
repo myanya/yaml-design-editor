@@ -11,22 +11,22 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-todo-task.finish.id | id | 対象の ID（作業項目） |  | 作業項目番号 | id | 必須 |  |  |  |
-| ARG-todo-task.finish.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ARG-todo-task.finish.id | id | 対象の ID（作業項目） |  | 作業項目番号 | id | 必須 |  |  | URL のパス（{id}） |
+| ARG-todo-task.finish.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-todo-task.finish.01 | 01 | 検索 | todo_task | TodoTaskMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo-task） |
-| STP-todo-task.finish.02 | 02 | 親レコードの検索 | todo | TodoMapper | findById | 主キー = t.todo_id で親レコードを取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
-| STP-todo-task.finish.03 | 03 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
-| STP-todo-task.finish.04 | 04 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-todo-task.finish.05 | 05 | 更新 | todo_task | TodoTaskMapper | todoTaskFinish | id = :id の行を更新する |  |  |
-| STP-todo-task.finish.06 | 06 | 更新 | todo | TodoMapper | todoTaskFinish | id = t.todo_id の行を更新する |  |  |
-| STP-todo-task.finish.07 | 07 | チェック | todo_task | TodoTaskMapper | countClosedHasNoOpenTask | 制約「完了したTODOには、済んでいない作業項目が無いこと」 |  | RefusedException を投げ、トランザクションをロールバックする |
+| STP-todo-task.finish.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo_task | TodoTaskMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo-task） |
+| STP-todo-task.finish.02 | 02 | 親レコードの検索 | 主キー = t.todo_id で親レコードを取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-todo-task.finish.03 | 03 | チェック | 前提条件「version-unchanged」 |  |  |  |  |  |
+| STP-todo-task.finish.04 | 04 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-todo-task.finish.05 | 05 | 更新 | id = :id の行を更新する | todo_task | TodoTaskMapper | todoTaskFinish |  |  |
+| STP-todo-task.finish.06 | 06 | 更新 | id = t.todo_id の行を更新する | todo | TodoMapper | todoTaskFinish |  |  |
+| STP-todo-task.finish.07 | 07 | チェック | 制約「完了したTODOには、済んでいない作業項目が無いこと」 | todo_task | TodoTaskMapper | countClosedHasNoOpenTask |  | RefusedException を投げ、トランザクションをロールバックする |
 
 ## チェック
 

@@ -11,34 +11,34 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-edit-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
-| ARG-edit-todo.title | title | タイトル | title | 一行の文 | string |  | 100 |  |  |
-| ARG-edit-todo.summary | summary | 概要 | summary | 一行の文 | string |  | 100 |  |  |
-| ARG-edit-todo.category | category | カテゴリ | category | カテゴリ参照 | ref |  |  | カテゴリ |  |
-| ARG-edit-todo.tags | tags | タグ | tags | タグ参照 の配列 | array |  |  | タグ |  |
-| ARG-edit-todo.createdOn | createdOn | 作成日 | created_on | 年月日 | date |  |  |  |  |
-| ARG-edit-todo.dueOn | dueOn | 期限 | due_on | 年月日 | date |  |  |  |  |
-| ARG-edit-todo.details | details | 詳細 | details | 文章 | string |  |  |  |  |
-| ARG-edit-todo.result | result | 結果・中止理由 | result | 文章 | string |  |  |  |  |
-| ARG-edit-todo.clear | clear | 値を消す | clear |  | object |  |  |  |  |
-| ARG-edit-todo.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ARG-edit-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  | URL のパス（{id}） |
+| ARG-edit-todo.title | title | タイトル | title | 一行の文 | string |  | 100 |  | 入力欄 |
+| ARG-edit-todo.summary | summary | 概要 | summary | 一行の文 | string |  | 100 |  | 入力欄 |
+| ARG-edit-todo.category | category | カテゴリ | category | カテゴリ参照 | ref |  |  | カテゴリ | 入力欄 |
+| ARG-edit-todo.tags | tags | タグ | tags | タグ参照 の配列 | array |  |  | タグ | 入力欄 |
+| ARG-edit-todo.createdOn | createdOn | 作成日 | created_on | 年月日 | date |  |  |  | 入力欄 |
+| ARG-edit-todo.dueOn | dueOn | 期限 | due_on | 年月日 | date |  |  |  | 入力欄 |
+| ARG-edit-todo.details | details | 詳細 | details | 文章 | string |  |  |  | 入力欄 |
+| ARG-edit-todo.result | result | 結果・中止理由 | result | 文章 | string |  |  |  | 入力欄 |
+| ARG-edit-todo.clear | clear | 値を消す | clear |  | object |  |  |  | 入力欄 |
+| ARG-edit-todo.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-edit-todo.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
-| STP-edit-todo.02 | 02 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
-| STP-edit-todo.03 | 03 | チェック |  |  |  | 制約「期限は作成日以降であること」 |  |  |
-| STP-edit-todo.04 | 04 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-edit-todo.05 | 05 | チェック |  |  |  | 制約「完了日は作成日以降であること」 |  |  |
-| STP-edit-todo.06 | 06 | チェック |  |  |  | 制約「完了したTODOには結果を記録すること」 |  |  |
-| STP-edit-todo.07 | 07 | 更新 | todo | TodoMapper | editTodo | id = :id の行を更新する |  |  |
-| STP-edit-todo.08 | 08 | 削除 | todo_tags | TodoMapper | deleteTodoTags | todo_id = :id の行をすべて削除する | :tags があるとき |  |
-| STP-edit-todo.09 | 09 | 登録 | todo_tags | TodoMapper | insertTodoTags | :tags の要素ごとに 1 行登録する（seq は要素の順番。1 から） | :tags があるとき |  |
-| STP-edit-todo.10 | 10 | 削除 | todo_tags | TodoMapper | deleteTodoTags | todo_id = :id の行をすべて削除する | :clear.tags が true のとき |  |
+| STP-edit-todo.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-edit-todo.02 | 02 | チェック | 前提条件「version-unchanged」 |  |  |  |  |  |
+| STP-edit-todo.03 | 03 | チェック | 制約「期限は作成日以降であること」 |  |  |  |  |  |
+| STP-edit-todo.04 | 04 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-edit-todo.05 | 05 | チェック | 制約「完了日は作成日以降であること」 |  |  |  |  |  |
+| STP-edit-todo.06 | 06 | チェック | 制約「完了したTODOには結果を記録すること」 |  |  |  |  |  |
+| STP-edit-todo.07 | 07 | 更新 | id = :id の行を更新する | todo | TodoMapper | editTodo |  |  |
+| STP-edit-todo.08 | 08 | 削除 | todo_id = :id の行をすべて削除する | todo_tags | TodoMapper | deleteTodoTags | :tags があるとき |  |
+| STP-edit-todo.09 | 09 | 登録 | :tags の要素ごとに 1 行登録する（seq は要素の順番。1 から） | todo_tags | TodoMapper | insertTodoTags | :tags があるとき |  |
+| STP-edit-todo.10 | 10 | 削除 | todo_id = :id の行をすべて削除する | todo_tags | TodoMapper | deleteTodoTags | :clear.tags が true のとき |  |
 
 ## チェック
 

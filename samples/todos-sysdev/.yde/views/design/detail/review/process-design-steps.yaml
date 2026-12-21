@@ -1,9 +1,9 @@
-# 処理設計書の部品: 処理の中のステップ（1 トランザクションの中で実行する順）を、処理・テーブル・呼ぶメソッド・内容で並べる
+# 処理設計書の部品: 処理の中のステップ（1 トランザクションの中で実行する順）を、処理区分・内容・テーブル・呼ぶメソッドで並べる
 # ステップの種類のコード・参照先の ID は process-definition-steps（確認用）にある。チェックの中身は process-design-checks にある
 id: process-design-steps
 name: "表: 処理フロー（読む列）"
 description: >-
-  詳細設計の処理のステップを、実行する順に、No・処理（検索・親レコードの検索・採番・チェック・登録・更新・削除）・テーブル・呼ぶメソッド・内容・実行する条件・エラー時で並べる。
+  詳細設計の処理のステップを、実行する順に、No・処理区分（検索・親レコードの検索・採番・チェック・登録・更新・削除）・内容・テーブル・呼ぶメソッド・実行条件・エラー時で並べる。
   :名前 は Service の引数（処理設計書の「Service の引数」の表の引数名）、t.カラム は取得したレコード（処理の対象のレコード）のカラム。
   Mapper のパラメータ名は書かない（テーブルアクセス設計書にある）。テーブルとメソッドは、呼ぶ Mapper のメソッドのものを読む。
   更新するカラムと値は、テーブルアクセス設計書のメソッドにある。チェックの判定式とメッセージは、チェックの表にある。
@@ -21,29 +21,13 @@ order: { schemaId: detail-process }
 columns:
   - label: "No"
     value: { extract: [ { path: id }, "\\.(\\d+)$" ] }
-  - label: 処理
+  - label: 処理区分
     value:
       first:
         - map: { path: kind }
           using: { insert: 登録, update: 更新, delete: 削除 }
         - map: { path: step }
           using: { read: 検索, read-owner: 親レコードの検索, number: 採番, check: チェック }
-  - label: テーブル
-    value: { via: [call, table], path: name }
-  - label: Mapper
-    value:
-      all:
-        from: s
-        match:
-          - node: { id: "STP-*", bind: s }
-          - edge: { via: call }
-          - node: { id: "MTH-*", bind: x }
-          - edge: { contains: true, dir: in }
-          - node: { id: "ACC-*", bind: a }
-        of: a
-        path: mapper
-  - label: メソッド
-    value: { via: call, path: name }
   - label: 内容
     value:
       first:
@@ -104,7 +88,23 @@ columns:
             p: { path: key.param }
         - map: { extract: [ { path: kind }, "^(insert)$" ] }
           using: { insert: 1 行登録する }
-  - label: 実行する条件
+  - label: テーブル
+    value: { via: [call, table], path: name }
+  - label: Mapper
+    value:
+      all:
+        from: s
+        match:
+          - node: { id: "STP-*", bind: s }
+          - edge: { via: call }
+          - node: { id: "MTH-*", bind: x }
+          - edge: { contains: true, dir: in }
+          - node: { id: "ACC-*", bind: a }
+        of: a
+        path: mapper
+  - label: メソッド
+    value: { via: call, path: name }
+  - label: 実行条件
     value:
       first:
         - format: ":{p} が{g}とき"

@@ -11,28 +11,28 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-register-todo.title | title | タイトル | title | 一行の文 | string | 必須 | 100 |  |  |
-| ARG-register-todo.summary | summary | 概要 | summary | 一行の文 | string | 必須 | 100 |  |  |
-| ARG-register-todo.category | category | カテゴリ | category | カテゴリ参照 | ref |  |  | カテゴリ |  |
-| ARG-register-todo.tags | tags | タグ | tags | タグ参照 の配列 | array |  |  | タグ |  |
-| ARG-register-todo.follows | follows | 元のTODO | follows | TODO参照 | ref |  |  | TODO |  |
-| ARG-register-todo.due | due | 期限 | due | 年月日 | date |  |  |  |  |
-| ARG-register-todo.details | details | 詳細 | details | 文章 | string |  |  |  |  |
+| ARG-register-todo.title | title | タイトル | title | 一行の文 | string | 必須 | 100 |  | 入力欄 |
+| ARG-register-todo.summary | summary | 概要 | summary | 一行の文 | string | 必須 | 100 |  | 入力欄 |
+| ARG-register-todo.category | category | カテゴリ | category | カテゴリ参照 | ref |  |  | カテゴリ | 入力欄 |
+| ARG-register-todo.tags | tags | タグ | tags | タグ参照 の配列 | array |  |  | タグ | 入力欄 |
+| ARG-register-todo.follows | follows | 元のTODO | follows | TODO参照 | ref |  |  | TODO | 入力欄 |
+| ARG-register-todo.due | due | 期限 | due | 年月日 | date |  |  |  | 入力欄 |
+| ARG-register-todo.details | details | 詳細 | details | 文章 | string |  |  |  | 入力欄 |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-register-todo.01 | 01 | 採番 | todo | TodoMapper | maxId | ID を採番する（'TODO-' + 3 桁の連番。最大値 + 1） |  |  |
-| STP-register-todo.02 | 02 | チェック |  |  |  | 制約「期限は作成日以降であること」 |  |  |
-| STP-register-todo.03 | 03 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-register-todo.04 | 04 | チェック |  |  |  | 制約「元のTODOは自分以外であること」 |  |  |
-| STP-register-todo.05 | 05 | チェック | todo | TodoMapper | findById | 制約「「元のTODO」をたどって、元の要素に戻らないこと（循環しない）」 |  |  |
-| STP-register-todo.06 | 06 | 登録 | todo | TodoMapper | insert | 1 行登録する |  |  |
-| STP-register-todo.07 | 07 | 登録 | todo_tags | TodoMapper | insertTodoTags | :tags の要素ごとに 1 行登録する（seq は要素の順番。1 から） |  |  |
-| STP-register-todo.08 | 08 | 登録 | todo_history | TodoMapper | insertTodoHistory | 1 行登録する（seq は maxSeqTodoHistory で取得した最大値 + 1） |  |  |
+| STP-register-todo.01 | 01 | 採番 | ID を採番する（'TODO-' + 3 桁の連番。最大値 + 1） | todo | TodoMapper | maxId |  |  |
+| STP-register-todo.02 | 02 | チェック | 制約「期限は作成日以降であること」 |  |  |  |  |  |
+| STP-register-todo.03 | 03 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-register-todo.04 | 04 | チェック | 制約「元のTODOは自分以外であること」 |  |  |  |  |  |
+| STP-register-todo.05 | 05 | チェック | 制約「「元のTODO」をたどって、元の要素に戻らないこと（循環しない）」 | todo | TodoMapper | findById |  |  |
+| STP-register-todo.06 | 06 | 登録 | 1 行登録する | todo | TodoMapper | insert |  |  |
+| STP-register-todo.07 | 07 | 登録 | :tags の要素ごとに 1 行登録する（seq は要素の順番。1 から） | todo_tags | TodoMapper | insertTodoTags |  |  |
+| STP-register-todo.08 | 08 | 登録 | 1 行登録する（seq は maxSeqTodoHistory で取得した最大値 + 1） | todo_history | TodoMapper | insertTodoHistory |  |  |
 
 ## チェック
 

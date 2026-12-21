@@ -3,7 +3,7 @@
 id: process-design-arguments
 name: "表: Service の引数（読む列）"
 description: >-
-  詳細設計の処理（Service のメソッド 1 つ）の引数を、メソッドの引数の並びで、引数名・名称・基本設計の入力パラメータ・型・基本データ型・必須・最大長・参照先・画面が引き継ぐで並べる。
+  詳細設計の処理（Service のメソッド 1 つ）の引数を、メソッドの引数の並びで、引数名・名称・基本設計の入力パラメータ・型・基本データ型・必須・最大長・参照先・入力方法で並べる。
   対象の ID（id）は、画面の URL などで渡る、処理の対象のエンティティの ID（型は、エンティティの ID の項目の型）。
   ほかの引数は、基本設計のアクションの入力パラメータ（キーは snake_case。引数名は camelCase）で、名称・型などは入力パラメータのレコードを読む。
   処理フローとチェックの表の :名前 は、この表の引数名。
@@ -85,5 +85,28 @@ columns:
       first:
         - { via: [input, reference.entity], path: label }
         - { via: [input, item.reference.entity], path: label }
-  - label: 画面が引き継ぐ
-    value: { map: { via: input, path: carried }, using: { "true": 引き継ぐ（人は入力しない） } }
+  # 値の渡り方: 対象の ID は URL のパス、アクションの行の指定（row.param）の入力は行のボタン、画面が対象エンティティから取得して渡す値（carried）は hidden 項目、ほかは入力欄
+  - label: 入力方法
+    value:
+      first:
+        - map: { extract: [ { via: entity, path: id }, "^(ENT)-" ] }
+          using: { ENT: "URL のパス（{id}）" }
+        - map:
+            extract:
+              - count:
+                  all:
+                    from: g
+                    match:
+                      - node: { id: "ARG-*", bind: g }
+                      - edge: { via: input }
+                      - node: { id: "PRM-*", bind: m }
+                      - edge: { via: param, dir: in }
+                      - node: { id: "ACT-*", bind: x }
+                    of: x
+                    path: id
+              - "^([1-9])"
+          using: { "1": 行のボタンの番号（URL のパラメータ。以降の画面では hidden 項目） }
+        - map: { extract: [ { via: input, path: carried }, "^(true)$" ] }
+          using: { "true": hidden 項目（画面表示時に取得した値） }
+        - map: { extract: [ { via: input, path: id }, "^(PRM)-" ] }
+          using: { PRM: 入力欄 }

@@ -11,28 +11,28 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-complete-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
-| ARG-complete-todo.date | date | 完了日 | date | 年月日 | date | 必須 |  |  |  |
-| ARG-complete-todo.result | result | 完了結果 | result | 操作の記録 | string | 必須 |  |  |  |
-| ARG-complete-todo.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ARG-complete-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  | URL のパス（{id}） |
+| ARG-complete-todo.date | date | 完了日 | date | 年月日 | date | 必須 |  |  | 入力欄 |
+| ARG-complete-todo.result | result | 完了結果 | result | 操作の記録 | string | 必須 |  |  | 入力欄 |
+| ARG-complete-todo.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-complete-todo.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
-| STP-complete-todo.02 | 02 | チェック |  |  |  | 状態チェック（status が実行できる状態か） |  |  |
-| STP-complete-todo.03 | 03 | チェック | todo_task | TodoTaskMapper | countCompleteTodoNoOpenTask | 前提条件「no-open-task」 |  |  |
-| STP-complete-todo.04 | 04 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
-| STP-complete-todo.05 | 05 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-complete-todo.06 | 06 | チェック |  |  |  | 制約「完了日は作成日以降であること」 |  |  |
-| STP-complete-todo.07 | 07 | チェック |  |  |  | 制約「完了した TODO には完了日があること」 |  |  |
-| STP-complete-todo.08 | 08 | チェック |  |  |  | 制約「完了したTODOには結果を記録すること」 |  |  |
-| STP-complete-todo.09 | 09 | 更新 | todo | TodoMapper | completeTodo | id = :id の行を更新する |  |  |
-| STP-complete-todo.10 | 10 | 登録 | todo_history | TodoMapper | insertTodoHistory | 1 行登録する（seq は maxSeqTodoHistory で取得した最大値 + 1） |  |  |
-| STP-complete-todo.11 | 11 | チェック | todo_task | TodoTaskMapper | countClosedHasNoOpenTask | 制約「完了したTODOには、済んでいない作業項目が無いこと」 |  | RefusedException を投げ、トランザクションをロールバックする |
+| STP-complete-todo.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-complete-todo.02 | 02 | チェック | 状態チェック（status が実行できる状態か） |  |  |  |  |  |
+| STP-complete-todo.03 | 03 | チェック | 前提条件「no-open-task」 | todo_task | TodoTaskMapper | countCompleteTodoNoOpenTask |  |  |
+| STP-complete-todo.04 | 04 | チェック | 前提条件「version-unchanged」 |  |  |  |  |  |
+| STP-complete-todo.05 | 05 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-complete-todo.06 | 06 | チェック | 制約「完了日は作成日以降であること」 |  |  |  |  |  |
+| STP-complete-todo.07 | 07 | チェック | 制約「完了した TODO には完了日があること」 |  |  |  |  |  |
+| STP-complete-todo.08 | 08 | チェック | 制約「完了したTODOには結果を記録すること」 |  |  |  |  |  |
+| STP-complete-todo.09 | 09 | 更新 | id = :id の行を更新する | todo | TodoMapper | completeTodo |  |  |
+| STP-complete-todo.10 | 10 | 登録 | 1 行登録する（seq は maxSeqTodoHistory で取得した最大値 + 1） | todo_history | TodoMapper | insertTodoHistory |  |  |
+| STP-complete-todo.11 | 11 | チェック | 制約「完了したTODOには、済んでいない作業項目が無いこと」 | todo_task | TodoTaskMapper | countClosedHasNoOpenTask |  | RefusedException を投げ、トランザクションをロールバックする |
 
 ## チェック
 

@@ -135,7 +135,7 @@ root:
             type: object
             fields:
               - { key: initial, label: Form の初期値, type: any, description: 入力パラメータのキーごとの、値の式 }
-              - { key: carried, label: 画面が引き継ぐ値, type: any, description: 入力パラメータのキーごとの、値の式 }
+              - { key: carried, label: hidden 項目の値, type: any, description: 入力パラメータのキーごとの、値の式 }
               - key: items
                 label: 入力する項目
                 type: array

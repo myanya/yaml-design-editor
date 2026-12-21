@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|---|---|
 | PRM-add-todo-comment.date | 記録日 | date | 年月日 | ● |  | システム日付 | YYYY-MM-DD 形式で入力します（例 2026-09-22）。 |
 | PRM-add-todo-comment.body | コメント本文 | body | 操作の記録 | ● |  |  | 完了結果・中止理由・中断理由・コメントとして残す空でない文章。 |
-| PRM-add-todo-comment.version | 版 | version | int | ● |  | 現在値 version | 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。 |
+| PRM-add-todo-comment.version | 版 | version | int | ● |  | 現在値 version | 画面を開いたときに取得した版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が hidden 項目で送ります）。 |
 
 ## 前提条件
 

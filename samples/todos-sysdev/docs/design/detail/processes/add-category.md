@@ -11,16 +11,16 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-add-category.name | name | カテゴリ名 | name | 一行の文 | string | 必須 | 100 |  |  |
+| ARG-add-category.name | name | カテゴリ名 | name | 一行の文 | string | 必須 | 100 |  | 入力欄 |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-add-category.01 | 01 | 採番 | category | CategoryMapper | maxId | ID を採番する（'CAT-' + 3 桁の連番。最大値 + 1） |  |  |
-| STP-add-category.02 | 02 | 登録 | category | CategoryMapper | insert | 1 行登録する |  |  |
+| STP-add-category.01 | 01 | 採番 | ID を採番する（'CAT-' + 3 桁の連番。最大値 + 1） | category | CategoryMapper | maxId |  |  |
+| STP-add-category.02 | 02 | 登録 | 1 行登録する | category | CategoryMapper | insert |  |  |
 
 ## チェック
 

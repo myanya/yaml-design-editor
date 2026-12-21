@@ -11,23 +11,23 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-edit-todo-comment.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
-| ARG-edit-todo-comment.row | row | コメントの番号 | row | int | int | 必須 |  |  |  |
-| ARG-edit-todo-comment.date | date | 記録日 | date | 年月日 | date |  |  |  |  |
-| ARG-edit-todo-comment.body | body | コメント本文 | body | 操作の記録 | string |  |  |  |  |
-| ARG-edit-todo-comment.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ARG-edit-todo-comment.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  | URL のパス（{id}） |
+| ARG-edit-todo-comment.row | row | コメントの番号 | row | int | int | 必須 |  |  | 行のボタンの番号（URL のパラメータ。以降の画面では hidden 項目） |
+| ARG-edit-todo-comment.date | date | 記録日 | date | 年月日 | date |  |  |  | 入力欄 |
+| ARG-edit-todo-comment.body | body | コメント本文 | body | 操作の記録 | string |  |  |  | 入力欄 |
+| ARG-edit-todo-comment.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-edit-todo-comment.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
-| STP-edit-todo-comment.02 | 02 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
-| STP-edit-todo-comment.03 | 03 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-edit-todo-comment.04 | 04 | 更新 | todo_comments | TodoMapper | editTodoCommentCommentsRow | todo_id = :id AND seq = :row の行を更新する |  | 行が無ければ NotFoundException（error.notFound.todo.comments） |
-| STP-edit-todo-comment.05 | 05 | 更新 | todo | TodoMapper | editTodoComment | id = :id の行を更新する |  |  |
+| STP-edit-todo-comment.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-edit-todo-comment.02 | 02 | チェック | 前提条件「version-unchanged」 |  |  |  |  |  |
+| STP-edit-todo-comment.03 | 03 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-edit-todo-comment.04 | 04 | 更新 | todo_id = :id AND seq = :row の行を更新する | todo_comments | TodoMapper | editTodoCommentCommentsRow |  | 行が無ければ NotFoundException（error.notFound.todo.comments） |
+| STP-edit-todo-comment.05 | 05 | 更新 | id = :id の行を更新する | todo | TodoMapper | editTodoComment |  |  |
 
 ## チェック
 

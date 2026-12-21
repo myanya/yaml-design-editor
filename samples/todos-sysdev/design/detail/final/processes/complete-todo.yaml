@@ -23,7 +23,7 @@ inputs:
     label: 版
     type: int
     base: int
-    description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
+    description: 画面を開いたときに取得した版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が hidden 項目で送ります）。
     required: true
     builtinType:
       name: int

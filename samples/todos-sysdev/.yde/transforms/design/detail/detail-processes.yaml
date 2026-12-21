@@ -591,7 +591,7 @@ rules:
             $as: camel
           input:
             $copy: id
-      # 人が入れる入力: 配列のインデックス（行が渡す値）と、画面が引き継ぐ入力（carried）を除いたもの
+      # 人が入れる入力: 配列のインデックス（行が渡す値）と、hidden 項目で送る入力（carried）を除いたもの
       inputParams:
         $each: inputs
         $build:
@@ -612,7 +612,7 @@ rules:
                       $of: act
           $then:
             $apply: flat
-      # 画面が引き継ぐ入力の読み元（入力のキー → 対象エンティティから読む式）。入力画面の無い操作でも、確認画面を出すときに読む
+      # hidden 項目で送る入力の読み元（入力のキー → 対象エンティティから読む式）。入力画面の無い操作でも、確認画面を出すときに読む
       carriedValues:
         $apply: non-empty-map
         $with:
@@ -629,7 +629,7 @@ rules:
                   $copy: key
                 value:
                   $copy: initial
-      # 画面が引き継ぐ入力のキー（入力画面と確認画面で隠し項目にする）
+      # hidden 項目で送る入力のキー（入力画面と確認画面で隠し項目にする）
       carried:
         $apply: non-empty-list
         $with:

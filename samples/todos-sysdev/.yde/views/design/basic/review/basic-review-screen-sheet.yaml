@@ -33,7 +33,7 @@ sections:
   - label: ボタン
     when: [{ path: kind, oneOf: [list, detail] }]
     grid: { view: screen-definition-screen-buttons, params: { screen: { path: id } } }
-  # アクション画面: 入力画面・確認画面の項目と、画面が引き継ぐ hidden 項目
+  # アクション画面: 入力画面・確認画面の項目と、hidden 項目
   - label: 入力画面の入力項目
     when: [{ path: kind, equals: operation }, { path: input.items, empty: false }]
     grid: { view: screen-definition-params, params: { screen: { path: input.id } } }

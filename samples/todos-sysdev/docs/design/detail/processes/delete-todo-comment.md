@@ -11,21 +11,21 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-delete-todo-comment.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
-| ARG-delete-todo-comment.row | row | コメントの番号 | row | int | int | 必須 |  |  |  |
-| ARG-delete-todo-comment.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ARG-delete-todo-comment.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  | URL のパス（{id}） |
+| ARG-delete-todo-comment.row | row | コメントの番号 | row | int | int | 必須 |  |  | 行のボタンの番号（URL のパラメータ。以降の画面では hidden 項目） |
+| ARG-delete-todo-comment.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-delete-todo-comment.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
-| STP-delete-todo-comment.02 | 02 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
-| STP-delete-todo-comment.03 | 03 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-delete-todo-comment.04 | 04 | 削除 | todo_comments | TodoMapper | deleteTodoCommentCommentsRow | todo_id = :id AND seq = :row の行を削除する |  | 行が無ければ NotFoundException（error.notFound.todo.comments） |
-| STP-delete-todo-comment.05 | 05 | 更新 | todo | TodoMapper | deleteTodoComment | id = :id の行を更新する |  |  |
+| STP-delete-todo-comment.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-delete-todo-comment.02 | 02 | チェック | 前提条件「version-unchanged」 |  |  |  |  |  |
+| STP-delete-todo-comment.03 | 03 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-delete-todo-comment.04 | 04 | 削除 | todo_id = :id AND seq = :row の行を削除する | todo_comments | TodoMapper | deleteTodoCommentCommentsRow |  | 行が無ければ NotFoundException（error.notFound.todo.comments） |
+| STP-delete-todo-comment.05 | 05 | 更新 | id = :id の行を更新する | todo | TodoMapper | deleteTodoComment |  |  |
 
 ## チェック
 

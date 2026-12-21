@@ -235,9 +235,9 @@ root:
             item:
               type: ボタン
     - key: hidden
-      label: 画面が引き継ぐ入力
+      label: hidden 項目
       type: array
-      description: 人は入力せず、hidden 項目で引き継ぐ入力（行のボタンが渡す配列のインデックスと、画面が対象エンティティから読む値）
+      description: 人は入力せず、hidden 項目で送る入力（行のボタンが渡す配列のインデックスと、画面が対象エンティティから取得する値）
       item:
         type: ref
         idPatterns:

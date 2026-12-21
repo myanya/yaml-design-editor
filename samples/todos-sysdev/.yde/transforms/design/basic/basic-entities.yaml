@@ -2316,7 +2316,7 @@ rules:
                   label:
                     $copy: values.record.settings.label
                     $of: policy
-                  description: 更新のたびに 1 進む番号です。読んだときの版と保存するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が追加する項目で、業務モデルにはありません）。
+                  description: 更新のたびに 1 進む番号です。取得したときの版と更新するときの版を比べて、同時の更新を検出します（方式 optimistic-lock が追加する項目で、業務モデルにはありません）。
                   base: int
                   required: true
                   default: 0

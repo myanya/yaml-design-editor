@@ -518,7 +518,7 @@ rules:
                 check: required
                 text:
                   $first:
-                    # 画面が引き継ぐ入力（人は入力しない）が届かなかったとき
+                    # hidden 項目で送る入力（人は入力しない）が届かなかったとき
                     - $when:
                         - path: carried
                           equals: true

@@ -1137,11 +1137,17 @@ class TodosSystemDocumentsTest {
         assertEquals(sheet.filterKeys { !it.startsWith("確認用") }, markdownTables(text))
         assertTrue("確認用" !in text, "確認用のセクションは出さない")
         assertTrue("# 【詳細設計】処理設計書: TODOを完了する\n" in text, text.lines().take(3).toString())
-        assertTrue("| STP-complete-todo.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |" in text)
+        assertTrue("| STP-complete-todo.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |" in text)
         assertTrue("| STP-complete-todo.04 | 04 | 前提条件「version-unchanged」 | t（取得したレコード） |  | t.version = :version | Java（取得したレコード） | DB 更新前 |" in text)
         assertTrue("| ARG-complete-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |" in text, "対象の ID も引数の 1 行")
+        // 入力方法: 対象の ID は URL のパス、版は hidden 項目、行の番号は行のボタン、ほかは入力欄
+        assertTrue("| ARG-complete-todo.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  | URL のパス（{id}） |" in text)
+        assertTrue("| ARG-complete-todo.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |" in text)
+        assertTrue("| ARG-complete-todo.result | result | 完了結果 | result | 操作の記録 | string | 必須 |  |  | 入力欄 |" in text)
+        assertTrue("| row | コメントの番号 | row | int | int | 必須 |  |  | 行のボタンの番号（URL のパラメータ。以降の画面では hidden 項目） |" in current.getValue("docs/design/detail/processes/edit-todo-comment.md"))
+        assertEquals(listOf("No", "処理区分", "内容", "テーブル", "Mapper", "メソッド", "実行条件", "エラー時"), sheet.getValue("処理フロー").first.drop(1))
         // Mapper のパラメータ名（todoId）ではなく、値の出どころ（取得したレコード t のカラム）で書く
-        assertTrue("| STP-todo-task.finish.06 | 06 | 更新 | todo | TodoMapper | todoTaskFinish | id = t.todo_id の行を更新する |" in current.getValue("docs/design/detail/processes/todo-task.finish.md"))
+        assertTrue("| STP-todo-task.finish.06 | 06 | 更新 | id = t.todo_id の行を更新する | todo | TodoMapper | todoTaskFinish |" in current.getValue("docs/design/detail/processes/todo-task.finish.md"))
 
         // 処理ごとに: 処理フローの行はレコードのステップと同じ順、チェックの行はその中のチェック、確認メソッドのエラー表示先がある行は confirm の制約と同じ
         files.forEach { name ->
@@ -1946,7 +1952,7 @@ class TodosSystemDocumentsTest {
         val column = rows(raw(Files.readString(sample.resolve("design/detail/final/tables.yaml"))), "tables")
             .flatMap { rows(it, "columns") }.single { it["id"] == "COL-todo.version" }
         assertEquals(listOf("FLD-todo.version", "SQL-int"), listOf(column["source"], column["sqlType"]))
-        // 対象エンティティがそのエンティティの操作には、読んだときの版を渡す入力・版が同じという前提・版を進める効果が追加される
+        // 対象エンティティがそのエンティティの操作には、取得したときの版を渡す入力・版が同じという前提・版を進める効果が追加される
         fun operation(id: String) = raw(Files.readString(sample.resolve("design/basic/final/operations/$id.yaml")))
         val complete = operation("complete-todo")
         val carried = rows(complete, "inputs").single { it["id"] == "PRM-complete-todo.version" }
@@ -1973,7 +1979,7 @@ class TodosSystemDocumentsTest {
         val design = raw(Files.readString(sample.resolve("design/detail/final/screen-designs/operations/complete-todo.yaml")))
         assertTrue("label: 版" !in Files.readString(sample.resolve("design/detail/final/screen-designs/operations/complete-todo.yaml")))
         assertTrue(rows(map(design, "form"), "fields").any { it["item"] == "version" })
-        // 入力画面の無い操作も、画面が引き継ぐ入力として持つ。読み元は操作の入力が持ち、Controller のレコードの操作のグループが carried として持つ（確認画面を出すときに読む）
+        // 入力画面の無い操作も、hidden 項目で送る入力として持つ。読み元は操作の入力が持ち、Controller のレコードの操作のグループが carried として持つ（確認画面を出すときに読む）
         assertEquals(listOf("PRM-start-todo.version"), raw(Files.readString(sample.resolve("design/basic/final/screens/start-todo.yaml")))["hidden"])
         val startOperation = rows(raw(Files.readString(sample.resolve("design/detail/final/controllers/todo.yaml"))), "operations").single { it["operation"] == "ACT-start-todo" }
         assertEquals(mapOf("version" to mapOf("\$copy" to "version", "\$of" to "self")), map(startOperation, "input")["carried"])

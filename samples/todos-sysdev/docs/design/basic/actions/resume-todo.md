@@ -21,7 +21,7 @@
 |---|---|---|---|---|---|---|---|
 | PRM-resume-todo.date | 再開日 | date | 年月日 | ● |  | システム日付 | YYYY-MM-DD 形式で入力します（例 2026-09-22）。 |
 | PRM-resume-todo.note | メモ | note | 文章 |  |  |  |  |
-| PRM-resume-todo.version | 版 | version | int | ● |  | 現在値 version | 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。 |
+| PRM-resume-todo.version | 版 | version | int | ● |  | 現在値 version | 画面を開いたときに取得した版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が hidden 項目で送ります）。 |
 
 ## 前提条件
 

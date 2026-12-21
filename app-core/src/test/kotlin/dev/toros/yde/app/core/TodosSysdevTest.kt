@@ -94,7 +94,7 @@ class TodosSysdevTest {
         kotlin.test.assertNull(start["input"], "受け取る値が無い操作は、入力画面を作らない")
         assertEquals("GET /todo/{id}/start-todo/confirm", (start["confirm"] as Map<*, *>)["request"])
         assertTrue(Regex("""- operation: ACT-start-todo\n(\s+\S.*\n)*?\s+shownWhen:\n\s+- OPEN\n""").containsMatchIn(todoPage), "ボタンは Lifecycle の状態で出す")
-        // 配列要素をインデックスで指定する操作: 起点は詳細画面のその配列の表の行だけ。番号は入力の項目に出さず、画面が引き継ぐ入力にする
+        // 配列要素をインデックスで指定する操作: 起点は詳細画面のその配列の表の行だけ。番号は入力の項目に出さず、hidden 項目で送る入力にする
         val editComment = doc("design/basic/final/screens/edit-todo-comment.yaml")
         assertEquals(listOf("PRM-edit-todo-comment.date", "PRM-edit-todo-comment.body"), (editComment["input"] as Map<*, *>)["items"], "番号は人が入れない")
         assertTrue("PRM-edit-todo-comment.row" in (editComment["hidden"] as List<*>))
@@ -156,7 +156,7 @@ class TodosSysdevTest {
         assertTrue(list(editCommentDesign["form"] as Map<*, *>, "fields").any { it["item"] == "row" })
         val inputForm = ((((editCommentDesign["input"] as Map<*, *>)["page"] as Map<*, *>)["body"] as List<*>).map { it as Map<*, *> }.single { "form" in it })["form"] as Map<*, *>
         assertEquals("FRM-edit-todo-comment", inputForm["object"], "入力画面のフォームは、Form を ID で参照する")
-        assertEquals(listOf("row", "version", "from"), inputForm["hidden"], "番号（行のボタンが渡す）と、読んだときの版（画面が対象エンティティから読んで渡す）")
+        assertEquals(listOf("row", "version", "from"), inputForm["hidden"], "番号（行のボタンが渡す）と、取得したときの版（画面が対象エンティティから取得して hidden 項目で送る）")
         assertEquals(mapOf("table" to "comments", "param" to "row", "item" to "seq"), inputForm["row"], "初期値は、インデックスで指定する行から読む")
         assertTrue((inputForm["body"] as List<*>).none { ((it as Map<*, *>)["field"] as? Map<*, *>)?.get("item") == "row" }, "番号の入力欄は無い")
         val deleteCommentDesign = doc("design/detail/final/screen-designs/operations/delete-todo-comment.yaml")

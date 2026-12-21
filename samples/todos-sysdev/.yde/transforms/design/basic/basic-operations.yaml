@@ -51,7 +51,7 @@ build:
   $copy: document
 rules:
   # オーバーライド前の項目: 業務モデルの操作 1 つを、ID 付きレコードにする。方式（全体の方針指定）が追加した版の項目を対象エンティティが持つ操作には、
-  # 読んだときの版を渡す入力・版が同じという前提・版を進める効果を追加する（revision-input・revision-precondition・revision-effect）
+  # 取得したときの版を渡す入力・版が同じという前提・版を進める効果を追加する（revision-input・revision-precondition・revision-effect）
   - id: derived-items
     build:
       $each: actions
@@ -336,7 +336,7 @@ rules:
                         $copy: values.record.source
                         $of: parent
                       nested: true
-  # 読んだときの版を渡す入力。人は入力せず、画面が対象エンティティから読んで渡す（carried）
+  # 取得したときの版を渡す入力。人は入力せず、画面が対象エンティティから取得して hidden 項目で送る（carried）
   - id: revision-input
     with:
       - act
@@ -363,7 +363,7 @@ rules:
         $of: revision
       builtin: int
       base: int
-      description: 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。
+      description: 画面を開いたときに取得した版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が hidden 項目で送ります）。
       required: true
       carried: true
       addedBy:
@@ -384,7 +384,7 @@ rules:
                       equals: true
                   $then: owner
                 - self
-  # 版が、読んだときと同じという前提（対象エンティティが、入力と同じ版で在ること）
+  # 版が、取得したときと同じという前提（対象エンティティが、入力と同じ版で在ること）
   - id: revision-precondition
     with:
       - act

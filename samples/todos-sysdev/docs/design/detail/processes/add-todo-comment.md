@@ -11,22 +11,22 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-add-todo-comment.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
-| ARG-add-todo-comment.date | date | 記録日 | date | 年月日 | date | 必須 |  |  |  |
-| ARG-add-todo-comment.body | body | コメント本文 | body | 操作の記録 | string | 必須 |  |  |  |
-| ARG-add-todo-comment.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ARG-add-todo-comment.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  | URL のパス（{id}） |
+| ARG-add-todo-comment.date | date | 記録日 | date | 年月日 | date | 必須 |  |  | 入力欄 |
+| ARG-add-todo-comment.body | body | コメント本文 | body | 操作の記録 | string | 必須 |  |  | 入力欄 |
+| ARG-add-todo-comment.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-add-todo-comment.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
-| STP-add-todo-comment.02 | 02 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
-| STP-add-todo-comment.03 | 03 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-add-todo-comment.04 | 04 | 登録 | todo_comments | TodoMapper | insertTodoComments | 1 行登録する（seq は maxSeqTodoComments で取得した最大値 + 1） |  |  |
-| STP-add-todo-comment.05 | 05 | 更新 | todo | TodoMapper | addTodoComment | id = :id の行を更新する |  |  |
+| STP-add-todo-comment.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-add-todo-comment.02 | 02 | チェック | 前提条件「version-unchanged」 |  |  |  |  |  |
+| STP-add-todo-comment.03 | 03 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-add-todo-comment.04 | 04 | 登録 | 1 行登録する（seq は maxSeqTodoComments で取得した最大値 + 1） | todo_comments | TodoMapper | insertTodoComments |  |  |
+| STP-add-todo-comment.05 | 05 | 更新 | id = :id の行を更新する | todo | TodoMapper | addTodoComment |  |  |
 
 ## チェック
 

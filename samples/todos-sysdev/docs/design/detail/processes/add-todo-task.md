@@ -11,24 +11,24 @@
 
 ## Service の引数
 
-| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 画面が引き継ぐ |
+| ID | 引数名 | 名称 | 基本設計の入力パラメータ | 型 | 基本データ型 | 必須 | 最大長 | 参照先 | 入力方法 |
 |---|---|---|---|---|---|---|---|---|---|
-| ARG-add-todo-task.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  |  |
-| ARG-add-todo-task.title | title | 作業 | title | 一行の文 | string | 必須 | 100 |  |  |
-| ARG-add-todo-task.version | version | 版 | version | int | int | 必須 |  |  | 引き継ぐ（人は入力しない） |
+| ARG-add-todo-task.id | id | 対象の ID（TODO） |  | TODO番号 | id | 必須 |  |  | URL のパス（{id}） |
+| ARG-add-todo-task.title | title | 作業 | title | 一行の文 | string | 必須 | 100 |  | 入力欄 |
+| ARG-add-todo-task.version | version | 版 | version | int | int | 必須 |  |  | hidden 項目（画面表示時に取得した値） |
 
 ## 処理フロー
 
-| ID | No | 処理 | テーブル | Mapper | メソッド | 内容 | 実行する条件 | エラー時 |
+| ID | No | 処理区分 | 内容 | テーブル | Mapper | メソッド | 実行条件 | エラー時 |
 |---|---|---|---|---|---|---|---|---|
-| STP-add-todo-task.01 | 01 | 検索 | todo | TodoMapper | findById | 主キー = :id で 1 行取得する |  | 見つからなければ NotFoundException（error.notFound.todo） |
-| STP-add-todo-task.02 | 02 | チェック |  |  |  | 前提条件「active」 |  |  |
-| STP-add-todo-task.03 | 03 | チェック |  |  |  | 前提条件「version-unchanged」 |  |  |
-| STP-add-todo-task.04 | 04 | 採番 | todo_task | TodoTaskMapper | maxId | ID を採番する（親の ID + '-S' + 2 桁の連番。最大値 + 1） |  |  |
-| STP-add-todo-task.05 | 05 | チェック |  |  |  | 制約「更新日は作成日以降であること」 |  |  |
-| STP-add-todo-task.06 | 06 | 登録 | todo_task | TodoTaskMapper | insert | 1 行登録する |  |  |
-| STP-add-todo-task.07 | 07 | 更新 | todo | TodoMapper | addTodoTask | id = :id の行を更新する |  |  |
-| STP-add-todo-task.08 | 08 | チェック | todo_task | TodoTaskMapper | countClosedHasNoOpenTask | 制約「完了したTODOには、済んでいない作業項目が無いこと」 |  | RefusedException を投げ、トランザクションをロールバックする |
+| STP-add-todo-task.01 | 01 | 検索 | 主キー = :id で 1 行取得する | todo | TodoMapper | findById |  | 見つからなければ NotFoundException（error.notFound.todo） |
+| STP-add-todo-task.02 | 02 | チェック | 前提条件「active」 |  |  |  |  |  |
+| STP-add-todo-task.03 | 03 | チェック | 前提条件「version-unchanged」 |  |  |  |  |  |
+| STP-add-todo-task.04 | 04 | 採番 | ID を採番する（親の ID + '-S' + 2 桁の連番。最大値 + 1） | todo_task | TodoTaskMapper | maxId |  |  |
+| STP-add-todo-task.05 | 05 | チェック | 制約「更新日は作成日以降であること」 |  |  |  |  |  |
+| STP-add-todo-task.06 | 06 | 登録 | 1 行登録する | todo_task | TodoTaskMapper | insert |  |  |
+| STP-add-todo-task.07 | 07 | 更新 | id = :id の行を更新する | todo | TodoMapper | addTodoTask |  |  |
+| STP-add-todo-task.08 | 08 | チェック | 制約「完了したTODOには、済んでいない作業項目が無いこと」 | todo_task | TodoTaskMapper | countClosedHasNoOpenTask |  | RefusedException を投げ、トランザクションをロールバックする |
 
 ## チェック
 

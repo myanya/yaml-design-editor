@@ -26,7 +26,7 @@
 | PRM-edit-todo.details | 詳細 | details | 文章 |  |  | 現在値 details |  |
 | PRM-edit-todo.result | 結果・中止理由 | result | 文章 |  |  | 現在値 result |  |
 | PRM-edit-todo.clear | 値を消す | clear | object |  |  | {} | チェックした項目を消去します。同じ項目に入力した値より消去が優先します。 |
-| PRM-edit-todo.version | 版 | version | int | ● |  | 現在値 version | 画面を開いたときに読んだ版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が引き継ぎます）。 |
+| PRM-edit-todo.version | 版 | version | int | ● |  | 現在値 version | 画面を開いたときに取得した版です。確定するときの版と比べて、その間のほかの更新を検出します（人は入力しません。画面が hidden 項目で送ります）。 |
 
 ## 前提条件
 

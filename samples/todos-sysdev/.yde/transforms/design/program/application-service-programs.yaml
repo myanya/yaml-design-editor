@@ -1826,7 +1826,7 @@ rules:
         - - valid: true
             plain: true
             raw: )
-  # 取得したレコードの値と、入力の値を比べる（equals: $入力名）。同時更新の検出（読んだときの版と、いまの版）が使う
+  # 取得したレコードの値と、入力の値を比べる（equals: $入力名）。同時更新の検出（取得したときの版と、いまの版）が使う
   - id: condition
     with:
       - condition
