@@ -11,7 +11,7 @@
 ## レビューと次の作業
 
 **エンティティ定義書・テーブル設計書を含め、設計書全体の内容をレビューする段階**です。生成や検査の成功を、オーナーのレビュー完了とは扱いません。
-設計書はすべて ID 付きレコードで、定義書・設計書は、レコードを読むビューで確認します（処理設計書はダッシュボード「【詳細設計】処理設計一覧」から、画面設計書は `page-definition` など。基本設計の定義書は、ダッシュボード「【基本設計】○○定義一覧」の 11 本から入ります。ドメイン・エンティティ・アクション・画面は、一覧の ID を押すと文書ビュー「【基本設計】○○定義書」が開きます。操作と画面を基本から詳細まで続けて読むのは、操作のファイルのビュー「操作の設計書（基本から詳細まで）」と、画面のファイルのビュー「画面の設計書（基本から詳細まで）」です）。
+設計書はすべて ID 付きレコードで、定義書・設計書は、レコードを読むビューで確認します（処理設計書はダッシュボード「【詳細設計】処理設計一覧」から、画面設計書は「【詳細設計】画面設計一覧」から。基本設計の定義書は、ダッシュボード「【基本設計】○○定義一覧」の 11 本から入ります。ドメイン・エンティティ・アクション・画面は、一覧の ID を押すと文書ビュー「【基本設計】○○定義書」が開きます。操作と画面を基本から詳細まで続けて読むのは、操作のファイルのビュー「操作の設計書（基本から詳細まで）」と、画面のファイルのビュー「画面の設計書（基本から詳細まで）」です）。
 業務モデルの操作・エンティティと、設計のレコードの対応は、ダッシュボード「設計の全体レビュー」（`system-review`）で確認できます。
 ドキュメント形式の設計書を確定していた以前の仕組みが、いまの何に置き換わったかは [設計書の確定と全体レビュー](docs/design-document-migration-plan.md) にあります。
 計画と未決事項は [ロードマップ](../../docs/ROADMAP.md#p53-業務モデルから作る設計書体系とアプリ生成) にあります。
@@ -91,7 +91,7 @@
 | 画面遷移（基本設計） | 1 本（遷移ごとのレコード） | 基本設計の設計項目（`NAV-todo-dashboard.overdue.link`・`NAV-register-todo.confirm.execute`） | 生成（ID 付きレコード。基本設計の画面のレコードだけを読む）。画面遷移定義書はビューで、ドメインごとに 1 枚（一覧はダッシュボード `basic-review-transition-list`、定義書は区画の `opens` で開く文書ビュー `basic-review-transition-sheet`） | ― |
 | 画面（基本設計） | 一覧画面（ダッシュボードごと）・詳細画面（エンティティ型ごと）・操作の画面（操作ごと。入力・確認・確定をまとめる） | 基本設計の設計項目（`SCR-todo-dashboard`・`SCR-complete-todo.input`・`BTN-todo.complete-todo`） | 生成（ID 付きレコード。画面が扱うエンティティのドメイン `domains` を持つ。画面定義書はビューで、一覧の ID から開く文書ビュー `basic-review-screen-sheet`） | ― |
 | 画面遷移設計（詳細設計） | Controller ごと（エンティティごと・一覧画面ごと）のレコード | 詳細設計の設計項目（`CTL-todo`・`HDL-todo.completeTodoConfirm`） | 生成（ID 付きレコード。操作・処理フロー・Form・画面・テンプレート・Mapper のメソッド・セッション属性・業務エラーのメッセージを ID で参照する）。ビューは `handler-definition`・`handler-definition-handlers` | Controller |
-| 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 詳細設計の設計項目（テンプレート 1 枚 `PAGE-todo-dashboard`・`PAGE-todo`・`PAGE-complete-todo.input`、Form `FRM-complete-todo`） | 生成。ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルアクセス・処理フローのレコードだけを読む。Form のクラス名のオーバーライドは `design/detail/inputs/decisions.yaml`。ビューは `page-definition`・`page-definition-parts`・`page-definition-forms`） | View（Thymeleaf の手前のコンポーネントツリー）・Form |
+| 画面設計書（詳細設計） | 一覧画面・詳細画面・操作の画面（画面定義書と同じ単位） | 詳細設計の設計項目（テンプレート 1 枚 `PAGE-todo-dashboard`・`PAGE-todo`・`PAGE-complete-todo.input`、Form `FRM-complete-todo`） | 生成。ID 付きレコード（基本設計のレコードと、同じ詳細設計のテーブルアクセス・処理フローのレコードだけを読む。Form のクラス名のオーバーライドは `design/detail/inputs/decisions.yaml`。部品は ID（レイアウトの部品 `UIC-`・画面項目 `UIF-`・ボタンとリンク `UIB-`・Form の項目 `FFD-`）を持つ。一覧はダッシュボード `detail-review-screen-list`、設計書は文書ビュー `detail-review-screen-sheet`） | View（Thymeleaf の手前のコンポーネントツリー）・Form |
 | 画面のクラスの対応表（詳細設計） | 1 本（クラスごとのレコード） | 詳細設計の設計項目（`CSS-table`・`CSS-shell-header`） | 生成（ID 付きレコード。クラスの追加は `design/detail/inputs/policies.yaml` の `additions`、宣言のオーバーライドは `design/detail/inputs/decisions.yaml`）。ビューは `screen-style-definition` | 通常の CSS。配色などは画面デザイン台帳の確定値 |
 | セッション情報設計（詳細設計） | 1 本（セッション属性ごとのレコード） | 詳細設計の設計項目（`SES-token`） | 生成（ID 付きレコード。属性を put／read するハンドラは、ハンドラのレコードから逆引きする）。ビューは `session-definition`・`session-definition-puts`・`session-definition-reads` | Controller が使うセッションのキー |
 | 処理フロー（詳細設計。処理設計書はビュー） | 操作ごと（一覧はダッシュボード `detail-review-process-list`、設計書は文書ビュー `detail-review-process-sheet`） | 処理 `PRC-complete-todo`・Service の引数 `ARG-complete-todo.date`・ステップ `STP-complete-todo.01` | 生成（ID 付きレコード。入力は基本設計のレコードと、テーブルアクセス・状態の型のレコードだけ） | Service |
@@ -163,6 +163,8 @@
 - ダッシュボード「【詳細設計】状態チェック設計一覧」（`detail-review-status-list`）は、状態の型（ライフサイクル 1 つにつき Java の enum 1 つ）の一覧の表 1 つ（enum 名・エンティティ・状態カラム・初期状態・終了状態・定数の数・判定メソッドの数）です。ID を押すと「【詳細設計】状態チェック設計書」（`detail-review-status-sheet`。`idPattern: "ENM-*"`）が開き（確認用の章を除いた同じ内容のマークダウンが [docs/design/detail/status.md](docs/design/detail/status.md) と `docs/design/detail/status/<名前>.md` にあります）、概要と、定数（定数名・名称・コード値・判定メソッド）・判定メソッド（true を返す定数）・状態チェック（アクションごとの遷移元状態と遷移先状態）を並べます。
 - ダッシュボード「【詳細設計】処理設計一覧」（`detail-review-process-list`）は、処理（アクション 1 つにつき Service のメソッド 1 つ）の一覧の表 1 つ（処理名・Service クラス・メソッド・引数・確認メソッド・生成元・トランザクション・ステップ数）です。ID を押すと「【詳細設計】処理設計書」（`detail-review-process-sheet`。`idPattern: "PRC-*"`）が開き（確認用の章を除いた同じ内容のマークダウンが [docs/design/detail/processes.md](docs/design/detail/processes.md) と `docs/design/detail/processes/<名前>.md` にあります）、概要と、Service の引数（引数名・名称・基本設計の入力パラメータ・型・入力方法。対象の ID `id` も 1 行。入力方法は、URL のパス・行のボタンの番号・hidden 項目・入力欄のどれか）・処理フロー（1 トランザクションの中のステップを、処理区分・内容・テーブル・Mapper・メソッド・実行条件・エラー時で）・チェック（チェックする行・対象の条件・判定式・実装方式・タイミング・実行できる状態・確認メソッドのエラー表示先・メッセージ）を並べます。処理フローとチェックでは、値を生成元で書きます。`:名前` は Service の引数、`t.カラム` は取得したレコード、`owner.カラム` は親レコード、`new.カラム` は更新後の値です。タイミングは DB 更新前か DB 更新後（同じトランザクションの中で、コミットの前）です（判定式は SQL に近い形。Mapper のパラメータ名はテーブルアクセス設計書だけに書きます）。Service の引数は、処理のレコードの `parameters`（`ARG-`）で、対象の ID は受け手のエンティティを、ほかは基本設計の入力パラメータ（`PRM-`。キーは snake_case、引数名は camelCase）を参照します。
   状態チェックの行は基本設計の状態遷移（`TRN-`）で、遷移元状態・遷移先状態は、その状態から作った詳細設計の定数名です（レコードの遷移の並びは ID を持たないため。値はレコードの遷移と同じで、テストが比べます）。遷移元状態は集合で、並びは定数の ID の順です。生成元・導出元の ID と、レコードの遷移の並びは、確認用の章にあります。
+- ダッシュボード「【詳細設計】画面設計一覧」（`detail-review-screen-list`）は、画面（基本設計の画面 1 つにつき 1 つ）の一覧の表 1 つ（名称・画面種別・HTTP メソッド・URL・テンプレート・幅・読み出し・Form・処理）で、アクション画面の行の後ろに、その入力画面・確認画面（テンプレート）の行が続きます。ID を押すと「【詳細設計】画面設計書」（`detail-review-screen-sheet`。`idPattern: "PAGE-*"`）が開き（確認用の章を除いた同じ内容のマークダウンが [docs/design/detail/screens.md](docs/design/detail/screens.md) と `docs/design/detail/screens/<名前>.md` にあります）、概要と、テンプレートごとの画面項目（配置・項目名・部品・項目キー・コントロール・必須・幅・初期値・書式・表示の変換・リンク先・候補）・ボタン・リンク（配置・名称・種類・送信先／遷移先・操作・強調・表示条件）・フォーム（リクエスト・Form・hidden 項目・行の指定）と、アクション画面の Form（クラス・プロパティ・Java の型・バリデーション・入力パラメータ）を並べます。アクション画面は、入力画面と確認画面の章に分かれます。
+  画面項目とボタン・リンクの行は、テンプレートのコンポーネントツリーの部品で、ID（画面項目 `UIF-`・ボタンとリンク `UIB-`・レイアウトの部品 `UIC-`）は、生成のときに変換定義の規則ライブラリ `page-ids`（`.yde/transforms/design/detail/lib-page-ids.yaml`）が、テンプレートの名前と部品の並びの番号から付けます（例 `UIF-complete-todo.input.03-form.01-field`）。部品の形は、ライブラリのスキーマ `detail-page-components` がチェックします（知らないキーはエラー）。Form の項目の ID は `FFD-操作.プロパティ`、ネストしたクラスは `FCL-操作.プロパティ` です。部品の ID とコンポーネントツリーは、確認用の章にあります。
   Form と行モデルの Java 型は共通の対応表を使います。Service の初期化式の対応範囲は[アプリの生成](docs/application-generation.md)にまとめています。
 テーブルは、基本設計のレコード（エンティティ・項目・論理型）から変換定義 `detail-tables` の 1 本で作ります（オーバーライド・索引の追加・型対応もこの中で適用し、オーバーライド前のファイルは作りません）。`detail-tables` の `dependsOn` により、基本設計も同じ生成計画で先に作り直します。
 
@@ -299,6 +301,9 @@
 15. 処理設計書を見ます。YDE でダッシュボード「【詳細設計】処理設計一覧」を開き、`PRC-complete-todo` を押して「【詳細設計】処理設計書」を開きます。
     Service の引数の表で、引数（`id`・`date`・`result`・`version`）が Service のメソッドの引数と同じ並びで、`id` が対象の ID、ほかが基本設計の入力パラメータに対応していることを見ます。`PRC-edit-todo` では、引数名 `dueOn` が入力パラメータ `due_on` に対応します。
     処理フローの表で、検索（`TodoMapper.findById`）→ チェック → 更新（`completeTodo`）→ 登録（`insertTodoHistory`。seq は最大値 + 1）→ DB 更新後の件数チェックの順になっていることを見ます。チェックの表で、状態チェック（実行できる状態は「対応中」）・済んでいない作業項目の件数・版のチェック（`t.version = :version`）・データ制約の判定式（例 `new.completed_on >= new.created_on`）と、確認メソッド `checkCompleteTodo` でもチェックする制約（確認メソッドのエラー表示先 `date`・`result`）をチェックします。`PRC-edit-todo` では、タグを消すときと付け直すときの削除・登録が「実行条件」（`:tags があるとき`・`:clear.tags が true のとき`）付きで並びます。`PRC-todo-task.finish` では、親レコード（TODO）を、取得した作業項目のレコードのカラム `t.todo_id` で取得・更新します（Mapper のパラメータ名 `todoId` は、テーブルアクセス設計書にだけ出ます）。
+16. 画面設計書を見ます。YDE でダッシュボード「【詳細設計】画面設計一覧」を開き、`PAGE-edit-todo` を押して「【詳細設計】画面設計書」を開きます。
+    概要の表で、アクション画面の行（Form `EditTodoForm`・処理 `TodoService.editTodo`）の後ろに、入力画面（`GET /todo/{id}/edit-todo`）と確認画面（`POST /todo/{id}/edit-todo/confirm`）の行が続くことを見ます。入力画面の章の画面項目の表で、入力欄の並び（タイトル → … → 結果・中止理由）とコントロール（テキスト・プルダウン・チェックボックス・日付・テキストエリア）、候補（カテゴリの name（selectAll））を見ます。フォームの表で、hidden 項目（`version`・`from`）を、Form の表で、バリデーション（`@Size(min = 1, max = 100)` など）と、ネストしたクラスの項目（`clear.category` など。リクエストのパラメータ名）を見ます。
+    `PAGE-todo` では、ボタン・リンクの表の表示条件（`TODOを中止する` は「未着手, 対応中, 中断」）と、表の行のリンク（行の指定「行の seq（パラメータ row）」）を見ます。`PAGE-complete-todo` の確認画面では、状態の移り方（対応中 → 完了）が画面項目の 1 行になります。確認用の章のコンポーネントツリーで、部品の ID（`UIF-…`・`UIB-…`）が、表の行の ID と同じことを見ます。
 
 ## 定義書のマークダウン
 
@@ -333,6 +338,8 @@
 | `docs/design/detail/status/<名前>.md`（例 [todo-lifecycle.md](docs/design/detail/status/todo-lifecycle.md)） | 状態チェック設計書（文書ビュー「【詳細設計】状態チェック設計書」と同じセクションと列。確認用の章は出しません）。状態の型ごとに 1 ファイルで、見出しは enum 名。`<名前>` は `ENM-` の後ろ | `detail-status-sheet-md`（受け取る値 `status`） |
 | [docs/design/detail/processes.md](docs/design/detail/processes.md) | 処理設計一覧（ダッシュボード「【詳細設計】処理設計一覧」の表。処理の ID から、その処理設計書へリンク） | `detail-process-list-md` |
 | `docs/design/detail/processes/<名前>.md`（例 [complete-todo.md](docs/design/detail/processes/complete-todo.md)） | 処理設計書（文書ビュー「【詳細設計】処理設計書」と同じセクションと列。確認用の章は出しません）。処理ごとに 1 ファイルで、見出しは処理名。`<名前>` は `PRC-` の後ろ | `detail-process-sheet-md`（受け取る値 `process`） |
+| [docs/design/detail/screens.md](docs/design/detail/screens.md) | 画面設計一覧（ダッシュボード「【詳細設計】画面設計一覧」の表。画面の ID から、その画面設計書へリンク。入力画面・確認画面の行は、外側のアクション画面の画面設計書へ） | `detail-screen-list-md` |
+| `docs/design/detail/screens/<名前>.md`（例 [edit-todo.md](docs/design/detail/screens/edit-todo.md)） | 画面設計書（文書ビュー「【詳細設計】画面設計書」と同じセクションと列。確認用の章は出しません）。画面ごとに 1 ファイルで、アクション画面のファイルに入力画面・確認画面の章が入ります。見出しは画面の名称。`<名前>` は `PAGE-` の後ろ | `detail-screen-sheet-md`（受け取る値 `page`） |
 
 ```bash
 python3 samples/todos-sysdev/scripts/design-docs.py            # 作成・更新・削除の予定を表示する（書かない）

@@ -16,6 +16,8 @@ description: >-
 scope: business
 each: designDetails
 output: design/detail/final/screen-designs/details/{source}.yaml
+uses:
+  - page-ids
 dependsOn:
   - basic-screens
   - basic-entities
@@ -124,30 +126,36 @@ build:
       $copy: label
     width: l
     body:
-      $concat:
-        - - notice:
-              kind: done
-        - - facts:
-              of:
-                $copy: entity
-              columns: 2
-              items:
-                $each: items
-                $build:
-                  $apply: fact
-                  $with:
-                    ref:
-                      $copy: item
-        - $each: tables
-          $build:
-            $apply: table-section
-            $with:
-              ref:
-                $copy: item
-        - - actions:
-              $each: buttons
+      # 部品に ID を付ける（規則ライブラリ page-ids）
+      $apply: page-body
+      $with:
+        tail:
+          $format: '{source}'
+        nodes:
+          $concat:
+            - - notice:
+                  kind: done
+            - - facts:
+                  of:
+                    $copy: entity
+                  columns: 2
+                  items:
+                    $each: items
+                    $build:
+                      $apply: fact
+                      $with:
+                        ref:
+                          $copy: item
+            - $each: tables
               $build:
-                $apply: button
+                $apply: table-section
+                $with:
+                  ref:
+                    $copy: item
+            - - actions:
+                  $each: buttons
+                  $build:
+                    $apply: button
 rules:
   - id: first
     with:

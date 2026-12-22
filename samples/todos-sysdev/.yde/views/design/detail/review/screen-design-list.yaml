@@ -1,0 +1,84 @@
+# 画面設計一覧・画面設計書の部品: 画面（PAGE-）を、人が中身を読むための列で並べる。アクション画面は、アクション画面の行と、その入力画面・確認画面（テンプレート）の行が並ぶ
+# ID・コンポーネントツリーは確認用の表（page-definition・page-definition-parts）にある
+id: screen-design-list
+name: "表: 画面設計（読む列）"
+description: >-
+  詳細設計の画面設計書（画面 1 つにつき 1 レコード）を、名称・画面種別・HTTP メソッド・URL・テンプレート・幅・読み出し・Form・処理で並べる。
+  アクション画面は、アクション画面の行と、その入力画面・確認画面の行（テンプレート 1 枚が 1 行）が並ぶ。HTTP メソッドと URL は、基本設計の画面から読む。
+  読み出しは、詳細画面が 1 件を取得する Mapper のメソッド。Form と処理は、アクション画面の行にある（処理は Service のクラスとメソッド）。
+  画面を受け取ると、その画面と、その中の入力画面・確認画面の行だけにする
+params: [page]
+# テンプレートの ID は「画面の ID.input」の形なので、受け取った画面の ID か、その後ろに「.」が続く ID の行にする。
+# 根の画面（r。画面種別 kind を持つのは根だけ）を、テンプレートからはネストの外側へたどって束縛する（根の画面は 0 回たどった自分）
+rows:
+  match:
+    - node: { id: "PAGE-*", bind: p }
+    - edge: { contains: true, dir: in, repeat: { min: 0 } }
+    - node: { id: "PAGE-*", bind: r }
+    - edge: { via: source }
+    - node: { id: "SCR-*", bind: s }
+  rowKey: p
+  where:
+    - { of: r, path: kind, exists: true }
+    - { of: p, path: id, matches: '$page(\..+)?' }
+# 並び: 基本設計の画面の seq（業務モデルでの並び順）→ ファイルの中の順（アクション画面 → 入力画面 → 確認画面）
+order:
+  - { of: s, path: seq }
+  - { fileGlob: "design/detail/final/screen-designs/**" }
+columns:
+  - label: 名称
+    value:
+      first:
+        - { path: page.title }
+        - { path: label }
+  # 種別: 根の画面は kind、テンプレートは ID の末尾（.input・.confirm）
+  - label: 画面種別
+    value:
+      first:
+        - map: { path: kind }
+          using: { list: 一覧画面, detail: 詳細画面, operation: アクション画面 }
+        - map: { extract: [{ path: id }, '\.(input|confirm)$'] }
+          using: { input: 入力画面, confirm: 確認画面 }
+  # HTTP メソッドと URL: 一覧画面・詳細画面は基本設計の画面の url（GET）、入力画面・確認画面は request（「HTTP メソッド パス」）
+  - label: HTTP メソッド
+    value:
+      first:
+        - { extract: [{ via: screen, path: request }, '^(\S+) '] }
+        - map: { extract: [{ via: source, path: url }, '^(/)'] }
+          using: { "/": GET }
+  - label: URL
+    value:
+      first:
+        - { extract: [{ via: screen, path: request }, '^\S+ (.+)$'] }
+        - { via: source, path: url }
+  - label: テンプレート
+    path: template
+  - label: 幅
+    value: { map: { path: page.width }, using: { s: 狭い（s）, m: 中（m）, l: 広い（l） } }
+  # 読み出し: Mapper（メソッドを持つテーブルアクセスのレコード）とメソッドの名前
+  - label: 読み出し
+    value:
+      each:
+        all:
+          from: p
+          match:
+            - node: { id: "PAGE-*", bind: p }
+            - edge: { via: read }
+            - node: { id: "MTH-*", bind: x }
+            - edge: { contains: true, dir: in }
+            - node: { id: "ACC-*", bind: a }
+          of: a
+          path: mapper
+      value:
+        format: "{m}.{n}"
+        with:
+          m: { path: "." }
+          n: { of: p, via: read, path: name }
+  - label: Form
+    path: form.class
+  - label: 処理
+    value:
+      format: "{c}.{m}"
+      with:
+        c: { via: process, path: service.class }
+        m: { via: process, path: service.method }

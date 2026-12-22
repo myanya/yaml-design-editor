@@ -10,34 +10,43 @@ page:
   width: l
   body:
     - notice:
+        id: UIC-todo.01-notice
         kind: done
     - facts:
+        id: UIC-todo.02-facts
         of: ENT-todo
         columns: 2
         items:
-          - item: id
+          - id: UIF-todo.02-facts.01
+            item: id
             label: ID
-          - item: title
+          - id: UIF-todo.02-facts.02
+            item: title
             label: タイトル
-          - item: summary
+          - id: UIF-todo.02-facts.03
+            item: summary
             label: 概要
-          - item: category
+          - id: UIF-todo.02-facts.04
+            item: category
             label: カテゴリ
             link:
               to: SCR-category
               name: name
-          - item: tags
+          - id: UIF-todo.02-facts.05
+            item: tags
             label: タグ
             link:
               to: SCR-tag
               name: name
               many: true
-          - item: follows
+          - id: UIF-todo.02-facts.06
+            item: follows
             label: 元のTODO
             link:
               to: SCR-todo
               name: title
-          - item: status
+          - id: UIF-todo.02-facts.07
+            item: status
             label: ステータス
             labels:
               - value: OPEN
@@ -50,38 +59,49 @@ page:
                 label: 完了
               - value: CANCELED
                 label: 中止
-          - item: created_on
+          - id: UIF-todo.02-facts.08
+            item: created_on
             label: 作成日
             format: yyyy年M月d日
-          - item: updated_on
+          - id: UIF-todo.02-facts.09
+            item: updated_on
             label: 更新日
             format: yyyy年M月d日
-          - item: due_on
+          - id: UIF-todo.02-facts.10
+            item: due_on
             label: 期限
             format: yyyy年M月d日
-          - item: completed_on
+          - id: UIF-todo.02-facts.11
+            item: completed_on
             label: 完了日
             format: yyyy年M月d日
-          - item: details
+          - id: UIF-todo.02-facts.12
+            item: details
             label: 詳細
             keepBreaks: true
-          - item: result
+          - id: UIF-todo.02-facts.13
+            item: result
             label: 結果
             keepBreaks: true
     - section:
+        id: UIC-todo.03-section
         title: コメント一覧
         body:
           - table:
+              id: UIC-todo.03-section.01-table
               of: comments
               columns:
-                - item: date
+                - id: UIF-todo.03-section.01-table.01
+                  item: date
                   label: 日付
                   format: yyyy年M月d日
-                - item: body
+                - id: UIF-todo.03-section.01-table.02
+                  item: body
                   label: コメント本文
                   keepBreaks: true
               rowActions:
-                - operation: ACT-edit-todo-comment
+                - id: UIB-todo.03-section.01-table.01
+                  operation: ACT-edit-todo-comment
                   label: コメントを編集する
                   kind: link
                   to: GET /todo/{id}/edit-todo-comment
@@ -91,7 +111,8 @@ page:
                   from: SCR-todo
                   emphasis: secondary
                   shownWhen: いつも
-                - operation: ACT-delete-todo-comment
+                - id: UIB-todo.03-section.01-table.02
+                  operation: ACT-delete-todo-comment
                   label: コメントを削除する
                   kind: link
                   to: GET /todo/{id}/delete-todo-comment/confirm
@@ -102,15 +123,19 @@ page:
                   emphasis: secondary
                   shownWhen: いつも
     - section:
+        id: UIC-todo.04-section
         title: 状態の履歴
         body:
           - table:
+              id: UIC-todo.04-section.01-table
               of: history
               columns:
-                - item: date
+                - id: UIF-todo.04-section.01-table.01
+                  item: date
                   label: 日付
                   format: yyyy年M月d日
-                - item: action
+                - id: UIF-todo.04-section.01-table.02
+                  item: action
                   label: 操作
                   labels:
                     - value: register-todo
@@ -125,7 +150,8 @@ page:
                       label: TODOを再開する
                     - value: cancel-todo
                       label: TODOを中止する
-                - item: from
+                - id: UIF-todo.04-section.01-table.03
+                  item: from
                   label: 前の状態
                   labels:
                     - value: OPEN
@@ -138,7 +164,8 @@ page:
                       label: 完了
                     - value: CANCELED
                       label: 中止
-                - item: to
+                - id: UIF-todo.04-section.01-table.04
+                  item: to
                   label: 後の状態
                   labels:
                     - value: OPEN
@@ -151,36 +178,45 @@ page:
                       label: 完了
                     - value: CANCELED
                       label: 中止
-                - item: note
+                - id: UIF-todo.04-section.01-table.05
+                  item: note
                   label: 理由
                   keepBreaks: true
-                - item: resume_on
+                - id: UIF-todo.04-section.01-table.06
+                  item: resume_on
                   label: 再開予定日
                   format: yyyy年M月d日
     - section:
+        id: UIC-todo.05-section
         title: 作業項目
         body:
           - table:
+              id: UIC-todo.05-section.01-table
               of: tasks
               columns:
-                - item: id
+                - id: UIF-todo.05-section.01-table.01
+                  item: id
                   label: ID
-                - item: title
+                - id: UIF-todo.05-section.01-table.02
+                  item: title
                   label: 作業
-                - item: done
+                - id: UIF-todo.05-section.01-table.03
+                  item: done
                   label: 済
                   mark:
                     'true': 済
                     'false': 未
               rowActions:
-                - operation: ACT-todo-task.finish
+                - id: UIB-todo.05-section.01-table.01
+                  operation: ACT-todo-task.finish
                   label: 作業項目を済にする
                   kind: link
                   to: GET /todo-task/{id}/todo-task.finish/confirm
                   from: SCR-todo
                   emphasis: secondary
                   shownWhen: いつも
-                - operation: ACT-delete-todo-task
+                - id: UIB-todo.05-section.01-table.02
+                  operation: ACT-delete-todo-task
                   label: 作業項目を削除する
                   kind: link
                   to: GET /todo/{id}/delete-todo-task/confirm
@@ -191,28 +227,32 @@ page:
                   emphasis: secondary
                   shownWhen: いつも
     - actions:
-        - operation: ACT-add-todo-comment
+        - id: UIB-todo.06-actions.01
+          operation: ACT-add-todo-comment
           label: TODOにコメントを追加する
           kind: link
           to: GET /todo/{id}/add-todo-comment
           from: SCR-todo
           emphasis: secondary
           shownWhen: いつも
-        - operation: ACT-add-todo-task
+        - id: UIB-todo.06-actions.02
+          operation: ACT-add-todo-task
           label: 作業項目を追加する
           kind: link
           to: GET /todo/{id}/add-todo-task
           from: SCR-todo
           emphasis: secondary
           shownWhen: いつも
-        - operation: ACT-edit-todo
+        - id: UIB-todo.06-actions.03
+          operation: ACT-edit-todo
           label: TODOを編集する
           kind: link
           to: GET /todo/{id}/edit-todo
           from: SCR-todo
           emphasis: secondary
           shownWhen: いつも
-        - operation: ACT-start-todo
+        - id: UIB-todo.06-actions.04
+          operation: ACT-start-todo
           label: TODOに着手する
           kind: link
           to: GET /todo/{id}/start-todo/confirm
@@ -220,7 +260,8 @@ page:
           emphasis: secondary
           shownWhen:
             - OPEN
-        - operation: ACT-suspend-todo
+        - id: UIB-todo.06-actions.05
+          operation: ACT-suspend-todo
           label: TODOを中断する
           kind: link
           to: GET /todo/{id}/suspend-todo
@@ -228,7 +269,8 @@ page:
           emphasis: secondary
           shownWhen:
             - IN_PROGRESS
-        - operation: ACT-resume-todo
+        - id: UIB-todo.06-actions.06
+          operation: ACT-resume-todo
           label: TODOを再開する
           kind: link
           to: GET /todo/{id}/resume-todo
@@ -236,7 +278,8 @@ page:
           emphasis: secondary
           shownWhen:
             - SUSPENDED
-        - operation: ACT-complete-todo
+        - id: UIB-todo.06-actions.07
+          operation: ACT-complete-todo
           label: TODOを完了する
           kind: link
           to: GET /todo/{id}/complete-todo
@@ -244,7 +287,8 @@ page:
           emphasis: secondary
           shownWhen:
             - IN_PROGRESS
-        - operation: ACT-cancel-todo
+        - id: UIB-todo.06-actions.08
+          operation: ACT-cancel-todo
           label: TODOを中止する
           kind: link
           to: GET /todo/{id}/cancel-todo

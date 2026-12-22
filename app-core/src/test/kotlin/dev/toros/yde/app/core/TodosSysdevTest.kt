@@ -93,7 +93,7 @@ class TodosSysdevTest {
         val start = doc("design/basic/final/screens/start-todo.yaml")
         kotlin.test.assertNull(start["input"], "受け取る値が無い操作は、入力画面を作らない")
         assertEquals("GET /todo/{id}/start-todo/confirm", (start["confirm"] as Map<*, *>)["request"])
-        assertTrue(Regex("""- operation: ACT-start-todo\n(\s+\S.*\n)*?\s+shownWhen:\n\s+- OPEN\n""").containsMatchIn(todoPage), "ボタンは Lifecycle の状態で出す")
+        assertTrue(Regex("""operation: ACT-start-todo\n(\s+\S.*\n)*?\s+shownWhen:\n\s+- OPEN\n""").containsMatchIn(todoPage), "ボタンは Lifecycle の状態で出す")
         // 配列要素をインデックスで指定する操作: 起点は詳細画面のその配列の表の行だけ。番号は入力の項目に出さず、hidden 項目で送る入力にする
         val editComment = doc("design/basic/final/screens/edit-todo-comment.yaml")
         assertEquals(listOf("PRM-edit-todo-comment.date", "PRM-edit-todo-comment.body"), (editComment["input"] as Map<*, *>)["items"], "番号は人が入れない")
@@ -117,7 +117,7 @@ class TodosSysdevTest {
         assertEquals(listOf("QRY-todo-dashboard.overdue", "SCR-todo"), list(list, "sections").first().let { listOf(it["query"], (it["link"] as Map<*, *>)["to"]) }, "セクションは検索条件を、行の ID は詳細画面を参照する")
         // 一覧画面のテンプレートのレコードでは、ボタンの名称とリクエストが解決済みになる
         val listPage = java.nio.file.Files.readString(root.resolve("design/detail/final/screen-designs/lists/todo-dashboard.yaml"))
-        assertTrue(Regex("""- operation: ACT-register-todo\n\s+label: TODOを登録する\n\s+kind: link\n\s+to: GET /todo/register-todo\n""").containsMatchIn(listPage), listPage.take(600))
+        assertTrue(Regex("""operation: ACT-register-todo\n\s+label: TODOを登録する\n\s+kind: link\n\s+to: GET /todo/register-todo\n""").containsMatchIn(listPage), listPage.take(600))
         // ダッシュボードからたどれる範囲は、画面のレコードがあるエンティティと操作（一覧 1・詳細 3・操作 15）
         val screenFiles = java.nio.file.Files.list(root.resolve("design/basic/final/screens")).use { files -> files.filter { java.nio.file.Files.isRegularFile(it) }.count() }
         assertEquals(19L, screenFiles, "一覧 1・詳細 3・操作 15")

@@ -1,0 +1,111 @@
+# 画面設計書の部品: テンプレート 1 枚のボタン・リンク（ボタンの並び・表の行のリンク）を、画面の上からの順に並べる
+# ボタンの ID（UIB-）は、変換定義の規則ライブラリ page-ids が付ける
+id: screen-design-buttons
+name: "表: ボタン・リンク（読む列）"
+description: >-
+  詳細設計の画面設計書のテンプレート 1 枚（一覧画面・詳細画面・入力画面・確認画面）のボタン・リンクを、画面の上からの順に、
+  配置（見出しを持つ外側の部品）・名称・種類・送信先／遷移先・操作・強調・表示条件・行の指定で並べる。
+  送信ボタンの送信先は、ボタンに書いた送信先か、ボタンを囲むフォーム・入力条件のリクエスト。
+  テンプレートを受け取ると、そのテンプレートのボタン・リンクだけにする
+params: [template]
+rows:
+  match:
+    - node: { id: "PAGE-*", bind: t }
+    - edge: { contains: true, repeat: true }
+    - node: { id: "UIB-*", bind: b }
+  rowKey: b
+  where:
+    - { of: t, path: id, equals: $template }
+order: { fileGlob: "design/detail/final/screen-designs/**" }
+columns:
+  # 配置: 見出しを持つ外側の部品。見出しの無いフォーム・入力条件のボタンは「フォーム」「入力条件」、画面の直下のボタンの並びは「画面」
+  # （並びが空だと次の選択肢へ進まないので、件数 0 で先に分ける）
+  - label: 配置
+    value:
+      first:
+        - map:
+            extract:
+              - format: "{n}{k}"
+                with:
+                  n:
+                    count:
+                      all:
+                        from: b
+                        match:
+                          - node: { id: "UIB-*", bind: b }
+                          - edge: { contains: true, dir: in, repeat: true }
+                          - node: { id: "UIC-*", bind: c }
+                        where:
+                          - { of: c, path: title, exists: true }
+                        of: c
+                  k: { extract: [{ path: id }, '-(form|filters)\.\d+-actions\.\d+$'] }
+              - '^0(form|filters)$'
+          using: { form: フォーム, filters: 入力条件 }
+        - map:
+            extract:
+              - count:
+                  all:
+                    from: b
+                    match:
+                      - node: { id: "UIB-*", bind: b }
+                      - edge: { contains: true, dir: in, repeat: true }
+                      - node: { id: "UIC-*", bind: c }
+                    of: c
+              - '^(0)$'
+          using: { "0": 画面 }
+        - all:
+            from: b
+            match:
+              - node: { id: "UIB-*", bind: b }
+              - edge: { contains: true, dir: in, repeat: true }
+              - node: { id: "UIC-*", bind: c }
+            where:
+              - { of: c, path: title, exists: true }
+            of: c
+            path: title
+  - label: 名称
+    path: label
+  # 種類: 表の行のリンク（rowActions）は「行のリンク」
+  - label: 種類
+    value:
+      first:
+        - map: { extract: [{ path: id }, '-(table)\.\d+$'] }
+          using: { table: 行のリンク }
+        - map: { path: kind }
+          using: { submit: 送信ボタン, link: リンク }
+  # 送信先／遷移先: リンクは遷移先、送信ボタンはボタンに書いた送信先か、囲むフォーム・入力条件のリクエスト
+  - label: 送信先／遷移先
+    value:
+      first:
+        - { path: to }
+        - { path: action }
+        - all:
+            from: b
+            match:
+              - node: { id: "UIB-*", bind: b }
+              - edge: { contains: true, dir: in }
+              - node: { id: "UIC-*", bind: c }
+            where:
+              - { of: c, path: action, exists: true }
+            of: c
+            path: action
+  - label: 操作
+    value: { via: operation, path: label }
+  - label: 強調
+    value: { map: { path: emphasis }, using: { primary: プライマリ, secondary: セカンダリ } }
+  # 表示条件: 「いつも」か、表示するときのステータス（このどれかのとき）
+  - label: 表示条件（ステータス）
+    value:
+      first:
+        - { extract: [{ path: shownWhen }, '^(いつも)$'] }
+        - each: { path: "shownWhen[*]" }
+          value:
+            map: { path: "." }
+            using: { OPEN: 未着手, IN_PROGRESS: 対応中, SUSPENDED: 中断, CLOSED: 完了, CANCELED: 中止 }
+  # 行の指定: 行の番号を、どのキーの値で、どの入力（URL のパラメータ）に入れるか
+  - label: 行の指定
+    value:
+      format: "行の {i}（パラメータ {p}）"
+      with:
+        i: { path: row.item }
+        p: { path: row.param }

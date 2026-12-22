@@ -1,0 +1,97 @@
+# 画面設計書の部品: アクション画面の Form（FRM-）の項目を、Java のプロパティ・型・バリデーションで並べる
+# Form の項目の ID（FFD-）とネストしたクラスの ID（FCL-）は、変換定義 detail-pages-operations が付ける。ネストしたクラスの項目は、Form の直下の項目の後ろに並ぶ
+id: screen-design-form-fields
+name: "表: Form の項目（読む列）"
+description: >-
+  詳細設計のアクション画面の Form（入力画面と確認画面が送る値を受け取るクラス）の項目を、クラス・プロパティ・Java の型・バリデーション（Bean Validation のアノテーション）・
+  基本設計の入力パラメータで並べる。ネストしたクラス（入力パラメータの中の項目）の項目は、そのクラスの行として並ぶ。
+  画面を受け取ると、その画面の Form の項目だけにする
+params: [page]
+rows:
+  match:
+    - node: { id: "PAGE-*", bind: p }
+    - edge: { contains: true }
+    - node: { id: "FRM-*", bind: f }
+    - edge: { contains: true, repeat: true }
+    - node: { id: "FFD-*", bind: x }
+  rowKey: x
+  where:
+    - { of: p, path: id, equals: $page }
+order: { fileGlob: "design/detail/final/screen-designs/**" }
+columns:
+  # クラス: Form の直下の項目は Form のクラス、ネストしたクラス（FCL-）の項目はそのクラス
+  # （並びが空だと次の選択肢へ進まないので、ネストしたクラスの件数 0 で先に分ける）
+  - label: クラス
+    value:
+      first:
+        - extract:
+            - format: "{n}{c}"
+              with:
+                n:
+                  count:
+                    all:
+                      from: x
+                      match:
+                        - node: { id: "FFD-*", bind: x }
+                        - edge: { contains: true, dir: in }
+                        - node: { id: "FCL-*", bind: o }
+                      of: o
+                c: { of: f, path: class }
+            - '^0(.+)$'
+        - all:
+            from: x
+            match:
+              - node: { id: "FFD-*", bind: x }
+              - edge: { contains: true, dir: in }
+              - node: { id: "FCL-*", bind: o }
+            of: o
+            path: name
+  # プロパティ: ネストしたクラスの項目は、リクエストのパラメータ名と同じ「クラスを持つプロパティ.項目」
+  # プロパティ: ネストしたクラスの項目は、リクエストのパラメータ名と同じ「クラスを持つプロパティ.項目」
+  # （並びが空だと次の選択肢へ進まないので、ネストしたクラスの件数 0 で先に分ける。each の中の要素は、ネストしたクラスの要素）
+  - label: プロパティ
+    value:
+      first:
+        - extract:
+            - format: "{n}{p}"
+              with:
+                n:
+                  count:
+                    all:
+                      from: x
+                      match:
+                        - node: { id: "FFD-*", bind: x }
+                        - edge: { contains: true, dir: in }
+                        - node: { id: "FCL-*", bind: o }
+                      of: o
+                p: { path: name }
+            - '^0(.+)$'
+        - each:
+            all:
+              from: x
+              match:
+                - node: { id: "FFD-*", bind: x }
+                - edge: { contains: true, dir: in }
+                - node: { id: "FCL-*", bind: o }
+              of: o
+          value:
+            format: "{o}.{p}"
+            with:
+              o: { extract: [{ path: id }, '\.([^.]+)$'] }
+              p: { of: x, path: name }
+  - label: Java の型
+    path: type
+  # バリデーション: Bean Validation のアノテーション
+  - label: バリデーション
+    value:
+      each: { path: "validations[*]" }
+      value:
+        first:
+          - format: "@{name}(min = {min}, max = {max})"
+          - format: "@{name}(min = {min})"
+          - format: "@{name}(max = {max})"
+          - format: '@{name}(regexp = "{regexp}")'
+          - format: "@{name}(iso = ISO.{iso})"
+          - format: "@{name}"
+  - label: 入力パラメータ
+    value: { via: param, path: label }

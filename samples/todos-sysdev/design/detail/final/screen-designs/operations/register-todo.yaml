@@ -9,7 +9,8 @@ form:
   class: RegisterTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: title
+    - id: FFD-register-todo.title
+      name: title
       item: title
       param: PRM-register-todo.title
       type: String
@@ -19,7 +20,8 @@ form:
           max: 100
         - name: Pattern
           regexp: ^[^\r\n]*$
-    - name: summary
+    - id: FFD-register-todo.summary
+      name: summary
       item: summary
       param: PRM-register-todo.summary
       type: String
@@ -29,30 +31,35 @@ form:
           max: 100
         - name: Pattern
           regexp: ^[^\r\n]*$
-    - name: category
+    - id: FFD-register-todo.category
+      name: category
       item: category
       param: PRM-register-todo.category
       type: String
       validations: []
-    - name: tags
+    - id: FFD-register-todo.tags
+      name: tags
       item: tags
       param: PRM-register-todo.tags
       type: List<String>
       validations:
         - name: UniqueElements
-    - name: follows
+    - id: FFD-register-todo.follows
+      name: follows
       item: follows
       param: PRM-register-todo.follows
       type: String
       validations: []
-    - name: due
+    - id: FFD-register-todo.due
+      name: due
       item: due
       param: PRM-register-todo.due
       type: LocalDate
       validations:
         - name: DateTimeFormat
           iso: DATE
-    - name: details
+    - id: FFD-register-todo.details
+      name: details
       item: details
       param: PRM-register-todo.details
       type: String
@@ -67,27 +74,32 @@ input:
     width: m
     body:
       - notice:
+          id: UIC-register-todo.input.01-notice
           kind: errors
           for: form
       - form:
+          id: UIC-register-todo.input.02-form
           action: POST /todo/register-todo/confirm
           object: FRM-register-todo
           hidden:
             - from
           body:
             - field:
+                id: UIF-register-todo.input.02-form.01-field
                 item: title
                 label: タイトル
                 control: text
                 required: true
                 width: 40ch
             - field:
+                id: UIF-register-todo.input.02-form.02-field
                 item: summary
                 label: 概要
                 control: text
                 required: true
                 width: 40ch
             - field:
+                id: UIF-register-todo.input.02-form.03-field
                 item: category
                 label: カテゴリ
                 control: select
@@ -97,6 +109,7 @@ input:
                   read: MTH-category.selectAll
                   empty: 未選択を選べる
             - choices:
+                id: UIF-register-todo.input.02-form.04-choices
                 item: tags
                 label: タグ
                 control: checkboxes
@@ -106,6 +119,7 @@ input:
                   read: MTH-tag.selectAll
                   empty: 未選択を選べる
             - field:
+                id: UIF-register-todo.input.02-form.05-field
                 item: follows
                 label: 元のTODO
                 control: select
@@ -115,20 +129,24 @@ input:
                   read: MTH-todo.selectAll
                   empty: 未選択を選べる
             - field:
+                id: UIF-register-todo.input.02-form.06-field
                 item: due
                 label: 期限
                 control: date
                 width: 10ch
             - field:
+                id: UIF-register-todo.input.02-form.07-field
                 item: details
                 label: 詳細
                 control: textarea
                 rows: 5
             - actions:
-                - label: 確認へ
+                - id: UIB-register-todo.input.02-form.08-actions.01
+                  label: 確認へ
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-register-todo.input.02-form.08-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary
@@ -141,37 +159,47 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-register-todo.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-register-todo.confirm.02-facts
           title: 入力した値
           of: form
           items:
-            - item: title
+            - id: UIF-register-todo.confirm.02-facts.01
+              item: title
               label: タイトル
-            - item: summary
+            - id: UIF-register-todo.confirm.02-facts.02
+              item: summary
               label: 概要
-            - item: category
+            - id: UIF-register-todo.confirm.02-facts.03
+              item: category
               label: カテゴリ
               name:
                 entity: ENT-category
                 item: name
-            - item: tags
+            - id: UIF-register-todo.confirm.02-facts.04
+              item: tags
               label: タグ
               name:
                 entity: ENT-tag
                 item: name
-            - item: follows
+            - id: UIF-register-todo.confirm.02-facts.05
+              item: follows
               label: 元のTODO
               name:
                 entity: ENT-todo
                 item: title
-            - item: due
+            - id: UIF-register-todo.confirm.02-facts.06
+              item: due
               label: 期限
               format: yyyy年M月d日
-            - item: details
+            - id: UIF-register-todo.confirm.02-facts.07
+              item: details
               label: 詳細
               keepBreaks: true
       - form:
+          id: UIC-register-todo.confirm.03-form
           action: POST /todo/register-todo
           hidden:
             - title
@@ -185,10 +213,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-register-todo.confirm.03-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: 入力へ戻る
+                - id: UIB-register-todo.confirm.03-form.01-actions.02
+                  label: 入力へ戻る
                   kind: submit
                   action: POST /todo/register-todo/back
                   emphasis: secondary

@@ -9,13 +9,15 @@ form:
   class: DeleteTodoTaskForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: row
+    - id: FFD-delete-todo-task.row
+      name: row
       item: row
       param: PRM-delete-todo-task.row
       type: Long
       validations:
         - name: NotNull
-    - name: version
+    - id: FFD-delete-todo-task.version
+      name: version
       item: version
       param: PRM-delete-todo-task.version
       type: Long
@@ -31,15 +33,20 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-delete-todo-task.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-delete-todo-task.confirm.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-delete-todo-task.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-delete-todo-task.confirm.02-facts.02
+              item: title
       - facts:
+          id: UIC-delete-todo-task.confirm.03-facts
           title: 対象の行（作業項目）
           of: row
           row:
@@ -47,16 +54,20 @@ confirm:
             param: row
             item: seq
           items:
-            - item: id
+            - id: UIF-delete-todo-task.confirm.03-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-delete-todo-task.confirm.03-facts.02
+              item: title
               label: 作業
-            - item: done
+            - id: UIF-delete-todo-task.confirm.03-facts.03
+              item: done
               label: 済
               mark:
                 'true': 済
                 'false': 未
       - form:
+          id: UIC-delete-todo-task.confirm.04-form
           action: POST /todo/{id}/delete-todo-task
           hidden:
             - row
@@ -65,10 +76,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-delete-todo-task.confirm.04-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-delete-todo-task.confirm.04-form.01-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary

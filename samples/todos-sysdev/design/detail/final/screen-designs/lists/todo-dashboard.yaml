@@ -9,11 +9,14 @@ page:
   width: l
   body:
     - notice:
+        id: UIC-todo-dashboard.01-notice
         kind: done
     - filters:
+        id: UIC-todo-dashboard.02-filters
         action: GET /
         body:
           - choices:
+              id: UIF-todo-dashboard.02-filters.01-choices
               item: tags
               label: タグ
               control: checkboxes
@@ -23,6 +26,7 @@ page:
                 read: MTH-tag.selectAll
                 empty: 未選択（絞らない）
           - field:
+              id: UIF-todo-dashboard.02-filters.02-field
               item: category
               label: カテゴリ
               control: select
@@ -32,35 +36,41 @@ page:
                 read: MTH-category.selectAll
                 empty: 未選択（絞らない）
           - field:
+              id: UIF-todo-dashboard.02-filters.03-field
               item: date
               label: 基準日
               control: date
               width: 10ch
               default: 今日
           - actions:
-              - label: 絞る
+              - id: UIB-todo-dashboard.02-filters.04-actions.01
+                label: 絞る
                 kind: submit
                 emphasis: primary
-              - label: 戻す
+              - id: UIB-todo-dashboard.02-filters.04-actions.02
+                label: 戻す
                 kind: link
                 to: GET /
                 emphasis: secondary
     - actions:
-        - operation: ACT-register-todo
+        - id: UIB-todo-dashboard.03-actions.01
+          operation: ACT-register-todo
           label: TODOを登録する
           kind: link
           to: GET /todo/register-todo
           from: SCR-todo-dashboard
           emphasis: secondary
           shownWhen: いつも
-        - operation: ACT-add-category
+        - id: UIB-todo-dashboard.03-actions.02
+          operation: ACT-add-category
           label: カテゴリを追加する
           kind: link
           to: GET /category/add-category
           from: SCR-todo-dashboard
           emphasis: secondary
           shownWhen: いつも
-        - operation: ACT-add-tag
+        - id: UIB-todo-dashboard.03-actions.03
+          operation: ACT-add-tag
           label: タグを追加する
           kind: link
           to: GET /tag/add-tag
@@ -68,25 +78,31 @@ page:
           emphasis: secondary
           shownWhen: いつも
     - section:
+        id: UIC-todo-dashboard.04-section
         title: 注意
         gap: l
         body:
           - section:
-              id: overdue
+              id: UIC-todo-dashboard.04-section.01-section
+              anchor: overdue
               title: 期限超過
               count: MTH-todo.countTodoDashboardOverdue
               body:
                 - table:
+                    id: UIC-todo-dashboard.04-section.01-section.01-table
                     read: MTH-todo.selectTodoDashboardOverdue
                     empty: MSG-list.empty.todo
                     columns:
-                      - label: ID
+                      - id: UIF-todo-dashboard.04-section.01-section.01-table.01
+                        label: ID
                         item: id
                         link:
                           to: SCR-todo
-                      - label: タイトル
+                      - id: UIF-todo-dashboard.04-section.01-section.01-table.02
+                        label: タイトル
                         item: title
-                      - label: ステータス
+                      - id: UIF-todo-dashboard.04-section.01-section.01-table.03
+                        label: ステータス
                         item: status
                         labels:
                           - value: OPEN
@@ -99,35 +115,41 @@ page:
                             label: 完了
                           - value: CANCELED
                             label: 中止
-                      - label: 期限
+                      - id: UIF-todo-dashboard.04-section.01-section.01-table.04
+                        label: 期限
                         item: due_on
                         format: yyyy年M月d日
-                      - label: 完了日
+                      - id: UIF-todo-dashboard.04-section.01-section.01-table.05
+                        label: 完了日
                         item: completed_on
                         format: yyyy年M月d日
                     rowActions:
-                      - operation: ACT-add-todo-comment
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.01
+                        operation: ACT-add-todo-comment
                         label: TODOにコメントを追加する
                         kind: link
                         to: GET /todo/{id}/add-todo-comment
                         from: SCR-todo-dashboard
                         emphasis: secondary
                         shownWhen: いつも
-                      - operation: ACT-add-todo-task
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.02
+                        operation: ACT-add-todo-task
                         label: 作業項目を追加する
                         kind: link
                         to: GET /todo/{id}/add-todo-task
                         from: SCR-todo-dashboard
                         emphasis: secondary
                         shownWhen: いつも
-                      - operation: ACT-edit-todo
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.03
+                        operation: ACT-edit-todo
                         label: TODOを編集する
                         kind: link
                         to: GET /todo/{id}/edit-todo
                         from: SCR-todo-dashboard
                         emphasis: secondary
                         shownWhen: いつも
-                      - operation: ACT-start-todo
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.04
+                        operation: ACT-start-todo
                         label: TODOに着手する
                         kind: link
                         to: GET /todo/{id}/start-todo/confirm
@@ -135,7 +157,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - OPEN
-                      - operation: ACT-suspend-todo
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.05
+                        operation: ACT-suspend-todo
                         label: TODOを中断する
                         kind: link
                         to: GET /todo/{id}/suspend-todo
@@ -143,7 +166,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - IN_PROGRESS
-                      - operation: ACT-resume-todo
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.06
+                        operation: ACT-resume-todo
                         label: TODOを再開する
                         kind: link
                         to: GET /todo/{id}/resume-todo
@@ -151,7 +175,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - SUSPENDED
-                      - operation: ACT-complete-todo
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.07
+                        operation: ACT-complete-todo
                         label: TODOを完了する
                         kind: link
                         to: GET /todo/{id}/complete-todo
@@ -159,7 +184,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - IN_PROGRESS
-                      - operation: ACT-cancel-todo
+                      - id: UIB-todo-dashboard.04-section.01-section.01-table.08
+                        operation: ACT-cancel-todo
                         label: TODOを中止する
                         kind: link
                         to: GET /todo/{id}/cancel-todo
@@ -170,28 +196,34 @@ page:
                           - IN_PROGRESS
                           - SUSPENDED
     - section:
+        id: UIC-todo-dashboard.05-section
         title: 全体
         gap: l
         body:
           - section:
-              id: all
+              id: UIC-todo-dashboard.05-section.01-section
+              anchor: all
               title: すべてのTODO
               count: MTH-todo.countTodoDashboardAll
               body:
                 - table:
+                    id: UIC-todo-dashboard.05-section.01-section.01-table
                     read: MTH-todo.selectTodoDashboardAll
                     empty: MSG-list.empty.todo
                     columns:
-                      - label: ID
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.01
+                        label: ID
                         item: id
                         link:
                           to: SCR-todo
-                      - label: カテゴリ
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.02
+                        label: カテゴリ
                         item: category
                         link:
                           to: SCR-category
                           name: name
-                      - label: ステータス
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.03
+                        label: ステータス
                         item: status
                         labels:
                           - value: OPEN
@@ -204,48 +236,58 @@ page:
                             label: 完了
                           - value: CANCELED
                             label: 中止
-                      - label: 作業
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.04
+                        label: 作業
                         computed: true
-                      - label: タグ
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.05
+                        label: タグ
                         item: tags
                         link:
                           to: SCR-tag
                           name: name
                           many: true
-                      - label: 期限
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.06
+                        label: 期限
                         item: due_on
                         format: yyyy年M月d日
-                      - label: 概要
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.07
+                        label: 概要
                         item: summary
-                      - label: 作成日
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.08
+                        label: 作成日
                         item: created_on
                         format: yyyy年M月d日
-                      - label: 更新日
+                      - id: UIF-todo-dashboard.05-section.01-section.01-table.09
+                        label: 更新日
                         item: updated_on
                         format: yyyy年M月d日
                     rowActions:
-                      - operation: ACT-add-todo-comment
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.01
+                        operation: ACT-add-todo-comment
                         label: TODOにコメントを追加する
                         kind: link
                         to: GET /todo/{id}/add-todo-comment
                         from: SCR-todo-dashboard
                         emphasis: secondary
                         shownWhen: いつも
-                      - operation: ACT-add-todo-task
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.02
+                        operation: ACT-add-todo-task
                         label: 作業項目を追加する
                         kind: link
                         to: GET /todo/{id}/add-todo-task
                         from: SCR-todo-dashboard
                         emphasis: secondary
                         shownWhen: いつも
-                      - operation: ACT-edit-todo
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.03
+                        operation: ACT-edit-todo
                         label: TODOを編集する
                         kind: link
                         to: GET /todo/{id}/edit-todo
                         from: SCR-todo-dashboard
                         emphasis: secondary
                         shownWhen: いつも
-                      - operation: ACT-start-todo
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.04
+                        operation: ACT-start-todo
                         label: TODOに着手する
                         kind: link
                         to: GET /todo/{id}/start-todo/confirm
@@ -253,7 +295,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - OPEN
-                      - operation: ACT-suspend-todo
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.05
+                        operation: ACT-suspend-todo
                         label: TODOを中断する
                         kind: link
                         to: GET /todo/{id}/suspend-todo
@@ -261,7 +304,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - IN_PROGRESS
-                      - operation: ACT-resume-todo
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.06
+                        operation: ACT-resume-todo
                         label: TODOを再開する
                         kind: link
                         to: GET /todo/{id}/resume-todo
@@ -269,7 +313,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - SUSPENDED
-                      - operation: ACT-complete-todo
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.07
+                        operation: ACT-complete-todo
                         label: TODOを完了する
                         kind: link
                         to: GET /todo/{id}/complete-todo
@@ -277,7 +322,8 @@ page:
                         emphasis: secondary
                         shownWhen:
                           - IN_PROGRESS
-                      - operation: ACT-cancel-todo
+                      - id: UIB-todo-dashboard.05-section.01-section.01-table.08
+                        operation: ACT-cancel-todo
                         label: TODOを中止する
                         kind: link
                         to: GET /todo/{id}/cancel-todo
@@ -288,11 +334,13 @@ page:
                           - IN_PROGRESS
                           - SUSPENDED
           - section:
-              id: categories
+              id: UIC-todo-dashboard.05-section.02-section
+              anchor: categories
               title: カテゴリ別の状況
               count: MTH-category.countTodoDashboardCategories
               body:
                 - matrix:
+                    id: UIC-todo-dashboard.05-section.02-section.01-matrix
                     read: MTH-category.selectTodoDashboardCategories
                     rows:
                       entity: ENT-category
@@ -312,11 +360,13 @@ page:
                     totals: 行と列の合計
                     empty: MSG-list.empty.category
           - section:
-              id: tags
+              id: UIC-todo-dashboard.05-section.03-section
+              anchor: tags
               title: タグ別の状況
               count: MTH-tag.countTodoDashboardTags
               body:
                 - matrix:
+                    id: UIC-todo-dashboard.05-section.03-section.01-matrix
                     read: MTH-tag.selectTodoDashboardTags
                     rows:
                       entity: ENT-tag
@@ -336,42 +386,53 @@ page:
                     totals: 行と列の合計
                     empty: MSG-list.empty.tag
     - section:
+        id: UIC-todo-dashboard.06-section
         title: マスタ
         gap: l
         body:
           - section:
-              id: categories-master
+              id: UIC-todo-dashboard.06-section.01-section
+              anchor: categories-master
               title: カテゴリ一覧
               count: MTH-category.countTodoDashboardCategoriesMaster
               body:
                 - table:
+                    id: UIC-todo-dashboard.06-section.01-section.01-table
                     read: MTH-category.selectTodoDashboardCategoriesMaster
                     empty: MSG-list.empty.category
                     columns:
-                      - label: ID
+                      - id: UIF-todo-dashboard.06-section.01-section.01-table.01
+                        label: ID
                         item: id
                         link:
                           to: SCR-category
-                      - label: カテゴリ名
+                      - id: UIF-todo-dashboard.06-section.01-section.01-table.02
+                        label: カテゴリ名
                         item: name
-                      - label: TODOの数
+                      - id: UIF-todo-dashboard.06-section.01-section.01-table.03
+                        label: TODOの数
                         computed: true
                     rowActions: []
           - section:
-              id: tags-master
+              id: UIC-todo-dashboard.06-section.02-section
+              anchor: tags-master
               title: タグ一覧
               count: MTH-tag.countTodoDashboardTagsMaster
               body:
                 - table:
+                    id: UIC-todo-dashboard.06-section.02-section.01-table
                     read: MTH-tag.selectTodoDashboardTagsMaster
                     empty: MSG-list.empty.tag
                     columns:
-                      - label: ID
+                      - id: UIF-todo-dashboard.06-section.02-section.01-table.01
+                        label: ID
                         item: id
                         link:
                           to: SCR-tag
-                      - label: タグ名
+                      - id: UIF-todo-dashboard.06-section.02-section.01-table.02
+                        label: タグ名
                         item: name
-                      - label: TODOの数
+                      - id: UIF-todo-dashboard.06-section.02-section.01-table.03
+                        label: TODOの数
                         computed: true
                     rowActions: []

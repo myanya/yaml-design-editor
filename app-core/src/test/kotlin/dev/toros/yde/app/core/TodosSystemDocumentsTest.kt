@@ -1173,6 +1173,95 @@ class TodosSystemDocumentsTest {
         assertEquals(emptyList(), idCells, "ID は行の ID の列だけ")
     }
 
+    /**
+     * 詳細設計の画面の入口は、ダッシュボード「【詳細設計】画面設計一覧」（全件。入力なし）。一覧の行の ID を押すと、
+     * 文書ビュー「【詳細設計】画面設計書」（idPattern: PAGE-*）が開く。マークダウンは、レポートが同じ部品のビューに、受け取る値（page・template）を渡して作る。
+     * 画面項目・ボタンとリンクの表の行は、テンプレートのコンポーネントツリーの部品の ID（UIF-・UIB-。規則ライブラリ page-ids が付ける）で、ツリーの上からの順。
+     * Form の表の行は、Form の項目の ID（FFD-）で、レコードの順（Form の直下の項目 → ネストしたクラスの項目）。
+     */
+    @Test
+    fun `画面設計一覧から設計書が開き マークダウンは文書ビューと同じ表で 行はコンポーネントツリーの部品と同じ`() {
+        val ws = Workspace.open(sample)
+        val views = Views.load(ws.root, ws.schemas)
+        assertEquals(emptyList(), views.errors)
+        val definition = views.dashboards.single { it.id == "detail-review-screen-list" }
+        assertEquals("【詳細設計】画面設計一覧", definition.name)
+        assertTrue(definition.inputs.isEmpty(), "入力を持たない")
+        assertEquals("【詳細設計】画面設計書", assertNotNull(views.docView("detail-review-screen-sheet")).name)
+        val dashboard = Dashboards.resolve(definition, LocalDate.of(2026, 12, 10), views, ws.index, ws::schemaFor, ws::treeOf, emptyMap())
+        val section = dashboard.sections.single()
+        assertTrue(section.error == null && section.pending.isEmpty())
+        val ids = section.rows.map { it.id }
+        ids.forEach { id -> assertEquals("detail-review-screen-sheet", views.elementViewFor(id, ws.index.occurrences(id), section.definition.opens)?.first?.id, id) }
+        // 画面は、基本設計の画面 1 つにつき 1 つ（レコードのファイル）。並びは基本設計の画面の seq で、アクション画面の後ろに入力画面・確認画面が続く
+        val records = Files.walk(sample.resolve("design/detail/final/screen-designs")).use { s -> s.filter { it.toString().endsWith(".yaml") && it.fileName.toString() != "styles.yaml" }.toList() }
+            .associate { it.fileName.toString().removeSuffix(".yaml") to raw(Files.readString(it)) }
+        val names = ids.filterNot { Regex("""\.(input|confirm)$""").containsMatchIn(it) }.map { it.removePrefix("PAGE-") }
+        assertEquals(records.keys.sorted(), names.sorted(), "画面のレコードの全件")
+        assertEquals(19, names.size)
+        assertEquals(listOf("PAGE-todo-dashboard", "PAGE-todo", "PAGE-category", "PAGE-tag"), ids.take(4), "一覧画面・詳細画面が先")
+        assertEquals(listOf("PAGE-edit-todo", "PAGE-edit-todo.input", "PAGE-edit-todo.confirm"), ids.dropWhile { it != "PAGE-edit-todo" }.take(3))
+
+        val current = designDocs(sample) { it.startsWith("detail-screen-") }
+        current.forEach { (path, text) -> assertEquals(Files.readString(sample.resolve(path)), text, "$path は最新（scripts/design-docs.py --apply で作り直す）") }
+        assertEquals(listOf("docs/design/detail/screens.md") + names.map { "docs/design/detail/screens/$it.md" }, current.keys.toList(), "一覧の順")
+        val listText = current.getValue("docs/design/detail/screens.md")
+        val list = markdownTables(listText).getValue("画面の一覧")
+        assertEquals(listOf("ID") + section.rows.first().cells.map { it.column.label }, list.first)
+        assertEquals(ids, list.second)
+        assertTrue("| [PAGE-todo](screens/todo.md) | TODO詳細 | 詳細画面 | GET | /todo/{id} | todo/detail | 広い（l） | TodoMapper.findDetail |  |  |" in listText)
+        assertTrue("| [PAGE-todo-task.finish.confirm](screens/todo-task.finish.md) |" in listText, "入力画面・確認画面は、外側のアクション画面の画面設計書へリンクする")
+
+        // 設計書: 確認用でないセクションは、文書ビューと同じ順と名前で、どの表も同じ列の見出しと行（行の無い表は「なし」）
+        for (name in names) {
+            val text = current.getValue("docs/design/detail/screens/$name.md")
+            val sheet = docViewTables(sample, "PAGE-$name", "detail-review-screen-sheet")
+            assertEquals(sheet.filterKeys { !it.startsWith("確認用") }, markdownTables(text), name)
+            assertTrue("確認用" !in text, "$name: 確認用のセクションは出さない")
+        }
+        assertEquals(listOf("概要", "画面項目", "ボタン・リンク", "フォーム", "確認用: 画面", "確認用: コンポーネントツリー"),
+            docViewTables(sample, "PAGE-todo-dashboard", "detail-review-screen-sheet").keys.toList())
+        assertEquals(listOf("概要", "画面項目", "ボタン・リンク", "確認用: 画面", "確認用: コンポーネントツリー"),
+            docViewTables(sample, "PAGE-todo", "detail-review-screen-sheet").keys.toList())
+        assertEquals(listOf("概要") + listOf("入力画面: コメントを編集する", "確認画面: コメントを編集する（確認）").flatMap { c -> listOf("画面項目", "ボタン・リンク", "フォーム").map { "$c / $it" } } +
+            listOf("Form", "確認用: 画面", "確認用: コンポーネントツリー", "確認用: Form"),
+            docViewTables(sample, "PAGE-edit-todo-comment", "detail-review-screen-sheet").keys.toList())
+        assertEquals(listOf("画面項目", "ボタン・リンク", "フォーム"), docViewTables(sample, "PAGE-edit-todo-comment.input", "detail-review-screen-sheet").keys.toList(),
+            "入力画面の ID から開くと、そのテンプレートの表だけ")
+
+        // 画面ごとに: 画面項目・ボタンとリンクの行は、テンプレートのコンポーネントツリーの部品（UIF-・UIB-）と同じ順。Form の行は、Form の項目（FFD-）と同じ順
+        fun idsIn(node: Any?, prefix: String): List<String> = when (node) {
+            is Map<*, *> -> listOfNotNull((node["id"] as? String)?.takeIf { it.startsWith(prefix) }) + node.values.flatMap { idsIn(it, prefix) }
+            is List<*> -> node.flatMap { idsIn(it, prefix) }
+            else -> emptyList()
+        }
+        for ((name, record) in records) {
+            val tables = docViewTables(sample, "PAGE-$name", "detail-review-screen-sheet")
+            val templates = listOfNotNull(record.takeIf { "page" in it }?.let { "" to it }, (record["input"] as Map<*, *>?)?.let { "入力画面: ${(it["page"] as Map<*, *>)["title"]} / " to it },
+                (record["confirm"] as Map<*, *>?)?.let { "確認画面: ${(it["page"] as Map<*, *>)["title"]} / " to it })
+            assertTrue(templates.isNotEmpty(), name)
+            for ((chapter, template) in templates) {
+                val body = (template["page"] as Map<*, *>)["body"]
+                assertEquals(idsIn(body, "UIF-"), tables.getValue("${chapter}画面項目").second, "$name $chapter")
+                assertEquals(idsIn(body, "UIB-"), tables.getValue("${chapter}ボタン・リンク").second, "$name $chapter")
+            }
+            record["form"]?.let { assertEquals(idsIn(it, "FFD-"), tables.getValue("Form").second, name) }
+        }
+
+        // 読む列: 配置は見出しを持つ外側の部品、表示の変換・リンク先・候補・表示条件は言葉で、Form の項目は Bean Validation のアノテーションで
+        val screens = { n: String -> current.getValue("docs/design/detail/screens/$n.md") }
+        assertTrue("| UIF-complete-todo.confirm.04-facts.01 | 状態の移り方 | 状態 | 表示項目 |  |  |  |  |  |  | 対応中 → 完了 |  |  |" in screens("complete-todo"))
+        assertTrue("| UIF-todo.02-facts.04 |  | カテゴリ | 表示項目 | category |  |  |  |  |  |  | カテゴリ詳細（name を表示） |  |" in screens("todo"))
+        assertTrue("| UIF-todo-dashboard.02-filters.01-choices | 入力条件 | タグ | 選択肢 | tags | チェックボックス |  |  |  |  |  |  | タグの name（selectAll） |" in screens("todo-dashboard"))
+        assertTrue("| UIB-todo.06-actions.08 | 画面 | TODOを中止する | リンク | GET /todo/{id}/cancel-todo | TODOを中止する | セカンダリ | 未着手, 対応中, 中断 |  |" in screens("todo"))
+        assertTrue("| UIC-edit-todo-comment.input.03-form | フォーム | POST /todo/{id}/edit-todo-comment/confirm | EditTodoCommentForm | row, version, from | 行の seq（パラメータ row） |" in screens("edit-todo-comment"))
+        assertTrue("| FFD-edit-todo.title | EditTodoForm | title | String | @Size(min = 1, max = 100), @Pattern(regexp = \"^[^\\r\\n]*\$\") | タイトル |" in screens("edit-todo"))
+        assertTrue("| FFD-edit-todo.clear.category | EditTodoClear | clear.category | Boolean |  |  |" in screens("edit-todo"), "ネストしたクラスの項目は、リクエストのパラメータ名")
+        val idCells = current.values.flatMap { t -> t.lines().filter { it.startsWith("| ") }.flatMap { line -> line.split(" | ").drop(1) } }
+            .filter { Regex("""\b(PAGE|UIC|UIF|UIB|FRM|FFD|FCL|SCR|ACT|PRC|PRM|MTH|ENT)-""").containsMatchIn(it) }
+        assertEquals(emptyList(), idCells, "ID は行の ID の列だけ")
+    }
+
     /** ワークスペースの入力のコピー（without は、コピーしないファイル） */
     private fun store(without: String? = null): InMemoryDocumentStore {
         val files = TodosSysdevFiles.inputs(sample).filter { it.toString().endsWith(".yaml") }
@@ -1273,10 +1362,10 @@ class TodosSystemDocumentsTest {
         assertEquals("完了", rows(doc("design/basic/final/screens/todo.yaml"), "buttons").single { it["id"] == "BTN-todo.complete-todo" }["label"])
         // 詳細設計の画面設計書まで届く（詳細画面のそのボタンだけが変わり、操作の名称をコピーするほかの箇所は変わらない）
         val detailDesign = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/details/todo.yaml" }.text
-        assertTrue(Regex("""- operation: ACT-complete-todo\n\s+label: 完了\n""").containsMatchIn(detailDesign), "詳細画面のボタン")
+        assertTrue(Regex("""operation: ACT-complete-todo\n\s+label: 完了\n""").containsMatchIn(detailDesign), "詳細画面のボタン")
         assertTrue("label: TODOを完了する" in detailDesign, "状態の履歴の操作の名称は変わらない")
         val listDesign = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/lists/todo-dashboard.yaml" }.text
-        assertTrue(Regex("""- operation: ACT-complete-todo\n\s+label: TODOを完了する\n""").containsMatchIn(listDesign), "一覧画面の行のボタンは変わらない")
+        assertTrue(Regex("""operation: ACT-complete-todo\n\s+label: TODOを完了する\n""").containsMatchIn(listDesign), "一覧画面の行のボタンは変わらない")
         // 一覧画面はテンプレートのレコード（PAGE-）。画面（SCR-）を参照し、画面の名称と URL のオーバーライドが届く
         assertTrue("id: PAGE-todo-dashboard\nsource: SCR-todo-dashboard\n" in listDesign && "title: TODO 全体の確認\n" in listDesign && "action: GET /overview\n" in listDesign, listDesign.take(400))
         // 画面遷移のレコードは、画面を ID で参照するだけで、名称も URL もコピーしない

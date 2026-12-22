@@ -16,6 +16,8 @@ description: >-
 scope: business
 each: designLists
 output: design/detail/final/screen-designs/lists/{source}.yaml
+uses:
+  - page-ids
 dependsOn:
   - basic-screens
   - basic-queries
@@ -122,55 +124,61 @@ build:
       $copy: label
     width: l
     body:
-      $concat:
-        - - notice:
-              kind: done
-        - - filters:
-              action:
-                $format: GET {url}
-              body:
-                $concat:
-                  - $each: filters
-                    $build:
-                      $apply: input-field
-                      $with:
-                        type:
-                          $apply: type-of
+      # 部品に ID を付ける（規則ライブラリ page-ids）
+      $apply: page-body
+      $with:
+        tail:
+          $format: '{source}'
+        nodes:
+          $concat:
+            - - notice:
+                  kind: done
+            - - filters:
+                  action:
+                    $format: GET {url}
+                  body:
+                    $concat:
+                      - $each: filters
+                        $build:
+                          $apply: input-field
                           $with:
-                            ref:
-                              $copy: type
-                  - $apply: today-field
-                    $with:
-                      uses:
-                        $apply: uses-today
-                  - - actions:
-                        - label: 絞る
-                          kind: submit
-                          emphasis: primary
-                        - label: 戻す
-                          kind: link
-                          to:
-                            $format: GET {url}
-                          emphasis: secondary
-        - - actions:
-              $each: buttons
+                            type:
+                              $apply: type-of
+                              $with:
+                                ref:
+                                  $copy: type
+                      - $apply: today-field
+                        $with:
+                          uses:
+                            $apply: uses-today
+                      - - actions:
+                            - label: 絞る
+                              kind: submit
+                              emphasis: primary
+                            - label: 戻す
+                              kind: link
+                              to:
+                                $format: GET {url}
+                              emphasis: secondary
+            - - actions:
+                  $each: buttons
+                  $build:
+                    $apply: button
+            - $group:
+                $apply: joined-sections
+              $by:
+                $first:
+                  - $copy: query.group
+                  - その他
               $build:
-                $apply: button
-        - $group:
-            $apply: joined-sections
-          $by:
-            $first:
-              - $copy: query.group
-              - その他
-          $build:
-            section:
-              title:
-                $copy: key
-              gap: l
-              body:
-                $each: items
-                $build:
-                  $apply: section-part
+                section:
+                  title:
+                    $copy: key
+                  gap: l
+                  body:
+                    $each: items
+                    $build:
+                      $apply: section-part
 rules:
   - id: first
     with:
@@ -594,7 +602,8 @@ rules:
   - id: section-part
     build:
       section:
-        id:
+        # HTML のアンカー（ダッシュボードのセクションのキー。集計の表を探す鍵にもなる）
+        anchor:
           $copy: query.section
         title:
           $first:

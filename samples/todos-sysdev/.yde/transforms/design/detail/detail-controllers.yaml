@@ -1114,7 +1114,7 @@ rules:
         $flatten: true
         $build:
           $when:
-            - path: section.id
+            - path: section.anchor
               equals:
                 $copy: .
                 $of: name

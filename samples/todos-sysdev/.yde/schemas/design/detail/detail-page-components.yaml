@@ -1,0 +1,212 @@
+id: detail-page-components
+name: 画面設計書のコンポーネント
+kind: library
+description: >-
+  詳細設計の画面設計書（detail-page-list・detail-page-detail・detail-page-operation）のコンポーネントツリー（page.body）の形。
+  部品 1 つは、種類のキー 1 つ（notice・facts・filters・section・table・matrix・form・field・choices・actions）のマップで、プログラム設計が Thymeleaf のテンプレートに機械的に変換する。
+  部品の ID は、変換定義の規則ライブラリ page-ids が付ける（レイアウトの部品は UIC-、画面項目は UIF-、ボタン・リンクは UIB-）。ID の行で、画面設計書のビューが画面項目とボタンの表を作る。
+  ほかのレコードは ID で参照する（Mapper のメソッド MTH-・エンティティ ENT-・画面 SCR-・操作 ACT-・Form FRM-）。表示に使う値（ラベル・リクエストの URL・書式・区分値のラベル）は、値のまま持つ
+definitions:
+  コンポーネント:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: notice, label: 通知, $ref: 通知 }
+      - { key: facts, label: 表示項目, $ref: 表示項目 }
+      - { key: filters, label: 入力条件, $ref: 入力条件 }
+      - { key: section, label: セクション, $ref: セクション }
+      - { key: table, label: 表, $ref: 表 }
+      - { key: matrix, label: クロス集計の表, $ref: クロス集計の表 }
+      - { key: form, label: フォーム, $ref: フォーム }
+      - { key: field, label: 入力欄, $ref: 入力欄 }
+      - { key: choices, label: 選択肢, $ref: 入力欄 }
+      - key: actions
+        label: ボタン
+        type: array
+        item: { $ref: ボタン }
+  コンポーネントの並び:
+    type: array
+    display: list
+    item: { $ref: コンポーネント }
+  通知:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIC-\S+$' }
+      - { key: kind, label: 種類, type: enum, required: true, values: [done, errors, refusal], description: done＝完了通知、errors＝入力エラー、refusal＝業務エラー }
+      - { key: for, label: 対象, type: string }
+  表示項目:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIC-\S+$' }
+      - { key: of, label: 値の元, type: string, description: 対象エンティティ（ENT-）・入力した値（form）など }
+      - { key: title, label: 見出し, type: string }
+      - { key: kind, label: 種類, type: string, description: changes＝変わる項目だけを出す }
+      - { key: compareWith, label: 比べる値, type: string }
+      - { key: columns, label: 列の数, type: int }
+      - { key: row, label: 行の指定, $ref: 行の指定 }
+      - key: items
+        label: 項目
+        type: array
+        item: { $ref: 表示する項目 }
+  表示する項目:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIF-\S+$' }
+      - { key: item, label: キー, type: string }
+      - { key: label, label: 名称, type: string, role: title }
+      - { key: format, label: 書式, type: string }
+      - { key: keepBreaks, label: 改行を残す, type: boolean }
+      - { key: computed, label: 計算した値, type: boolean }
+      - { key: from, label: 前の状態, type: array, item: { type: string } }
+      - { key: to, label: 後の状態, type: string }
+      - key: name
+        label: 名前の元
+        type: object
+        unknownFields: error
+        fields:
+          - { key: entity, label: エンティティ, type: ref, idPatterns: [ENT-*] }
+          - { key: item, label: キー, type: string }
+      - { key: mark, label: 真偽値の表示, $ref: 真偽値の表示 }
+      - { key: link, label: リンク, $ref: リンク }
+      - key: labels
+        label: 区分値の表示
+        type: array
+        item: { $ref: 区分値の表示 }
+  入力条件:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIC-\S+$' }
+      - { key: action, label: リクエスト, type: string }
+      - { key: body, label: 部品, $ref: コンポーネントの並び }
+  セクション:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIC-\S+$' }
+      - { key: anchor, label: アンカー, type: string, description: HTML のアンカー（ダッシュボードのセクションのキー） }
+      - { key: title, label: 見出し, type: string, role: title }
+      - { key: gap, label: 間隔, type: string }
+      - { key: count, label: 件数を数えるメソッド, type: ref, idPatterns: [MTH-*] }
+      - { key: body, label: 部品, $ref: コンポーネントの並び }
+  表:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIC-\S+$' }
+      - { key: of, label: 値の元, type: string, description: 子エンティティの配列のキー（詳細画面） }
+      - { key: read, label: 検索するメソッド, type: ref, idPatterns: [MTH-*] }
+      - { key: empty, label: 0 件のときのメッセージ, type: string }
+      - key: columns
+        label: 列
+        type: array
+        item: { $ref: 表示する項目 }
+      - key: rowActions
+        label: 行のボタン
+        type: array
+        item: { $ref: ボタン }
+  クロス集計の表:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIC-\S+$' }
+      - { key: read, label: 検索するメソッド, type: ref, idPatterns: [MTH-*] }
+      - key: rows
+        label: 行
+        type: object
+        unknownFields: error
+        fields:
+          - { key: entity, label: エンティティ, type: ref, idPatterns: [ENT-*] }
+          - { key: link, label: リンク, $ref: リンク }
+      - { key: columns, label: 列の見出し, type: array, item: { type: string } }
+      - key: cell
+        label: セル
+        type: object
+        unknownFields: error
+        fields:
+          - { key: link, label: リンク, $ref: リンク }
+          - { key: align, label: 寄せ, type: string }
+      - { key: totals, label: 合計, type: string }
+      - { key: empty, label: 0 件のときのメッセージ, type: string }
+  フォーム:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIC-\S+$' }
+      - { key: action, label: 送信先, type: string }
+      - { key: object, label: Form, type: ref, idPatterns: [FRM-*] }
+      - { key: row, label: 行の指定, $ref: 行の指定 }
+      - { key: hidden, label: hidden 項目, type: array, item: { type: string } }
+      - { key: body, label: 部品, $ref: コンポーネントの並び }
+  入力欄:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIF-\S+$' }
+      - { key: item, label: キー, type: string, required: true }
+      - { key: label, label: 名称, type: string, role: title }
+      - { key: control, label: コントロール, type: string }
+      - { key: required, label: 必須, type: boolean }
+      - { key: width, label: 幅, type: string }
+      - { key: rows, label: 行数, type: int }
+      - { key: default, label: 初期値, type: string }
+      - key: candidates
+        label: 候補
+        type: object
+        unknownFields: error
+        fields:
+          - { key: entity, label: エンティティ, type: ref, idPatterns: [ENT-*] }
+          - { key: name, label: 表示する項目, type: string }
+          - { key: read, label: 検索するメソッド, type: ref, idPatterns: [MTH-*] }
+          - { key: empty, label: 未選択, type: string }
+      - key: clearable
+        label: 値を消す指定
+        type: object
+        unknownFields: error
+        fields:
+          - { key: flag, label: 指定の入力, type: string }
+          - { key: label, label: 名称, type: string }
+  ボタン:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: id, label: ID, type: id, required: true, pattern: '^UIB-\S+$' }
+      - { key: operation, label: 操作, type: ref, idPatterns: [ACT-*] }
+      - { key: label, label: 名称, type: string, role: title }
+      - { key: kind, label: 種類, type: enum, values: [submit, link] }
+      - { key: to, label: 遷移先, type: string }
+      - { key: action, label: 送信先, type: string }
+      - { key: from, label: 遷移元画面, type: ref, idPatterns: [SCR-*] }
+      - { key: emphasis, label: 強調, type: enum, values: [primary, secondary] }
+      - { key: shownWhen, label: 表示条件, type: any }
+      - { key: row, label: 行の指定, $ref: 行の指定 }
+  行の指定:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: table, label: 明細テーブル, type: string }
+      - { key: param, label: 番号を受け取る入力, type: string }
+      - { key: item, label: 行のキー, type: string }
+  リンク:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: to, label: リンク先, type: ref, idPatterns: [SCR-*] }
+      - { key: name, label: 表示する項目, type: string }
+      - { key: many, label: 複数, type: boolean }
+      - { key: by, label: 絞り方, type: string }
+  真偽値の表示:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: 'true', label: 真, type: string }
+      - { key: 'false', label: 偽, type: string }
+  区分値の表示:
+    type: object
+    unknownFields: error
+    fields:
+      - { key: value, label: 値, type: string }
+      - { key: label, label: 名称, type: string }

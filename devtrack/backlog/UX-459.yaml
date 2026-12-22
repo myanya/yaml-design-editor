@@ -1,0 +1,17 @@
+id: UX-459
+title: 値の式の first で、候補の each・all が空の配列を返すと、次の候補へ進まずセルが「—」になる。件数 0 を format と extract で先に分ける回避が要る
+status: todo
+origin_on: 2026-12-22
+kind: usability
+origin: 2026-12-22 samples/todos-sysdev の詳細設計の画面設計書のビュー（screen-design-items・screen-design-buttons・screen-design-form-fields）で、見出しを持つ外側の部品を「配置」の列にしたとき
+body: >-
+  first の候補に all（外側の部品の見出し）を書くと、外側に見出しを持つ部品が無い行では空の配列が得られ、first はそこで止まって、セルが「—」になる（次の候補の「フォーム」に進まない）。
+  空の配列を「得られない」にする語が無いので、min で 1 つの値にしようとしたが、min は文字に使えず「得られない」になった。
+  いまは、件数（count）と値を format で 1 つの文字にし、extract で「^0(…)$」に合うときだけ値を取り出す候補を、all の前に置いている（例 format "{n}{k}" と extract '^0(form|filters)$'）。
+  同じ回避が 3 本のビューの 4 列にあり、読み手には意図が分かりにくい。
+memo: >-
+  first が空の配列を「得られない」と同じに扱うか、配列が空でないことを条件にする語（UX-457 の memo）・配列から要素を 1 つ取り出す語（UX-458）があれば、回避は要らない。
+  first の扱いを変えるなら、空の配列をそのまま「—」と見せたい列（いまの表の「表示の変換」など）が無いかを確かめる。
+  あわせて、each の中の「いまの要素」は、配列の値が ID なら、その ID の要素になる（path: "." は要素のノードで、format の穴に入れられない。path: id で ID を読む）。仕様（docs/spec/expressions.md の each）に一言あると迷わない。
+features:
+  - X-09

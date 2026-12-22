@@ -1,0 +1,35 @@
+# 画面設計書の部品: テンプレート 1 枚のフォーム・入力条件（送信する範囲）を、画面の上からの順に並べる
+id: screen-design-forms
+name: "表: フォーム（読む列）"
+description: >-
+  詳細設計の画面設計書のテンプレート 1 枚のフォーム・入力条件を、画面の上からの順に、部品・リクエスト（送信先）・Form・hidden 項目・行の指定で並べる。
+  hidden 項目は、人が入力せずにフォームが送る値（画面を開いたときに取得した版・行の番号・遷移元の画面・確認画面が送り返す入力の値）。
+  テンプレートを受け取ると、そのテンプレートのフォーム・入力条件だけにする
+params: [template]
+rows:
+  match:
+    - node: { id: "PAGE-*", bind: t }
+    - edge: { contains: true, repeat: true }
+    - node: { id: "UIC-*", bind: c }
+  rowKey: c
+  where:
+    - { of: t, path: id, equals: $template }
+    - { of: c, path: id, matches: '.*-(form|filters)' }
+order: { fileGlob: "design/detail/final/screen-designs/**" }
+columns:
+  - label: 部品
+    value:
+      map: { extract: [{ path: id }, '-(form|filters)$'] }
+      using: { form: フォーム, filters: 入力条件 }
+  - label: リクエスト
+    path: action
+  - label: Form
+    value: { via: object, path: class }
+  - label: hidden 項目
+    value: { each: { path: "hidden[*]" }, value: { path: "." } }
+  - label: 行の指定
+    value:
+      format: "行の {i}（パラメータ {p}）"
+      with:
+        i: { path: row.item }
+        p: { path: row.param }

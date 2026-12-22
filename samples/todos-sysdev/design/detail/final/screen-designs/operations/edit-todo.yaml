@@ -9,7 +9,8 @@ form:
   class: EditTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: title
+    - id: FFD-edit-todo.title
+      name: title
       item: title
       param: PRM-edit-todo.title
       type: String
@@ -19,7 +20,8 @@ form:
           max: 100
         - name: Pattern
           regexp: ^[^\r\n]*$
-    - name: summary
+    - id: FFD-edit-todo.summary
+      name: summary
       item: summary
       param: PRM-edit-todo.summary
       type: String
@@ -29,72 +31,86 @@ form:
           max: 100
         - name: Pattern
           regexp: ^[^\r\n]*$
-    - name: category
+    - id: FFD-edit-todo.category
+      name: category
       item: category
       param: PRM-edit-todo.category
       type: String
       validations: []
-    - name: tags
+    - id: FFD-edit-todo.tags
+      name: tags
       item: tags
       param: PRM-edit-todo.tags
       type: List<String>
       validations:
         - name: UniqueElements
-    - name: createdOn
+    - id: FFD-edit-todo.createdOn
+      name: createdOn
       item: created_on
       param: PRM-edit-todo.created_on
       type: LocalDate
       validations:
         - name: DateTimeFormat
           iso: DATE
-    - name: dueOn
+    - id: FFD-edit-todo.dueOn
+      name: dueOn
       item: due_on
       param: PRM-edit-todo.due_on
       type: LocalDate
       validations:
         - name: DateTimeFormat
           iso: DATE
-    - name: details
+    - id: FFD-edit-todo.details
+      name: details
       item: details
       param: PRM-edit-todo.details
       type: String
       validations: []
-    - name: result
+    - id: FFD-edit-todo.result
+      name: result
       item: result
       param: PRM-edit-todo.result
       type: String
       validations: []
-    - name: clear
+    - id: FFD-edit-todo.clear
+      name: clear
       item: clear
       param: PRM-edit-todo.clear
       type: EditTodoClear
       validations: []
-    - name: version
+    - id: FFD-edit-todo.version
+      name: version
       item: version
       param: PRM-edit-todo.version
       type: Long
       validations:
         - name: NotNull
   classes:
-    - name: EditTodoClear
+    - id: FCL-edit-todo.clear
+      name: EditTodoClear
       fields:
-        - name: category
+        - id: FFD-edit-todo.clear.category
+          name: category
           item: category
           type: Boolean
           validations: []
-        - name: tags
+        - id: FFD-edit-todo.clear.tags
+          name: tags
           item: tags
           type: Boolean
           validations: []
-        - name: dueOn
+        - id: FFD-edit-todo.clear.dueOn
+          name: dueOn
           item: due_on
           type: Boolean
           validations: []
-        - name: details
+        - id: FFD-edit-todo.clear.details
+          name: details
           item: details
           type: Boolean
           validations: []
-        - name: result
+        - id: FFD-edit-todo.clear.result
+          name: result
           item: result
           type: Boolean
           validations: []
@@ -107,16 +123,21 @@ input:
     width: m
     body:
       - notice:
+          id: UIC-edit-todo.input.01-notice
           kind: errors
           for: form
       - facts:
+          id: UIC-edit-todo.input.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-edit-todo.input.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-edit-todo.input.02-facts.02
+              item: title
       - form:
+          id: UIC-edit-todo.input.03-form
           action: POST /todo/{id}/edit-todo/confirm
           object: FRM-edit-todo
           hidden:
@@ -124,16 +145,19 @@ input:
             - from
           body:
             - field:
+                id: UIF-edit-todo.input.03-form.01-field
                 item: title
                 label: タイトル
                 control: text
                 width: 40ch
             - field:
+                id: UIF-edit-todo.input.03-form.02-field
                 item: summary
                 label: 概要
                 control: text
                 width: 40ch
             - field:
+                id: UIF-edit-todo.input.03-form.03-field
                 item: category
                 label: カテゴリ
                 control: select
@@ -146,6 +170,7 @@ input:
                   flag: clear.category
                   label: 値を削除する
             - choices:
+                id: UIF-edit-todo.input.03-form.04-choices
                 item: tags
                 label: タグ
                 control: checkboxes
@@ -158,11 +183,13 @@ input:
                   flag: clear.tags
                   label: 値を削除する
             - field:
+                id: UIF-edit-todo.input.03-form.05-field
                 item: created_on
                 label: 作成日
                 control: date
                 width: 10ch
             - field:
+                id: UIF-edit-todo.input.03-form.06-field
                 item: due_on
                 label: 期限
                 control: date
@@ -171,6 +198,7 @@ input:
                   flag: clear.due_on
                   label: 値を削除する
             - field:
+                id: UIF-edit-todo.input.03-form.07-field
                 item: details
                 label: 詳細
                 control: textarea
@@ -179,6 +207,7 @@ input:
                   flag: clear.details
                   label: 値を削除する
             - field:
+                id: UIF-edit-todo.input.03-form.08-field
                 item: result
                 label: 結果・中止理由
                 control: textarea
@@ -187,10 +216,12 @@ input:
                   flag: clear.result
                   label: 値を削除する
             - actions:
-                - label: 確認へ
+                - id: UIB-edit-todo.input.03-form.09-actions.01
+                  label: 確認へ
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-edit-todo.input.03-form.09-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary
@@ -203,46 +234,60 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-edit-todo.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-edit-todo.confirm.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-edit-todo.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-edit-todo.confirm.02-facts.02
+              item: title
       - facts:
+          id: UIC-edit-todo.confirm.03-facts
           title: 変わる項目
           kind: changes
           compareWith: 今の値（DB から読む）
           items:
-            - item: title
+            - id: UIF-edit-todo.confirm.03-facts.01
+              item: title
               label: タイトル
-            - item: summary
+            - id: UIF-edit-todo.confirm.03-facts.02
+              item: summary
               label: 概要
-            - item: category
+            - id: UIF-edit-todo.confirm.03-facts.03
+              item: category
               label: カテゴリ
               name:
                 entity: ENT-category
                 item: name
-            - item: tags
+            - id: UIF-edit-todo.confirm.03-facts.04
+              item: tags
               label: タグ
               name:
                 entity: ENT-tag
                 item: name
-            - item: created_on
+            - id: UIF-edit-todo.confirm.03-facts.05
+              item: created_on
               label: 作成日
               format: yyyy年M月d日
-            - item: due_on
+            - id: UIF-edit-todo.confirm.03-facts.06
+              item: due_on
               label: 期限
               format: yyyy年M月d日
-            - item: details
+            - id: UIF-edit-todo.confirm.03-facts.07
+              item: details
               label: 詳細
               keepBreaks: true
-            - item: result
+            - id: UIF-edit-todo.confirm.03-facts.08
+              item: result
               label: 結果・中止理由
               keepBreaks: true
       - form:
+          id: UIC-edit-todo.confirm.04-form
           action: POST /todo/{id}/edit-todo
           hidden:
             - title
@@ -259,10 +304,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-edit-todo.confirm.04-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: 入力へ戻る
+                - id: UIB-edit-todo.confirm.04-form.01-actions.02
+                  label: 入力へ戻る
                   kind: submit
                   action: POST /todo/{id}/edit-todo/back
                   emphasis: secondary

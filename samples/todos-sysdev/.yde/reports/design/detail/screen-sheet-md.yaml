@@ -1,0 +1,126 @@
+id: detail-screen-sheet-md
+name: 画面設計書（マークダウン）
+description: >-
+  文書ビュー「【詳細設計】画面設計書」（detail-review-screen-sheet）と同じセクション・列を、画面 1 つにつき 1 ファイルのマークダウンにする。
+  ファイルは一覧画面・詳細画面・アクション画面ごとで、アクション画面のファイルに、その入力画面・確認画面（テンプレート）の章が入る（テンプレートだけのファイルは作らない）。
+  確認用のセクション（確認用: …）は出さない（読むための文書。確認はアプリで行う）。
+  どのセクションを出すかは、文書ビューのセクションの when と同じ条件を、画面種別ごとの規則 kind-sections に書く。
+  表の値は、文書ビューと同じ部品のビュー（screen-design-*）に、文書ビューの grid と同じ受け取る値（page・template）を $view の $params で渡して読む。
+  列は部品のビューの列のままで、見出しも行のセルの列から読む（規則 grid）。見出しの深さ（## か ###）は、セクションの mark に持つ。
+  作り直しは scripts/design-docs.py（画面の一覧は、計画のレポート design-docs-outputs が画面のレコードから決める）
+params: [page]
+build:
+  $let:
+    # 読む表の、受け取った画面の行（先頭の行。入力画面・確認画面の行は後ろに並ぶ）。画面種別を読む
+    summary: { $view: screen-design-list, $params: { page: $page }, $one: true }
+  $build:
+    page:
+      id: { $copy: id, $of: summary }
+      name: { $value: { extract: [{ of: summary, path: id }, "^PAGE-(.+)$"] } }
+      label: { $first: [{ $copy: "values.名称", $of: summary }, ""] }
+    sections:
+      $concat:
+        - $apply: section
+          $with: { mark: "##", label: 概要, rows: { $view: screen-design-list, $params: { page: $page } } }
+        - $apply: kind-sections
+          $with: { kind: { $copy: "values.画面種別", $of: summary } }
+rules:
+  # 画面種別ごとのセクション（文書ビューの when と同じ）
+  - id: kind-sections
+    with: [kind]
+    when: [{ of: kind, path: ., equals: 一覧画面 }]
+    build:
+      $concat:
+        - $apply: template-sections
+          $with: { mark: "##", template: $page }
+  - id: kind-sections
+    with: [kind]
+    when: [{ of: kind, path: ., equals: 詳細画面 }]
+    build:
+      $concat:
+        - $apply: section
+          $with: { mark: "##", label: 画面項目, rows: { $view: screen-design-items, $params: { template: $page } } }
+        - $apply: section
+          $with: { mark: "##", label: ボタン・リンク, rows: { $view: screen-design-buttons, $params: { template: $page } } }
+  # アクション画面: 入力画面・確認画面の ID は「画面の ID.input」「….confirm」。入力画面の無い操作は、確認画面の章だけ
+  - id: kind-sections
+    with: [kind]
+    when: [{ of: kind, path: ., equals: アクション画面 }]
+    build:
+      $concat:
+        - $apply: chapter
+          $with:
+            label: 入力画面
+            rows: { $view: screen-design-list, $params: { page: { $format: "{s}.input", $with: { s: $page } } } }
+        - $apply: chapter
+          $with:
+            label: 確認画面
+            rows: { $view: screen-design-list, $params: { page: { $format: "{s}.confirm", $with: { s: $page } } } }
+        - $apply: section
+          $with: { mark: "##", label: Form, rows: { $view: screen-design-form-fields, $params: { page: $page } } }
+  - id: kind-sections
+    with: [kind]
+    build: []
+  # テンプレートの章: 見出し（## 入力画面: 名称）と、そのテンプレートの画面項目・ボタンとリンク・フォーム（###）
+  - id: chapter
+    with: [label, rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build:
+      $concat:
+        - - mark: "##"
+            label: { $format: "{l}: {n}", $with: { l: $label, "n": { $copy: "[0].values.名称", $of: rows } } }
+        - $apply: template-sections
+          $with: { mark: "###", template: { $copy: "[0].id", $of: rows } }
+  - id: chapter
+    with: [label, rows]
+    build: []
+  # テンプレート 1 枚の表
+  - id: template-sections
+    with: [mark, template]
+    build:
+      $concat:
+        - $apply: section
+          $with: { mark: $mark, label: 画面項目, rows: { $view: screen-design-items, $params: { template: $template } } }
+        - $apply: section
+          $with: { mark: $mark, label: ボタン・リンク, rows: { $view: screen-design-buttons, $params: { template: $template } } }
+        - $apply: section
+          $with: { mark: $mark, label: フォーム, rows: { $view: screen-design-forms, $params: { template: $template } } }
+  # セクション: 列の見出しは、先頭の行のセルの列（部品のビューの列の順）。行ごとに、セルの値（値の並びは「, 」でつなぐ）を列の順に並べる。0 行なら none（ひな形で「なし」と書く）
+  - id: section
+    with: [mark, label, rows]
+    when: [{ of: rows, path: ., empty: false }]
+    build: [{ $apply: grid, $with: { mark: $mark, label: $label, rows: $rows } }]
+  - id: section
+    with: [mark, label, rows]
+    build: [{ mark: { $copy: ., $of: mark }, label: { $copy: ., $of: label }, none: true }]
+  - id: grid
+    with: [mark, label, rows]
+    build:
+      mark: { $copy: ., $of: mark }
+      label: { $copy: ., $of: label }
+      columns:
+        $each: "[0].cells"
+        $of: rows
+        $build: { label: { $copy: column } }
+      rows:
+        $each: .
+        $of: rows
+        $build:
+          id: { $copy: id }
+          cells:
+            $each: cells
+            $build: { vs: { $apply: texts, $with: { value: { $copy: value } } } }
+  # 値の並びは要素を { v } にして、ひな形で「, 」でつなぐ（0 件は空のセル）
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., is: array }]
+    build: { $each: ., $of: value, $build: { v: { $copy: . } } }
+  - id: texts
+    with: [value]
+    when: [{ of: value, path: ., exists: true }]
+    build: [{ v: { $copy: ., $of: value } }]
+  - id: texts
+    with: [value]
+    build: []
+template: screen-sheet.md
+output: docs/design/detail/screens/{page.name}.md

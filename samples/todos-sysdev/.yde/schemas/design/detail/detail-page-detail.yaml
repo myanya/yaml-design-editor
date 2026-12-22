@@ -39,9 +39,7 @@ root:
         - { key: width, label: 幅, type: enum, values: [s, m, l] }
         - key: body
           label: コンポーネント
-          type: array
-          display: list
-          item:
-            type: any
+          type: detail-page-components#コンポーネントの並び
+          description: 部品の形と ID は、ライブラリ detail-page-components
       unknownFields: error
   unknownFields: error

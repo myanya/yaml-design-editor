@@ -9,13 +9,15 @@ form:
   class: DeleteTodoCommentForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: row
+    - id: FFD-delete-todo-comment.row
+      name: row
       item: row
       param: PRM-delete-todo-comment.row
       type: Long
       validations:
         - name: NotNull
-    - name: version
+    - id: FFD-delete-todo-comment.version
+      name: version
       item: version
       param: PRM-delete-todo-comment.version
       type: Long
@@ -31,15 +33,20 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-delete-todo-comment.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-delete-todo-comment.confirm.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-delete-todo-comment.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-delete-todo-comment.confirm.02-facts.02
+              item: title
       - facts:
+          id: UIC-delete-todo-comment.confirm.03-facts
           title: 対象の行（コメント一覧）
           of: row
           row:
@@ -47,13 +54,16 @@ confirm:
             param: row
             item: seq
           items:
-            - item: date
+            - id: UIF-delete-todo-comment.confirm.03-facts.01
+              item: date
               label: 日付
               format: yyyy年M月d日
-            - item: body
+            - id: UIF-delete-todo-comment.confirm.03-facts.02
+              item: body
               label: コメント本文
               keepBreaks: true
       - form:
+          id: UIC-delete-todo-comment.confirm.04-form
           action: POST /todo/{id}/delete-todo-comment
           hidden:
             - row
@@ -62,10 +72,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-delete-todo-comment.confirm.04-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-delete-todo-comment.confirm.04-form.01-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary

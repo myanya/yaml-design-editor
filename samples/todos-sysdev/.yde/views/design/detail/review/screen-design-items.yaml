@@ -1,0 +1,129 @@
+# 画面設計書の部品: テンプレート 1 枚の画面項目（入力欄・選択肢・表示する項目・表の列）を、画面の上からの順に並べる
+# 画面項目の ID（UIF-）は、変換定義の規則ライブラリ page-ids が付ける。部品の種類は、ID の末尾（…-field・…-facts.01 など）から読む
+id: screen-design-items
+name: "表: 画面項目（読む列）"
+description: >-
+  詳細設計の画面設計書のテンプレート 1 枚（一覧画面・詳細画面・入力画面・確認画面）の画面項目を、画面の上からの順に、
+  配置（いちばん近い見出し）・項目名・部品・項目キー・コントロール・必須・幅・初期値・書式・表示の変換・リンク先・候補で並べる。
+  部品は、入力欄・選択肢（入力する項目）、表示項目（facts の項目）、表の列。項目キーは、Form のプロパティか、表示する値のキー。
+  テンプレートを受け取ると、そのテンプレートの画面項目だけにする
+params: [template]
+rows:
+  match:
+    - node: { id: "PAGE-*", bind: t }
+    - edge: { contains: true, repeat: true }
+    - node: { id: "UIF-*", bind: f }
+  rowKey: f
+  where:
+    - { of: t, path: id, equals: $template }
+order: { fileGlob: "design/detail/final/screen-designs/**" }
+columns:
+  # 配置: 見出しを持つ外側の部品（表示項目・セクションの見出し）。入れ子のセクションでは、外側から順に並ぶ。
+  # 見出しを持つ外側の部品が無いフォーム・入力条件の項目は「フォーム」「入力条件」（並びが空だと次の選択肢へ進まないので、件数 0 で先に分ける）
+  - label: 配置
+    value:
+      first:
+        - map:
+            extract:
+              - format: "{n}{k}"
+                with:
+                  n:
+                    count:
+                      all:
+                        from: f
+                        match:
+                          - node: { id: "UIF-*", bind: f }
+                          - edge: { contains: true, dir: in, repeat: true }
+                          - node: { id: "UIC-*", bind: c }
+                        where:
+                          - { of: c, path: title, exists: true }
+                        of: c
+                  k: { extract: [{ path: id }, '-(form|filters)\.\d+-(?:field|choices)$'] }
+              - '^0(form|filters)$'
+          using: { form: フォーム, filters: 入力条件 }
+        - all:
+            from: f
+            match:
+              - node: { id: "UIF-*", bind: f }
+              - edge: { contains: true, dir: in, repeat: true }
+              - node: { id: "UIC-*", bind: c }
+            where:
+              - { of: c, path: title, exists: true }
+            of: c
+            path: title
+  - label: 項目名
+    path: label
+  - label: 部品
+    value:
+      first:
+        - map: { extract: [{ path: id }, '-(field|choices)$'] }
+          using: { field: 入力欄, choices: 選択肢 }
+        - map: { extract: [{ path: id }, '-(facts|table)\.\d+$'] }
+          using: { facts: 表示項目, table: 表の列 }
+  - label: 項目キー
+    path: item
+  - label: コントロール
+    value:
+      map: { path: control }
+      using: { text: テキスト, textarea: テキストエリア, date: 日付, select: プルダウン, checkboxes: チェックボックス }
+  - label: 必須
+    value: { map: { extract: [{ path: required }, "^(true)$"] }, using: { "true": 必須 } }
+  - label: 幅
+    value:
+      first:
+        - { path: width }
+        - format: "{r} 行"
+          with:
+            r: { path: rows }
+  - label: 初期値
+    path: default
+  - label: 書式
+    path: format
+  # 表示の変換: 区分値のラベル・真偽値の表示・改行・状態の移り方（前の状態 → 後の状態。前の状態の並びは、書式の穴に入れられないので、件数ごとに書く。UX-456）
+  - label: 表示の変換
+    value:
+      first:
+        - each: { path: labels }
+          value:
+            format: "{v}＝{l}"
+            with:
+              v: { path: value }
+              l: { path: label }
+        - format: "true＝{t}, false＝{f}"
+          with:
+            t: { path: "mark.true" }
+            f: { path: "mark.false" }
+        - format: "{a}・{b}・{c}・{d} → {t}"
+          with: { a: { path: "from[0]" }, b: { path: "from[1]" }, c: { path: "from[2]" }, d: { path: "from[3]" }, t: { path: to } }
+        - format: "{a}・{b}・{c} → {t}"
+          with: { a: { path: "from[0]" }, b: { path: "from[1]" }, c: { path: "from[2]" }, t: { path: to } }
+        - format: "{a}・{b} → {t}"
+          with: { a: { path: "from[0]" }, b: { path: "from[1]" }, t: { path: to } }
+        - format: "{a} → {t}"
+          with: { a: { path: "from[0]" }, t: { path: to } }
+        - map: { extract: [{ path: keepBreaks }, "^(true)$"] }
+          using: { "true": 改行を残す }
+        - map: { extract: [{ path: computed }, "^(true)$"] }
+          using: { "true": 計算した値 }
+  # リンク先: 値を押したときに開く画面（複数の参照はそれぞれ）
+  - label: リンク先
+    value:
+      first:
+        - format: "{s}（{n} を表示）"
+          with:
+            s: { via: link.to, path: label }
+            n: { path: link.name }
+        - { via: link.to, path: label }
+  # 候補: 選択肢の候補（エンティティと、検索するメソッド）
+  - label: 候補
+    value:
+      first:
+        - format: "{e}の {n}（{m}）"
+          with:
+            e: { via: candidates.entity, path: label }
+            n: { path: candidates.name }
+            m: { via: candidates.read, path: name }
+        - format: "{e}の {n}"
+          with:
+            e: { via: candidates.entity, path: label }
+            n: { path: candidates.name }

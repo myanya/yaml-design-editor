@@ -9,7 +9,8 @@ form:
   class: StartTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: version
+    - id: FFD-start-todo.version
+      name: version
       item: version
       param: PRM-start-todo.version
       type: Long
@@ -25,22 +26,29 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-start-todo.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-start-todo.confirm.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-start-todo.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-start-todo.confirm.02-facts.02
+              item: title
       - facts:
+          id: UIC-start-todo.confirm.03-facts
           title: 状態の移り方
           items:
-            - label: 状態
+            - id: UIF-start-todo.confirm.03-facts.01
+              label: 状態
               from:
                 - 未着手
               to: 対応中
       - form:
+          id: UIC-start-todo.confirm.04-form
           action: POST /todo/{id}/start-todo
           hidden:
             - version
@@ -48,10 +56,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-start-todo.confirm.04-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-start-todo.confirm.04-form.01-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary

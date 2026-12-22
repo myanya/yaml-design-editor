@@ -32,7 +32,7 @@ class WebMetadataTest {
         if(value instanceof Map<?,?>){var m=map(value);
             if(s(m,"item").equals("category"))m.put("item","group");
             if(s(m,"item").equals("date"))m.put("item","review-day");
-            if(s(m,"id").equals("categories"))m.put("id","by-group");
+            if(s(m,"anchor").equals("categories"))m.put("anchor","by-group");
             new ArrayList<>(m.values()).forEach(this::rename);
         } else if(value instanceof List<?>)list(value).forEach(this::rename);
     }

@@ -33,15 +33,14 @@ definitions:
           - { key: width, label: 幅, type: enum, values: [s, m, l] }
           - key: body
             label: コンポーネント
-            type: array
-            display: list
-            item:
-              type: any
+            type: detail-page-components#コンポーネントの並び
+            description: 部品の形と ID は、ライブラリ detail-page-components
         unknownFields: error
     unknownFields: error
   項目:
     type: object
     fields:
+      - { key: id, label: ID, type: id, pattern: '^FFD-\S+$', description: FFD-操作.プロパティの名前（ネストしたクラスの項目は、その後ろに .項目の名前） }
       - { key: name, label: 名前, type: string, required: true, description: Form のプロパティの名前 }
       - { key: item, label: キー, type: string, required: true, description: 入力パラメータのキー }
       - key: param
@@ -96,6 +95,7 @@ root:
           item:
             type: object
             fields:
+              - { key: id, label: ID, type: id, pattern: '^FCL-\S+$', description: FCL-操作.クラスを持つプロパティの名前 }
               - { key: name, label: クラス名, type: string, required: true }
               - key: fields
                 label: 項目

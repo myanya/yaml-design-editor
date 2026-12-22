@@ -9,7 +9,8 @@ form:
   class: TodoTaskFinishForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: version
+    - id: FFD-todo-task.finish.version
+      name: version
       item: version
       param: PRM-todo-task.finish.version
       type: Long
@@ -25,15 +26,20 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-todo-task.finish.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-todo-task.finish.confirm.02-facts
           of: ENT-todo-task
           title: 対象
           items:
-            - item: id
+            - id: UIF-todo-task.finish.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-todo-task.finish.confirm.02-facts.02
+              item: title
       - form:
+          id: UIC-todo-task.finish.confirm.03-form
           action: POST /todo-task/{id}/todo-task.finish
           hidden:
             - version
@@ -41,10 +47,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-todo-task.finish.confirm.03-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-todo-task.finish.confirm.03-form.01-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary

@@ -25,5 +25,7 @@
 {/each}  {{"report":"detail-status-list-md"}}{#if statuses},{/if}
 {#each statuses}  {{"report":"detail-status-sheet-md","params":{{"status":"{id}"}}}},
 {/each}  {{"report":"detail-process-list-md"}}{#if processes},{/if}
-{#each processes}  {{"report":"detail-process-sheet-md","params":{{"process":"{id}"}}}}{#if more},{/if}
+{#each processes}  {{"report":"detail-process-sheet-md","params":{{"process":"{id}"}}}},
+{/each}  {{"report":"detail-screen-list-md"}}{#if pages},{/if}
+{#each pages}  {{"report":"detail-screen-sheet-md","params":{{"page":"{id}"}}}}{#if more},{/if}
 {/each}]}}

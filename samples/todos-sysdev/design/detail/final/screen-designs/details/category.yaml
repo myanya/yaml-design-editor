@@ -10,13 +10,17 @@ page:
   width: l
   body:
     - notice:
+        id: UIC-category.01-notice
         kind: done
     - facts:
+        id: UIC-category.02-facts
         of: ENT-category
         columns: 2
         items:
-          - item: id
+          - id: UIF-category.02-facts.01
+            item: id
             label: ID
-          - item: name
+          - id: UIF-category.02-facts.02
+            item: name
             label: カテゴリ名
     - actions: []

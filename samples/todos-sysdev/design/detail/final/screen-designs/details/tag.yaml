@@ -10,13 +10,17 @@ page:
   width: l
   body:
     - notice:
+        id: UIC-tag.01-notice
         kind: done
     - facts:
+        id: UIC-tag.02-facts
         of: ENT-tag
         columns: 2
         items:
-          - item: id
+          - id: UIF-tag.02-facts.01
+            item: id
             label: ID
-          - item: name
+          - id: UIF-tag.02-facts.02
+            item: name
             label: タグ名
     - actions: []

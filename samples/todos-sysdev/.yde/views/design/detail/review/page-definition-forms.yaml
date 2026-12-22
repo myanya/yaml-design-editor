@@ -1,15 +1,28 @@
+# 確認用: アクション画面の Form（FRM-）を、項目が参照する入力パラメータ（PRM-）の ID まで出す表（画面設計書の「確認用」の章が読む）
+# 人が中身を読むための表は screen-design-form-fields
 id: page-definition-forms
-name: 画面設計書（Form）
-description: 詳細設計の「画面コンポーネントと入力」の Form（操作の画面 1 つに 1 つ）を一覧する。項目は、名前・Java の型・検査（Bean Validation）と、参照している操作の入力パラメータ（PRM-）を持つ
-rows: { idPattern: "FRM-*", schemaIds: [detail-page-operation] }
+name: "確認用: Form"
+description: >-
+  詳細設計のアクション画面の Form（操作 1 つにつき 1 つ）を、ID のまま出す。項目は、名前・Java の型・バリデーション（Bean Validation）と、
+  参照している基本設計の入力パラメータ（PRM-）を持つ。画面を受け取ると、その画面の Form だけにする
+params: [page]
+rows:
+  match:
+    - node: { id: "PAGE-*", bind: p }
+    - edge: { contains: true }
+    - node: { id: "FRM-*", bind: f }
+  rowKey: f
+  where:
+    - { of: p, path: id, equals: $page }
+order: { fileGlob: "design/detail/final/screen-designs/**" }
 columns:
+  - label: ID
+    path: id
   - label: クラス名
     path: class
+  - label: 空の欄の扱い
+    path: emptyAsNull
   - label: 項目
     path: fields
   - label: ネストしたクラス
     path: classes
-  - label: 空の欄の扱い
-    path: emptyAsNull
-  - label: 設計項目ID
-    path: id

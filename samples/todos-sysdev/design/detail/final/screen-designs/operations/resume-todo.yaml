@@ -9,7 +9,8 @@ form:
   class: ResumeTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: date
+    - id: FFD-resume-todo.date
+      name: date
       item: date
       param: PRM-resume-todo.date
       type: LocalDate
@@ -17,12 +18,14 @@ form:
         - name: NotNull
         - name: DateTimeFormat
           iso: DATE
-    - name: note
+    - id: FFD-resume-todo.note
+      name: note
       item: note
       param: PRM-resume-todo.note
       type: String
       validations: []
-    - name: version
+    - id: FFD-resume-todo.version
+      name: version
       item: version
       param: PRM-resume-todo.version
       type: Long
@@ -38,16 +41,21 @@ input:
     width: m
     body:
       - notice:
+          id: UIC-resume-todo.input.01-notice
           kind: errors
           for: form
       - facts:
+          id: UIC-resume-todo.input.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-resume-todo.input.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-resume-todo.input.02-facts.02
+              item: title
       - form:
+          id: UIC-resume-todo.input.03-form
           action: POST /todo/{id}/resume-todo/confirm
           object: FRM-resume-todo
           hidden:
@@ -55,21 +63,25 @@ input:
             - from
           body:
             - field:
+                id: UIF-resume-todo.input.03-form.01-field
                 item: date
                 label: 再開日
                 control: date
                 required: true
                 width: 10ch
             - field:
+                id: UIF-resume-todo.input.03-form.02-field
                 item: note
                 label: メモ
                 control: textarea
                 rows: 5
             - actions:
-                - label: 確認へ
+                - id: UIB-resume-todo.input.03-form.03-actions.01
+                  label: 確認へ
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-resume-todo.input.03-form.03-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary
@@ -82,32 +94,42 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-resume-todo.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-resume-todo.confirm.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-resume-todo.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-resume-todo.confirm.02-facts.02
+              item: title
       - facts:
+          id: UIC-resume-todo.confirm.03-facts
           title: 入力した値
           of: form
           items:
-            - item: date
+            - id: UIF-resume-todo.confirm.03-facts.01
+              item: date
               label: 再開日
               format: yyyy年M月d日
-            - item: note
+            - id: UIF-resume-todo.confirm.03-facts.02
+              item: note
               label: メモ
               keepBreaks: true
       - facts:
+          id: UIC-resume-todo.confirm.04-facts
           title: 状態の移り方
           items:
-            - label: 状態
+            - id: UIF-resume-todo.confirm.04-facts.01
+              label: 状態
               from:
                 - 中断
               to: 対応中
       - form:
+          id: UIC-resume-todo.confirm.05-form
           action: POST /todo/{id}/resume-todo
           hidden:
             - date
@@ -117,10 +139,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-resume-todo.confirm.05-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: 入力へ戻る
+                - id: UIB-resume-todo.confirm.05-form.01-actions.02
+                  label: 入力へ戻る
                   kind: submit
                   action: POST /todo/{id}/resume-todo/back
                   emphasis: secondary

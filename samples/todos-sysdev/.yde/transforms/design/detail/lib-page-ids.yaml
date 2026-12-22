@@ -1,0 +1,176 @@
+kind: library
+id: page-ids
+name: 画面設計書のコンポーネントツリーに ID を付ける規則
+description: >-
+  詳細設計の画面設計書（detail-pages-lists・detail-pages-details・detail-pages-operations）が共有する規則。
+  組み立てたコンポーネントツリー（page.body）を受け取り、部品ごとに ID を付けて返す。部品の中身は変えない。
+  ID は、テンプレートの名前（PAGE- の後ろ）に、部品の並びの番号と種類を、階層ごとに . でつないだもの（例 complete-todo.input.03-form.02-field）。
+  レイアウトの部品（notice・facts・filters・section・table・matrix・form・rows）は UIC-、画面項目（field・choices と、facts の items・table の columns）は UIF-、
+  ボタン・リンク（actions の要素と、table の rowActions）は UIB- を付ける。
+  画面設計書のビューは、この ID の行で、画面項目とボタンの表を作る（ID が無い部品は、表の行にできない）
+rules:
+  # 部品の並び 1 つ（page.body と、section・form・filters の body）
+  - id: page-body
+    with:
+      - nodes
+      - tail
+    build:
+      $each: .
+      $of: nodes
+      $build:
+        $let:
+          'n':
+            $number: $position
+            $as: '00'
+        $build:
+          $eachEntry: .
+          $build:
+            $apply: component
+            $with:
+              kind: $key
+              tail:
+                $format: '{t}.{n}-{k}'
+                $with:
+                  t: $tail
+                  'n': $n
+                  k: $key
+  # actions: ボタン・リンクの並び（部品の中身が配列）
+  - id: component
+    with:
+      - kind
+      - tail
+    when:
+      - path: $kind
+        equals: actions
+    build:
+      $apply: buttons
+      $with:
+        nodes:
+          $copy: .
+        tail: $tail
+  # 画面項目の部品（field・choices）
+  - id: component
+    with:
+      - kind
+      - tail
+    when:
+      - path: $kind
+        oneOf: [field, choices]
+    build:
+      $apply: with-id
+      $with:
+        id:
+          $format: UIF-{t}
+          $with:
+            t: $tail
+        tail: $tail
+  # レイアウトの部品
+  - id: component
+    with:
+      - kind
+      - tail
+    build:
+      $apply: with-id
+      $with:
+        id:
+          $format: UIC-{t}
+          $with:
+            t: $tail
+        tail: $tail
+  # 部品の中身（マップ）の先頭に ID を置き、子の並び（body・items・columns・rowActions）にも ID を付ける
+  - id: with-id
+    with:
+      - id
+      - tail
+    build:
+      $entries:
+        $concat:
+          - - key: id
+              value: $id
+          - $eachEntry: .
+            $flatten: true
+            $build:
+              - key: $key
+                value:
+                  $first:
+                    - $when:
+                        - path: $key
+                          equals: body
+                      $then:
+                        $apply: page-body
+                        $with:
+                          nodes:
+                            $copy: .
+                          tail: $tail
+                    # facts の items・table の columns（matrix の columns は見出しの文字の並びなので、マップの要素だけ）
+                    - $when:
+                        - path: $key
+                          oneOf: [items, columns]
+                        - path: '[0]'
+                          is: map
+                      $then:
+                        $apply: items
+                        $with:
+                          nodes:
+                            $copy: .
+                          tail: $tail
+                    - $when:
+                        - path: $key
+                          equals: rowActions
+                      $then:
+                        $apply: buttons
+                        $with:
+                          nodes:
+                            $copy: .
+                          tail: $tail
+                    - $copy: .
+  # 画面項目の並び（facts の items・table の columns）
+  - id: items
+    with:
+      - nodes
+      - tail
+    build:
+      $each: .
+      $of: nodes
+      $build:
+        $entries:
+          $concat:
+            - - key: id
+                value:
+                  $format: UIF-{t}.{n}
+                  $with:
+                    t: $tail
+                    'n':
+                      $number: $position
+                      $as: '00'
+            - $eachEntry: .
+              $flatten: true
+              $build:
+                - key: $key
+                  value:
+                    $copy: .
+  # ボタン・リンクの並び（actions の要素・table の rowActions）
+  - id: buttons
+    with:
+      - nodes
+      - tail
+    build:
+      $each: .
+      $of: nodes
+      $build:
+        $entries:
+          $concat:
+            - - key: id
+                value:
+                  $format: UIB-{t}.{n}
+                  $with:
+                    t: $tail
+                    'n':
+                      $number: $position
+                      $as: '00'
+            - $eachEntry: .
+              $flatten: true
+              $build:
+                - key: $key
+                  value:
+                    $copy: .

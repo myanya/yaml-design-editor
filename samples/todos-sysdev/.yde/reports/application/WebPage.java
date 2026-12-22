@@ -241,7 +241,7 @@ public class WebPage {{
     }}
     private record MatrixSelection(Map<String,Object> matrix,String rowId,String axisItem,String axisValue) {{}}
     private Map<String,Map<String,Object>> matrices(){{var result=new LinkedHashMap<String,Map<String,Object>>();collectMatrices(map(screen.get("page")).get("body"),result);return result;}}
-    private void collectMatrices(Object body,Map<String,Map<String,Object>> result){{for(var node:maps(body)){{var section=map(node.get("section"));for(var child:maps(section.get("body")))if(child.containsKey("matrix"))result.put(s(section,"id"),map(child.get("matrix")));collectMatrices(section.get("body"),result);}}}}
+    private void collectMatrices(Object body,Map<String,Map<String,Object>> result){{for(var node:maps(body)){{var section=map(node.get("section"));for(var child:maps(section.get("body")))if(child.containsKey("matrix"))result.put(s(section,"anchor"),map(child.get("matrix")));collectMatrices(section.get("body"),result);}}}}
     private List<MatrixSelection> matrixSelections(){{
         var result=new ArrayList<MatrixSelection>();
         for(var entry:matrices().entrySet()){{

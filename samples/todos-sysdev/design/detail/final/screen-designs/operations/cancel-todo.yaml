@@ -9,7 +9,8 @@ form:
   class: CancelTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: reason
+    - id: FFD-cancel-todo.reason
+      name: reason
       item: reason
       param: PRM-cancel-todo.reason
       type: String
@@ -17,7 +18,8 @@ form:
         - name: NotNull
         - name: Size
           min: 1
-    - name: version
+    - id: FFD-cancel-todo.version
+      name: version
       item: version
       param: PRM-cancel-todo.version
       type: Long
@@ -33,16 +35,21 @@ input:
     width: m
     body:
       - notice:
+          id: UIC-cancel-todo.input.01-notice
           kind: errors
           for: form
       - facts:
+          id: UIC-cancel-todo.input.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-cancel-todo.input.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-cancel-todo.input.02-facts.02
+              item: title
       - form:
+          id: UIC-cancel-todo.input.03-form
           action: POST /todo/{id}/cancel-todo/confirm
           object: FRM-cancel-todo
           hidden:
@@ -50,16 +57,19 @@ input:
             - from
           body:
             - field:
+                id: UIF-cancel-todo.input.03-form.01-field
                 item: reason
                 label: 中止理由
                 control: textarea
                 required: true
                 rows: 5
             - actions:
-                - label: 確認へ
+                - id: UIB-cancel-todo.input.03-form.02-actions.01
+                  label: 確認へ
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-cancel-todo.input.03-form.02-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary
@@ -72,31 +82,40 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-cancel-todo.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-cancel-todo.confirm.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-cancel-todo.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-cancel-todo.confirm.02-facts.02
+              item: title
       - facts:
+          id: UIC-cancel-todo.confirm.03-facts
           title: 入力した値
           of: form
           items:
-            - item: reason
+            - id: UIF-cancel-todo.confirm.03-facts.01
+              item: reason
               label: 中止理由
               keepBreaks: true
       - facts:
+          id: UIC-cancel-todo.confirm.04-facts
           title: 状態の移り方
           items:
-            - label: 状態
+            - id: UIF-cancel-todo.confirm.04-facts.01
+              label: 状態
               from:
                 - 未着手
                 - 対応中
                 - 中断
               to: 中止
       - form:
+          id: UIC-cancel-todo.confirm.05-form
           action: POST /todo/{id}/cancel-todo
           hidden:
             - reason
@@ -105,10 +124,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-cancel-todo.confirm.05-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: 入力へ戻る
+                - id: UIB-cancel-todo.confirm.05-form.01-actions.02
+                  label: 入力へ戻る
                   kind: submit
                   action: POST /todo/{id}/cancel-todo/back
                   emphasis: secondary

@@ -9,7 +9,8 @@ form:
   class: AddCategoryForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: name
+    - id: FFD-add-category.name
+      name: name
       item: name
       param: PRM-add-category.name
       type: String
@@ -30,25 +31,30 @@ input:
     width: m
     body:
       - notice:
+          id: UIC-add-category.input.01-notice
           kind: errors
           for: form
       - form:
+          id: UIC-add-category.input.02-form
           action: POST /category/add-category/confirm
           object: FRM-add-category
           hidden:
             - from
           body:
             - field:
+                id: UIF-add-category.input.02-form.01-field
                 item: name
                 label: カテゴリ名
                 control: text
                 required: true
                 width: 40ch
             - actions:
-                - label: 確認へ
+                - id: UIB-add-category.input.02-form.02-actions.01
+                  label: 確認へ
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-add-category.input.02-form.02-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary
@@ -61,14 +67,18 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-add-category.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-add-category.confirm.02-facts
           title: 入力した値
           of: form
           items:
-            - item: name
+            - id: UIF-add-category.confirm.02-facts.01
+              item: name
               label: カテゴリ名
       - form:
+          id: UIC-add-category.confirm.03-form
           action: POST /category/add-category
           hidden:
             - name
@@ -76,10 +86,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-add-category.confirm.03-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: 入力へ戻る
+                - id: UIB-add-category.confirm.03-form.01-actions.02
+                  label: 入力へ戻る
                   kind: submit
                   action: POST /category/add-category/back
                   emphasis: secondary

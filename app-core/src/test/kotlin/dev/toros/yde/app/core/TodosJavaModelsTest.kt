@@ -52,7 +52,8 @@ class TodosJavaModelsTest {
             mapOf("key" to "flags", "base" to "array", "item" to mapOf("base" to "boolean")),
             mapOf("key" to "amounts", "base" to "array", "item" to mapOf("base" to "number")),
         ))
-        probe["build"] = mapOf("\$apply" to "java-field")
+        // 規則 java-field は、項目の ID の前半（owner。ネストしたクラスを持つ項目の ID）を受け取る
+        probe["build"] = mapOf("\$apply" to "java-field", "\$with" to mapOf("owner" to "FFD-probe.nested"))
         write(input, ".yde/transforms/java-fields-probe.yaml", probe)
         val plan = Generators.plan(WorkspaceSession(input), setOf("java-fields-probe"))
         assertEquals(emptyList(), plan.errors)

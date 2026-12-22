@@ -1,0 +1,71 @@
+# 画面の個票（ダッシュボード「【詳細設計】画面設計一覧」の画面の一覧で ID を押すと出る 1 枚）。画面（基本設計の画面 1 つ）ごとに 1 枚
+# 根は PAGE-* の要素。アクション画面は、入力画面・確認画面（テンプレート）ごとに章を分ける。ID まで出す表は「確認用」の章に置く
+# 入力画面・確認画面の ID（PAGE-操作.input など）を押したときも、この文書ビューが、そのテンプレートの表だけを出す
+id: detail-review-screen-sheet
+name: 【詳細設計】画面設計書
+kind: document
+idPattern: "PAGE-*"
+description: >-
+  画面 1 つについて、概要（名称・画面種別・HTTP メソッド・URL・テンプレート・幅・読み出し・Form・処理）と、
+  テンプレートごとの画面項目（配置・項目名・部品・コントロール・必須・幅・初期値・書式・表示の変換・リンク先・候補）・
+  ボタンとリンク（配置・名称・種類・送信先／遷移先・操作・強調・表示条件・行の指定）・フォーム（リクエスト・Form・hidden 項目・行の指定）と、
+  アクション画面の Form の項目（クラス・プロパティ・Java の型・バリデーション・入力パラメータ）を 1 枚で読む。
+  部品の ID・コンポーネントツリー・参照先の ID は、確認用の章に置く。
+  ファイルは持たず、詳細設計の画面設計書のレコードを読む表を並べる（ADR-0042「設計書は、モデルをレビューしやすくするビュー」）
+sections:
+  # 画面（根の要素）
+  - label: 概要
+    when: [{ path: kind, exists: true }]
+    grid: { view: screen-design-list, params: { page: { path: id } } }
+  # 一覧画面・詳細画面: テンプレートは画面そのもの
+  - label: 画面項目
+    when: [{ path: kind, oneOf: [list, detail] }]
+    grid: { view: screen-design-items, params: { template: { path: id } } }
+  - label: ボタン・リンク
+    when: [{ path: kind, oneOf: [list, detail] }]
+    grid: { view: screen-design-buttons, params: { template: { path: id } } }
+  - label: フォーム
+    when: [{ path: kind, equals: list }]
+    grid: { view: screen-design-forms, params: { template: { path: id } } }
+  # アクション画面: 入力画面と確認画面
+  - label: "入力画面: {page.title}"
+    each: { path: input }
+    sections:
+      - label: 画面項目
+        grid: { view: screen-design-items, params: { template: { path: id } } }
+      - label: ボタン・リンク
+        grid: { view: screen-design-buttons, params: { template: { path: id } } }
+      - label: フォーム
+        grid: { view: screen-design-forms, params: { template: { path: id } } }
+  - label: "確認画面: {page.title}"
+    each: { path: confirm }
+    sections:
+      - label: 画面項目
+        grid: { view: screen-design-items, params: { template: { path: id } } }
+      - label: ボタン・リンク
+        grid: { view: screen-design-buttons, params: { template: { path: id } } }
+      - label: フォーム
+        grid: { view: screen-design-forms, params: { template: { path: id } } }
+  - label: Form
+    when: [{ path: kind, equals: operation }]
+    grid: { view: screen-design-form-fields, params: { page: { path: id } } }
+  # 入力画面・確認画面の ID から開いたとき: そのテンプレートの表
+  - label: 画面項目
+    when: [{ path: kind, exists: false }]
+    grid: { view: screen-design-items, params: { template: { path: id } } }
+  - label: ボタン・リンク
+    when: [{ path: kind, exists: false }]
+    grid: { view: screen-design-buttons, params: { template: { path: id } } }
+  - label: フォーム
+    when: [{ path: kind, exists: false }]
+    grid: { view: screen-design-forms, params: { template: { path: id } } }
+  # 確認用: ID まで出す表（画面設計一覧には並べない）
+  - label: "確認用: 画面"
+    when: [{ path: kind, exists: true }]
+    grid: { view: page-definition, params: { page: { path: id } } }
+  - label: "確認用: コンポーネントツリー"
+    when: [{ path: kind, exists: true }]
+    grid: { view: page-definition-parts, params: { page: { path: id } } }
+  - label: "確認用: Form"
+    when: [{ path: kind, equals: operation }]
+    grid: { view: page-definition-forms, params: { page: { path: id } } }

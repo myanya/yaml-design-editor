@@ -1,0 +1,10 @@
+# 一覧: 画面の全件。画面の一覧の ID を押すと、その画面の画面設計書（文書ビュー detail-review-screen-sheet）が開く
+id: detail-review-screen-list
+name: 【詳細設計】画面設計一覧
+kind: dashboard
+description: >-
+  詳細設計の画面（基本設計の画面 1 つにつき 1 つ）の全件を、読むための列
+  （名称・画面種別・HTTP メソッド・URL・テンプレート・幅・読み出し・Form・処理）の表で並べる。アクション画面は、その入力画面・確認画面の行が続く。
+  ID から、1 つの画面を 1 枚で読む画面設計書（画面項目・ボタンとリンク・フォーム・Form と、確認用の表）へ進む
+sections:
+  - { id: screens, label: 画面の一覧, view: screen-design-list, opens: detail-review-screen-sheet }

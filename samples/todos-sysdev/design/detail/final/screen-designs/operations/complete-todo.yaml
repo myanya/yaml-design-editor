@@ -9,7 +9,8 @@ form:
   class: CompleteTodoForm
   emptyAsNull: 空の欄は未入力（null）として受け取る（前後の空白は落とさない）
   fields:
-    - name: date
+    - id: FFD-complete-todo.date
+      name: date
       item: date
       param: PRM-complete-todo.date
       type: LocalDate
@@ -17,7 +18,8 @@ form:
         - name: NotNull
         - name: DateTimeFormat
           iso: DATE
-    - name: result
+    - id: FFD-complete-todo.result
+      name: result
       item: result
       param: PRM-complete-todo.result
       type: String
@@ -25,7 +27,8 @@ form:
         - name: NotNull
         - name: Size
           min: 1
-    - name: version
+    - id: FFD-complete-todo.version
+      name: version
       item: version
       param: PRM-complete-todo.version
       type: Long
@@ -41,16 +44,21 @@ input:
     width: m
     body:
       - notice:
+          id: UIC-complete-todo.input.01-notice
           kind: errors
           for: form
       - facts:
+          id: UIC-complete-todo.input.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-complete-todo.input.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-complete-todo.input.02-facts.02
+              item: title
       - form:
+          id: UIC-complete-todo.input.03-form
           action: POST /todo/{id}/complete-todo/confirm
           object: FRM-complete-todo
           hidden:
@@ -58,22 +66,26 @@ input:
             - from
           body:
             - field:
+                id: UIF-complete-todo.input.03-form.01-field
                 item: date
                 label: 完了日
                 control: date
                 required: true
                 width: 10ch
             - field:
+                id: UIF-complete-todo.input.03-form.02-field
                 item: result
                 label: 完了結果
                 control: textarea
                 required: true
                 rows: 5
             - actions:
-                - label: 確認へ
+                - id: UIB-complete-todo.input.03-form.03-actions.01
+                  label: 確認へ
                   kind: submit
                   emphasis: primary
-                - label: やめる
+                - id: UIB-complete-todo.input.03-form.03-actions.02
+                  label: やめる
                   kind: link
                   to: 遷移元画面
                   emphasis: secondary
@@ -86,32 +98,42 @@ confirm:
     width: m
     body:
       - notice:
+          id: UIC-complete-todo.confirm.01-notice
           kind: refusal
       - facts:
+          id: UIC-complete-todo.confirm.02-facts
           of: ENT-todo
           title: 対象
           items:
-            - item: id
+            - id: UIF-complete-todo.confirm.02-facts.01
+              item: id
               label: ID
-            - item: title
+            - id: UIF-complete-todo.confirm.02-facts.02
+              item: title
       - facts:
+          id: UIC-complete-todo.confirm.03-facts
           title: 入力した値
           of: form
           items:
-            - item: date
+            - id: UIF-complete-todo.confirm.03-facts.01
+              item: date
               label: 完了日
               format: yyyy年M月d日
-            - item: result
+            - id: UIF-complete-todo.confirm.03-facts.02
+              item: result
               label: 完了結果
               keepBreaks: true
       - facts:
+          id: UIC-complete-todo.confirm.04-facts
           title: 状態の移り方
           items:
-            - label: 状態
+            - id: UIF-complete-todo.confirm.04-facts.01
+              label: 状態
               from:
                 - 対応中
               to: 完了
       - form:
+          id: UIC-complete-todo.confirm.05-form
           action: POST /todo/{id}/complete-todo
           hidden:
             - date
@@ -121,10 +143,12 @@ confirm:
             - from
           body:
             - actions:
-                - label: 確定
+                - id: UIB-complete-todo.confirm.05-form.01-actions.01
+                  label: 確定
                   kind: submit
                   emphasis: primary
-                - label: 入力へ戻る
+                - id: UIB-complete-todo.confirm.05-form.01-actions.02
+                  label: 入力へ戻る
                   kind: submit
                   action: POST /todo/{id}/complete-todo/back
                   emphasis: secondary

@@ -1272,7 +1272,7 @@ class TodosFieldCorrectionsTest {
         )
         assertEquals(emptyList(), plan.created + plan.deleted)
         val screen = plan.outputs.single { it.document.value == "design/detail/final/screen-designs/details/todo.yaml" }.text
-        assertTrue(Regex("""- item: from\n +label: 前の状態\n +labels:\n +- value: OPEN\n +label: 未着手\n +- value: IN_PROGRESS\n +label: 対応中\n +- value: SUSPENDED\n +label: 中断\n +- item: to\n""").containsMatchIn(screen), screen)
+        assertTrue(Regex("""item: from\n +label: 前の状態\n +labels:\n +- value: OPEN\n +label: 未着手\n +- value: IN_PROGRESS\n +label: 対応中\n +- value: SUSPENDED\n +label: 中断\n +- id: \S+\n +item: to\n""").containsMatchIn(screen), screen)
         // テーブルの CHECK 制約は、テーブル設計書のビューが、導出元の項目のレコードから読む（テーブルの確定項目は変わらない）
         assertTrue(session.apply(plan.transaction).ok)
         assertTrue(session.save().ok)
@@ -1485,17 +1485,17 @@ class TodosFieldCorrectionsTest {
         val labels = """labels:\n +- value: HIGH\n +label: 高\n +- value: MID\n +label: 中\n"""
         val values = """values:\n +- value: HIGH\n +label: 高\n +- value: MID\n +label: 中\n"""
         val list = text("design/detail/final/screen-designs/lists/todo-dashboard.yaml")
-        assertTrue(Regex("""- label: 水準\n +item: level\n +$labels +rowActions:""").containsMatchIn(list), list)
+        assertTrue(Regex("""label: 水準\n +item: level\n +$labels +rowActions:""").containsMatchIn(list), list)
         val screen = text("design/detail/final/screen-designs/operations/set-pick.yaml")
         assertTrue(Regex("""item: level\n +label: 水準\n +control: select\n +required: true\n +$values""").containsMatchIn(screen), screen)
-        assertTrue(Regex("""- item: level\n +label: 水準\n +$labels""").containsMatchIn(screen), screen)
+        assertTrue(Regex("""item: level\n +label: 水準\n +$labels""").containsMatchIn(screen), screen)
         // 処理フローの入力パラメータ（inputs の後ろは、Service の引数 parameters）
         val process = text("design/detail/final/processes/set-pick.yaml")
         assertTrue(Regex("""- key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +${values}parameters:""").containsMatchIn(process), process)
         val programs = text("design/program/final/application-service-programs.yaml")
         assertTrue(Regex("""key: level\n +label: 水準\n +type: pick#水準\n +base: enum\n +required: true\n +$values""").containsMatchIn(programs))
         val web = text("design/program/final/application-web.yaml")
-        assertTrue(Regex("""- label: 水準\n +item: level\n +$labels +rowActions:""").containsMatchIn(web))
+        assertTrue(Regex("""label: 水準\n +item: level\n +$labels +rowActions:""").containsMatchIn(web))
         assertTrue(Regex("""item: level\n +label: 水準\n +control: select\n +required: true\n +$values""").containsMatchIn(web))
     }
 

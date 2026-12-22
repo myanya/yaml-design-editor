@@ -1,11 +1,22 @@
+# 確認用: テンプレートのコンポーネントツリー（page.body）を、部品の ID と参照先の ID のまま出す表（画面設計書の「確認用」の章が読む）
+# 人が中身を読むための表は screen-design-items・screen-design-buttons・screen-design-forms
 id: page-definition-parts
-name: 画面設計書（コンポーネントツリー）
-description: 詳細設計の「画面コンポーネントと入力」のレコードの、コンポーネントツリー（page.body）を、テンプレートごとに表示する。操作・Mapper のメソッド・エンティティ・画面・メッセージは ID で参照している
-rows: { idPattern: "PAGE-*", schemaIds: [detail-page-list, detail-page-detail, detail-page-operation] }
+name: "確認用: コンポーネントツリー"
+description: >-
+  詳細設計の画面設計書のテンプレート 1 枚（一覧画面・詳細画面・入力画面・確認画面）の、コンポーネントツリー（page.body）を出す。
+  部品は ID（レイアウトの部品は UIC-・画面項目は UIF-・ボタンとリンクは UIB-）を持ち、操作・Mapper のメソッド・エンティティ・画面は ID で参照している。
+  画面を受け取ると、その画面と、その中の入力画面・確認画面の行だけにする
+params: [page]
+rows:
+  match:
+    - node: { id: "PAGE-*", bind: p }
+  rowKey: p
+  where:
+    - { of: p, path: id, matches: '$page(\..+)?' }
+    - { of: p, path: page.body, exists: true }
+order: { fileGlob: "design/detail/final/screen-designs/**" }
 columns:
-  - label: 画面
-    path: source
-  - label: 画面（入力・確認）
-    path: screen
-  - label: コンポーネント
+  - label: ID
+    path: id
+  - label: コンポーネントツリー
     path: page.body

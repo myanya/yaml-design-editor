@@ -19,6 +19,8 @@ description: >-
 scope: business
 each: designOperations
 output: design/detail/final/screen-designs/operations/{source}.yaml
+uses:
+  - page-ids
 dependsOn:
   - basic-screens
   - basic-operations
@@ -108,14 +110,43 @@ build:
                       equals: object
                     - path: item.base
                       equals: object
+              # ネストしたクラスの ID（FCL-操作.プロパティ）。画面設計書の Form の表が、項目のクラス名を読む
+              id:
+                $format: FCL-{s}.{k}
+                $with:
+                  s:
+                    $copy: source
+                    $of: element
+                  k:
+                    $case:
+                      $copy: key
+                    $as: camel
               name:
                 $apply: nested-class
               fields:
-                $first:
-                  - $each: fields
-                    $apply: java-field
-                  - $each: item.fields
-                    $apply: java-field
+                $let:
+                  owner:
+                    $format: FFD-{s}.{k}
+                    $with:
+                      s:
+                        $copy: source
+                        $of: element
+                      k:
+                        $case:
+                          $copy: key
+                        $as: camel
+                $build:
+                  $first:
+                    - $each: fields
+                      $build:
+                        $apply: java-field
+                        $with:
+                          owner: $owner
+                    - $each: item.fields
+                      $build:
+                        $apply: java-field
+                        $with:
+                          owner: $owner
       input:
         $when:
           - path: inputKeys
@@ -132,55 +163,61 @@ build:
               $copy: label
             width: m
             body:
-              $concat:
-                - - notice:
-                      kind: errors
-                      for: form
-                - $when:
-                    - path: action.receiver
-                      exists: true
-                  $then:
-                    - facts:
-                        of:
-                          $copy: action.receiver
-                        title: 対象
-                        items:
-                          $apply: receiver-items
-                - - form:
-                      action:
-                        $copy: requests.confirm
-                      object:
-                        $format: FRM-{source}
-                      # 配列要素をインデックスで指定する操作: 初期値は、インデックスで指定する行（並び順 seq が一致する 1 件）から読む
-                      row:
-                        $apply: row-key
-                      # hidden 項目で送る入力（行の番号・取得したときの版など）と、遷移元画面
-                      hidden:
-                        $concat:
-                          - $copy: hiddenKeys
-                          - - from
-                      body:
-                        $concat:
-                          - $each: process.inputs
-                            $build:
-                              $when:
-                                - of: element
-                                  path: inputKeys
-                                  includes:
-                                    $copy: key
-                                - not:
-                                    path: base
-                                    equals: object
-                              $then:
-                                $apply: field
-                          - - actions:
-                                - label: 確認へ
-                                  kind: submit
-                                  emphasis: primary
-                                - label: やめる
-                                  kind: link
-                                  to: 遷移元画面
-                                  emphasis: secondary
+              # 部品に ID を付ける（規則ライブラリ page-ids）
+              $apply: page-body
+              $with:
+                tail:
+                  $format: '{source}.input'
+                nodes:
+                  $concat:
+                    - - notice:
+                          kind: errors
+                          for: form
+                    - $when:
+                        - path: action.receiver
+                          exists: true
+                      $then:
+                        - facts:
+                            of:
+                              $copy: action.receiver
+                            title: 対象
+                            items:
+                              $apply: receiver-items
+                    - - form:
+                          action:
+                            $copy: requests.confirm
+                          object:
+                            $format: FRM-{source}
+                          # 配列要素をインデックスで指定する操作: 初期値は、インデックスで指定する行（並び順 seq が一致する 1 件）から読む
+                          row:
+                            $apply: row-key
+                          # hidden 項目で送る入力（行の番号・取得したときの版など）と、遷移元画面
+                          hidden:
+                            $concat:
+                              - $copy: hiddenKeys
+                              - - from
+                          body:
+                            $concat:
+                              - $each: process.inputs
+                                $build:
+                                  $when:
+                                    - of: element
+                                      path: inputKeys
+                                      includes:
+                                        $copy: key
+                                    - not:
+                                        path: base
+                                        equals: object
+                                  $then:
+                                    $apply: field
+                              - - actions:
+                                    - label: 確認へ
+                                      kind: submit
+                                      emphasis: primary
+                                    - label: やめる
+                                      kind: link
+                                      to: 遷移元画面
+                                      emphasis: secondary
       confirm:
         id:
           $format: PAGE-{source}.confirm
@@ -193,124 +230,130 @@ build:
             $format: '{label}（確認）'
           width: m
           body:
-            $concat:
-              - - notice:
-                    kind: refusal
-              - $when:
-                  - path: action.receiver
-                    exists: true
-                $then:
-                  - facts:
-                      of:
-                        $copy: action.receiver
-                      title: 対象
-                      items:
-                        $apply: receiver-items
-              # 配列要素をインデックスで指定する操作: 対象の行（インデックスで指定する 1 件）の今の値を表示する
-              - $when:
-                  - path: rowOf
-                    exists: true
-                $then:
-                  - facts:
-                      title:
-                        $format: 対象の行（{rowOf.label}）
-                      of: row
-                      row:
-                        $apply: row-key
-                      items:
-                        $each: rowOf.fields
-                        $apply: show
-              - $when:
-                  - path: inputKeys
-                    empty: false
-                $then:
-                  - $first:
-                      - $when:
-                          - path: action.submit
-                            equals: changed
-                        $then:
-                          facts:
-                            title: 変わる項目
-                            kind: changes
-                            compareWith: 今の値（DB から読む）
-                            row:
-                              $apply: row-key
-                            items:
-                              $each: process.inputs
-                              $build:
-                                $when:
-                                  - of: element
-                                    path: inputKeys
-                                    includes:
-                                      $copy: key
-                                  - not:
-                                      path: base
-                                      equals: object
-                                $then:
-                                  $apply: show
+            # 部品に ID を付ける（規則ライブラリ page-ids）
+            $apply: page-body
+            $with:
+              tail:
+                $format: '{source}.confirm'
+              nodes:
+                $concat:
+                  - - notice:
+                        kind: refusal
+                  - $when:
+                      - path: action.receiver
+                        exists: true
+                    $then:
                       - facts:
-                          title: 入力した値
-                          of: form
+                          of:
+                            $copy: action.receiver
+                          title: 対象
                           items:
-                            $each: process.inputs
+                            $apply: receiver-items
+                  # 配列要素をインデックスで指定する操作: 対象の行（インデックスで指定する 1 件）の今の値を表示する
+                  - $when:
+                      - path: rowOf
+                        exists: true
+                    $then:
+                      - facts:
+                          title:
+                            $format: 対象の行（{rowOf.label}）
+                          of: row
+                          row:
+                            $apply: row-key
+                          items:
+                            $each: rowOf.fields
+                            $apply: show
+                  - $when:
+                      - path: inputKeys
+                        empty: false
+                    $then:
+                      - $first:
+                          - $when:
+                              - path: action.submit
+                                equals: changed
+                            $then:
+                              facts:
+                                title: 変わる項目
+                                kind: changes
+                                compareWith: 今の値（DB から読む）
+                                row:
+                                  $apply: row-key
+                                items:
+                                  $each: process.inputs
+                                  $build:
+                                    $when:
+                                      - of: element
+                                        path: inputKeys
+                                        includes:
+                                          $copy: key
+                                      - not:
+                                          path: base
+                                          equals: object
+                                    $then:
+                                      $apply: show
+                          - facts:
+                              title: 入力した値
+                              of: form
+                              items:
+                                $each: process.inputs
+                                $build:
+                                  $when:
+                                    - of: element
+                                      path: inputKeys
+                                      includes:
+                                        $copy: key
+                                    - not:
+                                        path: base
+                                        equals: object
+                                  $then:
+                                    $apply: show
+                  - $when:
+                      - path: transitions
+                        empty: false
+                    $then:
+                      - facts:
+                          title: 状態の移り方
+                          items:
+                            $each: transitions
                             $build:
-                              $when:
-                                - of: element
-                                  path: inputKeys
-                                  includes:
-                                    $copy: key
-                                - not:
-                                    path: base
-                                    equals: object
-                              $then:
-                                $apply: show
-              - $when:
-                  - path: transitions
-                    empty: false
-                $then:
-                  - facts:
-                      title: 状態の移り方
-                      items:
-                        $each: transitions
-                        $build:
-                          label: 状態
-                          from:
-                            $copy: from
-                          to:
-                            $copy: to
-              - - form:
-                    action:
-                      $copy: requests.execute
-                    hidden:
-                      $concat:
-                        - $each: process.inputs
-                          $build:
-                            $copy: key
-                        - - flow
-                          - from
-                    body:
-                      - actions:
+                              label: 状態
+                              from:
+                                $copy: from
+                              to:
+                                $copy: to
+                  - - form:
+                        action:
+                          $copy: requests.execute
+                        hidden:
                           $concat:
-                            - - label: 確定
-                                kind: submit
-                                emphasis: primary
-                            - $when:
-                                - path: inputKeys
-                                  empty: false
-                              $then:
-                                - label: 入力へ戻る
-                                  kind: submit
-                                  action:
-                                    $copy: requests.back
-                                  emphasis: secondary
-                            - $when:
-                                - path: inputKeys
-                                  empty: true
-                              $then:
-                                - label: やめる
-                                  kind: link
-                                  to: 遷移元画面
-                                  emphasis: secondary
+                            - $each: process.inputs
+                              $build:
+                                $copy: key
+                            - - flow
+                              - from
+                        body:
+                          - actions:
+                              $concat:
+                                - - label: 確定
+                                    kind: submit
+                                    emphasis: primary
+                                - $when:
+                                    - path: inputKeys
+                                      empty: false
+                                  $then:
+                                    - label: 入力へ戻る
+                                      kind: submit
+                                      action:
+                                        $copy: requests.back
+                                      emphasis: secondary
+                                - $when:
+                                    - path: inputKeys
+                                      empty: true
+                                  $then:
+                                    - label: やめる
+                                      kind: link
+                                      to: 遷移元画面
+                                      emphasis: secondary
 rules:
   - id: first
     with:
@@ -833,6 +876,17 @@ rules:
   # Form の項目（操作の入力パラメータ 1 つ）。入力パラメータ（PRM-）を ID で参照する
   - id: form-field
     build:
+      # Form の項目の ID（画面設計書の Form の表の行）。ネストしたクラスの項目は、java-field が後ろに .項目の名前 を足す
+      id:
+        $format: FFD-{s}.{k}
+        $with:
+          s:
+            $copy: source
+            $of: element
+          k:
+            $case:
+              $copy: key
+            $as: camel
       name:
         $case:
           $copy: key
@@ -853,7 +907,18 @@ rules:
         $apply: validations
   # ネストしたクラスの項目（入力パラメータの中の項目）
   - id: java-field
+    with:
+      - owner
     build:
+      # ID は、Form の項目の ID（FFD-操作.プロパティ）の後ろに、この項目の名前を足す
+      id:
+        $format: '{o}.{k}'
+        $with:
+          o: $owner
+          k:
+            $case:
+              $copy: key
+            $as: camel
       name:
         $case:
           $copy: key
